@@ -9,7 +9,7 @@ import { McFloatingTip } from "../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
 import { isEditableKeyboardTarget } from "../original/keyboard";
 import { getUiScale } from "../original/ui-scale";
-import { clickSlot, clickTrash, distribute, gather, shiftSlot, sortStorageSlots, HOTBAR_START, selectHotbarSlot, type Stack } from "./model";
+import { clickSlot, clickTrash, distribute, gather, shiftSlot, sortStorageSlots, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
 import { StorageSortIcon } from "./StorageSortIcon";
 import { useInventoryPosition } from "./useInventoryPosition";
 import { getInventory, useInventory, setInventory } from "./store";
@@ -96,6 +96,30 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       targetDocument.querySelector('[data-mod-settings], [role="menu"]');
 
     const onHotbarKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && getInventory().held) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (event.repeat || hotbarPending.current) return;
+        const preferred = hotbarSelection === null ? null : HOTBAR_START + hotbarSelection;
+        const complete = (accepted: boolean) => {
+          hotbarPending.current = false;
+          if (!accepted) {
+            setMessage("背包空间不足，手持物品仍保留。");
+            return;
+          }
+          hotbarSelection = null;
+          setSelectedHotbar(null);
+        };
+        if (guest) {
+          hotbarPending.current = true;
+          guest({ type: "bag-return-held", preferred }, complete);
+        } else {
+          const next = returnHeldToBackpack(getInventory(), preferred);
+          if (next) setInventory(next);
+          complete(!!next);
+        }
+        return;
+      }
       if (embedded || ignoreKey(event)) return;
       if (event.code === "KeyZ") {
         event.preventDefault();

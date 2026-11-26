@@ -39,7 +39,7 @@ import { WATER_TANK_WALL_ITEM } from "../factory/resource-cards/water/water-core
 import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel } from "../factory/machines/furnace/furnace";
 import { coalPlaceholder, FURNACE_FUEL_RESOURCE, FURNACE_FUEL_SLOT, isFurnace } from "../factory/machines/furnace/furnace-fuels";
 import { transferMachineSlot } from "../factory/machines/machine-transfer";
-import { clickSlot, clickTrash, distribute, gather, selectHotbarSlot, shiftSlot, sortStorageSlots, type Inventory } from "../inventory/model";
+import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortStorageSlots, type Inventory } from "../inventory/model";
 import { type IndexedResource } from "../items/types";
 import type { Recipe } from "../recipes/types";
 import { CHEST_PORT, isCraftingStationWire, normalizeConnection, portId, rateFactors, readPort, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
@@ -143,6 +143,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         }
       }
       break;
+    }
+    case "bag-return-held": {
+      const inventory = returnHeldToBackpack(bag, command.preferred);
+      if (!inventory) throw new Error("背包空间不足，手持物品仍保留");
+      return { ...board, inventory };
     }
     case "bag-hotbar": {
       const inventory = selectHotbarSlot(bag, command.slot, command.previous);

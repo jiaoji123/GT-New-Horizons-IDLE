@@ -16,6 +16,7 @@ export type PendingRecipeWire = { nodeId: string; handleId: string; recipe: stri
 
 export type LanCommand =
   | { type: "quest"; id: string; chapterId: string; action: QuestAction }
+  | { type: "bag-return-held"; preferred: number | null }
   | { type: "bag-hotbar"; slot: number; previous: number | null }
   | { type: "bag"; slot: number; right: boolean; mode?: "shift" | "gather" }
   | { type: "bag-distribute"; slots: number[]; right: boolean }

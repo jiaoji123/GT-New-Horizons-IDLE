@@ -142,6 +142,24 @@ export function clickSlot(value: Inventory, index: number, right: boolean): Inve
 }
 export const HOTBAR_START = 27;
 
+export function returnHeldToBackpack(value: Inventory, preferred: number | null): Inventory | undefined {
+  const held = value.held;
+  if (!held) return value;
+  let next = value;
+  const preferredSlot = preferred === null ? null : value.slots[preferred];
+  if (preferred !== null && Number.isInteger(preferred) && preferred >= 0 && preferred < value.slots.length &&
+    (!preferredSlot || sameItem(held, preferredSlot))) {
+    next = clickSlot(next, preferred, false);
+  }
+  for (const empty of [false, true]) {
+    for (let index = 0; next.held && index < next.slots.length; index++) {
+      const slot = next.slots[index];
+      if (empty ? !slot : slot && slot.count < 64 && sameItem(held, slot)) next = clickSlot(next, index, false);
+    }
+  }
+  return next.held ? undefined : next;
+}
+
 export function selectHotbarSlot(value: Inventory, slot: number, previous: number | null): Inventory | undefined {
   const valid = (index: number) => Number.isInteger(index) && index >= HOTBAR_START && index < value.slots.length;
   if (!valid(slot) || (previous !== null && !valid(previous))) return;
