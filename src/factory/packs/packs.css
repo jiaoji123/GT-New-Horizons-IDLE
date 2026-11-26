@@ -1,0 +1,56 @@
+/*
+ * A packed factory wears the machine card's layout in its own amber so it stands out on a crowded board: inputs on
+ * the left rail, outputs on the right, the furnace picture standing in for the packed machines.
+ */
+.pack-card {
+  border-color: #b8862f;
+  box-shadow:
+    0 0 0 1px #6b4d16 inset,
+    2px 3px 8px #0006;
+}
+.pack-card .cc-head {
+  background: #4a3612;
+  border-bottom: 1px solid #8a6620;
+}
+.pack-card .cc-name {
+  color: #f3d493;
+}
+.pack-card[data-selected] {
+  border-color: #e8b64a;
+}
+.pack-card .cc-rail[data-side="output"] .cc-row,
+.pack-card .cc-rail[data-side="input"] .cc-row {
+  cursor: default;
+}
+.pack-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 4px;
+  font-size: 8px;
+  line-height: 11px;
+  text-align: center;
+  color: #d9c9a3;
+}
+/* The factory art sits in the same square the machine cards use for their picture. */
+.pack-card .cc-art {
+  width: 109px;
+  height: 109px;
+}
+/* The settings panel sits over the rails, above the slot handles it would otherwise have to click through. */
+.pack-card .base-card-panel {
+  z-index: 40;
+}
+.pack-status {
+  grid-column: 1/-1;
+  grid-row: 3;
+  padding: 5px 4px;
+  border-top: 1px solid #7a5a1c;
+  color: #c9b98f;
+  font-size: 9px;
+  line-height: 13px;
+  text-align: center;
+}
+.pack-card .energy-bar.pack-energy {
+  grid-row: 4;
+}

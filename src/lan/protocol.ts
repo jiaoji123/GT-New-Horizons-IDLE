@@ -1,0 +1,122 @@
+import type { WorldDelta } from "./world-delta";
+import type { AELink } from "../ae/storage/model";
+import type { AssemblyOfferId } from "../ae/crafting/assembly-orders";
+import type { Inventory } from "../inventory/model";
+import type { QuestProgress } from "../quests/progress";
+import type { BoardSave } from "../factory/board/persistence";
+import type { BreedingLayer } from "../factory/agriculture/breeding/core";
+import type { FarmAction } from "../factory/agriculture/breeding/industrial-farm";
+
+export type QuestAction =
+  | { kind: "confirm"; index: number }
+  | { kind: "complete" }
+  | { kind: "claim"; choices: Record<number, number> };
+
+export type PendingRecipeWire = { nodeId: string; handleId: string; recipe: string; side: "input" | "output" };
+
+export type LanCommand =
+  | { type: "quest"; id: string; chapterId: string; action: QuestAction }
+  | { type: "bag"; slot: number; right: boolean; mode?: "shift" | "gather" }
+  | { type: "bag-distribute"; slots: number[]; right: boolean }
+  | { type: "bag-sort" }
+  | { type: "bag-trash"; right: boolean; heldOnly?: boolean }
+  | { type: "special-place"; card: "vein" | "oil" | "plant" | "trash" | "ae" | "assembler" | "debug-power" | "non-recipe"; choice?: string; tier?: string; board?: string; x: number; y: number }
+  | { type: "breeding-plot"; id: string; index: number; remove?: boolean; layer?: BreedingLayer }
+  | { type: "breeding-fill" | "breeding-reclaim"; id: string; indexes: number[]; layer: BreedingLayer; itemId: string }
+  | { type: "breeding-resize"; id: string; width: number; height: number }
+  | { type: "breeding-collapse"; id: string; collapsed: boolean }
+  | { type: "breeding-till"; id: string }
+  | { type: "breeding-discard"; id: string; indexes: number[] }
+  | { type: "crop-manager-toggle"; id: string }
+  | { type: "industrial-farm"; id: string; edit: FarmAction }
+  | { type: "crop-manager-tier"; id: string; tier: number }
+  | { type: "crop-manager-supply"; id: string; key: "water" | "fertilizer"; enabled: boolean }
+  | { type: "special-action"; id: string; action: "produce" | "expand" | "toggle" | "upgrade" | "output" | "cover" | "crop"; choice?: string | null }
+  | { type: "debug"; id: string; slot?: number; fromResourceIndex?: boolean }
+  | { type: "pack"; ids: string[] }
+  | { type: "unpack"; id: string }
+  | { type: "pack-rename"; id: string; title: string }
+  | { type: "delete-nodes"; ids: string[] }
+  | { type: "move"; id: string; x: number; y: number }
+  | { type: "place"; itemId?: string; free?: boolean; board?: string; x: number; y: number }
+  | { type: "place-chest"; chestId: string; fromHand?: boolean; board?: string; x: number; y: number }
+  | { type: "harvest-output"; id: string; resourceId: string; right: boolean }
+  | { type: "machine-rename"; id: string; title: string }
+  | { type: "nonrecipe-toggle"; id: string; paused: boolean }
+  | { type: "nonrecipe-setting"; id: string; key: string; value: string }
+  | { type: "giant-output-hatch"; id: string; key: string }
+  | { type: "liquid-air-hatch"; id: string }
+  | { type: "shared-recipe-remove"; id: string; section: number }
+  | { type: "shared-recipe-move"; id: string; section: number; direction: -1 | 1 }
+  | { type: "furnace-mode"; id: string; automatic: boolean }
+  | { type: "furnace-fuel"; id: string; fuelId: string }
+  | { type: "slot"; id: string; side: "inputs" | "outputs" | "fuel"; key: string; right: boolean }
+  | { type: "recipe"; id: string; recipeId: string; pendingWire?: PendingRecipeWire }
+  | { type: "craft"; recipeId: string; target?: number; station?: string }
+  | { type: "chest-routing"; id: string; routing: import("../factory/containers/chests/chest-routing").ChestRouting }
+  | { type: "chest-slot"; id: string; area: "chest" | "bag"; slot: number; right: boolean; shift: boolean }
+  | { type: "chest-close"; id: string }
+  | { type: "chest-sort"; id: string }
+  | { type: "chest-gesture"; id: string; slots: number[]; right: boolean; collect: boolean }
+  | { type: "ae-disk"; id: string; row: number; cell: number | null; fromBag?: number }
+  | { type: "ae-lines"; id: string }
+  | { type: "ae-link-add" | "ae-link-remove"; id: string; target: string }
+  | { type: "ae-link-edit"; id: string; target: string; edit: Pick<Partial<AELink>, "supply" | "receive" | "batches" | "rate" | "whitelist"> }
+  | { type: "ae-pattern"; id: string; slot: number; recipeId: string | null; core?: string; group?: number }
+  | { type: "ae-machine-mode"; id: string; mode: "fixed" | "ae" }
+  | { type: "ae-assembler-slot"; id: string; group: number; slot: number | null }
+  | { type: "ae-order"; id: string; offer: AssemblyOfferId; quantity: number; preview: string }
+  | { type: "ae-deposit"; id: string; right: boolean; fromBag?: number }
+  | { type: "ae-withdraw"; id: string; itemKey: string; right: boolean; shift: boolean }
+  | { type: "buffer-overflow"; id: string; enabled: boolean }
+  | { type: "buffer-slot"; id: string; right: boolean }
+  | { type: "construction"; id: string; choices: Record<string, string> }
+  | { type: "structure"; id: string; key: string; oldId: string; replacementId: string }
+  | { type: "buffer-upgrade" | "machine-stack"; id: string }
+  | { type: "debug-power"; id: string; patch: { tier?: number; amps?: number; enabled?: boolean; globalSupply?: boolean } }
+  | { type: "boiler-fuel"; id: string; fuel: string }
+  | { type: "power-device-toggle"; id: string; setting: "enabled" | "stepUp" }
+  | { type: "power-device-fuel"; id: string; fuelId: string }
+  | { type: "power-device-slot"; id: string; slot: "fuel" | "empty" | "battery"; right: boolean }
+  | { type: "wire-container"; id: string; handle: string; x: number; y: number }
+  | { type: "wire-insert"; id: string; x: number; y: number }
+  | { type: "wire-points"; id: string; points: { x: number; y: number }[] }
+  | { type: "wire-install"; id: string; fromBag?: number }
+  | { type: "wire-rate"; id: string; rate: number; unit: string; powerLimit?: { voltage: number; amps: number } }
+  | { type: "wire-delete" | "wire-clear-path"; id: string }
+  | { type: "wire"; replaceId?: string; source: string; sourceHandle: string; target: string; targetHandle: string };
+
+export const LAN_PROTOCOL = 3;
+export type LanState = {
+  epoch: string;
+  world?: LanWorld;
+  deltas?: WorldDelta[];
+  revision: number;
+  inventory?: Inventory;
+  receipts?: LanReceipt[];
+  bagRevision: number;
+};
+
+export type LanWorld = BoardSave & { quests?: QuestProgress };
+export type LanRequest = { id: string; player: string; command: LanCommand };
+export type LanReceipt = { id: string; message?: string };
+export type LanResult = LanReceipt & { player: string; inventory?: Inventory };
+export type HostRoom = { code: string; token: string };
+
+export class LanHttpError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
+export async function lanCall<T>(action: string, data: object, signal?: AbortSignal, host?: string, transfer?: (sent: number, received: number) => void): Promise<T> {
+  const url = host ? `/api/lan/remote/${action}?host=${encodeURIComponent(host)}` : `/api/lan/${action}`;
+  const body = JSON.stringify({ ...data, protocol: LAN_PROTOCOL });
+  if (transfer) transfer(new TextEncoder().encode(body).byteLength, 0);
+  const response = await fetch(url, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body, signal,
+  });
+  const payload = transfer ? await response.arrayBuffer() : undefined;
+  if (payload) transfer?.(0, payload.byteLength);
+  const result = payload ? JSON.parse(new TextDecoder().decode(payload)) : await response.json();
+  if (!response.ok) throw new LanHttpError(result.error ?? "联机请求失败", response.status);
+  return result as T;
+}

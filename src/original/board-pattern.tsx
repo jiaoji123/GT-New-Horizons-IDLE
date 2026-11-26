@@ -1,0 +1,302 @@
+"use client";
+
+import { useStore, useStoreApi } from "@xyflow/react";
+import { FlowViewportPortal as ViewportPortal } from "./virtual/flow-portals";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { BOARD_GRID } from "@/lib/board-grid";
+import type { CanvasGrainLayer } from "./canvas-themes";
+
+/**
+ * The paper under the factory: the dot / line / cross patterns, the two
+ * rulings the stock React Flow Background cannot draw (a notepad's lines, a
+ * graph grid with a heavier line every five cells) and the grain below them.
+ *
+ * THESE LIVE IN FLOW SPACE. Each layer is a div inside the viewport (React
+ * Flow's ViewportPortal), under the wires and the board floors, wearing its
+ * tile as a repeating CSS `background-image` sized in FLOW pixels. The
+ * viewport transform handles panning and zoom. Within the covered area a pan
+ * writes nothing here; zoom styles are applied to the background element.
+ * Any per-frame write (the stock Background's pattern
+ * x/y, a sliding translate) costs a repaint or a display-list rebuild on
+ * every pan frame, badly so in Firefox.
+ *
+ * THE LAYER COVERS THE VIEW PLUS A MARGIN, NOT THE WORLD: tile coordinates
+ * around a million flow px exceed the GPU's single-precision floats and the
+ * dots jiggle against the cards. `useCoveredRect` keeps the layer's edges
+ * within a screen or two of the camera, snapped to whole tiles so the
+ * pattern's phase never moves, and rewrites its box only when the view
+ * leaves the covered area.
+ *
+ * The geometry is transcribed from the library component so the ink is
+ * pixel-identical at every zoom: tile = gap, the dot radius is size / 2, the
+ * cross arm is size (all flow pixels), and the stock's
+ * `offset × zoom || 1 + dimension / 2` half-cell shift is kept as the
+ * background position, its one SCREEN pixel converted to flow pixels
+ * through the zoom.
+ */
+
+/** How far past the visible edge a layer extends, in screens. */
+const COVER_MARGIN_SCREENS = 0.25;
+
+/** One tile of SVG as a background image. */
+function svgTile(tile: number, body: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tile}" height="${tile}" viewBox="0 0 ${tile} ${tile}">${body}</svg>`;
+  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+}
+
+/**
+ * Keeps `element`'s box over the visible flow rect plus a margin, snapped to
+ * whole tiles. Subscribes to the store outside React; writes only when the
+ * view has left the box it last wrote. The element arrives through state,
+ * not a ref: the ViewportPortal mounts its children only once React Flow's
+ * store knows the DOM node, which is after this component's first effect.
+ */
+function useCoveredRect(element: HTMLElement | null, tile: number) {
+  const store = useStoreApi();
+  useEffect(() => {
+    if (!element || !(tile > 0)) {
+      return;
+    }
+    let covered: { x0: number; y0: number; x1: number; y1: number } | undefined;
+    const apply = () => {
+      const { transform, width, height } = store.getState();
+      const [tx, ty, zoom] = transform;
+      if (!(zoom > 0) || !(width > 0) || !(height > 0)) {
+        return;
+      }
+      const viewW = width / zoom;
+      const viewH = height / zoom;
+      const vx0 = -tx / zoom;
+      const vy0 = -ty / zoom;
+      const vx1 = vx0 + viewW;
+      const vy1 = vy0 + viewH;
+      if (
+        covered &&
+        vx0 >= covered.x0 &&
+        vy0 >= covered.y0 &&
+        vx1 <= covered.x1 &&
+        vy1 <= covered.y1
+      ) {
+        return;
+      }
+      const marginX = viewW * COVER_MARGIN_SCREENS;
+      const marginY = viewH * COVER_MARGIN_SCREENS;
+      const x0 = Math.floor((vx0 - marginX) / tile) * tile;
+      const y0 = Math.floor((vy0 - marginY) / tile) * tile;
+      const x1 = Math.ceil((vx1 + marginX) / tile) * tile;
+      const y1 = Math.ceil((vy1 + marginY) / tile) * tile;
+      covered = { x0, y0, x1, y1 };
+      const box = element.style;
+      box.setProperty("left", `${x0}px`);
+      box.setProperty("top", `${y0}px`);
+      box.setProperty("width", `${x1 - x0}px`);
+      box.setProperty("height", `${y1 - y0}px`);
+    };
+    apply();
+    return store.subscribe((state, previous) => {
+      if (
+        state.transform !== previous.transform ||
+        state.width !== previous.width ||
+        state.height !== previous.height
+      ) {
+        apply();
+      }
+    });
+  }, [element, store, tile]);
+}
+
+/** Zoom-only style writes stay on their own background element, outside the React card tree. */
+function useLayerZoom(element: HTMLElement | null, write: (element: HTMLElement, zoom: number) => void, rounded = false) {
+  const store = useStoreApi();
+  useLayoutEffect(() => {
+    if (!element) return;
+    let lastZoom: number | undefined;
+    const apply = () => {
+      const raw = store.getState().transform[2];
+      const zoom = rounded ? Math.round(raw * 100) / 100 : raw;
+      if (zoom === lastZoom) return;
+      lastZoom = zoom; write(element, zoom);
+    };
+    apply();
+    return store.subscribe((state, previous) => {
+      if (state.transform[2] !== previous.transform[2]) apply();
+    });
+  }, [element, store, write, rounded]);
+}
+
+function layerStyle(
+  tile: number,
+  image: string,
+  zIndex: number,
+  offset = 0,
+  opacity?: number,
+): React.CSSProperties {
+  return {
+    // left/top/width/height are written by useCoveredRect.
+    position: "absolute",
+    pointerEvents: "none",
+    zIndex,
+    backgroundImage: image,
+    backgroundSize: `${tile}px ${tile}px`,
+    backgroundRepeat: "repeat",
+    backgroundPosition: offset ? `${-offset}px ${-offset}px` : undefined,
+    opacity,
+  };
+}
+
+/* Under the board floors (-4, BoardFloors in FactoryFlow.tsx) and the wires
+   (10): grain lowest, ruling inked over it. */
+const GRAIN_Z = -12;
+const RULING_Z = -11;
+
+export const RuledBackground = memo(function RuledBackground({
+  mode,
+  color,
+}: {
+  mode: "ruled" | "graph";
+  color: string;
+}) {
+  // A notepad rules every 2 cells; graph paper repeats its heavy line every
+  // 5, with a fine line on each cell inside. Flow pixels: the zoom is the
+  // viewport's business.
+  const gap = (mode === "ruled" ? 2 : 5) * BOARD_GRID;
+  const cell = BOARD_GRID;
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  useCoveredRect(element, gap);
+
+  const image = useMemo(() => {
+    if (mode === "graph") {
+      const fine = [1, 2, 3, 4]
+        .map(
+          (step) =>
+            `<line x1="${step * cell}" y1="0" x2="${step * cell}" y2="${gap}" stroke="${color}" stroke-opacity="0.4" stroke-width="1"/>` +
+            `<line x1="0" y1="${step * cell}" x2="${gap}" y2="${step * cell}" stroke="${color}" stroke-opacity="0.4" stroke-width="1"/>`,
+        )
+        .join("");
+      return svgTile(
+        gap,
+        `${fine}<line x1="0.5" y1="0" x2="0.5" y2="${gap}" stroke="${color}" stroke-width="1.5"/><line x1="0" y1="0.5" x2="${gap}" y2="0.5" stroke="${color}" stroke-width="1.5"/>`,
+      );
+    }
+    return svgTile(
+      gap,
+      `<line x1="0" y1="0.5" x2="${gap}" y2="0.5" stroke="${color}" stroke-width="1"/>`,
+    );
+  }, [mode, gap, cell, color]);
+
+  return (
+    // NOT the stock react-flow__background class: that class carries the
+    // library's own dark background-color, the very layer the themed board
+    // has to show through. board-ruling is the glance fade's handle: zoomed
+    // out the ruling sinks away with the rest of the near view (globals.css,
+    // the LOD rules).
+    <ViewportPortal>
+      <div
+        ref={setElement}
+        className="board-ruling"
+        style={layerStyle(gap, image, RULING_Z)}
+        aria-hidden
+      />
+    </ViewportPortal>
+  );
+});
+
+/**
+ * The stock dot / line / cross patterns, in flow space (see the module note).
+ * Wears `board-ruling` so the glance fade rules in globals.css keep applying.
+ */
+export const TiledBackground = memo(function TiledBackground({
+  variant,
+  gap,
+  size,
+  color,
+}: {
+  variant: "dots" | "lines" | "cross";
+  gap: number;
+  size: number;
+  color: string;
+}) {
+  // The stock's half-cell shift is `1 + dimension / 2` SCREEN pixels; the one
+  // screen pixel is the only part that needs the zoom.
+  // Hundredths: the shift is one screen pixel in flow pixels, so a step of
+  // 0.01 moves it by a hundredth of a pixel at most, and a zoom frame inside
+  // one step re-renders nothing and writes no style.
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+
+  const tile = gap || 1;
+  const dimension = variant === "cross" ? size : tile;
+  const writeOffset = useCallback((target: HTMLElement, zoom: number) => {
+    const offset = -(1 / (zoom || 1) + dimension / 2);
+    target.style.backgroundPosition = `${offset}px ${offset}px`;
+  }, [dimension]);
+  useLayerZoom(element, writeOffset, true);
+  useCoveredRect(element, tile);
+
+  const image = useMemo(() => {
+    if (variant === "dots") {
+      return svgTile(
+        tile,
+        `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${color}"/>`,
+      );
+    }
+    const d = `M${dimension / 2} 0 V${variant === "cross" ? dimension : tile} M0 ${
+      variant === "cross" ? dimension / 2 : tile / 2
+    } H${dimension}`;
+    return svgTile(tile, `<path d="${d}" stroke="${color}" fill="none" stroke-width="1"/>`);
+  }, [variant, tile, size, dimension, color]);
+
+  return (
+    <ViewportPortal>
+      <div
+        ref={setElement}
+        className="board-ruling"
+        style={layerStyle(tile, image, RULING_Z)}
+        aria-hidden
+      />
+    </ViewportPortal>
+  );
+});
+
+/**
+ * The paper's tooth: each grain layer is a tileable noise image, sized in
+ * flow pixels so it grows under the zoom like paper under a loupe. Zoomed far
+ * out the tile shrinks toward per-pixel fizz, so the whole layer fades below
+ * 0.5 zoom and is gone by 0.2 — tooth is a close-up reading.
+ */
+export const GrainBackground = memo(function GrainBackground({
+  layers,
+}: {
+  layers: CanvasGrainLayer[];
+}) {
+  const visible = useStore((state) => state.transform[2] > 0.2);
+  if (!visible) {
+    return null;
+  }
+
+  return (
+    // Mounted BEFORE the ruling component so the lines stay inked over the
+    // paper, not under it; the z-index says the same.
+    <ViewportPortal>
+      {layers.map((layer, index) => (
+        <GrainLayer key={index} layer={layer} />
+      ))}
+    </ViewportPortal>
+  );
+});
+
+function GrainLayer({ layer }: { layer: CanvasGrainLayer }) {
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const opacity = layer.opacity ?? 1;
+  const writeOpacity = useCallback((target: HTMLElement, zoom: number) => {
+    target.style.opacity = String(Math.max(0, Math.min(1, (zoom - 0.2) / 0.3)) * opacity);
+  }, [opacity]);
+  useLayerZoom(element, writeOpacity);
+  useCoveredRect(element, layer.size);
+  return (
+    <div
+      ref={setElement}
+      style={layerStyle(layer.size, `url("${layer.uri}")`, GRAIN_Z)}
+      aria-hidden
+    />
+  );
+}

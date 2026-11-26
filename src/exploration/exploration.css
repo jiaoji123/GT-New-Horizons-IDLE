@@ -1,0 +1,267 @@
+body:has(> .expedition-page) > .nei-dock { display: none; }
+body:has(> .expedition-page) .workspace .panel-handle { visibility: hidden; }
+.expedition-page {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: #191b1f;
+  color: #e1e3e8;
+  border: 0;
+}
+.expedition-page > .game-menu { zoom: calc(1.7094 * var(--ui-scale)); }
+.expedition-layout header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: #23262b;
+}
+.expedition-layout button,
+.expedition-layout select {
+  background: #292d34;
+  color: inherit;
+  border: 1px solid #515660;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.expedition-layout button:disabled { opacity: .45; cursor: default; }
+.expedition-layout button[aria-pressed="true"] { outline: 2px solid #b8d679; outline-offset: -2px; }
+.expedition-layout header > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.expedition-layout { position: relative; min-height: 0; display: grid; flex: 1; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(230px, 30%); }
+.expedition-map-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #202329;
+}
+.expedition-map-panel > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.expedition-map-panel > canvas:active { cursor: grabbing; }
+.expedition-map-controls {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  gap: 4px;
+}
+.expedition-page .expedition-map-controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #e0d9b7;
+}
+.expedition-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid #393d43;
+  background: #23262b;
+}
+.expedition-location { padding: 12px; }
+.expedition-location h2 { margin: 0; }
+.expedition-location p { margin: 6px 0; }
+.expedition-tabs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 0 8px;
+  border-bottom: 1px solid #515660;
+}
+.expedition-layout .expedition-tabs button { padding-inline: 6px; }
+.expedition-layout .expedition-tabs button[aria-selected="true"] {
+  color: #22d3ee;
+  box-shadow: inset 0 -2px #22d3ee;
+}
+.expedition-tab-content { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px; }
+.expedition-tab-content h3 { margin: 0 0 8px; }
+.expedition-tab-content ul + h3 { margin-top: 16px; }
+.expedition-character-stats {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0 0 16px;
+  gap: 5px 12px;
+}
+.expedition-character-stats dt { color: #a5aab4; }
+.expedition-character-stats dd { margin: 0; }
+.expedition-details > [role="status"] { margin: 8px 12px; }
+.expedition-stat-line, .expedition-monster-health {
+  display: grid;
+  grid-template-columns: min(50%, clamp(66px, 13.5vw, 144px)) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.expedition-stat-line progress, .expedition-monster-health progress { width: 100%; }
+.expedition-stat-line > :last-child { grid-column: 2; }
+
+.expedition-ore, .expedition-job { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.expedition-ore { border-bottom: 1px solid #393d43; padding: 6px 0; }
+.expedition-ore small { display: block; }
+.expedition-ore[data-hunting] { flex-wrap: wrap; }
+.expedition-hunt-progress { width: 100%; }
+.expedition-gather-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.expedition-job { flex: none; flex-wrap: wrap; padding: 8px; background: #2a2e34; }
+.expedition-job span { display: flex; align-items: center; gap: 5px; }
+.expedition-job progress { flex: 1; min-width: 45px; }
+.expedition-menu {
+  position: absolute;
+  inset: 8px auto auto 12px;
+  max-width: calc(100% - 24px);
+  background: #23262b;
+  border: 1px solid #515660;
+  width: min(390px, calc(100% - 24px));
+  max-height: calc(100% - 16px);
+  overflow: auto;
+}
+.expedition-equipment-grid {
+  --expedition-slot: clamp(28px, 2.4vw, 40px);
+  --expedition-slot-gap: 3px;
+  display: grid;
+  grid-template-columns: var(--expedition-slot) minmax(0, 204px) var(--expedition-slot) max-content;
+  align-items: start;
+  justify-content: start;
+  column-gap: 8px;
+  margin-bottom: 16px;
+}
+.expedition-armor,
+.expedition-accessories,
+.expedition-tool-slots { display: grid; gap: var(--expedition-slot-gap); }
+.expedition-accessories { grid-template-columns: repeat(3, var(--expedition-slot)); }
+.expedition-character-column {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.expedition-skin-fallback canvas {
+  display: block;
+  width: min(100%, 102px);
+  height: auto;
+  max-height: 80%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.expedition-skin-stage {
+  position: relative;
+  width: 100%;
+  height: calc(6 * var(--expedition-slot) + 5 * var(--expedition-slot-gap));
+  overflow: hidden;
+  border: 1px solid #3c444d;
+  background: #171a1e;
+}
+.expedition-skin-view { position: absolute; inset: 0 10px; }
+.expedition-skin-canvas,
+.expedition-skin-fallback { position: absolute; inset: 0; }
+.expedition-skin-canvas {
+  display: block;
+  visibility: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.expedition-skin-canvas[data-ready] { visibility: visible; }
+.expedition-skin-canvas:active { cursor: grabbing; }
+.expedition-skin-fallback { display: grid; place-items: center; }
+.expedition-skin-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.expedition-layout .expedition-skin-actions button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b6c0ca;
+}
+.expedition-layout .expedition-skin-actions button:hover:not(:disabled) {
+  color: #fff;
+  background: #ffffff14;
+}
+.expedition-layout .expedition-skin-actions button[aria-pressed="true"] {
+  color: #22d3ee;
+  outline: none;
+}
+.expedition-layout .expedition-skin-actions button:focus-visible:where(:root:not([data-game-pointer]) *) {
+  outline: 1px solid #22d3ee;
+}
+.expedition-skin-message { padding-inline: 4px; text-align: center; overflow-wrap: anywhere; }
+.expedition-layout .expedition-equipment-slot {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  width: var(--expedition-slot);
+  height: var(--expedition-slot);
+  padding: 0;
+  color: #a5b0bd;
+  box-shadow: inset 1px 1px #15171b, inset -1px -1px #464c56;
+}
+.expedition-layout .expedition-equipment-slot:hover:not(:disabled),
+.expedition-layout .expedition-equipment-slot[data-compatible] { background: #343d49; border-color: #6f879e; }
+.expedition-layout .expedition-equipment-slot:disabled { opacity: .7; }
+
+.expedition-menu form,
+.expedition-search-results { display: grid; gap: 8px; padding: 10px; }
+.expedition-menu p { margin: 6px 10px; }
+.expedition-menu form p { margin: 0; }
+.expedition-menu label { display: grid; gap: 4px; }
+.expedition-menu fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.expedition-menu input {
+  min-width: 0;
+  color: inherit;
+  background: #191b1f;
+  border: 1px solid #515660;
+  padding: 5px 8px;
+}
+.expedition-search-results button { text-align: left; }
+
+.expedition-health-bar { --expedition-progress-fill: #df3939; }
+.expedition-hunger-bar { --expedition-progress-fill: #a66b41; }
+.expedition-saturation-bar { --expedition-progress-fill: #efc53c; }
+.expedition-experience-bar { --expedition-progress-fill: #57b943; }
+:is(.expedition-stat-line, .expedition-monster-health) progress {
+  appearance: none;
+  box-sizing: border-box;
+  height: 8px;
+  padding: 0;
+  border: 1px solid #666;
+  border-radius: 4px;
+  background: #3b3b3b;
+  overflow: hidden;
+}
+:is(.expedition-stat-line, .expedition-monster-health) progress::-webkit-progress-bar { background: #3b3b3b; }
+:is(.expedition-stat-line, .expedition-monster-health) progress::-webkit-progress-value {
+  background: var(--expedition-progress-fill);
+}
+:is(.expedition-stat-line, .expedition-monster-health) progress::-moz-progress-bar {
+  background: var(--expedition-progress-fill);
+}
+.expedition-monster { flex-wrap: wrap; }
+.expedition-monster > div { flex: 1; min-width: 0; }
+.expedition-monster-health small { white-space: nowrap; }

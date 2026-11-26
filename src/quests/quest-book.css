@@ -1,0 +1,103 @@
+.qb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  display: grid;
+  place-items: center;
+  background: #0009;
+}
+.qb-window {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(1180px, 95vw);
+  height: min(720px, 90vh);
+  border: 2px solid #494e58;
+  background: #23262b;
+  color: #d9dde5;
+  font-size: 12px;
+}
+.qb-window > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  background: #1a1c20;
+}
+.qb-layout {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(110px, 17%) minmax(0, 1fr);
+  min-height: 0;
+}
+.qb-nav, .qb-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: auto;
+  padding: 7px;
+}
+.qb-window button, .qb-window input {
+  padding: 4px 6px;
+  color: inherit;
+  background: #25282e;
+  border: 1px solid #535863;
+}
+.qb-window button { cursor: pointer; }
+.qb-window button:hover, .qb-window button[aria-pressed="true"] { background: #373b44; }
+.qb-window button:disabled { cursor: default; opacity: .5; }
+.qb-nav { min-height: 0; overflow: hidden; }
+.qb-nav-list { display: flex; flex-direction: column; gap: 5px; overflow: auto; flex: 1; }
+.qb-nav button { text-align: left; }
+.qb-graph .react-flow__controls { display: flex; flex-direction: column; }
+.qb-graph .react-flow__controls .qb-hide-locked { order: -1; padding: 0; }
+.qb-graph .react-flow__controls .qb-hide-locked svg { fill: none; stroke: currentColor; }
+.qb-details {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(760px, calc(100% - 32px));
+  height: min(600px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 14px 16px;
+  z-index: 5;
+  background: #23262b;
+  border: 1px solid #535863;
+  box-shadow: 2px 3px 8px #0008;
+}
+.qb-details-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.qb-graph { min-width: 0; border-inline: 1px solid #494e58; background: #191b1e; }
+.qb-graph > p { padding: 8px; }
+.qb-graph .react-flow__node.qb-node {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #282c32;
+  color: #c7ced9;
+  box-sizing: border-box;
+  border: 1px solid #657080;
+  cursor: pointer;
+}
+.qb-graph .qb-node.selected { border-color: #f1c15e; }
+.qb-graph .qb-node.qb-unlocked { background: #111; }
+.qb-graph .qb-node.qb-done { background: #294331; }
+.qb-graph .qb-node.qb-unclaimed { background: #133e41; }
+.qb-graph .qb-node img { width: 75%; height: 75%; object-fit: contain; image-rendering: pixelated; }
+.qb-graph .qb-node > .qb-node-hit {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.qb-graph .qb-node-hit img { pointer-events: none; }
+.qb-graph .qb-node .react-flow__handle { visibility: hidden; }
+.qb-details h2, .qb-details p { margin: 2px 0; }
+.qb-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.qb-condition { display: grid; gap: 4px; border-top: 1px solid #494e58; padding-top: 5px; }
+.qb-condition pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.qb-item { display: flex; align-items: center; gap: 5px; text-align: left; }
+.qb-item img { width: 22px; height: 22px; image-rendering: pixelated; object-fit: contain; }
+.qb-actions { display: flex; flex-wrap: wrap; gap: 4px; }

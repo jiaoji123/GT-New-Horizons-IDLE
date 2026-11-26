@@ -1,0 +1,67 @@
+/* The reference crafting key: a small stone key at the card's lower right, in the original's brass palette. */
+.craft-control {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  padding-top: 4px;
+  display: grid;
+  grid-template-columns: repeat(5, 26px) minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  min-height: 28px;
+}
+.craft-button {
+  min-width: 0;
+  padding: 3px 0 !important;
+  color: #f0d49a;
+  background: #303239;
+  border: 1px solid #8b764f !important;
+  box-shadow:
+    inset 1px 1px #52504a,
+    inset -1px -1px #16181d;
+  font:
+    12px/18px var(--app-font),
+    sans-serif !important;
+  cursor: pointer;
+}
+.craft-button:hover:not(:disabled) {
+  background: #46443d;
+  border-color: #d6bc80 !important;
+}
+.craft-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.craft-button:focus-visible:where(:root:not([data-game-pointer]) *) {
+  outline: 2px solid #d9c991;
+  outline-offset: 2px;
+}
+.craft-quantity {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 4px;
+  text-align: center;
+  color: #e6e8ec;
+  background: #16181d;
+  border: 1px solid #555962;
+  font: 12px/18px var(--app-font), sans-serif;
+}
+.craft-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 10020;
+  max-width: min(540px, calc(100vw - 24px));
+  padding: 10px 14px;
+  background: #22252cf5;
+  border: 1px solid #9b865d;
+  color: #e6d8ba;
+  font:
+    12px/18px var(--app-font),
+    sans-serif;
+  box-shadow: 0 3px 15px #0009;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}

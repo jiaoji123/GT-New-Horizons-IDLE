@@ -1,0 +1,341 @@
+/* The overview rail: the original project's left column, in this board's palette. */
+.ovl-rail {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #202226;
+  border-right: 1px solid #0c0d10;
+  color: #e8e9ee;
+  font-size: 13px;
+}
+.ovl-strip {
+  width: 26px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  background: #202226;
+  border-right: 1px solid #0c0d10;
+  color: #9a9ca4;
+  cursor: pointer;
+  user-select: none;
+}
+.ovl-strip:hover {
+  background: #2a2d33;
+}
+.ovl-strip-arrow {
+  font-size: 13px;
+  line-height: 14px;
+  color: #9a9ca4;
+}
+.ovl-strip-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.14em;
+  color: #9a9ca4;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ovl-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 7px 0 10px;
+  background: #2a2d33;
+  color: #9a9ca4;
+}
+.ovl-head strong {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #9a9ca4;
+}
+/* The game's key: raised bevel, not a flat glyph button. */
+.ovl-fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #111317;
+  background: #26282d;
+  box-shadow:
+    inset 1px 1px 0 #4a4c54,
+    inset -1px -1px 0 #17191d;
+  color: #e8e9ee;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ovl-fold:hover {
+  background: #2d2f35;
+  color: #fff;
+}
+.ovl-filter {
+  flex: none;
+  height: 24px;
+  margin: 3px 7px 7px;
+  padding: 0 6px;
+  border: 1px solid #a0a0a0;
+  background: #000;
+  color: #e8e9ee;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.ovl-filter::placeholder {
+  color: #6a6c74;
+}
+.ovl-filter:focus {
+  border-color: #e0e0e0;
+}
+.ovl-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 6px;
+}
+.ovl-section {
+  border-bottom: 1px solid #0c0d10;
+}
+.ovl-sec {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 20px;
+  padding: 0 8px;
+  border: 0;
+  background: #2a2d33;
+  color: #e8e9ee;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.ovl-sec:hover {
+  background: #30333a;
+}
+.ovl-tri {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #9a9ca4;
+  transition: transform 0.12s;
+}
+.ovl-sec[aria-expanded="true"] .ovl-tri {
+  transform: rotate(90deg);
+}
+.ovl-sec-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e8e9ee;
+}
+.ovl-sec[data-section="inputs"] .ovl-sec-name {
+  color: #78b6f4;
+}
+.ovl-sec[data-section="outputs"] .ovl-sec-name {
+  color: #f59a5c;
+}
+.ovl-sec-count {
+  padding: 0 4px;
+  height: 14px;
+  background: #353942;
+  color: #a3a3a3;
+  font-size: 13px;
+  line-height: 14px;
+}
+.ovl-rows {
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+}
+.ovl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 20px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.ovl-row:hover {
+  background: rgba(232, 179, 74, 0.1);
+}
+/* A 20 px row holds a 20 px icon: the largest art that fits without changing the row height. */
+.ovl-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ovl-icon img,
+.ovl-icon-art,
+.ovl-icon > * {
+  max-width: 20px;
+  max-height: 20px;
+}
+.ovl-icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.ovl-icon-blank {
+  width: 10px;
+  height: 10px;
+  background: #3a3f46;
+  border-radius: 2px;
+}
+.ovl-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e8e9ee;
+}
+.ovl-rate {
+  flex: none;
+  color: #e8e9ee;
+  font-variant-numeric: tabular-nums;
+}
+.ovl-section[data-section="inputs"] .ovl-rate {
+  color: #78b6f4;
+}
+.ovl-section[data-section="outputs"] .ovl-rate {
+  color: #f59a5c;
+}
+.ovl-rate small {
+  color: #9a9ca4;
+  font-size: 13px;
+}
+.ovl-meta {
+  flex: none;
+  margin-left: auto;
+  color: #9a9ca4;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ovl-empty {
+  padding: 3px 8px 3px 22px;
+  color: #9a9ca4;
+}
+.ovl-foot {
+  padding: 5px 8px;
+  border-top: 1px solid #0c0d10;
+  color: #6a6c74;
+  font-size: 13px;
+}
+.ovl-machine-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 5px;
+  background: #2a2d33;
+}
+.ovl-machine-header .ovl-sec {
+  flex: 1;
+  width: auto;
+  padding-right: 0;
+  white-space: nowrap;
+}
+.ovl-machine-header .ovl-sec-name {
+  flex: none;
+}
+.ovl-machine-total {
+  white-space: nowrap;
+  color: #aeb3bf;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ovl-machine-header .ovl-power-mode {
+  width: auto;
+  min-width: 34px;
+  height: 18px;
+  padding: 0 3px;
+  font-size: 11px;
+}
+.ovl-machine-entry {
+  padding: 2px 0;
+}
+.ovl-machine-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.ovl-machine-title .ovl-overview-machine-icon {
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+}
+
+.ovl-machine-title .ovl-overview-machine-icon img {
+  flex: none;
+  max-width: none;
+  max-height: none;
+}
+
+.ovl-machine-variant {
+  padding-left: 34px;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  color: #aeb3bf;
+  cursor: pointer;
+}
+
+.ovl-machine-variant .energy-controls {
+  margin-left: 0;
+  gap: 2px;
+}
+.ovl-field-size { display: inline-flex; align-items: center; gap: 3px; }
+
+.ovl-machine-variant .cc-chip {
+  min-width: 0;
+  height: 16px;
+  line-height: 14px;
+  padding: 0 4px;
+}
+
+.ovl-machine-draw {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ovl-machine-count {
+  margin-left: auto;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ovl-machine-count:hover {
+  color: #fff;
+}

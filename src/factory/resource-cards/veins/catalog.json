@@ -1,0 +1,2972 @@
+{
+  "provenance": {
+    "url": "https://github.com/GTNewHorizons/GT5-Unofficial/blob/cec0f968ed521d4c9d8631667fa7f4f72b836941/src/main/java/gregtech/api/enums/OreMixes.java",
+    "sha256": "cfefa4044396691afb430b187a822fa19fa292e8582c03e43cd67d652eb72384"
+  },
+  "definitions": [
+    {
+      "id": "naquadah",
+      "label": "硅岩矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5324",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5324",
+          "name": "粗硅岩矿石",
+          "weight": 6
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5326",
+          "name": "粗富集硅岩矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "lignite",
+      "label": "褐煤矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5538",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5538",
+          "name": "粗褐煤矿石",
+          "weight": 6
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5535",
+          "name": "粗煤矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "coal",
+      "label": "煤矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5535",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5535",
+          "name": "粗煤矿石",
+          "weight": 6
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5538",
+          "name": "粗褐煤矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "magnetite",
+      "label": "磁铁矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5032",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5870",
+          "name": "粗磁铁矿矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5032",
+          "name": "粗铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5923",
+          "name": "粗钒磁铁矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "label": "金矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5870",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5870",
+          "name": "粗磁铁矿矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5923",
+          "name": "粗钒磁铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5086",
+          "name": "粗金矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "iron",
+      "label": "铁矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5930",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5930",
+          "name": "粗棕褐铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5931",
+          "name": "粗黄褐铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5917",
+          "name": "粗带状铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5871",
+          "name": "粗孔雀石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "cassiterite",
+      "label": "锡石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5057",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5057",
+          "name": "粗锡矿石",
+          "weight": 5
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5824",
+          "name": "粗锡石矿石",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "tetrahedrite",
+      "label": "黝铜矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5840",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5840",
+          "name": "粗黝铜矿矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5035",
+          "name": "粗铜矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5945",
+          "name": "粗辉锑矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "netherquartz",
+      "label": "下界石英矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5522",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5522",
+          "name": "粗下界石英矿石",
+          "weight": 6
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5523",
+          "name": "粗石英岩矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "sulfur",
+      "label": "硫矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5022",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5022",
+          "name": "粗硫矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5834",
+          "name": "粗黄铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5839",
+          "name": "粗闪锌矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "copper",
+      "label": "铜矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5855",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5855",
+          "name": "粗黄铜矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5032",
+          "name": "粗铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5834",
+          "name": "粗黄铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5035",
+          "name": "粗铜矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "bauxite",
+      "label": "铝土矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5822",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5822",
+          "name": "粗铝土矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5918",
+          "name": "粗钛铁矿矿石",
+          "weight": 3
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5019",
+          "name": "粗铝矿石",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "salts",
+      "label": "盐矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5944",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5944",
+          "name": "粗岩盐矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5817",
+          "name": "粗盐矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5907",
+          "name": "粗锂云母矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5920",
+          "name": "粗锂辉石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "redstone",
+      "label": "红石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5810",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5810",
+          "name": "粗红石矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5502",
+          "name": "粗红宝石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5826",
+          "name": "粗朱砂矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "soapstone",
+      "label": "皂石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5877",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5877",
+          "name": "粗皂石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5902",
+          "name": "粗滑石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5933",
+          "name": "粗海绿石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5909",
+          "name": "粗镍黄铁矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "nickel",
+      "label": "镍矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5906",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5906",
+          "name": "粗硅镁镍矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5034",
+          "name": "粗镍矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5827",
+          "name": "粗辉钴矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5909",
+          "name": "粗镍黄铁矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "platinum",
+      "label": "铂矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5828",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5828",
+          "name": "粗硫铂矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5052",
+          "name": "粗钯矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5085",
+          "name": "粗铂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5084",
+          "name": "粗铱矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "pitchblende",
+      "label": "沥青铀矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5873",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5873",
+          "name": "粗沥青铀矿矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5922",
+          "name": "粗晶质铀矿矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "monazite",
+      "label": "独居石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5905",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5905",
+          "name": "粗氟碳镧铈矿矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5520",
+          "name": "粗独居石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5067",
+          "name": "粗钕矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "molybdenum",
+      "label": "钼矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5882",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5882",
+          "name": "粗钼铅矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5942",
+          "name": "粗辉钼矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5048",
+          "name": "粗钼矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5883",
+          "name": "粗钼钙矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "tungstate",
+      "label": "钨酸锂矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5910",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5910",
+          "name": "粗白钨矿矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5841",
+          "name": "粗钨酸锂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5006",
+          "name": "粗锂矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "sapphire",
+      "label": "蓝宝石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5820",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5820",
+          "name": "粗铁铝榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5835",
+          "name": "粗镁铝榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5503",
+          "name": "粗蓝宝石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5504",
+          "name": "粗绿色蓝宝石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "manganese",
+      "label": "锰矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5831",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5831",
+          "name": "粗钙铝榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5838",
+          "name": "粗锰铝榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5943",
+          "name": "粗软锰矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5921",
+          "name": "粗钽铁矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "quartz",
+      "label": "石英矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5523",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5523",
+          "name": "粗石英岩矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5904",
+          "name": "粗重晶石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5516",
+          "name": "粗赛特斯石英矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "diamond",
+      "label": "钻石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5865",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5865",
+          "name": "粗石墨矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5500",
+          "name": "粗钻石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5535",
+          "name": "粗煤矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "olivine",
+      "label": "橄榄石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5927",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5927",
+          "name": "粗膨润土矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5908",
+          "name": "粗菱镁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5505",
+          "name": "粗橄榄石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5933",
+          "name": "粗海绿石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "apatite",
+      "label": "磷灰石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5530",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5530",
+          "name": "粗磷灰石矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5534",
+          "name": "粗磷酸三钙矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5607",
+          "name": "粗烧绿石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "galena",
+      "label": "方铅矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5830",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5830",
+          "name": "粗方铅矿矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5054",
+          "name": "粗银矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5089",
+          "name": "粗铅矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "lapis",
+      "label": "青金石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5524",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5524",
+          "name": "粗蓝金石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5525",
+          "name": "粗方钠石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5526",
+          "name": "粗青金石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5823",
+          "name": "粗方解石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "beryllium",
+      "label": "铍矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5008",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5008",
+          "name": "粗铍矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5501",
+          "name": "粗绿宝石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5096",
+          "name": "粗钍矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "uranium",
+      "label": "铀矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5922",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5922",
+          "name": "粗晶质铀矿矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5098",
+          "name": "粗铀-238矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "oilsand",
+      "label": "油砂矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5878",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5878",
+          "name": "粗油砂矿石",
+          "weight": 7
+        }
+      ]
+    },
+    {
+      "id": "neutronium",
+      "label": "中子矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5129",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5129",
+          "name": "粗中子矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5319",
+          "name": "粗精金矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5324",
+          "name": "粗硅岩矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5028",
+          "name": "粗钛矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "coppertin",
+      "label": "蛭石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5855",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5855",
+          "name": "粗黄铜矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5932",
+          "name": "粗蛭石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5824",
+          "name": "粗锡石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5911",
+          "name": "粗明矾石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "titaniumchrome",
+      "label": "钛铁矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5918",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5918",
+          "name": "粗钛铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5825",
+          "name": "粗铬铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5842",
+          "name": "粗钙铬榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5925",
+          "name": "粗珍珠岩矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "mineralsand",
+      "label": "玄武岩矿砂矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5935",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5935",
+          "name": "粗玄武岩矿砂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5936",
+          "name": "粗花岗岩矿砂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5928",
+          "name": "粗漂白土矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5934",
+          "name": "粗石膏矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "garnettin",
+      "label": "石榴石/锡石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5937",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5937",
+          "name": "粗锡石矿砂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5938",
+          "name": "粗石榴石矿砂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5946",
+          "name": "粗石棉矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5948",
+          "name": "粗硅藻土矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "kaolinitezeolite",
+      "label": "高岭石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5929",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5929",
+          "name": "粗高岭石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5916",
+          "name": "粗沸石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5928",
+          "name": "粗漂白土矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5949",
+          "name": "粗海绿石矿砂矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "mica",
+      "label": "云母矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5924",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5924",
+          "name": "粗蓝晶石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5901",
+          "name": "粗云母矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5824",
+          "name": "粗锡石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5919",
+          "name": "粗铯榴石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "dolomite",
+      "label": "白云石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5914",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5914",
+          "name": "粗白云石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5915",
+          "name": "粗硅灰石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5903",
+          "name": "粗天然碱矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5821",
+          "name": "粗钙铁榴石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "platinumchrome",
+      "label": "钯矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5085",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5085",
+          "name": "粗铂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5030",
+          "name": "粗铬矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5828",
+          "name": "粗硫铂矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5052",
+          "name": "粗钯矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "iridiummytryl",
+      "label": "铱矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5034",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5034",
+          "name": "粗镍矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5084",
+          "name": "粗铱矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5052",
+          "name": "粗钯矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5331",
+          "name": "粗秘银矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "osmium",
+      "label": "锇矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5034",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5034",
+          "name": "粗镍矿石",
+          "weight": 3
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5083",
+          "name": "粗锇矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5084",
+          "name": "粗铱矿石",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "saltpeterelectrotine",
+      "label": "蓝石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5836",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5836",
+          "name": "粗硝石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5948",
+          "name": "粗硅藻土矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5812",
+          "name": "粗蓝石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5911",
+          "name": "粗明矾石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "desh",
+      "label": "戴斯矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5884",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5884",
+          "name": "粗戴斯矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5910",
+          "name": "粗白钨矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5841",
+          "name": "粗钨酸锂矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "draconium",
+      "label": "龙矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5975",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5975",
+          "name": "粗龙矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5812",
+          "name": "粗蓝石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5537",
+          "name": "粗玉矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5529",
+          "name": "粗温特姆矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "quantium",
+      "label": "量子矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5391",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5391",
+          "name": "粗量子矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5509",
+          "name": "粗紫水晶矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5375",
+          "name": "粗金红石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5382",
+          "name": "粗阿迪特矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "callistoice",
+      "label": "木卫四冰矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5389",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5389",
+          "name": "粗木卫四冰矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5507",
+          "name": "粗黄玉矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5513",
+          "name": "粗蓝黄玉矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5485",
+          "name": "粗神秘蓝金矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "mytryl",
+      "label": "秘银矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5387",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5387",
+          "name": "粗深空秘银矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5511",
+          "name": "粗碧玉矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5952",
+          "name": "粗暗影秘银矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5489",
+          "name": "粗胶木矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ledox",
+      "label": "深铅矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5390",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5390",
+          "name": "粗深铅矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5510",
+          "name": "粗蛋白石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5966",
+          "name": "粗山铜矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5488",
+          "name": "粗褐铜矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "oriharukon",
+      "label": "奥利哈钢矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5393",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5393",
+          "name": "粗奥利哈钢矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5508",
+          "name": "粗坦桑石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5951",
+          "name": "粗幽冥剧毒结晶矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5900",
+          "name": "粗芒硝矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "blackplutonium",
+      "label": "黑钚矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5388",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5388",
+          "name": "粗黑钚矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5527",
+          "name": "粗红石榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5528",
+          "name": "粗黄石榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5941",
+          "name": "粗硼砂矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "infusedgold",
+      "label": "注魔金矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5086",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5086",
+          "name": "粗金矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5323",
+          "name": "粗注魔金矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5085",
+          "name": "粗铂矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "niobium",
+      "label": "铌矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5047",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5047",
+          "name": "粗铌矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5045",
+          "name": "粗钇矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5037",
+          "name": "粗镓矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "tungstenirons",
+      "label": "钨矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5081",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5081",
+          "name": "粗钨矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.blockores2@2020",
+          "name": "生硅矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5829",
+          "name": "粗深渊铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5336",
+          "name": "粗暗影铁矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "uraniumgtnh",
+      "label": "钍矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5096",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5096",
+          "name": "粗钍矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5098",
+          "name": "粗铀-238矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5101",
+          "name": "粗钚-241矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5097",
+          "name": "粗铀-235矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "vanadiumgold",
+      "label": "钒矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5029",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5029",
+          "name": "粗钒矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5870",
+          "name": "粗磁铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5086",
+          "name": "粗金矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5030",
+          "name": "粗铬矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "netherstar",
+      "label": "下界之星矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5938",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5938",
+          "name": "粗石榴石矿砂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5506",
+          "name": "粗下界之星矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5527",
+          "name": "粗红石榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5528",
+          "name": "粗黄石榴石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "garnet",
+      "label": "石榴石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5527",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5527",
+          "name": "粗红石榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5528",
+          "name": "粗黄石榴石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5912",
+          "name": "粗白石棉矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5913",
+          "name": "粗雄黄矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "rareearth",
+      "label": "稀土矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5055",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5055",
+          "name": "粗镉矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5062",
+          "name": "粗铯矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5064",
+          "name": "粗镧矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5065",
+          "name": "粗铈矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "richnuclear",
+      "label": "钚矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5098",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5098",
+          "name": "粗铀-238矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5100",
+          "name": "粗钚-239矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5096",
+          "name": "粗钍矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "heavypentele",
+      "label": "砷矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5039",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5039",
+          "name": "粗砷矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5090",
+          "name": "粗铋矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5058",
+          "name": "粗锑矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "europa",
+      "label": "菱镁矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5908",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5908",
+          "name": "粗菱镁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5917",
+          "name": "粗带状铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5022",
+          "name": "粗硫矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5510",
+          "name": "粗蛋白石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "europacore",
+      "label": "铬矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5030",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5030",
+          "name": "粗铬矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5841",
+          "name": "粗钨酸锂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5048",
+          "name": "粗钼矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5031",
+          "name": "粗锰矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "secondlanthanid",
+      "label": "钐矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5069",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5069",
+          "name": "粗钐矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5067",
+          "name": "粗钕矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5956",
+          "name": "粗熔火之石矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "quartzspace",
+      "label": "石英矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5523",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5523",
+          "name": "粗石英岩矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5904",
+          "name": "粗重晶石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5516",
+          "name": "粗赛特斯石英矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "rutile",
+      "label": "金红石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5375",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5375",
+          "name": "粗金红石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5028",
+          "name": "粗钛矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5822",
+          "name": "粗铝土矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5340",
+          "name": "粗陨铁矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "tfgalena",
+      "label": "冰晶石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5830",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5830",
+          "name": "粗方铅矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5054",
+          "name": "粗银矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5089",
+          "name": "粗铅矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5699",
+          "name": "粗冰晶石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "luvtantalite",
+      "label": "软锰矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5943",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5943",
+          "name": "粗软锰矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5530",
+          "name": "粗磷灰石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5921",
+          "name": "粗钽铁矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5607",
+          "name": "粗烧绿石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "certusquartz",
+      "label": "赛特斯石英矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5516",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5516",
+          "name": "粗赛特斯石英矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5517",
+          "name": "粗充能赛特斯石英矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5939",
+          "name": "粗石英矿砂矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "infinitycatalyst",
+      "label": "无尽催化剂矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5129",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5129",
+          "name": "粗中子矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5319",
+          "name": "粗精金矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5394",
+          "name": "粗无尽催化剂矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5395",
+          "name": "粗基岩矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "cosmicneutronium",
+      "label": "宇宙中子态素矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5129",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5129",
+          "name": "粗中子矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5982",
+          "name": "粗宇宙中子态素矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5388",
+          "name": "粗黑钚矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5395",
+          "name": "粗基岩矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "dilithium",
+      "label": "双锂矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5515",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5515",
+          "name": "粗双锂矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5398",
+          "name": "粗神秘水晶矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5529",
+          "name": "粗温特姆矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "naquadria",
+      "label": "超能硅岩矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5324",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5324",
+          "name": "粗硅岩矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5326",
+          "name": "粗富集硅岩矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5327",
+          "name": "粗超能硅岩矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5868",
+          "name": "粗三元金属矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "awakeneddraconium",
+      "label": "觉醒龙矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5975",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5975",
+          "name": "粗龙矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5976",
+          "name": "粗觉醒龙矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5506",
+          "name": "粗下界之星矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "tengam",
+      "label": "镃矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5110",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5110",
+          "name": "粗生镃矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5812",
+          "name": "粗蓝石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5069",
+          "name": "粗钐矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp0",
+      "label": "GTPP0矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5032",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5032",
+          "name": "粗铁矿石",
+          "weight": 7
+        }
+      ]
+    },
+    {
+      "id": "gtpp1",
+      "label": "GTPP1矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawagarditecd",
+      "ores": [
+        {
+          "id": "miscutils:orerawagarditecd",
+          "name": "粗钇砷铜矿（Cd）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawagarditela",
+          "name": "粗钇砷铜矿（La）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawdemicheleitebr",
+          "name": "粗溴硫铋（Br）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawirarsite",
+          "name": "粗硫砷铱矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp2",
+      "label": "GTPP2矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawagarditend",
+      "ores": [
+        {
+          "id": "miscutils:orerawagarditend",
+          "name": "粗钇砷铜矿（Nd）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawagarditey",
+          "name": "粗钇砷铜矿（Y）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawkashinite",
+          "name": "粗硫铑铱矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawcerite",
+          "name": "粗铈硅石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp3",
+      "label": "GTPP3矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawcerite",
+      "ores": [
+        {
+          "id": "miscutils:orerawcerite",
+          "name": "粗铈硅石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawnichromite",
+          "name": "粗镍铬矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawxenotime",
+          "name": "粗磷钇矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawhibonite",
+          "name": "粗黑铝钙石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp4",
+      "label": "GTPP4矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawgeikielite",
+      "ores": [
+        {
+          "id": "miscutils:orerawgeikielite",
+          "name": "粗镁钛矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5699",
+          "name": "粗冰晶石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawgadolinitece",
+          "name": "粗硅铍钇矿（Ce）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawagarditend",
+          "name": "粗钇砷铜矿（Nd）矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp5",
+      "label": "GTPP5矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawhibonite",
+      "ores": [
+        {
+          "id": "miscutils:orerawhibonite",
+          "name": "粗黑铝钙石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawyttrialite",
+          "name": "粗硅钍钇矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawzirconolite",
+          "name": "粗钛锆酸钙矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawcerite",
+          "name": "粗铈硅石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp6",
+      "label": "GTPP6矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawxenotime",
+      "ores": [
+        {
+          "id": "miscutils:orerawxenotime",
+          "name": "粗磷钇矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawzirkelite",
+          "name": "粗钛锆钍矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawcrocoite",
+          "name": "粗赤铅矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawirarsite",
+          "name": "粗硫砷铱矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp7",
+      "label": "GTPP7矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawhoneaite",
+      "ores": [
+        {
+          "id": "miscutils:orerawhoneaite",
+          "name": "粗碲化金铊矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawmiessiite",
+          "name": "粗钯碲硒矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawsamarskitey",
+          "name": "粗铌钇矿（Y）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawsamarskiteyb",
+          "name": "粗铌钇矿（Yb）矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp8",
+      "label": "GTPP8矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawtitanite",
+      "ores": [
+        {
+          "id": "miscutils:orerawtitanite",
+          "name": "粗榍石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawzimbabweite",
+          "name": "粗钛铌铅钠石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawzircon",
+          "name": "粗锆石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawflorencite",
+          "name": "粗磷铝铈矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp9",
+      "label": "GTPP9矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawlanthanitece",
+      "ores": [
+        {
+          "id": "miscutils:orerawlanthanitece",
+          "name": "粗镧石（Ce）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawfluoritef",
+          "name": "粗氟石（F）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawlafossaite",
+          "name": "粗铊盐矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawflorencite",
+          "name": "粗磷铝铈矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp10",
+      "label": "GTPP10矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawgeikielite",
+      "ores": [
+        {
+          "id": "miscutils:orerawgeikielite",
+          "name": "粗镁钛矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawyttrocerite",
+          "name": "粗铈钇矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawlanthanitela",
+          "name": "粗镧石（La）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawbaritera",
+          "name": "粗重晶石（Ra）矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp11",
+      "label": "GTPP11矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawfluoritef",
+      "ores": [
+        {
+          "id": "miscutils:orerawfluoritef",
+          "name": "粗氟石（F）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawkashinite",
+          "name": "粗硫铑铱矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawzircon",
+          "name": "粗锆石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5699",
+          "name": "粗冰晶石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp12",
+      "label": "GTPP12矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawcerite",
+      "ores": [
+        {
+          "id": "miscutils:orerawcerite",
+          "name": "粗铈硅石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawalburnite",
+          "name": "粗硫碲金锗矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawmiessiite",
+          "name": "粗钯碲硒矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawhibonite",
+          "name": "粗黑铝钙石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp13",
+      "label": "GTPP13矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5699",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5699",
+          "name": "粗冰晶石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawbaritera",
+          "name": "粗重晶石（Ra）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawhoneaite",
+          "name": "粗碲化金铊矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawflorencite",
+          "name": "粗磷铝铈矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp14",
+      "label": "GTPP14矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawdemicheleitebr",
+      "ores": [
+        {
+          "id": "miscutils:orerawdemicheleitebr",
+          "name": "粗溴硫铋（Br）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawperroudite",
+          "name": "粗溴硫银汞矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawirarsite",
+          "name": "粗硫砷铱矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawbaritera",
+          "name": "粗重晶石（Ra）矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp15",
+      "label": "GTPP15矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawfluorcaphite",
+      "ores": [
+        {
+          "id": "miscutils:orerawfluorcaphite",
+          "name": "粗氟碳铈矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawlafossaite",
+          "name": "粗铊盐矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawgadolinitece",
+          "name": "粗硅铍钇矿（Ce）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawgadolinitey",
+          "name": "粗硅铍钇矿（Y）矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp16",
+      "label": "GTPP16矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawyttrocerite",
+      "ores": [
+        {
+          "id": "miscutils:orerawyttrocerite",
+          "name": "粗铈钇矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawlepersonnite",
+          "name": "粗莱普生石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawlautarite",
+          "name": "粗碘钙石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawfluoritef",
+          "name": "粗氟石（F）矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp17",
+      "label": "GTPP17矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawflorencite",
+      "ores": [
+        {
+          "id": "miscutils:orerawflorencite",
+          "name": "粗磷铝铈矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawlautarite",
+          "name": "粗碘钙石矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawsamarskiteyb",
+          "name": "粗铌钇矿（Yb）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawpolycrase",
+          "name": "粗锗铀钇矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp18",
+      "label": "GTPP18矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawgadolinitece",
+      "ores": [
+        {
+          "id": "miscutils:orerawgadolinitece",
+          "name": "粗硅铍钇矿（Ce）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawgadolinitey",
+          "name": "粗硅铍钇矿（Y）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawagarditela",
+          "name": "粗钇砷铜矿（La）矿石",
+          "weight": 2
+        },
+        {
+          "id": "miscutils:orerawagarditecd",
+          "name": "粗钇砷铜矿（Cd）矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gtpp19",
+      "label": "GTPP19矿脉",
+      "total": 100000,
+      "coverId": "miscutils:orerawrunite",
+      "ores": [
+        {
+          "id": "miscutils:orerawrunite",
+          "name": "粗虚恩矿石",
+          "weight": 7
+        }
+      ]
+    },
+    {
+      "id": "ross128.Thorianit",
+      "label": "方钍石矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@18",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@18",
+          "name": "粗方钍石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5922",
+          "name": "粗晶质铀矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5907",
+          "name": "粗锂云母矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5920",
+          "name": "粗锂辉石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128.carbon",
+      "label": "石墨矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5865",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5865",
+          "name": "粗石墨矿石",
+          "weight": 3
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5500",
+          "name": "粗钻石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5535",
+          "name": "粗煤矿石",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "ross128.bismuth",
+      "label": "铋矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@2",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@2",
+          "name": "粗辉铋矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5945",
+          "name": "粗辉锑矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5090",
+          "name": "粗铋矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@1",
+          "name": "粗泡铋矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128.TurmalinAlkali",
+      "label": "铝电气石矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@9",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@9",
+          "name": "粗铝电气石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@5",
+          "name": "粗氟铁电气石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@7",
+          "name": "粗铬铝电气石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@8",
+          "name": "粗钒镁电气石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128.Roquesit",
+      "label": "硫铟铜矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@10",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@10",
+          "name": "粗砷黄铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@11",
+          "name": "粗钨铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@12",
+          "name": "粗斜方砷铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@13",
+          "name": "粗硫铟铜矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128.Tungstate",
+      "label": "白钨矿矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@11",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@11",
+          "name": "粗钨铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@17",
+          "name": "粗钨酸锰矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@12",
+          "name": "粗斜方砷铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5910",
+          "name": "粗白钨矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128.CopperSulfits",
+      "label": "久辉铜矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@16",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@16",
+          "name": "粗久辉铜矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@14",
+          "name": "粗斑铜矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@15",
+          "name": "粗硫铋铜矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5840",
+          "name": "粗黝铜矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128.Forsterit",
+      "label": "镁橄榄石矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@24",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@24",
+          "name": "粗镁橄榄石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@23",
+          "name": "粗铁橄榄石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@26",
+          "name": "粗红钒铅锌矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@27",
+          "name": "粗橙钒铅铜矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128.Hedenbergit",
+      "label": "钙铁辉石矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@25",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@25",
+          "name": "粗钙铁辉石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@23",
+          "name": "粗铁橄榄石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@26",
+          "name": "粗红钒铅锌矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@27",
+          "name": "粗橙钒铅铜矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128.RedZircon",
+      "label": "红锆石矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@23",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@23",
+          "name": "粗铁橄榄石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@29",
+          "name": "粗红铬云母矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@19",
+          "name": "粗红锆石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@28",
+          "name": "粗绿铬云母矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128ba.tib",
+      "label": "泰伯利亚矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@89",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@89",
+          "name": "粗泰伯利亚矿石",
+          "weight": 4
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5326",
+          "name": "粗富集硅岩矿石",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "ross128ba.Tungstate",
+      "label": "白钨矿矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@11",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@11",
+          "name": "粗钨铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@17",
+          "name": "粗钨酸锰矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@12",
+          "name": "粗斜方砷铁矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5910",
+          "name": "粗白钨矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128ba.bart",
+      "label": "BArTiMaEuSNeK矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@43",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@43",
+          "name": "粗BArTiMaEuSNeK矿石",
+          "weight": 7
+        }
+      ]
+    },
+    {
+      "id": "ross128ba.TurmalinAlkali",
+      "label": "铝电气石矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@9",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@9",
+          "name": "粗铝电气石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@5",
+          "name": "粗氟铁电气石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@7",
+          "name": "粗铬铝电气石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@8",
+          "name": "粗钒镁电气石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128ba.Amethyst",
+      "label": "紫水晶矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5509",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5509",
+          "name": "粗紫水晶矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5505",
+          "name": "粗橄榄石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@35",
+          "name": "粗堇云石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@25",
+          "name": "粗钙铁辉石矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128ba.CopperSulfits",
+      "label": "久辉铜矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@16",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@16",
+          "name": "粗久辉铜矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@14",
+          "name": "粗斑铜矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@15",
+          "name": "粗硫铋铜矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5840",
+          "name": "粗黝铜矿矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128ba.RedZircon",
+      "label": "红锆石矿脉",
+      "total": 100000,
+      "coverId": "bartworks:gt.bwmetageneratedrawore@23",
+      "ores": [
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@23",
+          "name": "粗铁橄榄石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@29",
+          "name": "粗红铬云母矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@19",
+          "name": "粗红锆石矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@28",
+          "name": "粗绿铬云母矿石",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ross128ba.Fluorspar",
+      "label": "氟石矿脉",
+      "total": 100000,
+      "coverId": "gregtech:gt.metaitem.03@5830",
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5830",
+          "name": "粗方铅矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5839",
+          "name": "粗闪锌矿矿石",
+          "weight": 2
+        },
+        {
+          "id": "bartworks:gt.bwmetageneratedrawore@91",
+          "name": "粗氟石矿石",
+          "weight": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5904",
+          "name": "粗重晶石矿石",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "unavailable": [
+    {
+      "id": "aquaignis",
+      "label": "水/火蕴魔石矿脉",
+      "missing": ["InfusedWater", "InfusedFire"]
+    },
+    {
+      "id": "terraaer",
+      "label": "地/风蕴魔石矿脉",
+      "missing": ["InfusedEarth", "InfusedAir"]
+    },
+    {
+      "id": "perditioordo",
+      "label": "混沌/秩序蕴魔石矿脉",
+      "missing": ["InfusedEntropy", "InfusedOrder"]
+    },
+    {
+      "id": "nitrogenice",
+      "label": "NitrogenIce矿脉",
+      "missing": ["Nitrogen", "Ammonia", "Hydrogen"]
+    },
+    {
+      "id": "hydrocarbonice",
+      "label": "HydrocarbonIce矿脉",
+      "missing": ["Methane", "Hydrogen"]
+    },
+    {
+      "id": "carbonice",
+      "label": "CarbonIce矿脉",
+      "missing": ["CarbonDioxide", "Oxygen"]
+    },
+    {
+      "id": "hhoice",
+      "label": "HHOIce矿脉",
+      "missing": ["Oxygen", "Hydrogen"]
+    },
+    {
+      "id": "sulfurice",
+      "label": "SulfurIce矿脉",
+      "missing": ["SulfurDioxide", "Oxygen"]
+    }
+  ]
+}

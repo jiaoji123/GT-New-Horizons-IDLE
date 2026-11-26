@@ -1,0 +1,2105 @@
+import { GameMenu } from "../../app/shell/GameMenu";
+import { createBreedingField } from "../agriculture/breeding/core";
+import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, cropLinkAllowed, cropManagerDevice, cropManagerDevices, createCropManager, isCropFieldWire } from "../agriculture/breeding/crop-manager";
+import { INDUSTRIAL_FARM_ART, INDUSTRIAL_FARM_ITEM, INDUSTRIAL_FARM_NAME, createIndustrialFarm } from "../agriculture/breeding/industrial-farm";
+import { RenderBoundary } from "../../performance/RenderBoundary";
+import { clearPerformanceInteractions, markPerformanceInteraction, measurePerformance } from "../../performance/metrics";
+import { performanceScene } from "../../performance/PerformanceMonitor";
+import { WireTransportInstaller } from "../wires/WireTransportInstaller";
+import { FactoryLinkCard } from "../links/FactoryLinkCard";
+import { LINK_ADD, linkKey } from "../links/model";
+import { registerFactoryLinkWorld } from "../links/runtime";
+import { createPortal } from "react-dom";
+import { useCanvasKeyboardLock, useFactoryCanvasLoad } from "./useFactoryCanvasLoad";
+import { tuneProductionPower } from "../energy/production-power";
+import { Combine } from "lucide-react";
+import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
+import type { ArrangeInput, ArrangeResult } from "../../original/routing/board-arrange";
+import type { ArrangePhase, ArrangeReply, ArrangeRequest } from "./arrange.worker.ts";
+import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
+import { toggleDebugMode, useDebugMode } from "./debug-mode";
+import { BoardFps } from "./BoardFps";
+import { BoardTps } from "./BoardTps";
+import { getQuestProgress } from "../../quests/progress";
+import { useLanHost } from "../../lan/use-lan-host";
+import { packBoard, unpackBoard } from "../packs/board-actions";
+import type { LanCommand } from "../../lan/protocol";
+import { LanGuestActions } from "../../lan/guest-actions";
+import type { HostRoom } from "../../lan/protocol";
+import type { WorldSnapshot } from "../../saves/codec";
+import { ExplorationButton } from "../../exploration/ExplorationButton";
+import { LootGamesButton } from "../../loot-games/LootGamesButton";
+import { ProductionDiagnosticsMenu } from "./ProductionDiagnosticsMenu";
+import { WireDisplayMenu } from "./WireDisplayMenu";
+import { BoardDisplayTools } from "./BoardDisplayTools";
+import { AddCardMenu, type CardChoice } from "./AddCardMenu";
+import { defaultSource, ENERGY_SLOT } from "../energy/model";
+import { electricOutput } from "../energy/power-devices";
+import type { MenuAnchor } from "../../items/board-menu/MenuPortal";
+import { findConnectionSnap, isPointOverCard, nodePorts } from "../wires/snap";
+import { WireVisibilityProvider } from "../wires/WireVisibility";
+import type { FactoryCanvasCache } from "../wires/factory-canvas-cache";
+import { WireRoutes, useRoutes } from "../wires/routes";
+import { ResourceWire, ResourceConnectionLine } from "../wires/ResourceWire";
+import { CHEST_PORT, CRAFTING_STATION_PORT, isCraftingStationWire, normalizeConnection, readPort, wireStillFits, portId, type Wire } from "../wires/model";
+import { TransportController } from "../wires/transport";
+import { WireMenu, type WireMenuTarget } from "../wires/WireMenu";
+import { BufferCard } from "../wires/BufferCard";
+import { setWiringConnection, markWireDrop, WIRING_BOARD_CLASS } from "../../original/connection-drag";
+import { PortFlowHighlight } from "../wires/PortFlowHighlight";
+import "../wires/wires.css";
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
+import {
+  MiniMap,
+  ReactFlow,
+  ReactFlowProvider,
+  SelectionMode,
+  useNodesState,
+  useEdgesState,
+  applyNodeChanges,
+  applyEdgeChanges,
+  ConnectionMode,
+  useStoreApi,
+  type Connection,
+  useReactFlow,
+  type Viewport,
+  type ReactFlowInstance,
+  useKeyPress,
+  type NodeChange,
+  type EdgeChange,
+} from "@xyflow/react";
+import { useMachineCatalog } from "../machines/useMachineCatalog";
+import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, machineProfile } from "../machines/machine-recipes";
+import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
+import { MachineCard, type MachineNode } from "../machines/MachineCard";
+import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
+import { coalPlaceholder, FURNACE_FUEL_RESOURCE } from "../machines/furnace/furnace-fuels";
+import type { BoardSave } from "./persistence";
+import { registerWorldReader } from "../../saves/store";
+import { bumpWorldRevision } from "../../saves/world-revision";
+import { requiresConstruction } from "../machines/construction/construction";
+import { StructurePanel } from "../machines/StructurePanel";
+import { getInventory, setInventory } from "../../inventory/store";
+import { getInventoryPosition } from "../../inventory/position-store";
+import { useBoardCameraControls } from "../../original/board-camera-controls";
+import { GrainBackground, TiledBackground, RuledBackground } from "../../original/board-pattern";
+import { DEFAULT_BACKGROUND, type BoardBackground } from "./background";
+import { getCanvasTheme } from "../../original/canvas-themes";
+import { BOARD_MIN_ZOOM, boardMaxZoom } from "../../original/board-camera";
+import { emitBoardCameraMove } from "../../original/board-camera-signal";
+import { BOARD_GRID } from "../../original/board-grid";
+import { useResourcePaneVisibility } from "../../items/useResourcePaneVisibility";
+import { ResourceIndexPane } from "../../items/ResourceIndexPane";
+import { isEditableKeyboardTarget } from "../../original/keyboard";
+import { RecipeBrowser } from "../../recipes/browser/RecipeBrowser";
+import { PixelIcon, PixelBolt } from "../../items/chrome/pixel-icons";
+import { PowerPicker, type PickedPowerSource } from "../power/PowerPicker";
+import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../power/placement";
+import { getPowerStructureArt } from "../power/structure-art";
+import { RAILCRAFT_BOILER_ID } from "../power/railcraft-structure";
+import { useUiScale } from "../../original/ui-scale";
+import { BoardContextMenu, BOARD_CONTEXT_EVENT, type ContextTarget } from "./BoardContextMenu";
+import { SelectionHandoffController } from "../../original/SelectionHandoffController";
+import { NodeDetailController } from "../../original/NodeDetailController";
+import { VeinCard } from "../resource-cards/veins/VeinCard";
+import { VEIN_DEFINITIONS, UNAVAILABLE_VEINS, veinDefinition } from "../resource-cards/veins/definitions";
+import { createVein } from "../resource-cards/veins/vein-core";
+import { PlantCard } from "../agriculture/PlantCard";
+import { createPlant } from "../agriculture/plant-core";
+import { dimensionLabels, type ResourceDimension } from "../agriculture/dimension-resources";
+import { DEFAULT_PLANT, dimensionDefinitions } from "../agriculture/definitions";
+import { OilCard } from "../resource-cards/oil/OilCard";
+import { createOil } from "../resource-cards/oil/oil-core";
+import { FluidBufferCard } from "../containers/fluids/FluidBufferCard";
+import { PowerBufferCard } from "../power/PowerBufferCard";
+import { WaterCard } from "../resource-cards/water/WaterCard";
+import { WATER_TANK_ART, WATER_TANK_CHOICE, WATER_TANK_WALL_ITEM } from "../resource-cards/water/water-core";
+import { PackCard } from "../packs/PackCard";
+import { TrashCard } from "../containers/trash/TrashCard";
+import { OverviewRail } from "../overview/OverviewRail";
+import {
+  MAIN_BOARD,
+  refreshFactories,
+  type PackState,
+} from "../packs/pack-core";
+import type { BoardNode } from "./node-types";
+import { InventoryPanel } from "../../inventory/InventoryPanel";
+import { ChestCard } from "../containers/chests/ChestCard";
+import { CHESTS, chestForItem } from "../containers/chests/chests";
+import { WorldNodeAccess, WorldNodes } from "./world-nodes";
+import { aeTargetIds } from "../../ae/networks/factory-links";
+import { LocateBoardNode } from "./locate-node";
+import { AssemblerCard } from "../../ae/crafting/AssemblerCard";
+import { emptyAssemblyGroup, orderUses } from "../../ae/crafting/assembler";
+import { AECard } from "../../ae/networks/AECard";
+import { AEOverlay } from "../../ae/networks/AEOverlay";
+import { aeRouteWires, AECableController } from "../../ae/networks/cables";
+import { AERecoveryPanel } from "../../ae/storage/AERecoveryPanel";
+import { createAE, type AENode } from "../../ae/storage/model";
+import { archiveCores } from "../../ae/storage/recovery";
+import { withOffscreenShell } from "../../original/virtual/OffscreenCard";
+const nodeTypes = {
+  machine: withOffscreenShell<MachineNode>(MachineCard, ({ data }) => !!data.aePatterns?.installed),
+  vein: VeinCard,
+  buffer: BufferCard,
+  plant: PlantCard,
+  oil: OilCard,
+  tank: FluidBufferCard,
+  power: PowerBufferCard,
+  water: WaterCard,
+  pack: PackCard,
+  factoryLink: FactoryLinkCard,
+  trash: TrashCard,
+  chest: ChestCard,
+  ae: AECard,
+  assembler: AssemblerCard,
+};
+const edgeTypes = { resource: ResourceWire };
+const GRID: [number, number] = [BOARD_GRID, BOARD_GRID];
+const FLOW_PRO_OPTIONS = { hideAttribution: true };
+const INITIAL: BoardNode[] = [
+  {
+    id: "first-machine",
+    type: "machine",
+    position: { x: 240, y: 180 },
+    data: { title: "熔炉", machineItemId: DEFAULT_MACHINE_ITEM },
+    dragHandle: undefined,
+  },
+];
+type BoardProps = { initial: BoardSave; canvasCache?: FactoryCanvasCache; saveId: string; factoryId?: string; factoryName?: string; room?: HostRoom; lanControl?: React.ReactNode; onManageRoom?: () => void;
+  lanInventories?: WorldSnapshot["lanInventories"]; remoteWorld?: BoardSave };
+
+function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, lanControl, onManageRoom, lanInventories, remoteWorld }: BoardProps) {
+  const guest = useContext(LanGuestActions);
+  const factoryScope = factoryId && factoryId !== "main" ? `${saveId}:${factoryId}` : saveId;
+  const flowStore = useStoreApi<BoardNode, Wire>();
+  const [wireMenu, setWireMenu] = useState<WireMenuTarget>();
+  const wireStart = useRef<{ x: number; y: number } | null>(null);
+  const cameraSettle = useRef<number | undefined>(undefined);
+  const wireOrigin = useRef<{ nodeId: string; handleId: string } | null>(null);
+  const { machines, error: machineError } = useMachineCatalog();
+  const [powerChoices, setPowerChoices] = useState<PickedPowerSource[]>();
+  useEffect(() => {
+    let mounted = true;
+    void loadPowerPlacementChoices().then((choices) => { if (mounted) setPowerChoices(choices); }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
+  const [machineItemId, setMachineItemId] = useState(DEFAULT_MACHINE_ITEM);
+  const [veinId, setVeinId] = useState("magnetite");
+  // A single owner prevents machine and vein pickers from remaining open together.
+  const debugMode = useDebugMode();
+  const [debugOpen, setDebugOpen] = useState(false);
+  const debugRef = useRef<HTMLDivElement>(null);
+  const [addMenu, setAddMenu] = useState<{ kind: "machine" | "vein"; anchor: MenuAnchor }>();
+  const changeAddMenu = (kind: "machine" | "vein", anchor?: MenuAnchor) =>
+    setAddMenu((current) =>
+      anchor ? { kind, anchor } : current?.kind === kind ? undefined : current,
+    );
+  const machineChoices = useMemo<readonly CardChoice[]>(
+    () => [
+      { id: WORKBENCH_ITEM, itemId: WORKBENCH_ITEM, label: "工作台" },
+      { id: CRAFTING_STATION_ITEM, itemId: CRAFTING_STATION_ITEM, label: "合成站" },
+      ...cropManagerDevices.map((device) => ({ ...device, itemId: device.id, searchText: `Crop Manager ${device.voltage}` })),
+      { id: INDUSTRIAL_FARM_ITEM, itemId: INDUSTRIAL_FARM_ITEM, label: INDUSTRIAL_FARM_NAME, art: INDUSTRIAL_FARM_ART, searchText: "Industrial Farm" },
+      {
+        id: WATER_TANK_CHOICE,
+        itemId: WATER_TANK_WALL_ITEM,
+        label: "集水器",
+        art: WATER_TANK_ART,
+        searchText: "集水器 water tank 水 无限",
+      },
+      ...CHESTS.map((chest) => ({
+        id: chest.id,
+        label: chest.label,
+        art: chest.art,
+        searchText: `箱子 chest ${chest.searchText} ${chest.slots}`,
+      })),
+      ...(machines.length
+        ? machines.filter((machine) => machine.itemId !== CRAFTING_STATION_ITEM && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
+            id: machine.itemId,
+            itemId: machine.itemId,
+            label: machine.label,
+            art: machine.structureArt,
+            searchText: [machine.resource.displayName, ...machine.recipeMaps].join(" "),
+          }))
+        : [{ id: DEFAULT_MACHINE_ITEM, itemId: DEFAULT_MACHINE_ITEM, label: "熔炉" }]),
+    ],
+    [machines],
+  );
+  const veinChoices = useMemo<readonly CardChoice[]>(
+    () => [
+      ...VEIN_DEFINITIONS.map((vein) => ({
+        id: vein.id,
+        label: vein.label,
+        itemId: vein.coverId,
+        searchText: vein.ores.map((ore) => ore.name).join(" "),
+      })),
+      ...UNAVAILABLE_VEINS.map((vein) => ({ id: vein.id, label: vein.label, disabled: true })),
+    ],
+    [],
+  );
+  const [boardMenu, setBoardMenu] = useState<ContextTarget>();
+  const [structureId, setStructureId] = useState<string>();
+  const closeStructure = useCallback(() => setStructureId(undefined), []);
+  useEffect(() => {
+    const onOpen = (event: Event) => setBoardMenu((event as CustomEvent<ContextTarget>).detail);
+    window.addEventListener(BOARD_CONTEXT_EVENT, onOpen);
+    return () => window.removeEventListener(BOARD_CONTEXT_EVENT, onOpen);
+  }, []);
+  const closeBoardMenu = useCallback(() => {
+    setBoardMenu(undefined);
+    setWireMenu(undefined);
+  }, []);
+  const [selectionEpoch, setSelectionEpoch] = useState(0);
+  const showMenu = useCallback(
+    (
+      event: {
+        defaultPrevented: boolean;
+        preventDefault: () => void;
+        clientX: number;
+        clientY: number;
+      },
+      kind: "pane" | "node",
+      id?: string,
+    ) => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      setBoardMenu({ kind, id, x: event.clientX, y: event.clientY });
+    },
+    [],
+  );
+  useUiScale();
+  const { resourcesOpen, toggleResources } = useResourcePaneVisibility();
+  const boardRef = useRef<HTMLDivElement>(null);
+  const instanceRef = useRef<ReactFlowInstance<BoardNode, Wire> | null>(null);
+  const shiftHeld = useKeyPress("Shift");
+  const [background, setBackground] = useState<BoardBackground>(
+    initial.background ?? DEFAULT_BACKGROUND,
+  );
+  const theme = getCanvasTheme(background.theme);
+  useBoardCameraControls({ boardRef, instanceRef });
+  const saved = initial;
+  const [initialNodes] = useState(() => {
+    const initialNodes = (saved?.nodes ?? INITIAL).map((node) => {
+      const data = node.type === "ae" ? {
+        ...node.data,
+        ae: { ...node.data.ae, links: node.data.ae.links.map((link) => ({ ...link, power: "off" as const })) },
+      } : undefined;
+      return { ...node, ...(data ? { data } : {}), selected: false, dragHandle: undefined } as BoardNode;
+    });
+    return guest ? initialNodes : refreshFactories(initialNodes, saved?.edges ?? [], aeTargetIds(initialNodes));
+  });
+  const [nodes, writeNodes, applyNodes] = useNodesState<BoardNode>(initialNodes);
+  const [edges, writeEdges, applyEdges] = useEdgesState<Wire>(saved?.edges ?? []);
+  const setNodes = useCallback<typeof writeNodes>((update) => {
+    if (!guest) writeNodes(current => measurePerformance("publication", () => typeof update === "function" ? update(current) : update));
+  }, [guest, writeNodes]);
+  const setEdges = useCallback<typeof writeEdges>((update) => {
+    if (!guest) writeEdges(current => measurePerformance("publication", () => typeof update === "function" ? update(current) : update));
+  }, [guest, writeEdges]);
+  // Only one board is drawn at a time: a pack card's sub-canvas replaces the view, so every other board's cards are
+  // rendered while it is open. AE-connected devices retain their live simulation across factory boundaries.
+  const [activeBoard, setActiveBoard] = useState<string>(MAIN_BOARD);
+  const boardOf = useCallback((item: { board?: string }) => item.board ?? MAIN_BOARD, []);
+  const visibleNodes = useMemo(
+    () => nodes.filter((node) => boardOf(node) === activeBoard),
+    [nodes, activeBoard, boardOf],
+  );
+  const visibleEdges = useMemo(() => {
+    const visibleIds = new Set(visibleNodes.map((node) => node.id));
+    return edges.filter((edge) =>
+      boardOf(edge) === activeBoard && visibleIds.has(edge.source) && visibleIds.has(edge.target),
+    );
+  }, [edges, visibleNodes, activeBoard, boardOf]);
+  /** Cards and wires made while a sub-canvas is open belong to that board. */
+  const boardField = useCallback(
+    () => (activeBoard === MAIN_BOARD ? {} : { board: activeBoard }),
+    [activeBoard],
+  );
+  const onNodesChange = useCallback(
+    (changes: NodeChange<BoardNode>[]) => {
+      if (guest) {
+        writeNodes((current) => measurePerformance("nodeChanges", () => applyNodeChanges(changes.filter((change) =>
+          change.type === "select" || change.type === "position" || change.type === "dimensions"), current)));
+        return;
+      }
+      setNodes((current) => {
+        const next = measurePerformance("nodeChanges", () => applyNodeChanges(changes, current));
+        if (!changes.some((change) => change.type === "remove")) return next;
+        // Deleting a pack card takes its sub-canvas with it, so no orphan cards are kept in the save forever.
+        const removedBoards = new Set(
+          current
+            .filter(
+              (node) =>
+                node.type === "pack" &&
+                changes.some((change) => change.type === "remove" && change.id === node.id),
+            )
+            .map((node) => (node.type === "pack" ? node.data.pack.boardId : "")),
+        );
+        let expanded = true;
+        while (expanded) {
+          expanded = false;
+          for (const node of current) {
+            if (node.type === "pack" && removedBoards.has(node.board ?? "") &&
+                !removedBoards.has(node.data.pack.boardId)) {
+              removedBoards.add(node.data.pack.boardId);
+              expanded = true;
+            }
+          }
+        }
+        return removedBoards.size
+          ? next.filter((node) => !removedBoards.has(node.board ?? ""))
+          : next;
+      });
+    },
+    [guest, setNodes, writeNodes],
+  );
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange<Wire>[]) => setEdges((current) => measurePerformance("edgeChanges", () => applyEdgeChanges(changes, current))),
+    [setEdges],
+  );
+  // Keep the settled routes while cards are moving and re-route once they are dropped.
+  const [dragging, setDragging] = useState(false);
+  const guestDragging = useRef(false);
+  const dragStartPositions = useRef<Map<string, BoardNode["position"]> | undefined>(undefined);
+  const pendingGuestMoves = useRef(new Map<string, BoardNode["position"]>());
+  const appliedRemoteNodes = useRef<BoardSave["nodes"]>();
+  const latestRemoteWorld = useRef(remoteWorld);
+  latestRemoteWorld.current = remoteWorld;
+  useLayoutEffect(() => {
+    if (!remoteWorld) return;
+    const previousNodes = appliedRemoteNodes.current;
+    appliedRemoteNodes.current = remoteWorld.nodes;
+    writeNodes((current) => {
+      const byId = new Map(current.map((node) => [node.id, node]));
+      const previousById = new Map(previousNodes?.map((node) => [node.id, node]));
+      const next = remoteWorld.nodes.map((node) => {
+        const previous = byId.get(node.id);
+        const position = guestDragging.current && previous ? previous.position
+          : pendingGuestMoves.current.get(node.id) ?? node.position;
+        if (previous && node === previousById.get(node.id) && position === previous.position) return previous;
+        return { ...node, selected: previous?.selected ?? false, measured: previous?.measured, position } as BoardNode;
+      });
+      return next.length === current.length && next.every((node, index) => node === current[index]) ? current : next;
+    });
+    writeEdges(remoteWorld.edges ?? []);
+    setBackground(remoteWorld.background ?? DEFAULT_BACKGROUND);
+  }, [remoteWorld, writeNodes, writeEdges]);
+  const previewSources = useRef<Wire[]>([]);
+  const previousPreviewEdges = useRef<Wire[]>([]);
+  const previewEdges = useMemo(() => {
+    const waiting = new Set(visibleNodes.filter((node) => node.type === "machine" &&
+      (node.data.awaitingDevice || node.data.pendingConstruction)).map((node) => node.id));
+    const previous = previousPreviewEdges.current;
+    const next = visibleEdges.map((edge, index) => {
+      if (!edge.data || (!waiting.has(edge.source) && !waiting.has(edge.target))) return edge;
+      const old = previous[index];
+      if (old?.data?.awaitingDevice && old.id === edge.id) {
+        // Reuse the preview only when the underlying edge has not changed.
+        if (previewSources.current[index] === edge) return old;
+      }
+      return { ...edge, data: { ...edge.data, awaitingDevice: true } };
+    });
+    previewSources.current = visibleEdges;
+    if (previous.length === next.length && next.every((edge, index) => edge === previous[index])) return previous;
+    previousPreviewEdges.current = next;
+    return next;
+  }, [visibleEdges, visibleNodes]);
+  const allRouteEdges = useMemo(() => [...previewEdges, ...aeRouteWires(nodes, activeBoard)], [previewEdges, nodes, activeBoard]);
+  const [viewport] = useState<Viewport>(saved?.viewport ?? { x: 0, y: 0, zoom: 1 });
+  const cameraViewport = useRef(viewport);
+  const [warmCanvas] = useState(() => !!factoryId && !!canvasCache?.has(factoryId));
+  const [cachedRoutes] = useState(() => factoryId ? canvasCache?.routes(factoryId) : undefined);
+  const loading = useFactoryCanvasLoad(!!factoryId && !guest && !warmCanvas, visibleNodes, allRouteEdges.length, boardRef, viewport);
+  const [arrangeStage, setArrangeStage] = useState<"collecting" | "layout" | "drawing">();
+  const [arrangePhase, setArrangePhase] = useState<ArrangePhase>("columns");
+  const arrangeJob = useRef<Worker | null>(null);
+  const arrangeFrame = useRef(0);
+  const arrangeMeter = useRef<HTMLDivElement>(null);
+  const arrangeScoreCount = useRef<HTMLSpanElement>(null);
+  const canvasLocked = loading.running || !!arrangeStage;
+  useCanvasKeyboardLock(canvasLocked);
+  useEffect(() => () => {
+    arrangeJob.current?.terminate();
+    cancelAnimationFrame(arrangeFrame.current);
+  }, []);
+  const routedEdges = useMemo(() => loading.running ? allRouteEdges.slice(0, loading.wireLimit) : allRouteEdges,
+    [allRouteEdges, loading.running, loading.wireLimit]);
+  const renderedEdges = useMemo(() => loading.wireLimit < previewEdges.length ? previewEdges.slice(0, loading.wireLimit) : previewEdges,
+    [previewEdges, loading.wireLimit]);
+  const routed = useRoutes(routedEdges, dragging, cachedRoutes);
+  useEffect(() => {
+    if (!factoryId || guest || loading.running || !canvasCache) return;
+    if (!allRouteEdges.length || routed.settled) canvasCache.remember(factoryId, routed.settled);
+  }, [factoryId, guest, loading.running, canvasCache, allRouteEdges.length, routed.settled]);
+  const {
+    screenToFlowPosition,
+    fitView,
+    zoomIn,
+    zoomOut,
+    getNode,
+    getNodes,
+    getInternalNode,
+    deleteElements,
+    setCenter,
+  } = useReactFlow<BoardNode, Wire>();
+  const validConnection = useCallback((candidate: {
+    source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null;
+  }) => !!normalizeConnection({ ...candidate, sourceHandle: candidate.sourceHandle ?? null,
+    targetHandle: candidate.targetHandle ?? null }, getNode), [getNode]);
+  const initializeFlow = useCallback((instance: ReactFlowInstance<BoardNode, Wire>) => { instanceRef.current = instance; }, []);
+  const connect = useCallback(
+    (candidate: Connection) => {
+      const connection = normalizeConnection(candidate, getNode);
+      if (!connection) return;
+      if (isCropFieldWire(connection) && !cropLinkAllowed(connection.source, connection.target, edges, getNode)) {
+        setBoardNotice("育种田已连接、管理器正在运行，或连接后超过槽位上限");
+        return;
+      }
+      if (guest) {
+        if (connection.sourceHandle && connection.targetHandle)
+          guest({ type: "wire", ...connection, sourceHandle: connection.sourceHandle, targetHandle: connection.targetHandle });
+        return;
+      }
+      const from = readPort(getNode(connection.source), connection.sourceHandle)!;
+      const sourceNode = getNode(connection.source);
+      const powerSource = sourceNode?.type === "machine" ? electricOutput(sourceNode) : undefined;
+      if (from.resource.kind === "power" && !powerSource && sourceNode?.type !== "power" && sourceNode?.type !== "pack") return;
+      const targetNode = getNode(connection.target);
+      // A trash card learns a resource the first time a wire is dropped on it, and keeps that port afterwards.
+      if (targetNode?.type === "trash") {
+        const kind = from.resource.kind as "item" | "fluid" | "power";
+        if (!["item", "fluid", "power"].includes(kind)) return;
+        const resources = targetNode.data.resources ?? {};
+        if (resources[from.resource.id] !== kind)
+          setNodes((current) =>
+            current.map((node) =>
+              node.id === targetNode.id && node.type === "trash"
+                ? {
+                    ...node,
+                    data: { ...node.data, resources: { ...resources, [from.resource.id]: kind } },
+                  }
+                : node,
+            ),
+          );
+        const recipe = `trash:${targetNode.id}`;
+        setEdges((current) => {
+          const same = current.find(
+            (edge) =>
+              edge.source === connection.source &&
+              edge.target === connection.target &&
+              edge.sourceHandle === connection.sourceHandle &&
+              edge.targetHandle === connection.targetHandle,
+          );
+          if (same) return current.filter((edge) => edge.id !== same.id);
+          return [
+            ...current,
+            {
+              ...connection,
+              id: crypto.randomUUID(),
+              type: "resource",
+              data: {
+                rate: 0,
+                unit: from.resource.kind === "power" ? "/t" : "/s",
+                sourceRecipe: from.recipe,
+                targetRecipe: recipe,
+              },
+              ...boardField(),
+            },
+          ];
+        });
+        return;
+      }
+      if (targetNode?.type === "factoryLink" && connection.targetHandle === portId("input", LINK_ADD)) {
+        const resource = { ...from.resource, kind: from.resource.kind as "item" | "fluid" };
+        const key = linkKey(resource);
+        connection.targetHandle = portId("input", key);
+        const slot = targetNode.data.inputs[key] ?? { resource, count: 0 };
+        setNodes((current) => current.map((node) => node.id === targetNode.id && node.type === "factoryLink"
+          ? { ...node, data: { ...node.data, inputs: { ...node.data.inputs, [key]: slot } } } : node));
+        const to = { ...targetNode, data: { ...targetNode.data, inputs: { ...targetNode.data.inputs, [key]: slot } } };
+        const targetPort = readPort(to, connection.targetHandle)!;
+        setEdges((current) => current.some((edge) => edge.source === connection.source && edge.target === connection.target &&
+          edge.sourceHandle === connection.sourceHandle && edge.targetHandle === connection.targetHandle) ? current : [
+          ...current, { ...connection, id: crypto.randomUUID(), type: "resource",
+            data: { rate: 0, unit: "/s", sourceRecipe: from.recipe, targetRecipe: targetPort.recipe },
+            ...boardField() },
+        ]);
+        return;
+      }
+      const to = readPort(targetNode, connection.targetHandle)!;
+      setEdges((current) => {
+        const same = current.find(
+          (edge) =>
+            edge.source === connection.source &&
+            edge.target === connection.target &&
+            edge.sourceHandle === connection.sourceHandle &&
+            edge.targetHandle === connection.targetHandle,
+        );
+        if (same) return current.filter((edge) => edge.id !== same.id);
+        return [
+          ...current,
+          {
+            ...connection,
+            id: crypto.randomUUID(),
+            type: "resource",
+            data: {
+              rate: 0,
+              unit: from.resource.kind === "power" ? "/t" : "/s",
+              sourceRecipe: from.recipe,
+              targetRecipe: to.recipe,
+            },
+            ...(activeBoard === MAIN_BOARD ? {} : { board: activeBoard }),
+          },
+        ];
+      });
+    },
+    [guest, getNode, edges, setEdges, activeBoard, setNodes, boardField],
+  );
+  /** Walks the camera to a card and selects it, which is what an overview row does. */
+  const locateNode = useCallback(
+    (nodeId: string) => {
+      const node = nodes.find((item) => item.id === nodeId);
+      if (!node) return;
+      const width = node.measured?.width ?? 200,
+        height = node.measured?.height ?? 140;
+      writeNodes((current) =>
+        current.map((item) => ({ ...item, selected: item.id === nodeId })),
+      );
+      const center = () => void setCenter(node.position.x + width / 2, node.position.y + height / 2, {
+        zoom: 1,
+        duration: 300,
+      });
+      if (boardOf(node) === activeBoard) center();
+      else {
+        setActiveBoard(boardOf(node));
+        requestAnimationFrame(center);
+      }
+    },
+    [nodes, writeNodes, setCenter, activeBoard, boardOf],
+  );
+  const [diagnosticFocus, setDiagnosticFocus] = useState<{ id: string }>();
+  useEffect(() => {
+    if (!diagnosticFocus) return;
+    const timer = window.setTimeout(() => setDiagnosticFocus(undefined), 2400);
+    return () => window.clearTimeout(timer);
+  }, [diagnosticFocus]);
+  const locateDiagnosticNode = useCallback((id: string) => {
+    locateNode(id);
+    setDiagnosticFocus({ id });
+  }, [locateNode]);
+  /** Whether a card has a port for this resource, on either side. Trash is a sink, not a holder. */
+  const nodeCarries = useCallback((node: BoardNode, kind: string, id: string) => {
+    if (node.type === "trash") return false;
+    return [...nodePorts(node, "input"), ...nodePorts(node, "output")].some((handle) => {
+      const port = readPort(node, handle);
+      return !!port && port.resource.kind === kind && port.resource.id === id;
+    });
+  }, []);
+  const resourceNodes = useCallback(
+    (kind: string, id: string) =>
+      visibleNodes.filter((node) => nodeCarries(node, kind, id)).map((node) => node.id),
+    [visibleNodes, nodeCarries],
+  );
+  const [hoverResource, setHoverResource] = useState<{
+    kind: "item" | "fluid";
+    id: string;
+  } | null>(null);
+  const hoverCycle = useRef(0);
+  const hoverResourceOn = useCallback((kind: "item" | "fluid", id: string) => {
+    hoverCycle.current = 0;
+    setHoverResource({ kind, id });
+  }, []);
+  const hoverResourceOff = useCallback(() => setHoverResource(null), []);
+  /** Clicking an overview row walks the cards that carry the resource, one press per card. */
+  const pickResource = useCallback(
+    (kind: "item" | "fluid", id: string) => {
+      const ids = resourceNodes(kind, id);
+      if (!ids.length) return;
+      locateNode(ids[hoverCycle.current % ids.length]);
+      hoverCycle.current += 1;
+    },
+    [resourceNodes, locateNode],
+  );
+  // The board lights every slot, wire and holder of the hovered resource, drawn as one generated rule set so a
+  // hover never re-renders the cards.
+  const highlightCss = useMemo(() => {
+    if (!hoverResource) return "";
+    const rules: string[] = [],
+      SLOT_RING =
+        `{ outline:2px solid #ffd166 !important; outline-offset:1px;` +
+        ` box-shadow:0 0 0 3px rgba(255,209,102,.32) !important; border-radius:4px; }`,
+      nodeRing = (nodeId: string) =>
+        `.factory-flow-board[data-hover-resource] .react-flow__node[data-id="${nodeId}"] .cc-card,` +
+        `.factory-flow-board[data-hover-resource] .react-flow__node[data-id="${nodeId}"] .cd` +
+        `{ outline:2px solid #ffd166; outline-offset:2px; }`;
+    // Card slots: a machine keys its slots by recipe row, a container by its resource, so the matching handles
+    // are read off the card rather than rebuilt from the resource id.
+    for (const node of visibleNodes) {
+      if (node.type === "trash") continue;
+      const handles = [...nodePorts(node, "input"), ...nodePorts(node, "output")].filter((handle) => {
+        const port = readPort(node, handle);
+        return (
+          !!port &&
+          port.resource.kind === hoverResource.kind &&
+          port.resource.id === hoverResource.id
+        );
+      });
+      if (!handles.length) continue;
+      rules.push(
+        handles
+          .map(
+            (handle) =>
+              `.factory-flow-board[data-hover-resource] .react-flow__handle[data-handleid="${handle}"]`,
+          )
+          .join(",") + SLOT_RING,
+        nodeRing(node.id),
+      );
+    }
+    const nodeById = new Map(visibleNodes.map((node) => [node.id, node]));
+    for (const edge of visibleEdges) {
+      const from = nodeById.get(edge.source),
+        to = nodeById.get(edge.target);
+      if (!from || !to) continue;
+      const source = readPort(from, edge.sourceHandle);
+      if (
+        !source ||
+        source.resource.kind !== hoverResource.kind ||
+        source.resource.id !== hoverResource.id
+      )
+        continue;
+      rules.push(
+        `.factory-flow-board[data-hover-resource] .react-flow__edge[data-id="${edge.id}"] path` +
+          `{ stroke:#ffd166 !important; stroke-width:2.5px !important; }`,
+      );
+      if (to.type === "trash") rules.push(nodeRing(to.id));
+    }
+    return rules.join("\n");
+  }, [hoverResource, visibleNodes, visibleEdges, nodeCarries]);
+  const insertBuffer = (edge: Wire, screen: { x: number; y: number }) => {
+    if (guest) {
+      const at = screenToFlowPosition(screen);
+      guest({ type: "wire-insert", id: edge.id,
+        x: Math.round(at.x / BOARD_GRID) * BOARD_GRID, y: Math.round(at.y / BOARD_GRID) * BOARD_GRID });
+      return;
+    }
+    const source = readPort(getNode(edge.source), edge.sourceHandle);
+    if (!source || !["item", "fluid", "power"].includes(source.resource.kind)) return;
+    const id = crypto.randomUUID(),
+      at = screenToFlowPosition(screen),
+      resource = source.resource,
+      position = { x: Math.round(at.x / 20) * 20, y: Math.round(at.y / 20) * 20 };
+    const node: BoardNode =
+      resource.kind === "power"
+        ? {
+            id,
+            type: "power",
+            position,
+            data: { title: "电量容器", tier: 1, stored: 0 },
+            selected: true,
+            ...boardField(),
+          }
+        : resource.kind === "fluid"
+        ? {
+            id,
+            type: "tank",
+            position,
+            data: { title: "流体容器", resource, count: 0 },
+            selected: true,
+            ...boardField(),
+          }
+        : {
+            id,
+            type: "buffer",
+            position,
+            data: { title: "容器", resource, count: 0 },
+            selected: true,
+            ...boardField(),
+          };
+    const recipe =
+        resource.kind === "power"
+          ? `power:${id}`
+          : `${resource.kind === "fluid" ? "tank" : "buffer"}:${resource.kind}:${resource.id}`,
+      handleKey = resource.kind === "power" ? ENERGY_SLOT : resource.id;
+    setNodes((current) => [...current.map((node) => ({ ...node, selected: false })), node]);
+    setEdges((current) =>
+      current.flatMap((wire) =>
+        wire.id !== edge.id
+          ? [wire]
+          : [
+              {
+                ...wire,
+                id: crypto.randomUUID(),
+                target: id,
+                targetHandle: portId("input", handleKey),
+                data: { ...wire.data!, targetRecipe: recipe, waypoints: [] },
+              },
+              {
+                ...wire,
+                id: crypto.randomUUID(),
+                source: id,
+                sourceHandle: portId("output", handleKey),
+                data: { ...wire.data!, rate: 0, transport: undefined, powerLimit: undefined, sourceRecipe: recipe, waypoints: [] },
+              },
+            ],
+      ),
+    );
+  };
+  const [boardNotice, setBoardNotice] = useState("");
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const [minimapOpen, setMinimapOpen] = useState(true);
+  const [powerPickerOpen, setPowerPickerOpen] = useState(false);
+  const selectedMachines = useMemo(() => guest || activeBoard !== MAIN_BOARD ? undefined :
+    combineCandidates(visibleNodes.filter((node) => node.selected), aeTargetIds(nodes)),
+    [guest, activeBoard, visibleNodes, nodes]);
+  const combineSelection = () => {
+    if (!selectedMachines) return;
+    const result = combineMachineCards(selectedMachines, edges, getInventory());
+    if ("error" in result) {
+      setBoardNotice(result.error ?? "");
+      return;
+    }
+    setInventory(result.inventory);
+    setNodes((current) => current.flatMap((node) => node.id === result.machine.id
+      ? [result.machine] : result.removed.has(node.id) ? [] : [node]));
+    setEdges(result.wires);
+    setSelectionEpoch((n) => n + 1);
+  };
+  const packSelection = useCallback(() => {
+    const ids = visibleNodes.filter((node) => node.selected).map((node) => node.id);
+    if (guest) {
+      if (ids.length) guest({ type: "pack", ids });
+      return;
+    }
+    try {
+      const next = packBoard(nodes, edges, ids);
+      setNodes(next.nodes);
+      setEdges(next.edges);
+      setBoardNotice(next.message);
+    } catch (error) {
+      if (error instanceof Error) setBoardNotice(error.message);
+    }
+  }, [guest, nodes, edges, visibleNodes, setNodes, setEdges]);
+
+  const unpackPack = useCallback((id: string) => {
+    if (guest) {
+      guest({ type: "unpack", id });
+      return;
+    }
+    const next = unpackBoard(nodes, edges, id);
+    setNodes(next.nodes);
+    setEdges(next.edges);
+    setBoardNotice(next.message);
+  }, [guest, nodes, edges, setNodes, setEdges]);
+
+  const enterPack = useCallback(
+    (packId: string) => {
+      const node = nodes.find((item) => item.id === packId && item.type === "pack");
+      if (!node || node.type !== "pack") return;
+      setActiveBoard(node.data.pack.boardId);
+      setBoardNotice("正在查看打包内部，Esc 或「返回上级」退出");
+      requestAnimationFrame(() => void fitView({ padding: 0.25, duration: 200 }));
+    },
+    [nodes, fitView],
+  );
+
+  const exitPack = useCallback(() => {
+    if (activeBoard === MAIN_BOARD) return;
+    const packNode = nodes.find(
+      (node) => node.type === "pack" && node.data.pack.boardId === activeBoard,
+    );
+    if (packNode?.type === "pack") {
+      if (!guest) setNodes((current) => refreshFactories(current, edges, aeTargetIds(current)));
+      setActiveBoard(packNode.data.pack.parentBoard);
+    } else setActiveBoard(MAIN_BOARD);
+    setBoardNotice("");
+    requestAnimationFrame(() => void fitView({ padding: 0.25, duration: 200 }));
+  }, [activeBoard, nodes, edges, guest, setNodes, fitView]);
+
+  useEffect(() => {
+    const enter = (event: Event) =>
+      enterPack((event as CustomEvent<{ id: string }>).detail.id);
+    const unpack = (event: Event) =>
+      unpackPack((event as CustomEvent<{ id: string }>).detail.id);
+    window.addEventListener("fzgtnh-base:enter-pack", enter);
+    window.addEventListener("fzgtnh-base:unpack-pack", unpack);
+    window.addEventListener("fzgtnh-base:pack-selection", packSelection);
+    return () => {
+      window.removeEventListener("fzgtnh-base:enter-pack", enter);
+      window.removeEventListener("fzgtnh-base:unpack-pack", unpack);
+      window.removeEventListener("fzgtnh-base:pack-selection", packSelection);
+    };
+  }, [guest, enterPack, unpackPack, packSelection]);
+
+  useEffect(() => {
+    if (guest && activeBoard !== MAIN_BOARD &&
+      !nodes.some((node) => node.type === "pack" && node.data.pack.boardId === activeBoard)) exitPack();
+  }, [guest, activeBoard, nodes, exitPack]);
+
+  useEffect(() => {
+    if (activeBoard === MAIN_BOARD) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.repeat) return;
+      if (isEditableKeyboardTarget(event.target)) return;
+      if (document.querySelector('[role="dialog"], [data-cm]')) return;
+      // Capture phase and stopped here: React Flow also listens for Escape and would otherwise cancel a selection
+      // or a drag on the level above before this one closes.
+      event.preventDefault();
+      event.stopPropagation();
+      exitPack();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [activeBoard, exitPack]);
+
+  // Wire validity depends on what a node ports, not on where it stands: dragging a card moves the same data from
+  // frame to frame, so the whole edge list is only checked when a node's data or identity actually changed.
+  const validatedNodes = useRef<BoardNode[]>([]);
+  useEffect(() => {
+    const previous = validatedNodes.current;
+    const same =
+      previous.length === nodes.length &&
+      nodes.every(
+        (node, index) => previous[index]?.id === node.id && previous[index]?.data === node.data,
+      );
+    validatedNodes.current = nodes;
+    if (same) return;
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    setEdges((current) => {
+      const valid = current.filter((edge) => wireStillFits(edge, (id) => byId.get(id)));
+      return valid.length === current.length ? current : valid;
+    });
+  }, [nodes, setEdges]);
+  useEffect(() => {
+    const menu = (event: Event) => {
+      setBoardMenu(undefined);
+      setWireMenu((event as CustomEvent<WireMenuTarget>).detail);
+    };
+    const cancel = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        flowStore.getState().cancelConnection();
+        setWiringConnection(false);
+        wireStart.current = null;
+        wireOrigin.current = null;
+        boardRef.current?.classList.remove(WIRING_BOARD_CLASS);
+      }
+    };
+    window.addEventListener("fzgtnh-base:wire-menu", menu);
+    window.addEventListener("keydown", cancel);
+    return () => {
+      window.removeEventListener("fzgtnh-base:wire-menu", menu);
+      window.removeEventListener("keydown", cancel);
+    };
+  }, [flowStore]);
+  const saveSnapshot = useRef({ nodes, edges, viewport, background });
+  saveSnapshot.current = { nodes, edges, viewport: cameraViewport.current, background };
+  const rememberViewport = useCallback((_event: unknown, view: Viewport) => {
+    const previous = cameraViewport.current;
+    if (previous.x === view.x && previous.y === view.y && previous.zoom === view.zoom) return;
+    // Eased camera writes run every frame. Keep the live save view without repainting the board tree.
+    cameraViewport.current = view;
+    saveSnapshot.current = { ...saveSnapshot.current, viewport: view };
+    bumpWorldRevision();
+  }, []);
+  const beginCameraMove = useCallback(() => {
+    markPerformanceInteraction("camera", true);
+    emitBoardCameraMove();
+    window.clearTimeout(cameraSettle.current);
+    boardRef.current?.setAttribute("data-camera-moving", "");
+  }, []);
+  const endCameraMove = useCallback((event: unknown, view: Viewport) => {
+    rememberViewport(event, view);
+    markPerformanceInteraction("camera", false);
+    // Restore effects only after the camera rests, including between eased zoom steps.
+    window.clearTimeout(cameraSettle.current);
+    cameraSettle.current = window.setTimeout(() => boardRef.current?.removeAttribute("data-camera-moving"), 160);
+  }, [rememberViewport]);
+  useEffect(() => () => {
+    clearPerformanceInteractions();
+    window.clearTimeout(cameraSettle.current);
+  }, []);
+  const startCardDrag = () => {
+    markPerformanceInteraction("cardDrag", true);
+    dragStartPositions.current ??= new Map(saveSnapshot.current.nodes.map(({ id, position }) => [id, position]));
+    setDragging(true);
+  };
+  const stopCardDrag = () => {
+    markPerformanceInteraction("cardDrag", false);
+    dragStartPositions.current = undefined;
+    setDragging(false);
+    bumpWorldRevision();
+  };
+  const aeTargetKey = JSON.stringify([...aeTargetIds(nodes)].sort());
+  const previousAETargetKey = useRef(aeTargetKey);
+  useEffect(() => {
+    if (previousAETargetKey.current === aeTargetKey) return;
+    previousAETargetKey.current = aeTargetKey;
+    const snapshot = saveSnapshot.current;
+    if (snapshot.nodes.some((node) => node.type === "pack"))
+      setNodes((current) => refreshFactories(current, snapshot.edges, aeTargetIds(current)));
+  }, [aeTargetKey, setNodes]);
+  const readWorld = useCallback(() => saveSnapshot.current, []);
+  useEffect(() => factoryId && !guest ? registerFactoryLinkWorld(factoryId, {
+    read: () => readWorld().nodes,
+    write: (patches) => setNodes((current) => current.map((node) => {
+      const data = patches.get(node.id);
+      return data && node.type === "factoryLink" ? { ...node, data } : node;
+    })),
+  }) : undefined, [factoryId, guest, readWorld, setNodes]);
+  const guestBags = useLanHost(saveId, room, lanInventories, readWorld, setNodes, setEdges);
+  const worldNodeAccess = useMemo(() => ({
+    read: () => readWorld().nodes,
+    update: (id: string, edit: (node: BoardNode, nodes: readonly BoardNode[]) => BoardNode) =>
+      setNodes((current) => current.map((node) => node.id === id ? edit(node, current) : node)),
+  }), [readWorld, setNodes]);
+  // Marks the world dirty for the autosave, which then skips packing an unchanged board on its two-second check.
+  useEffect(() => {
+    bumpWorldRevision();
+  }, [nodes, edges, background]);
+  useEffect(
+    () =>
+      registerWorldReader(saveId, () => {
+        const current = saveSnapshot.current;
+        const positions = dragStartPositions.current;
+        return {
+          board: {
+            version: 1,
+            nodes: positions ? current.nodes.map((node) => {
+              const position = positions.get(node.id);
+              return position && position !== node.position ? { ...node, position } : node;
+            }) : current.nodes,
+            edges: current.edges,
+            viewport: current.viewport,
+            background: current.background,
+          },
+          inventory: getInventory(),
+          lanInventories: lanInventories === undefined ? undefined : guestBags.current,
+          quests: getQuestProgress(),
+          inventoryPosition: getInventoryPosition(),
+        };
+      }),
+    [saveId, guestBags, lanInventories],
+  );
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.key !== "Escape" ||
+        isEditableKeyboardTarget(event.target) ||
+        document.querySelector('[role="dialog"], [data-cm]')
+      )
+        return;
+      setNodes((current) => current.map((n) => (n.selected ? { ...n, selected: false } : n)));
+      setSelectionEpoch((n) => n + 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setNodes]);
+  const focusNewCard = useRef<string | undefined>(undefined);
+  const emptyCardPosition = useCallback((current: BoardNode[]) => {
+    const bounds = boardRef.current?.getBoundingClientRect();
+    const point = screenToFlowPosition(bounds
+      ? { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
+      : { x: window.innerWidth / 2, y: window.innerHeight / 2 });
+    const width = 440, height = 300, gap = 24;
+    const x = Math.round((point.x - width / 2) / BOARD_GRID) * BOARD_GRID;
+    const y = Math.round((point.y - height / 2) / BOARD_GRID) * BOARD_GRID;
+    const occupied = current.filter((node) => boardOf(node) === activeBoard);
+    const fits = (left: number, top: number) => occupied.every((node) =>
+      left + width + gap <= node.position.x ||
+      top + height + gap <= node.position.y ||
+      left >= node.position.x + (node.measured?.width ?? width) + gap ||
+      top >= node.position.y + (node.measured?.height ?? height) + gap);
+    if (fits(x, y)) return { x, y };
+    for (let ring = 1; ring <= 6; ring++) {
+      for (let row = -ring; row <= ring; row++) {
+        for (let col = -ring; col <= ring; col++) {
+          if (Math.max(Math.abs(row), Math.abs(col)) !== ring) continue;
+          const left = x + col * (width + gap), top = y + row * (height + gap);
+          if (fits(left, top)) return { x: left, y: top };
+        }
+      }
+    }
+    return { x: occupied.reduce((right, node) =>
+      Math.max(right, node.position.x + (node.measured?.width ?? width) + gap), x), y };
+  }, [activeBoard, boardOf, screenToFlowPosition]);
+  const addPlacedCard = useCallback((card: BoardNode, explicitPosition = false) => {
+    if (!explicitPosition) focusNewCard.current = card.id;
+    setNodes((current) => [
+      ...current.map((node) => node.selected ? { ...node, selected: false } : node),
+      { ...card, selected: true, position: explicitPosition ? card.position : emptyCardPosition(current) },
+    ]);
+  }, [emptyCardPosition, setNodes]);
+  useEffect(() => {
+    const id = focusNewCard.current;
+    if (!id || !visibleNodes.some((node) => node.id === id)) return;
+    const frame = requestAnimationFrame(() => {
+      if (focusNewCard.current !== id) return;
+      focusNewCard.current = undefined;
+      locateNode(id);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [visibleNodes, locateNode]);
+  const placeMachine = useCallback((choice: CardChoice, click?: { x: number; y: number }, free = false, source?: PickedPowerSource) => {
+    const chest = CHESTS.find((kind) => kind.id === choice.id);
+    if (guest) {
+      const position = click ? screenToFlowPosition(click) : emptyCardPosition(nodes);
+      const x = Math.round(position.x / BOARD_GRID) * BOARD_GRID;
+      const y = Math.round(position.y / BOARD_GRID) * BOARD_GRID;
+      const focus = (accepted: boolean) => {
+        if (accepted && !click) void setCenter(x + 150, y + 100, { zoom: 1, duration: 300 });
+      };
+      if (chest)
+        guest({ type: "place-chest", chestId: chest.id, fromHand: !!click, ...boardField(), x, y }, focus);
+      else if (choice.itemId && (choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source))
+        guest({ type: "place", ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y }, focus);
+      return;
+    }
+    if (nodes.length >= 2000) {
+      setBoardNotice("画布卡片已达存档上限");
+      return;
+    }
+    const inventory = getInventory();
+    let nextInventory = inventory;
+    if (choice.itemId && !free) {
+      if (click) {
+        const held = inventory.held;
+        if (!held || held.resource.kind !== "item" || held.resource.id !== choice.itemId) return;
+        nextInventory = {
+          ...inventory,
+          held: held.count === 1 ? null : { ...held, count: held.count - 1 },
+        };
+      } else {
+        const index = inventory.slots.findIndex(
+          (item) => item?.resource.kind === "item" && item.resource.id === choice.itemId,
+        );
+        if (index < 0) {
+          const material = choice.itemId === WATER_TANK_WALL_ITEM ? "集水器壁板" : choice.label;
+          setBoardNotice(`背包缺少 ${material} ×1`);
+          return;
+        }
+        const slots = inventory.slots.slice();
+        const item = slots[index]!;
+        slots[index] = item.count === 1 ? null : { ...item, count: item.count - 1 };
+        nextInventory = { ...inventory, slots };
+      }
+    }
+
+    const point = screenToFlowPosition(click ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 });
+    const base = { id: crypto.randomUUID(), position: {
+      x: Math.round(point.x / BOARD_GRID) * BOARD_GRID, y: Math.round(point.y / BOARD_GRID) * BOARD_GRID,
+    }, ...boardField() };
+    let card: BoardNode;
+    const manager = cropManagerDevice(choice.itemId);
+    if (manager) {
+      card = { ...base, type: "plant", data: {
+        title: manager.label, plant: createPlant(), cropManager: createCropManager(manager.id),
+      } };
+    } else if (choice.itemId === INDUSTRIAL_FARM_ITEM) {
+      card = { ...base, type: "plant", data: {
+        title: INDUSTRIAL_FARM_NAME, plant: createPlant(), industrialFarm: createIndustrialFarm(),
+      } };
+    } else if (chest) {
+      card = { ...base, type: "chest", data: {
+        title: chest.label, chestId: chest.id, slots: Array(chest.slots).fill(null),
+      } };
+    } else if (choice.itemId) {
+      card = { ...base, type: "machine", data: {
+        ...(source ? powerPlacementData(source) : { title: choice.label, machineItemId: choice.itemId }),
+        ...(requiresConstruction(choice.itemId, source ? getPowerStructureArt(source.id) : choice.art) ? { pendingConstruction: true as const } : {}),
+      } };
+    } else return;
+    addPlacedCard(card, !!click);
+    if (nextInventory !== inventory) {
+      window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
+      setInventory(nextInventory);
+    }
+    setSelectionEpoch((n) => n + 1);
+    setBoardNotice("");
+  }, [guest, nodes, screenToFlowPosition, addPlacedCard, boardField, emptyCardPosition, setCenter]);
+  const addMachine = () => {
+    const choice = machineChoices.find((item) => item.id === machineItemId);
+    if (choice) placeMachine(choice, undefined, true);
+  };
+  const guestPlaceSpecial = useCallback((card: Extract<LanCommand, { type: "special-place" }>["card"],
+    choice?: string, tier?: string) => {
+    if (!guest) return false;
+    const { x, y } = emptyCardPosition(nodes);
+    guest({ type: "special-place", card, choice, tier, ...boardField(), x, y }, (accepted) => {
+      if (accepted) void setCenter(x + 150, y + 100, { zoom: 1, duration: 300 });
+    });
+    return true;
+  }, [guest, nodes, emptyCardPosition, setCenter, boardField]);
+  const addVein = useCallback(() => {
+    // A finite-deposit card belongs on the main board; a sub-canvas is a packed factory, not a second world.
+    if (activeBoard !== MAIN_BOARD) {
+      setBoardNotice("矿脉只能放在主画布");
+      return;
+    }
+    if (guestPlaceSpecial("vein", veinId)) return;
+    setSelectionEpoch((n) => n + 1);
+    addPlacedCard({
+          id: crypto.randomUUID(),
+          type: "vein",
+          position: { x: 0, y: 0 },
+          selected: true,
+          data: { title: veinDefinition(veinId).label, vein: createVein(veinId) },
+          ...boardField(),
+    });
+  }, [guestPlaceSpecial, addPlacedCard, veinId, activeBoard, boardField]);
+  const addTrash = useCallback(() => {
+    if (guestPlaceSpecial("trash")) return;
+    setSelectionEpoch((n) => n + 1);
+    addPlacedCard({
+          id: crypto.randomUUID(),
+          type: "trash",
+          position: { x: 0, y: 0 },
+          selected: true,
+          data: { title: "垃圾桶", destroyed: 0, destroyedEu: 0, resources: {} },
+          ...boardField(),
+    });
+  }, [guestPlaceSpecial, addPlacedCard, boardField]);
+  const addPowerSourceCard = useCallback(
+    (source: PickedPowerSource) => {
+      const cropManager = cropManagerDevice(source.itemId);
+      if (cropManager) {
+        placeMachine({ id: cropManager.id, itemId: cropManager.id, label: cropManager.label }, undefined, true);
+        setPowerPickerOpen(false);
+        return;
+      }
+      if (source.id === RAILCRAFT_BOILER_ID) {
+        setBoardNotice("手持固态或液态燃料燃烧室，点击画布放置 Railcraft 锅炉");
+        setPowerPickerOpen(false);
+        return;
+      }
+      if (source.id === WATER_TANK_CHOICE) {
+        placeMachine({ id: WATER_TANK_CHOICE, itemId: WATER_TANK_WALL_ITEM, label: source.name });
+        return;
+      }
+      if (guestPlaceSpecial("non-recipe", source.id, source.tier)) return;
+      setSelectionEpoch((n) => n + 1);
+      addPlacedCard({
+            id: crypto.randomUUID(),
+            type: "machine",
+            position: { x: 0, y: 0 },
+            selected: true,
+            data: powerPlacementData(source),
+            ...boardField(),
+      });
+      setPowerPickerOpen(false);
+    },
+    [addPlacedCard, boardField, placeMachine, guestPlaceSpecial],
+  );
+  const addBreedingField = () => {
+    setDebugOpen(false);
+    if (guestPlaceSpecial("plant", "breeding")) return;
+    addPlacedCard({ id: crypto.randomUUID(), type: "plant", position: { x: 0, y: 0 },
+      data: { title: "作物育种田", plant: createPlant(), breeding: createBreedingField() },
+      ...boardField() });
+  };
+  const addPlant = useCallback((dimension?: ResourceDimension) => {
+    if (guestPlaceSpecial("plant", dimension)) return;
+    const definition = dimension ? dimensionDefinitions(dimension)[0] : DEFAULT_PLANT;
+    setSelectionEpoch((n) => n + 1);
+    addPlacedCard({
+          id: crypto.randomUUID(),
+          type: "plant",
+          position: { x: 0, y: 0 },
+          selected: true,
+          data: { title: dimension ? dimensionLabels[dimension] : definition.label, plant: createPlant(definition.id) },
+          ...boardField(),
+    });
+  }, [guestPlaceSpecial, addPlacedCard, boardField]);
+  const addOil = useCallback(() => {
+    if (guestPlaceSpecial("oil")) return;
+    setSelectionEpoch((n) => n + 1);
+    addPlacedCard({
+          id: crypto.randomUUID(),
+          type: "oil",
+          position: { x: 0, y: 0 },
+          selected: true,
+          data: { title: "油田", oil: createOil() },
+          ...boardField(),
+    });
+  }, [guestPlaceSpecial, addPlacedCard, boardField]);
+  const closeDebug = useCallback(() => {
+    setDebugOpen(false);
+    setAddMenu(undefined);
+  }, []);
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.isComposing ||
+        event.ctrlKey || event.altKey || event.metaKey || isEditableKeyboardTarget(event.target)) return;
+      if (event.code === "KeyO" && !document.querySelector('[role="dialog"], [data-cm]')) {
+        event.preventDefault();
+        if (debugOpen) closeDebug();
+        else setDebugOpen(true);
+      } else if (debugOpen && event.key === "Escape" &&
+        !document.querySelector('[role="dialog"], [data-cm]')) {
+        event.preventDefault();
+        closeDebug();
+      }
+    };
+    const outside = (event: PointerEvent) => {
+      const target = event.target;
+      if (debugOpen && target instanceof Element && !debugRef.current?.contains(target) &&
+        !target.closest('.add-card-menu, .ae-overlay')) closeDebug();
+    };
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointerdown", outside);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("pointerdown", outside);
+    };
+  }, [debugOpen, closeDebug]);
+  const submitBlueprints = () => {
+    const replacements = new Map<string, BoardNode>();
+    const failures: string[] = [];
+    let submittedCopies = 0;
+    const inventory = getInventory();
+    for (const node of visibleNodes) {
+      if (node.type !== "machine" || (!node.data.awaitingDevice &&
+        !(node.data.machineRecipe && node.data.pendingConstruction))) continue;
+      const result = debugSubmitBlueprint(node, inventory);
+      if (typeof result === "string") failures.push(result);
+      else {
+        replacements.set(node.id, result);
+        submittedCopies += node.data.importedCopies ?? 1;
+      }
+    }
+    if (replacements.size) setNodes((current) => current.map((node) => replacements.get(node.id) ?? node));
+    setBoardNotice(`已提交 ${submittedCopies} 台设备${failures.length ? `，${failures.length} 张卡片待处理：${failures[0]}` : ""}`);
+    closeDebug();
+  };
+  const arrangeVisible = () => {
+    if (canvasLocked || arrangeJob.current || !window.confirm("重新整理当前画布？卡片位置和连线转折点将重新计算。")) return;
+    const fail = (reason: string) => {
+      cancelAnimationFrame(arrangeFrame.current);
+      arrangeJob.current?.terminate();
+      arrangeJob.current = null;
+      setArrangeStage(undefined);
+      setBoardNotice(`整理失败：${reason}`);
+    };
+    setArrangePhase("columns");
+    setArrangeStage("collecting");
+    // Paint the progress panel before collecting the worker's input.
+    arrangeFrame.current = requestAnimationFrame(() => {
+      arrangeFrame.current = requestAnimationFrame(() => {
+        try {
+          const worker = new Worker(new URL("./arrange.worker.ts", import.meta.url), { type: "module" });
+          arrangeJob.current = worker;
+          worker.onerror = (event) => fail(event.message || "布局计算无法启动");
+          worker.onmessageerror = () => fail("无法读取布局结果");
+          const updateProgress = (fraction: number) => {
+            const meter = arrangeMeter.current;
+            if (!meter) return;
+            meter.style.setProperty("--arrange-progress", String(fraction));
+            meter.setAttribute("aria-valuenow", String(Math.round(100 * fraction)));
+          };
+          worker.onmessage = ({ data }: MessageEvent<ArrangeReply>) => {
+            if ("error" in data) {
+              fail(data.error);
+              return;
+            }
+            if ("progress" in data) {
+              updateProgress(data.progress);
+              setArrangePhase(data.phase);
+              if (arrangeScoreCount.current) arrangeScoreCount.current.textContent = String(data.scores);
+              return;
+            }
+            worker.terminate();
+            arrangeJob.current = null;
+            setArrangeStage("drawing");
+            arrangeFrame.current = requestAnimationFrame(() => {
+              arrangeFrame.current = requestAnimationFrame(() => {
+                applyArrangement(data.layout);
+                arrangeFrame.current = requestAnimationFrame(() => {
+                  arrangeFrame.current = requestAnimationFrame(() => setArrangeStage(undefined));
+                });
+              });
+            });
+          };
+          const total = visibleNodes.length + visibleEdges.length;
+          const batchSize = 128;
+          let collected = 0;
+          const collect = () => {
+            try {
+              const cards: ArrangeInput["cards"][number][] = [];
+              const wires: ArrangeInput["wires"][number][] = [];
+              const end = Math.min(collected + batchSize, total);
+              for (; collected < end; collected++) {
+                if (collected < visibleNodes.length) {
+                  const node = visibleNodes[collected];
+                  cards.push({
+                    id: node.id, x: node.position.x, y: node.position.y,
+                    width: node.measured?.width ?? 300, height: node.measured?.height ?? 180,
+                    role: ["buffer", "tank", "trash", "chest"].includes(node.type) ? "storage" : "machine",
+                  });
+                } else {
+                  const edge = visibleEdges[collected - visibleNodes.length];
+                  wires.push({ id: edge.id, source: edge.source, target: edge.target });
+                }
+              }
+              worker.postMessage({ type: "batch", cards, wires } satisfies ArrangeRequest);
+              updateProgress(0.12 * collected / Math.max(1, total));
+              if (collected < total) {
+                arrangeFrame.current = requestAnimationFrame(collect);
+              } else {
+                setArrangeStage("layout");
+                worker.postMessage({ type: "run" } satisfies ArrangeRequest);
+              }
+            } catch (error) {
+              fail(error instanceof Error ? error.message : String(error));
+            }
+          };
+          collect();
+        } catch (error) {
+          fail(error instanceof Error ? error.message : String(error));
+        }
+      });
+    });
+  };
+  const applyArrangement = (layout: ArrangeResult) => {
+    const positions = new Map(layout.moves.map((move) => [move.id, move.position]));
+    const routes = new Map(layout.wireRoutes.map((route) => [route.id, route.waypoints]));
+    const arranged = new Set(visibleEdges.map((edge) => edge.id));
+    setNodes((current) => current.map((node) => {
+      const position = positions.get(node.id);
+      return position && (position.x !== node.position.x || position.y !== node.position.y)
+        ? { ...node, position } : node;
+    }));
+    setEdges((current) => current.map((edge) => {
+      if (!edge.data || !arranged.has(edge.id)) return edge;
+      const previous = edge.data.waypoints;
+      const next = routes.get(edge.id);
+      if (previous === next || (previous && next && previous.length === next.length &&
+        previous.every((point, index) => point.x === next[index].x && point.y === next[index].y))) return edge;
+      return { ...edge, data: { ...edge.data, waypoints: next } };
+    }));
+  };
+  const structureNode = structureId ? visibleNodes.find((node) => node.id === structureId) : undefined;
+  return (
+    <>
+    <main className="app ui-scale-shell" inert={canvasLocked}>
+      <GameMenu page="board" guest={!!guest} onManageRoom={onManageRoom}
+        exploration={!guest && !room ? <ExplorationButton key={saveId} /> : undefined}
+        readScene={() => performanceScene("画布 · 当前工厂（含打包内部）", [readWorld()])}>
+        <div className="game-menu-group">
+          {activeBoard !== MAIN_BOARD && <button onClick={exitPack}>← 返回上级</button>}
+          {boardNotice && <small role="status">{boardNotice}</small>}
+          <span className="game-menu-stat" role="status">{nodes.length} 张卡片</span>
+          {lanControl}
+        </div>
+      </GameMenu>
+      <div className="workspace">
+        <RenderBoundary section="reactOverview">
+        <OverviewRail
+          open={overviewOpen}
+          onToggle={() => setOverviewOpen((open) => !open)}
+          nodes={visibleNodes}
+          worldNodes={nodes}
+          edges={previewEdges}
+          onLocate={locateNode}
+          onTuneMachine={debugMode && !guest ? (id, part, value) => {
+            setNodes((current) => current.map((node) => {
+              if (node.id !== id || node.type !== "machine") return node;
+              const patch = tuneProductionPower(node.data, part, value);
+              return patch ? { ...node, data: { ...node.data, ...patch } } : node;
+            }));
+          } : undefined}
+          onHoverResource={hoverResourceOn}
+          onClearHover={hoverResourceOff}
+          onPickResource={pickResource}
+        />
+        </RenderBoundary>
+        <div
+          ref={boardRef}
+          className="canvas factory-flow-board"
+          data-hover-resource={hoverResource ? "" : undefined}
+          style={
+            {
+              backgroundColor: theme.base,
+              backgroundImage: theme.vignette,
+              "--canvas": theme.base,
+              "--canvas-dot": theme.patternColor,
+            } as React.CSSProperties
+          }
+        >
+          {highlightCss && <style>{highlightCss}</style>}
+          {diagnosticFocus && <style>{`
+            .factory-flow-board .react-flow__node[data-id="${CSS.escape(diagnosticFocus.id)}"] {
+              outline: 2px solid #ffd166;
+              outline-offset: 3px;
+            }
+          `}</style>}
+          <PortFlowHighlight boardRef={boardRef} />
+          <WireTransportInstaller notice={setBoardNotice} />
+          <WorldNodeAccess.Provider value={worldNodeAccess}>
+          <WorldNodes.Provider value={nodes}>
+          <LocateBoardNode.Provider value={locateNode}>
+          {!guest &&
+            <TransportController readWorld={readWorld} activeBoard={activeBoard} setNodes={setNodes} />}
+          <WireRoutes.Provider value={routed}>
+            <WireVisibilityProvider edges={routedEdges}>
+            <RenderBoundary section="reactFlow">
+            <ReactFlow<BoardNode, Wire>
+              nodes={loading.renderedNodes}
+              edges={renderedEdges}
+              edgeTypes={edgeTypes}
+              onEdgesChange={onEdgesChange}
+              connectionMode={ConnectionMode.Loose}
+              connectionLineComponent={ResourceConnectionLine}
+              isValidConnection={validConnection}
+              onConnect={connect}
+              onConnectStart={(event, params) => {
+                wireOrigin.current =
+                  params.nodeId && params.handleId
+                    ? { nodeId: params.nodeId, handleId: params.handleId }
+                    : null;
+                const point = "touches" in event ? event.touches[0] : event;
+                if (point) wireStart.current = { x: point.clientX, y: point.clientY };
+                setWiringConnection(true);
+                boardRef.current?.classList.add(WIRING_BOARD_CLASS);
+              }}
+              onConnectEnd={(event, connectionState) => {
+                const point = "changedTouches" in event ? event.changedTouches[0] : event;
+                if (
+                  point &&
+                  wireStart.current &&
+                  Math.hypot(
+                    point.clientX - wireStart.current.x,
+                    point.clientY - wireStart.current.y,
+                  ) > 5
+                )
+                  markWireDrop();
+                if (
+                  point &&
+                  wireStart.current &&
+                  wireOrigin.current &&
+                  !connectionState.isValid &&
+                  Math.hypot(
+                    point.clientX - wireStart.current.x,
+                    point.clientY - wireStart.current.y,
+                  ) > 5
+                ) {
+                  // A line dropped on empty canvas leaves its container there, wired in the drag's direction.
+                  const dropElement = document.elementFromPoint(point.clientX, point.clientY);
+                  const dropOriginNode = getNode(wireOrigin.current.nodeId);
+                  const dropOriginPort = readPort(dropOriginNode, wireOrigin.current.handleId);
+                  const overNode = dropElement?.closest(".react-flow__node");
+                  if (wireOrigin.current.handleId === CROP_FIELD_SOURCE || wireOrigin.current.handleId === CRAFTING_STATION_PORT) {
+                    const target = overNode?.getAttribute("data-id");
+                    if (target) {
+                      const sourceHandle = wireOrigin.current.handleId;
+                      connect({ source: wireOrigin.current.nodeId, sourceHandle, target,
+                        targetHandle: sourceHandle === CRAFTING_STATION_PORT ? portId("output", CHEST_PORT) : CROP_FIELD_TARGET });
+                    }
+                    wireStart.current = null;
+                    wireOrigin.current = null;
+                    setWiringConnection(false);
+                    boardRef.current?.classList.remove(WIRING_BOARD_CLASS);
+                    return;
+                  }
+                  const onCanvas =
+                    !!dropElement?.closest(".react-flow") &&
+                    !dropElement.closest(".inventory-panel, .game-menu");
+                  if (
+                    !guest && dropOriginNode &&
+                    dropOriginPort && dropOriginPort.key !== AUTO_FURNACE_INPUT && ![CHEST_PORT, FURNACE_OUTPUT].includes(dropOriginPort.resource.id) &&
+                    ["item", "fluid", "power"].includes(dropOriginPort.resource.kind) &&
+                    !overNode &&
+                    onCanvas
+                  ) {
+                    const id = crypto.randomUUID(),
+                      at = screenToFlowPosition({ x: point.clientX, y: point.clientY }),
+                      position = {
+                        x: Math.round(at.x / 20) * 20,
+                        y: Math.round(at.y / 20) * 20,
+                      },
+                      resource = dropOriginPort.resource,
+                      kind = resource.kind,
+                      containerResource =
+                        resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : resource,
+                      handleKey = kind === "power" ? ENERGY_SLOT : containerResource.id,
+                      recipe =
+                        kind === "power"
+                          ? `power:${id}`
+                          : `${kind === "fluid" ? "tank" : "buffer"}:${kind}:${containerResource.id}`,
+                      data =
+                        kind === "power"
+                          ? { title: "电量容器", tier: 1, stored: 0 }
+                          : kind === "fluid"
+                            ? { title: "流体容器", resource: containerResource, count: 0 }
+                            : { title: "容器", resource: containerResource, count: 0 },
+                      type = kind === "power" ? "power" : kind === "fluid" ? "tank" : "buffer";
+                    setNodes((current) => [
+                      ...current.map((node) => ({ ...node, selected: false })),
+                      {
+                        id,
+                        type,
+                        position,
+                        selected: true,
+                        data,
+                        ...boardField(),
+                      } as BoardNode,
+                    ]);
+                    const output = dropOriginPort.side === "outputs";
+                    setEdges((current) => [
+                      ...current,
+                      {
+                        id: crypto.randomUUID(),
+                        type: "resource",
+                        source: output ? dropOriginNode.id : id,
+                        sourceHandle: output
+                          ? wireOrigin.current!.handleId
+                          : portId("output", handleKey),
+                        target: output ? id : dropOriginNode.id,
+                        targetHandle: output
+                          ? portId("input", handleKey)
+                          : wireOrigin.current!.handleId,
+                        data: {
+                          rate: 0,
+                          unit: kind === "power" ? "/t" : "/s",
+                          sourceRecipe: output ? dropOriginPort.recipe : recipe,
+                          targetRecipe: output ? recipe : dropOriginPort.recipe,
+                        },
+                        ...boardField(),
+                      } as Wire,
+                    ]);
+                    return;
+                  }
+                  // Only the empty recipe slot accepts a deferred connection; the fuel slot remains physical.
+                  const emptySlot = document
+                    .elementFromPoint(point.clientX, point.clientY)
+                    ?.closest<HTMLElement>(".machine-recipe-picker");
+                  const destination =
+                    emptySlot?.closest<HTMLElement>(".react-flow__node")?.dataset.id;
+                  const machine = destination ? getNode(destination) : undefined;
+                  const originNode = getNode(wireOrigin.current.nodeId);
+                  const side = emptySlot?.dataset.side;
+                  // A container exposes both directions for the same stock. The destination decides
+                  // its direction, regardless of which half of the container started the drag.
+                  const originHandle =
+                    originNode?.type === "buffer" && (side === "input" || side === "output")
+                      ? portId(side === "input" ? "output" : "input", originNode.data.resource.id)
+                      : wireOrigin.current.handleId;
+                  const originPort = readPort(originNode, originHandle);
+                  const profile =
+                    machine?.type === "machine"
+                      ? machineProfile(machine.data.machineItemId)
+                      : undefined;
+                  if (
+                    machine?.type === "machine" &&
+                    !machine.data.machineRecipe &&
+                    profile &&
+                    originPort &&
+                    originPort.resource.kind !== "power" &&
+                    ![CHEST_PORT, FURNACE_OUTPUT].includes(originPort.resource.id) &&
+                    !machine.data.debugPower &&
+                    machine.id !== wireOrigin.current.nodeId &&
+                    (side === "input" || side === "output")
+                  ) {
+                    openMachineRecipeBrowser(
+                      {
+                        ...profile,
+                        nodeId: machine.id,
+                        // Same-direction drops still select/filter recipes, but cannot carry stock.
+                        pendingWire:
+                          (side === "input" && originPort.side === "outputs") ||
+                          (side === "output" && originPort.side === "inputs")
+                            ? {
+                                nodeId: wireOrigin.current.nodeId,
+                                handleId: originHandle,
+                                recipe: originPort.recipe,
+                                side,
+                              }
+                            : undefined,
+                      },
+                      { ...originPort.resource, role: side === "input" ? "takes" : "makes" },
+                    );
+                    wireStart.current = null;
+                    wireOrigin.current = null;
+                    setWiringConnection(false);
+                    boardRef.current?.classList.remove(WIRING_BOARD_CLASS);
+                    return;
+                  }
+                  const snap = findConnectionSnap(
+                    screenToFlowPosition({ x: point.clientX, y: point.clientY }),
+                    wireOrigin.current,
+                    getNodes(),
+                    getInternalNode,
+                  );
+                  if (snap) connect(snap.connection);
+                  else if (guest && dropOriginNode && dropOriginPort && dropOriginPort.key !== AUTO_FURNACE_INPUT && ![CHEST_PORT, FURNACE_OUTPUT].includes(dropOriginPort.resource.id) && !overNode && onCanvas &&
+                    ["item", "fluid", "power"].includes(dropOriginPort.resource.kind)) {
+                    const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
+                    guest({ type: "wire-container", id: dropOriginNode.id, handle: wireOrigin.current.handleId,
+                      x: Math.round(at.x / BOARD_GRID) * BOARD_GRID, y: Math.round(at.y / BOARD_GRID) * BOARD_GRID });
+                  }
+                  else if (!guest) {
+                    const at = screenToFlowPosition({ x: point.clientX, y: point.clientY }),
+                      origin = wireOrigin.current;
+                    const port = readPort(getNode(origin.nodeId), origin.handleId);
+                    if (
+                      port && port.key !== AUTO_FURNACE_INPUT && ![CHEST_PORT, FURNACE_OUTPUT].includes(port.resource.id) &&
+                      (port?.resource.kind === "item" || port?.resource.kind === "fluid") &&
+                      !isPointOverCard(at, getNodes(), getInternalNode)
+                    ) {
+                      const resource =
+                        port.side === "inputs" && port.resource.alternatives?.length
+                          ? port.resource.alternatives[0]
+                          : port.resource;
+                      const id = crypto.randomUUID(),
+                        recipe = `${port.resource.kind === "fluid" ? "tank" : "buffer"}:${resource.kind}:${resource.id}`,
+                        output = port.side === "outputs",
+                        position = {
+                          x: Math.round(at.x / 20) * 20,
+                          y: Math.round(at.y / 20) * 20,
+                        };
+                      // A fluid port gets the blue fluid container; anything solid gets the item container.
+                      const created: BoardNode =
+                        resource.kind === "fluid"
+                          ? {
+                              id,
+                              type: "tank",
+                              position,
+                              data: { title: "流体容器", resource, count: 0 },
+                              selected: true,
+                              ...boardField(),
+                            }
+                          : {
+                              id,
+                              type: "buffer",
+                              position,
+                              data: { title: "容器", resource, count: 0 },
+                              selected: true,
+                              ...boardField(),
+                            };
+                      setNodes((current) => [
+                        ...current.map((node) => ({ ...node, selected: false })),
+                        created,
+                      ]);
+                      setEdges((current) => [
+                        ...current,
+                        {
+                          id: crypto.randomUUID(),
+                          type: "resource",
+                          source: output ? origin.nodeId : id,
+                          target: output ? id : origin.nodeId,
+                          sourceHandle: output ? origin.handleId : portId("output", resource.id),
+                          targetHandle: output ? portId("input", resource.id) : origin.handleId,
+                          data: {
+                            rate: 0,
+                            unit: "/s",
+                            sourceRecipe: output ? port.recipe : recipe,
+                            targetRecipe: output ? recipe : port.recipe,
+                          },
+                          ...boardField(),
+                        },
+                      ]);
+                    }
+                  }
+                }
+                wireStart.current = null;
+                wireOrigin.current = null;
+                setWiringConnection(false);
+                boardRef.current?.classList.remove(WIRING_BOARD_CLASS);
+              }}
+              edgesReconnectable
+              onReconnectStart={(event) => {
+                wireStart.current = { x: event.clientX, y: event.clientY };
+                setWiringConnection(true);
+                boardRef.current?.classList.add(WIRING_BOARD_CLASS);
+              }}
+              onReconnectEnd={(event) => {
+                const point = "changedTouches" in event ? event.changedTouches[0] : event;
+                if (
+                  point &&
+                  wireStart.current &&
+                  Math.hypot(
+                    point.clientX - wireStart.current.x,
+                    point.clientY - wireStart.current.y,
+                  ) > 5
+                )
+                  markWireDrop();
+                wireStart.current = null;
+                setWiringConnection(false);
+                boardRef.current?.classList.remove(WIRING_BOARD_CLASS);
+              }}
+              onReconnect={(old, candidate) => {
+                const connection = normalizeConnection(candidate, getNode);
+                if (!connection || isCropFieldWire(old) || isCropFieldWire(connection) || isCraftingStationWire(old) || isCraftingStationWire(connection)) return;
+                if (guest) {
+                  if (connection.sourceHandle && connection.targetHandle)
+                    guest({ type: "wire", ...connection, sourceHandle: connection.sourceHandle,
+                      targetHandle: connection.targetHandle, replaceId: old.id });
+                  return;
+                }
+                const reconnectTarget = getNode(connection.target);
+                if (reconnectTarget?.type === "factoryLink" && connection.targetHandle === portId("input", LINK_ADD)) {
+                  connect(connection);
+                  setEdges((current) => current.filter((edge) => edge.id !== old.id));
+                  return;
+                }
+                const from = readPort(getNode(connection.source), connection.sourceHandle)!,
+                  to = readPort(getNode(connection.target), connection.targetHandle)!;
+                setEdges((current) => {
+                  const duplicate = current.some(
+                    (edge) =>
+                      edge.id !== old.id &&
+                      edge.source === connection.source &&
+                      edge.target === connection.target &&
+                      edge.sourceHandle === connection.sourceHandle &&
+                      edge.targetHandle === connection.targetHandle,
+                  );
+                  if (duplicate) return current.filter((edge) => edge.id !== old.id);
+                  return current.map((edge) =>
+                    edge.id === old.id
+                      ? {
+                          ...edge,
+                          ...connection,
+                          data: {
+                            ...edge.data!,
+                            sourceRecipe: from.recipe,
+                            targetRecipe: to.recipe,
+                          },
+                        }
+                      : edge,
+                  );
+                });
+              }}
+              onEdgeContextMenu={(event, edge) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setBoardMenu(undefined);
+                setWireMenu({ id: edge.id, x: event.clientX, y: event.clientY });
+              }}
+              nodeTypes={nodeTypes}
+              onNodesChange={onNodesChange}
+              onNodeDragStart={() => {
+                guestDragging.current = !!guest;
+                startCardDrag();
+              }}
+              onNodeDragStop={(_, node) => {
+                stopCardDrag();
+                guestDragging.current = false;
+                if (guest) {
+                  const { id, position } = node;
+                  const drop = { ...position };
+                  pendingGuestMoves.current.set(id, drop);
+                  guest({ type: "move", id, ...drop }, (accepted) => {
+                    // An earlier acknowledgement cannot release a newer drag of the same card.
+                    if (pendingGuestMoves.current.get(id) !== drop) return;
+                    pendingGuestMoves.current.delete(id);
+                    if (accepted || guestDragging.current) return;
+                    const actual = latestRemoteWorld.current?.nodes.find((entry) => entry.id === id);
+                    if (actual) writeNodes((current) => current.map((entry) =>
+                      entry.id === id ? { ...entry, position: actual.position } : entry));
+                  });
+                }
+              }}
+              onSelectionDragStart={startCardDrag}
+              onSelectionDragStop={stopCardDrag}
+              defaultViewport={viewport}
+              onMove={rememberViewport}
+              onMoveEnd={endCameraMove}
+              snapToGrid
+              snapGrid={GRID}
+              onInit={initializeFlow}
+              onMoveStart={beginCameraMove}
+              minZoom={BOARD_MIN_ZOOM}
+              maxZoom={boardMaxZoom()}
+              zoomOnScroll={false}
+              zoomOnDoubleClick={false}
+              onlyRenderVisibleElements={false}
+              zIndexMode="manual"
+              multiSelectionKeyCode={["Shift", "Control", "Meta"]}
+              selectionKeyCode="Shift"
+              nodesConnectable
+              selectionOnDrag={shiftHeld}
+              selectionMode={SelectionMode.Partial}
+              panOnDrag={!shiftHeld}
+              deleteKeyCode={["Backspace", "Delete"]}
+              onBeforeDelete={async ({ nodes: deleting, edges: deletingEdges }) => {
+                if (guest) {
+                  if (deleting.length) guest({ type: "delete-nodes", ids: deleting.map((node) => node.id) });
+                  else for (const edge of deletingEdges) guest({ type: "wire-delete", id: edge.id });
+                  return false;
+                }
+                const ids = new Set(deleting.map((node) => node.id));
+                const boards = new Set<string>();
+                for (const node of nodes) if (node.type === "pack" && ids.has(node.id)) boards.add(node.data.pack.boardId);
+                let grew = true;
+                while (grew) {
+                  grew = false;
+                  for (const node of nodes) if (node.type === "pack" && boards.has(node.board ?? "") && !boards.has(node.data.pack.boardId)) {
+                    boards.add(node.data.pack.boardId); grew = true;
+                  }
+                }
+                const cores = nodes.filter((node): node is AENode =>
+                  node.type === "ae" && (ids.has(node.id) || boards.has(node.board ?? "")));
+                const affected = new Set(nodes.filter((node) =>
+                  ids.has(node.id) || boards.has(node.board ?? "")).map((node) => node.id));
+                if (nodes.some((node) => node.type === "ae" && node.data.ae.orders?.some(
+                  (order) => affected.has(node.id) || [...affected].some((id) => orderUses(order, id)),
+                ))) {
+                  setBoardNotice("请等相关自动合成订单完成后再删除");
+                  return false;
+                }
+                try { archiveCores(factoryScope, cores); }
+                catch (error) { setBoardNotice(`核心找回存档写入失败，已取消删除：${String(error)}`); return false; }
+                return { nodes: deleting, edges: deletingEdges };
+              }}
+              onPaneClick={(event) => {
+                closeBoardMenu();
+                if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+                const held = getInventory().held;
+                if (!held || held.resource.kind !== "item") return;
+                const chest = chestForItem(held.resource.id);
+                if (chest) {
+                  placeMachine({ id: chest.id, itemId: held.resource.id, label: chest.label },
+                    { x: event.clientX, y: event.clientY });
+                  return;
+                }
+                const source = powerChoiceForItem(held.resource.id, powerChoices);
+                const choice = machineChoices.find((item) => item.itemId === held.resource.id) ??
+                  (source && { id: held.resource.id, itemId: held.resource.id, label: source.name });
+                if (choice) placeMachine(choice, { x: event.clientX, y: event.clientY }, false, source);
+              }}
+              onPaneContextMenu={(event) => showMenu(event, "pane")}
+              onNodeContextMenu={(event, node) => showMenu(event, "node", node.id)}
+              onSelectionContextMenu={(event) => showMenu(event, "pane")}
+              proOptions={FLOW_PRO_OPTIONS}
+            >
+              {(!loading.running || loading.wireLimit > previewEdges.length) && <AEOverlay nodes={nodes} board={activeBoard} />}
+              <AECableController />
+              <NodeDetailController boardRef={boardRef} />
+              <SelectionHandoffController signal={selectionEpoch} />
+              {theme.grain ? <GrainBackground layers={theme.grain} /> : null}
+              {background.pattern === "none" ? null : background.pattern === "ruled" ||
+                background.pattern === "graph" ? (
+                <RuledBackground mode={background.pattern} color={theme.patternColor} />
+              ) : (
+                <TiledBackground
+                  variant={background.pattern}
+                  gap={BOARD_GRID}
+                  size={background.pattern === "lines" ? 1 : 2}
+                  color={theme.patternColor}
+                />
+              )}
+              {minimapOpen && <MiniMap pannable zoomable nodeColor="#454850" maskColor="rgba(0,0,0,.55)" />}
+            </ReactFlow>
+            </RenderBoundary>
+            </WireVisibilityProvider>
+          </WireRoutes.Provider>
+          </LocateBoardNode.Provider>
+          </WorldNodes.Provider>
+          </WorldNodeAccess.Provider>
+          {/* Screen controls stay outside the camera’s scrolling surface. */}
+          <div
+            role="group"
+            className="mb canvas-action-strip nodrag nopan"
+            data-board-toolbar=""
+            aria-label="画布工具"
+          >
+            <div className="canvas-action-group">
+              <button type="button" className="mb-key" data-glyph="bolt" aria-haspopup="dialog"
+                aria-expanded={powerPickerOpen} onClick={() => setPowerPickerOpen(true)}>
+                <PixelBolt className="mb-bolt" />
+                非配方机器
+              </button>
+              <LootGamesButton />
+              <div ref={debugRef} className="board-debug">
+                <button type="button" className="mb-key" data-icon title="DEBUG（O）"
+                  aria-label="DEBUG" aria-keyshortcuts="O" aria-haspopup="dialog" aria-expanded={debugOpen}
+                  onClick={() => debugOpen ? closeDebug() : setDebugOpen(true)}>
+                  <PixelIcon name="bug" />
+                </button>
+                {debugOpen && <div className="board-debug-panel" role="region" aria-label="DEBUG 工具">
+                  {!guest && <button type="button" aria-pressed={debugMode} onClick={toggleDebugMode}>
+                    DEBUG 模式：{debugMode ? "开启" : "关闭"}
+                  </button>}
+                  {!guest && debugMode && <button type="button" onClick={submitBlueprints}>
+                    一键提交画布设备
+                  </button>}
+                  <AddCardMenu
+                    label="＋ 添加机器卡片"
+                    anchor={addMenu?.kind === "machine" ? addMenu.anchor : undefined}
+                    onAnchorChange={(anchor) => changeAddMenu("machine", anchor)}
+                    choices={machineChoices}
+                    selected={machineItemId}
+                    onSelect={setMachineItemId}
+                    onAdd={addMachine}
+                    quantity="×1"
+                  />
+                  {machineError && <small role="status">{machineError}</small>}
+                  <AddCardMenu
+                    label="＋ 添加矿脉（DEBUG）"
+                    anchor={addMenu?.kind === "vein" ? addMenu.anchor : undefined}
+                    onAnchorChange={(anchor) => changeAddMenu("vein", anchor)}
+                    choices={veinChoices}
+                    selected={veinId}
+                    onSelect={setVeinId}
+                    onAdd={addVein}
+                    quantity="100,000"
+                    disabled={activeBoard !== MAIN_BOARD}
+                  />
+                  <button onClick={() => addPlant()}>＋ 添加植物卡片</button>
+                  <button onClick={addBreedingField}>＋ 作物育种田</button>
+                  {(Object.keys(dimensionLabels) as ResourceDimension[]).map((dimension) => (
+                    <button key={dimension} onClick={() => addPlant(dimension)}>＋ {dimensionLabels[dimension]}</button>
+                  ))}
+                  {!guest && factoryId && <button onClick={() => {
+                    addPlacedCard({ id: crypto.randomUUID(), type: "factoryLink", position: { x: 0, y: 0 },
+                      data: { title: "工厂互联", inputs: {}, outputs: {} }, ...boardField() });
+                    closeDebug();
+                  }}>＋ 添加工厂互联卡</button>}
+                  <button onClick={addOil}>＋ 添加石油卡片</button>
+                  <button onClick={addTrash}>＋ 添加垃圾桶</button>
+                  <button onClick={() => {
+                    if (guestPlaceSpecial("ae")) return;
+                    addPlacedCard({
+                      id: crypto.randomUUID(), type: "ae", position: { x: 0, y: 0 }, ...boardField(),
+                      data: { title: "AE存储核心", ae: createAE() },
+                    });
+                  }}>＋ AE核心</button>
+                  <button onClick={() => {
+                    if (guestPlaceSpecial("assembler")) return;
+                    addPlacedCard({
+                      id: crypto.randomUUID(), type: "assembler", position: { x: 0, y: 0 }, ...boardField(),
+                      data: { title: "分子装配室", assembler: { groups: [emptyAssemblyGroup()] } },
+                    });
+                  }}>＋ 分子装配室</button>
+                  {!guest && <AERecoveryPanel world={factoryScope} nodes={nodes} onRestore={(entry) => {
+                    const position = screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+                    setNodes((current) => {
+                      const restoredId = `ae-recovered-${entry.id}`;
+                      if (current.some((node) => node.id === restoredId || node.id === entry.node.id)) return current;
+                      return [...current, {
+                        id: restoredId, type: "ae", position, ...boardField(),
+                        data: { title: entry.node.data.title, ae: {
+                          ...structuredClone(entry.node.data.ae), address: crypto.randomUUID(), enabled: false, links: [],
+                        } },
+                      }];
+                    });
+                  }} />}
+                  <button
+                    onClick={() => {
+                      if (guestPlaceSpecial("debug-power")) return;
+                      addPlacedCard({
+                            id: crypto.randomUUID(),
+                            type: "machine",
+                            position: { x: 0, y: 0 },
+                            data: { title: "DEBUG 电源", debugPower: defaultSource() },
+                            selected: true,
+                            ...boardField(),
+                      });
+                    }}
+                  >
+                    ＋ DEBUG 电源
+                  </button>
+                </div>}
+              </div>
+            </div>
+            {selectedMachines && (
+              <div className="canvas-combine-actions nodrag nopan">
+                <button type="button" onClick={combineSelection}
+                  title="保留一台机器轮流执行所选配方，退回多余设备">
+                  <Combine size={15} aria-hidden />
+                  合并 {selectedMachines.length} 张卡片到一台机器
+                </button>
+              </div>
+            )}
+            <div className="canvas-action-group canvas-action-group-right">
+              {visibleNodes.filter((node) => node.selected).length > 1 && (
+                <button type="button" className="mb-key" title="删除所选卡片（Delete）"
+                  onClick={() => void deleteElements({ nodes: visibleNodes.filter((node) => node.selected) })}>
+                  删除所选
+                </button>
+              )}
+              {!guest && <button type="button" className="mb-key" disabled={visibleNodes.length < 2}
+                onClick={arrangeVisible}>整理</button>}
+              {!loading.running && <ProductionDiagnosticsMenu nodes={visibleNodes} edges={visibleEdges} world={nodes} onLocate={locateDiagnosticNode} />}
+              <WireDisplayMenu />
+              <BoardDisplayTools />
+              <button type="button" className="mb-key" aria-pressed={minimapOpen}
+                onClick={() => setMinimapOpen((open) => !open)}>小地图</button>
+              <BoardFps />
+              {!guest && <BoardTps />}
+              <button type="button" className="mb-key" onClick={packSelection}>打包所选</button>
+              <button type="button" className="mb-key"
+                onClick={() => void fitView({ padding: 0.25, maxZoom: 1 })}>适应画布</button>
+              <button type="button" className="mb-key" aria-label="放大" title="放大"
+                onClick={() => void zoomIn()}>＋</button>
+              <button type="button" className="mb-key" aria-label="缩小" title="缩小"
+                onClick={() => void zoomOut()}>−</button>
+            </div>
+          </div>
+          <InventoryPanel />
+        </div>
+        <RenderBoundary section="reactResources"><ResourceIndexPane open={resourcesOpen} onToggle={toggleResources} /></RenderBoundary>
+      </div>
+      {boardMenu && (
+        <BoardContextMenu
+          key={`${boardMenu.kind}:${boardMenu.x}:${boardMenu.y}`}
+          target={boardMenu}
+          onClose={closeBoardMenu}
+          background={background}
+          onBackgroundChange={setBackground}
+          onAdjustStructure={setStructureId}
+        />
+      )}
+      {structureNode?.type === "machine" && (
+        <StructurePanel key={structureNode.id} node={structureNode} worldNodes={nodes} onClose={closeStructure} />
+      )}
+      {wireMenu && (
+        <WireMenu
+          target={wireMenu}
+          onClose={() => setWireMenu(undefined)}
+          onInsert={insertBuffer}
+        />
+      )}
+      <RecipeBrowser />
+      <PowerPicker
+        open={powerPickerOpen}
+        onClose={() => setPowerPickerOpen(false)}
+        onPick={addPowerSourceCard}
+      />
+    </main>
+    {canvasLocked && createPortal(
+      <div className="save-backdrop save-factory-backdrop">
+        <div className="save-manager save-factory-progress ui-zoom">
+          <strong>{arrangeStage ? "正在整理画布" : "正在载入工厂"}</strong>
+          {factoryName && <span>{factoryName}</span>}
+          {arrangeStage ? (
+            <>
+              <span role="status">{arrangeStage === "collecting" ? "收集卡片与连线" : arrangeStage === "layout" ? { columns: "生成初始布局", search: "优化纵列布局", polish: "微调纵列间距", routes: "评估纵列连线", free: "搜索自由布局", compare: "比较布局方案" }[arrangePhase] : "应用布局并更新连线"}</span>
+              {arrangeStage === "layout" && <span>已完成 <span ref={arrangeScoreCount}>0</span> 次评分</span>}
+              <div ref={arrangeMeter} className="save-factory-track save-arrange-track"
+                data-drawing={arrangeStage === "drawing" || undefined}
+                data-preparing={arrangeStage === "layout" && arrangePhase === "columns" || undefined}
+                role="progressbar" aria-label="画布整理进度" aria-valuenow={arrangeStage === "drawing" ? 94 : 0}>
+                <span />
+              </div>
+            </>
+          ) : (
+            <>
+              <span>{loading.stage} {loading.stageCompleted} / {loading.stageTotal}</span>
+              <progress className="save-factory-track" aria-label="工厂载入进度"
+                value={loading.completed} max={Math.max(1, loading.total)} />
+            </>
+          )}
+        </div>
+      </div>,
+      document.body,
+    )}
+    </>
+  );
+}
+export const Board = memo(function Board(props: BoardProps) {
+  return (
+    <ReactFlowProvider>
+      <RenderBoundary section="reactCanvas"><Canvas {...props} /></RenderBoundary>
+    </ReactFlowProvider>
+  );
+});

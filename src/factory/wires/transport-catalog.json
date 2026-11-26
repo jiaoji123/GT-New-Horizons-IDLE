@@ -1,0 +1,1006 @@
+[
+  {
+    "kind": "item",
+    "material": "Tin",
+    "slots": 2,
+    "tinySmall": true,
+    "ids": [
+      5589,
+      5590,
+      5591,
+      5592,
+      5593,
+      5594,
+      5595,
+      5596,
+      5597,
+      5598
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Brass",
+    "slots": 4,
+    "tinySmall": true,
+    "ids": [
+      5600,
+      5601,
+      5602,
+      5603,
+      5604,
+      5640,
+      5641,
+      5605,
+      5606,
+      5607
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Electrum",
+    "slots": 8,
+    "tinySmall": true,
+    "ids": [
+      5610,
+      5611,
+      5612,
+      5613,
+      5614,
+      5642,
+      5643,
+      5615,
+      5616,
+      5617
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Platinum",
+    "slots": 16,
+    "tinySmall": true,
+    "ids": [
+      5620,
+      5621,
+      5622,
+      5623,
+      5624,
+      5644,
+      5645,
+      5625,
+      5626,
+      5627
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Osmium",
+    "slots": 32,
+    "tinySmall": true,
+    "ids": [
+      5630,
+      5631,
+      5632,
+      5633,
+      5634,
+      5646,
+      5647,
+      5635,
+      5636,
+      5637
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "ElectrumFlux",
+    "slots": 64,
+    "tinySmall": true,
+    "ids": [
+      5650,
+      5651,
+      5652,
+      5653,
+      5654,
+      5655,
+      5656,
+      5657,
+      5658,
+      5659
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "BlackPlutonium",
+    "slots": 128,
+    "tinySmall": true,
+    "ids": [
+      5660,
+      5661,
+      5662,
+      5663,
+      5664,
+      5665,
+      5666,
+      5667,
+      5668,
+      5669
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Bedrockium",
+    "slots": 256,
+    "tinySmall": true,
+    "ids": [
+      5670,
+      5671,
+      5672,
+      5673,
+      5674,
+      5675,
+      5676,
+      5677,
+      5678,
+      5679
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "PolyvinylChloride",
+    "slots": 16,
+    "tinySmall": false,
+    "ids": [
+      5690,
+      5691,
+      5692,
+      5693,
+      5694,
+      5695
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Nickel",
+    "slots": 4,
+    "tinySmall": false,
+    "ids": [
+      5700,
+      5701,
+      5702,
+      5703,
+      5704,
+      5705
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Cobalt",
+    "slots": 8,
+    "tinySmall": false,
+    "ids": [
+      5710,
+      5711,
+      5712,
+      5713,
+      5714,
+      5715
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Aluminium",
+    "slots": 8,
+    "tinySmall": false,
+    "ids": [
+      5720,
+      5721,
+      5722,
+      5723,
+      5724,
+      5725
+    ]
+  },
+  {
+    "kind": "item",
+    "material": "Quantium",
+    "slots": 512,
+    "tinySmall": true,
+    "ids": [
+      5730,
+      5731,
+      5732,
+      5733,
+      5734,
+      5735,
+      5736,
+      5737,
+      5738,
+      5739
+    ]
+  },
+  {
+    "kind": "fluid",
+    "material": "Copper",
+    "ids": [
+      5110,
+      5111,
+      5112,
+      5113,
+      5114,
+      5115,
+      5116
+    ],
+    "capacity": 20
+  },
+  {
+    "kind": "fluid",
+    "material": "Bronze",
+    "ids": [
+      5120,
+      5121,
+      5122,
+      5123,
+      5124,
+      5125,
+      5126
+    ],
+    "capacity": 120
+  },
+  {
+    "kind": "fluid",
+    "material": "Steel",
+    "ids": [
+      5130,
+      5131,
+      5132,
+      5133,
+      5134,
+      5135,
+      5136
+    ],
+    "capacity": 240
+  },
+  {
+    "kind": "fluid",
+    "material": "StainlessSteel",
+    "ids": [
+      5140,
+      5141,
+      5142,
+      5143,
+      5144,
+      5145,
+      5146
+    ],
+    "capacity": 360
+  },
+  {
+    "kind": "fluid",
+    "material": "Titanium",
+    "ids": [
+      5150,
+      5151,
+      5152,
+      5153,
+      5154,
+      5155,
+      5156
+    ],
+    "capacity": 480
+  },
+  {
+    "kind": "fluid",
+    "material": "TungstenSteel",
+    "ids": [
+      5160,
+      5161,
+      5162,
+      5163,
+      5164,
+      5270,
+      5271
+    ],
+    "capacity": 600
+  },
+  {
+    "kind": "fluid",
+    "material": "Polybenzimidazole",
+    "ids": [
+      5280,
+      5281,
+      5282,
+      5283,
+      5284,
+      5290,
+      5291
+    ],
+    "capacity": 600
+  },
+  {
+    "kind": "fluid",
+    "material": "Polyethylene",
+    "ids": [
+      5170,
+      5171,
+      5172,
+      5173,
+      5174,
+      5175,
+      5176
+    ],
+    "capacity": 360
+  },
+  {
+    "kind": "fluid",
+    "material": "NiobiumTitanium",
+    "ids": [
+      5180,
+      5181,
+      5182,
+      5183,
+      5184,
+      5185,
+      5186
+    ],
+    "capacity": 900
+  },
+  {
+    "kind": "fluid",
+    "material": "Enderium",
+    "ids": [
+      5190,
+      5191,
+      5192,
+      5193,
+      5194,
+      5195,
+      5196
+    ],
+    "capacity": 1800
+  },
+  {
+    "kind": "fluid",
+    "material": "Naquadah",
+    "ids": [
+      5200,
+      5201,
+      5202,
+      5203,
+      5204,
+      5205,
+      5206
+    ],
+    "capacity": 9000
+  },
+  {
+    "kind": "fluid",
+    "material": "Neutronium",
+    "ids": [
+      5210,
+      5211,
+      5212,
+      5213,
+      5214,
+      5215,
+      5216
+    ],
+    "capacity": 16800
+  },
+  {
+    "kind": "fluid",
+    "material": "NetherStar",
+    "ids": [
+      5220,
+      5221,
+      5222,
+      5223,
+      5224,
+      5225,
+      5226
+    ],
+    "capacity": 19200
+  },
+  {
+    "kind": "fluid",
+    "material": "MysteriousCrystal",
+    "ids": [
+      5230,
+      5231,
+      5232,
+      5233,
+      5234,
+      5235,
+      5236
+    ],
+    "capacity": 24000
+  },
+  {
+    "kind": "fluid",
+    "material": "DraconiumAwakened",
+    "ids": [
+      5240,
+      5241,
+      5242,
+      5243,
+      5244,
+      5245,
+      5246
+    ],
+    "capacity": 45000
+  },
+  {
+    "kind": "fluid",
+    "material": "Infinity",
+    "ids": [
+      5250,
+      5251,
+      5252,
+      5253,
+      5254,
+      5255,
+      5256
+    ],
+    "capacity": 60000
+  },
+  {
+    "kind": "fluid",
+    "material": "CastIron",
+    "ids": [
+      5260,
+      5261,
+      5262,
+      5263,
+      5264,
+      5265,
+      5266
+    ],
+    "capacity": 180
+  },
+  {
+    "kind": "fluid",
+    "material": "Polytetrafluoroethylene",
+    "ids": [
+      5680,
+      5681,
+      5682,
+      5683,
+      5684,
+      5685,
+      5686
+    ],
+    "capacity": 480
+  },
+  {
+    "kind": "fluid",
+    "material": "SpaceTime",
+    "ids": [
+      5300,
+      5301,
+      5302,
+      5303,
+      5304,
+      5305,
+      5306
+    ],
+    "capacity": 250000
+  },
+  {
+    "kind": "fluid",
+    "material": "TranscendentMetal",
+    "ids": [
+      5310,
+      5311,
+      5312,
+      5313,
+      5314,
+      5315,
+      5316
+    ],
+    "capacity": 220000
+  },
+  {
+    "kind": "fluid",
+    "material": "RadoxPolymer",
+    "ids": [
+      5760,
+      5761,
+      5762,
+      5763,
+      5764,
+      5765,
+      5766
+    ],
+    "capacity": 5000
+  },
+  {
+    "kind": "power",
+    "material": "RedAlloy",
+    "startId": 2000,
+    "tier": "ULV",
+    "amps": 1,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Cobalt",
+    "startId": 1200,
+    "tier": "LV",
+    "amps": 2,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Lead",
+    "startId": 1220,
+    "tier": "LV",
+    "amps": 2,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Tin",
+    "startId": 1240,
+    "tier": "LV",
+    "amps": 1,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Zinc",
+    "startId": 1260,
+    "tier": "LV",
+    "amps": 1,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "SolderingAlloy",
+    "startId": 1280,
+    "tier": "LV",
+    "amps": 1,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Iron",
+    "startId": 1300,
+    "tier": "MV",
+    "amps": 2,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Nickel",
+    "startId": 1320,
+    "tier": "MV",
+    "amps": 3,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Cupronickel",
+    "startId": 1340,
+    "tier": "MV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Copper",
+    "startId": 1360,
+    "tier": "MV",
+    "amps": 1,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "AnnealedCopper",
+    "startId": 1380,
+    "tier": "MV",
+    "amps": 1,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Kanthal",
+    "startId": 1400,
+    "tier": "HV",
+    "amps": 5,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Gold",
+    "startId": 1420,
+    "tier": "HV",
+    "amps": 3,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Electrum",
+    "startId": 1440,
+    "tier": "HV",
+    "amps": 2,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Silver",
+    "startId": 1460,
+    "tier": "HV",
+    "amps": 1,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "BlueAlloy",
+    "startId": 1480,
+    "tier": "HV",
+    "amps": 2,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Nichrome",
+    "startId": 1500,
+    "tier": "EV",
+    "amps": 6,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Steel",
+    "startId": 1520,
+    "tier": "EV",
+    "amps": 2,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "BlackSteel",
+    "startId": 1540,
+    "tier": "EV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Titanium",
+    "startId": 1560,
+    "tier": "EV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Aluminium",
+    "startId": 1580,
+    "tier": "EV",
+    "amps": 1,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "TPV",
+    "startId": 1840,
+    "tier": "EV",
+    "amps": 6,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Graphene",
+    "startId": 1600,
+    "tier": "IV",
+    "amps": 1,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "Platinum",
+    "startId": 1640,
+    "tier": "IV",
+    "amps": 2,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "TungstenSteel",
+    "startId": 1660,
+    "tier": "IV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Tungsten",
+    "startId": 1680,
+    "tier": "IV",
+    "amps": 6,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Osmium",
+    "startId": 1620,
+    "tier": "LuV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "HSSG",
+    "startId": 1700,
+    "tier": "LuV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "NiobiumTitanium",
+    "startId": 1720,
+    "tier": "LuV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "VanadiumGallium",
+    "startId": 1740,
+    "tier": "LuV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "YttriumBariumCuprate",
+    "startId": 1760,
+    "tier": "LuV",
+    "amps": 6,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Naquadah",
+    "startId": 1780,
+    "tier": "ZPM",
+    "amps": 2,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "NaquadahAlloy",
+    "startId": 1800,
+    "tier": "UV",
+    "amps": 6,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "Duranium",
+    "startId": 1820,
+    "tier": "UV",
+    "amps": 4,
+    "cable": true
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorMVBase",
+    "startId": 2200,
+    "tier": "MV",
+    "amps": 1,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorHVBase",
+    "startId": 2220,
+    "tier": "HV",
+    "amps": 2,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorEVBase",
+    "startId": 2240,
+    "tier": "EV",
+    "amps": 3,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorIVBase",
+    "startId": 2260,
+    "tier": "IV",
+    "amps": 4,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorLuVBase",
+    "startId": 2280,
+    "tier": "LuV",
+    "amps": 6,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorZPMBase",
+    "startId": 2300,
+    "tier": "ZPM",
+    "amps": 8,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUVBase",
+    "startId": 2500,
+    "tier": "UV",
+    "amps": 12,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUHVBase",
+    "startId": 2520,
+    "tier": "UHV",
+    "amps": 16,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUEVBase",
+    "startId": 2032,
+    "tier": "UEV",
+    "amps": 24,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUIVBase",
+    "startId": 2052,
+    "tier": "UIV",
+    "amps": 32,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUMVBase",
+    "startId": 2072,
+    "tier": "UMV",
+    "amps": 32,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorMV",
+    "startId": 2320,
+    "tier": "MV",
+    "amps": 4,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorHV",
+    "startId": 2340,
+    "tier": "HV",
+    "amps": 6,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorEV",
+    "startId": 2360,
+    "tier": "EV",
+    "amps": 8,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorIV",
+    "startId": 2380,
+    "tier": "IV",
+    "amps": 12,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorLuV",
+    "startId": 2400,
+    "tier": "LuV",
+    "amps": 16,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorZPM",
+    "startId": 2420,
+    "tier": "ZPM",
+    "amps": 24,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUV",
+    "startId": 2440,
+    "tier": "UV",
+    "amps": 32,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUHV",
+    "startId": 2020,
+    "tier": "UHV",
+    "amps": 48,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUEV",
+    "startId": 2026,
+    "tier": "UEV",
+    "amps": 64,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUIV",
+    "startId": 2081,
+    "tier": "UIV",
+    "amps": 64,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SuperconductorUMV",
+    "startId": 2089,
+    "tier": "UMV",
+    "amps": 64,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "Ichorium",
+    "startId": 2600,
+    "tier": "UHV",
+    "amps": 12,
+    "cable": false
+  },
+  {
+    "kind": "power",
+    "material": "SpaceTime",
+    "startId": 2606,
+    "tier": "MAX",
+    "amps": 1000000,
+    "cable": false
+  },
+  {
+    "kind": "fluid",
+    "material": "Wood",
+    "ids": [
+      5101,
+      5102,
+      5103
+    ],
+    "explicitRates": [
+      200,
+      600,
+      1200
+    ]
+  },
+  {
+    "kind": "fluid",
+    "material": "HighPressure",
+    "ids": [
+      5165,
+      5166,
+      5167
+    ],
+    "explicitRates": [
+      96000,
+      144000,
+      192000
+    ]
+  }
+]

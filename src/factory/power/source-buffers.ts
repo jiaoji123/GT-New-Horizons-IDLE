@@ -1,0 +1,166 @@
+import { modeledGenerator, setPlannerSetting } from "./source-settings";
+import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
+import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
+import { generatorFlowFor } from "./generator";
+import type { MachineNode } from "../machines/MachineCard";
+import type { Stack } from "../../inventory/model";
+import { energyCapacity } from "../energy/model";
+import { meterResource } from "../overview/production-meter";
+import { boilerFlowFor, defaultBoilerState } from "./boiler";
+import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerator, type GeneratorFlow } from "./generator";
+
+export const sourceSlotCapacity = (flow: GeneratorFlow) => flow.unit === "L" ? 64_000 : 64;
+export function sourceOutputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
+  const info = data.nonRecipe;
+  if (info?.sourceId === RAILCRAFT_BOILER_ID && info.settings?.firebox && flow.resource.id === "steam")
+    return railcraftLayout(info.settings).steamCapacity;
+  return sourceSlotCapacity(flow);
+}
+const simpleSolarSettings = new WeakMap<NonNullable<MachineNode["data"]["nonRecipe"]>, NonNullable<MachineNode["data"]["nonRecipe"]>>();
+const advancedSolarSettings = new WeakMap<NonNullable<MachineNode["data"]["nonRecipe"]>, NonNullable<MachineNode["data"]["nonRecipe"]>>();
+
+export function sourceFlows(data: MachineNode["data"]) {
+  if (!data.nonRecipe) return;
+  const boiler = boilerFlowFor(data.nonRecipe.sourceId, data.boilerFuel);
+  if (data.nonRecipe.sourceId === "solar-boiler") {
+    const info = sourceSettingsInfo(data);
+    const model = info && modeledGenerator(info);
+    if (model) return { inputs: model.inputs, outputs: model.outputs, eut: 0 };
+  }
+  const sharedFuelModel = ["small-coal-boiler", "large-coal-boiler", RAILCRAFT_BOILER_ID].includes(data.nonRecipe.sourceId);
+  if (boiler && (sharedFuelModel || (!data.boilerFuel && Object.keys(data.nonRecipe.settings ?? {}).length))) {
+    const info = sharedFuelModel ? sourceSettingsInfo(data) : data.nonRecipe;
+    const model = info && modeledGenerator(info);
+    if (model) return { inputs: model.inputs, outputs: model.outputs, eut: 0 };
+  }
+  if (boiler) return {
+    inputs: boiler.inputs,
+    outputs: boiler.outputs,
+    eut: 0,
+  };
+  const generator = nonRecipeGenerator(data.nonRecipe);
+  return generator && { inputs: generator.inputs, outputs: generator.outputs, eut: generator.euPerTick };
+}
+
+export function sourceSettingsInfo(data: MachineNode["data"]) {
+  const info = data.nonRecipe;
+  if (info?.sourceId === "solar-boiler") {
+    const advanced = data.machineItemId === ADVANCED_SOLAR_BOILER;
+    const cache = advanced ? advancedSolarSettings : simpleSolarSettings;
+    const cached = cache.get(info);
+    if (cached) return cached;
+    const effective = { ...info, settings: { ...info.settings, model: advanced ? "steel" : "bronze", calcified: "0" } };
+    cache.set(info, effective);
+    return effective;
+  }
+  const legacy = data.boilerFuel;
+  if (!info || !legacy) return info;
+  return setPlannerSetting(info, legacy.kind === "solid" ? "solidFuel" : "liquidFuel", legacy.key)
+    ?? setPlannerSetting(info, "fuel", legacy.key) ?? info;
+}
+
+export function configureSource(data: MachineNode["data"], key: string, value: string) {
+  const info = data.nonRecipe;
+  const existing = sourceSettingsInfo(data);
+  if (!info || !existing) return;
+  if (info.sourceId === "solar-boiler" && key !== "waterKind") return;
+  const nonRecipe = setPlannerSetting(existing, key, value);
+  if (!nonRecipe) return;
+  const baseline = generatorFlowFor(info.sourceId, info.tier);
+  const model = modeledGenerator(nonRecipe);
+  if (baseline && !model) return;
+  const boiler = data.boiler;
+  if (info.sourceId === "solar-boiler") {
+    delete nonRecipe.settings?.model;
+    delete nonRecipe.settings?.calcified;
+  }
+  const next = { ...data, nonRecipe, boilerFuel: undefined };
+  if (!sourceSettingsFit(next)) return;
+  const before = sourceFlows(data);
+  const after = sourceFlows(next);
+  const solidSignature = (flows: GeneratorFlow[] | undefined) =>
+    (flows ?? []).filter((flow) => flow.unit === "item")
+      .map((flow) => `${generatorSlotKey(flow.resource)}=${flow.perSecond}`).join("|");
+  if (boiler && solidSignature(before?.inputs) !== solidSignature(after?.inputs))
+    next.boiler = { ...boiler, fuelRemaining: 0, fuelTotal: 0 };
+  return next;
+}
+
+export function sourceSettingsFit(data: MachineNode["data"]) {
+  const model = sourceFlows(data);
+  return (["inputs", "outputs"] as const).every((side) => {
+    const keys = new Set(model?.[side].map((flow) => generatorSlotKey(flow.resource)));
+    return Object.entries(data.boiler?.[side] ?? {}).every(([key, count]) => count < 1e-9 || keys.has(key));
+  });
+}
+
+export function transferSourceSlot(data: MachineNode["data"], side: "inputs" | "outputs", key: string, held: Stack | null, right: boolean) {
+  const flow = sourceFlows(data)?.[side].find((entry) => generatorSlotKey(entry.resource) === key);
+  if (!flow || flow.unit !== "item") return;
+  const state = data.boiler ?? defaultBoilerState();
+  const count = state[side]?.[key] ?? 0;
+  const resource = generatorResource(flow);
+  if (held && (held.resource.id !== resource.id || held.resource.kind !== resource.kind || held.chargeEU || held.wear)) return;
+  if (held && side === "inputs") {
+    const moved = Math.min(right ? 1 : held.count, Math.floor(sourceSlotCapacity(flow) - count));
+    if (moved <= 0) return;
+    return { state: { ...state, inputs: { ...state.inputs, [key]: count + moved } },
+      held: moved === held.count ? null : { ...held, count: held.count - moved } };
+  }
+  const whole = Math.floor(count + 1e-9);
+  const moved = Math.min(right ? Math.ceil(whole / 2) : whole, 64 - (held?.count ?? 0));
+  if (moved <= 0) return;
+  return { state: { ...state, [side]: { ...state[side], [key]: Math.max(0, count - moved) } },
+    held: { resource, count: (held?.count ?? 0) + moved } };
+}
+
+export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
+  if (node.data.nonRecipePaused || !node.data.nonRecipe) return node;
+  const model = sourceFlows(node.data);
+  // A blocked generator may still list lubricant. It must not consume inputs at zero output.
+  if (!model || (!model.outputs.length && (model.eut <= 0 || !model.inputs.length))) return node;
+  const state = node.data.boiler ?? defaultBoilerState();
+  const inputs = { ...state.inputs };
+  const outputs = { ...state.outputs };
+  const energy = model.eut > 0 ? nonRecipeEnergy(node.data.nonRecipe, node.data.energy) : undefined;
+  const energyRate = model.eut * 20;
+  let seconds = energy ? Math.min(dt, (energyCapacity(energy) - energy.stored) / energyRate) : dt;
+  const solid = model.inputs.filter((flow) => flow.unit === "item" && flow.perSecond > 0);
+  const fluids = model.inputs.filter((flow) => flow.unit === "L" && flow.perSecond > 0);
+  for (const flow of fluids)
+    seconds = Math.min(seconds, (inputs[generatorSlotKey(flow.resource)] ?? 0) / flow.perSecond);
+  for (const flow of model.outputs) {
+    if (flow.perSecond <= 0) continue;
+    const key = generatorSlotKey(flow.resource);
+    seconds = Math.min(seconds, (sourceOutputCapacity(node.data, flow) - (outputs[key] ?? 0)) / flow.perSecond);
+  }
+  // Whole solid items are converted to burn time only when all inputs and outputs permit production.
+  let fuelRemaining = state.fuelRemaining;
+  let fuelTotal = state.fuelTotal;
+  if (solid.length) {
+    if (fuelRemaining <= 1e-9) {
+      if (solid.some((flow) => (inputs[generatorSlotKey(flow.resource)] ?? 0) < 1)) return node;
+      fuelRemaining = fuelTotal = Math.min(...solid.map((flow) => 1 / flow.perSecond));
+    }
+    seconds = Math.min(seconds, fuelRemaining);
+  }
+  if (seconds <= 1e-9) return node;
+  let measured = node;
+  for (const flow of model.inputs) {
+    const key = generatorSlotKey(flow.resource);
+    const amount = flow.unit === "item" ? (state.fuelRemaining <= 1e-9 && flow.perSecond > 0 ? 1 : 0) : seconds * flow.perSecond;
+    if (amount <= 0) continue;
+    inputs[key] = Math.max(0, (inputs[key] ?? 0) - amount);
+    measured = meterResource(measured, "input", flow.resource.kind, flow.resource.id, amount);
+  }
+  for (const flow of model.outputs) {
+    const key = generatorSlotKey(flow.resource);
+    const amount = seconds * flow.perSecond;
+    outputs[key] = Math.min(sourceOutputCapacity(node.data, flow), (outputs[key] ?? 0) + amount);
+    measured = meterResource(measured, "output", flow.resource.kind, flow.resource.id, amount);
+  }
+  return { ...measured, data: { ...node.data,
+    boiler: { ...state, inputs, outputs, waterDebt: 0, fuelTotal, fuelRemaining: solid.length ? Math.max(0, fuelRemaining - seconds) : 0 },
+    ...(energy ? { energy: { ...energy, stored: Math.min(energyCapacity(energy), energy.stored + seconds * energyRate) } } : {}),
+  } };
+}

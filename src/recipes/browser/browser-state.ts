@@ -1,0 +1,148 @@
+import { useSyncExternalStore } from "react";
+import type { IndexedResource } from "../../items/types";
+import { loadHistory, remember } from "../../items/history";
+import type { BrowserQuery, BrowseMode, Clause, Recipe } from "../types";
+import type { MachineProfile } from "../../factory/machines/machine-recipes";
+export type MachineTarget = MachineProfile & {
+  nodeId: string;
+  pendingWire?: {
+    nodeId: string;
+    handleId: string;
+    recipe: string;
+    side: "input" | "output";
+  };
+};
+const empty: BrowserQuery = {
+  clauses: [],
+  takesOp: "all",
+  makesOp: "all",
+  query: "",
+  maxTier: "all",
+  page: 0,
+};
+let state = {
+  open: false,
+  workbench: false,
+  craftingStation: undefined as string | undefined,
+  machineTarget: undefined as MachineTarget | undefined,
+  patternTarget: undefined as ((recipe: Recipe) => string | undefined) | undefined,
+  query: empty,
+  back: [] as BrowserQuery[],
+  forward: [] as BrowserQuery[],
+};
+const listeners = new Set<() => void>();
+function publish() {
+  for (const listener of listeners) listener();
+}
+export function useRecipeBrowser() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => state,
+  );
+}
+export function isRecipeResourceGroup(resource: IndexedResource) {
+  return resource.wildcardMetadata || resource.id.endsWith("@32767") ||
+    resource.id.startsWith("choice:") || resource.id.startsWith("oredict:");
+}
+
+export function openRecipeBrowser(
+  resource: IndexedResource,
+  mode: BrowseMode,
+  keepMachine = false,
+) {
+  resource = { ...resource, recipeCount: resource.recipeCount ?? 0 };
+  const group = isRecipeResourceGroup(resource);
+  const craftingStation = keepMachine ? state.craftingStation : undefined;
+  const role = mode === "recipes" ? "makes" : "takes";
+  // Ingredient groups need the full browser so their materials can come from any machine.
+  keepMachine = keepMachine && !group;
+  remember(loadHistory(), resource);
+  window.dispatchEvent(new Event("fzgtnh-resource-history"));
+  const next: BrowserQuery = {
+    ...empty,
+    maxTier: state.query.maxTier,
+    clauses: [{ ...resource, role }],
+  };
+  state = {
+    open: true,
+    workbench: keepMachine && state.workbench,
+    craftingStation,
+    machineTarget: keepMachine ? state.machineTarget : undefined,
+    patternTarget: keepMachine ? state.patternTarget : undefined,
+    query: next,
+    back:
+      state.open && (keepMachine || (!state.machineTarget && !state.patternTarget))
+        ? [...state.back, state.query].slice(-60)
+        : [],
+    forward: [],
+  };
+  publish();
+}
+export function browseWithinRecipeBrowser(resource: IndexedResource, mode: BrowseMode) {
+  openRecipeBrowser(resource, mode, true);
+}
+export function openMachineRecipeBrowser(target: MachineTarget, clause?: Clause) {
+  state = {
+    open: true,
+    workbench: false,
+    craftingStation: undefined,
+    machineTarget: target,
+    patternTarget: undefined,
+    query: { ...empty, maxTier: "all", map: target.recipeMaps[0], clauses: clause ? [clause] : [] },
+    back: [],
+    forward: [],
+  };
+  publish();
+}
+export function openPatternRecipeBrowser(
+  select: (recipe: Recipe) => string | undefined,
+  machine?: MachineTarget,
+) {
+  state = {
+    open: true,
+    workbench: !machine,
+    craftingStation: undefined,
+    machineTarget: machine,
+    patternTarget: select,
+    query: { ...empty, map: machine?.recipeMaps[0] ?? "Shaped Crafting" },
+    back: [],
+    forward: [],
+  };
+  publish();
+}
+export function openWorkbenchRecipeBrowser(craftingStation?: string) {
+  state = { open: true, workbench: true, craftingStation, machineTarget: undefined, patternTarget: undefined,
+    query: { ...empty, map: "Shaped Crafting" }, back: [], forward: [] };
+  publish();
+}
+export function patchBrowserQuery(patch: Partial<BrowserQuery>) {
+  state = { ...state, query: { ...state.query, page: 0, ...patch } };
+  publish();
+}
+export function browseAllInRecipeMap(map: string) {
+  if (state.query.map === map && !state.query.clauses.length && !state.query.query && state.query.maxTier === "all") return;
+  state = {
+    ...state,
+    query: { ...empty, map },
+    back: [...state.back, state.query].slice(-60),
+    forward: [],
+  };
+  publish();
+}
+export function closeRecipeBrowser() {
+  state = { ...state, open: false, workbench: false, craftingStation: undefined, machineTarget: undefined, patternTarget: undefined };
+  publish();
+}
+export function navigateBrowser(direction: "back" | "forward") {
+  const source = state[direction];
+  if (!source.length) return;
+  const query = source[source.length - 1];
+  state =
+    direction === "back"
+      ? { ...state, query, back: source.slice(0, -1), forward: [...state.forward, state.query] }
+      : { ...state, query, forward: source.slice(0, -1), back: [...state.back, state.query] };
+  publish();
+}

@@ -1,0 +1,101 @@
+import { bindRuleStructure, machineRuleAmps, machineRuleFullPool } from "./machine-rules";
+import type { MachineNode } from "../machines/MachineCard";
+import type { ElectricRound } from "./overclock";
+import { validMachineTuning, type MachineTuning } from "./machine-tuning";
+import type { BoardNode } from "../board/node-types";
+import { defaultEnergy, electricMachineDefinition, electricRecipeStats, energyAmps, energyCapacity, VOLTAGES } from "./model";
+
+export interface ProductionDraw {
+  eut: number;
+  batches: number;
+  round?: ElectricRound;
+}
+
+export function energyHatchTier(id: string | undefined) {
+  if (!id?.startsWith("gregtech:gt.blockmachines@")) return;
+  const meta = Number(id.split("@")[1]);
+  if (!Number.isInteger(meta)) return;
+  if (meta >= 40 && meta <= 49) return meta - 40;
+  if (meta >= 11300 && meta <= 11303) return meta - 11300 + 10;
+}
+
+function installedEnergyTier(data: MachineNode["data"]) {
+  for (const [slot, item] of Object.entries(data.installedStructure ?? {})) {
+    if (energyHatchTier(slot) !== undefined) return energyHatchTier(item);
+  }
+}
+
+export function productionPowerSource(data: MachineNode["data"]) {
+  const definition = electricMachineDefinition(data.machineItemId);
+  if (definition?.kind === "single") return "machine";
+  if (definition?.kind === "multiblock") return installedEnergyTier(data) === undefined ? "legacy" : "hatch";
+}
+
+// Keep processing amps separate from the number of packets the port can accept.
+export function productionEnergy(data: MachineNode["data"]) {
+  const saved = data.energy ?? defaultEnergy(data.machineItemId);
+  const definition = electricMachineDefinition(data.machineItemId);
+  const source = productionPowerSource(data);
+  const tuning = data.debugTuning;
+  const tier = tuning?.tier ?? (source === "machine" ? definition!.tier :
+    source === "hatch" ? installedEnergyTier(data)! : tuning?.baseTier ?? saved.tier);
+  const amps = tuning?.amps ?? (source === "machine" ? (data.aePatterns?.copies ?? 1) * machineRuleAmps(data.machineItemId) :
+    source === "hatch" ? (machineRuleFullPool(data.machineItemId) ? 2 : 1) : tuning?.baseAmps ?? saved.amps);
+  const debugAmps = tuning?.amps !== undefined ? true : undefined;
+  if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps) return bindRuleStructure(saved, data.installedStructure);
+  const state: typeof saved = { tier, amps, stored: saved.stored, debugAmps };
+  return bindRuleStructure({ ...state, stored: Math.min(state.stored, energyCapacity(state)) }, data.installedStructure);
+}
+
+export function tuneProductionPower(data: MachineNode["data"], part: "tier" | "amps", value?: number) {
+  const previous = productionEnergy(data);
+  const current = data.debugTuning;
+  const tuning: MachineTuning = {
+    baseTier: current?.baseTier ?? previous.tier,
+    baseAmps: current?.baseAmps ?? previous.amps ?? 2,
+    tier: current?.tier,
+    amps: current?.amps,
+    [part]: value,
+  };
+  const reset = tuning.tier === undefined && tuning.amps === undefined;
+  if (!reset && !validMachineTuning(tuning, data.machineItemId)) return;
+  const baseline = { tier: tuning.baseTier!, amps: tuning.baseAmps, stored: previous.stored };
+  const next = { ...data, energy: baseline, debugTuning: reset ? undefined : tuning };
+  const energy = productionEnergy(next);
+  return { debugTuning: next.debugTuning, energy: { ...energy, stored: Math.min(energy.stored, energyCapacity(energy)) } };
+}
+
+export function productionInputAmps(data: MachineNode["data"], active?: ProductionDraw) {
+  if (data.debugTuning?.amps !== undefined) return data.debugTuning.amps;
+  const source = productionPowerSource(data);
+  if (source === "hatch") return 2;
+  const energy = productionEnergy(data);
+  if (source !== "machine") return energyAmps(energy);
+  const runtime = data.aePatterns?.mode === "ae" ? undefined :
+    data.sharedRecipes?.extra.find((state) => state.processing) ?? data.machineRecipe;
+  const running = runtime?.processing;
+  const batches = active?.batches ?? running?.batches ?? (running ? 1 : 0);
+  const total = active?.eut ?? (running && runtime
+    ? running.round?.eut ?? electricRecipeStats(runtime, data.machineItemId).eut * batches : 0);
+  // Each placed copy contributes its own idle amp and its own active draw.
+  return energyAmps(energy) + (batches ? batches * Math.floor(2 * total / batches / VOLTAGES[energy.tier]) : 0);
+}
+
+const assemblyDrawCache = new WeakMap<readonly BoardNode[], Map<string, ProductionDraw>>();
+
+export function activeAssemblyDraws(nodes: readonly BoardNode[]) {
+  const cached = assemblyDrawCache.get(nodes);
+  if (cached) return cached;
+  const draws = new Map<string, ProductionDraw>();
+  for (const node of nodes) {
+    if (node.type !== "ae" || !node.data.ae.enabled) continue;
+    for (const order of node.data.ae.orders ?? [])
+      for (const step of order.graph?.steps ?? []) {
+        const feed = step.feed;
+        if (step.machine?.eut && feed?.running)
+          draws.set(step.target, { batches: feed.running, eut: feed.round?.eut ?? step.machine.eut * feed.running, round: feed.round });
+      }
+  }
+  assemblyDrawCache.set(nodes, draws);
+  return draws;
+}

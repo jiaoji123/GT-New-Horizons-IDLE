@@ -1,0 +1,42 @@
+[
+  {
+    "inputId": "forestry:canbiomass",
+    "inputName": "Biomass Can",
+    "inputLabel": "生物质罐",
+    "outputId": "forestry:canempty",
+    "outputName": "Can",
+    "eu": 7600,
+    "recipeId": "oracle:local-2.9.0-beta-2:gregtech:gt-recipe-dieselgeneratorfuel:6f7c5e718ea9922b",
+    "specialValue": 8
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30711",
+    "inputName": "Fish Oil Cell",
+    "inputLabel": "鱼油单元",
+    "outputId": "ic2:itemcellempty",
+    "outputName": "Empty Cell",
+    "eu": 1900,
+    "recipeId": "oracle:local-2.9.0-beta-2:gregtech:gt-recipe-dieselgeneratorfuel:054d0c98de2938ca",
+    "specialValue": 2
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30707",
+    "inputName": "Oil Cell",
+    "inputLabel": "石油单元",
+    "outputId": "ic2:itemcellempty",
+    "outputName": "Empty Cell",
+    "eu": 15200,
+    "recipeId": "oracle:local-2.9.0-beta-2:gregtech:gt-recipe-dieselgeneratorfuel:f1a4975d2efd53d3",
+    "specialValue": 16
+  },
+  {
+    "inputId": "forestry:bucketshortmead",
+    "inputName": "Short Mead Bucket",
+    "inputLabel": "蜂蜜酒桶",
+    "outputId": "minecraft:bucket",
+    "outputName": "Bucket",
+    "eu": 3800,
+    "recipeId": "oracle:local-2.9.0-beta-2:gregtech:gt-recipe-dieselgeneratorfuel:a837e485da8f69d1",
+    "specialValue": 4
+  }
+]

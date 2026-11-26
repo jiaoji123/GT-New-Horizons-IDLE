@@ -1,0 +1,218 @@
+import { isElectricMachine } from "../energy/model";
+import { toggleCropManager } from "../agriculture/breeding/crop-manager";
+import type { Wire } from "../wires/model";
+import { defaultPowerDevice } from "../energy/power-devices";
+import { useDebugMode } from "./debug-mode";
+import { useReactFlow } from "@xyflow/react";
+import { powerDeviceKind } from "../energy/power-devices";
+import { useContext, useState } from "react";
+import { LanGuestActions } from "../../lan/guest-actions";
+import { CANVAS_THEMES } from "../../original/canvas-themes";
+import { PATTERNS, PATTERN_LABELS, type BoardBackground } from "./background";
+import type { BoardNode } from "./node-types";
+import { machineProfile, isManualWorkbench } from "../machines/machine-recipes";
+import { constructionParts } from "../machines/construction/construction";
+import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
+import { BoardMenu, MenuRow, MenuLine } from "../../items/board-menu/BoardMenu";
+export type ContextTarget = { kind: "pane" | "node"; x: number; y: number; id?: string };
+// Keep original menu order; recipe replacement targets the existing machine.
+export function BoardContextMenu({
+  target,
+  onClose,
+  background,
+  onBackgroundChange,
+  onAdjustStructure,
+}: {
+  target: ContextTarget;
+  onClose: () => void;
+  background: BoardBackground;
+  onBackgroundChange: (value: BoardBackground) => void;
+  onAdjustStructure: (id: string) => void;
+}) {
+  const [choosingBackground, setChoosingBackground] = useState(false);
+  const debugMode = useDebugMode();
+  const guest = useContext(LanGuestActions);
+  const { getNode, getNodes, getEdges, deleteElements, updateNodeData } = useReactFlow<BoardNode, Wire>();
+  const [cropError, setCropError] = useState("");
+  const node = target.id ? getNode(target.id) : undefined;
+  const selectedCount = getNodes().filter((item) => item.selected).length;
+  const packSelection = () => {
+    onClose();
+    window.dispatchEvent(new Event("fzgtnh-base:pack-selection"));
+  };
+  const enterPack = () => {
+    if (!node) return;
+    onClose();
+    window.dispatchEvent(
+      new CustomEvent("fzgtnh-base:enter-pack", { detail: { id: node.id } }),
+    );
+  };
+  const unpackPack = () => {
+    if (!node) return;
+    onClose();
+    window.dispatchEvent(
+      new CustomEvent("fzgtnh-base:unpack-pack", { detail: { id: node.id } }),
+    );
+  };
+  const profile =
+    node?.type === "machine" && !isManualWorkbench(node.data.machineItemId) && !node.data.pendingConstruction && node.data.aePatterns?.mode !== "ae" && !node.data.debugPower && !powerDeviceKind(node.data.machineItemId)
+      ? machineProfile(node.data.machineItemId)
+      : undefined;
+  const replaceRecipe = () => {
+    if (node?.type !== "machine" || !profile) return;
+    onClose();
+    openMachineRecipeBrowser({ nodeId: node.id, ...profile });
+  };
+  if (choosingBackground)
+    return (
+      <BoardMenu x={target.x} y={target.y} label="背景菜单" title="背景" onClose={onClose}>
+        {CANVAS_THEMES.map((theme) => (
+          <MenuRow
+            key={theme.id}
+            label={theme.name}
+            swatch={theme.base}
+            checked={background.theme === theme.id}
+            onClick={() => {
+              onBackgroundChange({ ...background, theme: theme.id });
+              onClose();
+            }}
+          />
+        ))}
+        <MenuLine />
+        {PATTERNS.map((pattern) => (
+          <MenuRow
+            key={pattern}
+            label={PATTERN_LABELS[pattern]}
+            checked={background.pattern === pattern}
+            onClick={() => {
+              onBackgroundChange({ ...background, pattern });
+              onClose();
+            }}
+          />
+        ))}
+      </BoardMenu>
+    );
+  return (
+    <BoardMenu
+      x={target.x}
+      y={target.y}
+      label={target.kind === "pane" ? "画布菜单" : "卡片菜单"}
+      onClose={onClose}
+    >
+      {target.kind === "pane" ? (
+        <>
+          <MenuRow label="添加便签" onClick={onClose} />
+          <MenuRow label="添加方框" onClick={onClose} />
+          <MenuRow label="添加箭头" onClick={onClose} />
+          <MenuLine />
+          <MenuRow label="新建产物容器" onClick={onClose} />
+          <MenuRow label="打包所选" disabled={!selectedCount} onClick={packSelection} />
+          {!guest && <MenuRow label="背景" onClick={() => setChoosingBackground(true)} />}
+        </>
+      ) : (
+        <>
+          <MenuRow label="复制节点" onClick={onClose} />
+          <MenuRow label="添加另一个配方" onClick={onClose} />
+          {(node?.type === "machine" || node?.type === "water") && <MenuRow label="重命名" onClick={() => {
+            onClose();
+            const title = window.prompt("输入机器名称", node.data.title)?.trim().slice(0, 40);
+            if (!title || title === node.data.title) return;
+            if (guest) guest({ type: "machine-rename", id: node.id, title });
+            else updateNodeData(node.id, { title });
+          }} />}
+          {node?.type === "machine" && (node.data.nonRecipe || isElectricMachine(node.data.machineItemId) || powerDeviceKind(node.data.machineItemId)) && (() => {
+            const device = powerDeviceKind(node.data.machineItemId) ? node.data.powerDevice ?? defaultPowerDevice(node.data.machineItemId!) : undefined;
+            const enabled = device ? device.enabled : !node.data.nonRecipePaused;
+            return <MenuRow label={enabled ? "关闭机器" : "开启机器"} onClick={() => {
+              if (device) {
+                if (guest) guest({ type: "power-device-toggle", id: node.id, setting: "enabled" });
+                else updateNodeData(node.id, { powerDevice: { ...device, enabled: !enabled } });
+              } else if (guest) guest({ type: "nonrecipe-toggle", id: node.id, paused: enabled });
+              else updateNodeData(node.id, { nonRecipePaused: enabled, powerShutdown: undefined });
+              onClose();
+            }} />;
+          })()}
+          {node?.type === "water" && <MenuRow label={node.data.water.paused ? "开启机器" : "关闭机器"} onClick={() => {
+            if (guest) guest({ type: "nonrecipe-toggle", id: node.id, paused: !node.data.water.paused });
+            else updateNodeData(node.id, { water: { ...node.data.water, paused: !node.data.water.paused } });
+            onClose();
+          }} />}
+          {node?.type === "plant" && node.data.cropManager && <MenuRow
+            label={cropError || (node.data.cropManager.running ? "关闭机器" : "开启机器")} onClick={() => {
+              const next = toggleCropManager(getNode(node.id), getEdges(), getNode);
+              if (typeof next === "string") { setCropError(next); return; }
+              if (guest) guest({ type: "crop-manager-toggle", id: node.id }, (ok) => ok ? onClose() : setCropError("切换失败"));
+              else { updateNodeData(node.id, { cropManager: next }); onClose(); }
+            }} />}
+          <MenuRow label="替换配方" disabled={!profile} onClick={replaceRecipe} />
+          {node?.type === "machine" && !node.data.pendingConstruction &&
+            constructionParts(node.data.machineItemId) && (
+              <MenuRow label="调整结构" onClick={() => {
+                onClose();
+                onAdjustStructure(node.id);
+              }} />
+            )}
+          {node?.type === "ae" && <MenuRow
+            label={node.data.ae.enabled ? "关闭AE核心" : "开启AE核心"}
+            onClick={() => {
+              if (guest) {
+                guest({ type: "special-action", id: node.id, action: "toggle" });
+                onClose();
+                return;
+              }
+              const current = getNode(node.id);
+              if (current?.type === "ae") updateNodeData(current.id, {
+                ae: { ...current.data.ae, enabled: !current.data.ae.enabled },
+              });
+              onClose();
+            }}
+          />}
+          {(node?.type === "buffer" || node?.type === "tank") && <MenuRow
+            label={node.data.voidOverflow ? "溢出销毁：开启" : "溢出销毁：关闭"}
+            onClick={() => {
+              const enabled = !node.data.voidOverflow;
+              if (guest) guest({ type: "buffer-overflow", id: node.id, enabled });
+              else updateNodeData(node.id, { voidOverflow: enabled });
+              onClose();
+            }}
+          />}
+          {!guest && debugMode && (node?.type === "buffer" || node?.type === "tank") && <MenuRow
+            label={node.data.debugUnlimited ? "DEBUG：关闭无限供料与接收" : "DEBUG：开启无限供料与接收"}
+            onClick={() => {
+              const current = getNode(node.id);
+              if (current?.type === "buffer" || current?.type === "tank")
+                updateNodeData(current.id, { debugUnlimited: !current.data.debugUnlimited });
+              onClose();
+            }}
+          />}
+          {node?.type === "pack" ? (
+            <MenuRow label="进入内部画布" onClick={enterPack} />
+          ) : (
+            <MenuRow label="打包所选" disabled={!selectedCount} onClick={packSelection} />
+          )}
+          {node?.type === "pack" && <MenuRow label="拆包" onClick={unpackPack} />}
+          <MenuLine />
+          <MenuRow
+            label="删除节点"
+            danger
+            disabled={!node}
+            onClick={() => {
+              if (node) void deleteElements({ nodes: [{ id: node.id }] });
+              onClose();
+            }}
+          />
+        </>
+      )}
+    </BoardMenu>
+  );
+}
+
+export const BOARD_CONTEXT_EVENT = "fzgtnh-base:board-context-menu";
+export function openCardActions(id: string, element: HTMLElement) {
+  const box = element.getBoundingClientRect();
+  window.dispatchEvent(
+    new CustomEvent<ContextTarget>(BOARD_CONTEXT_EVENT, {
+      detail: { kind: "node", id, x: box.left, y: box.bottom },
+    }),
+  );
+}

@@ -1,0 +1,85 @@
+import { getFallbackFluidColor } from "../original/clean/fluid-colors";
+import { useState, type CSSProperties } from "react";
+import { getSpriteFitScale, peekSpriteFit, spriteFitStyle } from "./nei/sprite-fit";
+import type { IndexedResource } from "./types";
+// Adapter for the indexed resource subset; fit measurements use the original sprite-fit module.
+export function ResourceArt({
+  resource,
+  iconPixelSize = 40,
+}: {
+  resource: IndexedResource;
+  iconPixelSize?: number;
+}) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const [fit, setFit] = useState<{ path: string; value: number | undefined }>();
+  const supported = (path: string | undefined) =>
+    !!path && (
+      path.startsWith("/datasets/") ||
+      path.startsWith("/nei/") ||
+      path.startsWith("/tconstruct-parts/") ||
+      path.startsWith("/loot-games/")
+    );
+  const faces = [
+    resource,
+    ...(resource.alternatives || []).flatMap((face) => [face, ...(face.alternatives || [])]),
+  ];
+  const face =
+    faces.find((face) => supported(face.iconPath) && !failed.includes(face.iconPath!)) ?? resource;
+  const path = face.iconPath;
+  const valid = supported(path) && !failed.includes(path!);
+  if (resource.kind === "fluid" && !valid)
+    return (
+      <span
+        role="img"
+        aria-label={resource.displayName}
+        style={{
+          display: "block",
+          width: 24,
+          height: 24,
+          flexShrink: 0,
+          background: resource.dominantColor ?? getFallbackFluidColor(resource.id),
+        }}
+      />
+    );
+  if (!valid)
+    return (
+      <span
+        className="resource-missing"
+        style={{ background: face.dominantColor || "#555" }}
+        aria-label="本地数据未提供图标"
+      >
+        ?
+      </span>
+    );
+  return (
+    <img
+      src={path}
+      alt=""
+      draggable={false}
+      style={pictureSize(
+        fit?.path === path
+          ? { value: fit.value, measured: true }
+          : { value: peekSpriteFit(path), measured: false },
+        iconPixelSize,
+      )}
+      onLoad={(e) => setFit({ path: path!, value: getSpriteFitScale(e.currentTarget) })}
+      onError={() => {
+        if (path) setFailed((paths) => (paths.includes(path) ? paths : [...paths, path]));
+      }}
+    />
+  );
+}
+
+/**
+ * A fresh picture is drawn at the slot's size, never at the file's full size: an unmeasured one waits hidden for the
+ * frame it takes to measure its opaque bounds, and one measured earlier in the session is sized straight away. Without
+ * this a card switching its item paints a 256 px icon and then snaps it down to the slot.
+ */
+function pictureSize(
+  state: { value: number | undefined; measured: boolean },
+  pixels: number,
+): CSSProperties {
+  if (state.value === undefined && !state.measured)
+    return { width: pixels, height: pixels, visibility: "hidden" };
+  return spriteFitStyle(state.value, pixels) ?? { width: pixels, height: pixels };
+}

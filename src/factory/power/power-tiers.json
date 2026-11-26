@@ -1,0 +1,75 @@
+{
+ "steam-turbine": [
+  "LV",
+  "MV",
+  "HV"
+ ],
+ "gas-turbine": [
+  "LV",
+  "MV",
+  "HV",
+  "EV",
+  "IV"
+ ],
+ "combustion-generator": [
+  "LV",
+  "MV",
+  "HV",
+  "EV",
+  "IV"
+ ],
+ "semifluid-generator": [
+  "LV",
+  "MV",
+  "HV",
+  "EV",
+  "IV"
+ ],
+ "acid-generator": [
+  "LV",
+  "MV",
+  "HV",
+  "EV",
+  "IV"
+ ],
+ "geothermal-engine": [
+  "EV",
+  "IV",
+  "LuV"
+ ],
+ "rocket-fuel-generator": [
+  "EV",
+  "IV",
+  "LuV"
+ ],
+ "plasma-generator": [
+  "EV",
+  "IV",
+  "LuV",
+  "ZPM",
+  "UV"
+ ],
+ "naquadah-reactor": [
+  "EV",
+  "IV",
+  "LuV",
+  "ZPM",
+  "UV"
+ ],
+ "magic-energy-converter": [
+  "LV",
+  "MV",
+  "HV"
+ ],
+ "magic-energy-absorber": [
+  "LV",
+  "MV",
+  "HV",
+  "EV"
+ ],
+ "advanced-boiler": [
+  "LV",
+  "MV",
+  "HV"
+ ]
+}

@@ -1,0 +1,617 @@
+import { exchangeFactoryLinks } from "../factory/links/runtime";
+import { submitImportedDevice } from "./community-import";
+import { getQuestProgress, replaceQuestProgress } from "../quests/progress";
+import { setWiringConnection } from "../original/connection-drag";
+import { flushSync } from "react-dom";
+import { useCallback, useRef, useSyncExternalStore } from "react";
+import { loadBoard } from "../factory/board/persistence";
+import { emptyInventory, parseInventory } from "../inventory/model";
+import { getInventory, replaceInventory, setInventoryReadOnly } from "../inventory/store";
+import { getInventoryPosition, legacyInventoryPosition, setInventoryPosition } from "../inventory/position-store";
+import { closeRecipeBrowser } from "../recipes/browser/browser-state";
+import { bumpWorldRevision, getWorldRevision } from "./world-revision";
+// A copied world owns new AE addresses while its internal node links remain local to that world.
+function renewAEAddresses(snapshot: WorldSnapshot): WorldSnapshot {
+  const renewBoard = (board: WorldSnapshot["board"]): WorldSnapshot["board"] => ({
+    ...board,
+    nodes: board.nodes.map((node) => node.type === "ae"
+      ? { ...node, data: { ...node.data, ae: { ...node.data.ae, address: crypto.randomUUID() } } }
+      : node),
+  });
+  return { ...snapshot, board: renewBoard(snapshot.board),
+    plans: snapshot.plans?.map((plan) => ({ ...plan, board: renewBoard(plan.board) })) };
+}
+import {
+  SAVE_FORMAT,
+  DATASET,
+  packWorld,
+  unpackWorld,
+  worldChecksum,
+  type PackedWorld,
+  type FactoryPlan,
+  type FactoryIcon,
+  type WorldSnapshot,
+} from "./codec";
+import {
+  activateWorld,
+  activeWorldId,
+  deleteWorldRecord,
+  getWorld,
+  listWorlds,
+  putWorld,
+  type Checkpoint,
+  type WorldRecord,
+} from "./database";
+let state = {
+  ready: false,
+  busy: false,
+  writing: false,
+  manager: false,
+  id: "",
+  name: "",
+  savedAt: 0,
+  error: "",
+  revision: 0,
+  initial: null as WorldSnapshot | null,
+  factoryId: null as string | null,
+  factories: [] as FactoryPlan[],
+  openedFactories: {} as Record<string, number>,
+};
+const listeners = new Set<() => void>();
+const publish = (patch: Partial<typeof state>) => {
+  state = { ...state, ...patch };
+  for (const listener of listeners) listener();
+};
+export type SaveState = Readonly<typeof state>;
+const subscribeSaves = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+export const readSaveState = (): SaveState => state;
+export function sameSaveFields<T extends object>(a: T, b: T): boolean {
+  const keys = Object.keys(a) as Array<keyof T>;
+  return keys.length === Object.keys(b).length && keys.every(key => Object.is(a[key], b[key]));
+}
+/** A component retains only its selected values; unrelated background stock changes cannot repaint it. */
+export function useSaveSelection<T>(select: (snapshot: SaveState) => T, equal: (a: T, b: T) => boolean = Object.is): T {
+  const selection = useRef({ select, equal });
+  selection.current = { select, equal };
+  const cached = useRef<{ value: T } | undefined>(undefined);
+  const read = useCallback(() => {
+    const next = selection.current.select(state);
+    if (!cached.current || !selection.current.equal(cached.current.value, next)) cached.current = { value: next };
+    return cached.current.value;
+  }, []);
+  return useSyncExternalStore(subscribeSaves, read);
+}
+export function useSaves() { return useSaveSelection(readSaveState); }
+export const isWorldPaused = () => state.busy || state.manager || !state.initial;
+export const setSaveManager = (manager: boolean) => publish({ manager });
+let reader: { id: string; read: () => WorldSnapshot } | undefined;
+let active: WorldRecord | undefined;
+/** The world revision last written, so the two-second check can skip an unchanged world entirely. */
+let savedRevision = -1;
+let queue: Promise<unknown> = Promise.resolve();
+function serial<T>(action: () => Promise<T>): Promise<T> {
+  const result = queue.then(action);
+  queue = result.catch(() => {});
+  return result;
+}
+function busy<T>(action: () => Promise<T>) {
+  return serial(async () => {
+    publish({ busy: true, error: "" });
+    try {
+      return await action();
+    } catch (error) {
+      publish({ error: message(error) });
+      throw error;
+    } finally {
+      publish({ busy: false });
+    }
+  });
+}
+export const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+export function registerWorldReader(id: string, read: () => WorldSnapshot) {
+  const entry = { id, read };
+  reader = entry;
+  return () => {
+    if (reader === entry) reader = undefined;
+  };
+}
+function switchFactory(id: string | null, openedFactories: SaveState["openedFactories"]) {
+  if (id === state.factoryId) {
+    if (openedFactories !== state.openedFactories) publish({ openedFactories });
+    return;
+  }
+  flushSync(() => {});
+  const board = reader?.id === state.id ? reader.read().board : undefined;
+  const factories = state.factories.map((plan) =>
+    plan.id === state.factoryId && board ? { ...plan, board } : plan,
+  );
+  reader = undefined;
+  closeRecipeBrowser();
+  setWiringConnection(false);
+  bumpWorldRevision();
+  publish({ factories, factoryId: id, openedFactories });
+}
+
+export function openFactory(id: string | null) {
+  if (state.busy || id === state.factoryId || !state.factories.length) return;
+  if (id !== null && !state.factories.some((plan) => plan.id === id)) return;
+  switchFactory(id, id ? { ...state.openedFactories, [id]: Date.now() } : state.openedFactories);
+}
+
+export function closeFactoryTabs(id: string, others = false) {
+  if (state.busy || !Object.hasOwn(state.openedFactories, id)) return;
+  const openedFactories = Object.fromEntries(Object.entries(state.openedFactories).filter(([key]) =>
+    others ? key === id : key !== id,
+  ));
+  const active = state.factoryId;
+  if (!active || Object.hasOwn(openedFactories, active)) {
+    publish({ openedFactories });
+    return;
+  }
+  const latest = state.factories.reduce<string | null>((last, plan) => {
+    const openedAt = openedFactories[plan.id];
+    return openedAt !== undefined && (last === null || openedAt > openedFactories[last]) ? plan.id : last;
+  }, null);
+  if (latest) openedFactories[latest] = Date.now();
+  switchFactory(latest, openedFactories);
+}
+
+export function createFactory(name: string) {
+  if (state.busy || !state.factories.length) return;
+  const id = crypto.randomUUID();
+  const board: FactoryPlan["board"] = { version: 1, nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } };
+  bumpWorldRevision();
+  publish({ factories: [...state.factories, { id, name: nameOf(name), board }], factoryId: id,
+    openedFactories: { ...state.openedFactories, [id]: Date.now() } });
+}
+export function editFactory(id: string, update: (board: FactoryPlan["board"]) => FactoryPlan["board"]) {
+  if (isWorldPaused() || id === state.factoryId) return;
+  const plan = state.factories.find((entry) => entry.id === id);
+  if (!plan) return;
+  const board = update(plan.board);
+  if (board === plan.board) return;
+  bumpWorldRevision();
+  publish({ factories: state.factories.map((entry) => entry === plan ? { ...plan, board } : entry) });
+}
+export function transferBetweenFactories() {
+  if (isWorldPaused()) return;
+  const factories = exchangeFactoryLinks(state.factories);
+  if (factories === state.factories) return;
+  bumpWorldRevision();
+  publish({ factories });
+}
+// Commit all background factories together so a simulation step renders the save UI once.
+export function updateBackgroundFactories(update: (plan: FactoryPlan) => FactoryPlan["board"]) {
+  if (isWorldPaused()) return;
+  let changed = false;
+  const factories = state.factories.map((plan) => {
+    if (plan.id === state.factoryId) return plan;
+    const board = update(plan);
+    if (board === plan.board) return plan;
+    changed = true;
+    return { ...plan, board };
+  });
+  if (changed) {
+    bumpWorldRevision();
+    publish({ factories });
+  }
+}
+const nameOf = (name: string) => {
+  const clean = name.trim().slice(0, 60);
+  if (!clean) throw new Error("请输入存档名称");
+  return clean;
+};
+export function freshWorld(): WorldSnapshot {
+  return {
+    board: {
+      version: 1,
+      nodes: [
+        {
+          id: crypto.randomUUID(),
+          type: "machine",
+          position: { x: 240, y: 180 },
+          data: { title: "熔炉", machineItemId: "minecraft:furnace" },
+        },
+      ],
+      edges: [],
+      viewport: { x: 0, y: 0, zoom: 1 },
+    },
+    inventory: emptyInventory(),
+    inventoryPosition: null,
+  };
+}
+async function makeRecord(name: string, data: PackedWorld): Promise<WorldRecord> {
+  const now = Date.now();
+  return {
+    id: crypto.randomUUID(),
+    version: 1,
+    dataset: DATASET,
+    name: nameOf(name),
+    createdAt: now,
+    updatedAt: now,
+    savedAt: now,
+    data,
+    checksum: await worldChecksum(data),
+    backups: [],
+  };
+}
+async function decode(checkpoint: Checkpoint) {
+  if (!checkpoint || checkpoint.checksum !== (await worldChecksum(checkpoint.data)))
+    throw new Error("存档校验失败，请恢复备份");
+  return unpackWorld(checkpoint.data);
+}
+async function openRecord(record: WorldRecord, snapshot?: WorldSnapshot) {
+  if (record.version !== 1 || record.dataset !== DATASET) throw new Error("存档版本或数据集不兼容");
+  const initial = snapshot ?? (await decode(record));
+  await activateWorld(record.id);
+  reader = undefined;
+  active = record;
+  closeRecipeBrowser();
+  setWiringConnection(false);
+  replaceInventory(initial.inventory);
+  replaceQuestProgress(initial.quests);
+  setInventoryPosition(initial.inventoryPosition);
+  publish({
+    ready: true,
+    id: record.id,
+    name: record.name,
+    savedAt: record.savedAt,
+    initial,
+    factoryId: null,
+    openedFactories: {},
+    factories: initial.lanInventories === undefined
+      ? [{ ...(initial.primaryFactory ?? { id: "main", name: "主工厂" }), board: initial.board }, ...(initial.plans ?? [])] : [],
+    revision: state.revision + 1,
+    error: "",
+    manager: false,
+  });
+  // Loading a world replaces the board and the backpack; whatever revision that produced is already on disk.
+  savedRevision = getWorldRevision();
+}
+async function saveUnlocked(forceBackup: boolean, importedFactories = state.factories, importedInventory?: ReturnType<typeof getInventory>) {
+  if (!active || (!state.factories.length && reader?.id !== active.id)) return active;
+  const revision = getWorldRevision();
+  // Nothing in the world changed since the last write: no packing, no hashing, no transaction.
+  if (!forceBackup && revision === savedRevision) return active;
+  // Commit queued slot/board edits before reading the hand and machines together.
+  flushSync(() => {});
+  // Read the complete committed world in one synchronous pass, then write one IndexedDB transaction.
+  const current = reader?.id === active.id ? reader.read() : undefined;
+  const factories = importedFactories.map((plan) =>
+    plan.id === state.factoryId && current ? { ...plan, board: current.board } : plan,
+  );
+  const [primary, ...plans] = factories;
+  const snapshot = primary ? {
+    board: primary.board,
+    primaryFactory: { id: primary.id, name: primary.name, icon: primary.icon },
+    plans,
+    inventory: importedInventory ?? getInventory(),
+    inventoryPosition: getInventoryPosition(),
+    quests: getQuestProgress(),
+  } : current;
+  if (!snapshot) return active;
+  const data = packWorld(snapshot),
+    checksum = await worldChecksum(data);
+  if (checksum === active.checksum) {
+    savedRevision = revision;
+    if (forceBackup) {
+      const record = { ...active, savedAt: Date.now(), updatedAt: Date.now() };
+      await putWorld(record);
+      active = record;
+      publish({ savedAt: record.savedAt, error: "" });
+    }
+    return active;
+  }
+  publish({ writing: true });
+  try {
+    const now = Date.now(),
+      backupDue = forceBackup || now - (active.backups[0]?.savedAt ?? active.createdAt) >= 60000;
+    const backups = backupDue
+      ? [
+          { savedAt: active.savedAt, data: active.data, checksum: active.checksum },
+          ...active.backups,
+        ].slice(0, 3)
+      : active.backups;
+    const record = { ...active, data, checksum, backups, savedAt: now, updatedAt: now };
+    await putWorld(record);
+    savedRevision = revision;
+    active = record;
+    publish({ savedAt: now, error: "" });
+    return record;
+  } finally {
+    publish({ writing: false });
+  }
+}
+export function saveCurrent(manual = true) {
+  return serial(async () => {
+    try {
+      return await saveUnlocked(manual);
+    } catch (error) {
+      publish({ error: message(error) });
+      throw error;
+    }
+  });
+}
+
+let autosavePending = false;
+let autosaveRequested = false;
+export function requestAutosave() {
+  if (autosavePending) {
+    autosaveRequested = true;
+    return;
+  }
+  autosavePending = true;
+  void saveCurrent(false).catch(() => {}).finally(() => {
+    autosavePending = false;
+    const again = autosaveRequested;
+    autosaveRequested = false;
+    if (again && active && getWorldRevision() !== savedRevision) requestAutosave();
+  });
+}
+let boot: Promise<void> | undefined;
+export function initializeSaves() {
+  return (boot ??= busy(async () => {
+    const list = await listWorlds(),
+      id = await activeWorldId();
+    if (!list.length) {
+      const legacy = loadBoard();
+      if (localStorage.getItem("fzgtnh-base.board.v1") && !legacy)
+        throw new Error("旧画布存档无效，已保留原始数据，请导入备份或新建存档");
+      let inventory = emptyInventory();
+      const legacyInventory = localStorage.getItem("fzgtnh-base.inventory.v1");
+      if (legacyInventory) {
+        try {
+          const parsed = parseInventory(JSON.parse(legacyInventory));
+          if (!parsed) throw new Error();
+          inventory = parsed;
+        } catch {
+          throw new Error("旧背包存档无效，已保留原始数据，请导入备份或新建存档");
+        }
+      }
+      const fresh = freshWorld();
+      const initial = {
+        ...fresh,
+        board: legacy ?? fresh.board,
+        inventory,
+        inventoryPosition: legacyInventoryPosition(),
+      };
+      const record = await makeRecord(
+        legacy || legacyInventory ? "原有进度" : "我的工厂",
+        packWorld(initial),
+      );
+      await putWorld(record, true);
+      await openRecord(record, initial);
+    } else {
+      const record = await getWorld(id || list.sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
+      if (!record) throw new Error("找不到当前存档，请从存档管理选择其他存档");
+      try {
+        await openRecord(record);
+      } catch (original) {
+        for (const checkpoint of record.backups || []) {
+          try {
+            const initial = await decode(checkpoint),
+              recovered = await makeRecord(`${record.name}（自动恢复）`, checkpoint.data);
+            await putWorld(recovered, true);
+            await openRecord(recovered, initial);
+            publish({ error: "原存档无法读取，已从备份创建恢复副本" });
+            return;
+          } catch {}
+        }
+        throw original;
+      }
+    }
+  }).catch((error) => {
+    publish({ ready: true, error: message(error) });
+  }));
+}
+export const loadWorld = (id: string) =>
+  busy(async () => {
+    await saveUnlocked(true);
+    const record = await getWorld(id);
+    if (!record) throw new Error("存档不存在");
+    await openRecord(record);
+  });
+export const createWorld = (name: string) =>
+  busy(async () => {
+    const clean = nameOf(name);
+    await saveUnlocked(true);
+    const initial = freshWorld(),
+      record = await makeRecord(clean, packWorld(initial));
+    await putWorld(record, true);
+    await openRecord(record, initial);
+  });
+export const renameWorld = (id: string, name: string) =>
+  busy(async () => {
+    const record = await getWorld(id);
+    if (!record) throw new Error("存档不存在");
+    const updated = { ...record, name: nameOf(name) };
+    await putWorld(updated);
+    if (active?.id === id) {
+      active = updated;
+      publish({ name: updated.name });
+    }
+  });
+export const copyWorld = (id: string) =>
+  busy(async () => {
+    if (active?.id === id) await saveUnlocked(true);
+    const record = await getWorld(id);
+    if (!record) throw new Error("存档不存在");
+    const initial = renewAEAddresses(await decode(record));
+    const copy = await makeRecord(`${record.name}（副本）`, packWorld(initial));
+    await putWorld(copy);
+  });
+export const openLanWorldCopy = () =>
+  busy(async () => {
+    const record = await saveUnlocked(true);
+    if (!record) throw new Error("请先打开一个存档");
+    const snapshot = await decode(record);
+    if (snapshot.lanInventories !== undefined) return record.id;
+    const factory = snapshot.plans?.find((plan) => plan.id === state.factoryId);
+    const initial = { ...renewAEAddresses({ ...snapshot, board: factory?.board ?? snapshot.board, plans: undefined, primaryFactory: undefined }), lanInventories: {} };
+    const copy = await makeRecord(`${record.name}（联机）`, packWorld(initial));
+    await putWorld(copy, true);
+    await openRecord(copy, initial);
+    return copy.id;
+  });
+export const restoreBackup = (id: string, checksum: string) =>
+  busy(async () => {
+    const source = await getWorld(id),
+      checkpoint = source?.backups.find((item) => item.checksum === checksum);
+    if (!source || !checkpoint) throw new Error("备份不存在");
+    const initial = renewAEAddresses(await decode(checkpoint));
+    await saveUnlocked(true);
+    const recovered = await makeRecord(`${source.name}（恢复）`, packWorld(initial));
+    await putWorld(recovered, true);
+    await openRecord(recovered, initial);
+  });
+export const removeWorld = (id: string) =>
+  busy(async () => {
+    if (active?.id === id) {
+      const other = (await listWorlds())
+        .filter((world) => world.id !== id)
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+      if (other) {
+        const record = await getWorld(other.id);
+        if (!record) throw new Error("其他存档无法读取");
+        await openRecord(record);
+      } else {
+        const initial = freshWorld(),
+          record = await makeRecord("新存档", packWorld(initial));
+        await putWorld(record, true);
+        await openRecord(record, initial);
+      }
+    }
+    await deleteWorldRecord(id);
+  });
+export const exportWorld = (id: string) =>
+  busy(async () => {
+    if (active?.id === id) await saveUnlocked(true);
+    const record = await getWorld(id);
+    if (!record) throw new Error("存档不存在");
+    if (record.checksum !== (await worldChecksum(record.data)))
+      throw new Error("存档校验失败，请先恢复备份");
+    downloadSave(record);
+  });
+
+function downloadSave({ name, savedAt, data, checksum }: Pick<WorldRecord, "name" | "savedAt" | "data" | "checksum">) {
+  const file = {
+    format: SAVE_FORMAT,
+    version: 1,
+    dataset: DATASET,
+    name,
+    savedAt,
+    data,
+    checksum,
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")}.fzgtnh.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export const exportFactory = (id: string) =>
+  busy(async () => {
+    const factory = state.factories.find((plan) => plan.id === id);
+    if (!active || state.factoryId || !factory) throw new Error("请在方案页选择要导出的工厂");
+    const record = await saveUnlocked(true);
+    if (!record) throw new Error("无法保存当前存档");
+    const { board, ...primaryFactory } = factory;
+    const data = packWorld({ board, primaryFactory, inventory: emptyInventory(), inventoryPosition: null });
+    const checksum = await worldChecksum(data);
+    downloadSave({ name: factory.name, savedAt: record.savedAt, data, checksum });
+  });
+
+async function readImport(file: File) {
+    if (file.size > 20 * 1024 * 1024) throw new Error("存档文件不能超过20MB");
+    let parsed;
+    try {
+      parsed = JSON.parse(await file.text());
+    } catch {
+      throw new Error("无法读取存档文件");
+    }
+    if (parsed?.format !== SAVE_FORMAT || parsed.version !== 1)
+      throw new Error("不支持此存档格式或版本");
+    if (parsed.dataset !== DATASET) throw new Error("存档使用的数据集与本地版本不一致");
+    return {
+      name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name : "存档",
+      initial: renewAEAddresses(await decode(parsed)),
+    };
+}
+export const importCommunityFactory = (plan: FactoryPlan) =>
+  busy(async () => {
+    if (!active || !state.factories.length || state.factoryId) throw new Error("请在方案页导入社区方案");
+    if (state.factories.some((factory) => factory.id === plan.id)) return;
+    let bag = getInventory();
+    const nodes = plan.board.nodes.map((node) => {
+      if (node.type !== "machine") return node;
+      const supplied = submitImportedDevice(node, bag);
+      bag = supplied.bag;
+      return supplied.node;
+    });
+    const factories = [...state.factories, { ...plan, board: { ...plan.board, nodes } }];
+    setInventoryReadOnly(true);
+    try {
+      await saveUnlocked(true, factories, bag);
+      replaceInventory(bag);
+    } finally {
+      setInventoryReadOnly(false);
+    }
+    publish({ factories });
+  });
+export const setFactoryIcon = (id: string, icon: FactoryIcon) =>
+  busy(async () => {
+    if (state.factoryId || !state.factories.some((plan) => plan.id === id)) throw new Error("工厂不存在");
+    const factories = state.factories.map((plan) => plan.id === id ? { ...plan, icon } : plan);
+    await saveUnlocked(true, factories);
+    publish({ factories });
+  });
+export const changeFactory = (id: string, name: string | null) =>
+  busy(async () => {
+    if (!state.factories.some((plan) => plan.id === id)) throw new Error("工厂不存在");
+    if (name === null && state.factories.length === 1) throw new Error("总存档至少需要一个工厂");
+    const factories = name === null ? state.factories.filter((plan) => plan.id !== id)
+      : state.factories.map((plan) => plan.id === id ? { ...plan, name: nameOf(name) } : plan);
+    await saveUnlocked(true, factories);
+    if (name !== null) {
+      publish({ factories });
+      return;
+    }
+    const openedFactories = { ...state.openedFactories };
+    delete openedFactories[id];
+    if (state.factoryId === id) {
+      reader = undefined;
+      closeRecipeBrowser();
+      setWiringConnection(false);
+      publish({ factories, openedFactories, factoryId: null });
+    } else publish({ factories, openedFactories });
+  });
+export const importFactory = (file: File) =>
+  busy(async () => {
+    if (!active || !state.factories.length || state.factoryId) throw new Error("请在方案页导入工厂");
+    const { name, initial } = await readImport(file);
+    const imported = [{ name: initial.primaryFactory?.name ?? name, icon: initial.primaryFactory?.icon, board: initial.board }, ...(initial.plans ?? [])].map((plan) => ({
+      id: crypto.randomUUID(),
+      name: nameOf(plan.name),
+      icon: plan.icon,
+      board: plan.board,
+    }));
+    const factories = [...state.factories, ...imported];
+    await saveUnlocked(true, factories);
+    publish({ factories });
+  });
+export const importWorld = (file: File) =>
+  busy(async () => {
+    const { name, initial } = await readImport(file);
+    await saveUnlocked(true);
+    const record = await makeRecord(
+      `${name}（导入）`,
+      packWorld(initial),
+    );
+    await putWorld(record, true);
+    await openRecord(record, initial);
+  });

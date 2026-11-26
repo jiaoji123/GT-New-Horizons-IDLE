@@ -1,0 +1,72 @@
+/* A trash card in the item container's skin, in red: one input, no output. */
+.trash-card {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 168px;
+  border-color: #8a2f2f;
+  box-shadow:
+    0 0 0 1px #5a1c1c inset,
+    2px 3px 8px #0006;
+}
+.trash-card .cc-head {
+  background: #431616;
+  border-bottom: 1px solid #7a2626;
+}
+.trash-card .cc-name {
+  color: #f0b4b4;
+}
+.trash-card[data-selected] {
+  border-color: #e06a6a;
+}
+.trash-pic {
+  grid-column: 1;
+}
+.trash-count::before {
+  font-size: 14px;
+  line-height: 18px;
+}
+.trash-note {
+  margin-top: 2px;
+  font-size: 8px;
+  line-height: 11px;
+  color: #c98f8f;
+}
+.trash-feet {
+  grid-column: 1/-1;
+  padding: 5px 4px;
+  border-top: 1px solid #6d2323;
+  color: #c98f8f;
+  font-size: 9px;
+  line-height: 13px;
+  text-align: center;
+}
+/* The card body is the drop target; the per-resource ports sit invisibly on its left edge. */
+.trash-card .trash-drop-handle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  left: 0;
+  top: 0;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  opacity: 0;
+  z-index: 30;
+  cursor: crosshair;
+}
+.trash-card .trash-port-handle {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  transform: none;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+}

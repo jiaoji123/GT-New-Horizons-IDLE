@@ -1,0 +1,947 @@
+import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
+import { getPowerStructureArt } from "../power/structure-art";
+import { railcraftBoilerArt } from "../power/railcraft-art";
+import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
+import { SourceSettings } from "../power/SourceSettings";
+import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
+import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
+import { tunedMachineItem, type MachineTuning } from "../energy/machine-tuning";
+import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { removeSharedRecipe } from "./remove-shared-recipe";
+import { activateImportedStack } from "./imported-stack";
+import { machineSection, moveSharedRecipe, patchMachineSection, sharedRecipeOrder, sharedSlot, type SharedRecipes } from "./shared-recipes";
+import { BlueprintPorts } from "./BlueprintPorts";
+import { useDebugMode } from "../board/debug-mode";
+import { submitImportedDevice } from "../../saves/community-import";
+import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT, legacyAutomaticInput, transferFurnaceInput } from "./furnace/furnace-auto";
+import { chineseResourceName } from "../../localization/resource-names";
+import { displayPower, displayRate, powerText, useBoardDisplay } from "../board/display-settings";
+import { packedMachineRate } from "../packs/pack-core";
+import type { BoardNode } from "../board/node-types";
+import { ConstructionCard } from "./ConstructionCard";
+import { requiresConstruction, type PendingConstruction, type InstalledStructure } from "./construction/construction";
+import { MachineAEProgress, MachinePatternPanel } from "../../ae/crafting/MachinePatternPanel";
+import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, type MachinePatterns } from "../../ae/crafting/machine-patterns";
+import { ME_INTERFACE_ID } from "../../ae/crafting/assembler";
+import { activeAssemblyDraws, productionEnergy, productionInputAmps, tuneProductionPower } from "../energy/production-power";
+import { EnergyControls } from "../energy/EnergyControls";
+import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel, furnaceStatus, type FurnaceState } from "./furnace/furnace";
+import { EnergyBar } from "../energy/EnergyBar";
+import { DebugPowerCard } from "../energy/DebugPowerCard";
+import { PowerDeviceCard } from "../energy/PowerDeviceCard";
+import { powerDeviceKind, type PowerDeviceState } from "../energy/power-devices";
+import { blastHeatAvailable, blastHeatRequired } from "../energy/blast-heat";
+import { EBF_ITEM } from "../energy/model";
+import { electricRoundPreview, electricStatus } from "../energy/runtime";
+import { timedStatus } from "./timed";
+import { ENERGY_SLOT, isElectricMachine, type EnergyState, type DebugPower } from "../energy/model";
+import { isFurnace, FURNACE_FUEL_SLOT, coalPlaceholder, fuelSeconds, furnaceFuelIds } from "./furnace/furnace-fuels";
+import { PortHandle } from "../wires/PortHandle";
+import { CRAFTING_STATION_PORT, portId, wireStillFits } from "../wires/model";
+import {
+  nonRecipeEnergy,
+  nonRecipeGenerator,
+  generatorResource,
+  generatorSlotKey,
+} from "../power/generator";
+import { boilerFlowFor, defaultBoilerState, type BoilerFuelSelection, type BoilerState } from "../power/boiler";
+import { ModPick } from "../../items/chrome/ModPick";
+import { memo, useContext, useMemo, useState, useLayoutEffect, type PointerEvent } from "react";
+import { LanGuestActions } from "../../lan/guest-actions";
+import { getInventory, heldInventoryItem, setInventory } from "../../inventory/store";
+import { useReactFlow, useStore, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
+import "../../original/clean/clean.css";
+import { openCardActions } from "../board/BoardContextMenu";
+import { ResourceArt } from "../../items/ResourceArt";
+import { useMachineCatalog } from "./useMachineCatalog";
+import { transferMachineSlot } from "./machine-transfer";
+import { useMachinePicture } from "./useMachinePicture";
+import { openMachineRecipeBrowser, openWorkbenchRecipeBrowser } from "../../recipes/browser/browser-state";
+import { LookupRow, type LookupHandlers } from "../../recipes/browser/LookupRow";
+import {
+  DEFAULT_MACHINE_ITEM,
+  WORKBENCH_ITEM,
+  CRAFTING_STATION_ITEM,
+  isCraftingStation,
+  isManualWorkbench,
+  machineProfile,
+  GIANT_OUTPUT_CAPACITY,
+  hasMachineBuffers,
+  machinePorts,
+  machineSlotKey,
+  type MachineRecipeState,
+} from "./machine-recipes";
+export interface NonRecipeInfo {
+  sourceId: string;
+  group: string;
+  tier?: string;
+  name: string;
+  settings?: Record<string, string>;
+}
+export type MachineNode = Node<
+  {
+    title: string;
+    machineItemId?: string;
+    machineRecipe?: MachineRecipeState;
+    sharedRecipes?: SharedRecipes;
+    awaitingDevice?: true;
+    importedTier?: number;
+    importedCopies?: number;
+    pendingConstruction?: PendingConstruction;
+    blastCoilId?: string;
+    installedStructure?: InstalledStructure;
+    aePatterns?: MachinePatterns;
+    furnace?: FurnaceState;
+    energy?: EnergyState;
+    debugTuning?: MachineTuning;
+    liquidAirHatch?: true;
+    debugPower?: DebugPower;
+    powerDevice?: PowerDeviceState;
+    /** A machine from the non-recipe picker: no recipe, its runtime is wired per category later. */
+    nonRecipe?: NonRecipeInfo;
+    nonRecipePaused?: boolean;
+    powerShutdown?: true;
+    boiler?: BoilerState;
+    boilerFuel?: BoilerFuelSelection;
+  },
+  "machine"
+>;
+// Original card structure; recipe slots read physical buffers, independently of planner rates.
+function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
+  const station = isCraftingStation(data.machineItemId);
+  const picture = useMachinePicture(station ? CRAFTING_STATION_ITEM : WORKBENCH_ITEM);
+  const updateInternals = useUpdateNodeInternals();
+  useLayoutEffect(() => updateInternals(id), [id, station, updateInternals]);
+  const open = () => openWorkbenchRecipeBrowser(station ? id : undefined);
+  return (
+    <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected ? "" : undefined}
+      onDoubleClick={(event) => {
+        if (!(event.target as HTMLElement).closest(".cc-key")) open();
+      }}>
+      <div className="cc-head card-drag">
+        <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
+          aria-haspopup="menu" onClick={(event) => openCardActions(id, event.currentTarget)} />
+        <div className="cc-name">{data.title}</div>
+      </div>
+      <div className="cc-pic" role="button" tabIndex={0} aria-label={station ? "打开合成站配方" : "打开工作台配方"}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          open();
+        }}>
+        {station && <PortHandle id={CRAFTING_STATION_PORT} side="input" />}
+        {picture ? (
+          <span className="cc-machine base-machine-art">
+            <ResourceArt resource={picture} iconPixelSize={109} />
+          </span>
+        ) : <div className="base-machine-placeholder" aria-label={station ? "加载合成站图片" : "加载工作台图片"} />}
+      </div>
+      <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden
+        style={picture?.iconPath ? { backgroundImage: `url(${JSON.stringify(picture.iconPath)})` } : undefined} />
+    </div>
+  );
+}
+
+export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNode>) {
+  if (props.data.awaitingDevice) return <AwaitingDeviceCard {...props} />;
+  if (isManualWorkbench(props.data.machineItemId)) return <WorkbenchCard {...props} />;
+  if (props.data.pendingConstruction) return <ConstructionCard {...props} />;
+  return props.data.debugPower ? (
+    <DebugPowerCard {...props} />
+  ) : powerDeviceKind(props.data.machineItemId) ? (
+    <PowerDeviceCard {...props} />
+  ) : (
+    <ProductionCard {...props} />
+  );
+});
+function AwaitingDeviceCard({ id, data, selected }: NodeProps<MachineNode>) {
+  const { getNode, updateNodeData } = useReactFlow<MachineNode>();
+  const [notice, setNotice] = useState("");
+  const guest = useContext(LanGuestActions);
+  const debug = useDebugMode();
+  const copies = data.importedCopies ?? 1;
+  const submit = () => {
+    if (guest) return;
+    const current = getNode(id);
+    if (!current?.data.awaitingDevice) return;
+    if (debug) {
+      updateNodeData(id, activateImportedStack({ ...current.data, awaitingDevice: undefined }));
+      return;
+    }
+    const bag = getInventory();
+    const result = submitImportedDevice(current, bag);
+    if (result.bag === bag) {
+      setNotice(`需要在背包中备齐对应设备 ×${current.data.importedCopies ?? 1}`);
+      return;
+    }
+    updateNodeData(id, result.node.data);
+    setInventory(result.bag);
+  };
+  return <div className="cc-card base-empty-card" data-selected={selected ? "" : undefined}>
+    <div className="cc-head card-drag">
+      <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
+        onClick={(event) => openCardActions(id, event.currentTarget)} />
+      <div className="cc-name">{data.title} · 待放置 ×{copies}</div>
+    </div>
+    <div className="cc-pic">
+      <div>{data.machineRecipe?.recipe.name}</div>
+      <BlueprintPorts data={data} />
+      <button type="button" className="nodrag" disabled={!!guest} onClick={submit}>提交设备 ×{copies}</button>
+      {notice && <small role="status">{notice}</small>}
+    </div>
+  </div>;
+}
+
+const ProductionCard = memo(function ProductionCard({
+  id,
+  data,
+  selected,
+}: NodeProps<MachineNode>) {
+  useMachineCatalog();
+  const profile = machineProfile(data.machineItemId);
+  const visualItemId = tunedMachineItem(data.machineItemId, data.debugTuning?.tier);
+  const visualProfile = visualItemId === data.machineItemId ? profile : machineProfile(visualItemId);
+  const title = visualItemId !== data.machineItemId ? visualProfile?.label ?? data.title :
+    data.title === "机器" ? profile?.label || "熔炉" : data.title;
+  const [failedArt, setFailedArt] = useState<string>();
+  const boilerArt = data.nonRecipe?.sourceId === "railcraft-boiler"
+    ? railcraftBoilerArt(data.machineItemId, { size: "3x3x4", ...data.nonRecipe.settings })
+    : undefined;
+  const structureArt = data.nonRecipe ? boilerArt ?? getPowerStructureArt(data.nonRecipe.sourceId) ?? visualProfile?.structureArt
+    : visualProfile?.structureArt;
+  const art = structureArt === failedArt ? undefined : structureArt;
+  const aeMode = data.aePatterns?.mode === "ae";
+  const copies = data.aePatterns?.copies ?? 1;
+  const runtime = aeMode ? undefined : data.machineRecipe;
+  const activeRuntime = data.sharedRecipes?.extra.find((state) => state.processing) ?? runtime;
+  const [patternsOpen, setPatternsOpen] = useState(false);
+  const [installMessage, setInstallMessage] = useState("");
+  const nonRecipe = data.nonRecipe;
+  const boiler = nonRecipe
+    ? boilerFlowFor(nonRecipe.sourceId, data.boilerFuel)
+    : undefined;
+  const generator = nonRecipe && !boiler ? nonRecipeGenerator(nonRecipe) : undefined;
+  const boilerState = data.boiler ?? defaultBoilerState();
+  const generatorEnergy = nonRecipeEnergy(nonRecipe, data.energy);
+  const electric = isElectricMachine(data.machineItemId);
+  const energy = productionEnergy(data);
+  const activeDraw = useStore(
+    (flow) => aeMode ? activeAssemblyDraws(flow.nodes as BoardNode[]).get(id) : undefined,
+    (a, b) => a?.eut === b?.eut && a?.batches === b?.batches && a?.round === b?.round,
+  );
+  const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
+  const nominal = showCounts ? undefined : packedMachineRate(data);
+  const inputAmps = productionInputAmps(data, activeDraw);
+  const availableHeat = blastHeatAvailable(data.machineItemId, data.blastCoilId, energy.tier);
+  const requiredHeat = blastHeatRequired(activeRuntime?.recipe);
+  const electricStats = electric && activeRuntime
+    ? electricRoundPreview(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies).round
+    : { eut: 0, durationTicks: 0, overclocks: 0, heatOverclocks: 0 };
+  const electricReadout = displayPower(electricStats.eut, powerUnit, energy.tier);
+  const generatorReadout = displayPower(generator?.euPerTick ?? 0, powerUnit, generatorEnergy.tier);
+  const furnaceMachine = isFurnace(data.machineItemId),
+    furnace = data.furnace ?? emptyFurnace();
+  // A machine with neither a power port nor furnace fuel still works, on the recipe's own duration.
+  const timedMachine =
+    !!runtime && !electric && !furnaceMachine && !data.powerDevice && !data.debugPower;
+  const fuelResource = furnace.fuel?.resource;
+  const coalPicture = useMachinePicture(fuelResource?.id ?? furnace.fuelId ?? "minecraft:coal");
+  const updateInternals = useUpdateNodeInternals();
+  useLayoutEffect(() => {
+    updateInternals(id);
+  }, [
+    id,
+    runtime?.recipe.id,
+    data.sharedRecipes?.extra.length,
+    data.sharedRecipes?.order,
+    furnaceMachine,
+    furnace.autoRecipe,
+    aeMode,
+    electric,
+    nonRecipe?.settings,
+    data.boilerFuel?.kind,
+    data.boilerFuel?.key,
+    updateInternals,
+  ]);
+  const { getNode, updateNodeData, setEdges } = useReactFlow<MachineNode>();
+  const guest = useContext(LanGuestActions);
+  const install = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const target = event.target as HTMLElement;
+    const held = heldInventoryItem();
+    const node = getNode(id);
+    if (held?.resource.id === GIANT_OUTPUT_HATCH) {
+      const key = target.closest<HTMLElement>(".cc-row[data-giant-output]")?.dataset.giantOutput;
+      if (!node || !key) return;
+      const upgrade = installGiantOutputHatch(node, held, key);
+      if (!upgrade) return;
+      event.preventDefault();
+      event.stopPropagation();
+      window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
+      if (guest) guest({ type: "giant-output-hatch", id, key });
+      else {
+        updateNodeData(id, upgrade.node.data);
+        setInventory((bag) => ({ ...bag, held: upgrade.held }));
+        setInstallMessage("巨型输出仓已安装");
+      }
+      return;
+    }
+    if (held?.resource.id === LIQUID_AIR_HATCH) {
+      if (target.closest("button, input, select") || !node) return;
+      const upgrade = installLiquidAirHatch(node, held);
+      if (!upgrade) return;
+      event.preventDefault();
+      event.stopPropagation();
+      window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
+      if (guest) guest({ type: "liquid-air-hatch", id });
+      else {
+        updateNodeData(id, { liquidAirHatch: true });
+        setInventory((bag) => ({ ...bag, held: upgrade.held }));
+        setInstallMessage("液态空气仓已安装");
+      }
+      return;
+    }
+    if (target.closest("button, input, select, .cc-row")) return;
+    if (!held || node?.type !== "machine" || !profile || !isPatternMachine(node)) return;
+    const itemId = node.data.machineItemId ?? DEFAULT_MACHINE_ITEM;
+    const installingInterface = held.resource.id === ME_INTERFACE_ID;
+    if (!installingInterface && held.resource.id !== itemId) return;
+    if (!installingInterface && requiresConstruction(itemId, profile.structureArt)) {
+      setInstallMessage("多方块主方块需要单独搭建");
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
+    if (guest) {
+      guest({ type: "machine-stack", id });
+      return;
+    }
+    const settings = node.data.aePatterns ?? emptyMachinePatterns();
+    if (installingInterface && node.data.sharedRecipes) {
+      setInstallMessage("共享多配方机器暂不支持安装 ME 接口");
+      return;
+    }
+    if (installingInterface ? settings.installed : settings.copies >= MAX_MACHINE_COPIES) {
+      setInstallMessage(installingInterface ? "已经安装 ME 接口" : "机器堆叠已达上限");
+      return;
+    }
+    updateNodeData(id, { aePatterns: installingInterface
+      ? { ...settings, installed: true } : { ...settings, copies: settings.copies + 1 } });
+    setInventory((bag) => ({ ...bag, held: held.count > 1 ? { ...held, count: held.count - 1 } : null }));
+    setInstallMessage("");
+  };
+  const transfer = (side: "inputs" | "outputs", key: string, right: boolean) => {
+    if (guest) {
+      guest({ type: "slot", id, side, key, right });
+      return;
+    }
+    const current = getNode(id);
+    if (current?.type !== "machine" || current.data.aePatterns?.mode === "ae") return;
+    if (current.data.nonRecipe) {
+      const result = transferSourceSlot(current.data, side, key, heldInventoryItem(), right);
+      if (!result) return;
+      updateNodeData(id, { boiler: result.state });
+      setInventory((value) => ({ ...value, held: result.held }));
+      return;
+    }
+    if (!current.data.machineRecipe) return;
+    const held = heldInventoryItem();
+    const section = machineSection(current.data, key);
+    if (!section.state) return;
+    const result = transferMachineSlot(section.state, side, section.key, held, right);
+    if (!result) return;
+    updateNodeData(id, patchMachineSection(current.data, section.index, result.state));
+    setInventory((value) => ({ ...value, held: result.held }));
+  };
+  const transferAuto = (right: boolean) => {
+    if (guest) {
+      guest({ type: "slot", id, side: "inputs", key: AUTO_FURNACE_INPUT, right });
+      return;
+    }
+    const current = getNode(id);
+    const result = current?.data.furnace && transferFurnaceInput(current.data.machineRecipe, current.data.furnace, heldInventoryItem(), right);
+    if (!result) return;
+    updateNodeData(id, { furnace: result.furnace, machineRecipe: result.state });
+    setInventory((value) => ({ ...value, held: result.held }));
+  };
+  const setAutomatic = (automatic: boolean) => {
+    if (guest) {
+      guest({ type: "furnace-mode", id, automatic });
+      return;
+    }
+    const current = getNode(id);
+    if (!current) return;
+    const previous = current.data.furnace ?? emptyFurnace();
+    if (!automatic && previous.autoInput) {
+      setInstallMessage("请先取出自动进料槽的物品");
+      return;
+    }
+    updateNodeData(id, { furnace: { ...previous, autoRecipe: automatic, autoMissing: undefined } });
+    setInstallMessage("");
+  };
+  const changeFurnaceFuel = (fuelId: string) => {
+    if (guest) {
+      guest({ type: "furnace-fuel", id, fuelId }, (accepted) =>
+        setInstallMessage(accepted ? "" : "请先取出槽内原燃料"));
+      return;
+    }
+    const node = getNode(id);
+    if (!node) return;
+    const next = selectFurnaceFuel(node.data.furnace ?? emptyFurnace(), fuelId);
+    if (!next) {
+      setInstallMessage("请先取出槽内原燃料");
+      return;
+    }
+    const updated = { ...node, data: { ...node.data, furnace: next } };
+    updateNodeData(id, updated.data);
+    setEdges((edges) => edges.filter((edge) => edge.target !== id ||
+      edge.targetHandle !== portId("input", FURNACE_FUEL_SLOT) ||
+      wireStillFits(edge, (key) => key === id ? updated : getNode(key))));
+    setInstallMessage("");
+  };
+  const transferFuel = (right: boolean) => {
+    if (guest) {
+      guest({ type: "slot", id, side: "fuel", key: FURNACE_FUEL_SLOT, right });
+      return;
+    }
+    const current = getNode(id);
+    if (!current || !isFurnace(current.data.machineItemId)) return;
+    const result = transferFurnaceFuel(
+      current.data.furnace ?? emptyFurnace(),
+      heldInventoryItem(),
+      right,
+    );
+    if (!result) return;
+    updateNodeData(id, { furnace: result.furnace });
+    setInventory((value) => ({ ...value, held: result.held }));
+  };
+  const selectRecipe = (side: "input" | "output") => {
+    if (furnace.autoRecipe) return;
+    if (!profile || runtime || aeMode) return;
+    const held = heldInventoryItem();
+    openMachineRecipeBrowser(
+      { nodeId: id, ...profile },
+      held ? { ...held.resource, role: side === "input" ? "takes" : "makes" } : undefined,
+    );
+  };
+  const handlers: LookupHandlers = {
+    onBrowseResource: () => {},
+    onHoverSlot: () => {},
+    onChipMenu: (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    },
+  };
+  const queuedInput = furnace.autoRecipe ? legacyAutomaticInput(runtime) ?? furnace.autoInput : undefined;
+  const displayedInput = queuedInput?.resource;
+  const cachedInput = displayedInput;
+  const cachedPicture = useMachinePicture(
+    furnaceMachine && cachedInput?.kind === "item" && (!cachedInput.iconPath || !cachedInput.displayName || cachedInput.displayName === cachedInput.id) ? cachedInput.id : null,
+  );
+  const cachedDetails = cachedInput && cachedPicture?.id === cachedInput.id
+    ? {
+        iconPath: cachedInput.iconPath || cachedPicture.iconPath,
+        displayName: chineseResourceName(cachedPicture) || cachedPicture.displayName || cachedInput.displayName,
+      }
+    : undefined;
+  const sourceModel = sourceFlows(data);
+  const solidBoilerFuel = boiler && sourceModel?.inputs.find((flow) => flow.unit === "item");
+  const sourceSlots = (side: "inputs" | "outputs") => (
+    <div className="machine-buffer-rows nodrag">
+      {sourceModel?.[side].map((flow) => {
+        const key = generatorSlotKey(flow.resource);
+        const direction = side === "inputs" ? "input" : "output";
+        const count = Math.floor((boilerState[side]?.[key] ?? 0) + 1e-9);
+        return <LookupRow key={key} side={direction}
+          resource={{ ...generatorResource(flow), amount: count }}
+          amount={showCounts ? { text: count.toLocaleString() } : displayRate(flow.perSecond, rateUnit, flow.unit === "L")}
+          handleId={portId(direction, key)} keyboardBrowseOnly handlers={handlers}
+          tip={side === "outputs" && flow.unit === "L" ? `缓存上限 ${sourceOutputCapacity(data, flow).toLocaleString()} L` : undefined}
+          onSlotTransfer={showCounts && flow.unit === "item" ? (right) => transfer(side, key, right) : undefined}
+        />;
+      })}
+    </div>
+  );
+  const slots = (side: "inputs" | "outputs", state = runtime, section = 0) =>
+    state
+      ? machinePorts(state.recipe[side]).map((resource, index) => (
+          <LookupRow
+            key={machineSlotKey(resource)}
+            side={side === "inputs" ? "input" : "output"}
+            resource={
+              side === "inputs" && state.inputs[machineSlotKey(resource)] > 0
+                ? { ...resource, ...state.inputItems?.[machineSlotKey(resource)],
+                    ...(index === 0 ? cachedDetails : undefined) }
+                : resource
+            }
+            amount={showCounts || section > 0
+              ? { text: (state[side][machineSlotKey(resource)] || 0).toLocaleString() }
+              : displayRate(
+                  (nominal?.rate ?? 0) * resource.amount * (side === "inputs"
+                    ? resource.consumed === false ? 0 : resource.consumeChance ?? 1
+                    : resource.chance ?? 1),
+                  rateUnit,
+                  resource.kind === "fluid",
+                )}
+            onSlotTransfer={(showCounts || section > 0) ? (right) => transfer(side, sharedSlot(section, machineSlotKey(resource)), right) : undefined}
+            handleId={portId(side === "inputs" ? "input" : "output", furnaceMachine && index === 0 ? (side === "outputs" ? FURNACE_OUTPUT : AUTO_FURNACE_INPUT) : sharedSlot(section, machineSlotKey(resource)))}
+            giantOutputSlot={side === "outputs" && resource.kind === "fluid"
+              ? sharedSlot(section, machineSlotKey(resource)) : undefined}
+            tip={side === "outputs" && resource.kind === "fluid"
+              ? state.giantOutputs?.includes(machineSlotKey(resource))
+                ? `巨型输出仓 · 缓存上限 ${GIANT_OUTPUT_CAPACITY.toLocaleString()} L`
+                : "可拖入巨型输出仓升级缓存"
+              : side === "inputs" && isLiquidAir(resource)
+              ? data.liquidAirHatch
+                ? `液态空气仓 · 缓存上限 ${LIQUID_AIR_INPUT_CAPACITY.toLocaleString()} L`
+                : "可拖入液态空气仓升级缓存"
+              : undefined}
+            keyboardBrowseOnly
+            handlers={handlers}
+          />
+        ))
+      : null;
+  const shared = runtime ? data.sharedRecipes : undefined;
+  const theoreticalSharedDraw = useMemo(() => {
+    if (!shared || !runtime || !electric) return 0;
+    let totalEU = 0;
+    let totalTicks = 0;
+    for (const state of [runtime, ...shared.extra]) {
+      const round = packedMachineRate({ ...data, machineRecipe: state });
+      if (!round?.durationTicks) continue;
+      totalEU += round.eut * round.durationTicks;
+      totalTicks += round.durationTicks;
+    }
+    return totalTicks ? totalEU / totalTicks : 0;
+  }, [shared, runtime, electric, data]);
+  const deleteRecipe = (section: number) => {
+    if (!window.confirm("移除此配方及其连线？")) return;
+    if (guest) {
+      guest({ type: "shared-recipe-remove", id, section });
+      return;
+    }
+    const current = getNode(id);
+    const result = current && removeSharedRecipe(current, section);
+    if (!result) return;
+    updateNodeData(id, result.data);
+    setEdges(result.remapWires);
+  };
+  const moveRecipe = (section: number, direction: -1 | 1) => {
+    if (guest) {
+      guest({ type: "shared-recipe-move", id, section, direction });
+      return;
+    }
+    const current = getNode(id)?.data.sharedRecipes;
+    if (!current) return;
+    const next = moveSharedRecipe(current, section, direction);
+    if (next) updateNodeData(id, { sharedRecipes: next });
+  };
+  const emptyAutoSlot = (side: "input" | "output") => (
+    <div className="cc-row machine-recipe-picker nodrag" data-side={side} data-port=""
+      onPointerDown={side === "input" ? (event) => {
+        if ((event.button !== 0 && event.button !== 2) || (event.target as HTMLElement).closest(".resource-slot-handle")) return;
+        if (!heldInventoryItem()) return;
+        event.stopPropagation();
+        transferAuto(event.button === 2);
+      } : undefined}
+      onContextMenu={side === "input" ? (event) => event.preventDefault() : undefined}>
+      <span aria-hidden>＋</span>
+      <PortHandle side={side} id={portId(side, side === "input" ? AUTO_FURNACE_INPUT : FURNACE_OUTPUT)} />
+    </div>
+  );
+  const emptySlot = (side: "input" | "output") => (
+    <button
+      type="button"
+      className="cc-row machine-recipe-picker nodrag"
+      data-side={side}
+      data-port=""
+      disabled={!profile}
+      aria-label={`${side === "input" ? "输入" : "输出"}槽：选择机器配方`}
+      title={profile ? "选择当前机器的配方" : "该机器的配方配置尚未接入"}
+      onClick={(event) => {
+        event.stopPropagation();
+        selectRecipe(side);
+      }}
+    >
+      <span aria-hidden>＋</span>
+      {furnaceMachine && <PortHandle side={side} id={portId(side, side === "output" ? FURNACE_OUTPUT : AUTO_FURNACE_INPUT)} />}
+    </button>
+  );
+  const picture = useMachinePicture(visualItemId);
+  const canTunePower = useDebugMode() && !guest;
+  const [panel, setPanel] = useState<MenuAnchor>();
+  const renderPowerRow = (reading: typeof electricReadout, label: string) => (
+    <div className="cc-row nodrag" data-power="" data-side="input" data-port="">
+      <span className="cc-bolt" />
+      <span className="cc-num" data-unit={reading.unit}>{reading.text}</span>
+      <span className="cc-pname">{label}</span>
+      <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
+    </div>
+  );
+  const machinePicture = (
+      <div className="cc-pic">
+        {art ? (
+          <img
+            className="cc-art"
+            src={art}
+            alt=""
+            draggable={false}
+            onError={() => setFailedArt(art)}
+          />
+        ) : picture ? (
+          <span className="cc-machine base-machine-art">
+            <ResourceArt resource={picture} iconPixelSize={109} />
+          </span>
+        ) : (
+          <div className="base-machine-placeholder" aria-label="加载机器图片" />
+        )}
+        <div className="cc-count base-machine-count" data-run={`×${copies}`} aria-label={`机器数量 ${copies}`} />
+        {boiler && (
+          <div className="furnace-work nodrag">
+            {solidBoilerFuel && (
+              <div
+                className="furnace-progress"
+                role="progressbar"
+                aria-label="燃烧进度"
+                aria-valuemin={0}
+                aria-valuemax={boilerState.fuelTotal}
+                aria-valuenow={boilerState.fuelRemaining}
+              >
+                <span
+                  className="furnace-progress-fill"
+                  style={{
+                    width: `${
+                      boilerState.fuelTotal
+                        ? Math.min(100, (boilerState.fuelRemaining / boilerState.fuelTotal) * 100)
+                        : 0
+                    }%`,
+                  }}
+                />
+                <span className="furnace-progress-time">
+                  {boilerState.fuelRemaining.toFixed(1)} /{" "}
+                  {boilerState.fuelTotal.toFixed(1)} 秒
+                </span>
+              </div>
+            )}
+            <span className="furnace-status">
+              {solidBoilerFuel
+                ? boilerState.fuelRemaining > 0
+                  ? "燃烧中"
+                  : "等待燃料"
+                : "运行中"}
+            </span>
+          </div>
+        )}
+        {furnaceMachine && !aeMode && (
+          <div className="furnace-work nodrag">
+            <div
+              className="furnace-progress"
+              role="progressbar"
+              aria-label="熔炉加工进度"
+              aria-valuemin={0}
+              aria-valuemax={Math.max(0, runtime?.recipe.durationTicks ?? 0) / 20}
+              aria-valuenow={runtime?.processing?.progressSeconds ?? 0}
+            >
+              <span
+                className="furnace-progress-fill"
+                style={{
+                  width: `${runtime?.recipe.durationTicks ? Math.min(100, (((runtime.processing?.progressSeconds ?? 0) * 20) / runtime.recipe.durationTicks) * 100) : 0}%`,
+                }}
+              />
+              <span className="furnace-progress-time">
+                {(runtime?.processing?.progressSeconds ?? 0).toFixed(1)} /{" "}
+                {((runtime?.recipe.durationTicks ?? 0) / 20).toFixed(1)} 秒
+              </span>
+            </div>
+            <span className="furnace-status">{furnaceStatus(runtime, furnace)}</span>
+            <span className="furnace-burn">燃烧剩余 {furnace.burnRemaining.toFixed(1)} 秒</span>
+          </div>
+        )}
+        {electric && !aeMode && (
+          <div className="furnace-work nodrag nopan nowheel">
+            <div
+              className="furnace-progress"
+              role="progressbar"
+              aria-label="电力加工进度"
+              aria-valuemin={0}
+              aria-valuemax={Math.max(1, electricStats.durationTicks)}
+              aria-valuenow={(activeRuntime?.processing?.progressSeconds ?? 0) * 20}
+            >
+              <span
+                className="furnace-progress-fill"
+                style={{
+                  width: `${electricStats.durationTicks ? Math.min(100, (((activeRuntime?.processing?.progressSeconds ?? 0) * 20) / electricStats.durationTicks) * 100) : 0}%`,
+                }}
+              />
+              <span className="furnace-progress-time">
+                {(activeRuntime?.processing?.progressSeconds ?? 0).toFixed(1)} /{" "}
+                {((electricStats.durationTicks ?? 0) / 20).toFixed(1)} 秒
+              </span>
+            </div>
+            <span className="furnace-status">
+              {data.powerShutdown ? "电量不足，已关机" : data.nonRecipePaused ? "已关闭" : electricStatus(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)}
+            </span>
+            <span className="furnace-burn">
+              {powerText(electricStats.eut, powerUnit, energy.tier)} · 超频 {electricStats.overclocks}
+              {!!electricStats.heatOverclocks && `（热超频 ${electricStats.heatOverclocks}）`}
+            </span>
+          </div>
+        )}
+        {data.machineItemId === EBF_ITEM && (
+          <div className="furnace-work">
+            <span>{availableHeat === undefined ? "线圈未记录" : `可用炉温 ${availableHeat.toLocaleString()} K`}</span>
+            {requiredHeat !== undefined && <span>最低炉温 {requiredHeat.toLocaleString()} K</span>}
+          </div>
+        )}
+        {aeMode && <MachineAEProgress id={id} availableHeat={availableHeat} tier={energy.tier} paused={data.nonRecipePaused} shutdown={data.powerShutdown} />}
+        {installMessage && <small role="status">{installMessage}</small>}
+        {timedMachine && (
+          <div className="furnace-work nodrag nopan nowheel">
+            <div
+              className="furnace-progress"
+              role="progressbar"
+              aria-label="加工进度"
+              aria-valuemin={0}
+              aria-valuemax={Math.max(0, activeRuntime?.recipe.durationTicks ?? 0) / 20}
+              aria-valuenow={activeRuntime?.processing?.progressSeconds ?? 0}
+            >
+              <span
+                className="furnace-progress-fill"
+                style={{
+                  width: `${activeRuntime?.recipe.durationTicks ? Math.min(100, (((activeRuntime.processing?.progressSeconds ?? 0) * 20) / activeRuntime.recipe.durationTicks) * 100) : 0}%`,
+                }}
+              />
+              <span className="furnace-progress-time">
+                {(activeRuntime?.processing?.progressSeconds ?? 0).toFixed(1)} /{" "}
+                {((activeRuntime?.recipe.durationTicks ?? 0) / 20).toFixed(1)} 秒
+              </span>
+            </div>
+            <span className="furnace-status">{timedStatus(activeRuntime, data.liquidAirHatch)}</span>
+            <span className="furnace-burn">按配方时间 · 不耗电</span>
+          </div>
+        )}
+      </div>
+  );
+  return (
+    <div
+      className="cc-card base-empty-card"
+      data-node-glance-root=""
+      data-selected={selected ? "" : undefined}
+      onPointerUpCapture={install}
+    >
+      <div className="cc-head card-drag">
+        <button
+          type="button"
+          className="cc-key nodrag"
+          data-glyph="menu"
+          aria-label="卡片操作"
+          aria-haspopup="menu"
+          onClick={(event) => openCardActions(id, event.currentTarget)}
+        />
+        <button
+          type="button"
+          className="cc-key nodrag"
+          data-glyph="gear"
+          aria-label="机器设置"
+          aria-expanded={!!panel}
+          data-menu-anchor=""
+          onClick={(event) => setPanel(panel ? undefined : anchorOf(event.currentTarget))}
+        />
+        <div className="cc-name">{title}{data.sharedRecipes ? ` · ${1 + data.sharedRecipes.extra.length} 个配方` : ""}</div>
+        {data.aePatterns?.installed && <button className="cc-chip nodrag nopan" type="button"
+          onClick={() => setPatternsOpen(true)} title="打开机器样板">样板</button>}
+        {furnaceMachine && !aeMode && (
+          <button type="button" className="cc-key furnace-auto-key nodrag nopan"
+            aria-label="自动配方" aria-pressed={!!furnace.autoRecipe}
+            title={furnace.autoRecipe ? "关闭自动配方" : "开启自动配方"}
+            onClick={() => setAutomatic(!furnace.autoRecipe)}>AUTO</button>
+        )}
+        {electric && <EnergyControls data={data} energy={energy} runtime={activeRuntime} inputAmps={inputAmps}
+          activeDraw={activeDraw} onTune={canTunePower ? (part, value) => {
+            const current = getNode(id);
+            if (!current) return;
+            const patch = tuneProductionPower(current.data, part, value);
+            if (patch) updateNodeData(id, patch);
+          } : undefined} />}
+      </div>
+      {shared ? (
+        <div className="machine-shared-rails">
+          {sharedRecipeOrder(shared).map((section, position, order) => {
+            const state = section ? shared.extra[section - 1] : runtime!;
+            const last = position === order.length - 1;
+            return (
+              <section key={section} className="machine-shared-section">
+                <div className="machine-shared-heading">
+                  {state.processing && <span>加工中</span>}
+                  <div className="machine-shared-controls nodrag nopan">
+                    <button type="button" title="上移配方" aria-label="上移配方"
+                      disabled={position === 0} onClick={() => moveRecipe(section, -1)}><ChevronUp size={14} /></button>
+                    <button type="button" title="下移配方" aria-label="下移配方"
+                      disabled={last} onClick={() => moveRecipe(section, 1)}><ChevronDown size={14} /></button>
+                    <button type="button" className="machine-shared-remove" aria-label="移除配方"
+                      title={hasMachineBuffers(state) ? "请先完成加工并清空此配方的缓存" : "移除配方及其连线"}
+                      disabled={hasMachineBuffers(state)} onClick={() => deleteRecipe(section)}><X size={12} /></button>
+                  </div>
+                </div>
+                <div className="cc-rail" data-side="input">
+                  {slots("inputs", state, section)}
+                  {last && electric && renderPowerRow(displayPower(
+                    theoreticalSharedDraw, powerUnit, energy.tier,
+                  ), "理论耗电")}
+                </div>
+                {position === 0 && machinePicture}
+                <div className="cc-rail" data-side="output">{slots("outputs", state, section)}</div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (<>
+        <div className="cc-rail" data-side="input">
+          {electric && runtime && runtime.recipe.eut > 0 && renderPowerRow(electricReadout, "电力")}
+          {sourceModel ? sourceSlots("inputs") : runtime ? (
+            <div className="machine-buffer-rows nodrag">{!furnace.autoRecipe && slots("inputs")}</div>
+          ) : nonRecipe || aeMode || furnace.autoRecipe ? null : (
+            emptySlot("input")
+          )}
+          {furnaceMachine && !aeMode && furnace.autoRecipe && (
+            <div className="machine-buffer-rows nodrag nopan">
+              {displayedInput ? <LookupRow side="input" resource={{ ...displayedInput,
+                  ...cachedDetails, amount: 1 }}
+                amount={{ text: String(queuedInput?.count ?? 0) }} handlers={handlers} keyboardBrowseOnly
+                handleId={portId("input", AUTO_FURNACE_INPUT)} onSlotTransfer={transferAuto}
+                tip="自动烧制进料槽。左键放一组，右键放一个，空手可取回" /> : emptyAutoSlot("input")}
+              {furnace.autoMissing && <small role="status">该物品没有可用的烧制配方</small>}
+            </div>
+          )}
+          {furnaceMachine && (
+            <div className="machine-buffer-rows furnace-fuel-row nodrag nopan nowheel">
+              <LookupRow
+                side="input"
+                resource={fuelResource ? {
+                  ...fuelResource,
+                  iconPath: fuelResource.iconPath ?? (coalPicture?.id === fuelResource.id ? coalPicture.iconPath : undefined),
+                  translatedName: chineseResourceName(fuelResource) ?? fuelResource.translatedName,
+                  amount: 1,
+                } : { ...coalPlaceholder, displayName: "燃料", translatedName: "燃料" }}
+                placeholderIcon={!fuelResource ? (
+                  <span className="cc-icon recipe-resource-art furnace-fuel-ghost" aria-hidden="true">
+                    <ResourceArt resource={coalPlaceholder} />
+                  </span>
+                ) : undefined}
+                amount={showCounts
+                  ? { text: String(furnace.fuel?.count ?? 0) }
+                  : displayRate(runtime ? copies / (fuelSeconds(furnace.fuel?.resource ?? coalPicture) || 80) : 0, rateUnit)}
+                tip={showCounts ? "燃料槽 · 左键放整组，右键放一个；空手可取回" : "连续加工时的额定燃料速率"}
+                onSlotTransfer={showCounts ? transferFuel : undefined}
+                handleId={portId("input", FURNACE_FUEL_SLOT)}
+                keyboardBrowseOnly
+                handlers={handlers}
+              />
+            </div>
+          )}
+        </div>
+        {machinePicture}
+        <div className="cc-rail" data-side="output">
+          {sourceModel && sourceSlots("outputs")}
+          {generator && (
+            <div className="cc-row" data-power="" data-side="output" data-port="">
+              <span className="cc-bolt" />
+              <span className="cc-num" data-unit={generatorReadout.unit}>
+                {generatorReadout.text}
+              </span>
+              <span className="cc-pname">电力</span>
+              <PortHandle side="output" id={portId("output", ENERGY_SLOT)} />
+            </div>
+          )}
+          {runtime ? (
+            <div className="machine-buffer-rows nodrag">{slots("outputs")}</div>
+          ) : furnaceMachine && !aeMode ? (
+            furnace.autoRecipe ? (
+              emptyAutoSlot("output")
+            ) : emptySlot("output")
+          ) : (nonRecipe && !generator) || aeMode ? null : !generator ? (
+            emptySlot("output")
+          ) : null}
+        </div>
+      </>)}
+      <div
+        className="cc-glance"
+        data-node-detail="glance"
+        data-count={`×${copies}`}
+        data-name={title}
+        aria-hidden
+        style={
+          art || picture?.iconPath
+            ? { backgroundImage: `url(${JSON.stringify(art || picture?.iconPath)})` }
+            : undefined
+        }
+      />
+      {electric && <EnergyBar energy={energy} inputAmps={inputAmps} />}
+      {generator && <EnergyBar energy={generatorEnergy} />}
+      {patternsOpen && <MachinePatternPanel id={id} data={data} close={() => setPatternsOpen(false)} />}
+      {panel && nonRecipe && !furnaceMachine ? (
+        <SourceSettings anchor={panel} info={sourceSettingsInfo(data) ?? nonRecipe} onClose={() => setPanel(undefined)}
+          message={installMessage}
+          onChange={(key, value) => {
+            const current = getNode(id);
+            if (!current) return;
+            const next = configureSource(current.data, key, value);
+            if (!next) {
+              setInstallMessage("无法应用此设置。请清空受影响的槽位，或选择有游戏资源的选项");
+              return;
+            }
+            if (guest) {
+              guest({ type: "nonrecipe-setting", id, key, value });
+              setInstallMessage("");
+              return;
+            }
+            const updated = { ...current, data: next };
+            updateNodeData(id, updated.data);
+            setEdges((edges) => edges.filter((edge) => (edge.source !== id && edge.target !== id) ||
+              wireStillFits(edge, (key) => key === id ? updated : getNode(key))));
+            setInstallMessage("");
+          }} />
+      ) : panel && furnaceMachine ? (
+        <MenuPortal anchor={panel} width={300} maxHeight={180} label="熔炉设置" onClose={() => setPanel(undefined)}
+          className="source-settings" keepOpenOn="[data-cm-child]">
+          <section className="source-setting-column">
+            <h3>设置</h3>
+            <div className="source-setting-tile">
+              <span>燃料</span>
+              <ModPick nested searchable value={furnace.fuelId ?? ""} label="熔炉燃料"
+                options={[{ value: "", label: "自动接受燃料" }, ...furnaceFuelIds.map((fuelId) => ({
+                  value: fuelId, label: chineseResourceName({ id: fuelId, kind: "item" }) ?? fuelId,
+                }))]}
+                onChange={changeFurnaceFuel} />
+            </div>
+            {installMessage && <div role="status">{installMessage}</div>}
+          </section>
+        </MenuPortal>
+      ) : panel && (
+        <div className="base-card-panel nodrag nopan nowheel">
+          {electric && (
+            <button
+              type="button"
+              disabled={!!activeRuntime?.processing || energy.stored <= 0}
+              onClick={() => {
+                const current = getNode(id);
+                if (current)
+                  updateNodeData(id, {
+                    energy: {
+                      ...productionEnergy(current.data),
+                      stored: 0,
+                    },
+                  });
+              }}
+            >
+              清空电量
+            </button>
+          )}
+          <button onClick={() => setPanel(undefined)}>关闭</button>
+        </div>
+      )}
+    </div>
+  );
+});

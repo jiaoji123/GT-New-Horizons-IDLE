@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+dataset-pack/
+portable/
+
+/public/idle-hero/
+
+/data/gtnh/
+/.runtime/
+.env
+.env.local

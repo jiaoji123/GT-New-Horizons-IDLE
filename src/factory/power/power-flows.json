@@ -1,0 +1,2449 @@
+[
+ {
+  "id": "steam-turbine",
+  "name": "Steam Turbine",
+  "group": "burners",
+  "tier": "LV",
+  "euPerTick": 32,
+  "inputs": [
+   {
+    "name": "Steam",
+    "perSecond": 1540,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "gas-turbine",
+  "name": "Gas Turbine",
+  "group": "burners",
+  "tier": "LV",
+  "euPerTick": 32,
+  "inputs": [
+   {
+    "name": "Benzene",
+    "perSecond": 1.9298245614035088,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "benzene",
+     "displayName": "Benzene",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+     "dominantColor": "#151515",
+     "translatedName": "苯"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "combustion-generator",
+  "name": "Combustion Generator",
+  "group": "burners",
+  "tier": "LV",
+  "euPerTick": 32,
+  "inputs": [
+   {
+    "name": "Diesel",
+    "perSecond": 1.4473684210526316,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "fuel",
+     "displayName": "Fuel",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fuel-80dacffc74d1.png",
+     "dominantColor": "#959000",
+     "translatedName": "燃油"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "semifluid-generator",
+  "name": "Semifluid Generator",
+  "group": "burners",
+  "tier": "LV",
+  "euPerTick": 32,
+  "inputs": [
+   {
+    "name": "Creosote Oil",
+    "perSecond": 14.666666666666666,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "creosote",
+     "displayName": "Creosote Oil",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creosote_oil-f85fef9f822a.png",
+     "dominantColor": "#6b6400",
+     "translatedName": "杂酚油"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "acid-generator",
+  "name": "Acid Generator",
+  "group": "burners",
+  "tier": "LV",
+  "euPerTick": 32,
+  "inputs": [
+   {
+    "name": "Sulfuric Acid",
+    "perSecond": 24.444444444444443,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "sulfuricacid",
+     "displayName": "Sulfuric Acid",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sulfuric_acid-b2bd468e2f92.png",
+     "dominantColor": "#ff5200",
+     "translatedName": "硫酸"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "geothermal-engine",
+  "name": "Geothermal Engine",
+  "group": "burners",
+  "tier": "EV",
+  "euPerTick": 2048,
+  "inputs": [
+   {
+    "name": "Lava",
+    "perSecond": 1787.8260869565217,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lava",
+     "displayName": "Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+     "dominantColor": "#d75f14",
+     "translatedName": "岩浆"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "rocket-fuel-generator",
+  "name": "Rocket Fuel Generator",
+  "group": "burners",
+  "tier": "EV",
+  "euPerTick": 2048,
+  "inputs": [
+   {
+    "name": "RP-1 (red)",
+    "perSecond": 100.53789731051344,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "fluid.rocketfuelmixb",
+     "displayName": "Rp-1 Rocket Fuel",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/rp-1_rocket_fuel-19e791d83bc5.png",
+     "dominantColor": "#cb2929",
+     "translatedName": "RP-1火箭燃料"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "plasma-generator",
+  "name": "Plasma Generator",
+  "group": "burners",
+  "tier": "LuV",
+  "euPerTick": 2048,
+  "inputs": [
+   {
+    "name": "Helium Plasma",
+    "perSecond": 1.00390625,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "plasma.helium",
+     "displayName": "Helium Plasma",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+     "dominantColor": "#edf900",
+     "translatedName": "氦等离子体"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "naquadah-reactor",
+  "name": "Naquadah Reactor",
+  "group": "burners",
+  "tier": "EV",
+  "euPerTick": 2048,
+  "inputs": [
+   {
+    "name": "Enriched Naquadah Bolt (EV)",
+    "perSecond": 0.001028,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "tconstruct:boltpart@1576",
+     "displayName": "Enriched Naquadah Bolt",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/enriched_naquadah_bolt-00076fecb47e.png",
+     "dominantColor": "#d6d654",
+     "translatedName": "富集硅岩弩箭"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Naquadah Bolt",
+    "perSecond": 0.001028,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "tconstruct:boltpart@1574",
+     "displayName": "Naquadah Bolt",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadah_bolt-7ce4999355f5.png",
+     "dominantColor": "#d6d654",
+     "translatedName": "硅岩弩箭"
+    }
+   }
+  ]
+ },
+ {
+  "id": "magic-energy-converter",
+  "name": "Magic Energy Converter",
+  "group": "burners",
+  "tier": "LV",
+  "euPerTick": 32,
+  "inputs": [
+   {
+    "name": "Quicksilver",
+    "perSecond": 0.010855263157894738,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "thaumcraft:itemresource@3",
+     "displayName": "Quicksilver",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quicksilver-cb98393c2528.png",
+     "dominantColor": "#b9b8dd",
+     "translatedName": "水银"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "magic-energy-absorber",
+  "name": "Magic Energy Absorber",
+  "group": "burners",
+  "tier": "LV",
+  "euPerTick": 32,
+  "inputs": [
+   {
+    "name": "Magic Tallow",
+    "perSecond": 0.18333333333333332,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "thaumcraft:itemresource@4",
+     "displayName": "Magic Tallow",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/magic_tallow-91d825d8b44c.png",
+     "dominantColor": "#c39649",
+     "translatedName": "魔力油脂"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "rtg",
+  "name": "Radioisotope Thermoelectric Generator",
+  "group": "burners",
+  "tier": "IV",
+  "euPerTick": 60,
+  "inputs": [
+   {
+    "name": "Pu Pellet",
+    "perSecond": 5.774199965304788e-7,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "miscutils:mu-metaitem.01@32041",
+     "displayName": "Pu Pellet",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pu_pellet-e4d67938fef2.png",
+     "dominantColor": "#5f0000",
+     "translatedName": "钚靶丸"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "large-combustion-engine",
+  "name": "Large Combustion Engine",
+  "group": "engines",
+  "tier": "EV",
+  "euPerTick": 2048,
+  "inputs": [
+   {
+    "name": "Diesel",
+    "perSecond": 80,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "fuel",
+     "displayName": "Fuel",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fuel-80dacffc74d1.png",
+     "dominantColor": "#959000",
+     "translatedName": "燃油"
+    }
+   },
+   {
+    "name": "Lubricant",
+    "perSecond": 0.27944111776447106,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lubricant",
+     "displayName": "Lubricant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lubricant-d864cf716267.png",
+     "dominantColor": "#ffedb0",
+     "translatedName": "润滑油"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "extreme-combustion-engine",
+  "name": "Extreme Combustion Engine",
+  "group": "engines",
+  "tier": "IV",
+  "euPerTick": 10900,
+  "inputs": [
+   {
+    "name": "Jet Fuel No.3",
+    "perSecond": 100,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "jet fuel no.3",
+     "displayName": "Jet Fuel No.3",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/jet_fuel_no.3-b1a0ebf1896c.png",
+     "dominantColor": "#7a004f",
+     "translatedName": "航空煤油#3"
+    }
+   },
+   {
+    "name": "Lubricant",
+    "perSecond": 0.27944111776447106,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lubricant",
+     "displayName": "Lubricant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lubricant-d864cf716267.png",
+     "dominantColor": "#ffedb0",
+     "translatedName": "润滑油"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "large-semifluid-generator",
+  "name": "Large Semifluid Burner",
+  "group": "engines",
+  "tier": "EV",
+  "euPerTick": 2048,
+  "inputs": [
+   {
+    "name": "Creosote Oil",
+    "perSecond": 840,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "creosote",
+     "displayName": "Creosote Oil",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creosote_oil-f85fef9f822a.png",
+     "dominantColor": "#6b6400",
+     "translatedName": "杂酚油"
+    }
+   },
+   {
+    "name": "Lubricant",
+    "perSecond": 0.27944111776447106,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lubricant",
+     "displayName": "Lubricant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lubricant-d864cf716267.png",
+     "dominantColor": "#ffedb0",
+     "translatedName": "润滑油"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "large-rocket-engine",
+  "name": "Large Rocket Engine",
+  "group": "engines",
+  "tier": "IV",
+  "euPerTick": 59860.55050509874,
+  "inputs": [
+   {
+    "name": "RP-1 (red)",
+    "perSecond": 500,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "fluid.rocketfuelmixb",
+     "displayName": "Rp-1 Rocket Fuel",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/rp-1_rocket_fuel-19e791d83bc5.png",
+     "dominantColor": "#cb2929",
+     "translatedName": "RP-1火箭燃料"
+    }
+   },
+   {
+    "name": "Air",
+    "perSecond": 7307.196106579436,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "air",
+     "displayName": "Air",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/air-279f284aa331.png",
+     "dominantColor": "#d8e6eb",
+     "translatedName": "空气"
+    }
+   },
+   {
+    "name": "Carbon Dioxide",
+    "perSecond": 0.27944111776447106,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "carbondioxide",
+     "displayName": "Carbon Dioxide",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/carbon_dioxide-370a32160179.png",
+     "dominantColor": "#595959",
+     "translatedName": "二氧化碳"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "large-neutralization-engine",
+  "name": "Large Neutralization Engine",
+  "group": "engines",
+  "tier": "EV",
+  "euPerTick": 2000,
+  "inputs": [
+   {
+    "name": "Molten Redstone",
+    "perSecond": 1000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.redstone",
+     "displayName": "Molten Redstone",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/molten_redstone-ebd508092601.png",
+     "dominantColor": "#a40c0c",
+     "translatedName": "熔融红石"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "universal-chemical-fuel-engine",
+  "name": "Universal Chemical Fuel Engine",
+  "group": "engines",
+  "tier": "LuV",
+  "euPerTick": 56177.850932831956,
+  "inputs": [
+   {
+    "name": "RP-1 (red)",
+    "perSecond": 500,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "fluid.rocketfuelmixb",
+     "displayName": "Rp-1 Rocket Fuel",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/rp-1_rocket_fuel-19e791d83bc5.png",
+     "dominantColor": "#cb2929",
+     "translatedName": "RP-1火箭燃料"
+    }
+   },
+   {
+    "name": "Combustion Promoter",
+    "perSecond": 100,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "combustionpromotor",
+     "displayName": "Combustion Promoter",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/combustion_promoter-4294c3cf94d3.png",
+     "dominantColor": "#3bc1c3",
+     "translatedName": "助燃剂"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "solid-oxide-fuel-cell-1",
+  "name": "Solid-Oxide Fuel Cell Mk I",
+  "group": "engines",
+  "tier": "HV",
+  "euPerTick": 2048,
+  "inputs": [
+   {
+    "name": "Benzene",
+    "perSecond": 113,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "benzene",
+     "displayName": "Benzene",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+     "dominantColor": "#151515",
+     "translatedName": "苯"
+    }
+   },
+   {
+    "name": "Oxygen",
+    "perSecond": 100,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "oxygen",
+     "displayName": "Oxygen",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/oxygen-db4ce49a39d6.png",
+     "dominantColor": "#00799e",
+     "translatedName": "氧"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 20000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "solid-oxide-fuel-cell-2",
+  "name": "Solid-Oxide Fuel Cell Mk II",
+  "group": "engines",
+  "tier": "LuV",
+  "euPerTick": 24576,
+  "inputs": [
+   {
+    "name": "Benzene",
+    "perSecond": 1365,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "benzene",
+     "displayName": "Benzene",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+     "dominantColor": "#151515",
+     "translatedName": "苯"
+    }
+   },
+   {
+    "name": "Oxygen",
+    "perSecond": 2000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "oxygen",
+     "displayName": "Oxygen",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/oxygen-db4ce49a39d6.png",
+     "dominantColor": "#00799e",
+     "translatedName": "氧"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 96000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "small-coal-boiler",
+  "name": "Small Coal Boiler",
+  "group": "steam",
+  "tier": "ULV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Coal",
+    "perSecond": 0.002717391304347826,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "minecraft:coal",
+     "displayName": "Coal",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coal-9b326b424bbc.png",
+     "dominantColor": "#1c1c1c",
+     "translatedName": "煤炭"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 0.75,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 120,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-coal-boiler",
+  "name": "Large Coal Boiler",
+  "group": "steam",
+  "tier": "LV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Coal",
+    "perSecond": 0.006097560975609756,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "minecraft:coal",
+     "displayName": "Coal",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coal-9b326b424bbc.png",
+     "dominantColor": "#1c1c1c",
+     "translatedName": "煤炭"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 1.875,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 300,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "solar-boiler",
+  "name": "Solar Boiler",
+  "group": "steam",
+  "tier": "ULV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Distilled Water",
+    "perSecond": 0.75,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2distilledwater",
+     "displayName": "Distilled Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/distilled_water-c28237774238.png",
+     "dominantColor": "#4151f5",
+     "translatedName": "蒸馏水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 120,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "lava-boiler",
+  "name": "Reinforced Lava Boiler",
+  "group": "steam",
+  "tier": "LV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Lava",
+    "perSecond": 2.857142857142857,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lava",
+     "displayName": "Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+     "dominantColor": "#d75f14",
+     "translatedName": "岩浆"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 3.75,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 600,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   },
+   {
+    "name": "Obsidian",
+    "perSecond": 0.002857142857142857,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "minecraft:obsidian",
+     "displayName": "Obsidian",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/obsidian-ac73b9e8484a.png",
+     "dominantColor": "#0e0e16",
+     "translatedName": "黑曜石"
+    }
+   }
+  ]
+ },
+ {
+  "id": "advanced-boiler",
+  "name": "Advanced Boiler",
+  "group": "steam",
+  "tier": "LV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Coal",
+    "perSecond": 0.005877167205406994,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "minecraft:coal",
+     "displayName": "Coal",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coal-9b326b424bbc.png",
+     "dominantColor": "#1c1c1c",
+     "translatedName": "煤炭"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 4.6875,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 750,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-bronze-boiler",
+  "name": "Large Bronze Boiler",
+  "group": "steam",
+  "tier": "MV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Fish Oil",
+    "perSecond": 2500,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "fishoil",
+     "displayName": "Fish Oil",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fish_oil-9a190f974356.png",
+     "dominantColor": "#ffd746",
+     "translatedName": "鱼油"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 120,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 19200,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-steel-boiler",
+  "name": "Large Steel Boiler",
+  "group": "steam",
+  "tier": "HV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Fish Oil",
+    "perSecond": 5000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "fishoil",
+     "displayName": "Fish Oil",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fish_oil-9a190f974356.png",
+     "dominantColor": "#ffd746",
+     "translatedName": "鱼油"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 300,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 48000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-titanium-boiler",
+  "name": "Large Titanium Boiler",
+  "group": "steam",
+  "tier": "EV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Ether",
+    "perSecond": 121.21212121212122,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ether",
+     "displayName": "Ether",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ether-391db93b9461.png",
+     "dominantColor": "#be9826",
+     "translatedName": "乙醚"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 400,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 64000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-tungstensteel-boiler",
+  "name": "Large Tungstensteel Boiler",
+  "group": "steam",
+  "tier": "IV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Ether",
+    "perSecond": 243.90243902439028,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ether",
+     "displayName": "Ether",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ether-391db93b9461.png",
+     "dominantColor": "#be9826",
+     "translatedName": "乙醚"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 1600,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 256000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "railcraft-boiler",
+  "name": "Railcraft Boiler",
+  "group": "steam",
+  "tier": "ULV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Coal",
+    "perSecond": 0.2025,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "minecraft:coal",
+     "displayName": "Coal",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coal-9b326b424bbc.png",
+     "dominantColor": "#1c1c1c",
+     "translatedName": "煤炭"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 45,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 7200,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "thermal-boiler",
+  "name": "Thermal Boiler",
+  "group": "steam",
+  "tier": "IV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Lava",
+    "perSecond": 1000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lava",
+     "displayName": "Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+     "dominantColor": "#d75f14",
+     "translatedName": "岩浆"
+    }
+   },
+   {
+    "name": "Water",
+    "perSecond": 100,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "water",
+     "displayName": "Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+     "dominantColor": "#2c3ef4",
+     "translatedName": "水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 16000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   },
+   {
+    "name": "Pahoehoe Lava",
+    "perSecond": 1000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2pahoehoelava",
+     "displayName": "Pahoehoe Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pahoehoe_lava-33ae3eb3725a.png",
+     "dominantColor": "#737373",
+     "translatedName": "熔岩岩浆"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-heat-exchanger",
+  "name": "Large Heat Exchanger",
+  "group": "steam",
+  "tier": "EV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Lava",
+    "perSecond": 1000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lava",
+     "displayName": "Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+     "dominantColor": "#d75f14",
+     "translatedName": "岩浆"
+    }
+   },
+   {
+    "name": "Distilled Water",
+    "perSecond": 500,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2distilledwater",
+     "displayName": "Distilled Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/distilled_water-c28237774238.png",
+     "dominantColor": "#4151f5",
+     "translatedName": "蒸馏水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 80000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   },
+   {
+    "name": "Pahoehoe Lava",
+    "perSecond": 1000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2pahoehoelava",
+     "displayName": "Pahoehoe Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pahoehoe_lava-33ae3eb3725a.png",
+     "dominantColor": "#737373",
+     "translatedName": "熔岩岩浆"
+    }
+   }
+  ]
+ },
+ {
+  "id": "whakawhiti-wera-xl",
+  "name": "Whakawhiti Wera XL",
+  "group": "steam",
+  "tier": "LuV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Lava",
+    "perSecond": 32000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lava",
+     "displayName": "Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+     "dominantColor": "#d75f14",
+     "translatedName": "岩浆"
+    }
+   },
+   {
+    "name": "Distilled Water",
+    "perSecond": 16000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2distilledwater",
+     "displayName": "Distilled Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/distilled_water-c28237774238.png",
+     "dominantColor": "#4151f5",
+     "translatedName": "蒸馏水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 2560000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   },
+   {
+    "name": "Pahoehoe Lava",
+    "perSecond": 32000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2pahoehoelava",
+     "displayName": "Pahoehoe Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pahoehoe_lava-33ae3eb3725a.png",
+     "dominantColor": "#737373",
+     "translatedName": "熔岩岩浆"
+    }
+   }
+  ]
+ },
+ {
+  "id": "extreme-heat-exchanger",
+  "name": "Extreme Heat Exchanger",
+  "group": "steam",
+  "tier": "IV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Lava",
+    "perSecond": 80000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "lava",
+     "displayName": "Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+     "dominantColor": "#d75f14",
+     "translatedName": "岩浆"
+    }
+   },
+   {
+    "name": "Distilled Water",
+    "perSecond": 40000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2distilledwater",
+     "displayName": "Distilled Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/distilled_water-c28237774238.png",
+     "dominantColor": "#4151f5",
+     "translatedName": "蒸馏水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SC Steam",
+    "perSecond": 6400000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "supercriticalsteam",
+     "displayName": "Supercritical Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/supercritical_steam-74546842f711.png",
+     "dominantColor": "#6d6d6d",
+     "translatedName": "超临界蒸汽"
+    }
+   },
+   {
+    "name": "Pahoehoe Lava",
+    "perSecond": 80000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2pahoehoelava",
+     "displayName": "Pahoehoe Lava",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pahoehoe_lava-33ae3eb3725a.png",
+     "dominantColor": "#737373",
+     "translatedName": "熔岩岩浆"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-steam-turbine",
+  "name": "Large Steam Turbine",
+  "group": "turbines",
+  "tier": "HV",
+  "euPerTick": 50,
+  "inputs": [
+   {
+    "name": "Steam",
+    "perSecond": 2000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Distilled Water",
+    "perSecond": 12.5,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2distilledwater",
+     "displayName": "Distilled Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/distilled_water-c28237774238.png",
+     "dominantColor": "#4151f5",
+     "translatedName": "蒸馏水"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-hp-steam-turbine",
+  "name": "Large HP Steam Turbine",
+  "group": "turbines",
+  "tier": "EV",
+  "euPerTick": 100,
+  "inputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 2000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 2000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-sc-steam-turbine",
+  "name": "Large SC Steam Turbine",
+  "group": "turbines",
+  "tier": "LuV",
+  "euPerTick": 100,
+  "inputs": [
+   {
+    "name": "SC Steam",
+    "perSecond": 2000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "supercriticalsteam",
+     "displayName": "Supercritical Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/supercritical_steam-74546842f711.png",
+     "dominantColor": "#6d6d6d",
+     "translatedName": "超临界蒸汽"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 2000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "xl-turbo-steam-turbine",
+  "name": "XL Turbo Steam Turbine",
+  "group": "turbines",
+  "tier": "EV",
+  "euPerTick": 102400,
+  "inputs": [
+   {
+    "name": "Steam",
+    "perSecond": 2048000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Distilled Water",
+    "perSecond": 12800,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2distilledwater",
+     "displayName": "Distilled Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/distilled_water-c28237774238.png",
+     "dominantColor": "#4151f5",
+     "translatedName": "蒸馏水"
+    }
+   }
+  ]
+ },
+ {
+  "id": "xl-turbo-hp-steam-turbine",
+  "name": "XL Turbo HP Steam Turbine",
+  "group": "turbines",
+  "tier": "IV",
+  "euPerTick": 204800,
+  "inputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 2048000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Steam",
+    "perSecond": 2048000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "xl-turbo-sc-steam-turbine",
+  "name": "XL Turbo SC Steam Turbine",
+  "group": "turbines",
+  "tier": "ZPM",
+  "euPerTick": 204800,
+  "inputs": [
+   {
+    "name": "SC Steam",
+    "perSecond": 2048000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "supercriticalsteam",
+     "displayName": "Supercritical Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/supercritical_steam-74546842f711.png",
+     "dominantColor": "#6d6d6d",
+     "translatedName": "超临界蒸汽"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 2048000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "large-gas-turbine",
+  "name": "Large Gas Turbine",
+  "group": "turbines",
+  "tier": "EV",
+  "euPerTick": 100,
+  "inputs": [
+   {
+    "name": "Benzene",
+    "perSecond": 20,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "benzene",
+     "displayName": "Benzene",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+     "dominantColor": "#151515",
+     "translatedName": "苯"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "xl-turbo-gas-turbine",
+  "name": "XL Turbo Gas Turbine",
+  "group": "turbines",
+  "tier": "LuV",
+  "euPerTick": 204800,
+  "inputs": [
+   {
+    "name": "Nitrobenzene",
+    "perSecond": 1280,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "nitrobenzene",
+     "displayName": "Nitrobenzene",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nitrobenzene-89f8bd2b926d.png",
+     "dominantColor": "#392820",
+     "translatedName": "硝基苯"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "large-plasma-generator",
+  "name": "Large Plasma Generator",
+  "group": "turbines",
+  "tier": "LuV",
+  "euPerTick": 8192,
+  "inputs": [
+   {
+    "name": "Helium Plasma",
+    "perSecond": 2,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "plasma.helium",
+     "displayName": "Helium Plasma",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+     "dominantColor": "#edf900",
+     "translatedName": "氦等离子体"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Helium",
+    "perSecond": 2,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "helium",
+     "displayName": "Helium",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium-1f1b4f3313df.png",
+     "dominantColor": "#9e2500",
+     "translatedName": "氦"
+    }
+   }
+  ]
+ },
+ {
+  "id": "xl-turbo-plasma-turbine",
+  "name": "XL Turbo Plasma Turbine",
+  "group": "turbines",
+  "tier": "ZPM",
+  "euPerTick": 2684354,
+  "inputs": [
+   {
+    "name": "Helium Plasma",
+    "perSecond": 1050,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "plasma.helium",
+     "displayName": "Helium Plasma",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+     "dominantColor": "#edf900",
+     "translatedName": "氦等离子体"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Helium",
+    "perSecond": 1050,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "helium",
+     "displayName": "Helium",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium-1f1b4f3313df.png",
+     "dominantColor": "#9e2500",
+     "translatedName": "氦"
+    }
+   }
+  ]
+ },
+ {
+  "id": "thtr",
+  "name": "Thorium High Temperature Reactor",
+  "group": "reactors",
+  "tier": "ZPM",
+  "euPerTick": -3840,
+  "inputs": [
+   {
+    "name": "Coolant",
+    "perSecond": 96000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2coolant",
+     "displayName": "IC2 Coolant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ic2_coolant-8179faf7485a.png",
+     "dominantColor": "#145a6b",
+     "translatedName": "冷却液"
+    }
+   },
+   {
+    "name": "TRISO pebble",
+    "perSecond": 0.10416666666666667,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "bartworks:bw.thtrmaterials@4",
+     "displayName": "TRISO pebble",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/triso_pebble-40a4bdc147d4.png",
+     "dominantColor": "#585858",
+     "translatedName": "TRISO燃料丸"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Hot Coolant",
+    "perSecond": 96000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2hotcoolant",
+     "displayName": "IC2 Hot Coolant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ic2_hot_coolant-1a01a9a5920c.png",
+     "dominantColor": "#b72a35",
+     "translatedName": "热冷却液"
+    }
+   },
+   {
+    "name": "Burned Out TRISO pebble ball",
+    "perSecond": 0.0016049382716049382,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "bartworks:bw.thtrmaterials@5",
+     "displayName": "Burned Out TRISO pebble ball",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/burned_out_triso_pebble_ball-db08cbd0a30d.png",
+     "dominantColor": "#5f5f5f",
+     "translatedName": "枯竭TRISO燃料球"
+    }
+   },
+   {
+    "name": "Burned Out TRISO pebble",
+    "perSecond": 0.0014506172839506173,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "bartworks:bw.thtrmaterials@6",
+     "displayName": "Burned Out TRISO pebble",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/burned_out_triso_pebble-04e39fca2c67.png",
+     "dominantColor": "#5f5f5f",
+     "translatedName": "枯竭TRISO燃料丸"
+    }
+   }
+  ]
+ },
+ {
+  "id": "htgr",
+  "name": "High Temperature Gas-cooled Reactor",
+  "group": "reactors",
+  "tier": "ZPM",
+  "euPerTick": -1536,
+  "inputs": [
+   {
+    "name": "Coolant",
+    "perSecond": 244060,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2coolant",
+     "displayName": "IC2 Coolant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ic2_coolant-8179faf7485a.png",
+     "dominantColor": "#145a6b",
+     "translatedName": "冷却液"
+    }
+   },
+   {
+    "name": "Distilled Water",
+    "perSecond": 48800,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2distilledwater",
+     "displayName": "Distilled Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/distilled_water-c28237774238.png",
+     "dominantColor": "#4151f5",
+     "translatedName": "蒸馏水"
+    }
+   },
+   {
+    "name": "TRISO Fuel (Glowstone)",
+    "perSecond": 1.4019074612850793,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "kubatech:htgr_item_triso_fuel@8",
+     "displayName": "TRISO Fuel (Glowstone)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/triso_fuel_glowstone-cf1f8fe9d456.png",
+     "dominantColor": "#676a00",
+     "translatedName": "TRISO燃料（荧石）"
+    }
+   },
+   {
+    "name": "Helium",
+    "perSecond": 25.346534653465348,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "helium",
+     "displayName": "Helium",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium-1f1b4f3313df.png",
+     "dominantColor": "#9e2500",
+     "translatedName": "氦"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Hot Coolant",
+    "perSecond": 244060,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2hotcoolant",
+     "displayName": "IC2 Hot Coolant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ic2_hot_coolant-1a01a9a5920c.png",
+     "dominantColor": "#b72a35",
+     "translatedName": "热冷却液"
+    }
+   },
+   {
+    "name": "Steam",
+    "perSecond": 7808000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "steam",
+     "displayName": "Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+     "dominantColor": "#b1b1b1",
+     "translatedName": "蒸汽"
+    }
+   },
+   {
+    "name": "Burned Out TRISO Fuel (Glowstone)",
+    "perSecond": 1.4019074612850793,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "kubatech:htgr_item_burned_triso_fuel@8",
+     "displayName": "Burned Out TRISO Fuel (Glowstone)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/burned_out_triso_fuel_glowstone-87f02dc5c3e9.png",
+     "dominantColor": "#a3b000",
+     "translatedName": "枯竭TRISO燃料（荧石）"
+    }
+   }
+  ]
+ },
+ {
+  "id": "lftr",
+  "name": "Liquid Fluoride Thorium Reactor",
+  "group": "reactors",
+  "tier": "IV",
+  "euPerTick": 32768,
+  "inputs": [
+   {
+    "name": "LFTR Fuel 1",
+    "perSecond": 1,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.lftrfuel1",
+     "displayName": "LFTR Fuel 1",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lftr_fuel_1-ae1a74528bca.png",
+     "dominantColor": "#a2ce9e",
+     "translatedName": "液态氟钍反应堆燃料1"
+    }
+   },
+   {
+    "name": "Li2BeF4",
+    "perSecond": 2,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.lithiumtetrafluoroberyllatelftb",
+     "displayName": "Lithium Tetrafluoroberyllate (LFTB)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lithium_tetrafluoroberyllate_lftb-af80389f3b01.png",
+     "dominantColor": "#b3cbbd",
+     "translatedName": "四氟铍酸锂（LTFB）"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "U-Salt",
+    "perSecond": 0.25,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.uraniumdepletedmoltensaltusalt",
+     "displayName": "Uranium Depleted Molten Salt (U Salt)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/uranium_depleted_molten_salt_u_salt-0aaaac425081.png",
+     "dominantColor": "#99bc9d",
+     "translatedName": "枯竭铀熔盐"
+    }
+   },
+   {
+    "name": "T-Salt",
+    "perSecond": 0.5,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.thoriumdepletedmoltensalttsalt",
+     "displayName": "Thorium Depleted Molten Salt (T Salt)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/thorium_depleted_molten_salt_t_salt-38cb36e85edd.png",
+     "dominantColor": "#939e9c",
+     "translatedName": "枯竭钍熔盐"
+    }
+   },
+   {
+    "name": "UF6",
+    "perSecond": 0.06,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.uraniumhexafluoride",
+     "displayName": "Uranium Hexafluoride",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/uranium_hexafluoride-f9c42420c28d.png",
+     "dominantColor": "#93d597",
+     "translatedName": "六氟化铀"
+    }
+   },
+   {
+    "name": "Uranium-233",
+    "perSecond": 0.36666666666666664,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.uranium233",
+     "displayName": "Molten Uranium 233",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/molten_uranium_233-bc98b392e2be.png",
+     "dominantColor": "#44cc4d",
+     "translatedName": "熔融铀-233"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ic2-fluid-reactor",
+  "name": "Nuclear Reactor (fluid mode)",
+  "group": "reactors",
+  "tier": "EV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Coolant",
+    "perSecond": 1380,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2coolant",
+     "displayName": "IC2 Coolant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ic2_coolant-8179faf7485a.png",
+     "dominantColor": "#145a6b",
+     "translatedName": "冷却液"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Hot Coolant",
+    "perSecond": 1380,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2hotcoolant",
+     "displayName": "IC2 Hot Coolant",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ic2_hot_coolant-1a01a9a5920c.png",
+     "dominantColor": "#b72a35",
+     "translatedName": "热冷却液"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vacuum-reactor",
+  "name": "Vacuum Reactor",
+  "group": "reactors",
+  "tier": "EV",
+  "euPerTick": 43600,
+  "inputs": [
+   {
+    "name": "Quad Fuel Rod (Uranium)",
+    "perSecond": 0.002,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "gregtech:gt.roduranium4",
+     "displayName": "Quad Fuel Rod (Uranium)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quad_fuel_rod_uranium-47bf8d6634d7.png",
+     "dominantColor": "#4b8015",
+     "translatedName": "四联燃料棒（铀）"
+    }
+   },
+   {
+    "name": "360k He Coolant Cell",
+    "perSecond": 0.03164444444444444,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "gregtech:gt.360k_helium_coolantcell",
+     "displayName": "360k He Coolant Cell",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/360k_he_coolant_cell-d1c7ac2fd604.png",
+     "dominantColor": "#dddd00",
+     "translatedName": "360k氦冷却单元"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Quad Fuel Rod (Depleted Uranium)",
+    "perSecond": 0.002,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "gregtech:gt.depletedroduranium4",
+     "displayName": "Quad Fuel Rod (Depleted Uranium)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quad_fuel_rod_depleted_uranium-3fb150a05608.png",
+     "dominantColor": "#6e6e6e",
+     "translatedName": "四联燃料棒（枯竭铀）"
+    }
+   },
+   {
+    "name": "360k He Coolant Cell",
+    "perSecond": 0.03164444444444444,
+    "unit": "item",
+    "resource": {
+     "kind": "item",
+     "id": "gregtech:gt.360k_helium_coolantcell",
+     "displayName": "360k He Coolant Cell",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/360k_he_coolant_cell-d1c7ac2fd604.png",
+     "dominantColor": "#dddd00",
+     "translatedName": "360k氦冷却单元"
+    }
+   }
+  ]
+ },
+ {
+  "id": "dehp",
+  "name": "Deep Earth Heating Pump",
+  "group": "reactors",
+  "tier": "IV",
+  "euPerTick": -480,
+  "inputs": [
+   {
+    "name": "Distilled Water",
+    "perSecond": 3220,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2distilledwater",
+     "displayName": "Distilled Water",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/distilled_water-c28237774238.png",
+     "dominantColor": "#4151f5",
+     "translatedName": "蒸馏水"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "SH Steam",
+    "perSecond": 512000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "ic2superheatedsteam",
+     "displayName": "Superheated Steam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/superheated_steam-541de2967dda.png",
+     "dominantColor": "#cad1d1",
+     "translatedName": "过热蒸汽"
+    }
+   }
+  ]
+ },
+ {
+  "id": "solar-tower",
+  "name": "Solar Tower",
+  "group": "passive",
+  "tier": "EV",
+  "euPerTick": 0,
+  "inputs": [
+   {
+    "name": "Cold Solar Salt",
+    "perSecond": 883,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.solarsaltcold",
+     "displayName": "Solar Salt (Cold)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/solar_salt_cold-a11f1da17593.png",
+     "dominantColor": "#2361b2",
+     "translatedName": "太阳能盐（冷）"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Hot Solar Salt",
+    "perSecond": 883,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.solarsalthot",
+     "displayName": "Solar Salt (Hot)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/solar_salt_hot-1967871e375c.png",
+     "dominantColor": "#b91717",
+     "translatedName": "太阳能盐（热）"
+    }
+   }
+  ]
+ },
+ {
+  "id": "solar-panel",
+  "name": "Solar Panel",
+  "group": "passive",
+  "tier": "MV",
+  "euPerTick": 32,
+  "inputs": [],
+  "outputs": []
+ },
+ {
+  "id": "large-naquadah-reactor",
+  "name": "Large Naquadah Reactor",
+  "group": "endgame",
+  "tier": "UV",
+  "euPerTick": 975000,
+  "inputs": [
+   {
+    "name": "Naq Fuel Mk-I",
+    "perSecond": 0.3333333333333333,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "naquadah based liquid fuel mki",
+     "displayName": "Naquadah Based Liquid Fuel MkI",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadah_based_liquid_fuel_mki-d09b7b370302.png",
+     "dominantColor": "#4f4b4a",
+     "translatedName": "硅岩基流体燃料 Mk-I"
+    }
+   },
+   {
+    "name": "Liquid Air",
+    "perSecond": 2400,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "liquidair",
+     "displayName": "Liquid Air",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/liquid_air-def68c6cca7b.png",
+     "dominantColor": "#86beff",
+     "translatedName": "液态空气"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Naquadah Based Liquid Fuel MkI (Depleted)",
+    "perSecond": 0.3333333333333333,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "naquadah based liquid fuel mki (depleted)",
+     "displayName": "Naquadah Based Liquid Fuel MkI (Depleted)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadah_based_liquid_fuel_mki_depleted-d468ad4e6596.png",
+     "dominantColor": "#a59e9d",
+     "translatedName": "硅岩基流体燃料 Mk-I（枯竭的）"
+    }
+   }
+  ]
+ },
+ {
+  "id": "fusion-reactor",
+  "name": "Fusion Reactor",
+  "group": "endgame",
+  "tier": "LuV",
+  "euPerTick": -1920,
+  "inputs": [
+   {
+    "name": "Deuterium",
+    "perSecond": 156,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "deuterium",
+     "displayName": "Deuterium",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/deuterium-2be9968fadef.png",
+     "dominantColor": "#feff8c",
+     "translatedName": "氘"
+    }
+   },
+   {
+    "name": "Helium-3",
+    "perSecond": 156,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "helium-3",
+     "displayName": "Helium-3",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium-3-a06dc129a092.png",
+     "dominantColor": "#feffcd",
+     "translatedName": "氦-3"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Helium Plasma",
+    "perSecond": 156,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "plasma.helium",
+     "displayName": "Helium Plasma",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+     "dominantColor": "#edf900",
+     "translatedName": "氦等离子体"
+    }
+   }
+  ]
+ },
+ {
+  "id": "compact-fusion-reactor",
+  "name": "Compact Fusion Reactor",
+  "group": "endgame",
+  "tier": "LuV",
+  "euPerTick": -122880,
+  "inputs": [
+   {
+    "name": "Deuterium",
+    "perSecond": 10000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "deuterium",
+     "displayName": "Deuterium",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/deuterium-2be9968fadef.png",
+     "dominantColor": "#feff8c",
+     "translatedName": "氘"
+    }
+   },
+   {
+    "name": "Helium-3",
+    "perSecond": 10000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "helium-3",
+     "displayName": "Helium-3",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium-3-a06dc129a092.png",
+     "dominantColor": "#feffcd",
+     "translatedName": "氦-3"
+    }
+   }
+  ],
+  "outputs": [
+   {
+    "name": "Helium Plasma",
+    "perSecond": 10000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "plasma.helium",
+     "displayName": "Helium Plasma",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+     "dominantColor": "#edf900",
+     "translatedName": "氦等离子体"
+    }
+   }
+  ]
+ },
+ {
+  "id": "eye-of-harmony",
+  "name": "Eye of Harmony",
+  "group": "endgame",
+  "tier": "UMV",
+  "euPerTick": -64360384069.87556,
+  "inputs": [
+   {
+    "name": "Hydrogen",
+    "perSecond": 55555.555555555555,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "hydrogen",
+     "displayName": "Hydrogen",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/hydrogen-c77805a4cf6b.png",
+     "dominantColor": "#ff6565",
+     "translatedName": "氢"
+    }
+   },
+   {
+    "name": "Helium",
+    "perSecond": 55555.555555555555,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "helium",
+     "displayName": "Helium",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium-1f1b4f3313df.png",
+     "dominantColor": "#9e2500",
+     "translatedName": "氦"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "antimatter",
+  "name": "Antimatter Forge",
+  "group": "endgame",
+  "tier": "UMV",
+  "euPerTick": 16394126632028.107,
+  "inputs": [
+   {
+    "name": "Molten Tengam",
+    "perSecond": 792.5843803659014,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.tengampurified",
+     "displayName": "Molten Purified Tengam",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/molten_purified_tengam-087a3ab90f5f.png",
+     "dominantColor": "#afd26a",
+     "translatedName": "熔融纯镃"
+    }
+   },
+   {
+    "name": "Molten SpaceTime",
+    "perSecond": 792.5843803659014,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.spacetime",
+     "displayName": "Molten SpaceTime",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/molten_spacetime-c5592eca3bd6.png",
+     "dominantColor": "#31153f",
+     "translatedName": "熔融时空"
+    }
+   },
+   {
+    "name": "Molten Shirabon",
+    "perSecond": 45.35210337528105,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.shirabon",
+     "displayName": "Molten Shirabon",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/molten_shirabon-fed271722750.png",
+     "dominantColor": "#cc1363",
+     "translatedName": "熔融调律源金"
+    }
+   },
+   {
+    "name": "Naquadah Based Liquid Fuel MkV (Depleted)",
+    "perSecond": 85.64401250779028,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "naquadah based liquid fuel mkv (depleted)",
+     "displayName": "Naquadah Based Liquid Fuel MkV (Depleted)",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadah_based_liquid_fuel_mkv_depleted-578c30908dc0.png",
+     "dominantColor": "#cfcfcf",
+     "translatedName": "硅岩基流体燃料 Mk-V（枯竭的）"
+    }
+   },
+   {
+    "name": "Protomatter",
+    "perSecond": 386.2691900613739,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "protomatter",
+     "displayName": "Protomatter",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/protomatter-1c2c7152be8e.png",
+     "dominantColor": "#6a798d",
+     "translatedName": "元始物质"
+    }
+   },
+   {
+    "name": "Molten Superconductor Base UMV",
+    "perSecond": 386.2691900613739,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "molten.superconductorumvbase",
+     "displayName": "Molten Superconductor Base UMV",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/molten_superconductor_base_umv-73c3bd002f75.png",
+     "dominantColor": "#aa24c0",
+     "translatedName": "熔融UMV超导粗胚"
+    }
+   }
+  ],
+  "outputs": []
+ },
+ {
+  "id": "dyson-swarm",
+  "name": "Dyson Swarm",
+  "group": "endgame",
+  "tier": "UIV",
+  "euPerTick": 1000000000,
+  "inputs": [
+   {
+    "name": "Cryotheum",
+    "perSecond": 1000,
+    "unit": "L",
+    "resource": {
+     "kind": "fluid",
+     "id": "cryotheum",
+     "displayName": "Gelid Cryotheum",
+     "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/gelid_cryotheum-f8fe8bb71591.png",
+     "dominantColor": "#2ab0fa",
+     "translatedName": "极寒之凛冰"
+    }
+   }
+  ],
+  "outputs": []
+ }
+]

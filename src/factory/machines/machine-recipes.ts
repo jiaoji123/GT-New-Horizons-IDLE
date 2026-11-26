@@ -1,0 +1,222 @@
+import { recordProduction } from "../overview/production-meter";
+import type { IndexedResource } from "../../items/types";
+import type { Recipe, ResourceAmount } from "../../recipes/types";
+import { validElectricRound, type ElectricRound } from "../energy/overclock";
+export const WORKBENCH_ITEM = "minecraft:crafting_table";
+export const CRAFTING_STATION_ITEM = "tconstruct:craftingstation";
+export const isCraftingStation = (itemId?: string) =>
+  itemId === CRAFTING_STATION_ITEM || itemId === "fzgtnh:crafting_station";
+export const isManualWorkbench = (itemId?: string) => itemId === WORKBENCH_ITEM || isCraftingStation(itemId);
+export const DEFAULT_MACHINE_ITEM = "minecraft:furnace";
+export interface MachineProfile {
+  itemId: string;
+  label: string;
+  recipeMaps: string[];
+  structureArt?: string;
+}
+const profiles = new Map<string, MachineProfile>();
+export function registerMachines(machines: MachineProfile[]) {
+  for (const machine of machines) profiles.set(machine.itemId, machine);
+}
+// Machine identity comes from the local catalog, never from its editable card title.
+export function machineProfile(
+  itemId = DEFAULT_MACHINE_ITEM,
+  catalog?: MachineProfile[],
+): MachineProfile | undefined {
+  if (isCraftingStation(itemId)) return { itemId: CRAFTING_STATION_ITEM, label: "合成站", recipeMaps: [] };
+  if (itemId === WORKBENCH_ITEM) return { itemId, label: "工作台", recipeMaps: [] };
+  if (catalog) return catalog.find((machine) => machine.itemId === itemId);
+  return (
+    profiles.get(itemId) ??
+    (itemId === DEFAULT_MACHINE_ITEM
+      ? { itemId, label: "熔炉", recipeMaps: ["Furnace"] }
+      : undefined)
+  );
+}
+export function recipeFitsMachine(recipe: Recipe, itemId = DEFAULT_MACHINE_ITEM) {
+  return (
+    machineProfile(itemId)?.recipeMaps.includes(recipe.source?.recipeMap ?? recipe.machineType) ??
+    false
+  );
+}
+export const machineSlotKey = (resource: ResourceAmount) =>
+  JSON.stringify([resource.kind, resource.id, resource.consumed !== false, resource.chance ?? 1]);
+const portsByRecipeSide = new WeakMap<ResourceAmount[], ResourceAmount[]>();
+export function machinePorts(resources: ResourceAmount[]) {
+  const cached = portsByRecipeSide.get(resources);
+  if (cached) return cached;
+  const ports = new Map<string, ResourceAmount>();
+  for (const resource of resources) {
+    const key = machineSlotKey(resource),
+      previous = ports.get(key);
+    ports.set(
+      key,
+      previous ? { ...previous, amount: previous.amount + resource.amount } : resource,
+    );
+  }
+  const result = [...ports.values()];
+  portsByRecipeSide.set(resources, result);
+  return result;
+}
+export const GIANT_OUTPUT_CAPACITY = 100_000_000;
+export function machineOutputCapacity(state: MachineRecipeState, resource: ResourceAmount) {
+  if (resource.kind !== "fluid") return 64;
+  return state.giantOutputs?.includes(machineSlotKey(resource)) ? GIANT_OUTPUT_CAPACITY : 64_000;
+}
+
+export interface MachineRecipeState {
+  giantOutputs?: string[];
+  recipe: Recipe;
+  inputs: Record<string, number>;
+  outputs: Record<string, number>;
+  inputItems?: Record<string, IndexedResource>;
+  processing?: {
+    progressSeconds: number;
+    durationTicks?: number;
+    eut?: number;
+    batches?: number;
+    round?: ElectricRound;
+  };
+}
+export function machineRoundCapacity(state: MachineRecipeState, limit: number) {
+  let batches = limit;
+  for (const item of machinePorts(state.recipe.inputs))
+    batches = Math.min(
+      batches,
+      Math.floor((state.inputs[machineSlotKey(item)] ?? 0) / item.amount),
+    );
+  return machineOutputBatchLimit(state, batches);
+}
+
+export function machineOutputBatchLimit(state: MachineRecipeState, limit: number) {
+  let batches = limit;
+  for (const item of machinePorts(state.recipe.outputs)) {
+    const room = machineOutputCapacity(state, item) - (state.outputs[machineSlotKey(item)] ?? 0);
+    batches = Math.min(batches, Math.floor(room / item.amount));
+  }
+  return Math.max(0, batches);
+}
+export function startMachineRound(
+  state: MachineRecipeState,
+  batches: number,
+  timing?: { durationTicks: number; eut?: number; round?: ElectricRound },
+) {
+  const inputs = { ...state.inputs };
+  for (const item of machinePorts(state.recipe.inputs))
+    if (item.consumed !== false) {
+      inputs[machineSlotKey(item)] -= item.amount * batches;
+      const actual = state.inputItems?.[machineSlotKey(item)] ?? item;
+      recordProduction("input", actual.kind, actual.id, item.amount * batches);
+    }
+  return { ...state, inputs, processing: { progressSeconds: 0, batches, ...timing } };
+}
+export function finishMachineRound(
+  state: MachineRecipeState,
+  random = Math.random,
+): MachineRecipeState {
+  const outputs = { ...state.outputs };
+  for (const item of machinePorts(state.recipe.outputs)) {
+    const batches = state.processing?.batches ?? 1;
+    let made = batches;
+    if ((item.chance ?? 1) < 1) {
+      made = 0;
+      for (let i = 0; i < batches; i++) if (random() < (item.chance ?? 1)) made++;
+    }
+    outputs[machineSlotKey(item)] = (outputs[machineSlotKey(item)] ?? 0) + made * item.amount;
+    recordProduction("output", item.kind, item.id, made * item.amount);
+  }
+  return { ...state, outputs, processing: undefined };
+}
+export function createMachineRecipe(recipe: Recipe): MachineRecipeState {
+  return {
+    recipe: structuredClone(recipe),
+    inputs: Object.fromEntries(machinePorts(recipe.inputs).map((r) => [machineSlotKey(r), 0])),
+    outputs: Object.fromEntries(machinePorts(recipe.outputs).map((r) => [machineSlotKey(r), 0])),
+  };
+}
+export function hasMachineBuffers(state: MachineRecipeState | undefined) {
+  return (
+    !!state &&
+    (!!state.processing ||
+      [...Object.values(state.inputs), ...Object.values(state.outputs)].some((count) => count > 0))
+  );
+}
+export function isMachineRecipeState(value: unknown): value is MachineRecipeState {
+  if (!value || typeof value !== "object") return false;
+  const state = value as MachineRecipeState;
+  const recipe = state.recipe;
+  if (
+    state.processing !== undefined &&
+    (!state.processing ||
+      !Number.isFinite(state.processing.progressSeconds) ||
+      state.processing.progressSeconds < 0 ||
+      (state.processing.round !== undefined &&
+        (!validElectricRound(state.processing.round) || state.processing.eut === undefined)) ||
+      (state.processing.batches !== undefined &&
+        (!Number.isInteger(state.processing.batches) ||
+          state.processing.batches < 1 ||
+          state.processing.batches > Number.MAX_SAFE_INTEGER)) ||
+      (state.processing.durationTicks !== undefined &&
+        (!Number.isFinite(state.processing.durationTicks) || state.processing.durationTicks < 1)) ||
+      (state.processing.eut !== undefined &&
+        (state.processing.durationTicks === undefined ||
+          !Number.isFinite(state.processing.eut) ||
+          state.processing.eut <= 0)) ||
+      state.processing.progressSeconds >
+        (state.processing.round?.durationTicks ??
+          state.processing.durationTicks ??
+          recipe?.durationTicks ??
+          0) /
+          20)
+  )
+    return false;
+  if (
+    !recipe ||
+    typeof recipe.id !== "string" ||
+    typeof recipe.machineType !== "string" ||
+    !Number.isFinite(recipe.durationTicks) ||
+    recipe.durationTicks < 0 ||
+    !Number.isFinite(recipe.eut)
+  )
+    return false;
+  const resourceValid = (r: ResourceAmount) =>
+    !!r &&
+    typeof r.id === "string" &&
+    typeof r.kind === "string" &&
+    Number.isFinite(r.amount) &&
+    r.amount >= 0;
+  if (
+    !Array.isArray(recipe.inputs) ||
+    !Array.isArray(recipe.outputs) ||
+    !recipe.inputs.every(resourceValid) ||
+    !recipe.outputs.every(resourceValid)
+  )
+    return false;
+  if (state.giantOutputs !== undefined) {
+    const fluidKeys = new Set(machinePorts(recipe.outputs).filter((item) => item.kind === "fluid").map(machineSlotKey));
+    if (!Array.isArray(state.giantOutputs) || new Set(state.giantOutputs).size !== state.giantOutputs.length ||
+      !state.giantOutputs.every((key) => fluidKeys.has(key))) return false;
+  }
+  if (
+    state.inputItems !== undefined &&
+    (!state.inputItems ||
+      typeof state.inputItems !== "object" ||
+      Array.isArray(state.inputItems) ||
+      !Object.entries(state.inputItems).every(
+        ([key, item]) =>
+          Object.hasOwn(state.inputs ?? {}, key) &&
+          item?.kind === "item" &&
+          typeof item.id === "string",
+      ))
+  )
+    return false;
+  return (["inputs", "outputs"] as const).every((side) => {
+    const counts = state[side];
+    if (!counts || typeof counts !== "object" || Array.isArray(counts)) return false;
+    const keys = machinePorts(recipe[side]).map(machineSlotKey);
+    return (
+      Object.keys(counts).every((key) => keys.includes(key)) &&
+      keys.every((key) => Number.isFinite(counts[key]) && counts[key] >= 0)
+    );
+  });
+}

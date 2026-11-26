@@ -1,0 +1,531 @@
+{
+  "gardens": [
+    {
+      "type": "berry",
+      "id": "harvestcraft:berrygarden",
+      "name": "草莓果园",
+      "pool": [
+        "harvestcraft:blackberryitem",
+        "harvestcraft:blueberryitem",
+        "harvestcraft:candleberryitem",
+        "harvestcraft:raspberryitem",
+        "harvestcraft:strawberryitem",
+        "harvestcraft:grapeitem"
+      ]
+    },
+    {
+      "type": "desert",
+      "id": "harvestcraft:desertgarden",
+      "name": "沙漠菜园",
+      "pool": [
+        "harvestcraft:cactusfruititem",
+        "minecraft:cactus"
+      ]
+    },
+    {
+      "type": "grass",
+      "id": "harvestcraft:grassgarden",
+      "name": "草地菜园",
+      "pool": [
+        "harvestcraft:asparagusitem",
+        "harvestcraft:barleyitem",
+        "harvestcraft:oatsitem",
+        "harvestcraft:ryeitem",
+        "harvestcraft:cornitem",
+        "harvestcraft:bambooshootitem"
+      ]
+    },
+    {
+      "type": "gourd",
+      "id": "harvestcraft:gourdgarden",
+      "name": "葫芦菜园",
+      "pool": [
+        "harvestcraft:cantaloupeitem",
+        "harvestcraft:cucumberitem",
+        "harvestcraft:wintersquashitem",
+        "harvestcraft:zucchiniitem",
+        "minecraft:pumpkin"
+      ]
+    },
+    {
+      "type": "ground",
+      "id": "harvestcraft:groundgarden",
+      "name": "陆地菜园",
+      "pool": [
+        "harvestcraft:beetitem",
+        "harvestcraft:onionitem",
+        "harvestcraft:parsnipitem",
+        "harvestcraft:peanutitem",
+        "harvestcraft:radishitem",
+        "harvestcraft:rutabagaitem",
+        "harvestcraft:sweetpotatoitem",
+        "harvestcraft:turnipitem",
+        "harvestcraft:rhubarbitem"
+      ]
+    },
+    {
+      "type": "herb",
+      "id": "harvestcraft:herbgarden",
+      "name": "草本菜园",
+      "pool": [
+        "harvestcraft:celeryitem",
+        "harvestcraft:garlicitem",
+        "harvestcraft:gingeritem",
+        "harvestcraft:spiceleafitem",
+        "harvestcraft:ediblerootitem",
+        "harvestcraft:tealeafitem",
+        "harvestcraft:coffeebeanitem",
+        "harvestcraft:mustardseedsitem"
+      ]
+    },
+    {
+      "type": "leafy",
+      "id": "harvestcraft:leafygarden",
+      "name": "多叶菜园",
+      "pool": [
+        "harvestcraft:broccoliitem",
+        "harvestcraft:caulifloweritem",
+        "harvestcraft:leekitem",
+        "harvestcraft:lettuceitem",
+        "harvestcraft:scallionitem",
+        "harvestcraft:artichokeitem",
+        "harvestcraft:brusselsproutitem",
+        "harvestcraft:cabbageitem",
+        "harvestcraft:spinachitem"
+      ]
+    },
+    {
+      "type": "mushroom",
+      "id": "harvestcraft:mushroomgarden",
+      "name": "蘑菇菜园",
+      "pool": [
+        "minecraft:brown_mushroom",
+        "minecraft:red_mushroom",
+        "harvestcraft:whitemushroomitem"
+      ]
+    },
+    {
+      "type": "stalk",
+      "id": "harvestcraft:stalkgarden",
+      "name": "植茎菜园",
+      "pool": [
+        "harvestcraft:beanitem",
+        "harvestcraft:soybeanitem",
+        "harvestcraft:bellpepperitem",
+        "harvestcraft:chilipepperitem",
+        "harvestcraft:eggplantitem",
+        "harvestcraft:okraitem",
+        "harvestcraft:peasitem",
+        "harvestcraft:tomatoitem"
+      ]
+    },
+    {
+      "type": "textile",
+      "id": "harvestcraft:textilegarden",
+      "name": "纺织菜园",
+      "pool": [
+        "harvestcraft:cottonitem"
+      ]
+    },
+    {
+      "type": "tropical",
+      "id": "harvestcraft:tropicalgarden",
+      "name": "热带菜园",
+      "pool": [
+        "harvestcraft:pineappleitem",
+        "harvestcraft:kiwiitem",
+        "harvestcraft:curryleafitem",
+        "harvestcraft:sesameseedsitem"
+      ]
+    },
+    {
+      "type": "water",
+      "id": "harvestcraft:watergarden",
+      "name": "海域菜园",
+      "pool": [
+        "harvestcraft:cranberryitem",
+        "harvestcraft:riceitem",
+        "harvestcraft:seaweeditem",
+        "harvestcraft:clamrawitem",
+        "harvestcraft:crabrawitem",
+        "harvestcraft:crayfishrawitem",
+        "harvestcraft:frograwitem",
+        "harvestcraft:scalloprawitem",
+        "harvestcraft:shrimprawitem",
+        "harvestcraft:turtlerawitem",
+        "harvestcraft:waterchestnutitem",
+        "harvestcraft:snailrawitem",
+        "harvestcraft:greenheartfishitem"
+      ]
+    }
+  ],
+  "fruit": {
+    "temperate": [
+      {
+        "id": "minecraft:apple",
+        "name": "苹果",
+        "sapling": "harvestcraft:pamapplesapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      },
+      {
+        "id": "harvestcraft:avocadoitem",
+        "name": "鳄梨",
+        "sapling": "harvestcraft:pamavocadosapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      },
+      {
+        "id": "harvestcraft:cherryitem",
+        "name": "樱桃",
+        "sapling": "harvestcraft:pamcherrysapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      },
+      {
+        "id": "harvestcraft:chestnutitem",
+        "name": "栗子",
+        "sapling": "harvestcraft:pamchestnutsapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      },
+      {
+        "id": "harvestcraft:nutmegitem",
+        "name": "肉豆蔻",
+        "sapling": "harvestcraft:pamnutmegsapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      },
+      {
+        "id": "harvestcraft:pearitem",
+        "name": "梨",
+        "sapling": "harvestcraft:pampearsapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      },
+      {
+        "id": "harvestcraft:walnutitem",
+        "name": "核桃",
+        "sapling": "harvestcraft:pamwalnutsapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      },
+      {
+        "id": "harvestcraft:plumitem",
+        "name": "李子",
+        "sapling": "harvestcraft:pamplumsapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      },
+      {
+        "id": "harvestcraft:gooseberryitem",
+        "name": "醋栗",
+        "sapling": "harvestcraft:pamgooseberrysapling",
+        "wood": "minecraft:log",
+        "leaves": "minecraft:leaves"
+      }
+    ],
+    "ocean": [
+      {
+        "id": "harvestcraft:coconutitem",
+        "name": "椰子",
+        "sapling": "harvestcraft:pamcoconutsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      }
+    ],
+    "tropical": [
+      {
+        "id": "harvestcraft:bananaitem",
+        "name": "香蕉",
+        "sapling": "harvestcraft:pambananasapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:pamcinnamon",
+        "name": "肉桂原木",
+        "sapling": "harvestcraft:pamcinnamonsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:coconutitem",
+        "name": "椰子",
+        "sapling": "harvestcraft:pamcoconutsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:dateitem",
+        "name": "枣椰",
+        "sapling": "harvestcraft:pamdatesapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:dragonfruititem",
+        "name": "火龙果",
+        "sapling": "harvestcraft:pamdragonfruitsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:papayaitem",
+        "name": "木瓜",
+        "sapling": "harvestcraft:pampapayasapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:almonditem",
+        "name": "扁桃",
+        "sapling": "harvestcraft:pamalmondsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:apricotitem",
+        "name": "杏子",
+        "sapling": "harvestcraft:pamapricotsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:cashewitem",
+        "name": "腰果",
+        "sapling": "harvestcraft:pamcashewsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:durianitem",
+        "name": "榴莲",
+        "sapling": "harvestcraft:pamduriansapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:figitem",
+        "name": "无花果",
+        "sapling": "harvestcraft:pamfigsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:grapefruititem",
+        "name": "西柚",
+        "sapling": "harvestcraft:pamgrapefruitsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:lemonitem",
+        "name": "柠檬",
+        "sapling": "harvestcraft:pamlemonsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:limeitem",
+        "name": "酸橙",
+        "sapling": "harvestcraft:pamlimesapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:mangoitem",
+        "name": "芒果",
+        "sapling": "harvestcraft:pammangosapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:orangeitem",
+        "name": "橙子",
+        "sapling": "harvestcraft:pamorangesapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:pampaperbark",
+        "name": "白千层木原木",
+        "sapling": "harvestcraft:pampaperbarksapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:peachitem",
+        "name": "桃子",
+        "sapling": "harvestcraft:pampeachsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:pecanitem",
+        "name": "山核桃",
+        "sapling": "harvestcraft:pampecansapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:peppercornitem",
+        "name": "胡椒",
+        "sapling": "harvestcraft:pampeppercornsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:persimmonitem",
+        "name": "柿子",
+        "sapling": "harvestcraft:pampersimmonsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:pistachioitem",
+        "name": "开心果",
+        "sapling": "harvestcraft:pampistachiosapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:pomegranateitem",
+        "name": "石榴",
+        "sapling": "harvestcraft:pampomegranatesapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:starfruititem",
+        "name": "杨桃",
+        "sapling": "harvestcraft:pamstarfruitsapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      },
+      {
+        "id": "harvestcraft:vanillabeanitem",
+        "name": "香草豆荚",
+        "sapling": "harvestcraft:pamvanillabeansapling",
+        "wood": "minecraft:log@3",
+        "leaves": "minecraft:leaves@3"
+      }
+    ],
+    "coniferous": [
+      {
+        "id": "harvestcraft:maplesyrupitem",
+        "name": "枫树糖浆",
+        "sapling": "harvestcraft:pammaplesapling",
+        "wood": "minecraft:log@1",
+        "leaves": "minecraft:leaves@1"
+      }
+    ]
+  },
+  "trees": [
+    {
+      "id": "natura:tree@1",
+      "name": "樱花原木",
+      "sapling": "natura:florasapling@3",
+      "leaves": "natura:floraleavesnocolor",
+      "rarity": 10,
+      "logs": 6,
+      "habitats": [
+        "forest",
+        "river"
+      ]
+    },
+    {
+      "id": "natura:tree",
+      "name": "桉树原木",
+      "sapling": "natura:florasapling@1",
+      "leaves": "natura:floraleaves@1",
+      "rarity": 25,
+      "logs": 8,
+      "habitats": [
+        "forest",
+        "plains",
+        "hills"
+      ]
+    },
+    {
+      "id": "natura:redwood@1",
+      "name": "红木",
+      "sapling": "natura:florasapling",
+      "leaves": "natura:floraleaves",
+      "rarity": 150,
+      "logs": 24,
+      "habitats": [
+        "plains"
+      ]
+    },
+    {
+      "id": "natura:tree@3",
+      "name": "车桑子原木",
+      "sapling": "natura:florasapling@2",
+      "leaves": "natura:floraleaves@2",
+      "rarity": 10,
+      "logs": 5,
+      "habitats": [
+        "hills"
+      ]
+    },
+    {
+      "id": "natura:rare tree",
+      "name": "枫树原木",
+      "sapling": "natura:rare sapling",
+      "leaves": "natura:rare leaves",
+      "rarity": 34,
+      "logs": 7,
+      "habitats": [
+        "forest"
+      ]
+    },
+    {
+      "id": "natura:rare tree@1",
+      "name": "银铃树原木",
+      "sapling": "natura:rare sapling@1",
+      "leaves": "natura:rare leaves@1",
+      "rarity": 70,
+      "logs": 7,
+      "habitats": [
+        "forest"
+      ]
+    },
+    {
+      "id": "natura:rare tree@2",
+      "name": "紫檀木原木",
+      "sapling": "natura:rare sapling@2",
+      "leaves": "natura:rare leaves@2",
+      "rarity": 1,
+      "logs": 10,
+      "habitats": [
+        "jungle"
+      ]
+    },
+    {
+      "id": "natura:rare tree@3",
+      "name": "核桃树原木",
+      "sapling": "natura:rare sapling@3",
+      "leaves": "natura:rare leaves@3",
+      "rarity": 30,
+      "logs": 9,
+      "habitats": [
+        "forest",
+        "jungle"
+      ]
+    },
+    {
+      "id": "natura:willow",
+      "name": "柳树原木",
+      "sapling": "natura:rare sapling@4",
+      "leaves": "natura:floraleavesnocolor@3",
+      "rarity": 10,
+      "logs": 7,
+      "habitats": [
+        "river",
+        "swamp",
+        "hills"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6924 @@
+{
+  "sourceVersion": "GT5-Unofficial 5.09.54.205",
+  "variants": {
+    "coil": [
+      {
+        "id": "gregtech:gt.blockcasings5",
+        "label": "白铜线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@1",
+        "label": "坎塔尔合金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@2",
+        "label": "镍铬合金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@3",
+        "label": "钛铂钒合金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@4",
+        "label": "高速钢-G线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@5",
+        "label": "硅岩线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@6",
+        "label": "硅岩合金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@7",
+        "label": "通流琥珀金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@8",
+        "label": "觉醒龙线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@9",
+        "label": "高速钢-S线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@10",
+        "label": "三元金属线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@11",
+        "label": "无尽线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@12",
+        "label": "海珀珍线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@13",
+        "label": "永恒线圈方块"
+      }
+    ],
+    "glass": [
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@1",
+        "label": "钛强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@2",
+        "label": "钨钢强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@3",
+        "label": "镀铑钯强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@4",
+        "label": "铱强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@5",
+        "label": "锇强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@6",
+        "label": "中子强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@7",
+        "label": "无尽强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@8",
+        "label": "超时空强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@9",
+        "label": "咒源玄晶强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@10",
+        "label": "宇宙素强化硼玻璃方块"
+      }
+    ],
+    "glassEV": [
+      {
+        "id": "bartworks:bw_tieredglass@1",
+        "label": "钛强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@2",
+        "label": "钨钢强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@3",
+        "label": "镀铑钯强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@4",
+        "label": "铱强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@5",
+        "label": "锇强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@6",
+        "label": "中子强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@7",
+        "label": "无尽强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@8",
+        "label": "超时空强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@9",
+        "label": "咒源玄晶强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@10",
+        "label": "宇宙素强化硼玻璃方块"
+      }
+    ],
+    "glassLuV": [
+      {
+        "id": "bartworks:bw_tieredglass@3",
+        "label": "镀铑钯强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@4",
+        "label": "铱强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@5",
+        "label": "锇强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@6",
+        "label": "中子强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@7",
+        "label": "无尽强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@8",
+        "label": "超时空强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@9",
+        "label": "咒源玄晶强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@10",
+        "label": "宇宙素强化硼玻璃方块"
+      }
+    ],
+    "glassUV": [
+      {
+        "id": "bartworks:bw_tieredglass@5",
+        "label": "锇强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@6",
+        "label": "中子强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@7",
+        "label": "无尽强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@8",
+        "label": "超时空强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@9",
+        "label": "咒源玄晶强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@10",
+        "label": "宇宙素强化硼玻璃方块"
+      }
+    ],
+    "solenoid": [
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils",
+        "label": "MV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@1",
+        "label": "HV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@2",
+        "label": "EV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@3",
+        "label": "IV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@4",
+        "label": "LuV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@5",
+        "label": "ZPM螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@6",
+        "label": "UV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@7",
+        "label": "UHV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@8",
+        "label": "UEV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@9",
+        "label": "UIV螺线管超导线圈"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils@10",
+        "label": "UMV螺线管超导线圈"
+      }
+    ],
+    "itemPipe": [
+      {
+        "id": "gregtech:gt.blockcasings11",
+        "label": "锡物品管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings11@1",
+        "label": "黄铜物品管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings11@2",
+        "label": "琥珀金物品管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings11@3",
+        "label": "铂物品管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings11@4",
+        "label": "锇物品管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings11@5",
+        "label": "量子物品管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings11@6",
+        "label": "通流琥珀金物品管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings11@7",
+        "label": "黑钚物品管道方块"
+      }
+    ],
+    "fluidPipe": [
+      {
+        "id": "gregtech:gt.blockcasings2@12",
+        "label": "青铜管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@13",
+        "label": "钢管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@14",
+        "label": "钛管道方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@15",
+        "label": "钨钢管道方块"
+      }
+    ],
+    "machineCasing": [
+      {
+        "id": "gregtech:gt.blockcasings",
+        "label": "ULV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@1",
+        "label": "LV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@2",
+        "label": "MV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@3",
+        "label": "HV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@4",
+        "label": "EV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@5",
+        "label": "IV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@6",
+        "label": "LuV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@7",
+        "label": "ZPM机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@8",
+        "label": "UV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@9",
+        "label": "UHV机械方块"
+      }
+    ],
+    "chemicalShell": [
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.2",
+        "label": "强化青铜机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "脱氧钢机械方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.2@1",
+        "label": "强化铝机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings4@1",
+        "label": "洁净不锈钢机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings4@2",
+        "label": "加强钛机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings4",
+        "label": "强化钨钢机械方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.2@2",
+        "label": "强化劳伦姆合金机械方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.2@3",
+        "label": "强化博特姆合金机械方块"
+      }
+    ],
+    "componentCasing": [
+      {
+        "id": "goodgenerator:componentassemblylinecasing",
+        "label": "部件装配线外壳（LV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@1",
+        "label": "部件装配线外壳（MV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@2",
+        "label": "部件装配线外壳（HV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@3",
+        "label": "部件装配线外壳（EV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@4",
+        "label": "部件装配线外壳（IV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@5",
+        "label": "部件装配线外壳（LuV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@6",
+        "label": "部件装配线外壳（ZPM）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@7",
+        "label": "部件装配线外壳（UV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@8",
+        "label": "部件装配线外壳（UHV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@9",
+        "label": "部件装配线外壳（UEV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@10",
+        "label": "部件装配线外壳（UIV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@11",
+        "label": "部件装配线外壳（UMV）"
+      },
+      {
+        "id": "goodgenerator:componentassemblylinecasing@12",
+        "label": "部件装配线外壳（UXV）"
+      }
+    ],
+    "preciseCasing": [
+      {
+        "id": "goodgenerator:preciseunitcasing",
+        "label": "精密电子单元机械方块 Mk-I"
+      },
+      {
+        "id": "goodgenerator:preciseunitcasing@1",
+        "label": "精密电子单元机械方块 Mk-II"
+      },
+      {
+        "id": "goodgenerator:preciseunitcasing@2",
+        "label": "精密电子单元机械方块 Mk-III"
+      },
+      {
+        "id": "goodgenerator:preciseunitcasing@3",
+        "label": "精密电子单元机械方块 Mk-IV"
+      }
+    ],
+    "magneticChassis": [
+      {
+        "id": "gregtech:gt.foundrycasings@1",
+        "label": "无限磁力塔架"
+      },
+      {
+        "id": "gregtech:gt.foundrycasings@2",
+        "label": "永恒磁力塔架"
+      },
+      {
+        "id": "gregtech:gt.foundrycasings@3",
+        "label": "天神磁力塔架"
+      }
+    ],
+    "qftManipulator": [
+      {
+        "id": "miscutils:gtplusplus.blockcasings.5@7",
+        "label": "中子脉冲控制方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.5@8",
+        "label": "寰宇强化脉冲控制方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.5@9",
+        "label": "无尽强化脉冲控制方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.5@10",
+        "label": "时空连续体撕裂方块"
+      }
+    ],
+    "qftShielding": [
+      {
+        "id": "miscutils:gtplusplus.blockcasings.5@11",
+        "label": "中子屏蔽核心方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.5@12",
+        "label": "寰宇强化屏蔽核心方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.5@13",
+        "label": "无尽强化屏蔽核心方块"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.5@14",
+        "label": "时空扭曲核心方块"
+      }
+    ],
+    "eicPiston": [
+      {
+        "id": "gregtech:gt.blockmetal5@2",
+        "label": "中子块"
+      },
+      {
+        "id": "avaritia:resource_block@1",
+        "label": "无尽之块"
+      },
+      {
+        "id": "gregtech:gt.blockmetal9@4",
+        "label": "超时空金属块"
+      },
+      {
+        "id": "gregtech:gt.blockmetal9@3",
+        "label": "时空块"
+      },
+      {
+        "id": "gregtech:gt.blockmetal9@8",
+        "label": "宇宙素块"
+      }
+    ],
+    "fusionOrEternal": [
+      {
+        "id": "gregtech:gt.blockcasings4@7",
+        "label": "聚变线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@13",
+        "label": "永恒线圈方块"
+      }
+    ],
+    "fieldCoil": [
+      {
+        "id": "goodgenerator:frf_coil_1",
+        "label": "力场约束线圈"
+      },
+      {
+        "id": "goodgenerator:frf_coil_2",
+        "label": "进阶力场约束线圈"
+      },
+      {
+        "id": "goodgenerator:frf_coil_3",
+        "label": "终极力场约束线圈"
+      },
+      {
+        "id": "goodgenerator:frf_coil_4",
+        "label": "时空力场约束线圈"
+      }
+    ],
+    "superChest": [
+      {
+        "id": "gregtech:gt.blockmachines@135",
+        "label": "超级箱 I"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@136",
+        "label": "超级箱 II"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@137",
+        "label": "超级箱 III"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@138",
+        "label": "超级箱 IV"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@139",
+        "label": "超级箱 V"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@125",
+        "label": "量子箱 I"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@126",
+        "label": "量子箱 II"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@127",
+        "label": "量子箱 III"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@128",
+        "label": "量子箱 IV"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@129",
+        "label": "量子箱 V"
+      }
+    ],
+    "compression": [
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator",
+        "label": "粗制压缩时空场发生器"
+      },
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator@1",
+        "label": "原始压缩时空场发生器"
+      },
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator@2",
+        "label": "稳定压缩时空场发生器"
+      },
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator@3",
+        "label": "Advanced压缩时空场发生器"
+      },
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator@4",
+        "label": "卓越压缩时空场发生器"
+      },
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator@5",
+        "label": "异星压缩时空场发生器"
+      },
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator@6",
+        "label": "完美压缩时空场发生器"
+      },
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator@7",
+        "label": "太初压缩时空场发生器"
+      },
+      {
+        "id": "tectech:gt.spacetime_compression_field_generator@8",
+        "label": "鸿蒙压缩时空场发生器"
+      }
+    ],
+    "dilation": [
+      {
+        "id": "tectech:gt.time_acceleration_field_generator",
+        "label": "粗制时间膨胀场发生器"
+      },
+      {
+        "id": "tectech:gt.time_acceleration_field_generator@1",
+        "label": "原始时间膨胀场发生器"
+      },
+      {
+        "id": "tectech:gt.time_acceleration_field_generator@2",
+        "label": "稳定时间膨胀场发生器"
+      },
+      {
+        "id": "tectech:gt.time_acceleration_field_generator@3",
+        "label": "Advanced时间膨胀场发生器"
+      },
+      {
+        "id": "tectech:gt.time_acceleration_field_generator@4",
+        "label": "卓越时间膨胀场发生器"
+      },
+      {
+        "id": "tectech:gt.time_acceleration_field_generator@5",
+        "label": "异星时间膨胀场发生器"
+      },
+      {
+        "id": "tectech:gt.time_acceleration_field_generator@6",
+        "label": "完美时间膨胀场发生器"
+      },
+      {
+        "id": "tectech:gt.time_acceleration_field_generator@7",
+        "label": "太初时间膨胀场发生器"
+      },
+      {
+        "id": "tectech:gt.time_acceleration_field_generator@8",
+        "label": "鸿蒙时间膨胀场发生器"
+      }
+    ],
+    "stabilisation": [
+      {
+        "id": "tectech:gt.stabilisation_field_generator",
+        "label": "粗制稳定力场发生器"
+      },
+      {
+        "id": "tectech:gt.stabilisation_field_generator@1",
+        "label": "原始稳定力场发生器"
+      },
+      {
+        "id": "tectech:gt.stabilisation_field_generator@2",
+        "label": "稳定稳定力场发生器"
+      },
+      {
+        "id": "tectech:gt.stabilisation_field_generator@3",
+        "label": "Advanced稳定力场发生器"
+      },
+      {
+        "id": "tectech:gt.stabilisation_field_generator@4",
+        "label": "卓越稳定力场发生器"
+      },
+      {
+        "id": "tectech:gt.stabilisation_field_generator@5",
+        "label": "异星稳定力场发生器"
+      },
+      {
+        "id": "tectech:gt.stabilisation_field_generator@6",
+        "label": "完美稳定力场发生器"
+      },
+      {
+        "id": "tectech:gt.stabilisation_field_generator@7",
+        "label": "太初稳定力场发生器"
+      },
+      {
+        "id": "tectech:gt.stabilisation_field_generator@8",
+        "label": "鸿蒙稳定力场发生器"
+      }
+    ],
+    "energy": [
+      {
+        "id": "gregtech:gt.blockmachines@40",
+        "label": "ULV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@41",
+        "label": "LV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "MV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@43",
+        "label": "HV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@44",
+        "label": "EV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@45",
+        "label": "IV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@46",
+        "label": "LuV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@47",
+        "label": "ZPM能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@48",
+        "label": "UV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@49",
+        "label": "UHV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11300",
+        "label": "UEV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11301",
+        "label": "UIV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11302",
+        "label": "UMV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "UXV能源仓"
+      }
+    ],
+    "dynamo": [
+      {
+        "id": "gregtech:gt.blockmachines@10",
+        "label": "ULV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11",
+        "label": "LV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12",
+        "label": "MV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@13",
+        "label": "HV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@14",
+        "label": "EV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15",
+        "label": "IV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16",
+        "label": "LuV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@17",
+        "label": "ZPM机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@18",
+        "label": "UV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@19",
+        "label": "UHV机器外壳"
+      }
+    ],
+    "inputHatch": [
+      {
+        "id": "gregtech:gt.blockmachines@50",
+        "label": "输入仓（ULV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓（LV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@52",
+        "label": "输入仓（MV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@53",
+        "label": "输入仓（HV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@54",
+        "label": "输入仓（EV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@55",
+        "label": "输入仓（IV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@56",
+        "label": "输入仓（LuV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@57",
+        "label": "输入仓（ZPM）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@58",
+        "label": "输入仓（UV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@59",
+        "label": "输入仓（UHV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12097",
+        "label": "输入仓（UEV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12098",
+        "label": "输入仓（UIV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12099",
+        "label": "输入仓（UMV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12100",
+        "label": "输入仓（UXV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12102",
+        "label": "输入仓（MAX）"
+      }
+    ],
+    "outputHatch": [
+      {
+        "id": "gregtech:gt.blockmachines@60",
+        "label": "输出仓（ULV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓（LV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@62",
+        "label": "输出仓（MV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@63",
+        "label": "输出仓（HV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@64",
+        "label": "输出仓（EV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@65",
+        "label": "输出仓（IV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@66",
+        "label": "输出仓（LuV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@67",
+        "label": "输出仓（ZPM）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@68",
+        "label": "输出仓（UV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@69",
+        "label": "输出仓（UHV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12103",
+        "label": "输出仓（UEV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12104",
+        "label": "输出仓（UIV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12105",
+        "label": "输出仓（UMV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12106",
+        "label": "输出仓（UXV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12108",
+        "label": "输出仓（MAX）"
+      }
+    ],
+    "inputBus": [
+      {
+        "id": "gregtech:gt.blockmachines@70",
+        "label": "输入总线（ULV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@72",
+        "label": "输入总线（MV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@73",
+        "label": "输入总线（HV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@74",
+        "label": "输入总线（EV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@75",
+        "label": "输入总线（IV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@76",
+        "label": "输入总线（LuV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@77",
+        "label": "输入总线（ZPM）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@78",
+        "label": "输入总线（UV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@79",
+        "label": "输入总线（UHV）"
+      }
+    ],
+    "outputBus": [
+      {
+        "id": "gregtech:gt.blockmachines@80",
+        "label": "输出总线（ULV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线（LV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@82",
+        "label": "输出总线（MV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@83",
+        "label": "输出总线（HV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@84",
+        "label": "输出总线（EV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@85",
+        "label": "输出总线（IV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@86",
+        "label": "输出总线（LuV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@87",
+        "label": "输出总线（ZPM）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@88",
+        "label": "输出总线（UV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@89",
+        "label": "输出总线（UHV）"
+      }
+    ],
+    "muffler": [
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓（LV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@92",
+        "label": "消声仓（MV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@93",
+        "label": "消声仓（HV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@94",
+        "label": "消声仓（EV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@95",
+        "label": "消声仓（IV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@96",
+        "label": "消声仓（LuV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@97",
+        "label": "消声仓（ZPM）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@98",
+        "label": "消声仓（UV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@99",
+        "label": "消声仓（UHV）"
+      }
+    ],
+    "fusionShell": [
+      {
+        "id": "gregtech:gt.blockcasings4@6",
+        "label": "聚变机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings4@8",
+        "label": "聚变机械方块 Mk-II"
+      }
+    ],
+    "draconicCore": [
+      {
+        "id": "kubatech:defc.casing@8",
+        "label": "血腥灵宝聚合机械方块"
+      },
+      {
+        "id": "kubatech:defc.casing@9",
+        "label": "龙聚合机械方块"
+      },
+      {
+        "id": "kubatech:defc.casing@10",
+        "label": "双足飞龙聚合机械方块"
+      },
+      {
+        "id": "kubatech:defc.casing@11",
+        "label": "觉醒龙聚合机械方块"
+      },
+      {
+        "id": "kubatech:defc.casing@12",
+        "label": "混沌聚合机械方块"
+      }
+    ],
+    "energyLuV": [
+      {
+        "id": "gregtech:gt.blockmachines@46",
+        "label": "LuV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@47",
+        "label": "ZPM能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@48",
+        "label": "UV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@49",
+        "label": "UHV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11300",
+        "label": "UEV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11301",
+        "label": "UIV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11302",
+        "label": "UMV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "UXV能源仓"
+      }
+    ],
+    "energyZPM": [
+      {
+        "id": "gregtech:gt.blockmachines@47",
+        "label": "ZPM能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@48",
+        "label": "UV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@49",
+        "label": "UHV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11300",
+        "label": "UEV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11301",
+        "label": "UIV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11302",
+        "label": "UMV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "UXV能源仓"
+      }
+    ],
+    "energyUV": [
+      {
+        "id": "gregtech:gt.blockmachines@48",
+        "label": "UV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@49",
+        "label": "UHV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11300",
+        "label": "UEV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11301",
+        "label": "UIV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11302",
+        "label": "UMV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "UXV能源仓"
+      }
+    ],
+    "energyUHV": [
+      {
+        "id": "gregtech:gt.blockmachines@49",
+        "label": "UHV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11300",
+        "label": "UEV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11301",
+        "label": "UIV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11302",
+        "label": "UMV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "UXV能源仓"
+      }
+    ],
+    "energyUEV": [
+      {
+        "id": "gregtech:gt.blockmachines@11300",
+        "label": "UEV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11301",
+        "label": "UIV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11302",
+        "label": "UMV能源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "UXV能源仓"
+      }
+    ],
+    "dynamoEV": [
+      {
+        "id": "gregtech:gt.blockmachines@14",
+        "label": "EV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15",
+        "label": "IV机器外壳"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16",
+        "label": "LuV机器外壳"
+      }
+    ]
+  },
+  "machines": {
+    "gregtech:gt.blockmachines@998": {
+      "name": "埃克森美孚化工厂",
+      "source": "MTEChemicalPlant",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/chemplant/MTEChemicalPlant.java",
+      "baseline": "采用最低外壳、机器方块、管道与线圈等级；催化剂仓作为运行接口列入。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.2",
+          "label": "强化青铜机械方块",
+          "count": 85,
+          "variants": "chemicalShell"
+        },
+        {
+          "id": "gregtech:gt.blockcasings@2",
+          "label": "MV机械方块",
+          "count": 57,
+          "variants": "machineCasing"
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 27,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@12",
+          "label": "青铜管道方块",
+          "count": 18,
+          "variants": "fluidPipe"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31030",
+          "label": "催化剂仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31027": {
+      "name": "艾萨研磨机",
+      "source": "MTEIsaMill",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/MTEIsaMill.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5@1",
+          "label": "艾萨研磨机管道方块",
+          "count": 8
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5",
+          "label": "艾萨研磨机外围机械方块",
+          "count": 43
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5@2",
+          "label": "艾萨研磨机齿轮箱",
+          "count": 5
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31029",
+          "label": "研磨球仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15757": {
+      "name": "玻色-爱因斯坦凝聚态物质传送节点",
+      "source": "MTEBECIONode",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/bec/MTEBECIONode.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings.bec@1",
+          "label": "电磁隔离机械方块",
+          "count": 48
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec",
+          "label": "相干性维持等离子导管",
+          "count": 94
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@3",
+          "label": "冲突诱导机械方块",
+          "count": 88
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@2",
+          "label": "精细结构常数操纵器",
+          "count": 44
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@4",
+          "label": "和平执行机械方块",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@5",
+          "label": "凝聚态物质转换线圈",
+          "count": 44
+        },
+        {
+          "id": "gregtech:gt.blockglass1@9",
+          "label": "电磁波导",
+          "count": 56
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@6",
+          "label": "凝聚态物质引导线圈",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15481",
+          "label": "视线连接仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15756": {
+      "name": "玻色-爱因斯坦凝聚态物质观测阵列",
+      "source": "MTEBECAssembler",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/bec/MTEBECAssembler.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings.bec@4",
+          "label": "和平执行机械方块",
+          "count": 790
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@1",
+          "label": "电磁隔离机械方块",
+          "count": 1458
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@2",
+          "label": "精细结构常数操纵器",
+          "count": 1701
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@3",
+          "label": "冲突诱导机械方块",
+          "count": 838
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec",
+          "label": "相干性维持等离子导管",
+          "count": 1515
+        },
+        {
+          "id": "gregtech:gt.blockglass1@9",
+          "label": "电磁波导",
+          "count": 664
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@5",
+          "label": "凝聚态物质转换线圈",
+          "count": 559
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@6",
+          "label": "凝聚态物质引导线圈",
+          "count": 464
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9415",
+          "label": "纳米蜂群收容总线",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15481",
+          "label": "视线连接仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15476",
+          "label": "玻色-爱因斯坦凝聚态物质仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15754": {
+      "name": "玻色-爱因斯坦凝聚态物质纠缠装置",
+      "source": "MTEBECGenerator",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/bec/MTEBECGenerator.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockglass1@9",
+          "label": "电磁波导",
+          "count": 148
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@3",
+          "label": "冲突诱导机械方块",
+          "count": 236
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec",
+          "label": "相干性维持等离子导管",
+          "count": 216
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@4",
+          "label": "和平执行机械方块",
+          "count": 184
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@1",
+          "label": "电磁隔离机械方块",
+          "count": 158
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@2",
+          "label": "精细结构常数操纵器",
+          "count": 233
+        },
+        {
+          "id": "gregtech:gt.blockcasings.bec@5",
+          "label": "凝聚态物质转换线圈",
+          "count": 100
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15476",
+          "label": "玻色-爱因斯坦凝聚态物质仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32026": {
+      "name": "部件装配线",
+      "source": "MTEComponentAssemblyLine",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTEComponentAssemblyLine.java",
+      "baseline": "固定整线；采用LV部件方块、UV玻璃；升级方块可更换。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@7",
+          "label": "强化镀铱机械方块",
+          "count": 646
+        },
+        {
+          "id": "gregtech:gt.blockframes@316",
+          "label": "钨钢框架",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@1",
+          "label": "进阶过滤器机械方块",
+          "count": 124
+        },
+        {
+          "id": "bartworks:bw_tieredglass@5",
+          "label": "锇强化硼玻璃方块",
+          "count": 280,
+          "variants": "glassUV"
+        },
+        {
+          "id": "goodgenerator:componentassemblylinecasing",
+          "label": "部件装配线外壳（LV）",
+          "count": 43,
+          "variants": "componentCasing"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@5",
+          "label": "装配线方块",
+          "count": 55
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@9",
+          "label": "装配线外壳",
+          "count": 30
+        },
+        {
+          "id": "gregtech:gt.blockcasings9",
+          "label": "PBI管道方块",
+          "count": 126
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9412": {
+      "name": "残留净化剂除气机净化单元",
+      "source": "MTEPurificationUnitDegasser",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationUnitDegasser.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings9@11",
+          "label": "抗热三元金属镀层机械方块",
+          "count": 800
+        },
+        {
+          "id": "gregtech:gt.blockframes@395",
+          "label": "基岩框架",
+          "count": 124
+        },
+        {
+          "id": "gregtech:gt.blockglass1@2",
+          "label": "万用无尽注能玻璃",
+          "count": 621
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9413",
+          "label": "除气机控制仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9511": {
+      "name": "超导线束分离器",
+      "source": "MTESuperconductorSplitterModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTESuperconductorSplitterModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 206
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 90
+        },
+        {
+          "id": "gregtech:gt.blockframes@327",
+          "label": "超能硅岩框架",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockcasings.cyclotron_coils@8",
+          "label": "UEV螺线管超导线圈",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockcasings.cyclotron_coils@7",
+          "label": "UHV螺线管超导线圈",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9507": {
+      "name": "超高能蚀刻阵列",
+      "source": "MTEEtchingArrayModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTEEtchingArrayModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 202
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 78
+        },
+        {
+          "id": "gregtech:gt.blockframes@582",
+          "label": "富集钬框架",
+          "count": 17
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 13
+        },
+        {
+          "id": "gregtech:gt.blockglass1@3",
+          "label": "非光子物质排斥玻璃",
+          "count": 4
+        },
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "加速器屏蔽机械方块",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15230",
+          "label": "256安IV激光源仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32017": {
+      "name": "超级热交换机",
+      "source": "MTEExtremeHeatExchanger",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTEExtremeHeatExchanger.java",
+      "baseline": "两个流体输入与两个流体输出，其中各有一个固定专用位置。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 118
+        },
+        {
+          "id": "bartworks:bw_tieredglass@1",
+          "label": "钛强化硼玻璃方块",
+          "count": 72,
+          "variants": "glassEV"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@15",
+          "label": "钨钢管道方块",
+          "count": 60
+        },
+        {
+          "id": "goodgenerator:pressureresistantwalls",
+          "label": "耐压墙",
+          "count": 48
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 2,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 2,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@1004": {
+      "name": "超维度等离子锻炉",
+      "source": "MTEPlasmaForge",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEPlasmaForge.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings@12",
+          "label": "超维度机械方块",
+          "count": 2121
+        },
+        {
+          "id": "gregtech:gt.blockcasings@13",
+          "label": "维度注入机械方块",
+          "count": 1268
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 2112,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockcasings@14",
+          "label": "维度桥接方块",
+          "count": 120
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@1006": {
+      "name": "超维度等离子搅拌机",
+      "source": "MTETranscendentPlasmaMixer",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTETranscendentPlasmaMixer.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings@14",
+          "label": "维度桥接方块",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockcasings@12",
+          "label": "超维度机械方块",
+          "count": 48
+        },
+        {
+          "id": "gregtech:gt.blockcasings@13",
+          "label": "维度注入机械方块",
+          "count": 35
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9403": {
+      "name": "澄清净化单元",
+      "source": "MTEPurificationUnitClarifier",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationUnitClarifier.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings9@5",
+          "label": "强化无菌净水厂机械方块",
+          "count": 128
+        },
+        {
+          "id": "gregtech:gt.blockframes@84",
+          "label": "铱框架",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@11",
+          "label": "过滤器机械方块",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockframes@335",
+          "label": "大马士革钢框架",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@1",
+          "label": "聚四氟乙烯管道方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@963": {
+      "name": "炽焱高炉",
+      "source": "MTEAdvEBF",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/advanced/MTEAdvEBF.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@11",
+          "label": "炽焱高炉机械方块",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 16,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@968",
+          "label": "炽焱输入仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9404": {
+      "name": "臭氧净化单元",
+      "source": "MTEPurificationUnitOzonation",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationUnitOzonation.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings9@10",
+          "label": "惰性过滤机械方块",
+          "count": 99
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@9",
+          "label": "活性气体密闭机械方块",
+          "count": 28
+        },
+        {
+          "id": "gregtech:gt.blocktintedglass",
+          "label": "染色工业玻璃（白）",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockframes@316",
+          "label": "钨钢框架",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@1",
+          "label": "聚四氟乙烯管道方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 2,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@368": {
+      "name": "大规模固化器",
+      "source": "MTEMassSolidifier",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEMassSolidifier.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings10@13",
+          "label": "固化器机械方块",
+          "count": 73
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@14",
+          "label": "固化器散热器",
+          "count": 34
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 7
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 42,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@13",
+          "label": "钢管道方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockcasings@11",
+          "label": "隔热机械方块",
+          "count": 13
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@876": {
+      "name": "大规模自动装配机v1.01",
+      "source": "MTEAutoCrafter",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTEAutoCrafter.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@12",
+          "label": "批量生产框架",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15558": {
+      "name": "大型分子重组仪",
+      "source": "MTEIndustrialMolecularTransformer",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEIndustrialMolecularTransformer.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@11",
+          "label": "分子抑制机械方块",
+          "count": 104
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 30,
+          "variants": "glass"
+        },
+        {
+          "id": "goodgenerator:speedingpipe",
+          "label": "高速管道方块",
+          "count": 35
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@7",
+          "label": "强化镀铱机械方块",
+          "count": 14
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15537": {
+      "name": "大型硅岩反应堆",
+      "source": "MTELargeNaquadahReactor",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeNaquadahReactor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings13@15",
+          "label": "硅岩反应堆机械方块",
+          "count": 142
+        },
+        {
+          "id": "goodgenerator:radiationprotectionsteelframe",
+          "label": "防辐射钢框架",
+          "count": 32
+        },
+        {
+          "id": "goodgenerator:mar_casing",
+          "label": "力场约束机械方块",
+          "count": 81
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11",
+          "label": "LV机器外壳",
+          "count": 1,
+          "variants": "dynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@2730": {
+      "name": "大型流体提取机",
+      "source": "MTELargeFluidExtractor",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeFluidExtractor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 53
+        },
+        {
+          "id": "gregtech:gt.blockframes@334",
+          "label": "黑钢框架",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockcasings.cyclotron_coils",
+          "label": "MV螺线管超导线圈",
+          "count": 7,
+          "variants": "solenoid"
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 36,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 24,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31050": {
+      "name": "大型元素复制机",
+      "source": "MTEElementalDuplicator",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTEElementalDuplicator.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5@3",
+          "label": "元素约束外壳",
+          "count": 138
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@9",
+          "label": "物质发生机械方块",
+          "count": 24
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@8",
+          "label": "物质生成线圈",
+          "count": 24
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.3@2",
+          "label": "谐振机械方块 III",
+          "count": 24
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.3@6",
+          "label": "调制腔 III",
+          "count": 16
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@12",
+          "label": "高压高流电容器",
+          "count": 20
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@13",
+          "label": "粒子抑制机械方块",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31051",
+          "label": "数据球仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31021": {
+      "name": "丹格特蒸馏厂",
+      "source": "MTEAdvDistillationTower",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/advanced/MTEAdvDistillationTower.java",
+      "baseline": "采用3层基础蒸馏塔，2个输出仓；不收取额外塔层。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 19
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 2,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15557": {
+      "name": "地热锅炉",
+      "source": "MTEThermalBoiler",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEThermalBoiler.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 15
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2",
+          "label": "热处理机械方块",
+          "count": 17
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@15",
+          "label": "钨钢管道方块",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@12",
+          "label": "青铜管道方块",
+          "count": 6
+        },
+        {
+          "id": "miscutils:blockframegtmaragingsteel350",
+          "label": "马氏体时效钢350框架",
+          "count": 16
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@11",
+          "label": "热抑制机械方块",
+          "count": 26
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12734": {
+      "name": "电动聚爆压缩机",
+      "source": "MTEElectricImplosionCompressorLegacy",
+      "sourcePath": "bartworks/common/tileentities/multis/MTEElectricImplosionCompressorLegacy.java",
+      "baseline": "采用首级中子态素活塞块；固定容纳块按结构逐格计算。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "脱氧钢机械方块",
+          "count": 13
+        },
+        {
+          "id": "bartworks:bw_machinery_casings@1",
+          "label": "变压器绕组块",
+          "count": 31
+        },
+        {
+          "id": "bartworks:bw_machinery_casings",
+          "label": "镍锌铁氧体块",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockmetal5@2",
+          "label": "中子块",
+          "count": 27,
+          "variants": "eicPiston"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12735": {
+      "name": "电路装配线",
+      "source": "MTECircuitAssemblyLine",
+      "sourcePath": "bartworks/common/tileentities/multis/MTECircuitAssemblyLine.java",
+      "baseline": "采用7片完整电路装配线，6个输入总线；不把每片用料当作整机用料。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 19
+        },
+        {
+          "id": "bartworks:bw_tieredglass@1",
+          "label": "钛强化硼玻璃方块",
+          "count": 14,
+          "variants": "glassEV"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@5",
+          "label": "装配线方块",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "脱氧钢机械方块",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 6,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@835": {
+      "name": "反应堆燃料加工厂",
+      "source": "MTERefinery",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTERefinery.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@1",
+          "label": "哈斯特洛依合金-N密封方块",
+          "count": 17
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@3",
+          "label": "耐热铬铁合金-DS流体容器方块",
+          "count": 5
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@13",
+          "label": "反应堆屏蔽机械方块",
+          "count": 4
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@2",
+          "label": "哈斯特洛依合金-X结构方块",
+          "count": 11
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 2,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@749": {
+      "name": "反应堆熔盐加工厂",
+      "source": "MTENuclearSaltProcessingPlant",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/MTENuclearSaltProcessingPlant.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings@5",
+          "label": "IV机械方块",
+          "count": 58
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@8",
+          "label": "热隔绝机械方块",
+          "count": 30
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 2,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 2,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15517": {
+      "name": "放热壁炉",
+      "source": "MTEExothermicHearth",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEExothermicHearth.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@163",
+          "label": "海晶硅岩框架",
+          "count": 56
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@11",
+          "label": "热抑制机械方块",
+          "count": 780
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@10",
+          "label": "放射硅岩合金机械方块",
+          "count": 426
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@15",
+          "label": "钨钢管道方块",
+          "count": 131
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 864,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockcasings11@7",
+          "label": "黑钚物品管道方块",
+          "count": 308
+        },
+        {
+          "id": "gregtech:gt.blockcasings14@3",
+          "label": "壁炉机械方块",
+          "count": 1912
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 332,
+          "variants": "glass"
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@14",
+          "label": "冶炼炉隔热线圈",
+          "count": 280
+        },
+        {
+          "id": "gregtech:gt.blockcasings@11",
+          "label": "隔热机械方块",
+          "count": 925
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15751": {
+      "name": "放射物衰变库",
+      "source": "MTEDecayWarehouse",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEDecayWarehouse.java",
+      "baseline": "采用超级箱I作为衰变库的结构箱子，水为17个水源方块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings3@12",
+          "label": "防辐射机械方块",
+          "count": 52
+        },
+        {
+          "id": "minecraft:water",
+          "label": "水",
+          "count": 17
+        },
+        {
+          "id": "gregtech:gt.blockmachines@135",
+          "label": "超级箱 I",
+          "count": 1,
+          "variants": "superChest"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9409": {
+      "name": "高能激光净化单元",
+      "source": "MTEPurificationUnitUVTreatment",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationUnitUVTreatment.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@405",
+          "label": "恒星合金框架",
+          "count": 56
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@12",
+          "label": "超能硅岩强化净水厂机械方块",
+          "count": 153
+        },
+        {
+          "id": "gregtech:gt.blockglass1@1",
+          "label": "电子束透明中子镀层玻璃",
+          "count": 144
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@13",
+          "label": "高能紫外线源机械方块",
+          "count": 29
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9410",
+          "label": "透镜仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9411",
+          "label": "透镜指示仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3004": {
+      "name": "高强度激光蚀刻机",
+      "source": "MTEIndustrialLaserEngraver",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEIndustrialLaserEngraver.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@316",
+          "label": "钨钢框架",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@1",
+          "label": "激光抑制机械方块",
+          "count": 56
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 3,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15230",
+          "label": "256安IV激光源仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12791": {
+      "name": "高温气冷反应堆",
+      "source": "MTEHighTempGasCooledReactor",
+      "sourcePath": "kubatech/tileentity/gregtech/multiblock/MTEHighTempGasCooledReactor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings10@3",
+          "label": "压力抑制机械方块",
+          "count": 272
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@14",
+          "label": "钛管道方块",
+          "count": 30
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@3",
+          "label": "铍集成反应堆机械方块",
+          "count": 273
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@2",
+          "label": "绝缘流体管道方块",
+          "count": 41
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@15",
+          "label": "钨钢管道方块",
+          "count": 45
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@1",
+          "label": "石墨减速剂机械方块",
+          "count": 162
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@4",
+          "label": "精炼石墨块",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@13",
+          "label": "钢管道方块",
+          "count": 17
+        },
+        {
+          "id": "gregtech:gt.blockframes@81",
+          "label": "钨框架",
+          "count": 164
+        },
+        {
+          "id": "gregtech:gt.blockcasings13",
+          "label": "线缆机械方块",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockcasings@5",
+          "label": "IV机械方块",
+          "count": 23
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@6",
+          "label": "处理器机械方块",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@10",
+          "label": "泵机械方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@11",
+          "label": "马达机械方块",
+          "count": 2
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 3,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 2,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15548": {
+      "name": "工业电弧炉",
+      "source": "MTEIndustrialArcFurnace",
+      "sourcePath": "kubatech/tileentity/gregtech/multiblock/MTEIndustrialArcFurnace.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@305",
+          "label": "钢框架",
+          "count": 175
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@4",
+          "label": "精炼石墨块",
+          "count": 15
+        },
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "脱氧钢机械方块",
+          "count": 170
+        },
+        {
+          "id": "bartworks:bw.werkstoffblockscasing.01@32090",
+          "label": "硅岩机械方块",
+          "count": 72
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@14",
+          "label": "冶炼炉隔热线圈",
+          "count": 17
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@2",
+          "label": "绝缘流体管道方块",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@13",
+          "label": "钢管道方块",
+          "count": 101
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 30,
+          "variants": "coil"
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@3",
+          "label": "绝热焦炉机械方块",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@14203",
+          "label": "电极仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15560": {
+      "name": "工业浮选机",
+      "source": "MTEFrothFlotationCell",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEFrothFlotationCell.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@9",
+          "label": "浮选机机械方块",
+          "count": 31
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@1",
+          "label": "强化镍铬基合金机械方块",
+          "count": 120
+        },
+        {
+          "id": "miscutils:blockframegtstaballoy",
+          "label": "贫铀合金框架",
+          "count": 20
+        },
+        {
+          "id": "miscutils:blockframegtinconel690",
+          "label": "镍铬基合金-690框架",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31023": {
+      "name": "工业合金炉",
+      "source": "MTEIndustrialAlloySmelter",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/MTEIndustrialAlloySmelter.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@1",
+          "label": "强化镍铬基合金机械方块",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 16,
+          "variants": "coil"
+        },
+        {
+          "id": "miscutils:gtplusplus.blocktieredcasings.1@4",
+          "label": "基本外壳 V",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31077": {
+      "name": "工业流体加热器",
+      "source": "MTEIndustrialFluidHeater",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/MTEIndustrialFluidHeater.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@2",
+          "label": "多功能机械方块",
+          "count": 35
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@11",
+          "label": "热抑制机械方块",
+          "count": 47
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15556": {
+      "name": "工业碎石机",
+      "source": "MTEIndustrialRockBreaker",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEIndustrialRockBreaker.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@81",
+          "label": "钨框架",
+          "count": 36
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2",
+          "label": "热处理机械方块",
+          "count": 55
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 12,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14201": {
+      "name": "工业屠宰场",
+      "source": "MTEExtremeEntityCrusher",
+      "sourcePath": "kubatech/tileentity/gregtech/multiblock/MTEExtremeEntityCrusher.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "脱氧钢机械方块",
+          "count": 45
+        },
+        {
+          "id": "gregtech:gt.blockframes@305",
+          "label": "钢框架",
+          "count": 20
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 60,
+          "variants": "glass"
+        },
+        {
+          "id": "extrautilities:spike_base_diamond",
+          "label": "钻石锥刺",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9512": {
+      "name": "光学优化组织器",
+      "source": "MTEOpticalOrganizerModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTEOpticalOrganizerModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 226
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 106
+        },
+        {
+          "id": "gregtech:gt.blockframes@976",
+          "label": "觉醒龙框架",
+          "count": 48
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 40
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15536": {
+      "name": "硅岩燃料精炼厂",
+      "source": "MTENaquadahFuelRefinery",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTENaquadahFuelRefinery.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "goodgenerator:frf_casings",
+          "label": "硅岩燃料精炼机械方块",
+          "count": 485
+        },
+        {
+          "id": "goodgenerator:fieldrestrictingglass",
+          "label": "力场约束玻璃",
+          "count": 192
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@5",
+          "label": "铕强化防辐射机械方块",
+          "count": 124
+        },
+        {
+          "id": "goodgenerator:radiationprotectionsteelframe",
+          "label": "防辐射钢框架",
+          "count": 64
+        },
+        {
+          "id": "goodgenerator:frf_coil_1",
+          "label": "力场约束线圈",
+          "count": 72,
+          "variants": "fieldCoil"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@1193": {
+      "name": "核聚变反应堆控制电脑 Mk-I",
+      "source": "MTEFusionComputer1",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEFusionComputer1.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings@6",
+          "label": "LuV机械方块",
+          "count": 124
+        },
+        {
+          "id": "gregtech:gt.blockcasings@15",
+          "label": "超导线圈方块",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockmachines@46",
+          "label": "LuV能源仓",
+          "count": 1,
+          "variants": "energyLuV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@1194": {
+      "name": "核聚变反应堆控制电脑 Mk-II",
+      "source": "MTEFusionComputer2",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEFusionComputer2.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@6",
+          "label": "聚变机械方块",
+          "count": 124
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@7",
+          "label": "聚变线圈方块",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockmachines@47",
+          "label": "ZPM能源仓",
+          "count": 1,
+          "variants": "energyZPM"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@1195": {
+      "name": "核聚变反应堆控制电脑 Mk-III",
+      "source": "MTEFusionComputer3",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEFusionComputer3.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@8",
+          "label": "聚变机械方块 Mk-II",
+          "count": 124
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@7",
+          "label": "聚变线圈方块",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockmachines@48",
+          "label": "UV能源仓",
+          "count": 1,
+          "variants": "energyUV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@965": {
+      "name": "核聚变反应堆控制电脑 Mk-IV",
+      "source": "MTEAdvFusionMk4",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/advanced/MTEAdvFusionMk4.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@12",
+          "label": "聚变机械方块 Mk-III",
+          "count": 124
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@13",
+          "label": "进阶聚变线圈",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockmachines@49",
+          "label": "UHV能源仓",
+          "count": 1,
+          "variants": "energyUHV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@975": {
+      "name": "核聚变反应堆控制电脑 Mk-V",
+      "source": "MTEAdvFusionMk5",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/advanced/MTEAdvFusionMk5.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.6",
+          "label": "聚变机械方块 Mk-IV",
+          "count": 124
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.6@1",
+          "label": "进阶聚变线圈 II",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11300",
+          "label": "UEV能源仓",
+          "count": 1,
+          "variants": "energyUEV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15410": {
+      "name": "鸿蒙之眼",
+      "source": "MTEEyeOfHarmony",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/MTEEyeOfHarmony.java",
+      "baseline": "采用首级时空场发生器，三个场发生器组分别可升级。",
+      "parts": [
+        {
+          "id": "tectech:gt.blockcasingsba0@11",
+          "label": "强化空间结构方块",
+          "count": 896
+        },
+        {
+          "id": "tectech:gt.blockcasingsba0@10",
+          "label": "强化时间结构方块",
+          "count": 534
+        },
+        {
+          "id": "tectech:gt.time_acceleration_field_generator",
+          "label": "粗制时间膨胀场发生器",
+          "count": 168,
+          "variants": "dilation"
+        },
+        {
+          "id": "tectech:gt.spacetime_compression_field_generator",
+          "label": "粗制压缩时空场发生器",
+          "count": 138,
+          "variants": "compression"
+        },
+        {
+          "id": "tectech:gt.stabilisation_field_generator",
+          "label": "粗制稳定力场发生器",
+          "count": 48,
+          "variants": "stabilisation"
+        },
+        {
+          "id": "tectech:gt.blockcasingsba0@12",
+          "label": "无尽时空能量边界方块",
+          "count": 31
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 2,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9408": {
+      "name": "极端温度波动净化单元",
+      "source": "MTEPurificationUnitPlasmaHeater",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationUnitPlasmaHeater.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings9@5",
+          "label": "强化无菌净水厂机械方块",
+          "count": 672
+        },
+        {
+          "id": "gregtech:gt.blockframes@992",
+          "label": "ZPM超导粗胚框架",
+          "count": 40
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@11",
+          "label": "抗热三元金属镀层机械方块",
+          "count": 53
+        },
+        {
+          "id": "gregtech:gt.blocktintedglass",
+          "label": "染色工业玻璃（白）",
+          "count": 64
+        },
+        {
+          "id": "gregtech:gt.blockcasings@15",
+          "label": "超导线圈方块",
+          "count": 9
+        },
+        {
+          "id": "chisel:neonite",
+          "label": "霓虹石",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 3,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9514": {
+      "name": "加速生物调谐器",
+      "source": "MTEBiologicalCoordinationModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTEBiologicalCoordinationModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 214
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 86
+        },
+        {
+          "id": "gregtech:gt.blockframes@329",
+          "label": "三钛框架",
+          "count": 36
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15547": {
+      "name": "进阶聚爆压缩机",
+      "source": "MTEAdvImplosionCompressor",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEAdvImplosionCompressor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings13@4",
+          "label": "精炼石墨块",
+          "count": 80
+        },
+        {
+          "id": "gregtech:gt.blockframes@316",
+          "label": "钨钢框架",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 60
+        },
+        {
+          "id": "gregtech:gt.blockframes@86",
+          "label": "金框架",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.sheetmetal@86",
+          "label": "金板金属",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@13532": {
+      "name": "进阶装配线",
+      "source": "MTEAdvAssLine",
+      "sourcePath": "ggfab/mte/MTEAdvAssLine.java",
+      "baseline": "采用16片完整进阶装配线，16个输入总线。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "脱氧钢机械方块",
+          "count": 44
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@9",
+          "label": "装配线外壳",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 30
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 32,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@5",
+          "label": "装配线方块",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 16,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@145",
+          "label": "数据访问仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32018": {
+      "name": "精密自动组装机MT-3662",
+      "source": "MTEPreciseAssembler",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTEPreciseAssembler.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "goodgenerator:preciseunitcasing",
+          "label": "精密电子单元机械方块 Mk-I",
+          "count": 81,
+          "variants": "preciseCasing"
+        },
+        {
+          "id": "gregtech:gt.blockframes@316",
+          "label": "钨钢框架",
+          "count": 12
+        },
+        {
+          "id": "bartworks:bw_tieredglass@1",
+          "label": "钛强化硼玻璃方块",
+          "count": 42,
+          "variants": "glassEV"
+        },
+        {
+          "id": "gregtech:gt.blockcasings",
+          "label": "ULV机械方块",
+          "count": 21,
+          "variants": "machineCasing"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31150": {
+      "name": "巨型合金冶炼炉",
+      "source": "MTEMegaAlloyBlastSmelter",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/mega/MTEMegaAlloyBlastSmelter.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:miscutils.blockcasings@15",
+          "label": "冶炼炉机械方块",
+          "count": 220
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@14",
+          "label": "冶炼炉隔热线圈",
+          "count": 56
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 339,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 360,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15515": {
+      "name": "巨型化学反应釜",
+      "source": "MTEMegaChemicalReactor",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEMegaChemicalReactor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8",
+          "label": "化学惰性机械方块",
+          "count": 77
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@1",
+          "label": "聚四氟乙烯管道方块",
+          "count": 28
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 64,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@7",
+          "label": "聚变线圈方块",
+          "count": 7,
+          "variants": "fusionOrEternal"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15569": {
+      "name": "巨型石油裂化机",
+      "source": "MTEMegaOilCracker",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEMegaOilCracker.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 84
+        },
+        {
+          "id": "gregtech:gt.blockcasings14@5",
+          "label": "硅岩强化蒸馏机械方块",
+          "count": 154
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 162,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.sheetmetal@324",
+          "label": "硅岩板金属",
+          "count": 14
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 80,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@13",
+          "label": "钢管道方块",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 2,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15516": {
+      "name": "巨型蒸馏塔",
+      "source": "MTEMegaDistillationTower",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEMegaDistillationTower.java",
+      "baseline": "采用底座、1个中段和顶盖，3个输出仓。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@306",
+          "label": "不锈钢框架",
+          "count": 99
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 361
+        },
+        {
+          "id": "gregtech:gt.blockcasings14@5",
+          "label": "硅岩强化蒸馏机械方块",
+          "count": 161
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@13",
+          "label": "钢管道方块",
+          "count": 44
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.2",
+          "label": "强化青铜机械方块",
+          "count": 215
+        },
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "脱氧钢机械方块",
+          "count": 41
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@12",
+          "label": "青铜管道方块",
+          "count": 83
+        },
+        {
+          "id": "gregtech:gt.sheetmetal@324",
+          "label": "硅岩板金属",
+          "count": 179
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 3,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9414": {
+      "name": "绝对重子完美净化单元",
+      "source": "MTEPurificationUnitBaryonicPerfection",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationUnitBaryonicPerfection.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings10@2",
+          "label": "夸克排斥机械方块",
+          "count": 339
+        },
+        {
+          "id": "gregtech:gt.blockframes@395",
+          "label": "基岩框架",
+          "count": 108
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@15",
+          "label": "飞米级校准粒子束机械方块",
+          "count": 96
+        },
+        {
+          "id": "gregtech:gt.blockglass1@3",
+          "label": "非光子物质排斥玻璃",
+          "count": 240
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@14",
+          "label": "粒子束引导管道方块",
+          "count": 37
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@1033": {
+      "name": "离心中枢-2737",
+      "source": "MTESpinmatron",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTESpinmatron.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@9",
+          "label": "防震机械方块",
+          "count": 710
+        },
+        {
+          "id": "goodgenerator:supercriticalfluidturbinecasing",
+          "label": "超临界蒸汽涡轮机械方块",
+          "count": 264
+        },
+        {
+          "id": "gregtech:gt.blockcasings9",
+          "label": "PBI管道方块",
+          "count": 160
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5@2",
+          "label": "艾萨研磨机齿轮箱",
+          "count": 54
+        },
+        {
+          "id": "gregtech:gt.blockmachines@30010",
+          "label": "转子仓",
+          "count": 8
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1",
+          "label": "涡轮轴方块",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockmetal4@13",
+          "label": "硅岩合金块",
+          "count": 56
+        },
+        {
+          "id": "gregtech:gt.blockglass1@6",
+          "label": "舱室格栅",
+          "count": 144
+        },
+        {
+          "id": "miscutils:blockframegtpikyonium64b",
+          "label": "皮卡优合金64B框架",
+          "count": 9
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 81,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31151": {
+      "name": "量子操纵者",
+      "source": "MTEQuantumForceTransformer",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTEQuantumForceTransformer.java",
+      "baseline": "采用首级脉冲操纵与屏蔽核心，两个部件组可升级。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5@11",
+          "label": "中子屏蔽核心方块",
+          "count": 142,
+          "variants": "qftShielding"
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5@7",
+          "label": "中子脉冲控制方块",
+          "count": 236,
+          "variants": "qftManipulator"
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@12",
+          "label": "批量生产框架",
+          "count": 147
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5@15",
+          "label": "力场玻璃",
+          "count": 224
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.4@4",
+          "label": "量子操纵者线圈方块",
+          "count": 177
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9416",
+          "label": "大宗催化剂仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@5001": {
+      "name": "龙研聚合装置",
+      "source": "MTEDEFusionCrafter",
+      "sourcePath": "kubatech/tileentity/gregtech/multiblock/MTEDEFusionCrafter.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "kubatech:defc.casing@7",
+          "label": "硅岩合金聚合机械方块",
+          "count": 43
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@6",
+          "label": "聚变机械方块",
+          "count": 32,
+          "variants": "fusionShell"
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@7",
+          "label": "聚变线圈方块",
+          "count": 8
+        },
+        {
+          "id": "kubatech:defc.casing@8",
+          "label": "血腥灵宝聚合机械方块",
+          "count": 32,
+          "variants": "draconicCore"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@357": {
+      "name": "纳米锻炉",
+      "source": "MTENanoForge",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTENanoForge.java",
+      "baseline": "采用T1基础结构；本表不含T2至T4扩建材料。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@405",
+          "label": "恒星合金框架",
+          "count": 170
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@10",
+          "label": "放射硅岩合金机械方块",
+          "count": 522
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9513": {
+      "name": "纳米封装卷绕器",
+      "source": "MTEEncasementWrapperModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTEEncasementWrapperModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 224
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 82
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 40
+        },
+        {
+          "id": "gregtech:gt.blockframes@391",
+          "label": "量子框架",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9509": {
+      "name": "纳米精度导线追踪器",
+      "source": "MTEWireTracerModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTEWireTracerModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 206
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 96
+        },
+        {
+          "id": "gregtech:gt.blockframes@985",
+          "label": "UHV超导粗胚框架",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 25
+        },
+        {
+          "id": "gregtech:gt.sheetmetal@974",
+          "label": "UEV超导粗胚板金属",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9508": {
+      "name": "纳米精度切割仓",
+      "source": "MTECuttingChamberModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTECuttingChamberModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 205
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 81
+        },
+        {
+          "id": "gregtech:gt.blockframes@129",
+          "label": "中子框架",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@12",
+          "label": "超能硅岩强化净水厂机械方块",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9504": {
+      "name": "纳米芯片组装矩阵",
+      "source": "MTEAssemblyMatrixModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTEAssemblyMatrixModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 185
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 75
+        },
+        {
+          "id": "goodgenerator:componentassemblylinecasing",
+          "label": "部件装配线外壳（LV）",
+          "count": 20,
+          "variants": "componentCasing"
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockframes@325",
+          "label": "硅岩合金框架",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.sheetmetal@325",
+          "label": "硅岩合金板金属",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31035": {
+      "name": "气涤塔",
+      "source": "MTESpargeTower",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/MTESpargeTower.java",
+      "baseline": "采用8层固定结构，7个流体输出仓。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.5@4",
+          "label": "气涤塔外围机械方块",
+          "count": 55
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 7,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9506": {
+      "name": "全板浸没设备",
+      "source": "MTEBoardProcessorModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTEBoardProcessorModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 186
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 77
+        },
+        {
+          "id": "miscutils:blockframegtoctiron",
+          "label": "八角铁框架",
+          "count": 19
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 52
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3006": {
+      "name": "热等静压装置",
+      "source": "MTEHIPCompressor",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/compressor/MTEHIPCompressor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings10@9",
+          "label": "冷却管道",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@10",
+          "label": "加热管道",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@5",
+          "label": "压缩机管道机械方块",
+          "count": 61
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@4",
+          "label": "电动压缩机机械方块",
+          "count": 123
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 30,
+          "variants": "coil"
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 22,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@10501": {
+      "name": "溶解罐",
+      "source": "MTEDissolutionTank",
+      "sourcePath": "gtnhlanth/common/tileentity/MTEDissolutionTank.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 42
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 24,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings@11",
+          "label": "隔热机械方块",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@10508": {
+      "name": "束流靶室",
+      "source": "MTETargetChamber",
+      "sourcePath": "gtnhlanth/common/tileentity/MTETargetChamber.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 29
+        },
+        {
+          "id": "bartworks:bw_tieredglass@3",
+          "label": "镀铑钯强化硼玻璃方块",
+          "count": 16,
+          "variants": "glassLuV"
+        },
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "加速器屏蔽机械方块",
+          "count": 28
+        },
+        {
+          "id": "gtnhlanth:tile.casing.shielded_accelerator_glass",
+          "label": "加速器屏蔽玻璃",
+          "count": 34
+        },
+        {
+          "id": "gtnhlanth:casing.focus_manipulator",
+          "label": "焦点调节器",
+          "count": 4
+        },
+        {
+          "id": "gtnhlanth:casing.focus_holder",
+          "label": "焦点物品支架",
+          "count": 1
+        },
+        {
+          "id": "gtnhlanth:casing.target_receptacle",
+          "label": "靶仓插槽",
+          "count": 4
+        },
+        {
+          "id": "gtnhlanth:casing.target_holder",
+          "label": "靶点物品支架",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 2,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10503",
+          "label": "束流输入仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3015": {
+      "name": "束流合成器",
+      "source": "MTEBeamCrafter",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/beamcrafting/MTEBeamCrafter.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 16
+        },
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "加速器屏蔽机械方块",
+          "count": 227
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 26,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10503",
+          "label": "束流输入仓",
+          "count": 2
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@10506": {
+      "name": "束流源室",
+      "source": "MTESourceChamber",
+      "sourcePath": "gtnhlanth/common/tileentity/MTESourceChamber.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "加速器屏蔽机械方块",
+          "count": 56
+        },
+        {
+          "id": "gtnhlanth:tile.casing.shielded_accelerator_glass",
+          "label": "加速器屏蔽玻璃",
+          "count": 52
+        },
+        {
+          "id": "gtnhlanth:casing.electrode",
+          "label": "电极机械方块",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10504",
+          "label": "束流输出仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14007": {
+      "name": "太空采矿模块 Mk-I",
+      "source": "TileEntityModuleMinerT1",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleMiner.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基座机械方块",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14008": {
+      "name": "太空采矿模块 Mk-II",
+      "source": "TileEntityModuleMinerT2",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleMiner.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基座机械方块",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14009": {
+      "name": "太空采矿模块 Mk-III",
+      "source": "TileEntityModuleMinerT3",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleMiner.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基座机械方块",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14004": {
+      "name": "太空组装模块 Mk-I",
+      "source": "TileEntityModuleAssemblerT1",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleAssembler.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基座机械方块",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14005": {
+      "name": "太空组装模块 Mk-II",
+      "source": "TileEntityModuleAssemblerT2",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleAssembler.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基座机械方块",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14006": {
+      "name": "太空组装模块 Mk-III",
+      "source": "TileEntityModuleAssemblerT3",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleAssembler.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基座机械方块",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15415": {
+      "name": "太阳聚变异化器",
+      "source": "MTEExoticModule",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/godforge/MTEExoticModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "tectech:gt.godforgecasing",
+          "label": "奇点强化恒星屏蔽机械方块",
+          "count": 34
+        },
+        {
+          "id": "tectech:gt.godforgecasing@3",
+          "label": "超时空强化磁约束机械方块",
+          "count": 21
+        },
+        {
+          "id": "tectech:gt.godforgecasing@2",
+          "label": "无界引力隔绝机械方块",
+          "count": 20
+        },
+        {
+          "id": "tectech:gt.godforgecasing@8",
+          "label": "简谐声子传输管道",
+          "count": 5
+        },
+        {
+          "id": "tectech:gt.godforgecasing@1",
+          "label": "天体物质引导机械方块",
+          "count": 5
+        },
+        {
+          "id": "tectech:gt.godforgecasing@4",
+          "label": "恒星能量虹吸机械方块",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15412": {
+      "name": "太阳烈焰能量锻炉",
+      "source": "MTESmeltingModule",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/godforge/MTESmeltingModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "tectech:gt.godforgecasing",
+          "label": "奇点强化恒星屏蔽机械方块",
+          "count": 36
+        },
+        {
+          "id": "tectech:gt.godforgecasing@3",
+          "label": "超时空强化磁约束机械方块",
+          "count": 21
+        },
+        {
+          "id": "tectech:gt.godforgecasing@2",
+          "label": "无界引力隔绝机械方块",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockcasings5@12",
+          "label": "海珀珍线圈方块",
+          "count": 5
+        },
+        {
+          "id": "tectech:gt.godforgecasing@1",
+          "label": "天体物质引导机械方块",
+          "count": 5
+        },
+        {
+          "id": "tectech:gt.godforgecasing@4",
+          "label": "恒星能量虹吸机械方块",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@367": {
+      "name": "太阳能板制造厂",
+      "source": "MTESolarFactory",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTESolarFactory.java",
+      "baseline": "采用T1结构；T2/T3是替代结构，不叠加收取。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@335",
+          "label": "大马士革钢框架",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 36
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 24,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@863": {
+      "name": "太阳能塔",
+      "source": "MTESolarTower",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTESolarTower.java",
+      "baseline": "采用单圈反射器（36台）；无反射器的塔体不能作为完整采热装置。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@7",
+          "label": "盐抑制机械方块",
+          "count": 66
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@11",
+          "label": "热抑制机械方块",
+          "count": 60
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@8",
+          "label": "热隔绝机械方块",
+          "count": 60
+        },
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@6",
+          "label": "太阳能塔机械方块",
+          "count": 250
+        },
+        {
+          "id": "gregtech:gt.blockmachines@864",
+          "label": "太阳能反射器",
+          "count": 36
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15414": {
+      "name": "太阳热能等离子制造机",
+      "source": "MTEPlasmaModule",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/godforge/MTEPlasmaModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "tectech:gt.godforgecasing",
+          "label": "奇点强化恒星屏蔽机械方块",
+          "count": 36
+        },
+        {
+          "id": "tectech:gt.godforgecasing@3",
+          "label": "超时空强化磁约束机械方块",
+          "count": 21
+        },
+        {
+          "id": "tectech:gt.godforgecasing@2",
+          "label": "无界引力隔绝机械方块",
+          "count": 20
+        },
+        {
+          "id": "tectech:gt.godforgecasing@8",
+          "label": "简谐声子传输管道",
+          "count": 5
+        },
+        {
+          "id": "tectech:gt.godforgecasing@1",
+          "label": "天体物质引导机械方块",
+          "count": 5
+        },
+        {
+          "id": "tectech:gt.godforgecasing@4",
+          "label": "恒星能量虹吸机械方块",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@799": {
+      "name": "物质发生器CPU",
+      "source": "MTEMassFabricator",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTEMassFabricator.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:miscutils.blockcasings@9",
+          "label": "物质发生机械方块",
+          "count": 43
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@15",
+          "label": "抑制机械方块",
+          "count": 24
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@8",
+          "label": "物质生成线圈",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15518": {
+      "name": "吸热冰箱",
+      "source": "MTEEndothermicFridge",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEEndothermicFridge.java",
+      "baseline": "采用T1防冻结构，不重复收取T2无尽冷却结构。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2@15",
+          "label": "钨钢管道方块",
+          "count": 148
+        },
+        {
+          "id": "gregtech:gt.blockcasings14@4",
+          "label": "冰箱机械方块",
+          "count": 771
+        },
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 135
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@1",
+          "label": "防冻机械方块",
+          "count": 351
+        },
+        {
+          "id": "gregtech:gt.blockframes@389",
+          "label": "木卫四冰框架",
+          "count": 146
+        },
+        {
+          "id": "gregtech:gt.sheetmetal@390",
+          "label": "深铅板金属",
+          "count": 40
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 18,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@9",
+          "label": "冷却管道",
+          "count": 51
+        },
+        {
+          "id": "gregtech:gt.blockreinforced@3",
+          "label": "钨钢强化方块",
+          "count": 148
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12712": {
+      "name": "细菌培养缸",
+      "source": "MTEBioVat",
+      "sourcePath": "bartworks/common/tileentities/multis/MTEBioVat.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 45
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 32,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9405": {
+      "name": "絮凝净化单元",
+      "source": "MTEPurificationUnitFlocculation",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationUnitFlocculation.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings9@6",
+          "label": "光滑无菌絮凝机械方块",
+          "count": 63
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@5",
+          "label": "强化无菌净水厂机械方块",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blocktintedglass",
+          "label": "染色工业玻璃（白）",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@11",
+          "label": "过滤器机械方块",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockframes@319",
+          "label": "精金框架",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@4",
+          "label": "无菌净水厂机械方块",
+          "count": 30
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32019": {
+      "name": "压缩核聚变反应堆控制电脑 Mk-I",
+      "source": "MTELargeFusionComputer1",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTELargeFusionComputer1.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@325",
+          "label": "硅岩合金框架",
+          "count": 128
+        },
+        {
+          "id": "gregtech:gt.blockcasings@6",
+          "label": "LuV机械方块",
+          "count": 1695
+        },
+        {
+          "id": "bartworks:bw_tieredglass@3",
+          "label": "镀铑钯强化硼玻璃方块",
+          "count": 93
+        },
+        {
+          "id": "goodgenerator:compactfusioncoil",
+          "label": "改良型超导线圈方块",
+          "count": 560
+        },
+        {
+          "id": "gregtech:gt.blockmachines@46",
+          "label": "LuV能源仓",
+          "count": 1,
+          "variants": "energyLuV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32020": {
+      "name": "压缩核聚变反应堆控制电脑 Mk-II",
+      "source": "MTELargeFusionComputer2",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTELargeFusionComputer2.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@328",
+          "label": "铿铀框架",
+          "count": 128
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@6",
+          "label": "聚变机械方块",
+          "count": 1695
+        },
+        {
+          "id": "bartworks:bw_tieredglass@4",
+          "label": "铱强化硼玻璃方块",
+          "count": 93
+        },
+        {
+          "id": "goodgenerator:compactfusioncoil@1",
+          "label": "压缩聚变线圈方块",
+          "count": 560
+        },
+        {
+          "id": "gregtech:gt.blockmachines@47",
+          "label": "ZPM能源仓",
+          "count": 1,
+          "variants": "energyZPM"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32021": {
+      "name": "压缩核聚变反应堆控制电脑 Mk-III",
+      "source": "MTELargeFusionComputer3",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTELargeFusionComputer3.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@129",
+          "label": "中子框架",
+          "count": 128
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@8",
+          "label": "聚变机械方块 Mk-II",
+          "count": 1695
+        },
+        {
+          "id": "bartworks:bw_tieredglass@5",
+          "label": "锇强化硼玻璃方块",
+          "count": 93
+        },
+        {
+          "id": "goodgenerator:compactfusioncoil@2",
+          "label": "进阶压缩聚变线圈方块",
+          "count": 560
+        },
+        {
+          "id": "gregtech:gt.blockmachines@48",
+          "label": "UV能源仓",
+          "count": 1,
+          "variants": "energyUV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32022": {
+      "name": "压缩核聚变反应堆控制电脑 Mk-IV",
+      "source": "MTELargeFusionComputer4",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTELargeFusionComputer4.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@394",
+          "label": "无尽催化剂框架",
+          "count": 128
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@12",
+          "label": "聚变机械方块 Mk-III",
+          "count": 1695
+        },
+        {
+          "id": "bartworks:bw_tieredglass@6",
+          "label": "中子强化硼玻璃方块",
+          "count": 93
+        },
+        {
+          "id": "goodgenerator:compactfusioncoil@3",
+          "label": "压缩聚变线圈方块 Mk-II 原型",
+          "count": 560
+        },
+        {
+          "id": "gregtech:gt.blockmachines@49",
+          "label": "UHV能源仓",
+          "count": 1,
+          "variants": "energyUHV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32023": {
+      "name": "压缩核聚变反应堆控制电脑 Mk-V",
+      "source": "MTELargeFusionComputer5",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTELargeFusionComputer5.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@397",
+          "label": "无尽框架",
+          "count": 128
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.6",
+          "label": "聚变机械方块 Mk-IV",
+          "count": 1695
+        },
+        {
+          "id": "bartworks:bw_tieredglass@7",
+          "label": "无尽强化硼玻璃方块",
+          "count": 93
+        },
+        {
+          "id": "goodgenerator:compactfusioncoil@4",
+          "label": "压缩聚变线圈方块 Mk-II 终型",
+          "count": 560
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11300",
+          "label": "UEV能源仓",
+          "count": 1,
+          "variants": "energyUEV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15513": {
+      "name": "亚马逊仓库",
+      "source": "MTEIndustrialPackager",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEIndustrialPackager.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@9",
+          "label": "仓库机械方块",
+          "count": 15
+        },
+        {
+          "id": "gregtech:gt.blockframes@32",
+          "label": "铁框架",
+          "count": 2
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 3,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings11",
+          "label": "锡物品管道方块",
+          "count": 3,
+          "variants": "itemPipe"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3008": {
+      "name": "亚稳态黑洞遏制场",
+      "source": "MTEBlackHoleCompressor",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/compressor/MTEBlackHoleCompressor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings10@11",
+          "label": "超高密度空间弯曲机械方块",
+          "count": 3671
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@12",
+          "label": "背景辐射吸收机械方块",
+          "count": 984
+        },
+        {
+          "id": "gregtech:gt.blockframes@325",
+          "label": "硅岩合金框架",
+          "count": 144
+        },
+        {
+          "id": "gregtech:gt.blockglass1@4",
+          "label": "霍金辐射重组焦点",
+          "count": 64
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15331": {
+      "name": "研究站",
+      "source": "MTEResearchStation",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/MTEResearchStation.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "tectech:gt.blockcasingstt@1",
+          "label": "电子计算机机械方块",
+          "count": 57
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@3",
+          "label": "进阶电子计算机机械方块",
+          "count": 23
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@2",
+          "label": "计算机散热风扇",
+          "count": 14
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15451",
+          "label": "物品固定容器",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学接收接口",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@751": {
+      "name": "液态氟钍反应堆",
+      "source": "MTENuclearReactor",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTENuclearReactor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:miscutils.blockcasings@12",
+          "label": "哈斯特洛依合金-N反应堆机械方块",
+          "count": 83
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@13",
+          "label": "反应堆屏蔽机械方块",
+          "count": 48
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@95",
+          "label": "消声仓（IV）",
+          "count": 4,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@14",
+          "label": "EV机器外壳",
+          "count": 4,
+          "variants": "dynamoEV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@55",
+          "label": "输入仓（IV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@65",
+          "label": "输出仓（IV）",
+          "count": 4,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14050": {
+      "name": "异星铸造塔",
+      "source": "MTEExoFoundry",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/foundry/MTEExoFoundry.java",
+      "baseline": "采用未装扩建模块的主结构；磁力底盘有3种选择。",
+      "parts": [
+        {
+          "id": "gregtech:gt.foundrycasings",
+          "label": "异星铸造塔基础机械方块",
+          "count": 485
+        },
+        {
+          "id": "gregtech:gt.blockframes@132",
+          "label": "下界合金框架",
+          "count": 224
+        },
+        {
+          "id": "gregtech:gt.blockcasings11@7",
+          "label": "黑钚物品管道方块",
+          "count": 173
+        },
+        {
+          "id": "gregtech:gt.foundrycasings@11",
+          "label": "异星铸造塔内侧虹吸机械方块",
+          "count": 282
+        },
+        {
+          "id": "gregtech:gt.foundrycasings@12",
+          "label": "异星铸造塔中央调节机械方块",
+          "count": 196
+        },
+        {
+          "id": "gregtech:gt.blockglass1@7",
+          "label": "异星铸造塔控制玻璃",
+          "count": 548
+        },
+        {
+          "id": "gregtech:gt.foundrycasings@1",
+          "label": "无限磁力塔架",
+          "count": 260,
+          "variants": "magneticChassis"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9505": {
+      "name": "元件预处理装置",
+      "source": "MTEPartProcessorModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTEPartProcessorModule.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口机械方块",
+          "count": 197
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化机械方块",
+          "count": 94
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockframes@979",
+          "label": "拉多X聚合物框架",
+          "count": 17
+        },
+        {
+          "id": "gregtech:gt.blockcasingsnh@10",
+          "label": "UEV机械方块",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@995": {
+      "name": "真空干燥炉",
+      "source": "MTEIndustrialDehydrator",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/MTEIndustrialDehydrator.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.4@10",
+          "label": "真空机械方块",
+          "count": 10
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 24,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3007": {
+      "name": "中子态素压缩机",
+      "source": "MTENeutroniumCompressor",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/compressor/MTENeutroniumCompressor.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings10@8",
+          "label": "中子稳定机械方块",
+          "count": 67
+        },
+        {
+          "id": "gregtech:gt.blockframes@325",
+          "label": "硅岩合金框架",
+          "count": 108
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@6",
+          "label": "中子机械方块",
+          "count": 241
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@7",
+          "label": "活性中子机械方块",
+          "count": 63
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 25,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15544": {
+      "name": "珠海渔场",
+      "source": "MTEIndustrialFishingPond",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEIndustrialFishingPond.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3",
+          "label": "水产机械方块",
+          "count": 167
+        },
+        {
+          "id": "gregtech:gt.blockframes@306",
+          "label": "不锈钢框架",
+          "count": 12
+        },
+        {
+          "id": "minecraft:water",
+          "label": "水",
+          "count": 40
+        },
+        {
+          "id": "gregtech:gt.sheetmetal@306",
+          "label": "不锈钢板金属",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15411": {
+      "name": "诸神之锻炉",
+      "source": "MTEForgeOfGods",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/godforge/MTEForgeOfGods.java",
+      "baseline": "采用T1主结构；第二、第三环为后续扩建，不叠加到基础材料中。",
+      "parts": [
+        {
+          "id": "tectech:gt.godforgecasing",
+          "label": "奇点强化恒星屏蔽机械方块",
+          "count": 2816
+        },
+        {
+          "id": "tectech:gt.godforgecasing@2",
+          "label": "无界引力隔绝机械方块",
+          "count": 130
+        },
+        {
+          "id": "tectech:gt.godforgecasing@4",
+          "label": "恒星能量虹吸机械方块",
+          "count": 36
+        },
+        {
+          "id": "tectech:gt.godforgecasing@3",
+          "label": "超时空强化磁约束机械方块",
+          "count": 3949
+        },
+        {
+          "id": "tectech:gt.godforgecasing@1",
+          "label": "天体物质引导机械方块",
+          "count": 272
+        },
+        {
+          "id": "tectech:tile.spatiallytranscendentgravitationallens",
+          "label": "超空间引力透镜方块",
+          "count": 9
+        },
+        {
+          "id": "tectech:gt.godforgecasing@5",
+          "label": "远程引力子流动调节器",
+          "count": 345
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@10500": {
+      "name": "煮解池",
+      "source": "MTEDigester",
+      "sourcePath": "gtnhlanth/common/tileentity/MTEDigester.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 52
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 16,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockcasings@11",
+          "label": "隔热机械方块",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@1170": {
+      "name": "装配线",
+      "source": "MTEAssemblyLine",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEAssemblyLine.java",
+      "baseline": "采用16片完整装配线，16个输入总线。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "脱氧钢机械方块",
+          "count": 44
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@9",
+          "label": "装配线外壳",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 30
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 32,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@5",
+          "label": "装配线方块",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 16,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@145",
+          "label": "数据访问仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@828": {
+      "name": "COMET - 紧凑式回旋加速器",
+      "source": "MTECyclotron",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTECyclotron.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@10",
+          "label": "回旋加速器外围机械方块",
+          "count": 121
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@9",
+          "label": "回旋加速器线圈",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@356": {
+      "name": "PCB工厂",
+      "source": "MTEPCBFactory",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/pcb/MTEPCBFactory.java",
+      "baseline": "采用T1结构；本表不含T2扩建及T3替代结构。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@335",
+          "label": "大马士革钢框架",
+          "count": 40
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@11",
+          "label": "基础光刻框架方块",
+          "count": 72
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 25,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockframes@367",
+          "label": "脉冲合金框架",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockreinforced@2",
+          "label": "塑料混凝土方块",
+          "count": 25
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9406": {
+      "name": "pH中和净化单元",
+      "source": "MTEPurificationUnitPhAdjustment",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationUnitPhAdjustment.java",
+      "baseline": "采用官方基础结构和最少必要仓口；不包含可选扩建模块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockframes@325",
+          "label": "硅岩合金框架",
+          "count": 48
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@8",
+          "label": "惰性中和净水厂机械方块",
+          "count": 134
+        },
+        {
+          "id": "gregtech:gt.blockglass1",
+          "label": "化学级玻璃",
+          "count": 18
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@7",
+          "label": "稳定化硅岩净水厂机械方块",
+          "count": 17
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 2,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    }
+  }
+}

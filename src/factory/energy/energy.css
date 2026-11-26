@@ -1,0 +1,158 @@
+/* The original foot-bar track and inset frame represent physical energy instead of utilization. */
+.energy-bar.cc-foot.cc-row {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  width: auto;
+  min-height: 16px;
+  height: 16px;
+  margin: 1px 4px 3px;
+  padding: 0 7px;
+  --tone: #f5c542;
+  --cc-foot-fill: #e4b52f;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 8px;
+  cursor: crosshair;
+}
+.energy-bar > span {
+  position: relative;
+  pointer-events: none;
+  color: #eee;
+  text-shadow: 0 1px 2px #000;
+}
+.factory-flow-board .energy-bar .resource-slot-handle {
+  width: 100%;
+  height: 100%;
+}
+.factory-flow-board[data-detail-level="glance"]
+  [data-node-glance-root]
+  > .energy-bar[data-node-energy] {
+  visibility: visible;
+  opacity: 1;
+  z-index: 5;
+}
+.energy-controls {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin-left: auto;
+  align-items: center;
+}
+.energy-power-tip {
+  flex-wrap: wrap;
+}
+.energy-power-tip .pw {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.debug-power-card {
+  width: 265px;
+  background: #23262b;
+  border: 2px solid #393d43;
+  box-shadow: 2px 3px 8px #0005;
+  color: #ddd;
+}
+.debug-power-card[data-selected] {
+  border-color: #859aaf;
+}
+.debug-power-settings {
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+.debug-power-settings label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+.debug-power-settings button[aria-pressed="true"] {
+  color: #f5c542;
+  border-color: #f5c542;
+}
+.debug-power-settings select {
+  color: #ddd;
+  background: #17191d;
+  border: 1px solid #41454d;
+}
+.debug-power-output.cc-row {
+  position: relative;
+  width: auto;
+  margin: 4px 8px 8px;
+  min-height: 32px;
+  font-size: 10px;
+  color: #f5c542;
+}
+.power-device-settings {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 5px;
+  margin: 4px;
+  font-size: 8px;
+  text-align: center;
+  color: #bec5cf;
+}
+.power-device-settings button {
+  font-size: 9px;
+  padding: 3px;
+}
+.power-device-grade {
+  margin-left: auto;
+  font-size: 10px;
+  color: #f5c542;
+  white-space: nowrap;
+}
+/* The picker key on a generator: opens the recipe browser at its fuel recipes. */
+.power-recipe-key {
+  margin: 2px 0 0;
+  padding: 2px 4px;
+  border: 1px solid #3a3f47;
+  background: #23262b;
+  color: #cfd6df;
+  font-size: 9px;
+  line-height: 13px;
+  cursor: pointer;
+}
+.power-recipe-key:hover {
+  background: #2c3037;
+  color: #fff;
+}
+.power-device-note {
+  padding: 8px;
+  font-size: 10px;
+  color: #bac1cb;
+}
+/*
+ * The electric output is text only: it has no 38 px icon column and no icon. Centre the label in the whole 38 px tile
+ * instead of inheriting the port row's icon padding and the output side's end alignment, which push it to the tile's
+ * bottom edge. The rail-scoped selector outranks .cc-row and .cc-row[data-side="output"] whichever stylesheet loads
+ * last, so the label stays centred.
+ */
+.cc-rail[data-side="output"] .power-device-electric-output.cc-row {
+  padding: 0 5px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  text-align: center;
+  color: #f5c542;
+  font-size: 11px;
+}
+/*
+ * Every slot of a power device is a power or fuel connection point, so it carries the crosshair the board uses for
+ * wiring instead of the card's hand. A handle that cannot start a wire, because an item is held, loses the
+ * connectionindicator class and with it React Flow's crosshair; the cursor is set here so those slots keep it too.
+ * The handle selector outranks the board's .resource-slot-handle pointer rule and does not reach other cards.
+ */
+.power-device-card .cc-row[data-side="input"],
+.power-device-card .cc-row .resource-slot-handle {
+  cursor: crosshair;
+}
+
+.energy-controls .energy-amp-editor {
+  width: 76px;
+}

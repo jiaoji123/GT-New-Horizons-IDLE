@@ -1,0 +1,93 @@
+// GregTech main pipe registry, matching docs/GTNH管道与电线传输参数表.md.
+import catalog from "./transport-catalog.json";
+import type { IndexedResource } from "../../items/types";
+import type { Inventory, Stack } from "../../inventory/model";
+import { putInto } from "../containers/chests/chest-transfer";
+import type { Wire } from "./model";
+
+export const MAX_ITEM_RATE = 32768;
+export const MAX_FLUID_RATE = 20000000;
+export const MAX_WIRE_VOLTAGE = 2147483640;
+export const MAX_WIRE_AMPS = 16000000;
+export const MAX_WIRE_POWER = MAX_WIRE_VOLTAGE * MAX_WIRE_AMPS;
+export type WirePowerLimit = { voltage: number; amps: number };
+export type TransportDevice = {
+  kind: "item" | "fluid" | "power";
+  rate: number;
+  powerLimit?: WirePowerLimit;
+};
+const tiers = ["ULV", "LV", "MV", "HV", "EV", "IV", "LuV", "ZPM", "UV", "UHV", "UEV", "UIV", "UMV", "UXV", "MAX"];
+const devices = new Map<number, TransportDevice>();
+for (const row of catalog) {
+  if (row.kind === "item") {
+    const divisors = row.tinySmall ? [16, 8, 4, 2, 1] : [4, 2, 1];
+    row.ids!.forEach((id, index) => {
+      const divisor = divisors[index % divisors.length];
+      const slots = Math.max(Math.floor(row.slots! / divisor), 1);
+      const seconds = Math.max(Math.floor(divisor / row.slots!), 1);
+      devices.set(id, { kind: "item", rate: slots * 64 / seconds });
+    });
+  } else if (row.kind === "fluid") {
+    const base = row.capacity!;
+    const rates = row.explicitRates ?? [
+      Math.floor(base / 6) * 20, Math.floor(base / 3) * 20, base * 20,
+      base * 40, base * 80, base * 80, Math.floor(base / 3) * 180,
+    ];
+    row.ids!.forEach((id, index) => devices.set(id, { kind: "fluid", rate: rates[index] }));
+  } else {
+    const voltage = row.tier === "MAX" ? MAX_WIRE_VOLTAGE : 8 * 4 ** tiers.indexOf(row.tier!);
+    const multipliers = [1, 2, 4, 8, 12, 16];
+    for (let index = 0; index < (row.cable ? 12 : 6); index++) {
+      const amps = row.amps! * multipliers[index % 6];
+      devices.set(row.startId! + index, { kind: "power", rate: voltage * amps * 20, powerLimit: { voltage, amps } });
+    }
+  }
+}
+export function transportDevice(resource: IndexedResource): TransportDevice | undefined {
+  if (resource.kind !== "item") return;
+  const match = /^gregtech:gt\.blockmachines@(\d+)$/.exec(resource.id);
+  return match ? devices.get(Number(match[1])) : undefined;
+}
+export function validWirePower(value: unknown): value is WirePowerLimit {
+  const limit = value as WirePowerLimit | undefined;
+  return !!limit && Number.isInteger(limit.voltage) && limit.voltage >= 0 && limit.voltage <= MAX_WIRE_VOLTAGE &&
+    Number.isInteger(limit.amps) && limit.amps >= 0 && limit.amps <= MAX_WIRE_AMPS;
+}
+export function validWireDevice(value: unknown) {
+  const stack = value as Stack | undefined;
+  return !!stack && stack.count === 1 && !!stack.resource && !!transportDevice(stack.resource);
+}
+export function installWireTransport(wire: Wire, bag: Inventory, kind: string | undefined, fromBag?: number) {
+  if (!wire.data) throw new Error("连线已不存在");
+  if (fromBag !== undefined && (!Number.isInteger(fromBag) || fromBag < 0 || fromBag >= bag.slots.length))
+    throw new Error("背包槽位无效");
+  const stack = fromBag === undefined ? bag.held : bag.slots[fromBag];
+  const device = stack && transportDevice(stack.resource);
+  if (!stack || !device) throw new Error("请从背包拿起或拖入 GregTech 管道或线缆");
+  if (device.kind !== kind) throw new Error("物品管道、流体管道和线缆需要对应连线类型");
+  if (wire.data.transport?.resource.id === stack.resource.id) return {
+    wire: { ...wire, data: { ...wire.data, rate: device.rate,
+      unit: device.kind === "power" ? "/t" as const : "/s" as const, powerLimit: device.powerLimit } },
+    inventory: bag,
+  };
+  const remaining = stack.count > 1 ? { ...stack, count: stack.count - 1 } : null;
+  let slots = bag.slots;
+  let held = fromBag === undefined ? remaining : bag.held;
+  if (fromBag !== undefined) {
+    slots = [...slots];
+    slots[fromBag] = remaining;
+  }
+  if (wire.data.transport) {
+    const returned = putInto(slots, wire.data.transport);
+    if (returned.rest) {
+      if (held) throw new Error("背包需要空位以取回原管道或线缆");
+      held = returned.rest;
+    }
+    slots = returned.slots;
+  }
+  return {
+    wire: { ...wire, data: { ...wire.data, rate: device.rate, unit: device.kind === "power" ? "/t" as const : "/s" as const,
+      transport: { resource: structuredClone(stack.resource), count: 1 }, powerLimit: device.powerLimit } },
+    inventory: { ...bag, slots, held },
+  };
+}

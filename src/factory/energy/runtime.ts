@@ -1,0 +1,558 @@
+import { captureProduction } from "../overview/production-meter";
+import { cropManagerPower } from "../agriculture/breeding/crop-manager";
+import { farmPower } from "../agriculture/breeding/industrial-farm";
+import { originalMachineRun } from "./machine-rules";
+import { machineInputCapacity } from "../machines/liquid-air-hatch";
+import { advanceSharedRecipe } from "../machines/shared-recipes";
+import { factoryOwners } from "../../ae/networks/factory-links";
+import { packPowerSide, spendFactoryEnergy } from "../packs/factory-energy";
+import {
+  electricInput,
+  electricOutput,
+  advanceGenerator,
+  defaultPowerDevice,
+  powerDeviceKind,
+} from "./power-devices";
+import { blastHeatAvailable, blastHeatRequired, blastHeatShortage } from "./blast-heat";
+import { productionEnergy, type ProductionDraw } from "./production-power";
+import { machineParallelLimit } from "./machine-behavior";
+import { calculateElectricRound, electricBatchLimit, electricRoundVoltageFits, recipeVoltageLimit } from "./overclock";
+import { publishPowerFlows, type PowerFlow } from "./network-status";
+import {
+  finishMachineRound,
+  machineRoundCapacity,
+  startMachineRound,
+  machineOutputCapacity,
+  machinePorts,
+  machineSlotKey,
+  type MachineRecipeState,
+} from "../machines/machine-recipes";
+import type { BoardNode } from "../board/node-types";
+import { readPort, wireStillFits, type Wire } from "../wires/model";
+import {
+  isElectricMachine,
+  VOLTAGES,
+  electricRecipeMap,
+  electricRecipeStats,
+  electricMachineDefinition,
+  energyAmps,
+  suppliesGlobalPower,
+  type EnergyState,
+} from "./model";
+function supported(runtime: MachineRecipeState, itemId?: string) {
+  const r = runtime.recipe;
+  const stats = electricRecipeStats(runtime, itemId),
+    definition = electricMachineDefinition(itemId);
+  return (
+    !!definition?.recipeMaps.includes(electricRecipeMap(runtime) ?? "") &&
+    stats.eut > 0 &&
+    Number.isFinite(stats.eut) &&
+    Number.isFinite(stats.durationTicks) &&
+    stats.durationTicks >= 1 &&
+    r.outputs.length > 0 &&
+    r.inputs.every((x) => (x.chance ?? 1) === 1) &&
+    [...r.inputs, ...r.outputs].every(
+      (x) =>
+        ["item", "fluid"].includes(x.kind) &&
+        x.amount > 0 &&
+        Number.isFinite(x.amount) &&
+        (x.kind !== "item" || Number.isInteger(x.amount)) &&
+        Number.isFinite(x.chance ?? 1) &&
+        (x.chance ?? 1) >= 0 &&
+        (x.chance ?? 1) <= 1 &&
+        (x.consumeChance ?? 1) === 1,
+    )
+  );
+}
+const hasInputs = (r: MachineRecipeState) =>
+  machinePorts(r.recipe.inputs).every((x) => (r.inputs[machineSlotKey(x)] ?? 0) >= x.amount);
+const outputRoom = (r: MachineRecipeState) =>
+  machinePorts(r.recipe.outputs).every(
+    (x) =>
+      (r.outputs[machineSlotKey(x)] ?? 0) + x.amount * (r.processing?.batches ?? 1) <= machineOutputCapacity(r, x),
+  );
+export function electricRoundPreview(
+  runtime: MachineRecipeState,
+  energy: EnergyState,
+  itemId?: string,
+  coilId?: string,
+  copies = 1,
+) {
+  const base = electricRecipeStats(runtime, itemId);
+  if (runtime.processing)
+    return {
+      batches: runtime.processing.batches ?? 1,
+      round: runtime.processing.round ?? {
+        durationTicks: base.durationTicks,
+        eut: base.eut * (runtime.processing.batches ?? 1),
+        overclocks: 0,
+        heatOverclocks: 0,
+      },
+    };
+  const required = blastHeatRequired(runtime.recipe, itemId);
+  const available = blastHeatAvailable(itemId, coilId, energy.tier);
+  const batches =
+    base.eut > 0
+      ? machineRoundCapacity(
+          runtime,
+          Math.min(
+            machineParallelLimit(itemId, energy.tier, copies, runtime.recipe, energy, coilId),
+            electricBatchLimit(base.eut, energy, itemId, required, available, runtime.recipe, coilId),
+          ),
+        )
+      : 0;
+  return {
+    batches,
+    round: calculateElectricRound(base, energy, batches || 1, itemId, required, available, coilId, copies),
+  };
+}
+
+export function electricStatus(
+  runtime: MachineRecipeState | undefined,
+  energy: EnergyState,
+  itemId?: string,
+  coilId?: string,
+  copies = 1,
+  liquidAirHatch = false,
+) {
+  if (!runtime) return "选择配方";
+  const stats = electricRecipeStats(runtime, itemId);
+  if (!(stats.eut > 0)) return "缺少电力加工参数";
+  if (!supported(runtime, itemId)) return "此配方暂不支持加工";
+  if (
+    blastHeatShortage(
+      blastHeatRequired(runtime.recipe, itemId),
+      blastHeatAvailable(itemId, coilId, energy.tier),
+    )
+  )
+    return "炉温不足";
+  if (originalMachineRun(runtime.recipe, energy, itemId, coilId)?.report.state === "over-tier") return "电压或结构等级不足";
+  if (!originalMachineRun(runtime.recipe, energy, itemId, coilId) && stats.eut > recipeVoltageLimit(energy, itemId)) return "电压不足";
+  if (machinePorts(runtime.recipe.inputs).some((x) => x.amount > machineInputCapacity(x, liquidAirHatch)))
+    return "单批材料超过缓存容量";
+  if (machinePorts(runtime.recipe.outputs).some((x) => x.amount > machineOutputCapacity(runtime, x)))
+    return "单批产出超过缓存容量";
+  if (!outputRoom(runtime)) return "输出缓存已满";
+  if (!runtime.processing && !hasInputs(runtime)) return "等待材料";
+  const { batches, round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
+  if (!originalMachineRun(runtime.recipe, energy, itemId, coilId) && !electricRoundVoltageFits(stats.eut, energy.tier, round, itemId, recipeVoltageLimit(energy, itemId))) return "电压不足";
+  if (
+    !batches ||
+    energy.stored + 1e-8 < round.eut ||
+    VOLTAGES[energy.tier] * energyAmps(energy) < round.eut
+  )
+    return "缺电暂停";
+  return "正在加工";
+}
+// One logical GT tick: reserve inputs once, then pay for precisely the work performed.
+export function advanceElectric(
+  runtime: MachineRecipeState | undefined,
+  energy: EnergyState,
+  random: () => number = Math.random,
+  itemId?: string,
+  copies = 1,
+  coilId?: string,
+  liquidAirHatch = false,
+): { runtime: MachineRecipeState | undefined; energy: EnergyState; shutdown?: true } {
+  // Inputs are already reserved: restarting repeats the work, never the material debit.
+  if (runtime?.processing) {
+    const { round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
+    const work = Math.min(1 / 20, Math.max(0, round.durationTicks / 20 - runtime.processing.progressSeconds));
+    if (work > 0 && energy.stored + 1e-8 < round.eut * 20 * work)
+      return { runtime: { ...runtime, processing: { ...runtime.processing, progressSeconds: 0 } },
+        energy: { ...energy, stored: 0 }, shutdown: true };
+  }
+  if (!runtime || electricStatus(runtime, energy, itemId, coilId, copies, liquidAirHatch) !== "正在加工")
+    return { runtime, energy };
+  const { batches, round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
+  let next = runtime;
+  if (!next.processing) {
+    next = startMachineRound(next, batches, { ...electricRecipeStats(runtime, itemId), round });
+  }
+  const duration = round.durationTicks / 20;
+  const work = Math.min(1 / 20, Math.max(0, duration - next.processing!.progressSeconds));
+  const progress = next.processing!.progressSeconds + work;
+  const remaining = Math.max(0, energy.stored - round.eut * 20 * work);
+  if (progress + 1e-8 >= duration) {
+    next = finishMachineRound(next, random);
+  } else next = { ...next, processing: { ...next.processing!, progressSeconds: progress } };
+  return { runtime: next, energy: { ...energy, stored: remaining } };
+}
+// Snapshot source budgets before transfers. Newly received EU cannot circulate again in the same tick.
+export function stepEnergy(
+  nodes: BoardNode[],
+  edges: Wire[],
+  ticks: number,
+  turn: number,
+  draws?: ReadonlyMap<string, ProductionDraw>,
+  showFlows = true,
+  globalSupply = nodes.some((node) => node.type === "machine" && suppliesGlobalPower(node.data.debugPower)),
+): BoardNode[] {
+  if (!ticks) return nodes;
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const owners = factoryOwners(nodes);
+  const totals = new Map<
+    string,
+    { amount: number; problem: string; source: string; target: string }
+  >();
+  let changed = false;
+  for (let tick = 0; tick < ticks; tick++) {
+    for (const [id, node] of byId) {
+      if (node.type !== "machine" || !powerDeviceKind(node.data.machineItemId)) continue;
+      const old = node.data.powerDevice,
+        next = advanceGenerator(old ?? defaultPowerDevice(node.data.machineItemId!));
+      if (next !== old) {
+        byId.set(id, captureProduction(node, () => ({ ...node, data: { ...node.data, powerDevice: next } })));
+        changed = true;
+      }
+    }
+    const sourceBudget = new Map<string, number>(),
+      targetBudget = new Map<string, number>();
+    const directTargets = globalSupply ? new Set<string>() : undefined;
+    for (const node of byId.values()) {
+      if (node.type === "trash") {
+        targetBudget.set(node.id, Infinity);
+        continue;
+      }
+      if (node.type === "pack") {
+        // A packed factory is its own power port: its EU/t is what it draws, or what its generators make on top.
+        const pack = node.data.pack;
+        const side = packPowerSide(pack);
+        if (side === "input") {
+          directTargets?.add(node.id);
+          if (globalSupply && pack.energy < pack.energyCapacity) {
+            byId.set(node.id, { ...node, data: { ...node.data, pack: { ...pack, energy: pack.energyCapacity } } });
+            changed = true;
+          }
+          if (!globalSupply) targetBudget.set(node.id, Math.max(pack.euT, pack.energyCapacity / 800));
+        }
+        else if (side === "output") {
+          const output = -(pack.simulation ?? pack).euT;
+          sourceBudget.set(node.id, Math.min(output, Math.max(0, pack.energy)));
+        }
+        continue;
+      }
+      if (node.type === "power") {
+        sourceBudget.set(node.id, Math.max(0, node.data.stored));
+        targetBudget.set(node.id, VOLTAGES[node.data.tier] ?? 32);
+        continue;
+      }
+      if (node.type === "plant" && node.data.industrialFarm?.built) {
+        const farm = node.data.industrialFarm, input = farmPower(farm);
+        if (globalSupply) {
+          directTargets?.add(node.id);
+          if (input.stored < input.capacity) {
+            byId.set(node.id, { ...node, data: { ...node.data, industrialFarm: { ...farm, stored: input.capacity } } });
+            changed = true;
+          }
+        } else targetBudget.set(node.id, VOLTAGES[input.tier] * input.amps);
+        continue;
+      }
+      if (node.type === "plant" && node.data.cropManager) {
+        const input = cropManagerPower(node.data.cropManager);
+        if (globalSupply) {
+          directTargets?.add(node.id);
+          if (input.stored < input.capacity) {
+            byId.set(node.id, { ...node, data: { ...node.data, cropManager: { ...node.data.cropManager, stored: input.capacity } } });
+            changed = true;
+          }
+        } else targetBudget.set(node.id, VOLTAGES[input.tier]);
+        continue;
+      }
+      if (node.type !== "machine") continue;
+      const output = electricOutput(node),
+        input = electricInput(node, draws?.get(node.id));
+      if (output)
+        sourceBudget.set(
+          node.id,
+          output.active
+            ? Math.min(
+                VOLTAGES[output.tier] * output.amps,
+                output.outputLimit ?? Infinity,
+                output.infinite ? Infinity : Math.max(0, output.stored - output.reserve),
+              )
+            : 0,
+        );
+      if (!input?.active) continue;
+      if (!globalSupply) {
+        targetBudget.set(node.id, VOLTAGES[input.tier] * input.amps);
+        continue;
+      }
+      // Supply the local buffer before resolving cables so connected generators keep their EU.
+      directTargets?.add(node.id);
+      if (input.stored >= input.capacity) continue;
+      const deviceKind = powerDeviceKind(node.data.machineItemId);
+      const device = node.data.powerDevice ??
+        (deviceKind ? defaultPowerDevice(node.data.machineItemId!) : undefined);
+      byId.set(node.id, {
+        ...node,
+        data: device
+          ? { ...node.data, powerDevice: { ...device, stored: input.capacity } }
+          : { ...node.data, energy: { ...productionEnergy(node.data), stored: input.capacity } },
+      });
+      changed = true;
+    }
+    for (let n = 0; n < edges.length; n++) {
+      const edge = edges[(n + turn + tick) % edges.length];
+      const from = byId.get(edge.source),
+        to = byId.get(edge.target);
+      if (!from || !to || readPort(from, edge.sourceHandle)?.resource.kind !== "power") continue;
+      const fromPack = from.type === "pack",
+        toPack = to.type === "pack",
+        toTrash = to.type === "trash";
+      if (!fromPack && from.type !== "machine" && from.type !== "power") continue;
+      if (!toPack && !toTrash && to.type !== "machine" && to.type !== "power" && to.type !== "plant") continue;
+      const flow = totals.get(edge.id) ?? {
+        amount: 0,
+        problem: "",
+        source: from.id,
+        target: to.id,
+      };
+      totals.set(edge.id, flow);
+      if (directTargets?.has(to.id)) {
+        flow.problem = "";
+        continue;
+      }
+      const source = fromPack
+          ? {
+              capacity: 0,
+              stored: 0,
+              reserve: 0,
+              infinite: false,
+              active: true,
+              tier: 0,
+              amps: 0,
+            }
+          : from.type === "power"
+            ? {
+                tier: from.data.tier,
+                amps: 1,
+                capacity: (VOLTAGES[from.data.tier] ?? 32) * 64,
+                stored: from.data.stored,
+                reserve: 0,
+                active: from.data.stored > 0,
+              }
+            : electricOutput(from),
+        target = toPack
+          ? {
+              capacity: (to.type === "pack" && to.data.pack.energyCapacity) || 0,
+              stored: (to.type === "pack" && to.data.pack.energy) || 0,
+              reserve: 0,
+              active: true,
+              tier: 0,
+              amps: 0,
+            }
+          : toTrash
+            ? {
+                capacity: Infinity,
+                stored: 0,
+                reserve: 0,
+                active: true,
+                tier: 0,
+                amps: 0,
+              }
+            : to.type === "power"
+              ? {
+                  tier: to.data.tier,
+                  amps: 1,
+                  capacity: (VOLTAGES[to.data.tier] ?? 32) * 64,
+                  stored: to.data.stored,
+                  reserve: 0,
+                  active: true,
+                }
+              : to.type === "plant" ? (to.data.industrialFarm ? farmPower(to.data.industrialFarm) :
+                to.data.cropManager && cropManagerPower(to.data.cropManager))
+              : electricInput(to, draws?.get(to.id));
+      if (!source || !target || !wireStillFits(edge, (id) => byId.get(id))) {
+        flow.problem = "端口已变化";
+        continue;
+      }
+      if (!source.active || !target.active) {
+        flow.problem = "设备已关闭或未安装电池";
+        continue;
+      }
+      // A packed factory has no voltage of its own: any power line may feed it, and its own output feeds any line.
+      if (!fromPack && !toPack && !toTrash && source.tier !== target.tier) {
+        flow.problem = source.tier > target.tier ? "过压，拒绝传输" : "电压不匹配，需要变压器";
+        continue;
+      }
+      const limit = edge.data?.powerLimit;
+      const receivingVoltage = (toPack || toTrash) && limit ? limit.voltage : VOLTAGES[target.tier];
+      const packetVoltage = fromPack ? receivingVoltage : VOLTAGES[source.tier];
+      if (limit && packetVoltage > limit.voltage) {
+        flow.problem = "超过线缆额定电压";
+        continue;
+      }
+      const wirePower = limit ? Math.min((edge.data?.rate ?? 0) / 20, packetVoltage * limit.amps) : (edge.data?.rate ?? 0) / 20;
+      const available = sourceBudget.get(from.id) ?? 0,
+        accepted = targetBudget.get(to.id) ?? 0;
+      const amount = Math.min(
+        available,
+        accepted,
+        wirePower,
+        target.capacity - target.stored,
+      );
+      if (!(amount > 0)) {
+        flow.problem = !edge.data?.rate
+          ? "连线已暂停"
+          : target.stored >= target.capacity
+            ? "接收端电量已满"
+            : !available
+              ? "输出能力或电源缓存不足"
+              : "输入电流达到上限";
+        continue;
+      }
+      sourceBudget.set(from.id, available - amount);
+      targetBudget.set(to.id, accepted - amount);
+      if (fromPack) {
+        const pack = from.type === "pack" ? from.data.pack : undefined;
+        if (pack)
+          byId.set(from.id, {
+            ...from,
+            data: { ...from.data, pack: { ...pack, energy: Math.max(0, pack.energy - amount) } },
+          });
+      } else if (from.type === "power")
+        byId.set(from.id, {
+          ...from,
+          data: { ...from.data, stored: Math.max(0, from.data.stored - amount) },
+        });
+      else if (from.type === "machine" && from.data.nonRecipe) {
+        const energy = from.data.energy ?? {
+          tier: source.tier,
+          stored: source.stored,
+          amps: source.amps,
+        };
+        byId.set(from.id, {
+          ...from,
+          data: {
+            ...from.data,
+            energy: { ...energy, stored: Math.max(0, energy.stored - amount) },
+          },
+        });
+      } else if (!source.infinite)
+        byId.set(from.id, {
+          ...from,
+          data: {
+            ...from.data,
+            powerDevice: {
+              ...from.data.powerDevice!,
+              stored: from.data.powerDevice!.stored - amount,
+            },
+          },
+        });
+      const latest = byId.get(to.id)!;
+      if (latest.type === "trash") {
+        flow.amount += amount;
+        flow.problem = "";
+        changed = true;
+        continue;
+      }
+      if (latest.type === "pack") {
+        byId.set(to.id, {
+          ...latest,
+          data: {
+            ...latest.data,
+            pack: {
+              ...latest.data.pack,
+              energy: Math.min(target.capacity, latest.data.pack.energy + amount),
+            },
+          },
+        });
+        flow.amount += amount;
+        flow.problem = "";
+        changed = true;
+        continue;
+      }
+      if (latest.type === "power") {
+        byId.set(to.id, {
+          ...latest,
+          data: {
+            ...latest.data,
+            stored: Math.min(target.capacity, latest.data.stored + amount),
+          },
+        });
+        flow.amount += amount;
+        flow.problem = "";
+        changed = true;
+        continue;
+      }
+      if (latest.type === "plant" && latest.data.industrialFarm) {
+        byId.set(to.id, { ...latest, data: { ...latest.data, industrialFarm: {
+          ...latest.data.industrialFarm, stored: Math.min(target.capacity, target.stored + amount),
+        } } });
+        flow.amount += amount;
+        flow.problem = "";
+        changed = true;
+        continue;
+      }
+      if (latest.type === "plant" && latest.data.cropManager) {
+        byId.set(to.id, { ...latest, data: { ...latest.data, cropManager: {
+          ...latest.data.cropManager, stored: Math.min(target.capacity, target.stored + amount),
+        } } });
+        flow.amount += amount;
+        flow.problem = "";
+        changed = true;
+        continue;
+      }
+      if (latest.type !== "machine") continue;
+      if (latest.data.powerDevice)
+        byId.set(to.id, {
+          ...latest,
+          data: {
+            ...latest.data,
+            powerDevice: {
+              ...latest.data.powerDevice,
+              stored: Math.min(target.capacity, target.stored + amount),
+            },
+          },
+        });
+      else {
+        const energy = productionEnergy(latest.data);
+        byId.set(to.id, {
+          ...latest,
+          data: {
+            ...latest.data,
+            energy: { ...energy, stored: Math.min(target.capacity, target.stored + amount) },
+          },
+        });
+      }
+      flow.amount += amount;
+      flow.problem = "";
+      changed = true;
+    }
+    for (const [id, node] of byId) {
+      if (
+        node.type !== "machine" ||
+        node.data.aePatterns?.mode === "ae" ||
+        node.data.nonRecipePaused || node.data.powerShutdown ||
+        !isElectricMachine(node.data.machineItemId)
+      )
+        continue;
+      const measured = captureProduction(node, () => {
+        const previous = productionEnergy(node.data);
+        const advanced = spendFactoryEnergy(node, previous, byId, owners, (available) => {
+          const step = advanceSharedRecipe(node.data, (runtime) =>
+            advanceElectric(runtime, available, Math.random, node.data.machineItemId,
+                node.data.aePatterns?.copies, node.data.blastCoilId, node.data.liquidAirHatch));
+          return { data: step.result.shutdown ? { ...step.data, powerShutdown: true as const, nonRecipePaused: true } : step.data, energy: step.result.energy };
+        });
+        const needsPowerUpdate = node.data.energy && node.data.energy !== previous;
+        if (advanced.data === node.data && advanced.energy === previous && !needsPowerUpdate) return node;
+        return { ...node, data: { ...advanced.data, energy: advanced.energy } };
+        });
+      if (measured === node) continue;
+      byId.set(id, measured);
+      changed = true;
+    }
+  }
+  const status = new Map<string, PowerFlow>();
+  for (const [id, flow] of totals)
+    status.set(id, {
+      eut: flow.amount / ticks,
+      problem: flow.amount ? "" : flow.problem,
+      source: flow.source,
+      target: flow.target,
+    });
+  if (showFlows) publishPowerFlows(status);
+  return changed ? nodes.map((node) => byId.get(node.id)!) : nodes;
+}

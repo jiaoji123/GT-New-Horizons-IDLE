@@ -1,0 +1,77 @@
+import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
+import { activateImportedStack } from "../imported-stack";
+import { EBF_ITEM } from "../../energy/model";
+import type { BoardNode } from "../../board/node-types";
+import type { Inventory } from "../../../inventory/model";
+import type { IndexedResource } from "../../../items/types";
+import { orderUses } from "../../../ae/crafting/assembler";
+import { isBlastCoil } from "../../energy/blast-heat";
+import { energyHatchTier, productionEnergy } from "../../energy/production-power";
+import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
+import { constructionParts, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
+import type { MachineNode } from "../MachineCard";
+
+export function buildMachine(node: MachineNode, inventory: Inventory, choices: Record<string, string>, debug = false) {
+  const progress = node.data.pendingConstruction;
+  const info = node.data.nonRecipe;
+  const firebox = info && railcraftFirebox(node.data.machineItemId);
+  const layout = firebox && railcraftLayout(progress === true
+    ? { size: choices.size, pressure: choices.pressure } : info?.settings);
+  const settings = layout && firebox
+    ? { ...info?.settings, size: layout.size.key, pressure: layout.pressure.key, firebox,
+      fuel: firebox === "liquid" ? "Creosote Oil" : "Coal" }
+    : undefined;
+  const requirements = constructionParts(node.data.machineItemId, node.data.importedCopies, settings);
+  if (!progress || !requirements) return "这张卡片无法提交搭建";
+  const selected = requirements.map((part) => resolveConstructionPart(part, progress,
+    Object.hasOwn(choices, part.id) ? choices[part.id] : undefined));
+  const next = debug
+    ? { inventory, progress: undefined, submitted: Object.fromEntries(selected.map((part) => [part.id, part.count])) }
+    : submitConstruction(inventory, selected, progress);
+  if (!next) return "背包没有可提交的部件";
+  const built: BoardNode = !next.progress && node.data.machineItemId === WATER_TANK_WALL_ITEM
+    ? { ...node, type: "water", data: { title: node.data.title, water: createWater() } }
+    : { ...node, data: activateImportedStack({ ...node.data, ...(settings && info ? { nonRecipe: { ...info, settings } } : {}), pendingConstruction: next.progress, ...(next.progress ? {} : {
+      blastCoilId: node.data.machineItemId === EBF_ITEM ? Object.keys(next.submitted).find(isBlastCoil) : undefined,
+      installedStructure: layout ? undefined : Object.fromEntries(requirements.map((part, index) => [part.id, selected[index].id])),
+    }) }) };
+  return { node: built, inventory: next.inventory, complete: next.progress === undefined };
+}
+
+/** Complete imported blueprints using the chosen hatch voltage from the source plan. */
+export function debugSubmitBlueprint(node: MachineNode, inventory: Inventory): BoardNode | string {
+  const ready: MachineNode = { ...node, data: activateImportedStack({ ...node.data, awaitingDevice: undefined }) };
+  if (!ready.data.pendingConstruction) return ready;
+  const choices: Record<string, string> = {};
+  const tier = ready.data.importedTier;
+  if (tier !== undefined) {
+    for (const part of constructionParts(ready.data.machineItemId) ?? []) {
+      if (energyHatchTier(part.id) === undefined) continue;
+      const hatch = [part, ...(part.options ?? [])].find((option) => energyHatchTier(option.id) === tier);
+      if (!hatch) return `${ready.data.title}没有对应电压等级的能源仓`;
+      choices[part.id] = hatch.id;
+    }
+  }
+  const result = buildMachine(ready, inventory, choices, true);
+  return typeof result === "string" ? result : result.node;
+}
+
+export function swapMachinePart(node: MachineNode, inventory: Inventory, world: readonly BoardNode[],
+  key: string, replacementId: string, old: IndexedResource) {
+  const part = constructionParts(node.data.machineItemId, node.data.aePatterns?.copies)?.find((entry) => entry.id === key);
+  const replacement = part?.options?.find((entry) => entry.id === replacementId);
+  if (node.data.pendingConstruction || !part || !replacement || old.id === replacementId ||
+    installedVariant(part, node.data.installedStructure, node.data.blastCoilId)?.id !== old.id)
+    return "当前部件已改变或无法替换";
+  if (node.data.machineRecipe?.processing || world.some((entry) =>
+    entry.type === "ae" && entry.data.ae.orders?.some((order) => orderUses(order, node.id))))
+    return "请等当前加工和 AE 订单完成后再替换";
+  const next = replaceConstructionPart(inventory, { ...replacement, count: part.count }, { resource: old, count: part.count });
+  if (typeof next === "string") return next;
+  const installedStructure = { ...node.data.installedStructure, [key]: replacementId };
+  const data = { ...node.data, installedStructure,
+    ...(energyHatchTier(key) !== undefined ? { energy: productionEnergy({ ...node.data, installedStructure }) } : {}),
+    ...(node.data.machineItemId === EBF_ITEM && isBlastCoil(replacementId) ? { blastCoilId: replacementId } : {}),
+  };
+  return { node: { ...node, data }, inventory: next };
+}

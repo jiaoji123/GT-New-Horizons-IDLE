@@ -1,0 +1,6 @@
+.factory-link-card .machine-recipe-picker { position: relative; }
+
+.factory-link-picker { width: min(520px, 90vw); }
+.factory-link-picker header { display: flex; justify-content: space-between; }
+.factory-link-picker > input { width: 100%; margin: 10px 0; }
+.factory-link-picker > div { display: grid; max-height: 55vh; overflow: auto; gap: 4px; }

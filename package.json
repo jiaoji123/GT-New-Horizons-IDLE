@@ -1,0 +1,33 @@
+{
+  "name": "gt-new-horizons-idle",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3400 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 3400",
+    "pack:icons": "node tools/pack-icons.cjs",
+    "build:dedicated": "node tools/build-dedicated.mjs",
+    "pack:portable": "node tools/pack-portable.mjs",
+    "verify:icons": "node tools/pack-icons.cjs --verify-only",
+    "start": "node tools/start.mjs",
+    "verify:data": "node tools/verify-data.mjs"
+  },
+  "dependencies": {
+    "@xyflow/react": "12.10.2",
+    "lucide-react": "^1.16.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "skinview3d": "3.4.2",
+    "three": "0.156.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
+    "typescript": "^5",
+    "vite": "8.0.13"
+  }
+}

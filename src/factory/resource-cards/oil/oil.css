@@ -1,0 +1,89 @@
+/* The oil card keeps the clean-card header, picture, output rail and count, like a vein card without the ore panel. */
+.oil-card {
+  grid-template-columns: minmax(0, 1fr) 160px;
+  min-height: 200px;
+}
+.oil-card > .cc-pic {
+  grid-column: 1;
+}
+.oil-card > .cc-rail[data-side="output"] {
+  grid-column: 2;
+}
+.oil-card .cc-key {
+  padding: 0;
+  border: 0;
+}
+.oil-count::before {
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: -0.6px;
+}
+.oil-card .nrw-port {
+  cursor: pointer;
+}
+.oil-card img {
+  display: block;
+  flex: none;
+  max-width: none;
+  image-rendering: pixelated;
+}
+.oil-collect {
+  width: 100%;
+  height: 24px;
+  margin: 4px 0;
+  font-size: 11px;
+  padding: 1px 4px;
+}
+.oil-collect:disabled {
+  color: var(--cc-muted);
+  cursor: default;
+}
+.oil-card[data-pump-ready]:hover {
+  outline: 1px solid #6fa6dc;
+}
+.oil-pump-status {
+  grid-column: 1/-1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--cc-edge);
+  color: var(--cc-muted);
+  font-size: 9px;
+  line-height: 13px;
+}
+.oil-pump-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  flex: none;
+}
+.oil-pump-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.oil-pump-words > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.oil-message {
+  width: 100%;
+  color: #c9c3a4;
+}
+.oil-pump-switch {
+  padding: 3px 6px;
+  font-size: 9px;
+  flex: none;
+}
+.oil-pump-switch[aria-pressed="true"] {
+  color: #9ccea7;
+}

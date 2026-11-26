@@ -1,0 +1,114 @@
+{
+  "entry": "tools/machine-rules-entry.ts",
+  "adaptation": "Actual buffer-limited runtimeParallels injected into getMachineParallelMultiplier before overclocking",
+  "files": [
+    {
+      "file": "src/lib/machines/data/tgs-trees.json",
+      "sha256": "1d8ae839113bf9f976f649dd21edd8175be70dc164246927e63d2486bb553b08"
+    },
+    {
+      "file": "src/lib/machines/formula-lines.ts",
+      "sha256": "141497a0bb046d91d866617badbfb50bb53ef26a71dde9258ed829e226f91591"
+    },
+    {
+      "file": "src/lib/model/tiers.ts",
+      "sha256": "ec1b836da9a570a12884bab9b3a17cec5483668932c551a083177cee0e1cf775"
+    },
+    {
+      "file": "src/lib/machines/tree-growth-simulator.ts",
+      "sha256": "5b9614bfbc666b986ab0dcb500f5695737a2b13a42173672620cc20cfa410c34"
+    },
+    {
+      "file": "src/lib/machines/data/bio-vat.json",
+      "sha256": "4611c17d1647e8e222e5125449392785f9e1838de20e3cf8f7ccf2d0a549c4e0"
+    },
+    {
+      "file": "src/lib/machines/data/radio-hatch.json",
+      "sha256": "b8ca755661e1f4269c01ea94013c0325e3df42dee658a678c3ce9c5ebede56b0"
+    },
+    {
+      "file": "src/lib/machines/bacterial-vat.ts",
+      "sha256": "ad358ef3f2c1636e1638f8cd8423167c38c9678893decf3415c34a0f5e47bb5e"
+    },
+    {
+      "file": "src/lib/machines/extreme-entity-crusher.ts",
+      "sha256": "b1b2f6152c58b2512e46b257f78d2eaf67e2b9ab3666dc8cb935ae4b3a34a127"
+    },
+    {
+      "file": "src/lib/machines/neutron-activator.ts",
+      "sha256": "901f18e12bcbc26600b1269fbd3d402adf75233b7976325a734dcca27405a4c6"
+    },
+    {
+      "file": "src/lib/machines/hile.ts",
+      "sha256": "7e0b5831c1c3a5c0bc8d9d3f83d625dd18a85cb0f825b7028eba470822e378a5"
+    },
+    {
+      "file": "src/lib/machines/precise-assembler.ts",
+      "sha256": "2788a2f403934bb553dda5a44ba10aea9d8ac67b4a2de21f063a1feeb8736cf9"
+    },
+    {
+      "file": "src/lib/machines/machine-table.ts",
+      "sha256": "c5a9cb922474bf1200f8260a172c181df67941bf4057e3a35949982041dddd69"
+    },
+    {
+      "file": "src/lib/solver/power-input-rules.ts",
+      "sha256": "9b669cc0c64329a4bb18475ba11025194ac38ca02874b251065d1ffe0a79df8a"
+    },
+    {
+      "file": "src/lib/machines/data/fusion-startups.json",
+      "sha256": "f10c684a3f89046f5b6840a9534cbec7aea7ad1342081495f02f8d26c654289b"
+    },
+    {
+      "file": "src/lib/machines/fusion.ts",
+      "sha256": "f24eb65d8d46dd52ec951f0a6f2ed3f22d846108daaec083d34d450402ed648d"
+    },
+    {
+      "file": "src/lib/model/input-chance.ts",
+      "sha256": "4d0662ff5cbb0c2a9f4b169d7827753d29d71da00dcabcc697f372d028dee5e4"
+    },
+    {
+      "file": "src/lib/model/passive-production.ts",
+      "sha256": "5b6434c1b133823eebee99dec1afe0ab331bc2311c73528d5a4f40cca5d85bb3"
+    },
+    {
+      "file": "src/lib/model/recipe-rules.ts",
+      "sha256": "0e9822fac5e59ed10ca757aede364617ad3626813b07cc0b2d5d56510ee5785a"
+    },
+    {
+      "file": "src/lib/solver/heat.ts",
+      "sha256": "a667d17202150fca67299d93004225de3fe976a2d268dc13c53fe9c55c9256a2"
+    },
+    {
+      "file": "src/lib/machines/energy-hatches.ts",
+      "sha256": "0ae3ace7ee87c46a00eb32221942121286baf6c5f68ed9bf1acf00718597739d"
+    },
+    {
+      "file": "src/lib/solver/power.ts",
+      "sha256": "333d3c1a656b57a7c3e811f0d5aaf002777948cced9c66939fdd576ddd26bb14"
+    },
+    {
+      "file": "src/lib/model/bee-maths.ts",
+      "sha256": "a5d2e0a20831ccebc59f9422342a6365c8c60cd3e1259fefde809891f9dec4d0"
+    },
+    {
+      "file": "src/lib/solver/machine-effects.ts",
+      "sha256": "c7ddb72cce2b177b16d4fa95ca8101e6007fb00cb380edc078bac5a7b8be7e2c"
+    },
+    {
+      "file": "src/lib/solver/runtime-calculation.ts",
+      "sha256": "ced080300dabece41c47c9a290566cef659c553bcf0d86e0f5d30a622e52a383"
+    },
+    {
+      "file": "src/lib/solver/overclock.ts",
+      "sha256": "6535a1197576bc1b54e13a792125822daead5a86ecaeec815225b3a33d68e6ed"
+    },
+    {
+      "file": "src/lib/solver/power-report.ts",
+      "sha256": "f9445892466d9608d2cbc6ea2db67e0cde60ef493183ab845cb90c5d1a1edabc"
+    },
+    {
+      "file": "FZGTNH-BASE/tools/machine-rules-entry.ts",
+      "sha256": "2f739a93aae93366b4e22d775b7659c4a18dce3230ae58011eaafe7ae47762d8"
+    }
+  ]
+}

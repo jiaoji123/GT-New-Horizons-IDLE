@@ -1,0 +1,225 @@
+/* Whole-slot handles and the drag preview follow CleanCard and ResourceConnectionLine. */
+.factory-flow-board .resource-slot-handle {
+  position: absolute;
+  left: 0;
+  right: auto;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  opacity: 0;
+  z-index: 30;
+  cursor: pointer;
+}
+.resource-wire-hit {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.wire-waypoint {
+  pointer-events: all;
+  cursor: grab;
+}
+.wire-speed-label {
+  position: absolute;
+  padding: 2px 5px;
+  border: 1px solid #414752;
+  background: #1c2025ee;
+  color: #e2e6ec;
+  font-size: 10px;
+  line-height: 14px;
+  pointer-events: auto;
+  cursor: context-menu;
+  white-space: nowrap;
+}
+.connection-march {
+  animation: wire-march 0.7s linear infinite;
+}
+@keyframes wire-march {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.wire-rate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #0008;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wire-rate-dialog {
+  width: 300px;
+  padding: 12px;
+  background: #23262b;
+  color: #e0e2e8;
+  border: 2px solid #393d43;
+  box-shadow: 0 4px 12px #0008;
+}
+.wire-rate-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.wire-rate-dialog header button {
+  padding: 0 5px;
+}
+.wire-rate-dialog label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.wire-rate-dialog input {
+  width: 150px;
+  min-width: 0;
+  padding: 5px;
+  background: #191c20;
+  border: 1px solid #414752;
+  color: #e0e2e8;
+}
+.wire-rate-dialog select {
+  width: 100%;
+  margin-top: 10px;
+  padding: 5px;
+  background: #191c20;
+  border: 1px solid #414752;
+  color: #e0e2e8;
+}
+.wire-rate-dialog p {
+  font-size: 11px;
+  color: #a5aab4;
+}
+.wire-rate-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.factory-flow-board .wire-buffer .resource-slot-handle {
+  width: 50%;
+}
+.factory-flow-board .wire-buffer .resource-slot-handle[data-handlepos="right"] {
+  left: 50%;
+}
+.wire-buffer .cd-icon img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+.wire-buffer .cd-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.wire-buffer .cd-icon img {
+  display: block;
+  flex: none;
+}
+
+/* Centre within the item body; its top starts below the 7px grip. */
+.wire-buffer .cd > .cd-icon {
+  top: calc(50% + 3.5px);
+  transform: translateY(-50%);
+}
+.wire-buffer .buffer-capacity {
+  position: absolute;
+  top: 35px;
+  left: 4px;
+  width: 94px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 7px;
+  line-height: 9px;
+  color: var(--cc-muted);
+  pointer-events: none;
+}
+.wire-buffer[data-upgrade-ready]:hover {
+  outline: 1px solid #80b78f;
+}
+
+/* Three separate text lines retain the original drawer skin with room for capacity. */
+.wire-buffer {
+  width: 140px;
+  height: 56px;
+}
+.wire-buffer > .cd {
+  width: 100%;
+  height: 100%;
+}
+.wire-buffer .cd-num {
+  top: 4px;
+  width: 94px;
+  line-height: 14px;
+}
+.wire-buffer .cd-name {
+  top: 19px;
+  width: 94px;
+  line-height: 11px;
+}
+/* Original drawer glance uses its silhouette, icon and cd-edge count pill. */
+.factory-flow-board[data-detail-level="glance"] .wire-buffer .cd > .cd-icon {
+  top: calc(50% + 3.5px);
+  transform: translateY(-50%);
+}
+
+/* A buffer's clipped border is below its fill; keep the original count-pill skin outside both layers. */
+.buffer-glance-count {
+  display: none;
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: calc(100% - 50px);
+  overflow: hidden;
+  padding: calc(1px / var(--board-zoom, 1));
+  font-size: min(calc(20px / var(--board-zoom, 1)), 40px, calc(82px / (var(--cd-chars, 4) * 0.62)));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cd-number);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.factory-flow-board[data-detail-level="glance"] .wire-buffer .buffer-glance-count {
+  display: block;
+  background: rgba(16, 17, 20, 0.75);
+}
+.factory-flow-board[data-detail-level="glance"] .wire-buffer .buffer-glance-count[data-zero] {
+  color: var(--cc-muted);
+}
+.factory-flow-board[data-detail-level="glance"] .wire-buffer .cd-edge::after {
+  display: none;
+}
+
+.factory-flow-board .cd[data-port-flow-lit] {
+  outline: 2px solid #ffd166;
+  outline-offset: -2px;
+}
+.factory-flow-board .wire-casing[data-overview] {
+  visibility: hidden;
+}
+
+.factory-flow-board :is(.react-flow__edge[data-port-flow-lit] .resource-wire, .resource-wire[data-hovered]) > .wire-casing {
+  visibility: visible;
+  stroke: #ffd257;
+  stroke-width: var(--wire-highlight-width);
+  pointer-events: none;
+}
+
+.factory-flow-board :is(.react-flow__edge[data-port-flow-lit] .resource-wire, .resource-wire[data-hovered]) > path:not(.resource-wire-hit, .wire-casing) {
+  filter: drop-shadow(0 0 6px rgba(255, 202, 84, 0.8));
+}
+
+.factory-flow-board :is(.react-flow__edge[data-port-flow-lit] .resource-wire, .resource-wire[data-hovered]) > polygon {
+  filter: drop-shadow(0 0 4px rgba(255, 202, 84, 0.8));
+}

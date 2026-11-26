@@ -1,0 +1,43 @@
+/* The power container: the fluid container's drawer in yellow, with the charge rising like a tank level. */
+.wire-tank .cd[data-kind="power"] {
+  --cd-tint: #f5c542;
+  --cd-frame: #7a6224;
+  --cd-edge: #b89233;
+  --cd-bar: #4d3f1e;
+  --cd-bar-hot: #7a6224;
+  --cd-body: #2e2614;
+  --cd-stripe: #3d321b;
+  --cd-glance: #332b18;
+  --cd-number: #ffd257;
+  --cd-name: #d8c17a;
+  --cd-grip: #ffe08a;
+  --cd-grip-hot: #fff2c0;
+  --cd-lit: #d8b24a;
+  --cd-radius: 4px;
+}
+.wire-tank .cd[data-kind="power"] .cd-edge,
+.wire-tank .cd[data-kind="power"] .cd-fill {
+  clip-path: polygon(
+    4px 0,
+    calc(100% - 4px) 0,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    0 calc(100% - 4px),
+    0 4px
+  );
+  box-shadow: none;
+}
+.wire-tank .cd[data-kind="power"] {
+  filter: drop-shadow(6px 8px 7px rgba(0, 0, 0, 0.36));
+}
+.wire-tank .cd[data-kind="power"] .tank-level {
+  background: #f5c542;
+  opacity: 0.45;
+}
+.power-tank-bolt {
+  color: #ffd257;
+  width: 22px;
+  height: 34px;
+}

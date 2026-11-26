@@ -1,0 +1,107 @@
+import { armoredDamage, hurtCharacter, playerCombat, spendEnergy, survivalOf } from "../survival/survival";
+import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
+
+type Loot = readonly [id: string, max: number];
+const monsters = [
+  { id: "Zombie", name: "僵尸", hp: 20, armor: 2, attack: 3, xp: 5, weight: 100, infernalHp: 20,
+    loot: [["minecraft:rotten_flesh", 2]] },
+  { id: "Skeleton", name: "骷髅", hp: 20, armor: 0, attack: 4, xp: 5, weight: 100, infernalHp: 20,
+    loot: [["minecraft:bone", 2], ["minecraft:arrow", 2]] },
+  { id: "Spider", name: "蜘蛛", hp: 16, armor: 0, attack: 2, xp: 5, weight: 100, infernalHp: 16,
+    loot: [["minecraft:string", 2], ["minecraft:spider_eye", 1]] },
+  { id: "Creeper", name: "苦力怕", hp: 20, armor: 0, attack: 12, xp: 5, weight: 100, infernalHp: 20,
+    loot: [["minecraft:gunpowder", 2]] },
+  { id: "Enderman", name: "末影人", hp: 40, armor: 0, attack: 7, xp: 5, weight: 10, infernalHp: 80,
+    loot: [["minecraft:ender_pearl", 1]] },
+  { id: "Witch", name: "女巫", hp: 26, armor: 0, attack: 6, xp: 5, weight: 5, infernalHp: 26,
+    loot: [["minecraft:glass_bottle", 2], ["minecraft:redstone", 2], ["minecraft:glowstone_dust", 2]] },
+  { id: "Slime", name: "史莱姆", hp: 4, armor: 0, attack: 2, xp: 2, weight: 100, infernalHp: 1,
+    loot: [["minecraft:slime_ball", 2]] },
+] satisfies { id: string; name: string; hp: number; armor: number; attack: number; xp: number; weight: number; infernalHp: number; loot: Loot[] }[];
+
+const affixes = ["狂暴", "壁垒", "复仇", "重生", "再生", "饥饿", "剧毒", "燃烧", "虚弱", "凋零",
+  "炼金", "雷暴", "窒息", "蛛网", "冲刺"] as const;
+type Affix = typeof affixes[number];
+
+export function chunkMonsters(world: Expedition, chunk: Chunk) {
+  const tags: readonly string[] = chunkBiome(world, chunk).climate.tags;
+  const key = chunkKey(chunk);
+  const state = world.chunks[key];
+  const slimeChunk = randomAt(world.seed, chunk.x, chunk.z, 12999) < .1;
+  const pool = monsters.filter((monster) => monster.id !== "Slime" || tags.includes("SWAMP") || slimeChunk);
+  const water = tags.includes("OCEAN") || tags.includes("RIVER");
+  const chance = water ? .10 : tags.includes("FOREST") || tags.includes("JUNGLE") ? .55 : .40;
+  const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
+  return [0, 1, 2].flatMap((index) => {
+    const salt = 13000 + index * 128;
+    if (roll(salt) >= chance / (index + 1) || state?.[`mob/${index}/dead`]) return [];
+    let weight = roll(salt + 1) * pool.reduce((total, mob) => total + mob.weight, 0);
+    const mob = pool.find((entry) => (weight -= entry.weight) < 0)!;
+    let rank = "";
+    const traits: Affix[] = [];
+    if (mob.id === "Witch" || roll(salt + 2) < .05) {
+      const ultra = roll(salt + 3) < .1;
+      const inferno = ultra && roll(salt + 4) < 1 / 7;
+      rank = inferno ? "地狱" : ultra ? "超级" : "精英";
+      const [min, max] = inferno ? [8, 15] : ultra ? [5, 10] : [2, 5];
+      const count = min + Math.floor(roll(salt + 5) * (max - min + 1));
+      const available = [...affixes];
+      for (let i = 0; i < count; i++) {
+        traits.push(...available.splice(Math.floor(roll(salt + 6 + i) * available.length), 1));
+      }
+    }
+    const maxHealth = Math.round((rank ? mob.infernalHp * traits.length * 1.8 : mob.hp) * 100);
+    const damage = state?.[`mob/${index}/damage`] ?? 0;
+    return [{ ...mob, index, traits, rank, maxHealth, health: Math.max(1, maxHealth - damage),
+      round: state?.[`mob/${index}/round`] ?? 0, revived: !!state?.[`mob/${index}/revived`] }];
+  });
+}
+
+export function strikeMonster(world: Expedition, target: ReturnType<typeof chunkMonsters>[number]) {
+  const chunk = world.position;
+  const key = chunkKey(chunk);
+  const prefix = `mob/${target.index}/`;
+  const data = { ...world.chunks[key] };
+  const state = survivalOf(world);
+  const { attack, defense } = playerCombat(world.gear);
+  const has = (affix: Affix) => target.traits.includes(affix);
+  const round = target.round + 1;
+  const hit = armoredDamage(Math.max(0, attack - Number(has("虚弱") && round % 3 === 0)), target.armor) * (has("壁垒") ? .5 : 1);
+  let health = target.health - Math.round(hit * 100);
+  if (health <= 0 && has("重生") && !target.revived) {
+    health = target.maxHealth;
+    data[prefix + "revived"] = 1;
+  }
+  const killed = health <= 0;
+  const exploded = !killed && target.id === "Creeper" && round % 3 === 0;
+  const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, 13600 + target.index * 100 + salt);
+  const retaliates = !killed && (target.id !== "Creeper" || exploded);
+  const normalHit = retaliates ? armoredDamage(has("狂暴") ? Math.min(12, target.attack * 2) : target.attack, defense) : 0;
+  const effects = retaliates ? Number(has("燃烧")) + Number(has("凋零")) + Number(has("窒息")) +
+    Number(has("剧毒") && state.hp > 1) + Number(has("炼金") && round % 3 === 0) +
+    2 * Number(has("雷暴") && round % 4 === 0) + Number(has("冲刺") && round % 2 === 0) : 0;
+  const damage = normalHit + effects + (has("复仇") ? hit * .5 : 0);
+  const died = damage >= state.hp;
+  const clear = killed || exploded;
+  if (clear) {
+    data[prefix + "dead"] = 1;
+    delete data[prefix + "damage"];
+    delete data[prefix + "round"];
+    delete data[prefix + "revived"];
+  } else {
+    if (has("再生")) health = Math.min(target.maxHealth, health + 100);
+    if (health < target.maxHealth) data[prefix + "damage"] = target.maxHealth - health;
+    else delete data[prefix + "damage"];
+    data[prefix + "round"] = round;
+  }
+  const loot = killed ? target.loot.flatMap(([id, max], i) => {
+    const count = Math.floor(roll(i) * (max + 1));
+    return count ? [{ id, count }] : [];
+  }) : [];
+  const xp = killed ? target.xp + (target.rank ? 25 : 0) : 0;
+  let next = spendEnergy({ ...world, chunks: { ...world.chunks, [key]: data },
+    survival: { ...state, xp: Math.min(1_000_000_000, state.xp + xp) } },
+    1 + Number(retaliates && has("饥饿")) + Number(retaliates && has("蛛网") && round % 3 === 0));
+  if (damage) next = hurtCharacter(next, damage);
+  return { world: next, loot, killed, exploded, died, xp, hit, damage };
+}

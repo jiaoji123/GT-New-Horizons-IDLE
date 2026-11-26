@@ -1,0 +1,500 @@
+/* Palette and three-column card structure follow original clean/clean.css. */
+:root {
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+  color: #e8e9ee;
+  background: #141414;
+  font-size: 14px;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  color: #e8e9ee;
+  background: #26282d;
+  border: 1px solid #4a4c54;
+  box-shadow: none;
+  cursor: pointer;
+  padding: 5px 10px;
+}
+button:hover {
+  background: #34363c;
+}
+button:focus-visible:where(:root:not([data-game-pointer]) *),
+input:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+:root[data-game-pointer] :focus-visible:where(:not(input, textarea, select, [contenteditable], [contenteditable] *)) {
+  outline: none;
+}
+.app {
+  height: calc(100 * var(--ui-dvh));
+  display: flex;
+  flex-direction: column;
+}
+.canvas {
+  flex: 1;
+  min-height: 0;
+  background: #141414;
+}
+
+.workspace > .factory-flow-board {
+  position: relative;
+}
+.factory-flow-board > .canvas-action-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 3px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.canvas-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.canvas-action-group-right {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+.canvas-action-group > .mb-key {
+  pointer-events: auto;
+}
+.canvas-display-tools {
+  display: flex;
+  gap: 3px;
+  pointer-events: auto;
+}
+.canvas-display-tools > .mb-key[data-wheel-steps] {
+  min-width: 34px;
+}
+.react-flow__minimap {
+  background: #1b1d21;
+  border: 1px solid #34363c;
+}
+.react-flow__node:focus-visible:where(:root:not([data-game-pointer]) *) {
+  outline: 2px solid #22d3ee;
+}
+
+:root {
+  --app-font: Arial, "Microsoft YaHei", sans-serif;
+}
+.base-empty-card {
+  min-height: 160px;
+}
+.base-empty-card .cc-head {
+  cursor: grab;
+}
+.base-empty-card .cc-key {
+  padding: 0;
+  border: 0;
+}
+.base-empty-port {
+  margin-top: 4px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--cc-muted);
+  box-shadow: inset 0 0 0 1px var(--cc-edge);
+  border-radius: 3px;
+  font-size: 9px;
+}
+/* The original well is 64px; its padded sprite is fitted without stretching. */
+.base-machine-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: none;
+}
+.base-machine-art img {
+  display: block;
+  max-width: none;
+  flex: none;
+  image-rendering: pixelated;
+}
+.base-machine-placeholder {
+  width: 64px;
+  height: 64px;
+}
+.base-machine-count {
+  cursor: default;
+}
+.base-machine-count::after {
+  display: none;
+}
+
+.base-card-panel {
+  position: absolute;
+  z-index: 5;
+  top: 40px;
+  left: 4px;
+  right: 4px;
+  background: var(--cc-surface);
+  border: 1px solid var(--cc-edge);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  box-shadow: 0 5px 12px #0008;
+}
+.base-card-panel input {
+  width: 140px;
+  margin-left: 8px;
+}
+
+/* Extracted from the original globals.css: shell zoom, real-pixel board, zoom-aware body portals. */
+:root {
+  --ui-scale: 1.17;
+  --ui-scale-inverse: calc(1 / var(--ui-scale));
+  --ui-vh: calc(1vh * var(--ui-scale-inverse));
+  --ui-vw: calc(1vw * var(--ui-scale-inverse));
+  --ui-dvh: calc(1dvh * var(--ui-scale-inverse));
+}
+.ui-scale-shell {
+  zoom: var(--ui-scale);
+}
+.ui-zoom {
+  zoom: var(--ui-scale);
+}
+.ui-scale-shell .react-flow {
+  zoom: var(--ui-scale-inverse);
+}
+.base-card-panel button {
+  box-shadow: inset 0 -2px #17191d;
+}
+.nei-slot {
+  box-shadow: none;
+}
+
+/* Original full/glance visibility rules keep layout boxes unchanged. */
+.factory-flow-board [data-node-detail="glance"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.factory-flow-board[data-detail-level="glance"]
+  [data-node-glance-root]
+  > *:not([data-node-detail="glance"]) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* A tooltip wrapper is `display: contents`, and opacity cannot dim a box the
+   element does not have. So where a glance root's direct child is a tooltip
+   root, the fade lands one level down, on its children. */
+.factory-flow-board[data-detail-level="glance"] [data-node-glance-root] > [data-tooltip-root] > * {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.factory-flow-board[data-detail-level="glance"] [data-node-detail="glance"] {
+  opacity: 1;
+  visibility: visible;
+  /* The LED tile (see NodeGlance.tsx): cards that publish --glance-bg get a
+     deep-dimmed wash of their icon's colour behind the big icon. The hop
+     map's rule below carries more specificity, so its hover flood still
+     wins in status mode. */
+  background-color: var(--glance-bg, transparent);
+}
+
+/* Selected cards already wear blue outlines. Omit the enclosing group frame
+   and its empty-space drag target; drag a selected card to move the group. */
+.factory-flow-board .react-flow__nodesselection {
+  display: none;
+}
+
+/* Machine recipe selection keeps the original material rails and actual stock figures. */
+.cc-card .cc-row.machine-recipe-picker {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  align-items: center;
+  text-align: center;
+  color: var(--cc-ink);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cc-card .cc-row.machine-recipe-picker:disabled {
+  color: var(--cc-muted);
+  cursor: default;
+}
+.machine-buffer-rows .nrw-port {
+  cursor: pointer;
+}
+
+.furnace-fuel-row {
+  margin-top: 4px;
+}
+.furnace-fuel-ghost {
+  filter: grayscale(1) brightness(0.55);
+  opacity: 0.8;
+}
+.furnace-work {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 4px 6px;
+  text-align: center;
+}
+.furnace-progress {
+  height: 22px;
+  position: relative;
+  overflow: hidden;
+  background: #101317;
+  border: 1px solid #30343c;
+}
+.furnace-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #6b5731;
+}
+.furnace-progress-time {
+  position: relative;
+  display: block;
+  font-size: 8px;
+  line-height: 20px;
+  white-space: nowrap;
+  color: #e0e2e8;
+}
+.furnace-status {
+  font-size: 8px;
+  color: #d6c58e;
+  line-height: 11px;
+}
+.furnace-burn {
+  font-size: 7px;
+  color: #9bbad7;
+  line-height: 10px;
+}
+
+/* Restyling and repainting a card stays inside that card; a moving camera must not dirty the whole board. */
+.cc-card {
+  contain: layout style;
+}
+.cd {
+  contain: layout style paint;
+}
+/* Raster filters can allocate a separate intermediate surface for each card. */
+.factory-flow-board :is(.cc-art, .cc-machine, .cd-icon img, .cd-shape, .cd-shape-svg) {
+  filter: none;
+}
+.factory-flow-board:is([data-camera-moving], [data-camera-gliding]) .wire-speed-label {
+  display: none;
+}
+.factory-flow-board:is([data-camera-moving], [data-camera-gliding]) .cc-glance,
+.factory-flow-board:is([data-camera-moving], [data-camera-gliding]) .buffer-glance-count {
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+/* A machine from the non-recipe picker: no recipe rails yet, just what it is and that its runtime is pending. */
+.nonrecipe-note {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 3px 4px 5px;
+  padding: 3px 4px;
+  border: 1px solid #5a4a22;
+  background: #2a2113;
+  color: #d8c88a;
+  font-size: 9px;
+  line-height: 12px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nonrecipe-note span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nonrecipe-note span:last-child {
+  color: #9a8f6a;
+}
+.nonrecipe-meta {
+  margin-right: auto;
+  color: #9a9ca4;
+  font-size: 10px;
+  line-height: 20px;
+}
+
+.cc-head .furnace-auto-key {
+  width: auto;
+  min-width: 34px;
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 9px;
+  font-weight: 700;
+}
+.cc-head .furnace-auto-key::before { content: none; }
+.cc-head .furnace-auto-key[aria-pressed="true"] {
+  background: #22452e;
+  color: #c4ffd1;
+  box-shadow: inset 0 0 0 1px #78d99a, inset 0 0 0 2px #183621;
+}
+.cc-head .furnace-auto-key[aria-pressed="true"]:hover { background: #2b593a; }
+
+.board-debug { position: relative; pointer-events: auto; }
+.board-debug-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  display: grid;
+  min-width: max-content;
+  max-height: min(460px, calc(100 * var(--ui-dvh) - 100px));
+  overflow: auto;
+  padding: 2px;
+  background: #26282d;
+  border: 1px solid #4a4c54;
+}
+.board-debug-panel > button {
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+.board-debug-panel > button:hover:not(:disabled) { background: #34363c; }
+
+
+/* Keep node boxes and handles measurable while skipping offscreen painting. */
+.factory-flow-board .react-flow__node[data-offscreen-card]:not(.dragging):not(:focus-within) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Keep paths and card geometry during camera motion. */
+.wire-power-camera {
+  display: none;
+}
+.factory-flow-board:is([data-camera-moving], [data-camera-gliding]) .wire-power-camera {
+  display: initial;
+}
+.factory-flow-board:is([data-camera-moving], [data-camera-gliding]) :is(.wire-casing, .wire-power-wave, .resource-wire > polygon, .wire-waypoint, .ae-map svg polygon) {
+  display: none;
+}
+.factory-flow-board:is([data-camera-moving], [data-camera-gliding]) :is(.cc-card, .cc-row, .cc-pic, .cd) {
+  box-shadow: none !important;
+}
+
+.factory-flow-board:is([data-camera-moving], [data-camera-gliding]) .cc-pname {
+  visibility: hidden;
+}
+
+.canvas-combine-actions {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.canvas-combine-actions > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  white-space: nowrap;
+  border: 2px solid #5ad7ff;
+  background: #0b5563;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+.canvas-combine-actions > button:hover {
+  filter: brightness(1.12);
+}
+.machine-shared-rails {
+  grid-area: 2 / 1 / 3 / -1;
+}
+.machine-shared-section {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 112px;
+  grid-template-rows: 20px auto;
+  align-items: start;
+  padding: 0 0 8px;
+}
+.machine-shared-section + .machine-shared-section {
+  padding-top: 4px;
+  border-top: 1px solid var(--cc-edge, #454950);
+}
+.machine-shared-section > .cc-pic {
+  grid-row: 1 / 3;
+}
+.machine-shared-heading {
+  grid-area: 1 / 3;
+  min-width: 0;
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 0 4px;
+  color: var(--cc-ink);
+}
+.machine-shared-heading > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.machine-shared-controls {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.machine-shared-controls > button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cc-ink);
+  font-size: 9px;
+  cursor: pointer;
+}
+.machine-shared-controls > button:disabled {
+  opacity: .3;
+  cursor: default;
+}
+.machine-shared-controls > button:not(:disabled):hover {
+  color: white;
+}
+
+.machine-shared-controls > .machine-shared-remove {
+  margin-left: 6px;
+}
+
+.factory-flow-board .cc-row[data-power][data-side="output"] > .cc-bolt {
+  left: auto;
+  right: 3px;
+}

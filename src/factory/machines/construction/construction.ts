@@ -1,0 +1,315 @@
+import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
+import layouts from "../multiblock-layouts.json";
+import expansion from "../multiblock-expansion.json";
+import { EBF_ITEM, TIER_NAMES, electricMachineDefinition } from "../../energy/model";
+import { sameItem, type Inventory, type Stack } from "../../../inventory/model";
+import { WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
+
+interface BuildVariant {
+  id: string;
+  label: string;
+}
+interface BuildPart extends BuildVariant {
+  count: number;
+  options?: readonly BuildVariant[];
+}
+export type PendingConstruction = true | Record<string, number>;
+export type InstalledStructure = Record<string, string>;
+
+const coils: BuildVariant[] = [
+  "白铜",
+  "坎塔尔合金",
+  "镍铬合金",
+  "钛铂钒合金",
+  "高速钢-G",
+  "硅岩",
+  "硅岩合金",
+  "通流琥珀金",
+  "觉醒龙",
+  "高速钢-S",
+  "三元金属",
+  "无尽",
+  "海珀珍",
+  "永恒",
+].map((name, index) => ({
+  id: `gregtech:gt.blockcasings5${index ? `@${index}` : ""}`,
+  label: `${name}线圈方块`,
+}));
+
+function tiered(
+  label: string,
+  base: number,
+  defaultTier: number,
+  first = 0,
+  extra: ReadonlyArray<readonly [number, number]> = [],
+) {
+  const options = [
+    ...TIER_NAMES.slice(first, 10).map(
+      (_, index) => [first + index, base + first + index] as const,
+    ),
+    ...extra,
+  ].map(([tier, meta]) => ({
+    id: `gregtech:gt.blockmachines@${meta}`,
+    label: `${label}（${TIER_NAMES[tier]}）`,
+  }));
+  return { ...options[defaultTier - first], count: 1, options };
+}
+
+const inputHatch = tiered("输入仓", 50, 1, 0, [
+  [10, 12097],
+  [11, 12098],
+  [12, 12099],
+  [13, 12100],
+  [14, 12102],
+]);
+const outputHatch = tiered("输出仓", 60, 1, 0, [
+  [10, 12103],
+  [11, 12104],
+  [12, 12105],
+  [13, 12106],
+  [14, 12108],
+]);
+const energyHatch = tiered("能源仓", 40, 2, 0, [
+  [10, 11300],
+  [11, 11301],
+  [12, 11302],
+  [13, 11303],
+]);
+const standardPorts: Record<string, BuildPart> = {
+  inputHatch,
+  outputHatch,
+  inputHatch2: { ...inputHatch, count: 2 },
+  outputHatch2: { ...outputHatch, count: 2 },
+  inputBus: tiered("输入总线", 70, 1),
+  outputBus: tiered("输出总线", 80, 1),
+  maintenance: { id: "gregtech:gt.blockmachines@90", label: "维护仓", count: 1 },
+  muffler: tiered("消声仓", 90, 1, 1),
+  steamHatch: { id: "gregtech:gt.blockmachines@31040", label: "蒸汽仓", count: 1 },
+  steamInput: { id: "gregtech:gt.blockmachines@31046", label: "蒸汽输入总线", count: 1 },
+  steamOutput: { id: "gregtech:gt.blockmachines@31047", label: "蒸汽输出总线", count: 1 },
+};
+
+// Preserve the EBF part IDs because existing construction progress is keyed by item ID.
+const blastFurnaceParts: readonly BuildPart[] = [
+  { id: "gregtech:gt.blockcasings@11", label: "耐热机械方块", count: 10 },
+  { ...coils[0], count: 16, options: coils },
+  standardPorts.inputHatch,
+  standardPorts.outputHatch,
+  standardPorts.inputBus,
+  standardPorts.outputBus,
+  standardPorts.maintenance,
+  energyHatch,
+  standardPorts.muffler,
+];
+
+const variants = (base: string, names: string[]): BuildVariant[] =>
+  names.map((label, index) => ({ id: index ? `${base}@${index}` : base, label }));
+
+const materialVariants: Record<string, readonly BuildVariant[]> = {
+  coil: coils,
+  glass: variants("bartworks:bw_tieredglass", [
+    "硼硅玻璃", "钛强化硼硅玻璃", "钨钢强化硼硅玻璃", "镀铑钯强化硼硅玻璃",
+    "铱强化硼硅玻璃", "锇强化硼硅玻璃", "中子素强化硼硅玻璃", "无尽强化硼硅玻璃",
+    "超时空强化硼硅玻璃", "六方钐强化硼硅玻璃", "宇宙素强化硼硅玻璃",
+  ]),
+  itemPipe: variants("gregtech:gt.blockcasings11", [
+    "锡物品管道方块", "黄铜物品管道方块", "琥珀金物品管道方块", "铂物品管道方块",
+    "锇物品管道方块", "量子金属物品管道方块", "通流琥珀金物品管道方块", "黑钚物品管道方块",
+  ]),
+  fluidPipe: [
+    { id: "gregtech:gt.blockcasings2@12", label: "青铜管道方块" },
+    { id: "gregtech:gt.blockcasings2@13", label: "钢管道方块" },
+  ],
+  solenoid: variants("gregtech:gt.blockcasings.cyclotron_coils", TIER_NAMES.slice(2, 13)
+    .map((tier) => `超导螺线管线圈（${tier}）`)),
+};
+
+const constructionByMachine = new Map<string, readonly BuildPart[]>([
+  [EBF_ITEM, blastFurnaceParts],
+  [WATER_TANK_WALL_ITEM, [{ id: WATER_TANK_WALL_ITEM, label: "集水器壁板", count: 25 }]],
+]);
+for (const [id, layout] of Object.entries(layouts)) {
+  const parts = layout.parts.map(([material, label, count]) => {
+    const options = materialVariants[String(material)];
+    return options
+      ? { ...options[0], count: Number(count), options }
+      : { id: String(material), label: String(label), count: Number(count) };
+  });
+  const energy = energyHatch.options[electricMachineDefinition(id)?.tier ?? 2] ?? energyHatch;
+  constructionByMachine.set(id, [
+    ...parts,
+    ...layout.ports.map((port) => standardPorts[port]),
+    ...("electric" in layout && layout.electric === false ? [] : [
+      standardPorts.maintenance,
+      { ...energyHatch, ...energy },
+    ]),
+  ]);
+}
+
+interface ExpandedLayout {
+  parts: Array<{ id: string; label: string; count: number; variants?: string }>;
+}
+const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = expansion.variants;
+// These lists already include their physical hatches. Adding the legacy defaults would
+// charge them twice and invent power or maintenance hatches on shared-power modules.
+for (const [id, layout] of Object.entries(expansion.machines as Record<string, ExpandedLayout>)) {
+  constructionByMachine.set(id, layout.parts.map((part) => ({
+    id: part.id,
+    label: part.label,
+    count: part.count,
+    ...(part.variants ? { options: expandedVariants[part.variants] } : {}),
+  })));
+}
+
+export const constructionParts = (itemId?: string, copies = 1, settings?: Readonly<Record<string, string>>) => {
+  const firebox = railcraftFirebox(itemId);
+  if (firebox && itemId) {
+    const { size, pressure } = railcraftLayout(settings);
+    const fireboxes = size.width ** 2 - 1;
+    const parts: BuildPart[] = [
+      ...(fireboxes ? [{ id: itemId, label: firebox === "solid" ? "固态燃料燃烧室" : "液态燃料燃烧室", count: fireboxes }] : []),
+      { id: pressure.itemId, label: pressure.label, count: size.tanks },
+    ];
+    return parts;
+  }
+  const parts = itemId ? constructionByMachine.get(itemId) : undefined;
+  return copies === 1 ? parts : parts?.map((part) => ({ ...part, count: part.count * copies }));
+};
+
+export function installedVariant(
+  part: BuildPart,
+  structure?: InstalledStructure,
+  legacyCoil?: string,
+) {
+  const id = structure?.[part.id] ?? (part.id === coils[0].id ? legacyCoil : undefined);
+  if (id === part.id) return { id, label: part.label };
+  return part.options?.find((option) => option.id === id);
+}
+
+export function validInstalledStructure(value: unknown, itemId?: string) {
+  const parts = constructionParts(itemId);
+  return (
+    !!parts &&
+    !!value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(([key, id]) =>
+      parts.some(
+        (part) =>
+          part.id === key && (id === key || part.options?.some((option) => option.id === id)),
+      ),
+    )
+  );
+}
+
+export function replaceConstructionPart(
+  inventory: Inventory,
+  replacement: BuildPart,
+  refund: Stack,
+) {
+  if (constructionStock(inventory, replacement.id) < replacement.count)
+    return "背包没有足量的替换部件";
+  const taken = submitConstruction(inventory, [replacement], true);
+  if (!taken) return "背包没有足量的替换部件";
+  const slots = taken.inventory.slots;
+  let remaining = refund.count;
+  for (let i = 0; i < slots.length && remaining; i++) {
+    const item = slots[i];
+    if (!item || !sameItem(item, refund)) continue;
+    const moved = Math.min(64 - item.count, remaining);
+    slots[i] = { ...item, count: item.count + moved };
+    remaining -= moved;
+  }
+  for (let i = 0; i < slots.length && remaining; i++) {
+    if (slots[i]) continue;
+    const moved = Math.min(64, remaining);
+    slots[i] = { ...refund, count: moved };
+    remaining -= moved;
+  }
+  return remaining ? "背包放不下退回的部件" : taken.inventory;
+}
+
+export const requiresConstruction = (itemId: string | undefined, structureArt?: string) =>
+  !!structureArt || !!constructionParts(itemId) || electricMachineDefinition(itemId)?.kind === "multiblock";
+
+export function constructionStock(inventory: Inventory, id: string) {
+  return inventory.slots.reduce(
+    (sum, item) => sum + (item?.resource.id === id ? item.count : 0),
+    0,
+  );
+}
+
+export const submittedPartCount = (progress: PendingConstruction | undefined, id: string) =>
+  progress && progress !== true && Object.hasOwn(progress, id) ? progress[id] : 0;
+
+export function resolveConstructionPart(
+  part: BuildPart,
+  progress: PendingConstruction | undefined,
+  selected?: string,
+) {
+  const locked = part.options?.find((option) => submittedPartCount(progress, option.id) > 0);
+  const variant = locked ?? part.options?.find((option) => option.id === selected);
+  return { ...part, ...variant, locked: !!locked };
+}
+
+export function validConstruction(progress: unknown, itemId: string, copies = 1, settings?: Readonly<Record<string, string>>) {
+  if (progress === true) return true;
+  if (!progress || typeof progress !== "object" || Array.isArray(progress)) return false;
+  const parts = constructionParts(itemId, copies, settings);
+  const entries = Object.entries(progress);
+  return (
+    !!parts &&
+    entries.length > 0 &&
+    entries.every(
+      ([id, count]) =>
+        Number.isInteger(count) &&
+        count > 0 &&
+        parts.some(
+          (part) =>
+            (part.id === id || part.options?.some((option) => option.id === id)) &&
+            count <= part.count,
+        ),
+    ) &&
+    parts.every(
+      (part) =>
+        !part.options ||
+        part.options.filter(
+          (option) => submittedPartCount(progress as PendingConstruction, option.id) > 0,
+        ).length <= 1,
+    ) &&
+    parts.some((part) => {
+      const submitted = progress as PendingConstruction;
+      return (
+        submittedPartCount(submitted, resolveConstructionPart(part, submitted).id) < part.count
+      );
+    })
+  );
+}
+
+export function submitConstruction(
+  inventory: Inventory,
+  parts: readonly BuildPart[],
+  progress: PendingConstruction,
+) {
+  const submitted: Record<string, number> = progress === true ? {} : { ...progress };
+  const remaining = new Map(
+    parts.map((part) => [part.id, part.count - submittedPartCount(progress, part.id)]),
+  );
+  let changed = false;
+  const slots = inventory.slots.map((item) => {
+    if (!item) return item;
+    const need = remaining.get(item.resource.id) ?? 0;
+    if (!need) return item;
+    const used = Math.min(item.count, need);
+    changed = true;
+    submitted[item.resource.id] = (submitted[item.resource.id] ?? 0) + used;
+    remaining.set(item.resource.id, need - used);
+    return item.count === used ? null : { ...item, count: item.count - used };
+  });
+  if (!changed) return;
+  return {
+    inventory: { ...inventory, slots },
+    progress: parts.every((part) => remaining.get(part.id) === 0) ? undefined : submitted,
+    submitted,
+  };
+}

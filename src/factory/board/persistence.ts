@@ -1,0 +1,383 @@
+import { validBreedingField } from "../agriculture/breeding/core";
+import { validCropManager } from "../agriculture/breeding/crop-manager";
+import { validIndustrialFarm } from "../agriculture/breeding/industrial-farm";
+import { validProductionMeter } from "../overview/production-meter";
+import { validFactoryLink } from "../links/model";
+import { validMachineTuning } from "../energy/machine-tuning";
+import { validSharedRecipes } from "../machines/shared-recipes";
+import { aeCanvasTarget, factoryOwners } from "../../ae/networks/factory-links";
+import { uiScaleFactor, UI_SCALE_MAX_PERCENT, UI_SCALE_BASE } from "../../original/ui-scale";
+import type { Viewport } from "@xyflow/react";
+import type { BoardNode } from "./node-types";
+import { validFurnace } from "../machines/furnace/furnace";
+import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
+import { isMachineRecipeState } from "../machines/machine-recipes";
+import { portId, validWire, type Wire } from "../wires/model";
+import { isVeinState } from "../resource-cards/veins/vein-core";
+import { isPlantState, repairPlantState, type PlantState } from "../agriculture/plant-core";
+import { isOilState } from "../resource-cards/oil/oil-core";
+import { isWaterState } from "../resource-cards/water/water-core";
+import { isPackState, repairPackState, type PackState } from "../packs/pack-core";
+import { validChestRouting } from "../containers/chests/chest-routing";
+import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
+import { isFurnace } from "../machines/furnace/furnace-fuels";
+import { machinePorts, machineSlotKey } from "../machines/machine-recipes";
+import { TRASH_INPUT } from "../wires/model";
+import { tankCapacity, validTankUpgrade } from "../containers/fluids/tank-upgrades";
+import { bufferCapacity, validBufferUpgrade } from "../wires/buffer-upgrades";
+import { isBlastCoil } from "../energy/blast-heat";
+import { EBF_ITEM, ENERGY_SLOT, validEnergy, validDebugPower, validTier, isElectricMachine } from "../energy/model";
+import { validPowerDevice, powerDeviceKind } from "../energy/power-devices";
+import { migratePowerDevices } from "../energy/migrate-power";
+import { chestById } from "../containers/chests/chests";
+import { MAX_MACHINE_COPIES, validMachinePatterns } from "../../ae/crafting/machine-patterns";
+import { validAssembler } from "../../ae/crafting/assembler";
+import { validAE } from "../../ae/storage/model";
+const KEY = "fzgtnh-base.board.v1";
+const validChest = (chestId: unknown, slots: unknown) => {
+  if (typeof chestId !== "string" || !Array.isArray(slots)) return false;
+  const definition = chestById(chestId);
+  return (
+    slots.length === definition.slots &&
+    slots.every(
+      (stack) =>
+        stack === null ||
+        (stack &&
+          stack.resource?.kind === "item" &&
+          typeof stack.resource.id === "string" &&
+          Number.isInteger(stack.count) &&
+          stack.count > 0 &&
+          stack.count <= 64),
+    )
+  );
+};
+/** A card placed from the non-recipe picker: its source, group and optional tier. */
+const validNonRecipe = (value: unknown) => {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as { sourceId?: unknown; group?: unknown; tier?: unknown; name?: unknown; settings?: unknown };
+  return (
+    typeof entry.sourceId === "string" &&
+    typeof entry.group === "string" &&
+    typeof entry.name === "string" &&
+    (entry.tier === undefined || typeof entry.tier === "string") &&
+    (entry.settings === undefined || (!!entry.settings && typeof entry.settings === "object" &&
+      !Array.isArray(entry.settings) && Object.entries(entry.settings).length <= 64 &&
+      Object.entries(entry.settings).every(([key, value]) => key.length <= 64 && typeof value === "string" && value.length <= 256)))
+  );
+};
+const validCounts = (value: unknown) => !!value && typeof value === "object" && !Array.isArray(value) &&
+  Object.values(value).every((count) => typeof count === "number" && Number.isFinite(count) && count >= 0);
+const validBoiler = (value: unknown) => {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as {
+    fuelRemaining?: unknown;
+    fuelTotal?: unknown;
+    waterDebt?: unknown;
+    outputs?: unknown;
+    inputs?: unknown;
+  };
+  return (
+    Number.isFinite(entry.fuelRemaining) &&
+    Number(entry.fuelRemaining) >= 0 &&
+    Number.isFinite(entry.fuelTotal) &&
+    Number(entry.fuelTotal) >= 0 &&
+    Number.isFinite(entry.waterDebt) &&
+    Number(entry.waterDebt) >= 0 &&
+    !!entry.outputs &&
+    validCounts(entry.outputs) &&
+    (entry.inputs === undefined || validCounts(entry.inputs))
+  );
+};
+import { validBackground, type BoardBackground } from "./background";
+export type BoardSave = {
+  version: 1;
+  nodes: BoardNode[];
+  edges?: Wire[];
+  viewport: Viewport;
+  background?: BoardBackground;
+};
+export function loadBoard(): BoardSave | null {
+  try {
+    return parseBoardSave(JSON.parse(localStorage.getItem(KEY) || "null"));
+  } catch {
+    return null;
+  }
+}
+export function parseBoardSave(data: unknown, removeInvalidEntries = false): BoardSave | null {
+  try {
+    let value = data as BoardSave;
+    if (value?.background !== undefined && !validBackground(value.background)) return null;
+    if (value?.version !== 1 || !Array.isArray(value.nodes) || value.nodes.length > 2000)
+      return null;
+    if (value.edges !== undefined && (!Array.isArray(value.edges) || value.edges.length > 10000))
+      return null;
+    if (removeInvalidEntries) value = {
+      ...value,
+      nodes: value.nodes.filter((node) => node && typeof node === "object" && node.data && typeof node.data === "object"),
+      edges: value.edges?.filter((edge) => edge && typeof edge === "object"),
+    };
+    const migrated = migratePowerDevices(value);
+    if (!migrated) return null;
+    value = migrated;
+    // A stored plant is rebuilt against its current drop table, so a save from before a drop changed still loads.
+    // A stored pack gains the fields its card gained later (the power port), so older packs still load too.
+    value = {
+      ...value,
+      nodes: value.nodes.map((node) =>
+        node.type === "machine" && node.data.machineItemId !== EBF_ITEM && typeof node.data.blastCoilId === "string" &&
+          isBlastCoil(node.data.blastCoilId)
+          ? { ...node, data: { ...node.data, blastCoilId: undefined } }
+          : node.type === "plant" && node.data?.plant
+          ? {
+              ...node,
+              data: { ...node.data, plant: repairPlantState(node.data.plant) as PlantState },
+            }
+          : node.type === "pack" && node.data?.pack
+            ? {
+                ...node,
+                data: { ...node.data, pack: repairPackState(node.data.pack) as PackState },
+              }
+            : node.type === "trash"
+              ? {
+                  ...node,
+                  data: {
+                    ...node.data,
+                    destroyed: Number.isFinite(node.data.destroyed) ? node.data.destroyed : 0,
+                    destroyedEu: Number.isFinite(node.data.destroyedEu)
+                      ? node.data.destroyedEu
+                      : 0,
+                    resources:
+                      node.data.resources && typeof node.data.resources === "object"
+                        ? node.data.resources
+                        : {},
+                  },
+                }
+              : node,
+      ),
+    };
+    // An older trash card kept one port per resource. Its wires move to the single wildcard input, so they are
+    // found again the moment the board draws instead of waiting for a handle that no longer exists.
+    const byId = new Map(value.nodes.map((node) => [node.id, node]));
+    value = {
+      ...value,
+      edges: value.edges?.filter((edge) => {
+        const source = byId.get(edge.source);
+        // Old wall cards offered a zero-output power port that no longer exists.
+        return !(source?.type === "machine" && source.data.nonRecipe?.sourceId === "railcraft-water-tank" &&
+          edge.sourceHandle === portId("output", ENERGY_SLOT) && edge.data?.sourceRecipe === `energy:${edge.source}`);
+      }).map((edge) => {
+        const source = byId.get(edge.source);
+        if (source?.type === "machine" && isFurnace(source.data.machineItemId)) {
+          const first = machinePorts(source.data.machineRecipe?.recipe.outputs ?? [])[0];
+          if (first && edge.sourceHandle === portId("output", machineSlotKey(first)))
+            edge = { ...edge, sourceHandle: portId("output", FURNACE_OUTPUT),
+              data: edge.data && { ...edge.data, sourceRecipe: `furnace-output:${source.id}` } };
+        }
+        const target = byId.get(edge.target);
+        if (target?.type === "machine" && isFurnace(target.data.machineItemId)) {
+          const first = machinePorts(target.data.machineRecipe?.recipe.inputs ?? [])[0];
+          if (first && edge.targetHandle === portId("input", machineSlotKey(first)))
+            edge = { ...edge, targetHandle: portId("input", AUTO_FURNACE_INPUT),
+              data: edge.data && { ...edge.data, targetRecipe: `furnace-auto:${target.id}` } };
+        }
+        if (target?.type !== "trash" || edge.targetHandle === TRASH_INPUT) return edge;
+        return {
+          ...edge,
+          targetHandle: TRASH_INPUT,
+          data: { ...edge.data!, targetRecipe: `trash:${edge.target}` },
+        };
+      }),
+    };
+    const invalidNodes = value.nodes.filter(
+        (n: BoardNode) => !(
+          typeof n.id === "string" &&
+          (n.type === "factoryLink" ||
+            n.type === "machine" ||
+            n.type === "vein" ||
+            n.type === "buffer" ||
+            n.type === "plant" ||
+            n.type === "oil" ||
+            n.type === "tank" ||
+            n.type === "power" ||
+            n.type === "water" ||
+            n.type === "pack" ||
+            n.type === "trash" ||
+            n.type === "chest" ||
+            n.type === "assembler" ||
+            n.type === "ae") &&
+          (n.board === undefined || typeof n.board === "string") &&
+          typeof n.data?.title === "string" && validProductionMeter(n.productionMeter) &&
+          (n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
+            ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
+              (n.data.blastCoilId === undefined || (n.data.machineItemId === EBF_ITEM &&
+                !n.data.pendingConstruction && typeof n.data.blastCoilId === "string" && isBlastCoil(n.data.blastCoilId))) &&
+              (n.data.installedStructure === undefined || (!n.data.pendingConstruction &&
+                validInstalledStructure(n.data.installedStructure, n.data.machineItemId))) &&
+              (n.data.nonRecipePaused === undefined || typeof n.data.nonRecipePaused === "boolean") &&
+              (n.data.powerShutdown === undefined || (n.data.powerShutdown === true && n.data.nonRecipePaused === true)) &&
+              (n.data.nonRecipe === undefined || validNonRecipe(n.data.nonRecipe)) &&
+              (n.data.importedTier === undefined || validTier(n.data.importedTier)) &&
+              (n.data.awaitingDevice === undefined || (n.data.awaitingDevice === true &&
+                typeof n.data.machineItemId === "string" && !!n.data.machineRecipe)) &&
+              (n.data.importedCopies === undefined ||
+                ((n.data.awaitingDevice || n.data.pendingConstruction) && !!n.data.machineRecipe &&
+                  !n.data.aePatterns && Number.isInteger(n.data.importedCopies) &&
+                  n.data.importedCopies >= 2 && n.data.importedCopies <= MAX_MACHINE_COPIES)) &&
+              (n.data.pendingConstruction === undefined || (
+                typeof n.data.machineItemId === "string" &&
+                validConstruction(n.data.pendingConstruction, n.data.machineItemId, n.data.importedCopies, n.data.nonRecipe?.settings) &&
+                !n.data.aePatterns &&
+                !n.data.energy && !n.data.furnace && !n.data.nonRecipe && !n.data.debugPower)) &&
+              (n.data.boiler === undefined || validBoiler(n.data.boiler)) &&
+              (n.data.boilerFuel === undefined ||
+                ((n.data.boilerFuel as { kind?: unknown }).kind === "liquid" ||
+                  (n.data.boilerFuel as { kind?: unknown }).kind === "solid") &&
+                  typeof (n.data.boilerFuel as { key?: unknown }).key === "string") &&
+              (n.data.liquidAirHatch === undefined || n.data.liquidAirHatch === true) &&
+              (n.data.debugTuning === undefined || validMachineTuning(n.data.debugTuning, n.data.machineItemId)) &&
+              (n.data.energy === undefined ||
+                ((isElectricMachine(n.data.machineItemId) || !!n.data.nonRecipe) &&
+                  validEnergy(n.data.energy))) &&
+              (n.data.powerDevice === undefined ||
+                (validPowerDevice(n.data.powerDevice, n.data.machineItemId) &&
+                  n.data.energy === undefined &&
+                  n.data.machineRecipe === undefined &&
+                  n.data.furnace === undefined)) &&
+              (!powerDeviceKind(n.data.machineItemId) ||
+                (n.data.machineRecipe === undefined &&
+                  n.data.energy === undefined &&
+                  n.data.furnace === undefined)) &&
+              (n.data.debugPower === undefined ||
+                (validDebugPower(n.data.debugPower) &&
+                  n.data.machineItemId === undefined &&
+                  n.data.machineRecipe === undefined &&
+                  n.data.energy === undefined &&
+                  n.data.powerDevice === undefined &&
+                  n.data.furnace === undefined)) &&
+              (n.data.machineRecipe === undefined || isMachineRecipeState(n.data.machineRecipe)) &&
+              (n.data.sharedRecipes === undefined || (!!n.data.machineRecipe && validSharedRecipes(n.data.sharedRecipes) &&
+                (!n.data.machineRecipe.processing || !n.data.sharedRecipes.extra.some((state) => state.processing)))) &&
+              validMachinePatterns(n) &&
+              (n.data.furnace === undefined || validFurnace(n.data.furnace))
+            : n.type === "vein"
+              ? isVeinState(n.data.vein)
+              : n.type === "plant"
+                ? isPlantState(n.data.plant) && (n.data.breeding === undefined || validBreedingField(n.data.breeding)) &&
+                  (n.data.cropManager === undefined || (n.data.breeding === undefined && validCropManager(n.data.cropManager))) &&
+                  (n.data.industrialFarm === undefined || (n.data.breeding === undefined &&
+                    n.data.cropManager === undefined && validIndustrialFarm(n.data.industrialFarm)))
+                : n.type === "oil"
+                  ? isOilState(n.data.oil)
+                  : n.type === "water"
+                    ? isWaterState(n.data.water)
+                    : n.type === "pack"
+                      ? isPackState(n.data.pack)
+                      : n.type === "trash"
+                        ? Number.isFinite(n.data.destroyed) &&
+                          n.data.destroyed >= 0 &&
+                          (n.data.destroyedEu === undefined ||
+                            (Number.isFinite(n.data.destroyedEu) && n.data.destroyedEu >= 0)) &&
+                          !!n.data.resources &&
+                          typeof n.data.resources === "object" &&
+                          Object.values(n.data.resources).every((kind) =>
+                            ["item", "fluid", "power"].includes(kind as string),
+                          )
+                        : n.type === "power"
+                          ? typeof n.data.title === "string" &&
+                            Number.isInteger(n.data.tier) &&
+                            n.data.tier >= 0 &&
+                            n.data.tier < 15 &&
+                            Number.isFinite(n.data.stored) &&
+                            n.data.stored >= 0
+                          : n.type === "assembler"
+                            ? validAssembler(n.data.assembler)
+                          : n.type === "ae"
+                            ? validAE(n.data.ae)
+                          : n.type === "chest"
+                            ? validChest(n.data.chestId, n.data.slots) &&
+                              (n.data.routing === undefined || validChestRouting(n.data.routing))
+                          : n.type === "tank"
+                    ? n.data.resource?.kind === "fluid" &&
+                      typeof n.data.resource.id === "string" &&
+                      Number.isFinite(n.data.count) &&
+                      n.data.count >= 0 &&
+                      validTankUpgrade(n.data.upgrade) &&
+                      (n.data.voidOverflow === undefined || typeof n.data.voidOverflow === "boolean") &&
+                      (typeof n.data.debugUnlimited === "boolean" ||
+                        (n.data.debugUnlimited === undefined && n.data.count <= tankCapacity(n.data.upgrade?.resource)))
+                    : n.data.resource?.kind === "item" &&
+                typeof n.data.resource.id === "string" &&
+                Number.isInteger(n.data.count) &&
+                n.data.count >= 0 &&
+                validBufferUpgrade(n.data.upgrade) &&
+                (n.data.voidOverflow === undefined || typeof n.data.voidOverflow === "boolean") &&
+                (typeof n.data.debugUnlimited === "boolean" ||
+                  (n.data.debugUnlimited === undefined && n.data.count <= bufferCapacity(n.data.upgrade?.resource)))) &&
+          Number.isFinite(n.position?.x) &&
+          Number.isFinite(n.position?.y)),
+    );
+    if (invalidNodes.length && !removeInvalidEntries) return null;
+    if (removeInvalidEntries) {
+      const invalid = new Set(invalidNodes);
+      const retained = value.nodes.filter((node) => !invalid.has(node));
+      const retainedIds = new Set(retained.map((node) => node.id));
+      value = { ...value, nodes: retained.map((node) => {
+        if (node.type !== "ae") return node;
+        const ae = node.data.ae;
+        return { ...node, data: { ...node.data, ae: { ...ae,
+          links: ae.links.filter((link) => retainedIds.has(link.target)),
+          orders: ae.orders?.filter((order) =>
+            (order.graph?.steps ?? [order]).every((step) => retainedIds.has(step.target))),
+        } } };
+      }) };
+    }
+    const owners = factoryOwners(value.nodes);
+    const addresses = new Set<string>(), aeTargets = new Set<string>();
+    for (const node of value.nodes) {
+      if (node.type !== "ae") continue;
+      if (addresses.has(node.data.ae.address)) return null;
+      addresses.add(node.data.ae.address);
+      for (const link of node.data.ae.links) {
+        if (aeTargets.has(link.target) || link.target === node.id) return null;
+        const target = value.nodes.find((candidate) => candidate.id === link.target);
+        if (target && (target.type === "ae" || (target.type === "machine" && target.data.pendingConstruction) || !aeCanvasTarget(target, node.board ?? "main", owners) ||
+          !["machine", "pack", "buffer", "chest", "power", "assembler"].includes(target.type))) return null;
+        aeTargets.add(link.target);
+      }
+      for (const order of node.data.ae.orders ?? []) {
+        for (const step of order.graph?.steps ?? [order]) {
+          const target = value.nodes.find((candidate) => candidate.id === step.target);
+          if (!node.data.ae.links.some((link) => link.target === step.target)) return null;
+          if ("machine" in step && step.machine) {
+            if (target?.type !== "machine" || target.data.aePatterns?.mode !== "ae" ||
+              (step.feed?.running ?? 0) > Number.MAX_SAFE_INTEGER) return null;
+          } else {
+            const group = target?.type === "assembler" ? target.data.assembler.groups[step.group] : undefined;
+            if (!group?.host || !group.machines.some(Boolean)) return null;
+          }
+        }
+      }
+    }
+    if (
+      value.edges !== undefined &&
+      !removeInvalidEntries && !value.edges.every(
+          (edge: Wire) =>
+            validWire(edge) && (edge.board === undefined || typeof edge.board === "string"),
+        )
+    )
+      return null;
+    if (
+      !value.viewport ||
+      ![value.viewport.x, value.viewport.y, value.viewport.zoom].every(Number.isFinite) ||
+      value.viewport.zoom < 0.05 ||
+      value.viewport.zoom > 3 * uiScaleFactor(UI_SCALE_MAX_PERCENT, UI_SCALE_BASE)
+    )
+      return null;
+    return removeInvalidEntries && value.edges
+      ? { ...value, edges: value.edges.filter((edge) =>
+        validWire(edge) && (edge.board === undefined || typeof edge.board === "string")) }
+      : value;
+  } catch {
+    return null;
+  }
+}

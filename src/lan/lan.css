@@ -1,0 +1,40 @@
+.lan-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #0009;
+}
+.lan-panel {
+  color: #d9dde5;
+  background: #23262b;
+}
+.lan-panel {
+  width: min(520px, 92vw);
+  padding: 12px;
+  border: 2px solid #494e58;
+}
+.lan-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lan-panel > input { display: block; width: 100%; margin: 6px 0; }
+.lan-panel button, .lan-panel input {
+  color: inherit;
+  border: 1px solid #565f70;
+  background: #30343c;
+}
+.lan-panel button:disabled { opacity: 0.55; }
+.craft-notice.lan-feedback { z-index: 20010; }
+
+.lan-stats-float { position: fixed; right: 12px; top: 52px; z-index: 60; pointer-events: none; }
+.lan-stats-float header button { pointer-events: auto; }
+.lan-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+}
+.lan-stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }

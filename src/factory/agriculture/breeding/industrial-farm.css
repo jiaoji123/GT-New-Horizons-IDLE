@@ -1,0 +1,30 @@
+.industrial-farm-construction, .industrial-farm-note {
+  grid-column: 1 / -1;
+}
+.industrial-farm-construction {
+  display: grid;
+  gap: 5px;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.industrial-farm-construction label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.industrial-farm-construction select {
+  min-width: 72px;
+  background: #1a1c20;
+  color: #e1e5eb;
+}
+.industrial-farm-construction > button {
+  justify-self: end;
+}
+.industrial-farm-note { padding: 4px 8px; color: #e6be76; }
+.industrial-farm-empty { width: 100%; min-height: 38px; cursor: pointer; color: #d6dae3; }
+.industrial-farm-card .cc-pic progress { width: 88%; accent-color: #d5ae59; }
+.industrial-farm-slot-ghost {
+  filter: grayscale(1) brightness(0.12);
+  opacity: 0.8;
+}

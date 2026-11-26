@@ -1,0 +1,125 @@
+import { startPerformance, finishPerformance } from "../../performance/metrics";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useStore, type ReactFlowState } from "@xyflow/react";
+import type { Wire } from "./model";
+import { laneWidthForHeat, type GridObstacle, type GridPoint } from "../../original/grid-edge-router";
+import { createRouteClient } from "./route-client";
+import type { Route, RouteEdge, RouteInput } from "./route-layout";
+
+import type { SettledRoutes } from "./factory-canvas-cache";
+type GeometryField = string | number;
+// Camera transforms do not change node geometry or request a route solve.
+const geometryFields = (state: ReactFlowState) => {
+  const fields: GeometryField[] = [];
+  for (const node of state.nodeLookup.values()) {
+    const { x, y } = node.internals.positionAbsolute;
+    fields.push(node.id, x, y, x + (node.measured?.width || 320), y + (node.measured?.height || 200));
+  }
+  return fields;
+};
+const sameFields = (a: GeometryField[], b: GeometryField[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+function sameRouteInput(a: RouteInput, b: RouteInput) {
+  if (a === b) return true;
+  return a.width === b.width && a.obstacles.length === b.obstacles.length && a.edges.length === b.edges.length &&
+    a.obstacles.every((box, index) => {
+      const other = b.obstacles[index];
+      return box.id === other.id && box.left === other.left && box.top === other.top &&
+        box.right === other.right && box.bottom === other.bottom;
+    }) && a.edges.every((edge, index) => {
+      const other = b.edges[index];
+      if (edge.id !== other.id || edge.source !== other.source || edge.target !== other.target) return false;
+      const { waypoints } = edge;
+      const otherPoints = other.waypoints;
+      return waypoints === otherPoints || (!!waypoints && !!otherPoints &&
+        waypoints.length === otherPoints.length &&
+        waypoints.every((point, i) => point.x === otherPoints[i].x && point.y === otherPoints[i].y));
+    });
+}
+export const WireRoutes = createContext<{ routes: Map<string, Route>; obstacles: GridObstacle[]; preview: boolean }>({
+  routes: new Map(), obstacles: [], preview: false,
+});
+export const useWireRoutes = () => useContext(WireRoutes);
+export function useRoutes(edges: Wire[], preview = false, cached?: SettledRoutes) {
+  const geometry = useStore(geometryFields, sameFields);
+  const previousEdges = useRef<RouteEdge[]>([]);
+  if (edges.length !== previousEdges.current.length || !edges.every((edge, i) => {
+    const previous = previousEdges.current[i];
+    return edge.id === previous.id && edge.source === previous.source && edge.target === previous.target &&
+      edge.data?.waypoints === previous.waypoints;
+  })) previousEdges.current = edges.map(edge => ({ id: edge.id, source: edge.source, target: edge.target, waypoints: edge.data?.waypoints }));
+  const requests = previousEdges.current;
+  const obstacles = useMemo(() => {
+    const boxes: GridObstacle[] = [];
+    for (let i = 0; i < geometry.length; i += 5) boxes.push({ id: geometry[i] as string,
+      left: geometry[i + 1] as number, top: geometry[i + 2] as number,
+      right: geometry[i + 3] as number, bottom: geometry[i + 4] as number });
+    return boxes;
+  }, [geometry]);
+  const input = useMemo<RouteInput>(() => ({ obstacles, edges: requests, width: laneWidthForHeat(0) }), [obstacles, requests]);
+  const latest = useRef({ input, preview });
+  useLayoutEffect(() => { latest.current = { input, preview }; }, [input, preview]);
+  const settled = useRef<SettledRoutes | undefined>(undefined);
+  const [computed, setComputed] = useState(cached);
+  const matching = useMemo(() => !preview && computed && sameRouteInput(computed.input, input) ? computed : undefined,
+    [preview, computed, input]);
+  const client = useRef<ReturnType<typeof createRouteClient> | undefined>(undefined);
+  useEffect(() => {
+    const instance = createRouteClient((solved, routes) => {
+      if (latest.current.input !== solved || latest.current.preview) return;
+      const started = startPerformance();
+      const result = { input: solved, routes, boxes: new Map(solved.obstacles.map(box => [box.id, box])) };
+      settled.current = result; setComputed(result);
+      finishPerformance("routes", started);
+    });
+    client.current = instance;
+    return () => { instance.dispose(); client.current = undefined; };
+  }, []);
+  useEffect(() => {
+    if (matching) settled.current = matching;
+    if (preview || matching) client.current?.cancel();
+    else client.current?.request(input);
+  }, [input, preview, matching]);
+  return useMemo(() => {
+    if (matching) return { routes: matching.routes, obstacles, preview: false, settled: matching };
+    const started = startPerformance();
+    const routes = new Map<string, Route>();
+    const boxes = new Map(obstacles.map(box => [box.id, box]));
+    // Keep stationary paths; moving endpoints use the same lightweight drag preview until the latest solve arrives.
+    for (const edge of requests) {
+      const from = boxes.get(edge.source), to = boxes.get(edge.target);
+      const previous = settled.current?.routes.get(edge.id);
+      const oldFrom = settled.current?.boxes.get(edge.source), oldTo = settled.current?.boxes.get(edge.target);
+      const start = previous?.points[0], end = previous?.points.at(-1);
+      if (!from || !to || !previous || !oldFrom || !oldTo || !start || !end) continue;
+      const dx = from.left - oldFrom.left, dy = from.top - oldFrom.top;
+      const tx = to.left - oldTo.left, ty = to.top - oldTo.top;
+      if (dx === 0 && dy === 0 && tx === 0 && ty === 0) { routes.set(edge.id, previous); continue; }
+      const points = [{ x: start.x + dx, y: start.y + dy }, { x: end.x + tx, y: end.y + ty }];
+      routes.set(edge.id, { points, path: "M" + points[0].x + " " + points[0].y + "L" + points[1].x + " " + points[1].y,
+        spans: [], width: previous.width });
+    }
+    finishPerformance("routes", started);
+    return { routes, obstacles, preview: requests.length > 0, settled: undefined };
+  }, [matching, input, obstacles, requests]);
+}
+export function clearWaypoint(point: GridPoint, obstacles: GridObstacle[]) {
+  const x = Math.round(point.x / 20) * 20,
+    y = Math.round(point.y / 20) * 20;
+  for (let radius = 0; radius < 30; radius++)
+    for (let dx = -radius; dx <= radius; dx++)
+      for (let dy = -radius; dy <= radius; dy++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
+        const candidate = { x: x + dx * 20, y: y + dy * 20 };
+        if (
+          obstacles.every(
+            (box) =>
+              candidate.x <= box.left - 20 ||
+              candidate.x >= box.right + 20 ||
+              candidate.y <= box.top - 20 ||
+              candidate.y >= box.bottom + 20,
+          )
+        )
+          return candidate;
+      }
+  return { x, y };
+}

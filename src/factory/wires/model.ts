@@ -1,0 +1,420 @@
+import { sourceFlows } from "../power/source-buffers";
+import { CROP_FIELD_LINK, CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLY_RESOURCES, cropSupply } from "../agriculture/breeding/crop-manager";
+import { FARM_SEED_PORT, FARM_SUBSOIL_PORT, farmFluid, farmItemPort } from "../agriculture/breeding/industrial-farm";
+import { industrialSeed } from "../agriculture/breeding/core";
+import { cropProduct } from "../agriculture/breeding/harvest";
+import { MAX_ITEM_RATE, MAX_FLUID_RATE, MAX_WIRE_POWER, validWirePower, validWireDevice, type WirePowerLimit } from "./transport-devices";
+import type { Stack } from "../../inventory/model";
+import { LINK_ADD } from "../links/model";
+import { machineSection } from "../machines/shared-recipes";
+import { AUTO_FURNACE_INPUT, automaticFurnacePort, FURNACE_OUTPUT, furnaceOutputPort } from "../machines/furnace/furnace-auto";
+import { packPowerSide } from "../packs/factory-energy";
+import {
+  isFurnace,
+  FURNACE_FUEL_SLOT,
+  FURNACE_FUEL_RESOURCE,
+  fuelPortResource,
+  fuelSeconds,
+} from "../machines/furnace/furnace-fuels";
+import { ENERGY_SLOT, energyResource } from "../energy/model";
+import { generatorResource, generatorSlotKey } from "../power/generator";
+import { boilerFlowFor } from "../power/boiler";
+import type { Connection, Edge } from "@xyflow/react";
+import {
+  hasPowerInput,
+  hasPowerOutput,
+  powerDeviceKind,
+  defaultPowerDevice,
+  fuelDefinition,
+  generatorFuelHandle,
+  generatorReturnHandle,
+} from "../energy/power-devices";
+import type { BoardMembership, BoardNode } from "../board/node-types";
+import { isCraftingStation, machinePorts, machineSlotKey } from "../machines/machine-recipes";
+import { OIL_ID } from "../resource-cards/oil/oil-core";
+import { WATER_ID } from "../resource-cards/water/water-core";
+import type { ResourceAmount } from "../../recipes/types";
+export type RateUnit = "/t" | "/s" | "/min" | "/hr";
+export const rateFactors: Record<RateUnit, number> = {
+  "/t": 20,
+  "/s": 1,
+  "/min": 1 / 60,
+  "/hr": 1 / 3600,
+};
+export type Wire = Edge<
+  {
+    rate: number;
+    transport?: Stack;
+    powerLimit?: WirePowerLimit;
+    awaitingDevice?: boolean;
+    unit: RateUnit;
+    sourceRecipe: string;
+    targetRecipe: string;
+    waypoints?: { x: number; y: number }[];
+  },
+  "resource"
+> & BoardMembership;
+export const portId = (side: "input" | "output", key: string) =>
+  `${side === "input" ? "i" : "o"}:${encodeURIComponent(key)}`;
+/** A trash card's single input: it takes any material or power, so its port cannot name a resource. */
+export const TRASH_WILDCARD = "__trash__";
+export const TRASH_INPUT = portId("input", TRASH_WILDCARD);
+export const wireRateLimit = (wire: Pick<Wire, "sourceHandle" | "targetHandle">, kind?: string) =>
+  kind === "power" || wire.sourceHandle === portId("output", ENERGY_SLOT)
+    ? MAX_WIRE_POWER * 20
+    : kind === "item" ? MAX_ITEM_RATE : MAX_FLUID_RATE;
+export const CHEST_PORT = "special:chest-items";
+export const CRAFTING_STATION_PORT = portId("input", "special:crafting-station");
+export const isCraftingStationWire = (wire: Pick<Wire, "targetHandle">) =>
+  wire.targetHandle === CRAFTING_STATION_PORT;
+export const isDynamicOutput = (port: ResourcePort) =>
+  port.recipe.startsWith("furnace-output:") || port.resource.id === CHEST_PORT;
+const canLink = (input: ResourcePort, output: ResourcePort) =>
+  isDynamicOutput(output) ? input.resource.kind === "item" : matches(input.resource, output.resource);
+const blocksSelfLink = (node: BoardNode | undefined, handle: string | null | undefined) =>
+  node?.type === "buffer" || node?.type === "tank" || node?.type === "chest" ||
+  (node?.type === "plant" && !!node.data.industrialFarm) || handle === portId("output", ENERGY_SLOT);
+
+export interface ResourcePort {
+  key: string;
+  side: "inputs" | "outputs";
+  resource: ResourceAmount;
+  recipe: string;
+}
+export function readPort(
+  node: BoardNode | undefined,
+  handle: string | null | undefined,
+): ResourcePort | undefined {
+  if (!node || !handle || !/^[io]:/.test(handle) ||
+    (node.type === "machine" && node.data.pendingConstruction && !node.data.machineRecipe)) return;
+  let key: string;
+  try {
+    key = decodeURIComponent(handle.slice(2));
+  } catch {
+    return;
+  }
+  const side = handle[0] === "o" ? "outputs" : "inputs";
+  if (handle === CRAFTING_STATION_PORT && node.type === "machine" && isCraftingStation(node.data.machineItemId))
+    return { key, side, resource: { id: key, kind: "item", amount: 1, recipeCount: 0 },
+      recipe: `crafting-station:${node.id}` };
+  if (node.type === "machine" && node.data.nonRecipe) {
+    const model = sourceFlows(node.data);
+    if (model) {
+      if (key === ENERGY_SLOT && side === "outputs" && !boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel))
+        return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
+      const flow = model[side].find((entry) => generatorSlotKey(entry.resource) === key);
+      if (flow) return { key, side, resource: generatorResource(flow), recipe: `${boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel) ? "boiler" : "generator"}:${node.id}:${key}` };
+      return;
+    }
+  }
+  if (node.type === "machine" && key === ENERGY_SLOT) {
+    if (
+      (node.data.debugPower && side === "outputs") ||
+      (hasPowerOutput(node.data.machineItemId) && side === "outputs") ||
+      (!node.data.debugPower && hasPowerInput(node.data.machineItemId) && side === "inputs")
+    )
+      return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
+    return;
+  }
+  if (node.type === "machine" && powerDeviceKind(node.data.machineItemId) === "generator") {
+    const state = node.data.powerDevice ?? defaultPowerDevice(node.data.machineItemId!);
+    const fuel = fuelDefinition(state.fuelId)!;
+    if (key === generatorFuelHandle && side === "inputs")
+      return {
+        key,
+        side,
+        resource: {
+          id: fuel.inputId,
+          kind: "item",
+          displayName: fuel.inputName,
+          amount: 1,
+          recipeCount: 0,
+        },
+        recipe: `generator-fuel:${node.id}:${state.fuelId}`,
+      };
+    if (key === generatorReturnHandle && side === "outputs")
+      return {
+        key,
+        side,
+        resource: {
+          id: fuel.outputId,
+          kind: "item",
+          displayName: fuel.outputName,
+          amount: 1,
+          recipeCount: 0,
+        },
+        recipe: `generator-return:${node.id}:${state.fuelId}`,
+      };
+    return;
+  }
+  if (node.type === "power" && key === ENERGY_SLOT)
+    return { key, side, resource: energyResource, recipe: `power:${node.id}` };
+  if (node.type === "factoryLink") {
+    const slot = (side === "inputs" ? node.data.inputs : node.data.outputs)[key];
+    if (slot) return { key, side, resource: { ...slot.resource, amount: 1 }, recipe: "factory-link:" + node.id + ":" + key };
+    return;
+  }
+  if (node.type === "buffer") {
+    if (key !== node.data.resource.id) return;
+    return {
+      key,
+      side,
+      resource: { ...node.data.resource, amount: 1 },
+      recipe: `buffer:${node.data.resource.kind}:${key}`,
+    };
+  }
+  if (node.type === "vein") {
+    if (
+      side !== "outputs" ||
+      (node.data.vein.outputId && node.data.vein.outputId !== key) ||
+      !Object.hasOwn(node.data.vein.buffer, key)
+    )
+      return;
+    return {
+      key,
+      side,
+      resource: { id: key, kind: "item", amount: 1, recipeCount: 0 } as ResourceAmount,
+      recipe: `vein:${node.data.vein.definitionId}`,
+    };
+  }
+  if (node.type === "plant") {
+    if (node.data.industrialFarm) {
+      const farm = node.data.industrialFarm;
+      if (!farm.built) return;
+      if (side === "inputs" && (key === ENERGY_SLOT || key === CROP_MANAGER_ENERGY_BUFFER))
+        return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
+      const fluid = side === "inputs" ? farmFluid(farm, key) : undefined;
+      if (fluid) return { key, side, resource: fluid, recipe: "industrial-farm" };
+      if (side === "inputs" && farmItemPort(key))
+        return { key, side, resource: { id: key, kind: "item", amount: 1, recipeCount: 0,
+          displayName: key === FARM_SEED_PORT ? "种子" : "底土" }, recipe: "industrial-farm" };
+      const item = side === "outputs" && Object.hasOwn(farm.outputs, key) ? cropProduct(key) : undefined;
+      return item ? { key, side, resource: { ...item, amount: 1 }, recipe: "industrial-farm" } : undefined;
+    }
+    if (key === CROP_FIELD_LINK && ((node.data.breeding && side === "inputs") || (node.data.cropManager && side === "outputs")))
+      return { key, side, resource: { id: key, kind: "item", displayName: "育种田连接", amount: 1, recipeCount: 0 }, recipe: key };
+    if (node.data.cropManager) {
+      if ((key === ENERGY_SLOT || key === CROP_MANAGER_ENERGY_BUFFER) && side === "inputs")
+        return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
+      if ((key === "water" || key === "fertilizer") && side === "inputs" && cropSupply(node.data.cropManager, key).enabled)
+        return { key, side, resource: CROP_SUPPLY_RESOURCES[key], recipe: "crop-manager-supply" };
+      const item = side === "outputs" && Object.hasOwn(node.data.cropManager.outputs, key) ? cropProduct(key) : undefined;
+      return item ? { key, side, resource: { ...item, amount: 1 }, recipe: "crop-manager" } : undefined;
+    }
+    if (node.data.breeding) return;
+    if (
+      side !== "outputs" ||
+      (node.data.plant.outputId && node.data.plant.outputId !== key) ||
+      !Object.hasOwn(node.data.plant.buffer, key)
+    )
+      return;
+    return {
+      key,
+      side,
+      resource: { id: key, kind: "item", amount: 1, recipeCount: 0 } as ResourceAmount,
+      recipe: `plant:${node.data.plant.plantId}`,
+    };
+  }
+  if (node.type === "tank") {
+    if (key !== node.data.resource.id) return;
+    return {
+      key,
+      side,
+      resource: { ...node.data.resource, amount: 1 },
+      recipe: `tank:${node.data.resource.kind}:${key}`,
+    };
+  }
+  if (node.type === "oil") {
+    if (side !== "outputs" || key !== OIL_ID) return;
+    return {
+      key,
+      side,
+      resource: { id: OIL_ID, kind: "fluid", amount: 1, recipeCount: 0 } as ResourceAmount,
+      recipe: `oil:${node.id}`,
+    };
+  }
+  if (node.type === "water") {
+    if (side !== "outputs" || key !== WATER_ID) return;
+    return {
+      key,
+      side,
+      resource: { id: WATER_ID, kind: "fluid", amount: 1, recipeCount: 0 } as ResourceAmount,
+      recipe: `water:${node.id}`,
+    };
+  }
+  if (node.type === "chest" && key === CHEST_PORT)
+    return { key, side, resource: { id: CHEST_PORT, kind: "item", amount: 1, recipeCount: 0 },
+      recipe: `chest:${node.id}` };
+  if (node.type === "trash") {
+    // A trash card has one wildcard input; what it carries is read from the wire's source, so a wire drawn to it
+    // exists the moment it is made rather than waiting for a per-resource handle.
+    if (side !== "inputs") return;
+    return {
+      key,
+      side,
+      resource: { id: TRASH_WILDCARD, kind: "item", amount: 1, recipeCount: 0 } as ResourceAmount,
+      recipe: `trash:${node.id}`,
+    };
+  }
+  if (node.type === "pack") {
+    const pack = node.data.pack;
+    if (key === ENERGY_SLOT) {
+      // A pack needs power while its machines draw more than its generators make, and offers power when it makes more.
+      const port = packPowerSide(pack);
+      if (!port) return;
+      const powerSide = port === "input" ? "inputs" : "outputs";
+      if (side !== powerSide) return;
+      return { key, side, resource: energyResource, recipe: `pack-energy:${node.id}` };
+    }
+    const wanted = side === "inputs" ? "input" : "output";
+    const flow = pack.flows.find(
+      (item) => item.resourceId === key && item.direction === wanted,
+    );
+    if (!flow) return;
+    return {
+      key,
+      side,
+      resource: { id: flow.resourceId, kind: flow.resourceKind, amount: 1, recipeCount: 0 } as ResourceAmount,
+      recipe: `pack:${node.id}`,
+    };
+  }
+  if (side === "inputs" && key === FURNACE_FUEL_SLOT && isFurnace(node.data.machineItemId))
+    return { key, side, resource: fuelPortResource(node.data.furnace?.fuelId), recipe: `furnace-fuel:${node.id}` };
+  if (node.type !== "machine" || node.data.aePatterns?.mode === "ae") return;
+  const runtime = node.data.machineRecipe;
+  if (side === "inputs" && key === AUTO_FURNACE_INPUT && isFurnace(node.data.machineItemId)) {
+    const resource = !node.data.furnace?.autoRecipe && runtime
+      ? machinePorts(runtime.recipe.inputs)[0] : undefined;
+    return { key: resource ? machineSlotKey(resource) : key, side,
+      resource: resource ?? automaticFurnacePort, recipe: `furnace-auto:${node.id}` };
+  }
+  if (side === "outputs" && key === FURNACE_OUTPUT && isFurnace(node.data.machineItemId)) {
+    const resource = runtime && machinePorts(runtime.recipe.outputs)[0];
+    return { key: resource ? machineSlotKey(resource) : key, side,
+      resource: resource ?? furnaceOutputPort, recipe: `furnace-output:${node.id}` };
+  }
+  const section = machineSection(node.data, key);
+  if (!section.state) return;
+  const resource = machinePorts(section.state.recipe[side]).find(
+    (resource) => machineSlotKey(resource) === section.key,
+  );
+  if (!resource || resource.kind === "power") return;
+  return { key, side, resource, recipe: section.state.recipe.id };
+}
+export function matches(input: ResourceAmount, output: ResourceAmount, depth = 0): boolean {
+  if (input.id === FARM_SEED_PORT) return !!industrialSeed({ resource: output, count: 1 });
+  if (input.id === FARM_SUBSOIL_PORT) return output.kind === "item";
+  if (input.id === AUTO_FURNACE_INPUT || input.id === CHEST_PORT) return output.kind === "item";
+  if (input.id === FURNACE_FUEL_RESOURCE) return fuelSeconds(output) > 0;
+  return (
+    (input.kind === output.kind && input.id === output.id) ||
+    (depth < 2 && !!input.alternatives?.some((face) => matches(face, output, depth + 1)))
+  );
+}
+export function normalizeConnection(
+  connection: Connection,
+  getNode: (id: string) => BoardNode | undefined,
+): Connection | null {
+  let { source, target, sourceHandle, targetHandle } = connection;
+  if (sourceHandle?.startsWith("i:"))
+    [source, target, sourceHandle, targetHandle] = [target, source, targetHandle, sourceHandle];
+  if (sourceHandle === CRAFTING_STATION_PORT || targetHandle === CRAFTING_STATION_PORT) {
+    const chest = getNode(source), station = getNode(target);
+    return sourceHandle === portId("output", CHEST_PORT) && targetHandle === CRAFTING_STATION_PORT &&
+      chest?.type === "chest" && station?.type === "machine" && isCraftingStation(station.data.machineItemId) &&
+      (chest.board ?? "main") === (station.board ?? "main") ? { source, target, sourceHandle, targetHandle } : null;
+  }
+  if (sourceHandle === CROP_FIELD_SOURCE || targetHandle === CROP_FIELD_TARGET) {
+    const owner = getNode(source), field = getNode(target);
+    return sourceHandle === CROP_FIELD_SOURCE && targetHandle === CROP_FIELD_TARGET &&
+      owner?.type === "plant" && !!owner.data.cropManager && field?.type === "plant" && !!field.data.breeding &&
+      owner.board === field.board ? { source, target, sourceHandle, targetHandle } : null;
+  }
+  if (source === target && blocksSelfLink(getNode(source), sourceHandle))
+    return null;
+  const sourceNode = getNode(source);
+  if (sourceNode?.type === "machine" && isFurnace(sourceNode.data.machineItemId)) {
+    const first = machinePorts(sourceNode.data.machineRecipe?.recipe.outputs ?? [])[0];
+    if (first && sourceHandle === portId("output", machineSlotKey(first)))
+      sourceHandle = portId("output", FURNACE_OUTPUT);
+  }
+  const from = readPort(sourceNode, sourceHandle);
+  // A trash card takes any material or power wire dropped on it and records that resource as a real port.
+  const trash = getNode(target);
+  if (trash?.type === "trash") {
+    if (!from || from.side !== "outputs") return null;
+    if (!["item", "fluid", "power"].includes(from.resource.kind)) return null;
+    return { source, target, sourceHandle, targetHandle: TRASH_INPUT };
+  }
+  const targetNode = getNode(target);
+  if (targetNode?.type === "machine" && isFurnace(targetNode.data.machineItemId)) {
+    const first = machinePorts(targetNode.data.machineRecipe?.recipe.inputs ?? [])[0];
+    if (first && targetHandle === portId("input", machineSlotKey(first)))
+      targetHandle = portId("input", AUTO_FURNACE_INPUT);
+  }
+  if (targetNode?.type === "factoryLink" && targetHandle === portId("input", LINK_ADD) &&
+    from?.side === "outputs" && ["item", "fluid"].includes(from.resource.kind) && ![CHEST_PORT, FURNACE_OUTPUT].includes(from.resource.id))
+    return { source, target, sourceHandle, targetHandle };
+  const to = readPort(targetNode, targetHandle);
+  if (
+    !from ||
+    !to ||
+    from.side !== "outputs" ||
+    to.side !== "inputs" ||
+    !canLink(to, from)
+  )
+    return null;
+  return { source, target, sourceHandle, targetHandle };
+}
+export function validWire(value: Wire) {
+  return (
+    typeof value.id === "string" &&
+    typeof value.source === "string" &&
+    typeof value.target === "string" &&
+    typeof value.sourceHandle === "string" &&
+    typeof value.targetHandle === "string" &&
+    value.type === "resource" &&
+    !!value.data &&
+    Number.isFinite(value.data.rate) &&
+    value.data.rate >= 0 &&
+    value.data.rate <= wireRateLimit(value) &&
+    Object.hasOwn(rateFactors, value.data.unit) &&
+    (value.data.powerLimit === undefined || validWirePower(value.data.powerLimit)) &&
+    (value.data.transport === undefined || validWireDevice(value.data.transport)) &&
+    typeof value.data.sourceRecipe === "string" &&
+    typeof value.data.targetRecipe === "string" &&
+    (value.data.waypoints === undefined ||
+      (Array.isArray(value.data.waypoints) &&
+        value.data.waypoints.length <= 100 &&
+        value.data.waypoints.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))))
+  );
+}
+export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | undefined) {
+  if (wire.sourceHandle === CROP_FIELD_SOURCE || wire.targetHandle === CROP_FIELD_TARGET)
+    return wire.data?.sourceRecipe === CROP_FIELD_LINK && wire.data.targetRecipe === CROP_FIELD_LINK &&
+      !!normalizeConnection({ ...wire, sourceHandle: wire.sourceHandle ?? null, targetHandle: wire.targetHandle ?? null }, getNode);
+  if (isCraftingStationWire(wire) &&
+    !normalizeConnection({ ...wire, sourceHandle: wire.sourceHandle ?? null, targetHandle: wire.targetHandle ?? null }, getNode))
+    return false;
+  if (wire.source === wire.target && blocksSelfLink(getNode(wire.source), wire.sourceHandle))
+    return false;
+  const from = readPort(getNode(wire.source), wire.sourceHandle),
+    targetNode = getNode(wire.target),
+    to = readPort(targetNode, wire.targetHandle);
+  // A trash card has one wildcard input: its wire is valid when what it carries is material or power.
+  if (targetNode?.type === "trash")
+    return (
+      !!from &&
+      from.recipe === wire.data?.sourceRecipe &&
+      wire.data?.targetRecipe === `trash:${wire.target}`
+    );
+  return (
+    !!from &&
+    !!to &&
+    from.recipe === wire.data?.sourceRecipe &&
+    to.recipe === wire.data?.targetRecipe &&
+    from.side === "outputs" &&
+    to.side === "inputs" &&
+    (to.recipe.startsWith("furnace-auto:") ? from.resource.kind === "item" : canLink(to, from))
+  );
+}

@@ -1,0 +1,27 @@
+.rail-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding-top: 6px;
+  background: #202226;
+  border-right: 1px solid #0c0d10;
+  color: var(--rail-muted, #9a9ca4);
+  cursor: pointer;
+}
+.rail-strip[data-side="right"] {
+  border-right: 0;
+  border-left: 1px solid #0c0d10;
+}
+.rail-strip:hover {
+  background: #2a2d33;
+}
+.rail-strip-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}

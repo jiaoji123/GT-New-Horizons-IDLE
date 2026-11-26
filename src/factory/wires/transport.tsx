@@ -1,0 +1,64 @@
+import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { isWorldPaused } from "../../saves/store";
+import { publishPowerFlows } from "../energy/network-status";
+import type { BoardNode } from "../board/node-types";
+import type { Wire } from "./model";
+import { markTransportPaused, recordTransportStep, TRANSPORT_INTERVAL_MS } from "./transport-clock";
+import { createTransportStepper } from "./transport-core";
+
+const STEPS_PER_PAINT_UPDATE = 4;
+
+export function TransportController({
+  readWorld,
+  activeBoard,
+  setNodes,
+}: {
+  readWorld: () => { nodes: BoardNode[]; edges: Wire[] };
+  activeBoard: string;
+  setNodes: Dispatch<SetStateAction<BoardNode[]>>;
+}) {
+  useEffect(() => {
+    const transport = createTransportStepper();
+    let last = performance.now();
+    let pausedBefore = true;
+    let pendingNodes: BoardNode[] | undefined;
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = pausedBefore ? 0 : Math.min(1, (now - last) / 1000);
+      if (isWorldPaused()) {
+        last = now;
+        pausedBefore = true;
+        transport.pause();
+        markTransportPaused();
+        publishPowerFlows(new Map());
+        return;
+      }
+      pausedBefore = false;
+      if (!dt) { last = now; return; }
+      const world = readWorld();
+      // Let React commit the previous tick before allocating a new batch for the same snapshot.
+      if (pendingNodes === world.nodes) return;
+      pendingNodes = undefined;
+      last = now;
+      let nodes = world.nodes;
+      // Run the normal logical steps together before a single canvas update.
+      for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) {
+        nodes = transport.step({ ...world, nodes }, dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
+        recordTransportStep();
+      }
+      if (nodes === world.nodes) return;
+      const before = new Map(world.nodes.map((node) => [node.id, node]));
+      const after = new Map(nodes.map((node) => [node.id, node]));
+      pendingNodes = world.nodes;
+      setNodes((current) => current.map((node) =>
+        before.get(node.id) === node ? after.get(node.id) ?? node : node,
+      ));
+    }, TRANSPORT_INTERVAL_MS * STEPS_PER_PAINT_UPDATE);
+    return () => {
+      window.clearInterval(timer);
+      markTransportPaused();
+      publishPowerFlows(new Map());
+    };
+  }, [readWorld, activeBoard, setNodes]);
+  return null;
+}

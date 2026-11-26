@@ -1,0 +1,122 @@
+import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
+
+import { modPlants, naturaTrees } from "./mod-plant-gathering";
+
+type GatherTool = "pickaxe" | "shears";
+export type GatherablePlant = {
+  item: string;
+  producePerPlant: number;
+  wood?: { sapling: string; leaves: string; logs: number };
+};
+
+export type ResourceRule = {
+  id: string;
+  name: string;
+  min: number;
+  max: number;
+  tool?: GatherTool;
+  shovel?: "faster" | "for-drop";
+  bucket?: boolean;
+  tier?: number;
+  drop?: string;
+  count?: number;
+  pool?: readonly string[];
+  extra?: string;
+  action?: string;
+  unit?: string;
+  plant?: GatherablePlant;
+};
+
+const oak = { id: "minecraft:log", name: "橡木", min: 0, max: 72 };
+const spruce = { ...oak, id: "minecraft:log@1", name: "云杉木" };
+const birch = { ...oak, id: "minecraft:log@2", name: "白桦木" };
+const jungle = { ...oak, id: "minecraft:log@3", name: "丛林木", max: 144 };
+const acacia = { ...oak, id: "minecraft:log2", name: "金合欢木", max: 30 };
+const palm = { ...oak, id: "biomesoplenty:logs2@3", name: "棕榈木", max: 54 };
+const redwood = { ...oak, id: "biomesoplenty:logs3", name: "红杉木", max: 210 };
+const trees: Readonly<Record<string, { sapling: string; leaves: string; logs: number; apples?: boolean }>> = {
+  ...Object.fromEntries(naturaTrees.map((tree) => [tree.id, tree])),
+  [oak.id]: { sapling: "minecraft:sapling", leaves: "minecraft:leaves", logs: 5, apples: true },
+  [spruce.id]: { sapling: "minecraft:sapling@1", leaves: "minecraft:leaves@1", logs: 7 },
+  [birch.id]: { sapling: "minecraft:sapling@2", leaves: "minecraft:leaves@2", logs: 6 },
+  [jungle.id]: { sapling: "minecraft:sapling@3", leaves: "minecraft:leaves@3", logs: 9 },
+  [acacia.id]: { sapling: "minecraft:sapling@4", leaves: "minecraft:leaves2", logs: 6 },
+  [palm.id]: { sapling: "biomesoplenty:colorizedsaplings@2", leaves: "biomesoplenty:colorizedleaves1@2", logs: 6 },
+  [redwood.id]: { sapling: "biomesoplenty:colorizedsaplings@3", leaves: "biomesoplenty:colorizedleaves1@3", logs: 12 },
+};
+
+export function treeHarvest(id: string, toolId?: string) {
+  const tree = trees[id];
+  if (!tree) return undefined;
+  return { ...tree, leaves: toolId === "minecraft:shears" ? tree.leaves : undefined };
+}
+
+const grass = { id: "minecraft:tallgrass@1", name: "草", min: 0, max: 32, tool: "shears" } as const;
+const fern = { ...grass, id: "minecraft:tallgrass@2", name: "蕨" };
+const vine = { ...grass, id: "minecraft:vine", name: "藤蔓" };
+const poppy = { id: "minecraft:red_flower", name: "虞美人", min: 0, max: 12 };
+const dandelion = { ...poppy, id: "minecraft:yellow_flower", name: "蒲公英" };
+const orchid = { ...poppy, id: "minecraft:red_flower@1", name: "兰花" };
+const daisy = { ...poppy, id: "minecraft:red_flower@8", name: "滨菊" };
+const reeds = { ...poppy, id: "minecraft:reeds", name: "甘蔗" };
+const cactus = { ...poppy, id: "minecraft:cactus", name: "仙人掌" };
+const shrub = { ...grass, id: "minecraft:deadbush", name: "枯死的灌木" };
+const terrainGrass = { id: "minecraft:grass", name: "草方块", shovel: "faster", min: 96, max: 256, drop: "minecraft:dirt" };
+const dirt = { id: "minecraft:dirt", name: "泥土", shovel: "faster", min: 160, max: 640 };
+const stone = { id: "minecraft:stone", name: "石头", min: 512, max: 1536, tool: "pickaxe", drop: "minecraft:cobblestone" } as const;
+const sand = { id: "minecraft:sand", name: "沙子", shovel: "faster", min: 64, max: 512 };
+const gravel = { id: "minecraft:gravel", name: "砂砾", shovel: "faster", min: 16, max: 180 };
+const clay = { id: "minecraft:clay", name: "黏土块", shovel: "faster", min: 0, max: 48, drop: "minecraft:clay_ball", count: 4 };
+const snow = { id: "minecraft:snow_layer", name: "雪层", shovel: "for-drop", min: 40, max: 220, drop: "minecraft:snowball" } as const;
+const sandstone = { ...stone, id: "minecraft:sandstone", name: "砂岩", min: 32, max: 220, drop: undefined };
+
+const water: ResourceRule = { id: "minecraft:water_bucket", name: "水源", min: 48, max: 128, bucket: true, action: "盛水", unit: "桶" };
+const lava: ResourceRule = { id: "minecraft:lava_bucket", name: "岩浆", min: 4, max: 12, bucket: true, action: "装岩浆", unit: "桶" };
+const obsidian: ResourceRule = { id: "minecraft:obsidian", name: "黑曜石", min: 3, max: 10, tool: "pickaxe", tier: 3 };
+
+const tropical = [jungle, fern, vine, orchid];
+const plants: Readonly<Record<string, readonly ResourceRule[]>> = {
+  "301": [reeds], "302": [reeds], "303": [reeds], "304": [reeds], "305": [palm, reeds, grass],
+  "311": [palm, reeds], "313": [spruce, fern], "314": [grass], "315": [spruce, fern],
+  "316": [acacia, grass], "317": [acacia, grass, shrub], "318": [cactus, shrub],
+  "319": [{ ...oak, max: 8 }, grass, poppy, dandelion, daisy], "320": [palm, jungle, vine, reeds],
+  "321": [redwood, fern], "322": tropical, "323": [palm, reeds, grass],
+  "324": [oak, birch, grass, poppy, dandelion], "325": tropical,
+  "326": tropical, "327": tropical, "328": tropical, "329": [redwood, ...tropical],
+  "16": [reeds],
+};
+
+function terrain(id: string, tags: readonly string[]): readonly ResourceRule[] {
+  if (tags.includes("OCEAN") || tags.includes("RIVER")) return [sand, gravel, clay, stone];
+  if (id === "318") return [sand, sandstone, stone];
+  if (id === "16" || id === "26") return id === "26" ? [snow, sand, gravel, stone] : [sand, gravel, stone];
+  if (id === "320" || id === "323") return [terrainGrass, dirt, sand, stone];
+  if (tags.includes("SNOWY")) return [snow, terrainGrass, dirt, stone];
+  return [terrainGrass, dirt, stone];
+}
+
+export function chunkGatherables(world: Expedition, chunk: Chunk, category: "surface" | "blocks") {
+  const biome = chunkBiome(world, chunk);
+  const tags: readonly string[] = biome.climate.tags;
+  const rules = category === "surface"
+    ? [...(plants[biome.id] ?? []), ...modPlants(world.seed, chunk, biome)]
+    : [...terrain(biome.id, tags)];
+  if (category === "blocks") {
+    const waterway = tags.includes("OCEAN") || tags.includes("RIVER");
+    if (waterway) rules.push(water);
+    const lavaChance = waterway ? 0.02 : 0.08;
+    if (randomAt(world.seed, chunk.x, chunk.z, 12501) < lavaChance) rules.push(lava, obsidian);
+  }
+  const used = world.chunks[chunkKey(chunk)];
+  return rules.map((rule, index) => {
+    const key = `gather/${rule.id}`;
+    const roll = randomAt(world.seed, chunk.x, chunk.z, (category === "surface" ? 3400 : 3500) + index);
+    const amount = rule.min + Math.floor(roll * (rule.max - rule.min + 1));
+    const remaining = Math.max(0, amount - (used?.[key] ?? 0));
+    const plantKey = `plant/${key}`;
+    const perPlant = rule.plant?.producePerPlant ?? 1;
+    const plantsRemaining = rule.plant ? Math.max(0, Math.ceil(amount / perPlant) - (used?.[plantKey] ?? 0)) : 0;
+    const nextPlantProduce = Math.min(remaining, perPlant - ((used?.[key] ?? 0) % perPlant));
+    return { ...rule, key, amount, remaining, plantKey, plantsRemaining, nextPlantProduce };
+  }).filter((rule) => rule.amount > 0);
+}

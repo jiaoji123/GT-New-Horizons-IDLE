@@ -1,0 +1,83 @@
+.loot-dialog {
+  width: min(600px, 94vw);
+  max-height: 92vh;
+  padding: 0;
+  border: 2px solid #494e58;
+  background: #23262b;
+  color: #d9dde5;
+}
+.loot-dialog::backdrop { background: #0009; }
+.loot-dialog > header,
+.loot-dialog > nav,
+.loot-dialog .loot-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+}
+.loot-dialog > header { justify-content: space-between; background: #1a1c20; }
+.loot-dialog > nav { border-bottom: 1px solid #494e58; }
+.loot-dialog .loot-content { padding: 0 10px 10px; }
+.loot-dialog button {
+  border: 1px solid #545a65;
+  padding: 3px 8px;
+  background: #30343c;
+  color: inherit;
+}
+.loot-dialog button:enabled:hover,
+.loot-dialog button[aria-pressed="true"] { background: #454b56; }
+.loot-dialog .loot-light-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(240px, 100%);
+  margin-inline: auto;
+  background: url("/loot-games/gol_board.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.loot-dialog .loot-light-grid > * {
+  position: relative;
+  aspect-ratio: 1;
+}
+.loot-dialog .loot-light-grid button,
+.loot-dialog .loot-light-grid button:enabled:hover {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.loot-dialog .loot-light-grid button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/loot-games/gol_board_active.png") var(--sprite-position) / 300% 300% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.loot-dialog .loot-light-grid button[data-lit]::after,
+.loot-dialog .loot-light-grid button:enabled:active::after { opacity: 1; }
+.loot-dialog .loot-light-center[data-mark]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/loot-games/gol_marks.png") 0 0 / 200% 200% no-repeat;
+}
+.loot-dialog .loot-light-center[data-mark="accepted"]::after { background-position: 100% 0; }
+.loot-dialog .loot-light-center[data-mark="denied"]::after { background-position: 0 100%; }
+.loot-dialog .loot-mine-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--mine-size), minmax(0, 1fr));
+  gap: 1px;
+  width: min(100%, 460px, 65vh);
+  margin-inline: auto;
+}
+.loot-dialog .loot-mine-grid button {
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: clamp(10px, 2vw, 14px);
+  font-weight: 700;
+}
+.loot-dialog .loot-mine-grid button[data-open] { background: #1a1c20; }
+.loot-dialog .loot-mine-grid button[data-hit] { background: #802f2f; }
+.loot-dialog .loot-mine-grid button[data-number="1"] { color: #93c7ff; }
+.loot-dialog .loot-mine-grid button[data-number="2"] { color: #92d7a3; }
+.loot-dialog .loot-mine-grid button[data-number="3"] { color: #ff9a91; }
+.loot-dialog .loot-actions { padding-inline: 0; }

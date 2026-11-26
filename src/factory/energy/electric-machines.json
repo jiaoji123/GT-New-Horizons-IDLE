@@ -1,0 +1,4938 @@
+{
+  "dataset": "local-2.9.0-rc-2",
+  "machines": [
+    {
+      "itemId": "gregtech:gt.blockmachines@1000",
+      "familyId": "electric-blast-furnace",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Blast Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1001",
+      "familyId": "implosion-compressor",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Implosion Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1002",
+      "familyId": "vacuum-freezer",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Vacuum Freezer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1003",
+      "familyId": "multi-smelter",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1004",
+      "familyId": "dimensionally-transcendent-plasma-forge",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["DTPF"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1006",
+      "familyId": "transcendent-plasma-mixer",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Transcendent Plasma Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1033",
+      "familyId": "spinmatron-2737",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Multiblock Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10500",
+      "familyId": "digester",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Digester"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10501",
+      "familyId": "dissolution-tank",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Dissolution Tank"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10506",
+      "familyId": "source-chamber",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Source Chamber"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10508",
+      "familyId": "target-chamber",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Target Chamber"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10760",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10761",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10762",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10763",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10764",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10765",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10766",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10770",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10771",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10772",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10773",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10774",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10775",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10776",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10780",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10781",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10782",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10783",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10784",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10785",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10786",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10790",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10791",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10792",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10793",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10794",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10795",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10796",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10800",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10801",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10802",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10803",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10804",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10805",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10806",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10810",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10811",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10812",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10813",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10814",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10815",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10816",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10820",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10821",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10822",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10823",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10824",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10825",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10826",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10830",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10831",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10832",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10833",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10834",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10835",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10836",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10840",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10841",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10842",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10843",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10844",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10845",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10846",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10850",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10851",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10852",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10853",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10854",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10855",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10856",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10860",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10861",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10862",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10863",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10864",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10865",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10866",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10870",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10871",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10872",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10873",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10874",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10875",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10876",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10880",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10881",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10882",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10883",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10884",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10885",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10886",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10890",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10891",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10892",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10893",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10894",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10895",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10896",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10900",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10901",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10902",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10903",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10904",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10905",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10906",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10910",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10911",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10912",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10913",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10914",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10915",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10916",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10920",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10921",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10922",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10923",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10924",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10925",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10926",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10930",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10931",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10932",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10933",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10934",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10935",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10936",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10940",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10941",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10942",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10943",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10944",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10945",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10946",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10950",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10951",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10952",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10953",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10954",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10955",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10956",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10970",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10971",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10972",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10973",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10974",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10975",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10976",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10980",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10981",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10982",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10983",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10984",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10985",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10986",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@10990",
+      "familyId": "recycler",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Recycler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11000",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11001",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11002",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11003",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11004",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11005",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11006",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11010",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11011",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11012",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11013",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11014",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11015",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11016",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11020",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11021",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11022",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11023",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11024",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11025",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11026",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11040",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11041",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11042",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11043",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11044",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11045",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11046",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11050",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11051",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11052",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11053",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11054",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11055",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11056",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11070",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11071",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11072",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11073",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11074",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11075",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11076",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11080",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11081",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11082",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11083",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11084",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11085",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11086",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11120",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11121",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11122",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11123",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11124",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11125",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11126",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11130",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11131",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11132",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11133",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11134",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11135",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11136",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11140",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11141",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11142",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11143",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11144",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11145",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11146",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11150",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11151",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11152",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11153",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11154",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11155",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11156",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11170",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11171",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11172",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11173",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11174",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11175",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11176",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11190",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11191",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11192",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11193",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11194",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11195",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11196",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11200",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11201",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11202",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11203",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11204",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11205",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11206",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11210",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11211",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11212",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11213",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11214",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11215",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@11216",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1126",
+      "familyId": "distillation-tower",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Distillation Tower"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1159",
+      "familyId": "map:Pyrolyse Oven",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Pyrolyse Oven"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1160",
+      "familyId": "oil-cracking-unit",
+      "kind": "multiblock",
+      "tier": 3,
+      "recipeMaps": ["Oil Cracker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1169",
+      "familyId": "large-chemical-reactor",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Large Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1170",
+      "familyId": "assembly-line",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Assemblyline Process"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1180",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1181",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1182",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1183",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1184",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1185",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1186",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1187",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1193",
+      "familyId": "fusion-control-computer-mk-i",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1194",
+      "familyId": "fusion-control-computer-mk-ii",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@1195",
+      "familyId": "fusion-control-computer-mk-iii",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12080",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12081",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12082",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12083",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12084",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12085",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12086",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12090",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12091",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12092",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12093",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12094",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 13,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12096",
+      "familyId": "circuit-assembler",
+      "kind": "single",
+      "tier": 14,
+      "recipeMaps": ["Circuit Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12699",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12700",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12701",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12702",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12703",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12704",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12705",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12706",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12707",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12708",
+      "familyId": "bio-lab",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Bio Lab"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12712",
+      "familyId": "bacterial-vat",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Bacterial Vat"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12734",
+      "familyId": "map:Electric Implosion Compressor",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Electric Implosion Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12735",
+      "familyId": "circuit-assembly-line",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Circuit Assembler", "Circuit Assembly Line"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12791",
+      "familyId": "high-temperature-gas-cooled-reactor",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["High Temperature Gas Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@12800",
+      "familyId": "creative-debug-scanner",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@13532",
+      "familyId": "advanced-assembly-line",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Assemblyline Process"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@14004",
+      "familyId": "space-assembler-module-mk-i",
+      "kind": "multiblock",
+      "tier": 9,
+      "recipeMaps": ["Space Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@14005",
+      "familyId": "space-assembler-module-mk-ii",
+      "kind": "multiblock",
+      "tier": 11,
+      "recipeMaps": ["Space Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@14006",
+      "familyId": "space-assembler-module-mk-iii",
+      "kind": "multiblock",
+      "tier": 13,
+      "recipeMaps": ["Space Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@14007",
+      "familyId": "space-mining-module-mk-i",
+      "kind": "multiblock",
+      "tier": 8,
+      "recipeMaps": ["Space Mining"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@14008",
+      "familyId": "space-mining-module-mk-ii",
+      "kind": "multiblock",
+      "tier": 9,
+      "recipeMaps": ["Space Mining"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@14009",
+      "familyId": "space-mining-module-mk-iii",
+      "kind": "multiblock",
+      "tier": 10,
+      "recipeMaps": ["Space Mining"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@14050",
+      "familyId": "exo-foundry",
+      "kind": "multiblock",
+      "tier": 11,
+      "recipeMaps": ["Fluid Solidifier", "Foundry Module Components"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@14201",
+      "familyId": "map:Extreme Entity Crusher",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Extreme Entity Crusher"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15331",
+      "familyId": "research-station",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Scanner", "Research Station"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15411",
+      "familyId": "forge-of-the-gods",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Godforge Upgrades"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15412",
+      "familyId": "helioflare-power-forge",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Blast Furnace", "Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15414",
+      "familyId": "heliothermal-plasma-fabricator",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Heliothermal Plasma Fabricator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15415",
+      "familyId": "heliofusion-exoticizer",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Heliofusion Exoticizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15511",
+      "familyId": "industrial-wire-factory",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15512",
+      "familyId": "industrial-centrifuge",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Multiblock Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15513",
+      "familyId": "amazon-warehousing-depot",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Packager", "Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15514",
+      "familyId": "industrial-electrolyzer",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Multiblock Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15515",
+      "familyId": "mega-chemical-reactor",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Large Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15516",
+      "familyId": "mega-distillation-tower",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Distillation Tower", "Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15517",
+      "familyId": "exothermic-hearth",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Blast Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15518",
+      "familyId": "endothermic-fridge",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Vacuum Freezer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15536",
+      "familyId": "naquadah-fuel-refinery",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Naquadah Fuel Refinery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15538",
+      "familyId": "large-thermal-refinery",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15539",
+      "familyId": "industrial-maceration-stack",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15540",
+      "familyId": "industrial-cutting-factory",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15542",
+      "familyId": "large-sifter",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15543",
+      "familyId": "industrial-coke-oven",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Industrial Coke Oven"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15544",
+      "familyId": "zhuhai-fishing-port",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Zhuhai Fishing Port"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15546",
+      "familyId": "pyrolyse-oven",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Pyrolyse Oven"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15547",
+      "familyId": "density-2",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Implosion Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15548",
+      "familyId": "industrial-arc-furnace",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Arc Furnace", "Blast Furnace", "Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15549",
+      "familyId": "industrial-extrusion-machine",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15550",
+      "familyId": "ore-washing-plant-multiblock",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Ore Washer", "Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15551",
+      "familyId": "industrial-chemical-bath",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15552",
+      "familyId": "industrial-forming-press",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15553",
+      "familyId": "industrial-bending-machine",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15554",
+      "familyId": "industrial-3d-copying-machine",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Industrial Chisel"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15555",
+      "familyId": "industrial-sledgehammer",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15556",
+      "familyId": "boldarnator",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Boldarnator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15558",
+      "familyId": "molecular-transformer",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Molecular Transformer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15560",
+      "familyId": "flotation-cell-regulator",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Flotation Cell"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15565",
+      "familyId": "cryogenic-freezer",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Vacuum Freezer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15566",
+      "familyId": "industrial-mixing-machine",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Multiblock Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15569",
+      "familyId": "mega-oil-cracker",
+      "kind": "multiblock",
+      "tier": 3,
+      "recipeMaps": ["Oil Cracker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15751",
+      "familyId": "decay-warehouse",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Isotope Decay"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15752",
+      "familyId": "l-a-t-e-x",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Cable Coating"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15754",
+      "familyId": "bose-einstein-condensate-entanglement-apparatus",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Condensate Entanglement"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15756",
+      "familyId": "bose-einstein-condensate-observation-array",
+      "kind": "multiblock",
+      "tier": 10,
+      "recipeMaps": ["Condensate Assembling"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@15757",
+      "familyId": "bose-einstein-condensate-teleportation-node",
+      "kind": "multiblock",
+      "tier": 10,
+      "recipeMaps": ["Condensate Assembling"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@201",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@202",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@203",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@204",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@205",
+      "familyId": "alloy-smelter",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@211",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@212",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@213",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@214",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@215",
+      "familyId": "assembling-machine",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@221",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@222",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@223",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@224",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@225",
+      "familyId": "bending-machine",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Bending Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@231",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@232",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@233",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@234",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@235",
+      "familyId": "canning-machine",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@241",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@242",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@243",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@244",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@245",
+      "familyId": "compressor",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@251",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@252",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@253",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@254",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@255",
+      "familyId": "cutting-machine",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Cutting Machine"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@261",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@262",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@263",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@264",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@265",
+      "familyId": "electric-furnace",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@271",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@272",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@273",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@2730",
+      "familyId": "large-fluid-extractor",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@274",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@275",
+      "familyId": "extractor",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28013",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28014",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28015",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28016",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28017",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28018",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28019",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28020",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28021",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28022",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28023",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28024",
+      "familyId": "seed-generator",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Seed Generator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28025",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28026",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28027",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28028",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28029",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28030",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28031",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28032",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28033",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28034",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28035",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28036",
+      "familyId": "crop-breeder",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Crop Breeder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28037",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28038",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28039",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28040",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28041",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28042",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28043",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28044",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28045",
+      "familyId": "crop-gene-extractor",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Crop Gene Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28046",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28047",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28048",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28049",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28050",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28051",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 9,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28052",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 10,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28053",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 11,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@28054",
+      "familyId": "crop-synthesizer",
+      "kind": "single",
+      "tier": 12,
+      "recipeMaps": ["Crop Synthesizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@281",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@282",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@283",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@284",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@285",
+      "familyId": "extruder",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Extruder"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@291",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@292",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@293",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@294",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@295",
+      "familyId": "lathe",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@3004",
+      "familyId": "hyper-intensity-laser-engraver",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@3005",
+      "familyId": "large-electric-compressor",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@3006",
+      "familyId": "hot-isostatic-pressurization-unit",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@3007",
+      "familyId": "neutronium-compressor",
+      "kind": "multiblock",
+      "tier": 3,
+      "recipeMaps": ["Neutronium Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@3008",
+      "familyId": "pseudostable-black-hole-containment-field",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Compressor", "Neutronium Compressor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@301",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@3010",
+      "familyId": "dissection-apparatus",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@3011",
+      "familyId": "big-barrel-brewery",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@3015",
+      "familyId": "beam-crafter",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Beam Crafter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@302",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@303",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@304",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@305",
+      "familyId": "macerator",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Macerator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31017",
+      "familyId": "simple-washer",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31018",
+      "familyId": "simple-washer",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31019",
+      "familyId": "simple-washer",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31020",
+      "familyId": "simple-washer",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31021",
+      "familyId": "dangote-distillus",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Distillation Tower", "Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31023",
+      "familyId": "zyngen",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Alloy Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31027",
+      "familyId": "isamill-grinding-machine",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Milling"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31031",
+      "familyId": "reactor-processing-unit",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Reactor Processing Unit"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31032",
+      "familyId": "reactor-processing-unit",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Reactor Processing Unit"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31033",
+      "familyId": "cold-trap",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Cold Trap"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31034",
+      "familyId": "cold-trap",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Cold Trap"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31035",
+      "familyId": "sparge-tower-controller",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["LFTR Gas Sparging"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31050",
+      "familyId": "elemental-duplicator",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31077",
+      "familyId": "thermic-heating-device",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31150",
+      "familyId": "mega-alloy-blast-smelter",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Alloy Blast Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31151",
+      "familyId": "quantum-force-transformer",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Quantum Force Transformer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31790",
+      "familyId": "simple-washer",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31791",
+      "familyId": "simple-washer",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31792",
+      "familyId": "simple-washer",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@31793",
+      "familyId": "simple-washer",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Simple Dust Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@32018",
+      "familyId": "precise-auto-assembler-mt-3662",
+      "kind": "multiblock",
+      "tier": 9,
+      "recipeMaps": ["Assembler", "Precise Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@32019",
+      "familyId": "compact-fusion-computer-mk-i",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@32020",
+      "familyId": "compact-fusion-computer-mk-ii",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@32021",
+      "familyId": "compact-fusion-computer-mk-iii",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@32022",
+      "familyId": "compact-fusion-computer-mk-iv",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@32023",
+      "familyId": "compact-fusion-computer-mk-v",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@32026",
+      "familyId": "component-assembly-line",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Component Assembly Line"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@321",
+      "familyId": "printer",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Printer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@322",
+      "familyId": "printer",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Printer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@323",
+      "familyId": "printer",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Printer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@324",
+      "familyId": "printer",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Printer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@325",
+      "familyId": "printer",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Printer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@326",
+      "familyId": "printer",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Printer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@327",
+      "familyId": "printer",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Printer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@328",
+      "familyId": "printer",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Printer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@341",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@342",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@343",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@344",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@345",
+      "familyId": "scanner",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Scanner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@351",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@352",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@353",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@354",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@355",
+      "familyId": "wiremill",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Wiremill"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@356",
+      "familyId": "pcb-factory",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["PCB Factory"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@357",
+      "familyId": "nano-forge",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Nano Forge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@358",
+      "familyId": "magnetic-flux-exhibitor",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Electromagnetic Separator", "Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@360",
+      "familyId": "turbocan-pro",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Canner"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@361",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@362",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@363",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@364",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@365",
+      "familyId": "centrifuge",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@367",
+      "familyId": "solar-factory",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Solar Factory"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@368",
+      "familyId": "mass-solidifier",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@371",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@372",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@373",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@374",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@375",
+      "familyId": "electrolyzer",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Electrolyzer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@381",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@382",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@383",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@384",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@385",
+      "familyId": "thermal-centrifuge",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Thermal Centrifuge"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@391",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@392",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@393",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@394",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@395",
+      "familyId": "ore-washing-plant",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Ore Washer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@401",
+      "familyId": "packager",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Packager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@402",
+      "familyId": "packager",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Packager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@403",
+      "familyId": "packager",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Packager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@404",
+      "familyId": "packager",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Packager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@405",
+      "familyId": "packager",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Packager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@406",
+      "familyId": "packager",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Packager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@407",
+      "familyId": "packager",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Packager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@408",
+      "familyId": "packager",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Packager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@411",
+      "familyId": "unpackager",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@412",
+      "familyId": "unpackager",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@413",
+      "familyId": "unpackager",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@414",
+      "familyId": "unpackager",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@415",
+      "familyId": "unpackager",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@416",
+      "familyId": "unpackager",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@417",
+      "familyId": "unpackager",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@418",
+      "familyId": "unpackager",
+      "kind": "single",
+      "tier": 8,
+      "recipeMaps": ["Unpackager"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@421",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@422",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@423",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@424",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@425",
+      "familyId": "chemical-reactor",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Chemical Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@441",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@442",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@443",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@444",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@445",
+      "familyId": "rock-breaker",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Rock Breaker"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@461",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@462",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@463",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@464",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@465",
+      "familyId": "mass-fabricator",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Mass Fabrication"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@471",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@472",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@473",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@474",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@475",
+      "familyId": "amplifabricator",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Matter Amplifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@481",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@482",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@483",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@484",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@485",
+      "familyId": "replicator",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Replicator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@491",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@492",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@493",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@494",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@495",
+      "familyId": "brewery",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Brewery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@5001",
+      "familyId": "draconic-evolution-fusion-crafter",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Draconic Evolution Fusion Crafter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@501",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@502",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@503",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@504",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@505",
+      "familyId": "fermenter",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Fermenter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@511",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@512",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@513",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@514",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@515",
+      "familyId": "fluid-extractor",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Fluid Extractor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@521",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@522",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@523",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@524",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@525",
+      "familyId": "fluid-solidifier",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Fluid Solidifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@531",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@532",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@533",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@534",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@535",
+      "familyId": "distillery",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Distillery"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@541",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@542",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@543",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@544",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@545",
+      "familyId": "chemical-bath",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Chemical Bath"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@551",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@552",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@553",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@554",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@555",
+      "familyId": "polarizer",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Electromagnetic Polarizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@561",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@562",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@563",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@564",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@565",
+      "familyId": "electromagnetic-separator",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Electromagnetic Separator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@571",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@572",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@573",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@574",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@575",
+      "familyId": "autoclave",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@581",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@582",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@583",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@584",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@585",
+      "familyId": "mixer",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Mixer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@591",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@592",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@593",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@594",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@595",
+      "familyId": "precision-laser-engraver",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Laser Engraver"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@601",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@602",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@603",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@604",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@605",
+      "familyId": "forming-press",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Forming Press"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@611",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@612",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@613",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@614",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@615",
+      "familyId": "forge-hammer",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Forge Hammer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@621",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@622",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@623",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@624",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@625",
+      "familyId": "fluid-heater",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Fluid Heater"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@641",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@642",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@643",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@644",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@645",
+      "familyId": "sifting-machine",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Sifter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@651",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 1,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@652",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@653",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@654",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@655",
+      "familyId": "arc-furnace",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Arc Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@686",
+      "familyId": "industrial-precision-lathe",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Lathe"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@687",
+      "familyId": "industrial-autoclave",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Autoclave"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@749",
+      "familyId": "nuclear-salt-processing-plant",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Nuclear Salt Processing Plant"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@799",
+      "familyId": "matter-fabrication-cpu",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Matter Fabricator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@810",
+      "familyId": "alloy-blast-smelter",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Alloy Blast Smelter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@813",
+      "familyId": "dehydrator",
+      "kind": "single",
+      "tier": 4,
+      "recipeMaps": ["Dehydrator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@814",
+      "familyId": "dehydrator",
+      "kind": "single",
+      "tier": 5,
+      "recipeMaps": ["Dehydrator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@815",
+      "familyId": "dehydrator",
+      "kind": "single",
+      "tier": 6,
+      "recipeMaps": ["Dehydrator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@816",
+      "familyId": "dehydrator",
+      "kind": "single",
+      "tier": 7,
+      "recipeMaps": ["Dehydrator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@828",
+      "familyId": "map:COMET - Compact Cyclotron",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["COMET - Compact Cyclotron"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@835",
+      "familyId": "reactor-fuel-processing-plant",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Nuclear Fuel Processing"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@876",
+      "familyId": "large-scale-auto-assembler-v1-01",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Assembler"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@911",
+      "familyId": "dehydrator",
+      "kind": "single",
+      "tier": 2,
+      "recipeMaps": ["Dehydrator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@912",
+      "familyId": "dehydrator",
+      "kind": "single",
+      "tier": 3,
+      "recipeMaps": ["Dehydrator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9403",
+      "familyId": "clarifier-purification-unit",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Clarifier"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9404",
+      "familyId": "ozonation-purification-unit",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Ozonation"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9405",
+      "familyId": "flocculation-purification-unit",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Flocculation"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9406",
+      "familyId": "ph-neutralization-purification-unit",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["pH Neutralization"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9408",
+      "familyId": "extreme-temperature-fluctuation-purification-unit",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Temperature Fluctuation"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9409",
+      "familyId": "high-energy-laser-purification-unit",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["High Energy Laser Treatment"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9412",
+      "familyId": "residual-decontaminant-degasser-purification-unit",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Degassing"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9414",
+      "familyId": "absolute-baryonic-perfection-purification-unit",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Baryonic Perfection"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9504",
+      "familyId": "nanochip-assembly-matrix",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Nanochip Assembly Matrix"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9505",
+      "familyId": "part-preparation-apparatus",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Part Processing Apparatus"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9506",
+      "familyId": "full-board-immersion-device",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Full-Board Immersion Device"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9507",
+      "familyId": "ultra-high-energy-etching-array",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Ultra-high Energy Etching Array"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9508",
+      "familyId": "nanoprecision-cutting-chamber",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Nanoprecision Cutting Chamber"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9509",
+      "familyId": "nanoprecision-wire-tracer",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Nanoprecision Wire Tracer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9511",
+      "familyId": "superconductive-strand-splitter",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Superconductive Strand Splitter"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9512",
+      "familyId": "optically-optimized-organizer",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Optically Optimized Organizer"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9513",
+      "familyId": "nanometer-encasement-wrapper",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Nanometer Encasement Wrapper"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@9514",
+      "familyId": "accelerated-biological-coordinator",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Accelerated Biological Coordinator"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@963",
+      "familyId": "volcanus",
+      "kind": "multiblock",
+      "tier": 1,
+      "recipeMaps": ["Blast Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@965",
+      "familyId": "fusiontech-mk-iv",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@975",
+      "familyId": "fusiontech-mk-v",
+      "kind": "multiblock",
+      "tier": 4,
+      "recipeMaps": ["Fusion Reactor"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@995",
+      "familyId": "utupu-tanuri",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Multiblock Dehydrator", "Vacuum Furnace"]
+    },
+    {
+      "itemId": "gregtech:gt.blockmachines@998",
+      "familyId": "exxonmobil-chemical-plant",
+      "kind": "multiblock",
+      "tier": 2,
+      "recipeMaps": ["Chemical Plant"]
+    }
+  ],
+  "excluded": [
+    "bricked-blast-furnace",
+    "coke-oven",
+    "furnace",
+    "high-pressure-steam-alloy-smelter",
+    "high-pressure-steam-compressor",
+    "high-pressure-steam-extractor",
+    "high-pressure-steam-forge-hammer",
+    "high-pressure-steam-furnace",
+    "high-pressure-steam-macerator",
+    "steam-alloy-smelter",
+    "steam-blender",
+    "steam-compressor",
+    "steam-extractor",
+    "steam-forge-hammer",
+    "steam-furnace",
+    "steam-fuser",
+    "steam-grinder",
+    "steam-hearth",
+    "steam-macerator",
+    "steam-presser",
+    "steam-purifier",
+    "steam-separator",
+    "steam-squasher",
+    "windmill"
+  ]
+}

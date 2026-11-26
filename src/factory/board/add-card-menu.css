@@ -1,0 +1,79 @@
+.add-card-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 10px;
+  padding: 8px;
+  min-height: 0;
+}
+.add-card-options {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.add-card-options > input {
+  width: 100%;
+  box-sizing: border-box;
+  flex: none;
+  padding: 7px;
+  margin: 0 0 6px;
+  color: #d6d8de;
+  background: #111315;
+  border: 1px solid #4b4e55;
+  outline: none;
+}
+.add-card-options > input:focus,
+.add-card-options > input:focus-visible {
+  border-color: #b7b9bf;
+  outline: none;
+}
+.add-card-list {
+  height: 290px;
+  overflow-y: scroll;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-color: #52565f #17191c;
+}
+.add-card-list .cm-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.add-card-no-results {
+  padding: 12px;
+  color: #9a9ca4;
+}
+.add-card-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+}
+.add-card-preview .cc-pic {
+  width: 100%;
+  height: 180px;
+  box-sizing: border-box;
+  margin: 0;
+}
+.add-card-preview-name {
+  margin-top: 8px;
+  text-align: center;
+  color: #c5c8d0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.add-card-confirm {
+  margin-top: auto;
+  padding: 7px;
+  color: #e1e3e9;
+  border: 1px solid #50545c;
+  background: #292c32;
+  box-shadow: inset 0 -2px #17191d;
+  cursor: pointer;
+}
+.add-card-confirm:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.add-card-menu {
+  overflow-y: auto;
+}

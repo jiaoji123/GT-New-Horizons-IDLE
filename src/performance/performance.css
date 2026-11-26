@@ -1,0 +1,25 @@
+.perf-panel {
+  position: fixed; right: 12px; top: 64px; z-index: 65;
+  width: min(550px, calc(100vw - 24px)); max-height: calc(100dvh - 84px);
+  overflow: auto; box-sizing: border-box; padding: 12px;
+  overflow-anchor: none;
+  color: #d9dde5; background: #23262b; border: 2px solid #494e58;
+  font-size: 13px; line-height: 1.5; text-align: left;
+}
+.perf-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.perf-panel button { color: inherit; border: 1px solid #565f70; background: #30343c; cursor: pointer; margin-left: 5px; }
+.perf-panel button:disabled { opacity: .5; cursor: default; }
+.perf-panel p { margin: 8px 0; }
+.perf-panel small { display: block; color: #a1a8b2; }
+.perf-values { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+.perf-values dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.perf-pair { display: contents; }
+.perf-panel details { border-top: 1px solid #494e58; padding-top: 6px; margin-top: 8px; }
+.perf-panel summary { cursor: pointer; }
+.perf-panel table { width: 100%; border-collapse: collapse; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.perf-panel th, .perf-panel td { padding: 3px; text-align: right; }
+.perf-panel th:first-child, .perf-panel td:first-child { text-align: left; }
+.perf-chart { margin: 8px 0; color: #adbf8b; }
+.perf-chart svg { display: block; width: 100%; height: 50px; background: #191c20; }
+.perf-hint { color: #dfcf99; }
+.perf-slow-frame { border-top: 1px solid #343840; padding: 4px 0; overflow-wrap: anywhere; }

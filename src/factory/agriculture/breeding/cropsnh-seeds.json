@@ -1,0 +1,1076 @@
+{
+  "cropsnh:allium": {
+    "displayName": "Allium Seeds",
+    "translatedName": "绒球葱种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/allium_seeds-fc730dc6f2fb.png",
+    "dominantColor": "#a1509c"
+  },
+  "cropsnh:aluminiumOreBerry": {
+    "displayName": "Aluminium Oreberry Seeds",
+    "translatedName": "铝矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/aluminium_oreberry_seeds-939b0f5e2902.png",
+    "dominantColor": "#68a3c4"
+  },
+  "cropsnh:andesiteLily": {
+    "displayName": "Andesite Lily Seeds",
+    "translatedName": "安山莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/andesite_lily_seeds-567e5b8c2f10.png",
+    "dominantColor": "#343433"
+  },
+  "cropsnh:arditeOreBerry": {
+    "displayName": "Ardite Oreberry Seeds",
+    "translatedName": "阿迪特矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ardite_oreberry_seeds-c462cb33ae48.png",
+    "dominantColor": "#c56600"
+  },
+  "cropsnh:argentia": {
+    "displayName": "Argentia Seeds",
+    "translatedName": "银叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/argentia_seeds-1f1abf833439.png",
+    "dominantColor": "#acb8c3"
+  },
+  "cropsnh:auronia": {
+    "displayName": "Auronia Seeds",
+    "translatedName": "金叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/auronia_seeds-fcd6579317f8.png",
+    "dominantColor": "#beba06"
+  },
+  "cropsnh:azureBluet": {
+    "displayName": "Azure Bluet Seeds",
+    "translatedName": "茜草花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/azure_bluet_seeds-d02d8f6f8603.png",
+    "dominantColor": "#ccd2d9"
+  },
+  "cropsnh:bamboo": {
+    "displayName": "Bamboo Shoot Seeds",
+    "translatedName": "竹笋种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/bamboo_shoot_seeds-f0c097409dd3.png",
+    "dominantColor": "#8aa536"
+  },
+  "cropsnh:barley": {
+    "displayName": "Barley Seeds",
+    "translatedName": "大麦种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/barley_seeds-e21b7865339b.png",
+    "dominantColor": "#274f20"
+  },
+  "cropsnh:basaltLily": {
+    "displayName": "Basalt Lily Seeds",
+    "translatedName": "玄武莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/basalt_lily_seeds-e9a5666e0150.png",
+    "dominantColor": "#6b7280"
+  },
+  "cropsnh:bauxia": {
+    "displayName": "Bauxia Seeds",
+    "translatedName": "铝土草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/bauxia_seeds-54593819d795.png",
+    "dominantColor": "#622b1c"
+  },
+  "cropsnh:belladonna": {
+    "displayName": "Belladonna Seeds",
+    "translatedName": "颠茄种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/belladonna_seeds-e2d0f8da2c27.png",
+    "dominantColor": "#89718e"
+  },
+  "cropsnh:blackberry": {
+    "displayName": "Blackberry Seeds",
+    "translatedName": "黑莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/blackberry_seeds-135aae6a4958.png",
+    "dominantColor": "#252e36"
+  },
+  "cropsnh:blackGraniteLily": {
+    "displayName": "Black Granite Lily Seeds",
+    "translatedName": "黑花岗莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/black_granite_lily_seeds-7de9534d82ae.png",
+    "dominantColor": "#6b7280"
+  },
+  "cropsnh:blazereed": {
+    "displayName": "Blazereed Seeds",
+    "translatedName": "烈焰甘蔗种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/blazereed_seeds-153497cc9eb3.png",
+    "dominantColor": "#cda100"
+  },
+  "cropsnh:blightberry": {
+    "displayName": "Blightberry Seeds",
+    "translatedName": "枯萎莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/blightberry_seeds-90052cac7454.png",
+    "dominantColor": "#39c353"
+  },
+  "cropsnh:blueberry": {
+    "displayName": "Blueberry Seeds",
+    "translatedName": "蓝莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/blueberry_seeds-2433baae2d53.png",
+    "dominantColor": "#3e4b93"
+  },
+  "cropsnh:blueGlowshroom": {
+    "displayName": "Blue Glowshroom Seeds",
+    "translatedName": "蓝色荧光菇种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/blue_glowshroom_seeds-908c6eecee9c.png",
+    "dominantColor": "#3b4ccd"
+  },
+  "cropsnh:blueOrchid": {
+    "displayName": "Blue Orchid Seeds",
+    "translatedName": "兰花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/blue_orchid_seeds-79789d33d683.png",
+    "dominantColor": "#658bbf"
+  },
+  "cropsnh:bobsYerUncleRanks": {
+    "displayName": "Bobs-Yer-Uncle-Ranks Seeds",
+    "translatedName": "鸿运浆果丛种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/bobs-yer-uncle-ranks_seeds-54326a347683.png",
+    "dominantColor": "#009028"
+  },
+  "cropsnh:bonsaiAcacia": {
+    "displayName": "Acacia Bonsai Seeds",
+    "translatedName": "盆栽金合欢种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/acacia_bonsai_seeds-b1f7df8ce0f2.png",
+    "dominantColor": "#674d0b"
+  },
+  "cropsnh:bonsaiBirch": {
+    "displayName": "Birch Bonsai Seeds",
+    "translatedName": "盆栽白桦种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/birch_bonsai_seeds-1fbdf5473c8e.png",
+    "dominantColor": "#7c9a5b"
+  },
+  "cropsnh:bonsaiDarkOak": {
+    "displayName": "Dark Oak Bonsai Seeds",
+    "translatedName": "盆栽深色橡树种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/dark_oak_bonsai_seeds-989d30a9cff8.png",
+    "dominantColor": "#3d852d"
+  },
+  "cropsnh:bonsaiJungle": {
+    "displayName": "Jungle Bonsai Seeds",
+    "translatedName": "盆栽丛林树种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/jungle_bonsai_seeds-f5949491ddc1.png",
+    "dominantColor": "#30340b"
+  },
+  "cropsnh:bonsaiOak": {
+    "displayName": "Oak Bonsai Seeds",
+    "translatedName": "盆栽橡树种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/oak_bonsai_seeds-ff2d5a53ae3f.png",
+    "dominantColor": "#4d9938"
+  },
+  "cropsnh:bonsaiRubber": {
+    "displayName": "Rubber Bonsai Seeds",
+    "translatedName": "盆栽橡胶树种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/rubber_bonsai_seeds-e4ae63921a11.png",
+    "dominantColor": "#442e16"
+  },
+  "cropsnh:bonsaiSlimy": {
+    "displayName": "Slimy Bonsai Seeds",
+    "translatedName": "盆栽史莱姆树种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/slimy_bonsai_seeds-49f56d20a2c6.png",
+    "dominantColor": "#21aa42"
+  },
+  "cropsnh:bonsaiSpruce": {
+    "displayName": "Spruce Bonsai Seeds",
+    "translatedName": "盆栽云杉种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/spruce_bonsai_seeds-af6ad62a6d62.png",
+    "dominantColor": "#442e16"
+  },
+  "cropsnh:bopBerry": {
+    "displayName": "Berry Seeds",
+    "translatedName": "浆果种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/berry_seeds-2077f6c0359c.png",
+    "dominantColor": "#d54040"
+  },
+  "cropsnh:brownMushroom": {
+    "displayName": "Brown Mushroom Seeds",
+    "translatedName": "棕色蘑菇种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/brown_mushroom_seeds-cb6911d198ae.png",
+    "dominantColor": "#aa7650"
+  },
+  "cropsnh:cactus": {
+    "displayName": "Cactus Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cactus_seeds-c917e45089e5.png",
+    "dominantColor": "#0c5816",
+    "translatedName": "仙人掌种子"
+  },
+  "cropsnh:canola": {
+    "displayName": "Canola Seeds",
+    "translatedName": "油菜种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/canola_seeds-5b4f733f9662.png",
+    "dominantColor": "#648242"
+  },
+  "cropsnh:carrot": {
+    "displayName": "Scanned Seed",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/scanned_seed-78911f2ad71c.png",
+    "dominantColor": "#dd8300",
+    "translatedName": "胡萝卜种子"
+  },
+  "cropsnh:cassitine": {
+    "displayName": "Cassitine Seeds",
+    "translatedName": "锡粉草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cassitine_seeds-3cb198707831.png",
+    "dominantColor": "#2f2f2f"
+  },
+  "cropsnh:chilly": {
+    "displayName": "Chilly Seeds",
+    "translatedName": "辣椒种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/chilly_seeds-25b17c6b62f6.png",
+    "dominantColor": "#7f090a"
+  },
+  "cropsnh:cinderpearl": {
+    "displayName": "Cinderpearl Seeds",
+    "translatedName": "火焰草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cinderpearl_seeds-41a5cf251280.png",
+    "dominantColor": "#f08d10"
+  },
+  "cropsnh:clayLily": {
+    "displayName": "Clay Lily Seeds",
+    "translatedName": "黏土莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/clay_lily_seeds-eb9903c1eab1.png",
+    "dominantColor": "#7c8192"
+  },
+  "cropsnh:cobaltOreBerry": {
+    "displayName": "Cobalt Oreberry Seeds",
+    "translatedName": "钴矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cobalt_oreberry_seeds-d0a9197ab673.png",
+    "dominantColor": "#4141cb"
+  },
+  "cropsnh:cocoa": {
+    "displayName": "Cocoa Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cocoa_seeds-1ce50000d365.png",
+    "dominantColor": "#7b4b2b",
+    "translatedName": "可可种子"
+  },
+  "cropsnh:coffee": {
+    "displayName": "Coffee Seeds",
+    "translatedName": "咖啡种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coffee_seeds-4470640fcc15.png",
+    "dominantColor": "#3c1d00"
+  },
+  "cropsnh:copperOreBerry": {
+    "displayName": "Copper Oreberry Seeds",
+    "translatedName": "铜矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/copper_oreberry_seeds-6059eb995222.png",
+    "dominantColor": "#c05813"
+  },
+  "cropsnh:coppon": {
+    "displayName": "Coppon Seeds",
+    "translatedName": "铜线草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coppon_seeds-55edb94e9f86.png",
+    "dominantColor": "#c47300"
+  },
+  "cropsnh:corium": {
+    "displayName": "Corium Seeds",
+    "translatedName": "皮革叶种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/corium_seeds-345c27d96b7f.png",
+    "dominantColor": "#7c3a21"
+  },
+  "cropsnh:corpseplant": {
+    "displayName": "Corpseplant Seeds",
+    "translatedName": "尸骨草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/corpseplant_seeds-c0f4b4d5db05.png",
+    "dominantColor": "#8e1f1f"
+  },
+  "cropsnh:cotton": {
+    "displayName": "Cotton Seeds",
+    "translatedName": "棉花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cotton_seeds-5fe81397402d.png",
+    "dominantColor": "#dc63ed"
+  },
+  "cropsnh:creeperweed": {
+    "displayName": "Creeperweed Seeds",
+    "translatedName": "苦力怕草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creeperweed_seeds-f69aa4d9aeb1.png",
+    "dominantColor": "#417a3e"
+  },
+  "cropsnh:cucumber": {
+    "displayName": "Cucumber Seeds",
+    "translatedName": "黄瓜种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cucumber_seeds-fb8bf03b82c6.png",
+    "dominantColor": "#12250c"
+  },
+  "cropsnh:dandelion": {
+    "displayName": "Dandelion Seeds",
+    "translatedName": "蒲公英种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/dandelion_seeds-50898dea2899.png",
+    "dominantColor": "#cece5e"
+  },
+  "cropsnh:dayflower": {
+    "displayName": "Dayflower Seeds",
+    "translatedName": "雏菊种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/dayflower_seeds-cd051ec2cebd.png",
+    "dominantColor": "#2d7897"
+  },
+  "cropsnh:deepslateLily": {
+    "displayName": "Deepslate Lily Seeds",
+    "translatedName": "深板莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/deepslate_lily_seeds-4722c2fc9223.png",
+    "dominantColor": "#131313"
+  },
+  "cropsnh:diareed": {
+    "displayName": "Diareed Seeds",
+    "translatedName": "钻石甘蔗种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/diareed_seeds-85ddabf41c74.png",
+    "dominantColor": "#5ad4c0"
+  },
+  "cropsnh:dioriteLily": {
+    "displayName": "Diorite Lily Seeds",
+    "translatedName": "闪长莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/diorite_lily_seeds-d62d9d044060.png",
+    "dominantColor": "#5c5c5e"
+  },
+  "cropsnh:duskberry": {
+    "displayName": "Duskberry Seeds",
+    "translatedName": "黄昏莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/duskberry_seeds-11d52f3d6ade.png",
+    "dominantColor": "#2a2a2a"
+  },
+  "cropsnh:eggPlant": {
+    "displayName": "Egg Plant Seeds",
+    "translatedName": "鸡蛋草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/egg_plant_seeds-0208efb3173c.png",
+    "dominantColor": "#c5b68a"
+  },
+  "cropsnh:emberMoss": {
+    "displayName": "Ember Moss Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ember_moss_seeds-d783eff797e3.png",
+    "dominantColor": "#b15832",
+    "translatedName": "余烬苔种子"
+  },
+  "cropsnh:enderbloom": {
+    "displayName": "Enderbloom Seeds",
+    "translatedName": "末影花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/enderbloom_seeds-ae481838fa71.png",
+    "dominantColor": "#0e5e50"
+  },
+  "cropsnh:endStoneLily": {
+    "displayName": "End Stone Lily Seeds",
+    "translatedName": "末地石莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/end_stone_lily_seeds-0e250af6fb3a.png",
+    "dominantColor": "#d0cb9a"
+  },
+  "cropsnh:essenceOreBerry": {
+    "displayName": "Essence Berry Seeds",
+    "translatedName": "精华莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/essence_berry_seeds-b5cbbbd41633.png",
+    "dominantColor": "#78c928"
+  },
+  "cropsnh:evilOre": {
+    "displayName": "Evil Ore Seeds",
+    "translatedName": "恶魔之矿种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/evil_ore_seeds-366f61e1a0df.png",
+    "dominantColor": "#b4aba4"
+  },
+  "cropsnh:eyebulb": {
+    "displayName": "Eyebulb Seeds",
+    "translatedName": "眼球花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/eyebulb_seeds-fbe1f4427f7d.png",
+    "dominantColor": "#683d3d"
+  },
+  "cropsnh:ferrofern": {
+    "displayName": "Ferrofern Seeds",
+    "translatedName": "铁齿蕨种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ferrofern_seeds-9d7d6042da74.png",
+    "dominantColor": "#737373"
+  },
+  "cropsnh:fertilia": {
+    "displayName": "Fertilia Seeds",
+    "translatedName": "肥料草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fertilia_seeds-c7804fccb487.png",
+    "dominantColor": "#5a4b1f"
+  },
+  "cropsnh:flax": {
+    "displayName": "Flax Seeds",
+    "translatedName": "亚麻种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/flax_seeds-2e24537d94b7.png",
+    "dominantColor": "#76622d"
+  },
+  "cropsnh:floweringVine": {
+    "displayName": "Flowering Vine Seeds",
+    "translatedName": "开花藤蔓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/flowering_vine_seeds-d040174dc6b1.png",
+    "dominantColor": "#2f7d4c"
+  },
+  "cropsnh:galvania": {
+    "displayName": "Galvania Seeds",
+    "translatedName": "锌叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/galvania_seeds-c37ae1ae3c1b.png",
+    "dominantColor": "#7edc6d"
+  },
+  "cropsnh:garlic": {
+    "displayName": "Garlic Seeds",
+    "translatedName": "大蒜种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/garlic_seeds-a1d067eb459c.png",
+    "dominantColor": "#c4b3a5"
+  },
+  "cropsnh:garnydinia": {
+    "displayName": "Garnydinia Seeds",
+    "translatedName": "石榴石草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/garnydinia_seeds-b39b9985e5ce.png",
+    "dominantColor": "#9d3f3f"
+  },
+  "cropsnh:glintWeed": {
+    "displayName": "Glint Weed Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/glint_weed_seeds-3f55e0d6af2b.png",
+    "dominantColor": "#a7800a",
+    "translatedName": "闪光草种子"
+  },
+  "cropsnh:glowflower": {
+    "displayName": "Glowflower Seeds",
+    "translatedName": "夜光花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/glowflower_seeds-754045e97354.png",
+    "dominantColor": "#0a7675"
+  },
+  "cropsnh:glowheat": {
+    "displayName": "Glowheat Seeds",
+    "translatedName": "荧石小麦种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/glowheat_seeds-73a812eaaa16.png",
+    "dominantColor": "#b6b600"
+  },
+  "cropsnh:glowingCoral": {
+    "displayName": "Glowing Coral Seeds",
+    "translatedName": "夜光珊瑚种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/glowing_coral_seeds-2e24487b9398.png",
+    "dominantColor": "#712fcf"
+  },
+  "cropsnh:glowshroom": {
+    "displayName": "Glowshroom Seeds",
+    "translatedName": "荧光菇种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/glowshroom_seeds-810b6cb7baaa.png",
+    "dominantColor": "#57db3f"
+  },
+  "cropsnh:godOfThunder": {
+    "displayName": "God of Thunder Seeds",
+    "translatedName": "天罚之雷种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/god_of_thunder_seeds-8063bbc3369f.png",
+    "dominantColor": "#032003"
+  },
+  "cropsnh:goldfish": {
+    "displayName": "Goldfish Seeds",
+    "translatedName": "金鱼草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/goldfish_seeds-3b00583076c3.png",
+    "dominantColor": "#f08d0e"
+  },
+  "cropsnh:goldOreBerry": {
+    "displayName": "Gold Oreberry Seeds",
+    "translatedName": "金矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/gold_oreberry_seeds-f4c74f104c7c.png",
+    "dominantColor": "#cccc18"
+  },
+  "cropsnh:graniteLily": {
+    "displayName": "Granite Lily Seeds",
+    "translatedName": "花岗莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/granite_lily_seeds-17c9054132bd.png",
+    "dominantColor": "#97796a"
+  },
+  "cropsnh:grape": {
+    "displayName": "Grape Seeds",
+    "translatedName": "葡萄种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/grape_seeds-6ed9d2313cba.png",
+    "dominantColor": "#4f1146"
+  },
+  "cropsnh:greenGlowshroom": {
+    "displayName": "Green Glowshroom Seeds",
+    "translatedName": "绿色荧光菇种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/green_glowshroom_seeds-0c0c7f00dc64.png",
+    "dominantColor": "#bcf24c"
+  },
+  "cropsnh:hemp": {
+    "displayName": "Hemp Seeds",
+    "translatedName": "汉麻种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/hemp_seeds-b96ed991482f.png",
+    "dominantColor": "#265300"
+  },
+  "cropsnh:hops": {
+    "displayName": "Hops Seeds",
+    "translatedName": "啤酒花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/hops_seeds-204ac1c751ff.png",
+    "dominantColor": "#68590d"
+  },
+  "cropsnh:huckleberry": {
+    "displayName": "Huckleberry Seeds",
+    "translatedName": "黑木果种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/huckleberry_seeds-da56abe867ca.png",
+    "dominantColor": "#2a1736"
+  },
+  "cropsnh:indigo": {
+    "displayName": "Indigo Seeds",
+    "translatedName": "靛蓝草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/indigo_seeds-918acaa39e24.png",
+    "dominantColor": "#8267ce"
+  },
+  "cropsnh:inkbloom": {
+    "displayName": "Inkbloom Seeds",
+    "translatedName": "染墨花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/inkbloom_seeds-c9c43e0f2e83.png",
+    "dominantColor": "#2e1f27"
+  },
+  "cropsnh:iridine": {
+    "displayName": "Iridine Seeds",
+    "translatedName": "铱叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/iridine_seeds-c1be2bea1c74.png",
+    "dominantColor": "#898989"
+  },
+  "cropsnh:ironOreBerry": {
+    "displayName": "Iron Oreberry Seeds",
+    "translatedName": "铁矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/iron_oreberry_seeds-1d5f54c6010c.png",
+    "dominantColor": "#4a4a4a"
+  },
+  "cropsnh:ivy": {
+    "displayName": "Ivy Seeds",
+    "translatedName": "常春藤种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ivy_seeds-90e48fe90f5a.png",
+    "dominantColor": "#2d710f"
+  },
+  "cropsnh:knightmetalOreBerry": {
+    "displayName": "Knightly Oreberry Seeds",
+    "translatedName": "骑士金属矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/knightly_oreberry_seeds-e20164ef5519.png",
+    "dominantColor": "#aec8a6"
+  },
+  "cropsnh:lazulia": {
+    "displayName": "Lazulia Seeds",
+    "translatedName": "青金石草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lazulia_seeds-8fba72ec6911.png",
+    "dominantColor": "#3552c0"
+  },
+  "cropsnh:lemon": {
+    "displayName": "Lemon Seeds",
+    "translatedName": "柠檬种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lemon_seeds-0aa8cc738924.png",
+    "dominantColor": "#d1900b"
+  },
+  "cropsnh:liveroot": {
+    "displayName": "Liveroot Seeds",
+    "translatedName": "活根种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/liveroot_seeds-6046aafbd5af.png",
+    "dominantColor": "#837700"
+  },
+  "cropsnh:magicalNightshade": {
+    "displayName": "Magical Nightshade Seeds",
+    "translatedName": "魔力夜颠茄种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/magical_nightshade_seeds-86ad5863b752.png",
+    "dominantColor": "#5e0051"
+  },
+  "cropsnh:malaxia": {
+    "displayName": "Malaxia Seeds",
+    "translatedName": "铜粉草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/malaxia_seeds-e25fd3dea142.png",
+    "dominantColor": "#bc6404"
+  },
+  "cropsnh:maloberry": {
+    "displayName": "Maloberry Seeds",
+    "translatedName": "桑葚种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/maloberry_seeds-e8745f644bfa.png",
+    "dominantColor": "#c75637"
+  },
+  "cropsnh:manaBean": {
+    "displayName": "Mana Bean Seeds",
+    "translatedName": "魔豆种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/mana_bean_seeds-c2d64cd26937.png",
+    "dominantColor": "#1b795a"
+  },
+  "cropsnh:mandrake": {
+    "displayName": "Mandrake Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/mandrake_seeds-801c17c850d6.png",
+    "dominantColor": "#6e4d35",
+    "translatedName": "曼德拉草种子"
+  },
+  "cropsnh:marbleLily": {
+    "displayName": "Marble Lily Seeds",
+    "translatedName": "大理莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/marble_lily_seeds-3551bec9c358.png",
+    "dominantColor": "#a5a5a5"
+  },
+  "cropsnh:meatrose": {
+    "displayName": "Meatrose Seeds",
+    "translatedName": "肉玫瑰种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/meatrose_seeds-4179567cfda2.png",
+    "dominantColor": "#d95350"
+  },
+  "cropsnh:melon": {
+    "displayName": "Melon Seeds",
+    "translatedName": "西瓜种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/melon_seeds-f753bdcf13fc.png",
+    "dominantColor": "#393016"
+  },
+  "cropsnh:micadia": {
+    "displayName": "Micadia Seeds",
+    "translatedName": "云母草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/micadia_seeds-4fc89832a1ad.png",
+    "dominantColor": "#ddd7d0"
+  },
+  "cropsnh:milkWart": {
+    "displayName": "Milk Wart Seeds",
+    "translatedName": "牛奶疣种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/milk_wart_seeds-6c22c93191c2.png",
+    "dominantColor": "#868686"
+  },
+  "cropsnh:moss": {
+    "displayName": "Moss Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/moss_seeds-ff203b498065.png",
+    "dominantColor": "#2c721d",
+    "translatedName": "苔藓种子"
+  },
+  "cropsnh:necrobloom": {
+    "displayName": "Necrobloom Seeds",
+    "translatedName": "死灵花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/necrobloom_seeds-46e212f9a1ba.png",
+    "dominantColor": "#1d1225"
+  },
+  "cropsnh:netherStoneLily": {
+    "displayName": "Nether Stone Lily Seeds",
+    "translatedName": "地狱岩莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nether_stone_lily_seeds-cc9b030bccb0.png",
+    "dominantColor": "#a01a1a"
+  },
+  "cropsnh:netherwart": {
+    "displayName": "Nether Wart Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nether_wart_seeds-a733980fa308.png",
+    "dominantColor": "#912d36",
+    "translatedName": "地狱疣种子"
+  },
+  "cropsnh:nickelback": {
+    "displayName": "Nickelback Seeds",
+    "translatedName": "镍叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nickelback_seeds-5be6b4a9031c.png",
+    "dominantColor": "#999bc9"
+  },
+  "cropsnh:oilBerry": {
+    "displayName": "Oil Berry Seeds",
+    "translatedName": "石油浆果丛种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/oil_berry_seeds-28b0df111a19.png",
+    "dominantColor": "#333333"
+  },
+  "cropsnh:olivia": {
+    "displayName": "Olivia Seeds",
+    "translatedName": "橄榄石草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/olivia_seeds-c9be769347ee.png",
+    "dominantColor": "#87e487"
+  },
+  "cropsnh:onion": {
+    "displayName": "Onion Seeds",
+    "translatedName": "洋葱种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/onion_seeds-8a0ceb0a4684.png",
+    "dominantColor": "#582549"
+  },
+  "cropsnh:orangeTulip": {
+    "displayName": "Orange Tulip Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/orange_tulip_seeds-28d7e815bd01.png",
+    "dominantColor": "#daa038",
+    "translatedName": "橙色郁金香种子"
+  },
+  "cropsnh:osmianth": {
+    "displayName": "Osmianth Seeds",
+    "translatedName": "锇叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/osmianth_seeds-71e3f650a0b5.png",
+    "dominantColor": "#2828ca"
+  },
+  "cropsnh:oxeyeDaisy": {
+    "displayName": "Oxeye Daisy Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/oxeye_daisy_seeds-84c2650f874f.png",
+    "dominantColor": "#b1b1b1",
+    "translatedName": "滨菊种子"
+  },
+  "cropsnh:papyrus": {
+    "displayName": "Papyrus Seeds",
+    "translatedName": "纸莎草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/papyrus_seeds-672f39a2e475.png",
+    "dominantColor": "#767676"
+  },
+  "cropsnh:pinkTulip": {
+    "displayName": "Pink Tulip Seeds",
+    "translatedName": "粉红色郁金香种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pink_tulip_seeds-ff1b97607468.png",
+    "dominantColor": "#b87698"
+  },
+  "cropsnh:platina": {
+    "displayName": "Platina Seeds",
+    "translatedName": "铂叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/platina_seeds-010ac88246b1.png",
+    "dominantColor": "#e5e5b6"
+  },
+  "cropsnh:plumbilia": {
+    "displayName": "Plumbilia Seeds",
+    "translatedName": "铅叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/plumbilia_seeds-36aca60d819c.png",
+    "dominantColor": "#593f59"
+  },
+  "cropsnh:plumbshade": {
+    "displayName": "Plumbshade Seeds",
+    "translatedName": "铅粉草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/plumbshade_seeds-dcc3c3125091.png",
+    "dominantColor": "#5a415a"
+  },
+  "cropsnh:poppy": {
+    "displayName": "Poppy Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/poppy_seeds-936ee7409ad9.png",
+    "dominantColor": "#7f0307",
+    "translatedName": "虞美人种子"
+  },
+  "cropsnh:potato": {
+    "displayName": "Potato Seeds",
+    "translatedName": "马铃薯种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/potato_seeds-a157a0dd6bd2.png",
+    "dominantColor": "#baa01a"
+  },
+  "cropsnh:primordialBerry": {
+    "displayName": "Primordial Berry Seeds",
+    "translatedName": "元始浆果种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/primordial_berry_seeds-8aad1183a96d.png",
+    "dominantColor": "#5f1f4b"
+  },
+  "cropsnh:pumpkin": {
+    "displayName": "Pumpkin Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pumpkin_seeds-3711c77bf9b5.png",
+    "dominantColor": "#c4ab6a",
+    "translatedName": "南瓜种子"
+  },
+  "cropsnh:purpleGlowshroom": {
+    "displayName": "Purple Glowshroom Seeds",
+    "translatedName": "紫色荧光菇种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/purple_glowshroom_seeds-9696c80c8a99.png",
+    "dominantColor": "#832ac6"
+  },
+  "cropsnh:purpleTulip": {
+    "displayName": "Purple Tulip Seeds",
+    "translatedName": "紫色郁金香种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/purple_tulip_seeds-49510b8f4ea4.png",
+    "dominantColor": "#8c40b5"
+  },
+  "cropsnh:pyrolusium": {
+    "displayName": "Pyrolusium Seeds",
+    "translatedName": "锰叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pyrolusium_seeds-29af59c34f48.png",
+    "dominantColor": "#af1800"
+  },
+  "cropsnh:raspberry": {
+    "displayName": "Raspberry Seeds",
+    "translatedName": "树莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/raspberry_seeds-585eba89bf8b.png",
+    "dominantColor": "#ab3a3a"
+  },
+  "cropsnh:reactoria": {
+    "displayName": "Reactoria Seeds",
+    "translatedName": "核能草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/reactoria_seeds-1c333f1ccfe1.png",
+    "dominantColor": "#6c6904"
+  },
+  "cropsnh:redGraniteLily": {
+    "displayName": "Red Granite Lily Seeds",
+    "translatedName": "红花岗莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/red_granite_lily_seeds-4de7f6ef1163.png",
+    "dominantColor": "#831b4f"
+  },
+  "cropsnh:redMushroom": {
+    "displayName": "Red Mushroom Seeds",
+    "translatedName": "红蘑菇种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/red_mushroom_seeds-0b7c0913fe48.png",
+    "dominantColor": "#c51111"
+  },
+  "cropsnh:redstraw": {
+    "displayName": "Redstraw Seeds",
+    "translatedName": "红石草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/redstraw_seeds-563d0c57f1f4.png",
+    "dominantColor": "#684816"
+  },
+  "cropsnh:redTulip": {
+    "displayName": "Red Tulip Seeds",
+    "translatedName": "红色郁金香种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/red_tulip_seeds-e226b7c2eda5.png",
+    "dominantColor": "#9e2424"
+  },
+  "cropsnh:rubyne": {
+    "displayName": "Rubyne Seeds",
+    "translatedName": "红宝石草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/rubyne_seeds-cc4e19a5b6d7.png",
+    "dominantColor": "#941f1f"
+  },
+  "cropsnh:saguaroCactus": {
+    "displayName": "Saguaro Cactus Seeds",
+    "translatedName": "巨型仙人掌种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/saguaro_cactus_seeds-e60413cca3c2.png",
+    "dominantColor": "#565a26"
+  },
+  "cropsnh:saltyRoot": {
+    "displayName": "Salty Root Seeds",
+    "translatedName": "盐根种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/salty_root_seeds-be9f14a91b49.png",
+    "dominantColor": "#2f2f2f"
+  },
+  "cropsnh:sandLily": {
+    "displayName": "Sand Lily Seeds",
+    "translatedName": "沙莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sand_lily_seeds-ff611ae80ed1.png",
+    "dominantColor": "#a19c7e"
+  },
+  "cropsnh:sapphirum": {
+    "displayName": "Sapphirum Seeds",
+    "translatedName": "蓝宝石草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sapphirum_seeds-5e029eb95008.png",
+    "dominantColor": "#4c4c9a"
+  },
+  "cropsnh:scheelinium": {
+    "displayName": "Scheelinium Seeds",
+    "translatedName": "钨叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/scheelinium_seeds-492e0411bd9e.png",
+    "dominantColor": "#2832a0"
+  },
+  "cropsnh:shimmerleaf": {
+    "displayName": "Shimmerleaf Seeds",
+    "translatedName": "水银花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/shimmerleaf_seeds-e00a9415d0ab.png",
+    "dominantColor": "#86a9a2"
+  },
+  "cropsnh:silviscus": {
+    "displayName": "Silviscus Seeds",
+    "translatedName": "银粉草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/silviscus_seeds-05e0f6e28912.png",
+    "dominantColor": "#bfbfde"
+  },
+  "cropsnh:skyberry": {
+    "displayName": "Skyberry Seeds",
+    "translatedName": "天莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/skyberry_seeds-e14071e252ad.png",
+    "dominantColor": "#38b1ce"
+  },
+  "cropsnh:slimeplant": {
+    "displayName": "Slimeplant Seeds",
+    "translatedName": "粘液草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/slimeplant_seeds-2a9b07c80120.png",
+    "dominantColor": "#8dda7c"
+  },
+  "cropsnh:snowbell": {
+    "displayName": "Snowbell Seeds",
+    "translatedName": "雪铃花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/snowbell_seeds-80488351bb59.png",
+    "dominantColor": "#5fb3f0"
+  },
+  "cropsnh:soulSandLily": {
+    "displayName": "Soul Sand Lily Seeds",
+    "translatedName": "灵魂沙莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/soul_sand_lily_seeds-0cdcd9a79033.png",
+    "dominantColor": "#34251c"
+  },
+  "cropsnh:spaceFlower": {
+    "displayName": "Space Flower Seeds",
+    "translatedName": "空间之花种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/space_flower_seeds-92c652c9f46b.png",
+    "dominantColor": "#e2ac00"
+  },
+  "cropsnh:spanishMoss": {
+    "displayName": "Spanish Moss Seeds",
+    "translatedName": "松萝种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/spanish_moss_seeds-bc174034f9fc.png",
+    "dominantColor": "#3b4d25"
+  },
+  "cropsnh:spidernip": {
+    "displayName": "Spidernip Seeds",
+    "translatedName": "蜘蛛咬种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/spidernip_seeds-79d6411c1f12.png",
+    "dominantColor": "#9b9b9b"
+  },
+  "cropsnh:stargatium": {
+    "displayName": "Stargatium Seeds",
+    "translatedName": "星际之草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/stargatium_seeds-079d3fa10597.png",
+    "dominantColor": "#111111"
+  },
+  "cropsnh:starWart": {
+    "displayName": "Star Wart Seeds",
+    "translatedName": "星疣种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/star_wart_seeds-77860b2db91c.png",
+    "dominantColor": "#7f7bb0"
+  },
+  "cropsnh:steeleafranks": {
+    "displayName": "Steeleafranks Seeds",
+    "translatedName": "钢叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steeleafranks_seeds-b9027fe59ac7.png",
+    "dominantColor": "#205120"
+  },
+  "cropsnh:stickyCane": {
+    "displayName": "Sticky Cane Seeds",
+    "translatedName": "黏性甘蔗种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sticky_cane_seeds-f83b7023a3b9.png",
+    "dominantColor": "#8ab25e"
+  },
+  "cropsnh:stingberry": {
+    "displayName": "Stingberry Seeds",
+    "translatedName": "刺莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/stingberry_seeds-3e4b2b012d98.png",
+    "dominantColor": "#6e7b3b"
+  },
+  "cropsnh:stoneLily": {
+    "displayName": "Stone Lily Seeds",
+    "translatedName": "石莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/stone_lily_seeds-0cceba63a66c.png",
+    "dominantColor": "#5d5d5d"
+  },
+  "cropsnh:strawberry": {
+    "displayName": "Strawberry Seeds",
+    "translatedName": "草莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/strawberry_seeds-ef22414715a0.png",
+    "dominantColor": "#a30306"
+  },
+  "cropsnh:sugarBeet": {
+    "displayName": "Sugar Beet Seeds",
+    "translatedName": "甜菜种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sugar_beet_seeds-f0d0d2002487.png",
+    "dominantColor": "#8e8e8e"
+  },
+  "cropsnh:sugarCane": {
+    "displayName": "Sugar Cane Seeds",
+    "translatedName": "甘蔗种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sugar_cane_seeds-acc16c06776a.png",
+    "dominantColor": "#87ae5c"
+  },
+  "cropsnh:tea": {
+    "displayName": "Tea Seeds",
+    "translatedName": "茶种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/tea_seeds-d99f6e9bfdf5.png",
+    "dominantColor": "#788855"
+  },
+  "cropsnh:tearstalks": {
+    "displayName": "Tearstalks Seeds",
+    "translatedName": "泪之语种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/tearstalks_seeds-f414a7410158.png",
+    "dominantColor": "#9d9d9d"
+  },
+  "cropsnh:thauminiteOreBerry": {
+    "displayName": "Thauminite Oreberry Seeds",
+    "translatedName": "秘晶锭矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/thauminite_oreberry_seeds-bf3691eae02a.png",
+    "dominantColor": "#5f69b7"
+  },
+  "cropsnh:thaumiumOreBerry": {
+    "displayName": "Thaumium Oreberry Seeds",
+    "translatedName": "神秘矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/thaumium_oreberry_seeds-4b8a6020ade5.png",
+    "dominantColor": "#6b4890"
+  },
+  "cropsnh:thiosulfine": {
+    "displayName": "Thiosulfine Seeds",
+    "translatedName": "硫质草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/thiosulfine_seeds-f639352d4f03.png",
+    "dominantColor": "#bb9d37"
+  },
+  "cropsnh:thornvine": {
+    "displayName": "Thornvine Seeds",
+    "translatedName": "荊藤种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/thornvine_seeds-30c204e21d0e.png",
+    "dominantColor": "#936c05"
+  },
+  "cropsnh:tine": {
+    "displayName": "Tine Seeds",
+    "translatedName": "锡芽草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/tine_seeds-0015aa952930.png",
+    "dominantColor": "#444444"
+  },
+  "cropsnh:tinOreBerry": {
+    "displayName": "Tin Oreberry Seeds",
+    "translatedName": "锡矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/tin_oreberry_seeds-cd6a89e3a3e9.png",
+    "dominantColor": "#5f5f5f"
+  },
+  "cropsnh:titania": {
+    "displayName": "Titania Seeds",
+    "translatedName": "钛叶草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/titania_seeds-368136eeb7f6.png",
+    "dominantColor": "#b382c3"
+  },
+  "cropsnh:tomato": {
+    "displayName": "Tomato Seeds",
+    "translatedName": "番茄种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/tomato_seeds-e58561cc8080.png",
+    "dominantColor": "#8d0f1e"
+  },
+  "cropsnh:torchberry": {
+    "displayName": "Torchberry Seeds",
+    "translatedName": "火炬浆果种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/torchberry_seeds-9fc9a0e8806d.png",
+    "dominantColor": "#ceb15d"
+  },
+  "cropsnh:transformium": {
+    "displayName": "Transformium Seeds",
+    "translatedName": "化生浆果种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/transformium_seeds-5a76a9c5ebf9.png",
+    "dominantColor": "#29003e"
+  },
+  "cropsnh:trollplant": {
+    "displayName": "Trollplant Seeds",
+    "translatedName": "恶作剧藤种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/trollplant_seeds-031ae3490db2.png",
+    "dominantColor": "#6b7280"
+  },
+  "cropsnh:tuffLily": {
+    "displayName": "Tuff Lily Seeds",
+    "translatedName": "凝灰莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/tuff_lily_seeds-99ff6e6be509.png",
+    "dominantColor": "#1c1c16"
+  },
+  "cropsnh:turnip": {
+    "displayName": "Turnip Seeds",
+    "translatedName": "芜菁种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/turnip_seeds-8d25ead28f71.png",
+    "dominantColor": "#58332a"
+  },
+  "cropsnh:vine": {
+    "displayName": "Vine Seeds",
+    "translatedName": "藤蔓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/vine_seeds-4b618d8f1653.png",
+    "dominantColor": "#22570d"
+  },
+  "cropsnh:voidOreBerry": {
+    "displayName": "Void Metal Oreberry Seeds",
+    "translatedName": "虚空金属矿莓种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/void_metal_oreberry_seeds-bed63ab6cf36.png",
+    "dominantColor": "#16052c"
+  },
+  "cropsnh:waterArtichoke": {
+    "displayName": "Water Artichoke Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water_artichoke_seeds-de3b38f60311.png",
+    "dominantColor": "#685e4a",
+    "translatedName": "水生朝鲜蓟种子"
+  },
+  "cropsnh:waterLily": {
+    "displayName": "Water Lily Seeds",
+    "translatedName": "睡莲种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water_lily_seeds-df6a88e41461.png",
+    "dominantColor": "#bd87c1"
+  },
+  "cropsnh:wheat": {
+    "displayName": "Wheat Seeds",
+    "translatedName": "小麦种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/wheat_seeds-f368344e7066.png",
+    "dominantColor": "#b1b53d"
+  },
+  "cropsnh:whiteTulip": {
+    "displayName": "White Tulip Seeds",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/white_tulip_seeds-2ea9dd390e7d.png",
+    "dominantColor": "#c0c0c0",
+    "translatedName": "白色郁金香种子"
+  },
+  "cropsnh:wildCarrot": {
+    "displayName": "Wild Carrot Seeds",
+    "translatedName": "野萝卜种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/wild_carrot_seeds-89873a77e0c4.png",
+    "dominantColor": "#b5b098"
+  },
+  "cropsnh:withereed": {
+    "displayName": "Withereed Seeds",
+    "translatedName": "凋灵甘蔗种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/withereed_seeds-8b714f8321de.png",
+    "dominantColor": "#6b7280"
+  },
+  "cropsnh:wolfsbane": {
+    "displayName": "Wolfsbane Seeds",
+    "translatedName": "乌头种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/wolfsbane_seeds-c4c938d0dcb9.png",
+    "dominantColor": "#b6aeac"
+  },
+  "cropsnh:zomplant": {
+    "displayName": "Zomplant Seeds",
+    "translatedName": "僵尸草种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/zomplant_seeds-1368c55c3929.png",
+    "dominantColor": "#467036"
+  },
+  "cropsnh:gaiaWart": {
+    "displayName": "Gaia Wart Seeds",
+    "translatedName": "盖亚疣种子",
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/gaia_wart_seeds-894eed2fa17b.png",
+    "dominantColor": "#245e98"
+  }
+}

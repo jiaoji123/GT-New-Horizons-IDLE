@@ -1,0 +1,339 @@
+import { startPerformance, finishPerformance } from "../performance/metrics";
+import { parseQuestProgress, type QuestProgress } from "../quests/progress";
+import { parseBoardSave, type BoardSave } from "../factory/board/persistence";
+import { parseInventory, type Inventory } from "../inventory/model";
+import type { InventoryPosition } from "../inventory/position-store";
+import { wireStillFits } from "../factory/wires/model";
+import { CROP_SEED_PREFIX, cropSeedResource } from "../factory/agriculture/breeding/core";
+export const SAVE_FORMAT = "FZGTNH-BASE";
+export const DATASET = "local-2.9.0-rc-2";
+export type FactoryIcon = { resourceId: string; label: string; path?: string; color?: string };
+type FactoryMetadata = { id: string; name: string; icon?: FactoryIcon };
+export type FactoryPlan = FactoryMetadata & { board: BoardSave };
+
+function normalizeFactoryIcon(icon?: FactoryIcon): FactoryIcon | undefined {
+  if (!icon || typeof icon.resourceId !== "string" || typeof icon.label !== "string") return undefined;
+  return {
+    resourceId: icon.resourceId,
+    label: icon.label,
+    ...(typeof icon.path === "string" && /^\/(?!\/)/.test(icon.path) && !icon.path.includes("\\") ? { path: icon.path } : {}),
+    ...(typeof icon.color === "string" && /^#[0-9a-f]{6}$/i.test(icon.color) ? { color: icon.color } : {}),
+  };
+}
+export type WorldSnapshot = {
+  plans?: FactoryPlan[];
+  primaryFactory?: FactoryMetadata;
+  board: BoardSave;
+  inventory: Inventory;
+  inventoryPosition: InventoryPosition;
+  quests?: QuestProgress;
+  lanInventories?: Record<string, Inventory>;
+};
+export type PackedWorld = {
+  plans?: unknown;
+  primaryFactory?: unknown;
+  board: unknown;
+  inventory: unknown;
+  inventoryPosition: InventoryPosition;
+  quests?: QuestProgress;
+  lanInventories?: unknown;
+};
+type Obj = Record<string, unknown>;
+const object = (value: unknown): value is Obj =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = false): WorldSnapshot {
+  const board = parseBoardSave(value?.board, removeInvalidEntries),
+    inventory = parseInventory(value?.inventory),
+    position = value?.inventoryPosition;
+  if (!board) throw new Error("画布状态无效");
+  if (!inventory) throw new Error("玩家背包或探索仓库状态无效");
+  if (position !== null &&
+    (!object(position) || !Number.isFinite(position.x) || !Number.isFinite(position.y)))
+    throw new Error("背包窗口位置无效");
+  const ids = new Set(board.nodes.map((node) => node.id)),
+    edges = board.edges || [];
+  if (
+    ids.size !== board.nodes.length ||
+    new Set(edges.map((edge) => edge.id)).size !== edges.length
+  )
+    throw new Error("存档包含重复节点或连线");
+  const byId = new Map(board.nodes.map((node) => [node.id, node]));
+  // Older device layouts can leave wires pointing to removed slots. Keep the cards and their inventories.
+  const connectedEdges = edges.filter((edge) => wireStillFits(edge, (id) => byId.get(id)));
+  const quests = parseQuestProgress(value.quests);
+  const guests = Object.entries(value.lanInventories ?? {});
+  if ((value.lanInventories !== undefined && !object(value.lanInventories)) ||
+    guests.length > 64 || guests.some(([id, bag]) => !/^[a-f0-9]{32}$/.test(id) || !parseInventory(bag)))
+    throw new Error("联机背包存档无效");
+  const plans = value.plans;
+  const primary = value.primaryFactory;
+  if (primary !== undefined && (!object(primary) || typeof primary.id !== "string" || !primary.id ||
+    typeof primary.name !== "string" || !primary.name.trim()))
+    throw new Error("主工厂信息无效");
+  if (plans !== undefined && (!Array.isArray(plans) || new Set(plans.map((plan) => plan?.id)).size !== plans.length ||
+    plans.some((plan) => !plan || typeof plan.id !== "string" || !plan.id || plan.id === (primary?.id ?? "main") || plan.id === "main" ||
+      typeof plan.name !== "string" || !plan.name.trim())))
+    throw new Error("工厂方案存档无效");
+  const normalizedPlans = plans?.map(({ id, name, icon, board: planBoard }) => {
+    try {
+      return { id, name, icon: normalizeFactoryIcon(icon),
+        board: normalizeSnapshot({ board: planBoard, inventory, inventoryPosition: position }, removeInvalidEntries).board };
+    } catch (error) {
+      throw new Error(`工厂「${name}」：${error instanceof Error ? error.message : String(error)}`);
+    }
+  });
+  return {
+    ...(primary ? { primaryFactory: { id: primary.id, name: primary.name, icon: normalizeFactoryIcon(primary.icon) } } : {}),
+    ...(normalizedPlans?.length ? { plans: normalizedPlans } : {}),
+    ...(value.lanInventories !== undefined ? { lanInventories: Object.fromEntries(guests) } : {}),
+    ...(quests && (quests.completed.length || quests.claimed.length || Object.keys(quests.crafted).length || Object.keys(quests.confirmed ?? {}).length) ? { quests } : {}),
+    board: {
+      version: 1,
+      viewport: { ...board.viewport },
+      ...(board.background ? { background: { ...board.background } } : {}),
+      nodes: board.nodes.map((node) => {
+        // A card's board puts it in a pack card's sub-canvas; the main board stores no field at all.
+        const base = {
+          id: node.id,
+          type: node.type,
+          position: { ...node.position },
+          ...(node.board ? { board: node.board } : {}),
+        };
+        if (node.type === "machine")
+          return {
+            ...base,
+            data: {
+              title: node.data.title,
+              machineItemId: node.data.machineItemId,
+              machineRecipe: node.data.machineRecipe,
+              sharedRecipes: node.data.sharedRecipes,
+              awaitingDevice: node.data.awaitingDevice,
+              importedTier: node.data.importedTier,
+              importedCopies: node.data.importedCopies,
+              pendingConstruction: node.data.pendingConstruction,
+              blastCoilId: node.data.blastCoilId,
+              installedStructure: node.data.installedStructure,
+              aePatterns: node.data.aePatterns,
+              furnace: node.data.furnace,
+              energy: node.data.energy,
+              debugTuning: node.data.debugTuning,
+              liquidAirHatch: node.data.liquidAirHatch,
+              debugPower: node.data.debugPower,
+              powerDevice: node.data.powerDevice,
+              nonRecipe: node.data.nonRecipe,
+              nonRecipePaused: node.data.nonRecipePaused,
+              powerShutdown: node.data.powerShutdown,
+              boiler: node.data.boiler,
+              boilerFuel: node.data.boilerFuel,
+            },
+          };
+        if (node.type === "vein")
+          return { ...base, data: { title: node.data.title, vein: node.data.vein } };
+        if (node.type === "plant")
+          return { ...base, data: { title: node.data.title, plant: node.data.plant, breeding: node.data.breeding,
+            cropManager: node.data.cropManager, industrialFarm: node.data.industrialFarm } };
+        if (node.type === "oil")
+          return { ...base, data: { title: node.data.title, oil: node.data.oil } };
+        if (node.type === "water")
+          return { ...base, data: { title: node.data.title, water: node.data.water } };
+        if (node.type === "factoryLink") return { ...base, data: node.data };
+        if (node.type === "pack")
+          return { ...base, data: { title: node.data.title, pack: node.data.pack } };
+        if (node.type === "trash")
+          return {
+            ...base,
+            data: {
+              title: node.data.title,
+              destroyed: node.data.destroyed,
+              destroyedEu: node.data.destroyedEu,
+              resources: node.data.resources,
+            },
+          };
+        if (node.type === "power")
+          return {
+            ...base,
+            data: { title: node.data.title, tier: node.data.tier, stored: node.data.stored },
+          };
+        if (node.type === "chest")
+          return {
+            ...base,
+            data: { title: node.data.title, chestId: node.data.chestId, slots: node.data.slots },
+          };
+        if (node.type === "assembler")
+          return { ...base, data: { title: node.data.title, assembler: node.data.assembler } };
+        if (node.type === "ae")
+          return { ...base, data: { title: node.data.title, ae: node.data.ae } };
+        if (node.type === "tank")
+          return {
+            ...base,
+            data: {
+              title: node.data.title,
+              resource: node.data.resource,
+              count: node.data.count,
+              debugUnlimited: node.data.debugUnlimited,
+              voidOverflow: node.data.voidOverflow,
+              upgrade: node.data.upgrade,
+            },
+          };
+        return {
+          ...base,
+          data: {
+            title: node.data.title,
+            resource: node.data.resource,
+            count: node.data.count,
+            debugUnlimited: node.data.debugUnlimited,
+            voidOverflow: node.data.voidOverflow,
+            upgrade: node.data.upgrade,
+          },
+        };
+      }),
+      edges: connectedEdges.map((edge) => ({
+        id: edge.id,
+        type: "resource",
+        source: edge.source,
+        target: edge.target,
+        sourceHandle: edge.sourceHandle,
+        targetHandle: edge.targetHandle,
+        data: edge.data,
+        ...(edge.board ? { board: edge.board } : {}),
+      })),
+    },
+    inventory: {
+      ...(inventory.exploration ? { exploration: inventory.exploration } : {}),
+      ...(inventory.expedition ? { expedition: inventory.expedition } : {}),
+      slots: inventory.slots.map((slot) => (slot ? { ...slot } : null)),
+      held: inventory.held ? { ...inventory.held } : null,
+      trash: inventory.trash ? { ...inventory.trash } : null,
+    },
+    inventoryPosition: position ? { ...position } : null,
+  };
+}
+export function packWorld(snapshot: WorldSnapshot): PackedWorld {
+  const performanceStart = startPerformance();
+  const clean = normalizeSnapshot(snapshot);
+  const compact = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(compact);
+    if (!object(value)) return value;
+    if (
+      typeof value.id === "string" &&
+      typeof value.machineType === "string" &&
+      Array.isArray(value.inputs) &&
+      Array.isArray(value.outputs)
+    )
+      return { $recipe: value.id };
+    if (
+      typeof value.id === "string" &&
+      typeof value.kind === "string" &&
+      ["item", "fluid", "power"].includes(value.kind)
+    )
+      return {
+        ...(value.kind === "item" && value.id.startsWith(CROP_SEED_PREFIX) && cropSeedResource(value.id)
+          ? { $cropSeed: value.id }
+          : { $resource: { kind: value.kind, id: value.id } }),
+        ...(typeof value.amount === "number" ? { amount: value.amount } : {}),
+        ...(value.consumed === false ? { consumed: false } : {}),
+        ...(typeof value.chance === "number" ? { chance: value.chance } : {}),
+      };
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, v]) => v !== undefined)
+        .map(([key, v]) => [key, compact(v)]),
+    );
+  };
+  const packed = compact(clean) as PackedWorld;
+  finishPerformance("save", performanceStart);
+  return packed;
+}
+export async function worldChecksum(data: PackedWorld) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify(data)),
+  );
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+export async function unpackWorld(data: PackedWorld, request = fetch): Promise<WorldSnapshot> {
+  const isUnresolvedSeed = (ref: Obj) =>
+    ref.kind === "item" && typeof ref.id === "string" &&
+    (ref.id.startsWith(CROP_SEED_PREFIX) || /^cropsnh:genericseed(?:@\d+)?$/.test(ref.id));
+  const recipes = new Set<string>(),
+    resources = new Map<string, { kind: string; id: string }>();
+  let count = 0;
+  const inspect = (value: unknown, depth = 0) => {
+    if (depth > 40 || ++count > 300000) throw new Error("存档结构过大");
+    if (typeof value === "number" && !Number.isFinite(value)) throw new Error("存档数字无效");
+    if (typeof value === "string" && value.length > 100000) throw new Error("存档文字过长");
+    if (Array.isArray(value)) {
+      if (value.length > 20000) throw new Error("存档列表过长");
+      value.forEach((item) => inspect(item, depth + 1));
+    } else if (object(value)) {
+      if (Object.keys(value).some((key) => ["__proto__", "prototype", "constructor"].includes(key)))
+        throw new Error("存档字段无效");
+      if ("$recipe" in value) {
+        if (typeof value.$recipe !== "string") throw new Error("配方引用无效");
+        recipes.add(value.$recipe);
+      }
+      if ("$resource" in value) {
+        const r = value.$resource;
+        if (!object(r) || typeof r.kind !== "string" || typeof r.id !== "string")
+          throw new Error("物品引用无效");
+        if (!isUnresolvedSeed(r)) resources.set(`${r.kind}:${r.id}`, { kind: r.kind, id: r.id });
+      }
+      if ("$cropSeed" in value && typeof value.$cropSeed !== "string")
+        throw new Error("育种种子引用无效");
+      Object.values(value).forEach((item) => inspect(item, depth + 1));
+    }
+  };
+  inspect(data);
+  let answer: { recipes: Array<Obj>; resources: Array<Obj> } = { recipes: [], resources: [] };
+  if (recipes.size || resources.size) {
+    const response = await request("/api/save-data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipes: [...recipes], resources: [...resources.values()],
+        allowMissingRecipes: true, allowMissingResources: true }),
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || "本地存档引用读取失败");
+    answer = body;
+  }
+  const recipeById = new Map(answer.recipes.map((recipe) => [recipe.id, recipe])),
+    resourceById = new Map(
+      answer.resources.map((resource) => [`${resource.kind}:${resource.id}`, resource]),
+    );
+  // A missing reference removes its owner without shifting fixed inventory slots.
+  const removed = Symbol();
+  const hydrate = (value: unknown, field?: string): unknown => {
+    if (Array.isArray(value)) {
+      const items = value.map((item) => hydrate(item));
+      return field === "slots" || field === "cells" || field === "components"
+        ? items.map((item) => item === removed ? null : item)
+        : items.filter((item) => item !== removed);
+    }
+    if (!object(value)) return value;
+    if (typeof value.$recipe === "string") {
+      const recipe = recipeById.get(value.$recipe);
+      return recipe ? structuredClone(recipe) : removed;
+    }
+    if (typeof value.$cropSeed === "string") {
+      const { $cropSeed, ...extra } = value;
+      const seed = cropSeedResource($cropSeed);
+      return seed ? { ...seed, ...extra } : removed;
+    }
+    if (object(value.$resource)) {
+      const r = value.$resource,
+        resource = resourceById.get(`${r.kind}:${r.id}`);
+      if (isUnresolvedSeed(r) || !resource) return removed;
+      const { $resource, ...extra } = value;
+      return { ...structuredClone(resource), ...extra };
+    }
+    const entries: [string, unknown][] = [];
+    for (const [key, item] of Object.entries(value)) {
+      const next = hydrate(item, key);
+      if (next !== removed) entries.push([key, next]);
+      else if (key === "resource" || key === "recipe" || key === "machineRecipe" || key === "data") return removed;
+      else if (key === "held" || key === "trash" || key === "drive" || key === "fuel") entries.push([key, null]);
+    }
+    return Object.fromEntries(entries);
+  };
+  return normalizeSnapshot(hydrate(data) as WorldSnapshot, true);
+}

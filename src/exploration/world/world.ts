@@ -1,0 +1,214 @@
+import type { Survival } from "../survival/survival";
+import type { Stack } from "../../inventory/model";
+import biomeRegistry from "./gtnh-biomes.json";
+
+export type Chunk = { x: number; z: number };
+export const toolSlots = ["pickaxe", "axe", "shovel", "shears", "spare1", "spare2"] as const;
+export type ToolSlot = typeof toolSlots[number];
+export type GearSlot = ToolSlot | "offhand" | "tool" | "weapon" | "helm" | "body" | "legs" | "boots";
+export type AccessorySlot = "amulet" | "ringLeft" | "ringRight" | "belt";
+export type EquipmentSlot = GearSlot | AccessorySlot;
+export type Expedition = {
+  seed: number;
+  worldgenVersion?: 1;
+  mapLit?: boolean;
+  survival?: Survival;
+  position: Chunk;
+  chunks: Record<string, Record<string, number>>;
+  gear: Partial<Record<EquipmentSlot, Stack>>;
+};
+export const origin: Chunk = { x: 0, z: 0 };
+export const chunkKey = ({ x, z }: Chunk) => `${x},${z}`;
+export const chunkDistance = (a: Chunk, b: Chunk) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
+const revealRadius = 8;
+const revealOffsets: Chunk[] = [];
+for (let z = -revealRadius; z <= revealRadius; z++) {
+  for (let x = -revealRadius; x <= revealRadius; x++) {
+    if (x * x + z * z <= revealRadius * revealRadius) revealOffsets.push({ x, z });
+  }
+}
+
+// Visited centers already persist in the save, so revealed terrain can be reconstructed on load.
+export const isChunkRevealed = (world: Expedition, chunk: Chunk) =>
+  revealOffsets.some(({ x, z }) => Object.hasOwn(world.chunks, chunkKey({ x: chunk.x + x, z: chunk.z + z })));
+
+// Store 32 rows of revealed bits per region. Each travel center is applied once.
+export class RevealIndex {
+  private regions = new Map<string, Uint32Array>();
+  private centers = new Set<string>();
+  private chunks?: Expedition["chunks"];
+
+  sync(chunks: Expedition["chunks"]) {
+    if (chunks === this.chunks) return;
+    this.chunks = chunks;
+    for (const key of Object.keys(chunks)) {
+      if (this.centers.has(key)) continue;
+      this.centers.add(key);
+      const [x, z] = key.split(",").map(Number);
+      for (const offset of revealOffsets) {
+        const cx = x + offset.x, cz = z + offset.z;
+        const regionKey = chunkKey({ x: cx >> 5, z: cz >> 5 });
+        let rows = this.regions.get(regionKey);
+        if (!rows) {
+          rows = new Uint32Array(32);
+          this.regions.set(regionKey, rows);
+        }
+        rows[cz & 31] |= 1 << (cx & 31);
+      }
+    }
+  }
+
+  row(regionX: number, z: number) {
+    return this.regions.get(chunkKey({ x: regionX, z: z >> 5 }))?.[z & 31] ?? 0;
+  }
+}
+export const validChunk = (chunk: Chunk) => !!chunk &&
+  [chunk.x, chunk.z].every((v) => Number.isInteger(v) && Math.abs(v) <= 1_875_000);
+export const MAX_VISITED_CHUNKS = 10_000;
+
+export function newExpedition(seed: number): Expedition {
+  return { seed, worldgenVersion: 1, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
+}
+
+export function randomAt(seed: number, x: number, z: number, salt: number) {
+  let hash = seed ^ Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ salt;
+  hash = Math.imul(hash ^ (hash >>> 16), 2246822519);
+  hash = Math.imul(hash ^ (hash >>> 13), 3266489917);
+  return ((hash ^ (hash >>> 16)) >>> 0) / 0x100000000;
+}
+
+const biomeStyles = [
+  { id: "1", name: "平原", color: "#485c31", animals: ["猪", "牛", "鸡", "羊"] },
+  { id: "4", name: "森林", color: "#324d32", animals: ["猪", "牛", "鸡", "羊"] },
+  { id: "2", name: "沙漠", color: "#756443", animals: [] },
+  { id: "6", name: "沼泽", color: "#3b5045", animals: ["猪", "鸡"] },
+  { id: "5", name: "针叶林", color: "#3b5057", animals: ["鸡", "羊"] },
+  { id: "72", name: "峭壁", color: "#585752", animals: ["羊"] },
+] as const;
+const biomes = biomeStyles.map((biome) => ({ ...biome, climate: biomeRegistry[biome.id] }));
+
+export const biomeTemperature = (value: number) => Math.round((value - 0.15) * 30);
+export const biomeHumidity = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 100);
+
+type BiomeStyle = { name: string; color: string; animals: readonly string[] };
+
+function style(id: keyof typeof biomeRegistry, name: string, color: string, template?: BiomeStyle) {
+  return { id, name, color, climate: biomeRegistry[id],
+    animals: template?.animals ?? [] };
+}
+
+const climates = [
+  { land: [style("312", "雪原", "#b4c9d2"), style("313", "雪林", "#91a9a2", biomes[4])],
+    ocean: style("306", "冰洋", "#496d91"), river: style("300", "冰河", "#7696b0") },
+  { land: [style("314", "寒冷平原", "#788b6b", biomes[0]), style("315", "寒冷森林", "#426452", biomes[4])],
+    ocean: style("307", "冷水海洋", "#385e83"), river: style("301", "冷水河", "#547fa4") },
+  { land: [style("319", "平原", "#718944", biomes[0]), style("324", "温带森林", "#476738", biomes[1])],
+    ocean: style("308", "温带海洋", "#315e89"), river: style("302", "温带河", "#4e80aa") },
+  { land: [style("318", "炎热沙漠", "#b6a16b", biomes[2]), style("317", "炎热森林", "#798047")],
+    ocean: style("309", "暖水海洋", "#346f9e"), river: style("303", "暖水河", "#5691b4") },
+  { land: [style("322", "丛林", "#467333"), style("326", "高地雨林", "#2c5d37")],
+    ocean: style("310", "热带海洋", "#287591"), river: style("304", "热带河", "#4095a4") },
+];
+const tropicalIsland = style("320", "热带岛屿", "#628235");
+const shore = style("16", "沙滩", "#b9ab7c");
+const snowyShore = style("26", "寒冷沙滩", "#b6bdad");
+
+function noise(seed: number, { x, z }: Chunk, scale: number, salt: number) {
+  const i = Math.floor(x / scale), j = Math.floor(z / scale);
+  const fx = x / scale - i, fz = z / scale - j;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = randomAt(seed, i, j, salt), b = randomAt(seed, i + 1, j, salt);
+  const c = randomAt(seed, i, j + 1, salt), d = randomAt(seed, i + 1, j + 1, salt);
+  return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
+}
+
+function continentDistance(seed: number, { x, z }: Chunk) {
+  const spacing = 360;
+  const col = Math.round(x / spacing), row = Math.round(z / spacing);
+  let nearest = Infinity;
+  for (let j = row - 1; j <= row + 1; j++) {
+    for (let i = col - 1; i <= col + 1; i++) {
+      const dx = x - i * spacing - (randomAt(seed, i, j, 101) - 0.5) * 100;
+      const dz = z - j * spacing - (randomAt(seed, i, j, 103) - 0.5) * 100;
+      nearest = Math.min(nearest, dx * dx + dz * dz);
+    }
+  }
+  return Math.sqrt(nearest);
+}
+
+export function chunkBiome({ seed }: Pick<Expedition, "seed">, chunk: Chunk) {
+  const temperature = noise(seed, chunk, 144, 109);
+  const humidity = noise(seed, chunk, 91, 113);
+  const climate = climates[temperature < 0.2251875 ? 0 : temperature < 0.545 ? 1 :
+    temperature < 0.78 ? 2 : humidity < 0.5 ? 3 : 4];
+  const coast = 169 - continentDistance(seed, chunk) + (noise(seed, chunk, 46, 127) - 0.5) * 58;
+  const island = coast < -3 && noise(seed, chunk, 37, 131) > 0.86;
+  if (coast < 0 && !island) return climate.ocean;
+  if (island && climate === climates[4]) return tropicalIsland;
+  if (coast >= 0 && coast < 2) return temperature < 0.2251875 ? snowyShore : shore;
+  if (Math.abs(noise(seed, chunk, 43, 137) - 0.5) < 0.012) return climate.river;
+  return climate.land[noise(seed, chunk, 20, 139) < 0.5 ? 0 : 1];
+}
+
+export function biomeHostileMobs(tags: readonly string[]) {
+  const mobs = ["僵尸", "骷髅", "蜘蛛", "苦力怕"];
+  if (tags.includes("SWAMP")) mobs.push("史莱姆");
+  return mobs;
+}
+
+const picks = {
+  wooden: { tier: 0, speed: 2 }, stone: { tier: 1, speed: 4 }, iron: { tier: 2, speed: 6 },
+  diamond: { tier: 3, speed: 8 }, golden: { tier: 0, speed: 12 },
+};
+export function miningTool(stack?: Stack) {
+  const material = /^minecraft:(wooden|stone|iron|diamond|golden)_pickaxe$/.exec(stack?.resource.id ?? "")?.[1];
+  return material ? picks[material as keyof typeof picks] : undefined;
+}
+
+export function gatheringToolType(id: string) {
+  if (id === "minecraft:shears") return "shears";
+  return /^minecraft:(?:wooden|stone|iron|diamond|golden)_(pickaxe|axe|shovel|hoe)$/.exec(id)?.[1];
+}
+
+export function equippedGatheringTool(gear: Expedition["gear"] | undefined, type: string) {
+  for (const slot of toolSlots) {
+    const stack = gear?.[slot];
+    if (stack && gatheringToolType(stack.resource.id) === type) return stack;
+  }
+}
+
+export function fitsEquipmentSlot(slot: string, stack: Stack) {
+  if (stack.resource.kind !== "item") return false;
+  const item = stack.resource.id;
+  const tool = gatheringToolType(item);
+  if (slot === "pickaxe" || slot === "axe" || slot === "shovel" || slot === "shears") return tool === slot;
+  if (slot === "tool") return !!tool;
+  if (slot === "spare1" || slot === "spare2" || slot === "spare3") {
+    return !!tool || /^minecraft:(?:fishing_rod|flint_and_steel)$/.test(item);
+  }
+  if (slot === "weapon" || slot === "offhand") {
+    return !!tool || /(?:^|[:_.])sword(?:@|$|[_.])/i.test(item) ||
+      /^(?:battlegear2:shield\.|minecraft:shield(?:@|$))/.test(item) ||
+      /^minecraft:(?:bow|fishing_rod)$/.test(item);
+  }
+  const armor = /^minecraft:(?:wooden|stone|iron|golden|diamond|leather|chainmail)_(helmet|chestplate|leggings|boots)$/
+    .exec(item)?.[1];
+  const armorSlots: Record<string, string> = { helmet: "helm", chestplate: "body", leggings: "legs", boots: "boots" };
+  if (armor && armorSlots[armor] === slot) return true;
+  const [id, metadata] = stack.resource.id.split("@");
+  const blank = id === "thaumcraft:itembaubleblanks";
+  const variant = Number(metadata ?? 0);
+  switch (slot) {
+    case "amulet":
+      return id === "thaumcraft:itemamuletrunic" || id === "thaumcraft:itemamuletvis" ||
+        (blank && variant === 0);
+    case "ringLeft":
+    case "ringRight":
+      return id === "thaumcraft:itemringrunic" || (blank && (variant === 1 || (variant >= 3 && variant <= 8)));
+    case "belt":
+      return id === "thaumcraft:itemgirdlerunic" || id === "thaumcraft:itemgirdlehover" ||
+        (blank && variant === 2);
+    default:
+      return false;
+  }
+}

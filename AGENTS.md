@@ -1,0 +1,16 @@
+# FZGTNH-BASE
+
+Independent canvas foundation. Keep canvas, presentation cards, and future game state separate. Reuse original appearance without pulling in planner solver state. Only main branch; local commits only, no push or deployment. User performs tests; do not run tests/typecheck/browser checks unless requested. Do not copy shared datasets or node_modules.
+
+
+## Handoff records
+
+Every round keeps two records current. `HANDOFF.md` describes the code as it is now: features, entry points, limits and unfinished work, with stale claims rewritten or removed. `DEVLOG.md` gets one short entry per round: requirement and result, files changed and their job, rules chosen and why, save-format changes and migrations, what was verified and what stays unverified, known problems and next step, commit id. End the round by stating branch, latest commit, uncommitted changes, whether a restart is needed, and the steps the user must check by hand. Never record keys or accounts, and never write an unverified feature as working.
+
+## UI implementation rule
+
+Do not apply UI design/styling skills in this project, including ui-ux-pro-max, ui-styling, design and design-system. The user explicitly disabled them here. Extract the original project's components, styles and interactions; do not redesign them. Keep new button styles scoped to their owning component so they cannot leak into imported UI.
+
+See [项目开发与 Agent 指南](项目开发与Agent指南.md) for workflow, source-of-truth and module navigation, mapping constraints, and the skill index.
+
+本独立目录的启动入口、数据路径与依赖以 README.md 为准。

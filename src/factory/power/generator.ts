@@ -1,0 +1,166 @@
+import { energyCapacity, type EnergyState } from "../energy/model";
+import { BUFFERED_COMBUSTION_ENGINES, modeledGenerator } from "./source-settings";
+import type { NonRecipeInfo } from "../machines/MachineCard";
+/**
+ * The non-recipe generators' power data: one fluid-input flow per source from the original project's power table.
+ * A generator card reads its flow from here, draws the fluid straight out of the connected tank, and stores the EU it
+ * makes in the same bottom buffer electric machines use.
+ */
+import { chineseResourceName } from "../../localization/resource-names";
+import flows from "./power-flows.json";
+import variants from "./power-variants.json";
+import { TIERS } from "../../recipes/types";
+import type { IndexedResource } from "../../items/types";
+
+export interface GeneratorResource {
+  kind: string;
+  id: string;
+  displayName: string;
+  iconPath?: string;
+  dominantColor?: string;
+  translatedName?: string;
+}
+export interface GeneratorFlow {
+  name: string;
+  perSecond: number;
+  unit: "L" | "item";
+  resource: GeneratorResource;
+}
+
+export interface GeneratorModel {
+  euPerTick: number;
+  inputs: GeneratorFlow[];
+  outputs: GeneratorFlow[];
+}
+
+const table = flows as Array<{
+  id: string;
+  euPerTick: number;
+  inputs: Array<{
+    name: string;
+    perSecond: number;
+    unit: string;
+    resource: { kind: string; id: string; displayName: string } | null;
+  }>;
+  outputs: Array<{
+    name: string;
+    perSecond: number;
+    unit: string;
+    resource: { kind: string; id: string; displayName: string } | null;
+  }>;
+}>;
+
+const withResource = (flow: (typeof table)[number]["inputs"][number]): GeneratorFlow | undefined =>
+  flow.resource
+    ? {
+        name: flow.name,
+        perSecond: flow.perSecond,
+        unit: flow.unit === "L" ? "L" : "item",
+        resource: flow.resource,
+      }
+    : undefined;
+
+export function generatorFlow(sourceId: string | undefined): GeneratorModel | undefined {
+  if (!sourceId) return;
+  const entry = table.find((item) => item.id === sourceId);
+  if (!entry) return;
+  return modelOf(entry);
+}
+
+/** The same source at the tier of the machine card that was placed (Basic/Advanced/Turbo variants). */
+export function generatorFlowFor(
+  sourceId: string | undefined,
+  tier: string | undefined,
+): GeneratorModel | undefined {
+  if (!sourceId) return;
+  const variant = (
+    variants as Record<
+      string,
+      Array<{
+        tier: string;
+        euPerTick: number;
+        inputs: Array<{
+          name: string;
+          perSecond: number;
+          unit: string;
+          resource: GeneratorResource | null;
+        }>;
+        outputs: Array<{
+          name: string;
+          perSecond: number;
+          unit: string;
+          resource: GeneratorResource | null;
+        }>;
+      }>
+    >
+  )[sourceId]?.find((entry) => entry.tier === tier);
+  if (variant)
+    return {
+      euPerTick: variant.euPerTick,
+      inputs: variant.inputs
+        .filter((flow) => !!flow.resource)
+        .map((flow) => ({ ...flow, resource: flow.resource! }))
+        .map((flow) => ({ ...flow, unit: flow.unit === "L" ? "L" : "item" })),
+      outputs: variant.outputs
+        .filter((flow) => !!flow.resource)
+        .map((flow) => ({ ...flow, resource: flow.resource! }))
+        .map((flow) => ({ ...flow, unit: flow.unit === "L" ? "L" : "item" })),
+    };
+  return generatorFlow(sourceId);
+}
+
+function modelOf(entry: (typeof table)[number]): GeneratorModel {
+  return {
+    euPerTick: entry.euPerTick,
+    inputs: entry.inputs.map(withResource).filter((flow): flow is GeneratorFlow => !!flow),
+    outputs: entry.outputs.map(withResource).filter((flow): flow is GeneratorFlow => !!flow),
+  };
+}
+
+export const generatorSlotKey = (resource: { kind: string; id: string }) =>
+  `${resource.kind}:${resource.id}`;
+
+export const generatorResource = (flow: GeneratorFlow): IndexedResource => ({
+  kind: flow.resource.kind,
+  id: flow.resource.id,
+  displayName: flow.resource.displayName,
+  translatedName: flow.resource.translatedName ?? chineseResourceName(flow.resource),
+  iconPath: flow.resource.iconPath,
+  dominantColor: flow.resource.dominantColor,
+  recipeCount: 0,
+  amount: 1,
+});
+
+export function defaultGeneratorEnergy(tier: string | undefined) {
+  const index = tier ? TIERS.indexOf(tier) : -1;
+  return { tier: index >= 0 ? index : 1, stored: 0, amps: 1 };
+}
+
+const generatorCache = new WeakMap<NonRecipeInfo, { model?: GeneratorModel; tier?: string }>();
+
+function generatorConfiguration(info: NonRecipeInfo) {
+  const cached = generatorCache.get(info);
+  if (cached) return cached;
+  const baseline = generatorFlowFor(info.sourceId, info.tier);
+  const modeled = BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
+    (baseline && baseline.euPerTick > 0 && Object.keys(info.settings ?? {}).length > 0)
+    ? modeledGenerator(info) : undefined;
+  const configuredTier = info.settings?.tier;
+  const tier = modeled && configuredTier && TIERS.some((entry) => entry === configuredTier)
+    ? configuredTier : info.tier;
+  const result = { model: modeled ?? baseline, tier };
+  generatorCache.set(info, result);
+  return result;
+}
+
+export function nonRecipeGenerator(info: NonRecipeInfo | undefined) {
+  return info && generatorConfiguration(info).model;
+}
+
+export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState): EnergyState {
+  const tier = info && generatorConfiguration(info).tier;
+  const base = defaultGeneratorEnergy(tier);
+  if (!saved) return base;
+  if (saved.tier === base.tier) return saved;
+  return { ...saved, tier: base.tier, stored: Math.min(saved.stored, energyCapacity(base)) };
+}

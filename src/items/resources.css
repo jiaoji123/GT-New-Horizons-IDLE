@@ -1,0 +1,87 @@
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.workspace > .canvas {
+  min-width: 0;
+}
+.resource-panel {
+  width: 100%;
+  height: 100%;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #23252a;
+  border-left: 1px solid #34363c;
+  overflow: hidden;
+}
+/* Original components used Tailwind utilities; supply their small required subset locally. */
+.resource-panel .flex {
+  display: flex;
+}
+.resource-panel .flex-col {
+  flex-direction: column;
+}
+.resource-panel .flex-1 {
+  flex: 1;
+}
+.resource-panel .min-h-0 {
+  min-height: 0;
+}
+.resource-panel .min-w-0 {
+  min-width: 0;
+}
+.resource-panel .overflow-hidden {
+  overflow: hidden;
+}
+.resource-panel .nei-art {
+  position: relative;
+  overflow: hidden;
+}
+.resource-panel .nei-art img {
+  display: block;
+  max-width: none;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.resource-missing {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: #ddd;
+  font-size: 12px;
+  border: 1px solid #777;
+}
+.mc-tip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 8px));
+  overflow-wrap: anywhere;
+}
+
+.resource-shell {
+  position: relative;
+  flex: none;
+  min-height: 0;
+}
+/* The original search highlights its label border, never the inner input. */
+.nei-search input:focus-visible {
+  outline: none;
+  outline-offset: 0;
+}
+.resource-panel .nei-recent .nei-slot {
+  flex: none;
+}
+
+/* Newest entries are prepended; overflow must only clip the older right-hand end. */
+.resource-panel .nei-recent {
+  justify-content: flex-start;
+}

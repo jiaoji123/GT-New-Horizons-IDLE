@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/components/flow/grid-edge-router": ["src/original/routing/grid-edge-router.ts"],
+      "@/components/flow/router-tuning": ["src/original/routing/router-tuning.ts"],
+      "@/lib/route-metrics": ["src/original/routing/route-metrics.ts"],
+      "@/lib/board-grid": ["src/original/board-grid.ts"],
+      "@/lib/board-camera-signal": ["src/original/board-camera-signal.ts"],
+      "@/lib/device-settings": ["src/original/device-settings.ts"],
+      "@/lib/ui-scale": ["src/original/ui-scale.ts"],
+      "@/lib/hooks/use-dropdown-dismiss": ["src/original/hooks/use-dropdown-dismiss.ts"],
+      "@/lib/hooks/button-keys": ["src/original/hooks/button-keys.ts"],
+      "@/lib/board-sounds": ["src/original/menu-adapters.ts"],
+      "@/lib/sound/sfx": ["src/original/menu-adapters.ts"],
+      "@/components/flow/clean/interaction": ["src/original/menu-adapters.ts"],
+      "@/lib/model/types": ["src/recipes/types.ts"],
+      "@/lib/ui-scale-boot": ["src/original/ui-scale-boot.ts"],
+      "@/lib/viewport-breakpoints": ["src/original/viewport-breakpoints.ts"],
+      "@/lib/app-font": ["src/original/app-font.ts"],
+      "@/components/flow/clean/text-measure": ["src/original/clean/text-measure.ts"],
+      "@/components/flow/clean/interaction/TipPanel": ["src/original/MouseIcon.tsx"],
+      "@/components/flow/clean/minimap/MinimapSettingsPanel": [
+        "src/items/minimap/MinimapSettingsPanel.tsx"
+      ]
+    }
+  },
+  "include": ["src", "server", "vite.config.ts"]
+}

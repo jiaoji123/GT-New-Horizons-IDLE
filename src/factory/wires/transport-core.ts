@@ -1,0 +1,680 @@
+import { stepBreedingField } from "../agriculture/breeding/core";
+import { addFarmItem, advanceIndustrialFarm, farmCapacity, farmFluidCapacity, farmInputCount, farmItemPort } from "../agriculture/breeding/industrial-farm";
+import { advanceCropManager, cropSupply, cropSupplyCapacity, cropSupplyPotency, isCropFieldWire, toggleCropManager } from "../agriculture/breeding/crop-manager";
+import { startPerformance, finishPerformance } from "../../performance/metrics";
+import { captureProduction } from "../overview/production-meter";
+import { linkCapacity } from "../links/model";
+import { machineInputCapacity } from "../machines/liquid-air-hatch";
+import { advanceSharedRecipe, machineSection, patchMachineSection } from "../machines/shared-recipes";
+import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT, advanceAutomaticFurnace, createFurnaceRecipeLookup, legacyAutomaticInput } from "../machines/furnace/furnace-auto";
+import { stepEnergy } from "../energy/runtime";
+import { activeAssemblyDraws, productionEnergy } from "../energy/production-power";
+import { stepAE } from "../../ae/networks/runtime";
+import { generatorFuelHandle, defaultPowerDevice } from "../energy/power-devices";
+import { emptyFurnace } from "../machines/furnace/furnace";
+import { advanceTimed } from "../machines/timed";
+import { isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
+import { isElectricMachine, suppliesGlobalPower } from "../energy/model";
+import { defaultBoilerState } from "../power/boiler";
+import { advanceSourceBuffers, sourceFlows } from "../power/source-buffers";
+import { aeTargetIds, factoryOwners } from "../../ae/networks/factory-links";
+import type { BoardNode } from "../board/node-types";
+import { chestOutputSlots, defaultChestRouting, takeChestOutput } from "../containers/chests/chest-routing";
+import { putInto } from "../containers/chests/chest-transfer";
+import { sameItem } from "../../inventory/model";
+import { isCraftingStationWire, matches, readPort, wireStillFits, type ResourcePort, type Wire } from "./model";
+import { advanceVeinMining } from "../resource-cards/veins/vein-core";
+import { advancePlantHarvest } from "../agriculture/plant-core";
+import { advanceOil } from "../resource-cards/oil/oil-core";
+import { advanceWater } from "../resource-cards/water/water-core";
+import { advancePack, flowKey, MAIN_BOARD, packCapacity, packOutputSeconds, packedMachineRate } from "../packs/pack-core";
+import { tankCountAfterDeposit, tankInputRoom } from "../containers/fluids/tank-upgrades";
+import { bufferCountAfterDeposit, bufferInputRoom } from "./buffer-upgrades";
+
+/** How much of a wire's source resource sits in the upstream card. */
+function availableFrom(node: BoardNode, port: { key: string; resource: { kind: string; id: string } }): number {
+  if (node.type === "factoryLink") return node.data.outputs[port.key]?.count ?? 0;
+  if (node.type === "chest") return node.data.slots[Number(port.key)]?.count ?? 0;
+  if (node.type === "vein") return node.data.vein.buffer[port.key] ?? 0;
+  if (node.type === "plant" && node.data.industrialFarm) return node.data.industrialFarm.outputs[port.key]?.count ?? 0;
+  if (node.type === "plant") return node.data.cropManager
+    ? node.data.cropManager.outputs[port.key]?.count ?? 0 : node.data.plant.buffer[port.key] ?? 0;
+  if (node.type === "oil") return node.data.oil.buffer;
+  if (node.type === "water") return node.data.water.buffer;
+  if (node.type === "pack")
+    return node.data.pack.outputs[flowKey(port.resource.kind, port.key)] ?? 0;
+  if (node.type === "tank" || node.type === "buffer") return node.data.debugUnlimited ? Infinity : node.data.count;
+  if (node.type === "machine") {
+    if (node.data.boiler) return node.data.boiler.outputs[port.key] ?? 0;
+    const section = machineSection(node.data, port.key);
+    return section.state?.outputs[section.key] ?? 0;
+  }
+  return 0;
+}
+function transportSource(from: BoardNode, handle: string | null | undefined, to: BoardNode, target: ResourcePort | undefined) {
+  const port = readPort(from, handle);
+  if (!port || (to.type !== "trash" && !target)) return;
+  if (to.type === "machine" && target?.key === AUTO_FURNACE_INPUT &&
+    (!to.data.furnace?.autoRecipe || legacyAutomaticInput(to.data.machineRecipe))) return;
+  const itemPort = target && farmItemPort(target.key);
+  const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
+  const accepted = (resource: ResourcePort["resource"]) =>
+    (to.type === "trash" || matches(target!.resource, resource)) &&
+    (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
+    (to.type !== "chest" || !to.data.routing?.input.length || to.data.routing.input.includes(resource.id));
+  if (from.type !== "chest")
+    return port.resource.id !== FURNACE_OUTPUT && accepted(port.resource) ? port : undefined;
+  const section = to.type === "machine" && target ? machineSection(to.data, target.key) : undefined;
+  const queued = to.type === "machine" && target
+    ? target.key === AUTO_FURNACE_INPUT ? to.data.furnace?.autoInput?.resource
+      : target.key === FURNACE_FUEL_SLOT ? to.data.furnace?.fuel?.resource
+      : section?.state?.inputItems?.[section.key]
+    : undefined;
+  for (const index of chestOutputSlots(from.data.slots, from.data.routing)) {
+    const stack = from.data.slots[index]!;
+    const resource = { ...stack.resource, amount: 1 };
+    if (accepted(resource) && (!queued || queued.id === resource.id) && (to.type !== "chest" || to.data.slots.some((slot) =>
+      !slot || (slot.resource.id === resource.id && !slot.chargeEU && slot.count < 64))))
+      return { ...port, key: String(index), resource };
+  }
+}
+function takeFrom(
+  node: BoardNode,
+  port: { key: string; resource: { kind: string; id: string } },
+  amount: number,
+): BoardNode | undefined {
+  if (node.type === "vein")
+    return {
+      ...node,
+      data: {
+        ...node.data,
+        vein: { ...node.data.vein, buffer: { ...node.data.vein.buffer, [port.key]: (node.data.vein.buffer[port.key] ?? 0) - amount } },
+      },
+    };
+  if (node.type === "plant" && node.data.industrialFarm) {
+    const farm = node.data.industrialFarm, slot = farm.outputs[port.key];
+    if (!slot) return node;
+    return { ...node, data: { ...node.data, industrialFarm: { ...farm,
+      outputs: { ...farm.outputs, [port.key]: { ...slot, count: slot.count - amount } },
+    } } };
+  }
+  if (node.type === "plant" && node.data.cropManager) {
+    const manager = node.data.cropManager, slot = manager.outputs[port.key];
+    if (!slot) return;
+    return { ...node, data: { ...node.data, cropManager: { ...manager,
+      outputs: { ...manager.outputs, [port.key]: { ...slot, count: slot.count - amount } },
+    } } };
+  }
+  if (node.type === "plant")
+    return {
+      ...node,
+      data: {
+        ...node.data,
+        plant: { ...node.data.plant, buffer: { ...node.data.plant.buffer, [port.key]: (node.data.plant.buffer[port.key] ?? 0) - amount } },
+      },
+    };
+  if (node.type === "oil") return { ...node, data: { ...node.data, oil: { ...node.data.oil, buffer: node.data.oil.buffer - amount } } };
+  if (node.type === "water") return { ...node, data: { ...node.data, water: { ...node.data.water, buffer: node.data.water.buffer - amount } } };
+  if (node.type === "chest") {
+    const routing = node.data.routing ?? defaultChestRouting;
+    return { ...node, data: { ...node.data, slots: takeChestOutput(node.data.slots, Number(port.key), amount),
+      routing: routing.mode === "round-robin" ? { ...routing, lastOutput: port.resource.id } : routing } };
+  }
+  if (node.type === "factoryLink") {
+    const slot = node.data.outputs[port.key];
+    if (!slot) return;
+    return { ...node, data: { ...node.data, outputs: { ...node.data.outputs, [port.key]: { ...slot, count: slot.count - amount } } } };
+  }
+  if (node.type === "tank" || node.type === "buffer")
+    return { ...node, data: { ...node.data, count: node.data.debugUnlimited ? node.data.count : node.data.count - amount } };
+  if (node.type === "pack")
+    return {
+      ...node,
+      data: {
+        ...node.data,
+        pack: {
+          ...node.data.pack,
+          outputs: {
+            ...node.data.pack.outputs,
+            [flowKey(port.resource.kind, port.key)]:
+              (node.data.pack.outputs[flowKey(port.resource.kind, port.key)] ?? 0) - amount,
+          },
+        },
+      },
+    };
+  if (node.type === "machine") {
+    if (node.data.boiler)
+      return {
+        ...node,
+        data: {
+          ...node.data,
+          boiler: {
+            ...node.data.boiler,
+            outputs: {
+              ...node.data.boiler.outputs,
+              [port.key]: (node.data.boiler.outputs[port.key] ?? 0) - amount,
+            },
+          },
+        },
+      };
+    const { index, key, state } = machineSection(node.data, port.key);
+    if (state) return {
+      ...node,
+      data: patchMachineSection(node.data, index, {
+        ...state, outputs: { ...state.outputs, [key]: (state.outputs[key] ?? 0) - amount },
+      }),
+    };
+  }
+  return undefined;
+}
+/** An output wired to storage must have somewhere to send its next complete batch. */
+type TransportWorld = { nodes: BoardNode[]; edges: Wire[] };
+
+export function createTransportStepper(request = fetch) {
+  const furnaceRecipes = createFurnaceRecipeLookup(request);
+  const credit = new Map<string, number>();
+  const aeCredit = new Map<string, number>();
+  let energyRemainder = 0;
+  let turn = 0;
+  return {
+    pause() {
+      energyRemainder = 0;
+      aeCredit.clear();
+    },
+    step(world: TransportWorld, dt: number, activeBoard = MAIN_BOARD, background = false): BoardNode[] {
+      if (!dt) return world.nodes;
+      const performanceStart = startPerformance();
+      let mined = false;
+      energyRemainder += dt * 20;
+      const energyTicks = Math.floor(energyRemainder + 1e-9);
+      energyRemainder = Math.max(0, energyRemainder - energyTicks);
+      const linked = aeTargetIds(world.nodes);
+      const owners = factoryOwners(world.nodes);
+      const live = new Set(world.nodes.filter((node) =>
+        (node.board ?? MAIN_BOARD) === activeBoard || node.type === "ae" ||
+        linked.has(node.id) || node.type === "power",
+      ).map((node) => node.id));
+      const openFactories = new Set<string>();
+      const addOwners = (board: string | undefined, found?: Set<string>) => {
+        const seen = new Set<string>();
+        while (board && !seen.has(board)) {
+          seen.add(board);
+          const owner = owners.get(board);
+          if (!owner) break;
+          live.add(owner.id);
+          found?.add(owner.id);
+          board = owner.board;
+        }
+      };
+      addOwners(activeBoard, openFactories);
+      for (const node of world.nodes) if (live.has(node.id)) addOwners(node.board);
+      const operational = (node: BoardNode) => live.has(node.id) &&
+        (node.type !== "machine" || (!node.data.awaitingDevice && !node.data.pendingConstruction));
+      const originalNodes = world.nodes.filter(operational);
+      const operationalIds = new Set(originalNodes.map((node) => node.id));
+      const cropLinks = new Map<string, Set<string>>();
+      for (const edge of world.edges) if (isCropFieldWire(edge)) {
+        const list = cropLinks.get(edge.source) ?? new Set<string>();
+        list.add(edge.target);
+        cropLinks.set(edge.source, list);
+      }
+      const lockedFields = new Set<string>();
+      for (const node of world.nodes) if (node.type === "plant" && node.data.cropManager?.running) {
+        const linked = cropLinks.get(node.id);
+        if (linked?.size === node.data.cropManager.fields.length &&
+          node.data.cropManager.fields.every((id) => linked.has(id)))
+          for (const id of linked) lockedFields.add(id);
+      }
+      const edges = world.edges.filter((edge) => !isCropFieldWire(edge) && !isCraftingStationWire(edge) && operationalIds.has(edge.source) && operationalIds.has(edge.target));
+      const aeStart = startPerformance();
+      const suppliedNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes);
+      finishPerformance("ae", aeStart);
+      const energyStart = startPerformance();
+      const globalSupply = world.nodes.some((node) => node.type === "machine" &&
+        !node.data.awaitingDevice && !node.data.pendingConstruction && suppliesGlobalPower(node.data.debugPower));
+      const poweredNodes = stepEnergy(suppliedNodes, edges, energyTicks, turn,
+        activeAssemblyDraws(suppliedNodes), !background, globalSupply);
+      finishPerformance("energy", energyStart);
+      mined = poweredNodes !== originalNodes;
+      const localChanges = new Map<string, BoardNode>();
+      const byBoard = new Map<string, BoardNode[]>();
+      for (const node of world.nodes) {
+        const board = node.board ?? MAIN_BOARD;
+        const list = byBoard.get(board) ?? [];
+        list.push(node);
+        byBoard.set(board, list);
+      }
+      const nodes = poweredNodes.map((node) => captureProduction(node, () => {
+          if (node.type === "machine" && node.data.aePatterns?.mode === "ae") return node;
+          if (node.type === "machine" && isFurnace(node.data.machineItemId)) {
+            const currentHeat = node.data.furnace ?? emptyFurnace();
+            const advanced = advanceAutomaticFurnace(node.data.machineRecipe, currentHeat, furnaceRecipes, dt, node.data.aePatterns?.copies);
+            if (advanced.state === node.data.machineRecipe && advanced.furnace === currentHeat)
+              return node;
+            mined = true;
+            return {
+              ...node,
+              data: { ...node.data, machineRecipe: advanced.state, furnace: advanced.furnace },
+            };
+          }
+          // Coke ovens, bricked blast furnaces and the like work on the recipe's own duration, with no power port.
+          if (
+            node.type === "machine" &&
+            !isFurnace(node.data.machineItemId) &&
+            !isElectricMachine(node.data.machineItemId) &&
+            !node.data.powerDevice &&
+            !node.data.debugPower
+          ) {
+            const { data } = advanceSharedRecipe(node.data, (runtime) => ({
+              runtime: advanceTimed(runtime, dt, Math.random, node.data.aePatterns?.copies, !!node.data.sharedRecipes, node.data.liquidAirHatch),
+            }));
+            if (data === node.data) return node;
+            mined = true;
+            return { ...node, data };
+          }
+          if (node.type === "plant") {
+            if (node.data.industrialFarm) {
+              const industrialFarm = advanceIndustrialFarm(node.data.industrialFarm, dt);
+              if (industrialFarm === node.data.industrialFarm) return node;
+              mined = true;
+              return { ...node, data: { ...node.data, industrialFarm } };
+            }
+            if (node.data.cropManager) {
+              let manager = node.data.cropManager;
+              if (manager.running && manager.drawProfile === undefined) {
+                const off = { ...manager, running: false };
+                const refreshed = toggleCropManager({ ...node, data: { ...node.data, cropManager: off } },
+                  world.edges, (id) => world.nodes.find((entry) => entry.id === id));
+                manager = typeof refreshed === "string" ? off : refreshed;
+              }
+              const cropManager = advanceCropManager(manager, dt, cropLinks.get(node.id));
+              if (cropManager === node.data.cropManager) return node;
+              mined = true;
+              return { ...node, data: { ...node.data, cropManager } };
+            }
+            if (node.data.breeding) {
+              if (lockedFields.has(node.id)) return node;
+              const breeding = stepBreedingField(node.data.breeding, dt);
+              if (breeding === node.data.breeding) return node;
+              mined = true;
+              return { ...node, data: { ...node.data, breeding } };
+            }
+            const plant = advancePlantHarvest(node.data.plant, dt, Math.random);
+            if (plant === node.data.plant) return node;
+            mined = true;
+            return { ...node, data: { ...node.data, plant } };
+          }
+          if (node.type === "oil") {
+            const oil = advanceOil(node.data.oil, dt);
+            if (oil === node.data.oil) return node;
+            mined = true;
+            return { ...node, data: { ...node.data, oil } };
+          }
+          if (node.type === "water") {
+            const water = advanceWater(node.data.water, dt);
+            if (water === node.data.water) return node;
+            mined = true;
+            return { ...node, data: { ...node.data, water } };
+          }
+          if (node.type === "pack") {
+            if (openFactories.has(node.id) || ((node.board ?? MAIN_BOARD) !== activeBoard && !linked.has(node.id))) return node;
+            const seconds = packOutputSeconds(node.data.pack, dt);
+            if (seconds <= 0) return node;
+            // A collapsed factory's abstract machines spend their own stored EU before the shared buffer.
+            let remaining = Math.max(0, (node.data.pack.simulation ?? node.data.pack).euT * 20 * seconds);
+            const debits = new Map<string, BoardNode>();
+            const visited = new Set<string>();
+            const collectLocal = (board: string) => {
+              if (visited.has(board)) return;
+              visited.add(board);
+              for (const device of byBoard.get(board) ?? []) {
+                if (!remaining) break;
+                if (device.type === "pack" && !linked.has(device.id)) collectLocal(device.data.pack.boardId);
+                if (live.has(device.id) || device.type !== "machine" || !device.data.energy?.stored) continue;
+                const energy = productionEnergy(device.data);
+                const eut = packedMachineRate(device.data)?.eut ?? 0;
+                const debit = Math.min(remaining, energy.stored, eut * 20 * seconds);
+                if (!debit) continue;
+                debits.set(device.id, { ...device, data: { ...device.data, energy: { ...energy, stored: energy.stored - debit } } });
+                remaining -= debit;
+              }
+            };
+            if (remaining) collectLocal(node.data.pack.boardId);
+            const credit = Math.max(0, (node.data.pack.simulation ?? node.data.pack).euT * 20 * seconds) - remaining;
+            const pack = advancePack(node.data.pack, seconds, credit);
+            if (pack !== node.data.pack)
+              for (const [id, update] of debits) localChanges.set(id, update);
+            if (pack === node.data.pack) return node;
+            mined = true;
+            return { ...node, data: { ...node.data, pack } };
+          }
+          if (node.type !== "vein") return node;
+          const vein = advanceVeinMining(node.data.vein, dt, Math.random);
+          if (vein === node.data.vein) return node;
+          mined = true;
+          return { ...node, data: { ...node.data, vein } };
+        })),
+        byId = new Map(nodes.map((node) => [node.id, node]));
+      let changed = mined;
+      for (const [id, node] of byId) {
+        if (node.type !== "machine") continue;
+        const next = advanceSourceBuffers(node, dt);
+        if (next === node) continue;
+        byId.set(id, next);
+        changed = true;
+      }
+      const active = new Set(edges.map((edge) => edge.id));
+      for (const id of credit.keys()) if (!active.has(id)) credit.delete(id);
+      for (let n = 0; n < edges.length; n++) {
+        const edge = edges[(n + turn) % edges.length];
+        if (!wireStillFits(edge, (id) => byId.get(id)) || !edge.data?.rate) {
+          credit.delete(edge.id);
+          continue;
+        }
+        const from = byId.get(edge.source)!,
+          to = byId.get(edge.target)!;
+        const targetPort = readPort(to, edge.targetHandle);
+        const source = transportSource(from, edge.sourceHandle, to, targetPort);
+        if (!source) {
+          credit.delete(edge.id);
+          continue;
+        }
+        const target = targetPort ?? source;
+        if (from.type !== "machine" && from.type !== "pack" && from.type !== "factoryLink" &&
+            from.type !== "chest" && from.type !== "buffer" && from.type !== "tank" && from.type !== "vein" &&
+            from.type !== "plant" && from.type !== "oil" && from.type !== "water") continue;
+        const supplyKey = target.key === "water" || target.key === "fertilizer" ? target.key : undefined;
+        const cropManager = to.type === "plant" && supplyKey ? to.data.cropManager : undefined;
+        const itemPort = farmItemPort(target.key);
+        const farm = to.type === "plant" && (supplyKey || itemPort) ? to.data.industrialFarm : undefined;
+        if (!cropManager && !farm && to.type !== "machine" && to.type !== "pack" && to.type !== "factoryLink" && to.type !== "buffer" &&
+            to.type !== "tank" && to.type !== "chest" && to.type !== "trash") continue;
+        if (!["item", "fluid"].includes(source.resource.kind)) continue;
+        const fluid = source.resource.kind === "fluid",
+          capacity = farm ? (itemPort ? farmCapacity(farm.tier) : farmFluidCapacity(farm)) :
+            cropManager && supplyKey ? cropSupplyCapacity(cropManager, supplyKey) :
+            to.type === "trash" || to.type === "chest"
+              ? Infinity
+              : to.type === "factoryLink" ? linkCapacity(source.resource.kind)
+              : to.type === "pack"
+              ? packCapacity(fluid ? "fluid" : "item")
+              : to.type === "tank"
+                ? tankInputRoom(to.data) + to.data.count
+                : to.type === "buffer"
+                  ? bufferInputRoom(to.data) + to.data.count
+                  : machineInputCapacity(target.resource, to.type === "machine" && to.data.liquidAirHatch);
+        const targetSection = to.type === "machine" ? machineSection(to.data, target.key) : undefined;
+        const runtime = targetSection?.state;
+        const sourceTarget = to.type === "machine" && !!sourceFlows(to.data)?.inputs.some((flow) =>
+          target.key === `${flow.resource.kind}:${flow.resource.id}`);
+        const generatorTarget = to.type === "machine" && target.key === generatorFuelHandle;
+        const fuelTarget =
+          to.type === "machine" &&
+          target.key === FURNACE_FUEL_SLOT &&
+          isFurnace(to.data.machineItemId);
+        const autoTarget = to.type === "machine" && target.key === AUTO_FURNACE_INPUT;
+        const queuedAuto = autoTarget ? to.data.furnace?.autoInput : undefined;
+        const autoStack = autoTarget
+          ? (from.type === "chest" ? from.data.slots[Number(source.key)] : null) ?? { resource: source.resource, count: 1 }
+          : undefined;
+        const queuedFuel = to.type === "machine" ? to.data.furnace?.fuel : undefined;
+        const present = farm && itemPort ? farm[itemPort]?.count ?? 0 :
+          farm && supplyKey ? farmInputCount(farm, supplyKey) : cropManager && supplyKey ? cropSupply(cropManager, supplyKey).count :
+          to.type === "trash" || to.type === "chest"
+            ? 0
+            : to.type === "factoryLink" ? to.data.inputs[target.key]?.count ?? 0
+            : to.type === "pack"
+            ? (to.data.pack.inputs[flowKey(fluid ? "fluid" : "item", target.key)] ?? 0)
+            : to.type === "tank" || to.type === "buffer"
+              ? to.data.count
+              : sourceTarget && to.type === "machine" ? to.data.boiler?.inputs?.[target.key] ?? 0
+              : generatorTarget
+                ? (to.data.powerDevice?.fuelCount ?? 0)
+                : fuelTarget
+                  ? (queuedFuel?.count ?? 0)
+                  : autoTarget ? (queuedAuto?.count ?? 0) : runtime?.inputs[targetSection!.key] || 0;
+        const available =
+          from.type === "factoryLink" ? availableFrom(from, source) : from.type === "chest" ? availableFrom(from, source) : from.type === "vein"
+            ? from.data.vein.buffer[source.key]
+            : from.type === "plant"
+              ? availableFrom(from, source)
+              : from.type === "oil"
+                ? from.data.oil.buffer
+                : from.type === "water"
+                  ? from.data.water.buffer
+                  : from.type === "pack"
+                    ? (from.data.pack.outputs[flowKey(source.resource.kind, source.key)] ?? 0)
+                    : from.type === "tank" || from.type === "buffer"
+                      ? availableFrom(from, source)
+                      : from.data.powerDevice?.kind === "generator"
+                        ? from.data.powerDevice.emptyCount
+                        : from.data.boiler
+                          ? (from.data.boiler.outputs[source.key] ?? 0)
+                          : availableFrom(from, source);
+        const actual = autoTarget ? queuedAuto?.resource : fuelTarget ? queuedFuel?.resource : runtime?.inputItems?.[targetSection!.key];
+        if (
+          !available ||
+          present >= capacity ||
+          (queuedAuto && autoStack && !sameItem(queuedAuto, autoStack)) ||
+          (present > 0 &&
+            actual &&
+            (actual.id !== source.resource.id || actual.kind !== source.resource.kind))
+        ) {
+          credit.delete(edge.id);
+          continue;
+        }
+        const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
+        // Move whole millibuckets and keep the remainder on the line, so a machine's fluid slot never shows a
+        // fraction: the clock's 100 ms steps do not divide every rate evenly.
+        const potency = cropManager ? cropSupplyPotency(source.resource.id) : 1;
+        let count = Math.min(
+          Math.floor(budget + 1e-9),
+          Math.floor(available + 1e-9),
+          Math.floor((capacity - present + 1e-9) / potency),
+        );
+        const delivery = to.type === "chest" && count > 0
+          ? putInto(to.data.slots, { resource: source.resource, count })
+          : undefined;
+        if (delivery) count -= delivery.rest?.count ?? 0;
+        const farmDelivery = farm && itemPort && count > 0 ? addFarmItem(farm, itemPort, { resource: source.resource, count }) : undefined;
+        if (farm && itemPort) count = farmDelivery?.count ?? 0;
+        credit.set(edge.id, Math.min(1, Math.max(0, budget - count)));
+        if (!count) continue;
+        if (from.type === "chest")
+          byId.set(from.id, takeFrom(from, source, count)!);
+        else if (from.type === "vein")
+          byId.set(from.id, {
+            ...from,
+            data: {
+              ...from.data,
+              vein: {
+                ...from.data.vein,
+                buffer: { ...from.data.vein.buffer, [source.key]: available - count },
+              },
+            },
+          });
+        else if (from.type === "oil")
+          byId.set(from.id, {
+            ...from,
+            data: { ...from.data, oil: { ...from.data.oil, buffer: available - count } },
+          });
+        else if (from.type === "water")
+          byId.set(from.id, {
+            ...from,
+            data: { ...from.data, water: { ...from.data.water, buffer: available - count } },
+          });
+        else if (from.type === "pack")
+          byId.set(from.id, {
+            ...from,
+            data: {
+              ...from.data,
+              pack: {
+                ...from.data.pack,
+                outputs: {
+                  ...from.data.pack.outputs,
+                  [flowKey(source.resource.kind, source.key)]: available - count,
+                },
+              },
+            },
+          });
+        else if (from.type === "tank" || from.type === "buffer")
+          byId.set(from.id, { ...from, data: { ...from.data, count: from.data.debugUnlimited ? from.data.count : available - count } });
+        else if (from.type === "plant") {
+          const taken = takeFrom(from, source, count);
+          if (taken) byId.set(from.id, taken);
+        }
+        else if (from.type === "factoryLink") {
+          const taken = takeFrom(from, source, count);
+          if (!taken) continue;
+          byId.set(from.id, taken);
+        } else if (from.type === "machine" && from.data.powerDevice?.kind === "generator")
+          byId.set(from.id, {
+            ...from,
+            data: {
+              ...from.data,
+              powerDevice: { ...from.data.powerDevice, emptyCount: available - count },
+            },
+          });
+        else if (from.data.boiler)
+          byId.set(from.id, {
+            ...from,
+            data: {
+              ...from.data,
+              boiler: {
+                ...from.data.boiler,
+                outputs: { ...from.data.boiler.outputs, [source.key]: available - count },
+              },
+            },
+          });
+        else {
+          const taken = takeFrom(from, source, count);
+          if (!taken) continue;
+          byId.set(from.id, taken);
+        }
+        const latest = byId.get(to.id)!;
+        if (latest.type === "plant" && farmDelivery) {
+          byId.set(to.id, { ...latest, data: { ...latest.data, industrialFarm: farmDelivery.farm } });
+          changed = true;
+          continue;
+        }
+        if (latest.type === "plant" && latest.data.industrialFarm && supplyKey) {
+          const industrialFarm = latest.data.industrialFarm, id = source.resource.id;
+          byId.set(to.id, { ...latest, data: { ...latest.data, industrialFarm: { ...industrialFarm,
+            inputs: { ...industrialFarm.inputs, [id]: (industrialFarm.inputs[id] ?? 0) + count },
+          } } });
+          changed = true;
+          continue;
+        }
+        if (latest.type === "plant" && latest.data.cropManager && supplyKey) {
+          const manager = latest.data.cropManager;
+          byId.set(to.id, { ...latest, data: { ...latest.data, cropManager: {
+            ...manager, supplies: { ...manager.supplies, [supplyKey]: {
+              ...cropSupply(manager, supplyKey), count: present + count * potency,
+            } },
+          } } });
+          changed = true;
+          continue;
+        }
+        if (latest.type === "trash") {
+          changed = true;
+          continue;
+        }
+        if (latest.type === "factoryLink") {
+          const slot = latest.data.inputs[target.key];
+          if (!slot) continue;
+          byId.set(latest.id, { ...latest, data: { ...latest.data, inputs: {
+            ...latest.data.inputs, [target.key]: { ...slot, count: present + count },
+          } } });
+          changed = true;
+          continue;
+        }
+        if (latest.type === "pack") {
+          byId.set(to.id, {
+            ...latest,
+            data: {
+              ...latest.data,
+              pack: {
+                ...latest.data.pack,
+                inputs: {
+                  ...latest.data.pack.inputs,
+                  [flowKey(source.resource.kind, target.key)]: present + count,
+                },
+              },
+            },
+          });
+          changed = true;
+          continue;
+        }
+        if (latest.type === "chest" && delivery) {
+          byId.set(to.id, { ...latest, data: { ...latest.data, slots: delivery.slots } });
+          changed = true;
+          continue;
+        }
+        if (latest.type === "tank" || latest.type === "buffer") {
+          byId.set(to.id, { ...latest, data: { ...latest.data, count: latest.type === "buffer" ? bufferCountAfterDeposit(latest.data, count) :
+            tankCountAfterDeposit(latest.data, count) } });
+          changed = true;
+          continue;
+        }
+        if (latest.type !== "machine") continue;
+        if (sourceTarget) {
+          const state = latest.data.boiler ?? defaultBoilerState();
+          byId.set(to.id, { ...latest, data: { ...latest.data, boiler: {
+            ...state, inputs: { ...state.inputs, [target.key]: present + count },
+          } } });
+          changed = true;
+          continue;
+        }
+        if (generatorTarget) {
+          const state = latest.data.powerDevice ?? defaultPowerDevice(latest.data.machineItemId!);
+          byId.set(to.id, {
+            ...latest,
+            data: { ...latest.data, powerDevice: { ...state, fuelCount: present + count } },
+          });
+          changed = true;
+          continue;
+        }
+        if (autoTarget) {
+          byId.set(to.id, { ...latest, data: { ...latest.data, furnace: {
+            ...(latest.data.furnace ?? emptyFurnace()),
+            autoInput: { ...autoStack, resource: source.resource, count: present + count },
+          } } });
+          changed = true;
+          continue;
+        }
+        if (fuelTarget) {
+          byId.set(to.id, {
+            ...latest,
+            data: {
+              ...latest.data,
+              furnace: {
+                ...(latest.data.furnace ?? emptyFurnace()),
+                fuel: { resource: source.resource, count: present + count },
+              },
+            },
+          });
+          changed = true;
+          continue;
+        }
+        const section = machineSection(latest.data, target.key);
+        if (!section.state) continue;
+        byId.set(to.id, {
+          ...latest,
+          data: patchMachineSection(latest.data, section.index, {
+            ...section.state,
+            inputs: { ...section.state.inputs, [section.key]: present + count },
+            inputItems: fluid ? section.state.inputItems :
+              { ...section.state.inputItems, [section.key]: source.resource },
+          }),
+        });
+        changed = true;
+      }
+      turn++;
+      const result = changed
+        ? world.nodes.map((node) => byId.get(node.id) ?? localChanges.get(node.id) ?? node)
+        : world.nodes;
+      finishPerformance("simulation", performanceStart);
+      return result;
+    },
+  };
+}

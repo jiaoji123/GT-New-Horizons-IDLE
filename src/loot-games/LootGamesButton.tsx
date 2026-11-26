@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Gamepad2 } from "lucide-react";
+import { LightGame } from "./LightGame";
+import { MinesGame } from "./MinesGame";
+import "./loot-games.css";
+
+function LootGames({ close }: { close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [game, setGame] = useState<"light" | "mines">("light");
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+
+  return createPortal(
+    <dialog ref={dialog} className="loot-dialog ui-zoom" role="dialog" aria-label="LootGames 小游戏"
+      onKeyDown={(event) => event.stopPropagation()}
+      onCancel={(event) => { event.preventDefault(); close(); }}>
+      <header>
+        <strong>LootGames 小游戏</strong>
+        <button type="button" aria-label="关闭小游戏" onClick={close}>×</button>
+      </header>
+      <nav aria-label="小游戏选择">
+        <button type="button" aria-pressed={game === "light"} onClick={() => setGame("light")}>灯光记忆</button>
+        <button type="button" aria-pressed={game === "mines"} onClick={() => setGame("mines")}>扫雷</button>
+      </nav>
+      <section className="loot-content">
+        {game === "light" ? <LightGame /> : <MinesGame />}
+      </section>
+    </dialog>,
+    document.body,
+  );
+}
+
+export function LootGamesButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="mb-key" data-icon="" title="LootGames 小游戏"
+        aria-label="小游戏" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <Gamepad2 size={14} aria-hidden />
+      </button>
+      {open && <LootGames close={() => setOpen(false)} />}
+    </>
+  );
+}

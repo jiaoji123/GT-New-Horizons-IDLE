@@ -1,0 +1,92 @@
+.construction-card {
+  min-width: 280px;
+}
+.construction-body {
+  grid-column: 1 / -1;
+  padding: 8px;
+  font-size: 12px;
+}
+.construction-list {
+  margin-bottom: 6px;
+}
+.construction-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 4px;
+  border-bottom: 1px solid #393c44;
+}
+.construction-row > :last-child {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.construction-part-icon {
+  position: relative;
+  flex: 0 0 26px;
+  height: 26px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.construction-part-icon > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.construction-row > select {
+  flex: 0 1 138px;
+  width: 138px;
+  height: 26px;
+  min-width: 0;
+  padding: 0 4px;
+  font: inherit;
+  color: inherit;
+  background: #26282d;
+  border: 1px solid #4a4c54;
+}
+.construction-row[data-missing] > :last-child,
+.construction-footer > small {
+  color: #ffd257;
+}
+.construction-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.construction-footer > button {
+  margin-left: auto;
+}
+.construction-footer > button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.structure-panel {
+  width: 490px;
+}
+.structure-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+.structure-row {
+  display: contents;
+}
+.structure-row > select {
+  width: 100%;
+  min-width: 0;
+}
+.structure-installed {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.railcraft-construction-options {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}

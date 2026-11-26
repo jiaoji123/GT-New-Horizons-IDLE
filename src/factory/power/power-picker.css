@@ -1,0 +1,200 @@
+/*
+ * The non-recipe machine picker, laid out like the original mod sheet: 802 GUI pixels wide, five 150 px columns,
+ * brass column titles, and 44 x 28 picture tiles whose name and tier tag sit beside the picture. The whole sheet wears
+ * the interface scale plus the chrome zoom, so the wide, short machine renders stay the same size as in the original.
+ */
+.pp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 64px 8px 8px;
+  background: rgba(0, 0, 0, 0.7);
+}
+.pp {
+  --pp-brass: color-mix(in srgb, #d99a2b 35%, #31333a 65%);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 802px;
+  max-width: 100%;
+  max-height: 100%;
+  background: #101215;
+  box-shadow:
+    0 0 0 2px #23262d,
+    inset 0 2px 0 rgba(255, 255, 255, 0.05);
+  color: #e8e9ee;
+  font-family: var(--app-font, inherit);
+  font-size: 8px;
+  line-height: 10px;
+}
+.pp-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 6px 0 8px;
+  box-shadow: inset 0 -2px 0 #23262d;
+}
+.pp-bolt {
+  flex: none;
+  color: #fcd34d;
+}
+.pp-title {
+  margin-left: 4px;
+  color: #e8e9ee;
+  white-space: nowrap;
+}
+.pp-search {
+  width: 220px;
+  height: 16px;
+  margin-right: 4px;
+  padding: 0 3px;
+  border: 1px solid #a0a0a0;
+  background: #000;
+  color: #e8e9ee;
+  font: inherit;
+  font-size: 8px;
+  outline: none;
+}
+.pp-search::placeholder {
+  color: #6a6c74;
+}
+.pp-filter {
+  flex: none;
+}
+.pp-filter button {
+  height: 16px;
+  padding: 0 3px;
+  font: inherit;
+  font-size: 8px;
+  line-height: 14px;
+}
+.pp-close {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 14px;
+}
+.pp-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4c54 transparent;
+}
+.pp-columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 150px));
+  gap: 8px;
+  justify-content: start;
+}
+.pp-col {
+  min-width: 0;
+}
+.pp-group + .pp-group {
+  margin-top: 8px;
+}
+.pp-brass {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 14px;
+  padding: 0 4px;
+  margin-bottom: 1px;
+  background: var(--pp-brass);
+  color: #fef3c7;
+}
+.pp-brass i {
+  font-style: normal;
+  color: rgba(254, 243, 199, 0.6);
+}
+.pp-results {
+  display: flex;
+  flex-direction: column;
+}
+.pp-none {
+  margin: 0;
+  padding: 4px 0;
+  color: #9a9ca4;
+}
+.pp-tile {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  height: 30px;
+  margin: 0 1px 2px;
+  background: #24262b;
+  box-shadow: 0 0 0 1px #3a3c43;
+  cursor: pointer;
+  overflow: hidden;
+}
+.pp-tile:hover {
+  background: #2e3036;
+  box-shadow: 0 0 0 1px rgba(252, 211, 77, 0.7);
+}
+.pp-tile[data-disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.pp-art {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: 44px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0d10;
+  overflow: hidden;
+}
+.pp-img {
+  max-width: 40px;
+  max-height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.pp-art .cc-art,
+.pp-art img {
+  max-width: 40px;
+  max-height: 24px;
+}
+.pp-name {
+  position: absolute;
+  left: 49px;
+  right: 3px;
+  top: 5px;
+  color: #e8e9ee;
+  font-size: 8px;
+  line-height: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pp-tier {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  height: 11px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  background: #36383f;
+  color: #e8e9ee;
+  font-size: 8px;
+  line-height: 11px;
+}
+.pp-tier:not([data-static]):hover {
+  filter: brightness(1.25);
+}
+.pp-tile-bolt {
+  color: #d8b24a;
+}

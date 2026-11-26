@@ -1,0 +1,210 @@
+import { validSurvival } from "../exploration/survival/survival";
+import type { IndexedResource } from "../items/types";
+import { batteryCharge, SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "../factory/energy/battery-data";
+import { chunkKey, fitsEquipmentSlot, toolSlots, MAX_VISITED_CHUNKS, validChunk, type Expedition } from "../exploration/world/world";
+export type Stack = { resource: IndexedResource; count: number; chargeEU?: number; wear?: number };
+export const EXPLORATION_WAREHOUSE_SIZE = 108;
+export type ExplorationStorage = {
+  slots: (Stack | null)[];
+  equipment: Record<string, Stack>;
+  receipts: Record<string, number>;
+};
+export type Inventory = { slots: (Stack | null)[]; held: Stack | null; trash: Stack | null; exploration?: ExplorationStorage; expedition?: Expedition };
+const KEY = "fzgtnh-base.inventory.v1";
+export const sameItem = (a: Stack, b: Stack) =>
+  a.resource.kind === b.resource.kind &&
+  a.resource.id === b.resource.id &&
+  batteryCharge(a) === batteryCharge(b) &&
+  (a.wear ?? 0) === (b.wear ?? 0);
+
+export function sortStorageSlots(slots: Inventory["slots"]): Inventory["slots"] {
+  const stacks = slots.filter((stack): stack is Stack => stack !== null).sort((a, b) =>
+    (a.resource.id < b.resource.id ? -1 : a.resource.id > b.resource.id ? 1 : 0) ||
+    batteryCharge(a) - batteryCharge(b) || (a.wear ?? 0) - (b.wear ?? 0));
+  const packed: Inventory["slots"] = [];
+  for (const stack of stacks) {
+    const previous = packed.at(-1);
+    if (previous && previous.count < 64 && sameItem(previous, stack)) {
+      const moved = Math.min(64 - previous.count, stack.count);
+      packed[packed.length - 1] = { ...previous, count: previous.count + moved };
+      if (moved < stack.count) packed.push({ ...stack, count: stack.count - moved });
+    } else packed.push(stack);
+  }
+  while (packed.length < slots.length) packed.push(null);
+  return packed.every((stack, index) => stack === slots[index]) ? slots : packed;
+}
+export const emptyInventory = (): Inventory => ({
+  slots: Array(36).fill(null),
+  held: null,
+  trash: null,
+});
+export function loadInventory(): Inventory {
+  try {
+    return parseInventory(JSON.parse(localStorage.getItem(KEY) || "null")) ?? emptyInventory();
+  } catch {
+    return emptyInventory();
+  }
+}
+export function parseInventory(value: unknown): Inventory | null {
+  try {
+    const candidate = value as Inventory;
+    const valid = (s: Stack | null) =>
+      s === null ||
+      (s &&
+        Number.isInteger(s.count) &&
+        s.count > 0 &&
+        s.count <= 64 &&
+        s.resource?.kind === "item" &&
+        typeof s.resource.id === "string" &&
+        (s.wear === undefined || (Number.isSafeInteger(s.wear) && s.wear >= 0)) &&
+        (s.chargeEU === undefined ||
+          (s.resource.id === SMALL_LITHIUM_BATTERY &&
+            Number.isFinite(s.chargeEU) &&
+            s.chargeEU >= 0 &&
+            s.chargeEU <= LITHIUM_CAPACITY)));
+    if (
+      Array.isArray(candidate?.slots) &&
+      candidate.slots.length === 36 &&
+      candidate.slots.every(valid) &&
+      valid(candidate.held) &&
+      valid(candidate.trash ?? null)
+    )
+      {
+        const storage = candidate.exploration;
+        if (storage !== undefined && (!storage || !Array.isArray(storage.slots) ||
+          (storage.slots.length !== 54 && storage.slots.length !== EXPLORATION_WAREHOUSE_SIZE) || !storage.slots.every(valid) ||
+          !storage.equipment || !Object.entries(storage.equipment).every(([key, stack]) =>
+            ["weapon", "helm", "body", "legs", "boots"].includes(key) && valid(stack) && stack?.count === 1) ||
+          !storage.receipts || Object.entries(storage.receipts).length > 512 ||
+          !Object.values(storage.receipts).every((count) => Number.isSafeInteger(count) && count > 0))) return null;
+        const exploration = storage?.slots.length === 54
+          ? { ...storage, slots: [...storage.slots, ...Array(EXPLORATION_WAREHOUSE_SIZE - 54).fill(null)] }
+          : storage;
+        const world = candidate.expedition;
+        if (world !== undefined && (!world || !Number.isInteger(world.seed) || world.seed < 0 ||
+          world.seed > 0xffffffff || (world.worldgenVersion !== undefined && world.worldgenVersion !== 1) ||
+          !validSurvival(world.survival) || (world.mapLit !== undefined && typeof world.mapLit !== "boolean") ||
+          !validChunk(world.position) || !world.chunks || Array.isArray(world.chunks) ||
+          !Object.hasOwn(world.chunks, chunkKey(world.position)) ||
+          Object.keys(world.chunks).length > MAX_VISITED_CHUNKS ||
+          !Object.entries(world.chunks).every(([key, ores]) => {
+            const [x, z] = key.split(",").map(Number);
+            return validChunk({ x, z }) && key === chunkKey({ x, z }) && ores && typeof ores === "object" &&
+              !Array.isArray(ores) && Object.keys(ores).length <= 128 &&
+              Object.values(ores).every((count) => Number.isSafeInteger(count) && count > 0);
+          }) || !world.gear || Array.isArray(world.gear) ||
+          !Object.entries(world.gear).every(([slot, stack]) => !!stack && valid(stack) &&
+            stack.count === 1 && fitsEquipmentSlot(slot, stack)))) return null;
+        if (world && (world.gear.tool || world.gear.spare3)) {
+          const gear = { ...world.gear };
+          const slots = candidate.slots.slice();
+          for (const legacy of ["tool", "spare3"] as const) {
+            const stack = gear[legacy];
+            if (!stack) continue;
+            const target = toolSlots.find((slot) => !gear[slot] && fitsEquipmentSlot(slot, stack));
+            if (target) gear[target] = stack;
+            else {
+              const empty = slots.indexOf(null);
+              if (empty < 0) continue;
+              slots[empty] = stack;
+            }
+            delete gear[legacy];
+          }
+          return { ...candidate, slots, trash: candidate.trash ?? null, expedition: { ...world, gear },
+            ...(exploration ? { exploration } : {}) };
+        }
+        return { ...candidate, trash: candidate.trash ?? null, ...(exploration ? { exploration } : {}) };
+      }
+  } catch {}
+  return null;
+}
+export function clickSlot(value: Inventory, index: number, right: boolean): Inventory {
+  const slots = value.slots.slice(),
+    slot = slots[index],
+    held = value.held;
+  if (!held) {
+    if (!slot) return value;
+    const count = right ? Math.ceil(slot.count / 2) : slot.count;
+    slots[index] = slot.count > count ? { ...slot, count: slot.count - count } : null;
+    return { ...value, slots, held: { ...slot, count } };
+  }
+  if (!slot || sameItem(held, slot)) {
+    const count = Math.min(right ? 1 : held.count, 64 - (slot?.count || 0));
+    slots[index] = { ...held, count: (slot?.count || 0) + count };
+    return {
+      ...value,
+      slots,
+      held: count < held.count ? { ...held, count: held.count - count } : null,
+    };
+  }
+  slots[index] = held;
+  return { ...value, slots, held: slot };
+}
+export function distribute(value: Inventory, indices: number[], right: boolean): Inventory {
+  const held = value.held;
+  if (!held) return value;
+  const eligible = indices
+    .filter(
+      (i) => !value.slots[i] || (sameItem(held, value.slots[i]!) && value.slots[i]!.count < 64),
+    )
+    .slice(0, held.count);
+  if (!eligible.length) return value;
+  const slots = value.slots.slice(),
+    perSlot = right ? 1 : Math.floor(held.count / eligible.length);
+  let remaining = held.count;
+  for (const i of eligible) {
+    const count = Math.min(perSlot, remaining, 64 - (slots[i]?.count || 0));
+    if (count) slots[i] = { ...held, count: (slots[i]?.count || 0) + count };
+    remaining -= count;
+  }
+  return { ...value, slots, held: remaining ? { ...held, count: remaining } : null };
+}
+// The last nine slots are the hotbar; shift moves between it and the main inventory.
+export function shiftSlot(value: Inventory, index: number): Inventory {
+  const source = value.slots[index];
+  if (!source) return value;
+  const slots = value.slots.slice(),
+    targets = Array.from({ length: index < 27 ? 9 : 27 }, (_, i) => (index < 27 ? 27 + i : i));
+  let remaining = source.count;
+  for (const empty of [false, true])
+    for (const i of targets) {
+      const target = slots[i];
+      if (empty ? !!target : !target || !sameItem(source, target)) continue;
+      const count = Math.min(64 - (target?.count || 0), remaining);
+      if (count) slots[i] = { ...source, count: (target?.count || 0) + count };
+      remaining -= count;
+    }
+  slots[index] = remaining ? { ...source, count: remaining } : null;
+  return { ...value, slots };
+}
+export function gather(value: Inventory): Inventory {
+  if (!value.held) return value;
+  let count = value.held.count;
+  const slots = value.slots.map((slot) => {
+    if (!slot || !sameItem(slot, value.held!) || count === 64) return slot;
+    const take = Math.min(64 - count, slot.count);
+    count += take;
+    return take === slot.count ? null : { ...slot, count: slot.count - take };
+  });
+  return { ...value, slots, held: { ...value.held, count } };
+}
+
+// A new deposit replaces the previous trash stack; an empty hand can retrieve it.
+export function clickTrash(value: Inventory, right: boolean): Inventory {
+  if (!value.held) {
+    if (!value.trash) return value;
+    const count = right ? Math.ceil(value.trash.count / 2) : value.trash.count;
+    return {
+      ...value,
+      held: { ...value.trash, count },
+      trash:
+        count < value.trash.count ? { ...value.trash, count: value.trash.count - count } : null,
+    };
+  }
+  const count = right ? 1 : value.held.count;
+  return {
+    ...value,
+    trash: { ...value.held, count },
+    held: count < value.held.count ? { ...value.held, count: value.held.count - count } : null,
+  };
+}

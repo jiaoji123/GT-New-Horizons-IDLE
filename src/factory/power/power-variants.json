@@ -1,0 +1,1206 @@
+{
+ "steam-turbine": [
+  {
+   "tier": "LV",
+   "label": "LV",
+   "euPerTick": 32,
+   "inputs": [
+    {
+     "name": "Steam",
+     "perSecond": 1540,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "steam",
+      "displayName": "Steam",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+      "dominantColor": "#b1b1b1",
+      "translatedName": "蒸汽"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "MV",
+   "label": "MV",
+   "euPerTick": 128,
+   "inputs": [
+    {
+     "name": "Steam",
+     "perSecond": 6933.333333333333,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "steam",
+      "displayName": "Steam",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+      "dominantColor": "#b1b1b1",
+      "translatedName": "蒸汽"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "HV",
+   "label": "HV",
+   "euPerTick": 512,
+   "inputs": [
+    {
+     "name": "Steam",
+     "perSecond": 30960,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "steam",
+      "displayName": "Steam",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+      "dominantColor": "#b1b1b1",
+      "translatedName": "蒸汽"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "gas-turbine": [
+  {
+   "tier": "LV",
+   "label": "LV",
+   "euPerTick": 32,
+   "inputs": [
+    {
+     "name": "Benzene",
+     "perSecond": 1.9298245614035088,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "benzene",
+      "displayName": "Benzene",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+      "dominantColor": "#151515",
+      "translatedName": "苯"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "MV",
+   "label": "MV",
+   "euPerTick": 128,
+   "inputs": [
+    {
+     "name": "Benzene",
+     "perSecond": 8.024691358024691,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "benzene",
+      "displayName": "Benzene",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+      "dominantColor": "#151515",
+      "translatedName": "苯"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "HV",
+   "label": "HV",
+   "euPerTick": 512,
+   "inputs": [
+    {
+     "name": "Benzene",
+     "perSecond": 33.72549019607843,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "benzene",
+      "displayName": "Benzene",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+      "dominantColor": "#151515",
+      "translatedName": "苯"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "Benzene",
+     "perSecond": 190.37037037037038,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "benzene",
+      "displayName": "Benzene",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+      "dominantColor": "#151515",
+      "translatedName": "苯"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "IV",
+   "label": "IV",
+   "euPerTick": 8192,
+   "inputs": [
+    {
+     "name": "Benzene",
+     "perSecond": 912,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "benzene",
+      "displayName": "Benzene",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/benzene-1f6eee64cd17.png",
+      "dominantColor": "#151515",
+      "translatedName": "苯"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "combustion-generator": [
+  {
+   "tier": "LV",
+   "label": "LV",
+   "euPerTick": 32,
+   "inputs": [
+    {
+     "name": "Diesel",
+     "perSecond": 1.4473684210526316,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "fuel",
+      "displayName": "Fuel",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fuel-80dacffc74d1.png",
+      "dominantColor": "#959000",
+      "translatedName": "燃油"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "MV",
+   "label": "MV",
+   "euPerTick": 128,
+   "inputs": [
+    {
+     "name": "Diesel",
+     "perSecond": 6.018518518518518,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "fuel",
+      "displayName": "Fuel",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fuel-80dacffc74d1.png",
+      "dominantColor": "#959000",
+      "translatedName": "燃油"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "HV",
+   "label": "HV",
+   "euPerTick": 512,
+   "inputs": [
+    {
+     "name": "Diesel",
+     "perSecond": 25.294117647058822,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "fuel",
+      "displayName": "Fuel",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fuel-80dacffc74d1.png",
+      "dominantColor": "#959000",
+      "translatedName": "燃油"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "Diesel",
+     "perSecond": 131.7948717948718,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "fuel",
+      "displayName": "Fuel",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fuel-80dacffc74d1.png",
+      "dominantColor": "#959000",
+      "translatedName": "燃油"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "IV",
+   "label": "IV",
+   "euPerTick": 8192,
+   "inputs": [
+    {
+     "name": "Diesel",
+     "perSecond": 684,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "fuel",
+      "displayName": "Fuel",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fuel-80dacffc74d1.png",
+      "dominantColor": "#959000",
+      "translatedName": "燃油"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "semifluid-generator": [
+  {
+   "tier": "LV",
+   "label": "LV",
+   "euPerTick": 32,
+   "inputs": [
+    {
+     "name": "Creosote Oil",
+     "perSecond": 14.666666666666666,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "creosote",
+      "displayName": "Creosote Oil",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creosote_oil-f85fef9f822a.png",
+      "dominantColor": "#6b6400",
+      "translatedName": "杂酚油"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "MV",
+   "label": "MV",
+   "euPerTick": 128,
+   "inputs": [
+    {
+     "name": "Creosote Oil",
+     "perSecond": 60.46511627906977,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "creosote",
+      "displayName": "Creosote Oil",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creosote_oil-f85fef9f822a.png",
+      "dominantColor": "#6b6400",
+      "translatedName": "杂酚油"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "HV",
+   "label": "HV",
+   "euPerTick": 512,
+   "inputs": [
+    {
+     "name": "Creosote Oil",
+     "perSecond": 258,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "creosote",
+      "displayName": "Creosote Oil",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creosote_oil-f85fef9f822a.png",
+      "dominantColor": "#6b6400",
+      "translatedName": "杂酚油"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "Creosote Oil",
+     "perSecond": 1082.1052631578948,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "creosote",
+      "displayName": "Creosote Oil",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creosote_oil-f85fef9f822a.png",
+      "dominantColor": "#6b6400",
+      "translatedName": "杂酚油"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "IV",
+   "label": "IV",
+   "euPerTick": 8192,
+   "inputs": [
+    {
+     "name": "Creosote Oil",
+     "perSecond": 4560,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "creosote",
+      "displayName": "Creosote Oil",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creosote_oil-f85fef9f822a.png",
+      "dominantColor": "#6b6400",
+      "translatedName": "杂酚油"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "acid-generator": [
+  {
+   "tier": "LV",
+   "label": "LV",
+   "euPerTick": 32,
+   "inputs": [
+    {
+     "name": "Sulfuric Acid",
+     "perSecond": 24.444444444444443,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "sulfuricacid",
+      "displayName": "Sulfuric Acid",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sulfuric_acid-b2bd468e2f92.png",
+      "dominantColor": "#ff5200",
+      "translatedName": "硫酸"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "MV",
+   "label": "MV",
+   "euPerTick": 128,
+   "inputs": [
+    {
+     "name": "Sulfuric Acid",
+     "perSecond": 100,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "sulfuricacid",
+      "displayName": "Sulfuric Acid",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sulfuric_acid-b2bd468e2f92.png",
+      "dominantColor": "#ff5200",
+      "translatedName": "硫酸"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "HV",
+   "label": "HV",
+   "euPerTick": 512,
+   "inputs": [
+    {
+     "name": "Sulfuric Acid",
+     "perSecond": 412.8,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "sulfuricacid",
+      "displayName": "Sulfuric Acid",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sulfuric_acid-b2bd468e2f92.png",
+      "dominantColor": "#ff5200",
+      "translatedName": "硫酸"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "Sulfuric Acid",
+     "perSecond": 1713.3333333333333,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "sulfuricacid",
+      "displayName": "Sulfuric Acid",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sulfuric_acid-b2bd468e2f92.png",
+      "dominantColor": "#ff5200",
+      "translatedName": "硫酸"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "IV",
+   "label": "IV",
+   "euPerTick": 8192,
+   "inputs": [
+    {
+     "name": "Sulfuric Acid",
+     "perSecond": 11725.714285714286,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "sulfuricacid",
+      "displayName": "Sulfuric Acid",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sulfuric_acid-b2bd468e2f92.png",
+      "dominantColor": "#ff5200",
+      "translatedName": "硫酸"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "geothermal-engine": [
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "Lava",
+     "perSecond": 1787.8260869565217,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "lava",
+      "displayName": "Lava",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+      "dominantColor": "#d75f14",
+      "translatedName": "岩浆"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "IV",
+   "label": "IV",
+   "euPerTick": 8192,
+   "inputs": [
+    {
+     "name": "Lava",
+     "perSecond": 8208,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "lava",
+      "displayName": "Lava",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+      "dominantColor": "#d75f14",
+      "translatedName": "岩浆"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "LuV",
+   "label": "LuV",
+   "euPerTick": 32768,
+   "inputs": [
+    {
+     "name": "Lava",
+     "perSecond": 36444.444444444445,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "lava",
+      "displayName": "Lava",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lava-7ff6760f361a.png",
+      "dominantColor": "#d75f14",
+      "translatedName": "岩浆"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "rocket-fuel-generator": [
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "RP-1 (red)",
+     "perSecond": 100.53789731051344,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "fluid.rocketfuelmixb",
+      "displayName": "Rp-1 Rocket Fuel",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/rp-1_rocket_fuel-19e791d83bc5.png",
+      "dominantColor": "#cb2929",
+      "translatedName": "RP-1火箭燃料"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "IV",
+   "label": "IV",
+   "euPerTick": 8192,
+   "inputs": [
+    {
+     "name": "RP-1 (red)",
+     "perSecond": 458.54748603351953,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "fluid.rocketfuelmixb",
+      "displayName": "Rp-1 Rocket Fuel",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/rp-1_rocket_fuel-19e791d83bc5.png",
+      "dominantColor": "#cb2929",
+      "translatedName": "RP-1火箭燃料"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "LuV",
+   "label": "LuV",
+   "euPerTick": 32768,
+   "inputs": [
+    {
+     "name": "RP-1 (red)",
+     "perSecond": 2136.8078175895766,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "fluid.rocketfuelmixb",
+      "displayName": "Rp-1 Rocket Fuel",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/rp-1_rocket_fuel-19e791d83bc5.png",
+      "dominantColor": "#cb2929",
+      "translatedName": "RP-1火箭燃料"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "plasma-generator": [
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "Helium Plasma",
+     "perSecond": 1.00390625,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "plasma.helium",
+      "displayName": "Helium Plasma",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+      "dominantColor": "#edf900",
+      "translatedName": "氦等离子体"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "IV",
+   "label": "IV",
+   "euPerTick": 8192,
+   "inputs": [
+    {
+     "name": "Helium Plasma",
+     "perSecond": 3.33984375,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "plasma.helium",
+      "displayName": "Helium Plasma",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+      "dominantColor": "#edf900",
+      "translatedName": "氦等离子体"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "LuV",
+   "label": "LuV",
+   "euPerTick": 32768,
+   "inputs": [
+    {
+     "name": "Helium Plasma",
+     "perSecond": 11.439732142857142,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "plasma.helium",
+      "displayName": "Helium Plasma",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+      "dominantColor": "#edf900",
+      "translatedName": "氦等离子体"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "ZPM",
+   "label": "ZPM",
+   "euPerTick": 131072,
+   "inputs": [
+    {
+     "name": "Helium Plasma",
+     "perSecond": 40.01953125,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "plasma.helium",
+      "displayName": "Helium Plasma",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+      "dominantColor": "#edf900",
+      "translatedName": "氦等离子体"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "UV",
+   "label": "UV",
+   "euPerTick": 524288,
+   "inputs": [
+    {
+     "name": "Helium Plasma",
+     "perSecond": 142.25694444444446,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "plasma.helium",
+      "displayName": "Helium Plasma",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/helium_plasma-020cfbf8aba7.png",
+      "dominantColor": "#edf900",
+      "translatedName": "氦等离子体"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "naquadah-reactor": [
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "Enriched Naquadah Bolt (EV)",
+     "perSecond": 0.001028,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "tconstruct:boltpart@1576",
+      "displayName": "Enriched Naquadah Bolt",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/enriched_naquadah_bolt-00076fecb47e.png",
+      "dominantColor": "#d6d654",
+      "translatedName": "富集硅岩弩箭"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Naquadah Bolt",
+     "perSecond": 0.001028,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "tconstruct:boltpart@1574",
+      "displayName": "Naquadah Bolt",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadah_bolt-7ce4999355f5.png",
+      "dominantColor": "#d6d654",
+      "translatedName": "硅岩弩箭"
+     }
+    }
+   ]
+  },
+  {
+   "tier": "IV",
+   "label": "IV",
+   "euPerTick": 8192,
+   "inputs": [
+    {
+     "name": "Enriched Naquadah Rod (IV)",
+     "perSecond": 0.00065664,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "gregtech:gt.metaitem.01@23326",
+      "displayName": "Enriched Naquadah Rod",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/enriched_naquadah_rod-49b297b43180.png",
+      "dominantColor": "#6b7280",
+      "translatedName": "富集硅岩杆"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Naquadah Rod",
+     "perSecond": 0.00065664,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "gregtech:gt.metaitem.01@23324",
+      "displayName": "Naquadah Rod",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadah_rod-d6b4d066be7c.png",
+      "dominantColor": "#6b7280",
+      "translatedName": "硅岩杆"
+     }
+    }
+   ]
+  },
+  {
+   "tier": "LuV",
+   "label": "LuV",
+   "euPerTick": 32768,
+   "inputs": [
+    {
+     "name": "Long Enriched Naquadah Rod (LuV)",
+     "perSecond": 0.0008746666666666667,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "gregtech:gt.metaitem.02@22326",
+      "displayName": "Long Enriched Naquadah Rod",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/long_enriched_naquadah_rod-e7d0ae4317ff.png",
+      "dominantColor": "#6b7280",
+      "translatedName": "长富集硅岩杆"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Long Naquadah Rod",
+     "perSecond": 0.0008746666666666667,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "gregtech:gt.metaitem.02@22324",
+      "displayName": "Long Naquadah Rod",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/long_naquadah_rod-9ed35548cba7.png",
+      "dominantColor": "#6b7280",
+      "translatedName": "长硅岩杆"
+     }
+    }
+   ]
+  },
+  {
+   "tier": "ZPM",
+   "label": "ZPM",
+   "euPerTick": 131072,
+   "inputs": [
+    {
+     "name": "Naquadria Bolt (ZPM)",
+     "perSecond": 0.00524544,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "gregtech:gt.metaitem.01@26327",
+      "displayName": "Naquadria Bolt",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadria_bolt-298d02980240.png",
+      "dominantColor": "#6b7280",
+      "translatedName": "超能硅岩螺栓"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Naquadah Bolt",
+     "perSecond": 0.00524544,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "tconstruct:boltpart@1574",
+      "displayName": "Naquadah Bolt",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadah_bolt-7ce4999355f5.png",
+      "dominantColor": "#d6d654",
+      "translatedName": "硅岩弩箭"
+     }
+    }
+   ]
+  },
+  {
+   "tier": "UV",
+   "label": "UV",
+   "euPerTick": 524288,
+   "inputs": [
+    {
+     "name": "Naquadria Rod (UV)",
+     "perSecond": 0.004195328,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "gregtech:gt.metaitem.01@23327",
+      "displayName": "Naquadria Rod",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadria_rod-6950cd746829.png",
+      "dominantColor": "#171717",
+      "translatedName": "超能硅岩杆"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Naquadah Rod",
+     "perSecond": 0.004195328,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "gregtech:gt.metaitem.01@23324",
+      "displayName": "Naquadah Rod",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/naquadah_rod-d6b4d066be7c.png",
+      "dominantColor": "#6b7280",
+      "translatedName": "硅岩杆"
+     }
+    }
+   ]
+  }
+ ],
+ "magic-energy-converter": [
+  {
+   "tier": "LV",
+   "label": "LV",
+   "euPerTick": 32,
+   "inputs": [
+    {
+     "name": "Quicksilver",
+     "perSecond": 0.010855263157894738,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "thaumcraft:itemresource@3",
+      "displayName": "Quicksilver",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quicksilver-cb98393c2528.png",
+      "dominantColor": "#b9b8dd",
+      "translatedName": "水银"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "MV",
+   "label": "MV",
+   "euPerTick": 128,
+   "inputs": [
+    {
+     "name": "Quicksilver",
+     "perSecond": 0.04513888888888889,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "thaumcraft:itemresource@3",
+      "displayName": "Quicksilver",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quicksilver-cb98393c2528.png",
+      "dominantColor": "#b9b8dd",
+      "translatedName": "水银"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "HV",
+   "label": "HV",
+   "euPerTick": 512,
+   "inputs": [
+    {
+     "name": "Quicksilver",
+     "perSecond": 0.18970588235294117,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "thaumcraft:itemresource@3",
+      "displayName": "Quicksilver",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quicksilver-cb98393c2528.png",
+      "dominantColor": "#b9b8dd",
+      "translatedName": "水银"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "magic-energy-absorber": [
+  {
+   "tier": "LV",
+   "label": "LV",
+   "euPerTick": 32,
+   "inputs": [
+    {
+     "name": "Magic Tallow",
+     "perSecond": 0.18333333333333332,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "thaumcraft:itemresource@4",
+      "displayName": "Magic Tallow",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/magic_tallow-91d825d8b44c.png",
+      "dominantColor": "#c39649",
+      "translatedName": "魔力油脂"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "MV",
+   "label": "MV",
+   "euPerTick": 128,
+   "inputs": [
+    {
+     "name": "Magic Tallow",
+     "perSecond": 0.8125,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "thaumcraft:itemresource@4",
+      "displayName": "Magic Tallow",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/magic_tallow-91d825d8b44c.png",
+      "dominantColor": "#c39649",
+      "translatedName": "魔力油脂"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "HV",
+   "label": "HV",
+   "euPerTick": 512,
+   "inputs": [
+    {
+     "name": "Magic Tallow",
+     "perSecond": 3.6857142857142855,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "thaumcraft:itemresource@4",
+      "displayName": "Magic Tallow",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/magic_tallow-91d825d8b44c.png",
+      "dominantColor": "#c39649",
+      "translatedName": "魔力油脂"
+     }
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "tier": "EV",
+   "label": "EV",
+   "euPerTick": 2048,
+   "inputs": [
+    {
+     "name": "Magic Tallow",
+     "perSecond": 17.133333333333333,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "thaumcraft:itemresource@4",
+      "displayName": "Magic Tallow",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/magic_tallow-91d825d8b44c.png",
+      "dominantColor": "#c39649",
+      "translatedName": "魔力油脂"
+     }
+    }
+   ],
+   "outputs": []
+  }
+ ],
+ "advanced-boiler": [
+  {
+   "tier": "LV",
+   "label": "Advanced Boiler [LV] (750 L/s)",
+   "euPerTick": 0,
+   "inputs": [
+    {
+     "name": "Coal",
+     "perSecond": 0.005877167205406994,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "minecraft:coal",
+      "displayName": "Coal",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coal-9b326b424bbc.png",
+      "dominantColor": "#1c1c1c",
+      "translatedName": "煤炭"
+     }
+    },
+    {
+     "name": "Water",
+     "perSecond": 4.6875,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "water",
+      "displayName": "Water",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+      "dominantColor": "#2c3ef4",
+      "translatedName": "水"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Steam",
+     "perSecond": 750,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "steam",
+      "displayName": "Steam",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+      "dominantColor": "#b1b1b1",
+      "translatedName": "蒸汽"
+     }
+    }
+   ]
+  },
+  {
+   "tier": "MV",
+   "label": "Advanced Boiler [MV] (1,500 L/s)",
+   "euPerTick": 0,
+   "inputs": [
+    {
+     "name": "Coal",
+     "perSecond": 0.005877167205406994,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "minecraft:coal",
+      "displayName": "Coal",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coal-9b326b424bbc.png",
+      "dominantColor": "#1c1c1c",
+      "translatedName": "煤炭"
+     }
+    },
+    {
+     "name": "Water",
+     "perSecond": 9.375,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "water",
+      "displayName": "Water",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+      "dominantColor": "#2c3ef4",
+      "translatedName": "水"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Steam",
+     "perSecond": 1500,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "steam",
+      "displayName": "Steam",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+      "dominantColor": "#b1b1b1",
+      "translatedName": "蒸汽"
+     }
+    }
+   ]
+  },
+  {
+   "tier": "HV",
+   "label": "Advanced Boiler [HV] (2,250 L/s)",
+   "euPerTick": 0,
+   "inputs": [
+    {
+     "name": "Coal",
+     "perSecond": 0.005877167205406994,
+     "unit": "item",
+     "resource": {
+      "kind": "item",
+      "id": "minecraft:coal",
+      "displayName": "Coal",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/coal-9b326b424bbc.png",
+      "dominantColor": "#1c1c1c",
+      "translatedName": "煤炭"
+     }
+    },
+    {
+     "name": "Water",
+     "perSecond": 14.0625,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "water",
+      "displayName": "Water",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water-496e39419600.png",
+      "dominantColor": "#2c3ef4",
+      "translatedName": "水"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Steam",
+     "perSecond": 2250,
+     "unit": "L",
+     "resource": {
+      "kind": "fluid",
+      "id": "steam",
+      "displayName": "Steam",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/steam-ff3e8c69dcdf.png",
+      "dominantColor": "#b1b1b1",
+      "translatedName": "蒸汽"
+     }
+    }
+   ]
+  }
+ ]
+}

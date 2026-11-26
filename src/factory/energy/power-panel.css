@@ -1,0 +1,169 @@
+/* Extracted unchanged from the original clean power-input panel stylesheet. */
+.pw-wrap {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  pointer-events: none;
+  /* The mod draws every menu and panel in the game font. */
+  font-family: var(--cc-font);
+  -webkit-font-smoothing: var(--pixel-font-smoothing);
+}
+.pw {
+  box-sizing: border-box;
+  width: 406px;
+  padding: 10px 13px;
+  background: #26282d;
+  color: #f5f5f5;
+  font-size: 14px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    0 0 0 1px #111317,
+    inset 1px 1px 0 #4a4c54,
+    inset -1px -1px 0 #17191d,
+    2px 4px 8px rgba(0, 0, 0, 0.35);
+}
+.pw-guide {
+  width: 254px;
+}
+.pw-title {
+  color: #f5f5f5;
+  font-size: 17px;
+  line-height: 23px;
+}
+.pw-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+.pw-line > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pw-subtle {
+  color: #a3a3a3;
+}
+.pw-rule {
+  height: 1px;
+  margin: 6px 0;
+  background: #3a3b40;
+}
+.pw-tag {
+  display: inline-block;
+  padding: 0 5px;
+  line-height: 18px;
+  border: 1px solid var(--tag-border);
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+}
+.pw-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18px;
+}
+.pw-stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+.pw-stat > :first-child {
+  color: #a3a3a3;
+}
+.pw-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 4px;
+}
+.pw-box {
+  box-sizing: border-box;
+  padding: 4px 2px;
+  text-align: center;
+  background: #1b1d21;
+  box-shadow: 0 0 0 1px #3a3b40;
+}
+.pw-box > span {
+  display: block;
+  color: #a3a3a3;
+  white-space: nowrap;
+}
+.pw-box > span small {
+  color: #6f737c;
+  font-size: 14px;
+}
+.pw-box > b {
+  display: block;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.pw-scale {
+  position: relative;
+  height: 79px;
+  margin-top: 5px;
+}
+.pw-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38px;
+  height: 9px;
+  background: #1b1d21;
+  box-shadow: 0 0 0 1px #111317;
+}
+.pw-fill {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  bottom: 1px;
+  background: #9a9ca4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.pw-tick {
+  position: absolute;
+  width: 5px;
+  margin-left: -2px;
+  background: #111317;
+}
+.pw-tick::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  background: #e8e9ee;
+}
+.pw-mark {
+  position: absolute;
+  white-space: nowrap;
+  color: #f5f5f5;
+}
+.pw-guide-sec {
+  position: relative;
+  padding-left: 8px;
+  margin-bottom: 8px;
+}
+.pw-guide-sec[data-on]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: #a3a3a3;
+}
+.pw-guide-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+.pw-guide-row > :first-child {
+  color: #a3a3a3;
+}

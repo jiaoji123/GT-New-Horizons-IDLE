@@ -1,0 +1,123 @@
+/*
+ * A fluid container wears the item container's drawer skin in two blues: a deep blue body and a lighter blue frame,
+ * fill and number, so a tank reads as a different card from the teal item container at a glance.
+ */
+.wire-tank .cd[data-kind="fluid"] {
+  --cd-tint: #4c8bd6;
+  /* Four different blues: the outline, the fluid level, the grip bar and its selected state. */
+  --cd-frame: #2f5a8a;
+  --cd-edge: #3f74ad;
+  --cd-bar: #24476b;
+  --cd-bar-hot: #4d8fd6;
+  --cd-body: #1b2c44;
+  --cd-stripe: #22385a;
+  --cd-glance: #1e3450;
+  --cd-number: #a8cdf7;
+  --cd-name: #8fb6dd;
+  --cd-grip: #d3e6fa;
+  --cd-grip-hot: #eaf4ff;
+  --cd-lit: #6f9fd0;
+  --cd-radius: 4px;
+}
+/* The item container's barrel shape, so both containers read as the same family of card. */
+.wire-tank .cd[data-kind="fluid"] .cd-edge,
+.wire-tank .cd[data-kind="fluid"] .cd-fill {
+  clip-path: polygon(
+    4px 0,
+    calc(100% - 4px) 0,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    0 calc(100% - 4px),
+    0 4px
+  );
+  box-shadow: none;
+}
+.wire-tank .cd[data-kind="fluid"] {
+  filter: drop-shadow(6px 8px 7px rgba(0, 0, 0, 0.36));
+}
+.wire-tank[data-upgrade-ready]:hover {
+  outline: 1px solid #6fa6dc;
+}
+/* The fluid level rises from the bottom of the body; the icon, number and name are drawn above it. */
+.tank-level {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #58a6e6;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* The item container's three-line layout, so the name and capacity do not collide on the drawer skin. */
+.wire-tank {
+  width: 140px;
+  height: 56px;
+}
+.wire-tank > .cd {
+  width: 100%;
+  height: 100%;
+}
+.wire-tank .cd-num {
+  top: 4px;
+  width: 94px;
+  line-height: 14px;
+}
+.wire-tank .cd-name {
+  top: 19px;
+  width: 94px;
+  line-height: 11px;
+}
+.wire-tank .cd-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.wire-tank .cd > .cd-icon {
+  top: calc(50% + 3.5px);
+  transform: translateY(-50%);
+}
+.wire-tank .cd-icon img {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.wire-tank .buffer-capacity {
+  position: absolute;
+  top: 35px;
+  left: 4px;
+  width: 94px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 7px;
+  line-height: 9px;
+  color: var(--cc-muted);
+  pointer-events: none;
+}
+.factory-flow-board .wire-tank .resource-slot-handle {
+  width: 50%;
+}
+.factory-flow-board .wire-tank .resource-slot-handle[data-handlepos="right"] {
+  left: 50%;
+}
+.factory-flow-board[data-detail-level="glance"] .wire-tank .cd > .cd-icon {
+  top: calc(50% + 3.5px);
+  transform: translateY(-50%);
+}
+.factory-flow-board[data-detail-level="glance"] .wire-tank .buffer-glance-count {
+  display: block;
+  background: rgba(16, 17, 20, 0.75);
+}
+.factory-flow-board[data-detail-level="glance"] .wire-tank .buffer-glance-count[data-zero] {
+  color: var(--cc-muted);
+}
+.factory-flow-board[data-detail-level="glance"] .wire-tank .cd-edge::after {
+  display: none;
+}

@@ -1,0 +1,41 @@
+/* The water tank keeps the clean-card header, picture, output rail and count, like an oil field without the button. */
+.water-card {
+  grid-template-columns: minmax(0, 1fr) 160px;
+  min-height: 200px;
+}
+.water-card > .cc-pic {
+  grid-column: 1;
+}
+.water-card > .cc-rail[data-side="output"] {
+  grid-column: 2;
+}
+.water-card .cc-key {
+  padding: 0;
+  border: 0;
+}
+.water-count::before {
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: -0.6px;
+}
+.water-card .nrw-port {
+  cursor: pointer;
+}
+.water-card img {
+  display: block;
+  flex: none;
+  max-width: none;
+  image-rendering: pixelated;
+}
+.water-status {
+  grid-column: 1/-1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--cc-edge);
+  color: var(--cc-muted);
+  font-size: 9px;
+  line-height: 13px;
+}

@@ -1,0 +1,101 @@
+import data from "./overworld-ores.json";
+import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "./world";
+
+const weightTotal = data.veins.reduce((sum, vein) => sum + vein.weight, 0);
+const layerRoles = [[1], [1], [1], [2, 1], [2], [0, 2], [0, 2], [0], [0]];
+type Vein = typeof data.veins[number];
+type Ore = Vein["ores"][number];
+
+function rockCeiling(seed: number, chunk: Chunk) {
+  const biome = chunkBiome({ seed }, chunk);
+  const tags = biome.climate.tags as readonly string[];
+  const relief = randomAt(seed, Math.floor(chunk.x / 6), Math.floor(chunk.z / 6), 327);
+  if (tags.includes("OCEAN")) return 43 + Math.floor(relief * 14);
+  if (tags.includes("RIVER")) return 55 + Math.floor(relief * 11);
+  const hills = tags.includes("HILLS") || tags.includes("MOUNTAIN");
+  return (hills ? 94 : 66) + Math.floor(relief ** 3 * (hills ? 142 : 120));
+}
+
+function pickVein(seed: number, x: number, z: number) {
+  const ceiling = rockCeiling(seed, { x, z });
+  for (let attempt = 0; attempt < 64; attempt++) {
+    let weight = randomAt(seed, x, z, 1001 + attempt) * weightTotal;
+    const vein = data.veins.find((entry) => (weight -= entry.weight) < 0)!;
+    for (let placement = 0; placement < 8; placement++) {
+      const salt = 2001 + 8 * attempt + placement;
+      const y = vein.minY + Math.floor(randomAt(seed, x, z, salt) * (vein.maxY - vein.minY - 5));
+      if (y < ceiling) return { vein, y };
+    }
+  }
+}
+
+export function chunkOres(world: Expedition, chunk: Chunk) {
+  const { seed } = world;
+  const mined = world.chunks[chunkKey(chunk)];
+  const ceiling = rockCeiling(seed, chunk);
+  const deposits = new Map<string, { key: string; id: string; name: string; tier: number; amount: number }>();
+  function add(ore: Ore, amount: number, small = false) {
+    if (amount <= 0) return;
+    const { id, name, tier } = ore;
+    const key = small ? `small/${id}` : id;
+    const entry = deposits.get(key);
+    if (entry) entry.amount += amount;
+    else deposits.set(key, { key, id, name: small ? `散矿 · ${name}` : name, tier: Math.max(0, tier - Number(small)), amount });
+  }
+
+  // Size is at most 32 blocks, so only the nearest nine seed positions can overlap this chunk.
+  const centerX = Math.floor(chunk.x / 3) * 3 + 1;
+  const centerZ = Math.floor(chunk.z / 3) * 3 + 1;
+  for (let z = centerZ - 3; z <= centerZ + 3; z += 3) {
+    for (let x = centerX - 3; x <= centerX + 3; x += 3) {
+      const placement = pickVein(seed, x, z);
+      if (!placement || placement.y - 1 >= ceiling) continue;
+      const { vein, y } = placement;
+      const west = x * 16 - Math.floor(randomAt(seed, x, z, 501) * vein.size);
+      const east = x * 16 + 16 + Math.floor(randomAt(seed, x, z, 502) * vein.size);
+      const north = z * 16 - Math.floor(randomAt(seed, x, z, 503) * vein.size);
+      const south = z * 16 + 16 + Math.floor(randomAt(seed, x, z, 504) * vein.size);
+      const dx = chunk.x - x, dz = chunk.z - z;
+      const density = Math.max(1, Math.floor(vein.density / Math.floor(Math.sqrt(2 + dx * dx + dz * dz))));
+      const counts = [0, 0, 0, 0];
+      const minX = Math.max(west, chunk.x * 16 + 2), maxX = Math.min(east, chunk.x * 16 + 18);
+      const minZ = Math.max(north, chunk.z * 16 + 2), maxZ = Math.min(south, chunk.z * 16 + 18);
+      for (let bx = minX; bx < maxX; bx++) {
+        const missX = 1 - 1 / Math.max(1, Math.floor(Math.max(bx - west, east - bx) / density));
+        for (let bz = minZ; bz < maxZ; bz++) {
+          const missZ = 1 - 1 / Math.max(1, Math.floor(Math.max(bz - north, south - bz) / density));
+          const miss = missX * missZ;
+          for (let layer = 0; layer < layerRoles.length && y + layer - 1 < ceiling; layer++) {
+            let remainder = 1;
+            for (const role of layerRoles[layer]) {
+              counts[role] += remainder * (1 - miss);
+              remainder *= miss;
+            }
+            counts[3] += remainder * (1 - miss) / 7;
+          }
+        }
+      }
+      const area = Math.max(0, maxX - minX) * Math.max(0, maxZ - minZ);
+      const placerAttempts = Math.floor(area * vein.density / 10) * 2;
+      vein.ores.forEach((ore, role) => {
+        add(ore, Math.round(counts[role]));
+        const rockFraction = Math.max(0, Math.min(1, (ceiling - 10) / (role === 3 ? 190 : 160)));
+        add(ore, Math.round(placerAttempts * rockFraction), true);
+      });
+    }
+  }
+
+  data.smallOres.forEach(({ minY, maxY, amount, ore }, index) => {
+    const attempts = Math.max(1, Math.floor(amount / 2) +
+      Math.floor(Math.floor(randomAt(seed, chunk.x, chunk.z, 801 + index) * amount) / 2));
+    let placed = 0;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const y = minY + Math.floor(randomAt(seed, chunk.x, chunk.z, 9000 + index * 64 + attempt) * (maxY - minY));
+      if (y < ceiling) placed++;
+    }
+    add(ore, placed, true);
+  });
+  return Array.from(deposits.values(), (ore) => ({
+    ...ore, remaining: Math.max(0, ore.amount - (mined?.[ore.key] ?? 0)),
+  }));
+}

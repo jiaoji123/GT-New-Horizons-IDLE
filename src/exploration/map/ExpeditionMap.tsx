@@ -1,0 +1,203 @@
+import { Crosshair, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { chunkMonsters } from "../combat/combat";
+import { chunkBiome, chunkKey, RevealIndex, validChunk, type Chunk, type Expedition } from "../world/world";
+
+type View = Chunk & { step: number };
+type ThreatCache = Map<string, { state: Expedition["chunks"][string]; active: boolean }>;
+type Size = { width: number; height: number; ratio: number };
+const limit = (value: number) => Math.max(-1_875_000, Math.min(1_875_000, value));
+
+function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Expedition, selected: Chunk,
+  reveal: RevealIndex, colors: Map<string, string>, threats: ThreatCache) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const { width, height, ratio } = size;
+  const { step } = view;
+  const left = width / 2 - (view.x + 0.5) * step;
+  const top = height / 2 - (view.z + 0.5) * step;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = "#202329";
+  ctx.fillRect(0, 0, width, height);
+  const x0 = Math.floor(-left / step), x1 = Math.ceil((width - left) / step);
+  const z0 = Math.floor(-top / step), z1 = Math.ceil((height - top) / step);
+  for (let z = z0; z < z1; z++) {
+    for (let region = x0 >> 5; region <= ((x1 - 1) >> 5); region++) {
+      const bits = reveal.row(region, z);
+      if (!world.mapLit && !bits) continue;
+      for (let x = Math.max(x0, region * 32); x < Math.min(x1, (region + 1) * 32); x++) {
+        if (!world.mapLit && !(bits & (1 << (x & 31)))) continue;
+        const chunk = { x, z };
+        if (!validChunk(chunk)) continue;
+        const px = left + x * step, py = top + z * step;
+        const key = chunkKey(chunk);
+        let color = colors.get(key);
+        if (!color) {
+          color = chunkBiome(world, chunk).color;
+          if (colors.size >= 32_768) colors.clear();
+          colors.set(key, color);
+        }
+        ctx.fillStyle = color;
+        ctx.fillRect(px, py, step, step);
+        const state = world.chunks[key];
+        if (state && step >= 16) {
+          let threat = threats.get(key);
+          if (!threat || threat.state !== state) {
+            threat = { state, active: chunkMonsters(world, chunk).length > 0 };
+            threats.set(key, threat);
+          }
+          if (threat.active) {
+            ctx.fillStyle = "#ff3434";
+            ctx.fillRect(px + step - 7, py + 3, 4, 4);
+          }
+        }
+      }
+    }
+  }
+  ctx.beginPath();
+  for (let x = x0; x <= x1; x++) {
+    const px = (Math.floor((left + x * step) * ratio) + .5) / ratio;
+    ctx.moveTo(px, 0);
+    ctx.lineTo(px, height);
+  }
+  for (let z = z0; z <= z1; z++) {
+    const py = (Math.floor((top + z * step) * ratio) + .5) / ratio;
+    ctx.moveTo(0, py);
+    ctx.lineTo(width, py);
+  }
+  ctx.lineWidth = 1 / ratio;
+  ctx.strokeStyle = "#aeb8bd45";
+  ctx.stroke();
+
+  ctx.strokeStyle = "#e9d689";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(left + selected.x * step + 1, top + selected.z * step + 1, step - 2, step - 2);
+  const px = left + (world.position.x + .5) * step;
+  const py = top + (world.position.z + .5) * step;
+  ctx.beginPath();
+  ctx.arc(px, py, Math.min(7, step / 3), 0, Math.PI * 2);
+  ctx.fillStyle = "#66bfff";
+  ctx.fill();
+  ctx.strokeStyle = "#e7f6ff";
+  ctx.stroke();
+}
+
+export function ExpeditionMap({ world, selected, focus, onSelect }: {
+  world: Expedition; selected: Chunk; focus?: Chunk; onSelect: (chunk: Chunk) => void;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | undefined>(undefined);
+  const cache = useRef<{ seed: number; reveal: RevealIndex; colors: Map<string, string>; threats: ThreatCache } | undefined>(undefined);
+  const [size, setSize] = useState<Size>({ width: 0, height: 0, ratio: 1 });
+  const [view, setView] = useState<View>({ ...world.position, step: 36 });
+
+  useLayoutEffect(() => {
+    if (focus) setView((current) => ({ ...current, ...focus }));
+  }, [focus]);
+
+  function zoom(factor: number, dx = 0, dz = 0) {
+    setView((current) => {
+      const step = Math.max(12, Math.min(112, current.step * factor));
+      const anchor = 1 / current.step - 1 / step;
+      return { x: limit(current.x + dx * anchor), z: limit(current.z + dz * anchor), step };
+    });
+  }
+
+  useEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    const measure = () => {
+      const rect = element.getBoundingClientRect();
+      setSize({ width: rect.width, height: rect.height, ratio: window.devicePixelRatio || 1 });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    window.addEventListener("resize", measure);
+    const wheel = (event: WheelEvent) => {
+      if (!event.deltaY) return;
+      event.preventDefault();
+      const rect = element.getBoundingClientRect();
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1);
+      zoom(Math.exp(-Math.max(-160, Math.min(160, delta)) * .002),
+        event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
+    };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      element.removeEventListener("wheel", wheel);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (!canvas.current || !size.width || !size.height) return;
+      if (!cache.current || cache.current.seed !== world.seed) {
+        cache.current = { seed: world.seed, reveal: new RevealIndex(), colors: new Map(), threats: new Map() };
+      }
+      const { reveal, colors, threats } = cache.current;
+      reveal.sync(world.chunks);
+      drawMap(canvas.current, size, view, world, selected, reveal, colors, threats);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [size, view, world, selected]);
+
+  return <div className="expedition-map-panel" ref={panel}>
+    <canvas ref={canvas} width={Math.round(size.width * size.ratio)} height={Math.round(size.height * size.ratio)}
+      tabIndex={0} aria-label="主世界地图，WASD 移动角色，红点标记有怪物的已探索区块"
+      onPointerDown={(event) => {
+        if (event.button !== 0 && event.button !== 1) return;
+        if (event.button === 1) event.preventDefault();
+        drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        const active = drag.current;
+        if (!active || active.id !== event.pointerId) return;
+        const dx = event.clientX - active.x, dz = event.clientY - active.y;
+        if (!active.moved && Math.hypot(dx, dz) < 5) return;
+        active.moved = true;
+        active.x = event.clientX;
+        active.y = event.clientY;
+        setView((current) => ({ ...current, x: limit(current.x - dx / current.step), z: limit(current.z - dz / current.step) }));
+      }}
+      onPointerUp={(event) => {
+        const active = drag.current;
+        drag.current = undefined;
+        if (!active || active.id !== event.pointerId || active.moved || event.button !== 0) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const chunk = {
+          x: Math.floor(view.x + .5 + (event.clientX - rect.left - rect.width / 2) / view.step),
+          z: Math.floor(view.z + .5 + (event.clientY - rect.top - rect.height / 2) / view.step),
+        };
+        if (validChunk(chunk)) onSelect(chunk);
+      }}
+      onPointerCancel={() => { drag.current = undefined; }}
+      onLostPointerCapture={() => { drag.current = undefined; }}
+      onKeyDown={(event) => {
+        const offsets: Record<string, Chunk> = {
+          ArrowLeft: { x: -1, z: 0 }, ArrowRight: { x: 1, z: 0 },
+          ArrowUp: { x: 0, z: -1 }, ArrowDown: { x: 0, z: 1 },
+        };
+        const offset = offsets[event.key];
+        if (!offset) return;
+        event.preventDefault();
+        const chunk = { x: selected.x + offset.x, z: selected.z + offset.z };
+        if (validChunk(chunk)) {
+          onSelect(chunk);
+          setView((current) => ({ ...current, ...chunk }));
+        }
+      }}
+    />
+    <div className="expedition-map-controls">
+      <button type="button" aria-label="定位角色" title="定位角色"
+        onClick={() => { setView((current) => ({ ...current, ...world.position })); onSelect(world.position); }}>
+        <Crosshair size={22} aria-hidden />
+      </button>
+      <button type="button" aria-label="放大" title="放大" onClick={() => zoom(1.25)}><ZoomIn size={20} aria-hidden /></button>
+      <button type="button" aria-label="缩小" title="缩小" onClick={() => zoom(0.8)}><ZoomOut size={20} aria-hidden /></button>
+    </div>
+  </div>;
+}

@@ -1,0 +1,368 @@
+[
+  {
+    "local": "src/original/scroll-camera.tsx",
+    "source": "src/components/flow/scroll-camera.tsx",
+    "sha256": "24e01b148ebe2c33b145defdab479e5969cb67521a2a1d359dbed5759e82ed25",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/scroll-camera.css",
+    "source": "src/components/flow/scroll-camera.css",
+    "sha256": "57d7dcd567e9a89f2d757f245983653fdff2e1ae3f8ec83993921e68b8c19646",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/board-camera-controls.ts",
+    "source": "src/components/flow/board-camera-controls.ts",
+    "sha256": "0e6ad34df04d4bd96316696ee9cb7f9ea6397db3bb5243c13278b99d81ef1a34",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/board-pattern.tsx",
+    "source": "src/components/flow/board-pattern.tsx",
+    "sha256": "4233dd51c444e7097b22306849ccf11b829691102a9cc6984404d833051625d3",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/canvas-themes.ts",
+    "source": "src/components/flow/canvas-themes.ts",
+    "sha256": "5f26ed899cc9b854a7d812636e31aa277a28196c9cea98fa34c41c0113593342",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/virtual/flow-portals.tsx",
+    "source": "src/components/flow/virtual/flow-portals.tsx",
+    "sha256": "7596eb78efdb761ec969e09cd0b6e8a5f7072182cf5cd0bfd639c40115ba6f9a",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/clean/clean.css",
+    "source": "src/components/flow/clean/clean.css",
+    "sha256": "4db6e70a5e4499f26d9b1bac027b7a3fb22b24512f1aeedd426dbf6ec5a6f95a",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/board-grid.ts",
+    "source": "src/lib/board-grid.ts",
+    "sha256": "f57a609cadcc5a63b89bfe1597b1d74233867d1784b988b765f4d3f27f44f149",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/board-camera-signal.ts",
+    "source": "src/lib/board-camera-signal.ts",
+    "sha256": "53a559f0f279ead8d0648ba972b5e4d95db7353c7536bb5c1e5aa40ffbf27aa6",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/nei/nei.css",
+    "source": "src/components/nei/nei.css",
+    "sha256": "38ef3d7714cf1327e323a15405acdf6d849f4ef133edc4713ccd8af8c0bad5e4",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/nei/McTip.tsx",
+    "source": "src/components/nei/McTip.tsx",
+    "sha256": "81c6e65250fca2deb5951809316ac428ab91c506379a65da99f5251d6011f1dc",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/nei/sprite-fit.ts",
+    "source": "src/components/nei/sprite-fit.ts",
+    "sha256": "b9ca07b2c23b237d2fbfa67dda0c72fbe310985994713384b9d95a1638be7700",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/search/text-search.ts",
+    "source": "src/lib/search/text-search.ts",
+    "sha256": "650d361df5229c93f9cb10abd0c35961ad74614665ed5ee5a962f6790e64091d",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/search/text-index.ts",
+    "source": "src/lib/search/text-index.ts",
+    "sha256": "319a3ac9a8c36ce8c95b520eb99f5754a99c147c4e514e99e2b0723d5796c1a2",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/localization/resource-names.ts",
+    "source": "../FZGTNH/src/lib/localization/resource-names.ts",
+    "sha256": "65ffe860697b2641cde2ae39fa19e297e234e69f7c6a73ee9adb83fe3c63f445",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/localization/generated/resources.json",
+    "source": "../FZGTNH/src/lib/localization/generated/resources.json",
+    "sha256": "b7048f49c36b8d349c69f07b3ff4438c389d76397ab97b07256965ee2f7d030f",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/ChromeMenu.tsx",
+    "source": "src/components/chrome/ChromeMenu.tsx",
+    "sha256": "4aba130f58c910125c5071efa231e3a0b98f1a87f175ca169685ae4a137dce1b",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/chrome.css",
+    "source": "src/components/chrome/chrome.css",
+    "sha256": "ea23478fe237d00f7c7dc2af4b0e65d0bc09b227460a101b4ca1489c8e9e1732",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/pixel-icons.tsx",
+    "source": "src/components/chrome/pixel-icons.tsx",
+    "sha256": "36b3dfcfb963dc004899ca8705fdf921944c39133d8eeedaff34ff980a45c776",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/PanelHandle.tsx",
+    "source": "src/components/PanelHandle.tsx",
+    "sha256": "100d5ab2f7dbbb86161267a81aac5732f4b9ba65daeab20cd0774a91f41e7e44",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/panel-handle.css",
+    "source": "src/components/panel-handle.css",
+    "sha256": "352a04f67071037cc1e57880bd5c55f8030c275663a84b46ed2606f49009ef37",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/fold/FoldKey.tsx",
+    "source": "src/components/flow/clean/fold/FoldKey.tsx",
+    "sha256": "ece2f1516d1987d9e6ed0f880df41456944cab0190ecfaed7c9a7f833bf327f5",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/fold/fold.css",
+    "source": "src/components/flow/clean/fold/fold.css",
+    "sha256": "e794db7c30263c8bfb82a3bcba10caa102027d422586767a2f6bc1afb04b1034",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/hooks/use-dropdown-dismiss.ts",
+    "source": "src/lib/hooks/use-dropdown-dismiss.ts",
+    "sha256": "229181af2071f4283b4f1f708c01f770726920b7220b28669a153154d1fa7a7a",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/hooks/button-keys.ts",
+    "source": "src/lib/hooks/button-keys.ts",
+    "sha256": "2febce8145c7b64e6605607137cadac878d5b80b125336cd423d90ca8e313cb0",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/workspace-columns.ts",
+    "source": "src/lib/workspace-columns.ts",
+    "sha256": "9c50d7a749206f2f99b512ac91dae5a63a29ce343ca221e638a3a2c3df0b0765",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/nei/nei-recipe.css",
+    "source": "src/components/nei/nei-recipe.css",
+    "sha256": "c3f119631243be22ec9fdaebed789bd21f3766dda2e6a9e0cdda2ee946b787b2",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/clean/text-measure.ts",
+    "source": "src/components/flow/clean/text-measure.ts",
+    "sha256": "f97bc8ff2078427de098ead9d16b0ef305dd5e6ef1ea6e46d50cf8a4484b7c85",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/clean/tokens.ts",
+    "source": "src/components/flow/clean/tokens.ts",
+    "sha256": "d03115fd1b69f250ee20bff859b952219acfbfe6d7ba983ae71b8dbd9c7ba4fa",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/clean/colors.ts",
+    "source": "src/components/flow/clean/colors.ts",
+    "sha256": "f82900617dd149ad698c500c51952792b9af15cd934914fb2ccda35c1fee9c11",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/tier-colors.ts",
+    "source": "src/components/flow/tier-colors.ts",
+    "sha256": "bbde06f7bdb12087f11ecb933e1888e308e770153f01130aef8bb0fcb6084c2c",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/ModPick.tsx",
+    "source": "src/components/chrome/ModPick.tsx",
+    "sha256": "6579af6817c32c52fc3883b6caa265b638389a7c7b52d129ca85c582ba4e7ff0",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/mod-panel.css",
+    "source": "src/components/chrome/mod-panel.css",
+    "sha256": "f6ffdfc688c901a6d9f78353f31ba46d2e7be824481423783736ab5f6b331b2f",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/ui-scale.ts",
+    "source": "src/lib/ui-scale.ts",
+    "sha256": "689303ea278cff067cf61dade29633a78cd7fcbeaf3e824c7644e70e2d843a0c",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/ui-scale-boot.ts",
+    "source": "src/lib/ui-scale-boot.ts",
+    "sha256": "0634d06302a11dc1475d4748077f0b349edf7b1f00e59abb90e0d0e7aa596e97",
+    "mode": "copied baseline; see SOURCE-NOTES for adaptations"
+  },
+  {
+    "local": "src/original/viewport-breakpoints.ts",
+    "source": "src/lib/viewport-breakpoints.ts",
+    "sha256": "d5793bc599d758eec737fec7fde702b92bbaa02f22c1ed9502834e76d18614de",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/app-font.ts",
+    "source": "src/lib/app-font.ts",
+    "sha256": "3a7c241489250a334535b7cd227b608f4f1a3253740c95ea34538fd1fdaa4246",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/ModSettings.tsx",
+    "source": "src/components/chrome/ModSettings.tsx",
+    "sha256": "196dc12d1ffdbf36e3713fea9eae4efd02c56ef9c51d53ad73e1e55fce7e804e",
+    "mode": "copied baseline; see SOURCE-NOTES for adaptations"
+  },
+  {
+    "local": "src/resources/chrome/settings.css",
+    "source": "src/components/chrome/settings.css",
+    "sha256": "8b8da2aed1c347ac8d3f6c75b14f6413c0f55bff9a95bccbb98e73364da95971",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/settings-model.ts",
+    "source": "src/components/chrome/settings-model.ts",
+    "sha256": "09519f5b436ee3c09f1e6254f59b63831cf199d9cc9e5cbb7679df4a4a46ef26",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/SettingsPreview.tsx",
+    "source": "src/components/chrome/SettingsPreview.tsx",
+    "sha256": "19625e5a14f5d181c75ae8764e18e0fb911dc230a895fd0f8af9210ab7305aa6",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/chrome/chrome-events.ts",
+    "source": "src/components/chrome/chrome-events.ts",
+    "sha256": "faed15e30d019e71c27077335d145062b65cad81e3d3fec2c0c3d3fc6c6e1a91",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/minimap/MinimapSettingsPanel.tsx",
+    "source": "src/components/flow/clean/minimap/MinimapSettingsPanel.tsx",
+    "sha256": "16891a652edfa5fb98d8b34c54266145fa617cc292c48b67081a86b160a8f6b4",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/minimap/minimap.css",
+    "source": "src/components/flow/clean/minimap/minimap.css",
+    "sha256": "858b3aac19c1d2ab65359362eedac91646283b1499d67d8576e945e8b7a1e209",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/board-menu/BoardMenu.tsx",
+    "source": "src/components/flow/clean/menus/BoardMenu.tsx",
+    "sha256": "d9f1231168ed6cb30e8449aeec5604feb9f769712067849578636b09e99660c9",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/board-menu/MenuPortal.tsx",
+    "source": "src/components/flow/clean/menus/MenuPortal.tsx",
+    "sha256": "5f3c3e0efcf2c92767a1fc40d1a1aded2157a041cf01722812630fae028e4f07",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/resources/board-menu/menus.css",
+    "source": "src/components/flow/clean/menus/menus.css",
+    "sha256": "c453139ab877bc18342dbd7cc64398c8f9217a8fdac92b8fe3f930441fbfa2ab",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/node-detail.ts",
+    "source": "src/components/flow/node-detail.ts",
+    "sha256": "a911ea88be1cce69d971cf3ab6f6b5cfa86a5b94e99163548ec20479cbfdd3f9",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/virtual/zoom-var.ts",
+    "source": "src/components/flow/virtual/zoom-var.ts",
+    "sha256": "b6e82f67a9e1224e132b7c96b67b50613451162dcc9fafab3dce459c324afc43",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/grid-edge-router.ts",
+    "source": "src/components/flow/grid-edge-router.ts",
+    "sha256": "f58b29a78c5ed19fa92848236225df9550791823354151cc7105dc4afa80a9c5",
+    "mode": "original router; route-metrics import redirected locally"
+  },
+  {
+    "local": "src/original/incremental-router.ts",
+    "source": "src/components/flow/incremental-router.ts",
+    "sha256": "bdfe2991d3b9d21b26b4534c85b5b00f6c2463bd5f9b6740a8be06f0b8cf59d2",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/router-tuning.ts",
+    "source": "src/components/flow/router-tuning.ts",
+    "sha256": "eef73a0688acd2f7f556ee29cf8ff3f26e523d72b5a5d66316b18e47268456e9",
+    "mode": "byte-for-byte copy; host uses defaults only"
+  },
+  {
+    "local": "src/original/route-metrics.ts",
+    "source": "src/lib/route-metrics.ts",
+    "sha256": "65b45f5e46c2ae32aa26dafd9bda951ec8a307a202fe4f3e799be7f31565c962",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/wire-hops.ts",
+    "source": "src/components/flow/wire-hops.ts",
+    "sha256": "4afae0418c9a706027b459644387b5b2e959f9bf63ffc6f16ecb589737a1fd02",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/edge-geometry.ts",
+    "source": "src/components/flow/edge-geometry.ts",
+    "sha256": "caf35744b276d2883ccdc3ef8cc17a718bf6ef97c1427a0b41cb02a151bac62c",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/connection-drag.ts",
+    "source": "src/components/flow/connection-drag.ts",
+    "sha256": "d30104d9388c4a7c2ab933d679b240f9a1453bcb82967ca9c825fa1c5e65c6fa",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/drawer.css",
+    "source": "src/components/flow/clean/drawer/drawer.css",
+    "sha256": "953402010b14e9b48845ad7231a5cd07c5ffffd18a42b48feb3a87185dcbe4d3",
+    "mode": "byte-for-byte copy"
+  },
+  {
+    "local": "src/original/wire-drawing.ts",
+    "source": "src/components/flow/FactoryFlow.tsx",
+    "sha256": "a2ec9c551f5c5d42439cd07aa11b94eb18171e71459c41184afa8c8150d92277",
+    "mode": "extracted pure polyline, arrow and colour helpers; local constants and exports"
+  },
+  {
+    "local": "src/original/format-compact.ts",
+    "source": "src/lib/model/resources.ts",
+    "sha256": "631a09ea53360fcd8cbed4d8e783c8f85e4ebf50be3eed8578bb40240a64fa77",
+    "mode": "extract formatCompact, suffixes and decimal trimming without runtime changes"
+  },
+  {
+    "local": "src/energy/power-panel.css",
+    "source": "src/components/flow/clean/menus/menus.css",
+    "sha256": "c453139ab877bc18342dbd7cc64398c8f9217a8fdac92b8fe3f930441fbfa2ab",
+    "mode": "extract pw-* power facts and interaction guide styles; formatting only"
+  },
+  {
+    "local": "src/energy/EnergyControls.tsx",
+    "source": "src/components/flow/clean/CleanCard.tsx",
+    "sha256": "1f954657d1474e16d7fd177daeec720393468d26317761d6f7997c0d56f8a890",
+    "mode": "adapt TierChip/AmpsChip interaction and original PowerInputPanel presentation to physical energy state"
+  }
+]

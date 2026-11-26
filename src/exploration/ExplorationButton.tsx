@@ -1,0 +1,485 @@
+import { performanceScene } from "../performance/PerformanceMonitor";
+import { ExploreMenuButton, GameMenu } from "../app/shell/GameMenu";
+import { Pickaxe } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { isEditableKeyboardTarget } from "../original/keyboard";
+import { loadItemResource } from "../factory/machines/useMachinePicture";
+import { putInto } from "../factory/containers/chests/chest-transfer";
+import { getInventory, setInventory, useInventory } from "../inventory/store";
+import { resourceLabel, type IndexedResource } from "../items/types";
+import { biomeHumidity, biomeTemperature, chunkBiome, chunkDistance, chunkKey, fitsEquipmentSlot, equippedGatheringTool, toolSlots, MAX_VISITED_CHUNKS, randomAt,
+  isChunkRevealed, miningTool, newExpedition, origin, validChunk, type Chunk, type EquipmentSlot, type Expedition } from "./world/world";
+import { ExpeditionSearch } from "./map/ExpeditionSearch";
+import { CharacterEquipment } from "./character/CharacterEquipment";
+import { ExpeditionMap } from "./map/ExpeditionMap";
+import { warmCharacterPreview } from "./character/CharacterSkinPreview";
+import { chunkGatherables, treeHarvest, type GatherablePlant, type ResourceRule } from "./gathering/chunk-gathering";
+import { CharacterVitals, ExplorationFood } from "./survival/CharacterVitals";
+import { MonsterCombat } from "./combat/MonsterCombat";
+import { recoveryTick, spendEnergy } from "./survival/survival";
+import { AnimalGathering } from "./animals/AnimalGathering";
+import { fillExplorationBucket } from "./gathering/buckets";
+import { chunkOres } from "./world/overworld-ores";
+import "./exploration.css";
+
+const movementKeys: Readonly<Record<string, Chunk>> = {
+  KeyW: { x: 0, z: -1 },
+  KeyA: { x: -1, z: 0 },
+  KeyS: { x: 0, z: 1 },
+  KeyD: { x: 1, z: 0 },
+};
+
+const detailTabs = [
+  ["character", "人物"],
+  ["combat", "战斗"],
+  ["animals", "中立生物"],
+  ["surface", "地表资源"],
+  ["blocks", "方块"],
+] as const;
+type DetailTab = typeof detailTabs[number][0];
+
+const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+
+type ResourceCategory = "ore" | "surface" | "blocks";
+type HarvestJob = {
+  chunk: Chunk;
+  seed: number;
+  tools: string;
+  key: string;
+  category: ResourceCategory;
+  resource: IndexedResource;
+  period: number;
+  count: number;
+  bucket?: boolean;
+  pool: IndexedResource[];
+  extra?: IndexedResource;
+  plantProduce?: IndexedResource;
+  tree?: {
+    sapling: IndexedResource;
+    apple?: IndexedResource;
+    leaves?: IndexedResource;
+    logs: number;
+  };
+};
+
+function toolSignature(gear: Expedition["gear"]) {
+  return toolSlots.map((slot) => gear[slot]?.resource.id ?? "").join("|");
+}
+
+function availableResources(world: Expedition, chunk: Chunk, category: ResourceCategory) {
+  return category === "ore" ? chunkOres(world, chunk) : chunkGatherables(world, chunk, category);
+}
+
+export function ExplorationButton() {
+  const [open, setOpen] = useState(false);
+  const [panel, setPanel] = useState<"world" | "search">();
+  const [detailTab, setDetailTab] = useState<DetailTab>("character");
+  const tabId = useId();
+  const [seedInput, setSeedInput] = useState("");
+  const [worldRevision, setWorldRevision] = useState(0);
+  const [mapFocus, setMapFocus] = useState<Chunk>();
+  const [selected, setSelected] = useState<Chunk>(origin);
+  const [job, setJob] = useState<HarvestJob>();
+  const [message, setMessage] = useState("");
+  const pending = useRef(0);
+  const started = useRef(0);
+  const progress = useRef<HTMLProgressElement>(null);
+  const page = useRef<HTMLElement>(null);
+  const { inventory } = useInventory();
+  const world = inventory.expedition;
+
+  useEffect(() => {
+    if (open) page.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setInterval(() => setInventory((bag) => {
+      if (!bag.expedition) return bag;
+      const next = recoveryTick(bag.expedition);
+      return next === bag.expedition ? bag : { ...bag, expedition: next };
+    }), 4000);
+    return () => window.clearInterval(timer);
+  }, [open]);
+
+  function stop() {
+    pending.current++;
+    setJob(undefined);
+  }
+
+  function warmPreview() {
+    if (detailTab === "character") warmCharacterPreview(getInventory().expedition?.gear ?? {});
+  }
+
+  function openMap() {
+    warmPreview();
+    const bag = getInventory();
+    const previous = bag.expedition;
+    const current = previous?.worldgenVersion === 1 ? previous :
+      { ...newExpedition(randomSeed()), gear: previous?.gear ?? {} };
+    if (current !== previous) stop();
+    setInventory((latest) => latest.expedition === current && !latest.exploration ? latest :
+      { ...latest, exploration: undefined, expedition: current });
+    setSelected(current.position);
+    setMapFocus(undefined);
+    setPanel(undefined);
+    setMessage("");
+    setOpen(true);
+  }
+
+  function regenerate() {
+    const value = seedInput.trim();
+    const seed = value === "" ? randomSeed() : Number(value);
+    if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) return;
+    if (!window.confirm("重新生成会清除当前世界的探索进度和矿物开采记录。继续吗？")) return;
+    stop();
+    setInventory((bag) => ({ ...bag, exploration: undefined,
+      expedition: { ...newExpedition(seed), gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
+    setSelected(origin);
+    setMapFocus(undefined);
+    setWorldRevision((revision) => revision + 1);
+    setSeedInput("");
+    setMessage("");
+  }
+
+  function togglePanel(next: typeof panel) {
+    setPanel(panel === next ? undefined : next);
+    if (next === "world") setSeedInput("");
+  }
+
+  function toggleMapLighting() {
+    setInventory((bag) => !bag.expedition ? bag :
+      { ...bag, expedition: { ...bag.expedition, mapLit: !bag.expedition.mapLit } });
+  }
+
+  function travel(chunk: Chunk) {
+    if (!validChunk(chunk)) return false;
+    const key = chunkKey(chunk);
+    stop();
+    setInventory((bag) => {
+      const current = bag.expedition;
+      if (!current ||
+        (!Object.hasOwn(current.chunks, key) && Object.keys(current.chunks).length >= MAX_VISITED_CHUNKS)) return bag;
+      return { ...bag, expedition: spendEnergy({ ...current, position: chunk,
+        chunks: Object.hasOwn(current.chunks, key) ? current.chunks : { ...current.chunks, [key]: {} } },
+        chunkDistance(current.position, chunk)) };
+    });
+    const position = getInventory().expedition?.position;
+    if (!position || chunkKey(position) !== key) {
+      setMessage("已达到可记录区块上限");
+      return false;
+    }
+    setMessage("");
+    return true;
+  }
+
+  function moveCharacter(offset: Chunk) {
+    const position = getInventory().expedition?.position;
+    if (!position) return;
+    const next = { x: position.x + offset.x, z: position.z + offset.z };
+    if (travel(next)) {
+      setSelected(next);
+      setMapFocus(next);
+    }
+  }
+
+  function equip(slot: EquipmentSlot, source: number | "hand" | "unload") {
+    const bag = getInventory();
+    const current = bag.expedition;
+    if (!current) return;
+    const index = typeof source === "number" ? source : undefined;
+    const from = index !== undefined ? bag.slots[index] : source === "hand" ? bag.held : null;
+    if (index !== undefined && !from) return;
+    if (from && !fitsEquipmentSlot(slot, from)) {
+      setMessage("这件物品不能放在该装备槽。");
+      return;
+    }
+    const old = current.gear[slot];
+    if (!from && !old) return;
+
+    const slots = bag.slots.slice();
+    const remainder = from && from.count > 1 ? { ...from, count: from.count - 1 } : null;
+    if (index !== undefined) slots[index] = remainder;
+    const swapInHand = source === "hand" && !remainder;
+    const returned = old && !swapInHand ? putInto(slots, old) : { slots, rest: null };
+    if (returned.rest) { setMessage("背包已满"); return; }
+    const gear = { ...current.gear };
+    if (from) gear[slot] = { ...from, count: 1 };
+    else delete gear[slot];
+    if (toolSlots.some((toolSlot) => toolSlot === slot)) stop();
+    const held = source === "hand" ? swapInHand ? old ?? null : remainder : bag.held;
+    setInventory({ ...bag, slots: returned.slots, held, expedition: { ...current, gear } });
+    setMessage("");
+  }
+
+  async function harvest(category: ResourceCategory, key: string, itemId: string, period: number, count = 1, rule?: Pick<ResourceRule, "pool" | "extra" | "bucket">, remove?: GatherablePlant) {
+    if (!world || chunkDistance(world.position, selected)) return;
+    const request = ++pending.current;
+    setJob(undefined);
+    const tools = toolSignature(world.gear);
+    const shearsId = equippedGatheringTool(world.gear, "shears")?.resource.id;
+    try {
+      const tree = remove?.wood
+        ? { ...remove.wood, leaves: shearsId ? remove.wood.leaves : undefined, apples: false }
+        : category === "surface" ? treeHarvest(itemId, shearsId) : undefined;
+      const [resource, sapling, apple, leaves, pool, extra, plantProduce] = await Promise.all([
+        loadItemResource(remove?.item ?? itemId),
+        tree && loadItemResource(tree.sapling),
+        tree?.apples ? loadItemResource("minecraft:apple") : undefined,
+        tree?.leaves ? loadItemResource(tree.leaves) : undefined,
+        Promise.all((rule?.pool ?? []).map(loadItemResource)),
+        rule?.extra ? loadItemResource(rule.extra) : undefined,
+        remove ? loadItemResource(itemId) : undefined,
+      ]);
+      const current = getInventory().expedition;
+      if (pending.current !== request || !current || current.seed !== world.seed ||
+        chunkKey(current.position) !== chunkKey(selected) || toolSignature(current.gear) !== tools) return;
+      if (rule?.bucket) {
+        const check = fillExplorationBucket(getInventory().slots, { resource, count: 1 });
+        if (!check.slots) { setMessage(check.error); return; }
+      }
+      setMessage("");
+      setJob({ category, key, chunk: selected, seed: world.seed, tools, resource, period, count, bucket: rule?.bucket, pool, extra, plantProduce,
+        tree: tree && sapling ? { sapling, apple, leaves, logs: tree.logs } : undefined });
+    } catch {
+      if (pending.current === request) setMessage("无法读取采集物品数据");
+    }
+  }
+
+  useEffect(() => {
+    if (!job) return;
+    started.current = performance.now();
+    const timer = window.setInterval(() => {
+      const elapsed = performance.now() - started.current;
+      if (progress.current) progress.current.value = Math.min(100, elapsed / job.period * 100);
+      if (elapsed < job.period) return;
+      const bag = getInventory();
+      const current = bag.expedition;
+      const key = chunkKey(job.chunk);
+      const id = job.key;
+      const entry = current && availableResources(current, job.chunk, job.category).find((entry) => entry.key === id);
+      const plant = job.plantProduce && entry && "plantKey" in entry ? entry : undefined;
+      if (!current || !entry || current.seed !== job.seed || chunkKey(current.position) !== key ||
+        toolSignature(current.gear) !== job.tools ||
+        (job.plantProduce ? !plant?.plantsRemaining : !entry.remaining)) {
+        setJob(undefined);
+        return;
+      }
+      const chunk = current.chunks[key];
+      const harvested = chunk[id] ?? 0;
+      const logs = job.tree ? (plant ? job.tree.logs : Math.min(entry.remaining, job.tree.logs)) : 1;
+      const dropIndex = Math.floor(randomAt(job.seed, job.chunk.x, job.chunk.z, 11900 + harvested) * job.pool.length);
+      const drops = [{ resource: job.pool[dropIndex] ?? job.resource, count: job.tree ? logs : job.count }];
+      if (plant?.nextPlantProduce && job.plantProduce) {
+        drops.push({ resource: job.plantProduce, count: plant.nextPlantProduce });
+      }
+      if (job.extra) drops.push({ resource: job.extra, count: 1 });
+      if (job.tree) {
+        const roll = randomAt(job.seed, job.chunk.x, job.chunk.z, 7400 + harvested);
+        drops.push({ resource: job.tree.sapling, count: roll < 0.25 && logs >= 5 ? 2 : 1 });
+        if (job.tree.apple && randomAt(job.seed, job.chunk.x, job.chunk.z, 7800 + harvested) < 0.25) {
+          drops.push({ resource: job.tree.apple, count: 1 });
+        }
+        if (job.tree.leaves) drops.push({ resource: job.tree.leaves, count: logs * 2 });
+      }
+      let slots = bag.slots;
+      if (job.bucket) {
+        const filled = fillExplorationBucket(slots, drops[0]);
+        if (!filled.slots) {
+          setMessage(filled.error);
+          setJob(undefined);
+          return;
+        }
+        slots = filled.slots;
+      }
+      for (const drop of job.bucket ? [] : drops) {
+        if (!drop.count) continue;
+        const added = putInto(slots, drop);
+        if (added.rest) {
+          setMessage("背包空间不足，采集已暂停");
+          setJob(undefined);
+          return;
+        }
+        slots = added.slots;
+      }
+      const consumed = { ...chunk };
+      if (plant) {
+        consumed[plant.plantKey] = (chunk[plant.plantKey] ?? 0) + 1;
+        if (plant.nextPlantProduce) consumed[id] = harvested + plant.nextPlantProduce;
+      } else {
+        consumed[id] = harvested + logs;
+      }
+      setInventory({ ...bag, slots, expedition: spendEnergy({
+        ...current, chunks: { ...current.chunks, [key]: consumed },
+      }) });
+      started.current = performance.now();
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [job]);
+
+  const visited = world && Object.hasOwn(world.chunks, chunkKey(selected));
+  const knowsSelected = world && (world.mapLit || isChunkRevealed(world, selected));
+  const here = world && chunkDistance(world.position, selected) === 0;
+  const biome = world && knowsSelected ? chunkBiome(world, selected) : undefined;
+  const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected) : [];
+
+  const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks")
+    ? chunkGatherables(world, selected, detailTab)
+    : [];
+  const tool = miningTool(equippedGatheringTool(world?.gear, "pickaxe"));
+  const axe = equippedGatheringTool(world?.gear, "axe");
+  const shears = equippedGatheringTool(world?.gear, "shears");
+  const shovel = equippedGatheringTool(world?.gear, "shovel");
+
+  const gatheringRows = gatherables.map((entry) => {
+    const category = detailTab === "surface" ? "surface" : "blocks";
+    const tree = category === "surface" ? treeHarvest(entry.id, shears?.resource.id) : undefined;
+    const faster = tree ? !!axe : !!entry.shovel && !!shovel;
+    const hasTool = (!entry.tool || !!equippedGatheringTool(world?.gear, entry.tool)) &&
+      (!entry.tier || (tool?.tier ?? 0) >= entry.tier);
+    const required = { pickaxe: "镐", shears: "剪刀" };
+    const noDrop = entry.shovel === "for-drop" && !shovel;
+    return <div className="expedition-ore" key={entry.key}>
+      <div>{entry.name}<small>{entry.remaining.toLocaleString()} {entry.unit ?? "个"}
+        {entry.plant && ` · ${entry.plantsRemaining} ${entry.plant.wood ? "棵" : "株"}`}
+        {entry.tool && ` · 需要${required[entry.tool]}${entry.tier ? `（采掘等级 ${entry.tier}）` : ""}`}
+        {entry.bucket && " · 需要空桶"}
+        {noDrop && " · 装备铲子可获得雪球"}
+        {tree && ` · 约 ${Math.ceil(entry.remaining / tree.logs)} 棵${tree.leaves ? " · 收集树叶" : ""}`}</small></div>
+      <div className="expedition-gather-actions">
+        {entry.plant && <button type="button" disabled={!here || !entry.plantsRemaining}
+          onClick={() => void harvest(category, entry.key, entry.id, entry.plant?.wood ? (axe ? 1800 : 4500) : 1500, 1, undefined, entry.plant)}>
+          {entry.plant.wood ? "伐木" : "采集灌木"}
+        </button>}
+        <button type="button" disabled={!here || !entry.remaining || !hasTool}
+          onClick={() => void harvest(category, entry.key, noDrop ? entry.id : entry.drop ?? entry.id,
+            tree ? (faster ? 1800 : 4500) : (faster ? 750 : 1500), noDrop ? 0 : entry.count, entry)}>
+          {tree ? "伐木" : entry.action ?? "采集"}
+        </button>
+      </div>
+    </div>;
+  });
+
+  return <>
+    <ExploreMenuButton onClick={openMap} onWarmup={warmPreview} />
+    {open && world && createPortal(
+      <section ref={page} className="expedition-page" role="dialog" tabIndex={-1} aria-label="MC 探索" onKeyDown={(event) => {
+        if (!event.currentTarget.contains(event.target as Node)) return;
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") return;
+        if (event.code === "KeyE" && !(event.target instanceof Element && event.target.closest("input, textarea, select"))) return;
+        const offset = movementKeys[event.code];
+        if (offset && !panel && !event.defaultPrevented && !event.nativeEvent.isComposing &&
+          !event.ctrlKey && !event.altKey && !event.metaKey && !isEditableKeyboardTarget(event.target)) {
+          event.preventDefault();
+          moveCharacter(offset);
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          if (panel) setPanel(undefined);
+          else setOpen(false);
+        }
+        event.stopPropagation();
+      }}>
+        <GameMenu page="exploration" onLeaveExploration={() => setOpen(false)}
+          readScene={() => performanceScene("MC 探索", [])}>
+          <span className="game-menu-stat">区块 {selected.x}, {selected.z}</span>
+          <div className="game-menu-group">
+            <button type="button" aria-pressed={panel === "world"} onClick={() => togglePanel("world")}>世界生成</button>
+            <button type="button" aria-pressed={panel === "search"} onClick={() => togglePanel("search")}>区块搜索</button>
+            <button type="button" aria-pressed={!!world.mapLit} onClick={toggleMapLighting}>{world.mapLit ? "关闭地图点亮" : "点亮地图"}</button>
+            <button type="button" onClick={() => setOpen(false)}>返回工厂</button>
+          </div>
+        </GameMenu>
+        <div className="expedition-layout">
+          <ExpeditionMap key={worldRevision} world={world} selected={selected} focus={mapFocus} onSelect={setSelected} />
+          <aside className="expedition-details">
+            <div className="expedition-location">
+              <h2>区块 {selected.x}, {selected.z}</h2>
+              <p>{biome?.name ?? "未探索"}{here ? " · 角色所在" : ""}</p>
+              {biome && <p>温度 {biomeTemperature(biome.climate.temperature)} ℃ · 湿度 {biomeHumidity(biome.climate.rainfall)}%</p>}
+              {!here && <button type="button" onClick={() => travel(selected)}>前往区块</button>}
+            </div>
+            <div className="expedition-tabs" role="tablist" aria-label="探索详情"
+              onKeyDown={(event) => {
+                const current = detailTabs.findIndex(([key]) => key === detailTab);
+                const last = detailTabs.length - 1;
+                const index = event.key === "ArrowLeft" ? (current + last) % detailTabs.length :
+                  event.key === "ArrowRight" ? (current + 1) % detailTabs.length :
+                  event.key === "Home" ? 0 : event.key === "End" ? last : -1;
+                if (index < 0) return;
+                event.preventDefault();
+                setDetailTab(detailTabs[index][0]);
+                event.currentTarget.querySelectorAll("button")[index]?.focus();
+              }}>
+              {detailTabs.map(([key, label]) => <button key={key} type="button" role="tab"
+                id={`${tabId}-${key}`} aria-controls={`${tabId}-content`}
+                tabIndex={detailTab === key ? 0 : -1} aria-selected={detailTab === key}
+                onClick={() => setDetailTab(key)}>{label}</button>)}
+            </div>
+            <div key={detailTab} id={`${tabId}-content`} className="expedition-tab-content"
+              role="tabpanel" aria-labelledby={`${tabId}-${detailTab}`} tabIndex={0}>
+              {detailTab === "character" ? <>
+                <h3>装备</h3>
+                <CharacterEquipment gear={world.gear} held={inventory.held}
+                  onSlot={(slot, unload) => equip(slot, unload ? "unload" : "hand")}
+                  onBackpackSlot={equip} />
+                <h3>状态与属性</h3>
+                <CharacterVitals world={world}>
+                  <dt>所在区块</dt><dd>{world.position.x}, {world.position.z}</dd>
+                  <dt>已探索区块</dt><dd>{Object.keys(world.chunks).length.toLocaleString()}</dd>
+                  <dt>当前行动</dt><dd>{job ? job.category === "ore" ? "采矿中" : "采集中" : "空闲"}</dd>
+                  <dt>采掘等级</dt><dd>{tool?.tier ?? "未装备"}</dd>
+                  <dt>采掘速度</dt><dd>{tool?.speed ?? "未装备"}</dd>
+                </CharacterVitals>
+                <ExplorationFood world={world} slots={inventory.slots} />
+              </> : !visited || !biome ? <p>前往此区块后可查看资源。</p>
+                : detailTab === "combat" ? <>
+                  <h3>区块怪物</h3>
+                  <CharacterVitals world={world} />
+                  <MonsterCombat key={`${world.seed}:${chunkKey(selected)}`} world={world} chunk={selected}
+                    onMessage={setMessage} onStart={stop}
+                    onDeath={() => { stop(); setSelected(origin); setMapFocus({ ...origin }); }} />
+                </>
+                : detailTab === "animals" ? <>
+                  <h3>中立生物</h3>
+                  <AnimalGathering key={`${world.seed}:${chunkKey(selected)}`} world={world} chunk={selected} onMessage={setMessage} onStartHunt={stop}
+                    onDeath={() => { stop(); setSelected(origin); setMapFocus({ ...origin }); }} />
+                </> : detailTab === "surface" ? <>
+                  <h3>树木与花草</h3>
+                  {gatheringRows.length ? gatheringRows
+                    : <p>暂无已适配的地表资源。</p>}
+                </> : <>
+                  <h3>常见方块</h3>
+                  {gatheringRows}
+                  <h3>矿物</h3>
+                  {here && !tool && <p>在人物页签的工具栏装备镐。</p>}
+                  {ores.length ? ores.map((ore) => <div className="expedition-ore" key={ore.key}>
+                    <div>{ore.name}<small>{ore.remaining.toLocaleString()} 个 · 采掘等级 {ore.tier}</small></div>
+                    <button type="button" disabled={!here || !ore.remaining || !tool || tool.tier < ore.tier}
+                      onClick={() => tool && void harvest("ore", ore.key, ore.id, 12_000 / tool.speed)}>开采</button>
+                  </div>) : <p>没有发现矿藏。</p>}
+                </>}
+            </div>
+            {job && <div className="expedition-job">
+              <span><Pickaxe size={15} /> {resourceLabel(job.resource)}</span>
+              <progress ref={progress} max={100} aria-label="采集进度" />
+              <button type="button" onClick={stop}>停止采集</button>
+            </div>}
+            {message && <p role="status">{message}</p>}
+          </aside>
+        {panel === "world" && <section className="expedition-menu" aria-label="世界生成">
+          <header><strong>世界生成</strong><button type="button" onClick={() => setPanel(undefined)}>关闭</button></header>
+          <form onSubmit={(event) => { event.preventDefault(); regenerate(); }}>
+            <p>当前种子 <output>{world.seed}</output></p>
+            <label>新种子 <input type="number" min={0} max={0xffffffff} step={1} value={seedInput}
+              placeholder="留空则随机生成" onChange={(event) => setSeedInput(event.target.value)} /></label>
+            <button type="submit">重新生成</button>
+          </form>
+        </section>}
+        {panel === "search" && <ExpeditionSearch world={world} onClose={() => setPanel(undefined)}
+          onFocus={(chunk) => { setSelected(chunk); setMapFocus({ ...chunk }); }} />}
+        </div>
+      </section>, document.body)}
+  </>;
+}
