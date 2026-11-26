@@ -60,6 +60,8 @@ function ChestWindow({
   const [message, setMessage] = useState("");
   const [hover, setHover] = useState<Stack | null>(null);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const quickMove = useRef<{ pointer: number; side: ChestClick["area"]; visited: Set<number> } | undefined>(undefined);
+  const skipPointerClick = useRef(false);
   const slotsRef = useRef(slots);
   slotsRef.current = slots;
 
@@ -74,6 +76,24 @@ function ChestWindow({
     return () => window.removeEventListener("pointermove", move);
   }, []);
 
+  useEffect(() => {
+    const cancel = () => { quickMove.current = undefined; };
+    const release = (event: PointerEvent) => {
+      if (event.pointerId === quickMove.current?.pointer) cancel();
+    };
+    const keyup = (event: KeyboardEvent) => { if (event.key === "Shift") cancel(); };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("keyup", keyup);
+    window.addEventListener("blur", cancel);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("keyup", keyup);
+      window.removeEventListener("blur", cancel);
+    };
+  }, []);
+
   const click = (area: "chest" | "bag", index: number, right: boolean, shift: boolean) => {
     setMessage("");
     if (guest) {
@@ -86,7 +106,10 @@ function ChestWindow({
     }
     const current = getInventory();
     const next = transferChestSlot(slotsRef.current, { ...current, held }, area, index, right, shift);
-    if (next.slots !== slotsRef.current) onSlots(next.slots);
+    if (next.slots !== slotsRef.current) {
+      slotsRef.current = next.slots;
+      onSlots(next.slots);
+    }
     if (next.inventory.slots !== current.slots) setInventory({ ...current, slots: next.inventory.slots });
     setHeld(next.inventory.held);
   };
@@ -144,9 +167,29 @@ function ChestWindow({
             : `第 ${index + 1} 格，空`
         }
         title={stack ? `${resourceLabel(stack.resource)} ×${stack.count}` : undefined}
-        onPointerEnter={() => setHover(stack)}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          skipPointerClick.current = false;
+          if (!event.shiftKey || held) return;
+          event.preventDefault();
+          skipPointerClick.current = true;
+          quickMove.current = { pointer: event.pointerId, side, visited: new Set([index]) };
+          if (stack) click(side, index, false, true);
+        }}
+        onPointerEnter={(event) => {
+          setHover(stack);
+          const drag = quickMove.current;
+          if (!drag || drag.pointer !== event.pointerId || drag.side !== side || held ||
+              !event.shiftKey || !(event.buttons & 1) || drag.visited.has(index)) return;
+          drag.visited.add(index);
+          if (stack) click(side, index, false, true);
+        }}
         onPointerLeave={() => setHover(null)}
         onClick={(event) => {
+          if (event.detail > 0 && skipPointerClick.current) {
+            skipPointerClick.current = false;
+            return;
+          }
           if (event.detail > 0) setPointer({ x: event.clientX, y: event.clientY });
           click(side, index, false, event.shiftKey);
         }}
