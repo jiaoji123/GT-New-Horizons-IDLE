@@ -60,7 +60,7 @@ function ChestWindow({
   const [message, setMessage] = useState("");
   const [hover, setHover] = useState<Stack | null>(null);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
-  const quickMove = useRef<{ pointer: number; side: ChestClick["area"]; visited: Set<number> } | undefined>(undefined);
+  const quickMove = useRef<{ pointer: number; visited: Set<string> } | undefined>(undefined);
   const skipPointerClick = useRef(false);
   const slotsRef = useRef(slots);
   slotsRef.current = slots;
@@ -173,15 +173,16 @@ function ChestWindow({
           if (!event.shiftKey || held) return;
           event.preventDefault();
           skipPointerClick.current = true;
-          quickMove.current = { pointer: event.pointerId, side, visited: new Set([index]) };
+          quickMove.current = { pointer: event.pointerId, visited: new Set([side + ":" + index]) };
           if (stack) click(side, index, false, true);
         }}
         onPointerEnter={(event) => {
           setHover(stack);
           const drag = quickMove.current;
-          if (!drag || drag.pointer !== event.pointerId || drag.side !== side || held ||
-              !event.shiftKey || !(event.buttons & 1) || drag.visited.has(index)) return;
-          drag.visited.add(index);
+          const slot = side + ":" + index;
+          if (!drag || drag.pointer !== event.pointerId || held ||
+              !event.shiftKey || !(event.buttons & 1) || drag.visited.has(slot)) return;
+          drag.visited.add(slot);
           if (stack) click(side, index, false, true);
         }}
         onPointerLeave={() => setHover(null)}

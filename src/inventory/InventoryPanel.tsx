@@ -78,6 +78,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const [ghost, setGhost] = useState<{ stack: Stack; x: number; y: number } | null>(null);
   const hotbarPending = useRef(false);
   const gesture = useRef<Gesture | null>(null);
+  const quickMove = useRef<{ pointer: number; visited: Set<number> } | null>(null);
   const pendingDrag = useRef<{
     index: number;
     stack: Stack;
@@ -186,8 +187,10 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     };
   }, [open, inventory, placement.panelRef, targetWindow, targetDocument, embedded, guest]);
   useEffect(() => {
+    if (!open) quickMove.current = null;
     if (!open && !inventory.held) return;
     const finish = (event: PointerEvent) => {
+      if (quickMove.current?.pointer === event.pointerId) quickMove.current = null;
       const pending = pendingDrag.current;
       pendingDrag.current = null;
       if (pending) {
@@ -240,7 +243,11 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       }
       setGhost({ stack: pending.stack, x: event.clientX, y: event.clientY });
     };
+    const releaseShift = (event: KeyboardEvent) => {
+      if (event.key === "Shift") quickMove.current = null;
+    };
     const cancel = () => {
+      quickMove.current = null;
       gesture.current = null;
       pendingDrag.current = null;
       setGhost(null);
@@ -248,12 +255,14 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     };
     targetWindow.addEventListener("fzgtnh-base:inventory-external-transfer", cancel);
     targetWindow.addEventListener("pointerup", finish);
+    targetWindow.addEventListener("keyup", releaseShift);
     targetWindow.addEventListener("pointermove", move);
     targetWindow.addEventListener("pointercancel", cancel);
     targetWindow.addEventListener("blur", cancel);
     return () => {
       targetWindow.removeEventListener("fzgtnh-base:inventory-external-transfer", cancel);
       targetWindow.removeEventListener("pointerup", finish);
+      targetWindow.removeEventListener("keyup", releaseShift);
       targetWindow.removeEventListener("pointermove", move);
       targetWindow.removeEventListener("pointercancel", cancel);
       targetWindow.removeEventListener("blur", cancel);
@@ -295,6 +304,10 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       setMessage("无法读取拖入的物品");
     }
   };
+  const shiftBackpackSlot = (index: number) => {
+    if (guest) guest({ type: "bag", slot: index, right: false, mode: "shift" });
+    else setInventory((value) => shiftSlot(value, index));
+  };
   const hovered = hover === 36 ? inventory.trash : hover !== null ? inventory.slots[hover] : null;
   return createPortal(
     <>
@@ -322,7 +335,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       )}
       {open && (
         <section
-          className="inventory-panel ui-zoom nodrag nopan nowheel"
+          className="inventory-panel ui-zoom nodrag nopan nowheel nokey"
           data-over-browser={browser.open ? "" : undefined}
           ref={placement.panelRef}
           style={placement.style}
@@ -362,6 +375,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
                 data-hotbar={index >= HOTBAR_START ? "" : undefined}
                 draggable={!!stack && !browser.open}
                 onDragStart={(event) => {
+                  if (quickMove.current) { event.preventDefault(); return; }
                   if (!stack || browser.open) return;
                   event.dataTransfer.setData("application/x-fzgtnh-inventory-slot", String(index));
                   event.dataTransfer.setData(
@@ -387,8 +401,11 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
                       onWarehouseShift(index);
                       return;
                     }
-                    if (guest) guest({ type: "bag", slot: index, right: false, mode: "shift" });
-                    else setInventory((value) => shiftSlot(value, index));
+                    if (event.button === 0 && event.isPrimary && !inventory.held && !browser.open && !embedded &&
+                      !targetDocument.querySelector(".chest-window")) {
+                      quickMove.current = { pointer: event.pointerId, visited: new Set([index]) };
+                    }
+                    shiftBackpackSlot(index);
                     return;
                   }
                   // In the recipe browser a press can become a drag to a takes/makes column. Wait for movement;
@@ -415,14 +432,22 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
                   if (!inventory.held)
                     setInventory((value) => clickSlot(value, index, event.button === 2));
                 }}
-                onPointerEnter={() => {
+                onPointerEnter={(event) => {
                   setHover(index);
+                  const drag = quickMove.current;
+                  if (drag && drag.pointer === event.pointerId && event.shiftKey && (event.buttons & 1) &&
+                    !inventory.held && !browser.open && !embedded && !drag.visited.has(index)) {
+                    drag.visited.add(index);
+                    if (stack) shiftBackpackSlot(index);
+                    return;
+                  }
                   const current = gesture.current;
                   if (current?.distribute && !current.indices.includes(index))
                     current.indices.push(index);
                 }}
                 onPointerLeave={() => setHover(null)}
-                onDoubleClick={() => {
+                onDoubleClick={(event) => {
+                  if (event.shiftKey) return;
                   gesture.current = null;
                   if (guest) {
                     guest({ type: "bag", slot: index, right: false, mode: "gather" });
