@@ -1,3 +1,4 @@
+import type { MachinePayments } from "../machines/machine-payments";
 import { BreedingCard } from "./breeding/BreedingCard";
 import { CropManagerCard } from "./breeding/CropManagerCard";
 import { IndustrialFarmCard } from "./breeding/IndustrialFarmCard";
@@ -34,7 +35,7 @@ import {
 import "../../original/clean/clean.css";
 import "./plant.css";
 
-export type PlantNode = Node<{ title: string; plant: PlantState; breeding?: BreedingField; cropManager?: CropManager; industrialFarm?: IndustrialFarm }, "plant">;
+export type PlantNode = Node<{ title: string; paidDevices?: MachinePayments; plant: PlantState; breeding?: BreedingField; cropManager?: CropManager; industrialFarm?: IndustrialFarm }, "plant">;
 
 const outputHandlers: LookupHandlers = {
   onBrowseResource: () => {},

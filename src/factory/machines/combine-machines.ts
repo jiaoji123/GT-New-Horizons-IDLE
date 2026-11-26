@@ -1,8 +1,7 @@
-import { LIQUID_AIR_HATCH } from "./liquid-air-hatch";
+import { machineHardwareRefunds } from "./machine-refund";
 import type { BoardNode } from "../board/node-types";
 import type { Inventory } from "../../inventory/model";
 import { insertStack } from "../../recipes/crafting/craft";
-import { constructionParts, installedVariant } from "./construction/construction";
 import { DEFAULT_MACHINE_ITEM, isManualWorkbench, recipeFitsMachine } from "./machine-recipes";
 import { machineSection, sharedRecipeOrder, sharedSlot } from "./shared-recipes";
 import { ENERGY_SLOT, isElectricMachine, energyCapacity } from "../energy/model";
@@ -40,8 +39,6 @@ export function combineMachineCards(cards: MachineNode[], edges: Wire[], invento
   const itemId = host.data.machineItemId!;
   const energy = isElectricMachine(itemId) ? productionEnergy(host.data) : undefined;
   let stored = energy?.stored ?? 0;
-  const give = (id: string, amount: number, displayName?: string) =>
-    insertStack(bag, { kind: "item", id, amount, displayName, recipeCount: 0 });
 
   for (const card of donors) {
     if ([card.data.machineRecipe, ...(card.data.sharedRecipes?.extra ?? [])].some((state) => state?.processing))
@@ -56,15 +53,9 @@ export function combineMachineCards(cards: MachineNode[], edges: Wire[], invento
     extra.push(data.machineRecipe!, ...(data.sharedRecipes?.extra ?? []));
     if (extra.length > 63) return { error: "共享机器最多容纳 64 个配方" } as const;
     if (energy) stored += productionEnergy(data).stored;
-    if (data.liquidAirHatch && !give(LIQUID_AIR_HATCH, 1, "液态空气仓"))
-      return { error: "背包空间不足，无法退回液态空气仓" } as const;
-    if (!give(itemId, data.aePatterns?.copies ?? 1, data.title))
-      return { error: "背包空间不足，无法退回多余设备" } as const;
-    for (const part of constructionParts(itemId, data.aePatterns?.copies) ?? []) {
-      const variant = installedVariant(part, data.installedStructure, data.blastCoilId) ?? part;
-      if (!give(variant.id, part.count, variant.label))
-        return { error: "背包空间不足，无法退回多方块部件" } as const;
-    }
+    for (const item of machineHardwareRefunds(data))
+      if (!insertStack(bag, { ...item.resource, amount: item.count }))
+        return { error: "背包空间不足，无法退回多余设备和部件" } as const;
   }
   if (energy && stored > energyCapacity(energy))
     return { error: "共享机器的电量缓存不足，请先取出部分电量" } as const;

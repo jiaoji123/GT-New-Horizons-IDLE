@@ -1,3 +1,4 @@
+import type { MachinePayments } from "../../machines/machine-payments";
 import { anchorOf, type MenuAnchor } from "../../../items/board-menu/MenuPortal";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { SourceSettings } from "../../power/SourceSettings";
@@ -22,7 +23,7 @@ import {
 import "../../../original/clean/clean.css";
 import "./water.css";
 
-export type WaterNode = Node<{ title: string; water: WaterState }, "water">;
+export type WaterNode = Node<{ title: string; paidDevices?: MachinePayments; water: WaterState }, "water">;
 
 const outputHandlers: LookupHandlers = {
   onBrowseResource: () => {},

@@ -1,3 +1,4 @@
+import { validMachinePayments, type MachinePayments } from "../../machines/machine-payments";
 import { isDebugMode } from "../../board/debug-mode";
 import { VOLTAGES, TIER_NAMES } from "../../energy/model";
 import { sameItem, type Inventory, type Stack } from "../../../inventory/model";
@@ -25,6 +26,7 @@ export type IndustrialFarm = FarmSettings & {
   modules: Array<Stack | null>; inputs: Record<string, number>; stored: number; elapsed: number;
   outputs: Record<string, { count: number; carry: number }>;
   submitted?: Record<string, number>;
+  paidParts?: MachinePayments;
 };
 export type FarmAction =
   | { action: "configure"; settings: FarmSettings }
@@ -224,7 +226,7 @@ export function editIndustrialFarm(farm: IndustrialFarm, bag: Inventory, edit: F
   }
   if (edit.action === "build") {
     if (farm.built) return;
-    if (isDebugMode()) return { farm: { ...farm, built: true, submitted: undefined }, inventory: bag };
+    if (isDebugMode()) return { farm: { ...farm, built: true, paidParts: farm.paidParts ?? farm.submitted, submitted: undefined }, inventory: bag };
     const slots = bag.slots.slice();
     const submitted = { ...farm.submitted };
     let moved = 0;
@@ -243,7 +245,7 @@ export function editIndustrialFarm(farm: IndustrialFarm, bag: Inventory, edit: F
       if (needed) complete = false;
     }
     if (!moved) return;
-    return { farm: { ...farm, built: complete, submitted: complete ? undefined : submitted }, inventory: { ...bag, slots } };
+    return { farm: { ...farm, built: complete, paidParts: submitted, submitted: complete ? undefined : submitted }, inventory: { ...bag, slots } };
   }
   if (!farm.built) return;
   if (edit.action === "mode") {
@@ -288,6 +290,7 @@ export function validIndustrialFarm(value: unknown): value is IndustrialFarm {
     stack(farm.seed, farmCapacity(farm.tier)) && (!farm.seed || !!industrialSeed(farm.seed)) &&
     stack(farm.subsoil, farmCapacity(farm.tier)) && Array.isArray(farm.modules) &&
     farm.modules.length === 2 && farm.modules.every((item) => stack(item, 1) && (!item || moduleTag(item))) &&
+    validMachinePayments(farm.paidParts) &&
     (farm.submitted === undefined || (!farm.built && farm.submitted && !Array.isArray(farm.submitted) &&
       Object.entries(farm.submitted).every(([id, count]) =>
         farmParts(farm).some((part) => part.id === id && whole(count, 1, part.count))))) &&

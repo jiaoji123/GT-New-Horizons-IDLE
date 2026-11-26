@@ -114,6 +114,8 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               pendingConstruction: node.data.pendingConstruction,
               blastCoilId: node.data.blastCoilId,
               installedStructure: node.data.installedStructure,
+              paidDevices: node.data.paidDevices,
+              paidParts: node.data.paidParts,
               aePatterns: node.data.aePatterns,
               furnace: node.data.furnace,
               energy: node.data.energy,
@@ -131,12 +133,12 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
         if (node.type === "vein")
           return { ...base, data: { title: node.data.title, vein: node.data.vein } };
         if (node.type === "plant")
-          return { ...base, data: { title: node.data.title, plant: node.data.plant, breeding: node.data.breeding,
+          return { ...base, data: { title: node.data.title, paidDevices: node.data.paidDevices, plant: node.data.plant, breeding: node.data.breeding,
             cropManager: node.data.cropManager, industrialFarm: node.data.industrialFarm } };
         if (node.type === "oil")
           return { ...base, data: { title: node.data.title, oil: node.data.oil } };
         if (node.type === "water")
-          return { ...base, data: { title: node.data.title, water: node.data.water } };
+          return { ...base, data: { title: node.data.title, water: node.data.water, paidDevices: node.data.paidDevices } };
         if (node.type === "factoryLink") return { ...base, data: node.data };
         if (node.type === "pack")
           return { ...base, data: { title: node.data.title, pack: node.data.pack } };

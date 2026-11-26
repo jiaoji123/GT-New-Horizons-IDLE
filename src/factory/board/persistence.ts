@@ -34,6 +34,7 @@ import { MAX_MACHINE_COPIES, validMachinePatterns } from "../../ae/crafting/mach
 import { validAssembler } from "../../ae/crafting/assembler";
 import { validAE } from "../../ae/storage/model";
 import { LOOT_CARD_LIFETIME_MS, validLootPrizes } from "../containers/loot/loot-card";
+import { validMachinePayments } from "../machines/machine-payments";
 const KEY = "fzgtnh-base.board.v1";
 const validChest = (chestId: unknown, slots: unknown) => {
   if (typeof chestId !== "string" || !Array.isArray(slots)) return false;
@@ -216,6 +217,8 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             n.type === "ae") &&
           (n.board === undefined || typeof n.board === "string") &&
           typeof n.data?.title === "string" && validProductionMeter(n.productionMeter) &&
+          ((n.type !== "machine" && n.type !== "plant" && n.type !== "water") || validMachinePayments(n.data.paidDevices)) &&
+          (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
           (n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
               (n.data.blastCoilId === undefined || (n.data.machineItemId === EBF_ITEM &&

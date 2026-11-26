@@ -16,6 +16,7 @@ import { Combine } from "lucide-react";
 import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
 import type { ArrangeInput, ArrangeResult } from "../../original/routing/board-arrange";
 import type { ArrangePhase, ArrangeReply, ArrangeRequest } from "./arrange.worker.ts";
+import { refundRemovedMachines } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
 import { BoardFps } from "./BoardFps";
@@ -1141,15 +1142,16 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     const base = { id: crypto.randomUUID(), position: {
       x: Math.round(point.x / BOARD_GRID) * BOARD_GRID, y: Math.round(point.y / BOARD_GRID) * BOARD_GRID,
     }, ...boardField() };
+    const paidDevices = choice.itemId && !free ? { [choice.itemId]: 1 } : undefined;
     let card: BoardNode;
     const manager = cropManagerDevice(choice.itemId);
     if (manager) {
       card = { ...base, type: "plant", data: {
-        title: manager.label, plant: createPlant(), cropManager: createCropManager(manager.id),
+        title: manager.label, paidDevices, plant: createPlant(), cropManager: createCropManager(manager.id),
       } };
     } else if (choice.itemId === INDUSTRIAL_FARM_ITEM) {
       card = { ...base, type: "plant", data: {
-        title: INDUSTRIAL_FARM_NAME, plant: createPlant(), industrialFarm: createIndustrialFarm(),
+        title: INDUSTRIAL_FARM_NAME, paidDevices, plant: createPlant(), industrialFarm: createIndustrialFarm(),
       } };
     } else if (chest) {
       card = { ...base, type: "chest", data: {
@@ -1158,6 +1160,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     } else if (choice.itemId) {
       card = { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: choice.label, machineItemId: choice.itemId }),
+        paidDevices,
         ...(requiresConstruction(choice.itemId, source ? getPowerStructureArt(source.id) : choice.art) ? { pendingConstruction: true as const } : {}),
       } };
     } else return;
@@ -1898,8 +1901,22 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   setBoardNotice("请等相关自动合成订单完成后再删除");
                   return false;
                 }
+                const inventory = getInventory();
+                const refund = refundRemovedMachines(nodes.filter((node) => affected.has(node.id)), inventory);
+                if (typeof refund === "string") {
+                  setBoardNotice(refund);
+                  return false;
+                }
                 try { archiveCores(factoryScope, cores); }
                 catch (error) { setBoardNotice(`核心找回存档写入失败，已取消删除：${String(error)}`); return false; }
+                if (refund !== inventory) {
+                  setNodes((current) => current.filter((node) => !affected.has(node.id)));
+                  const removedEdges = new Set(deletingEdges.map((edge) => edge.id));
+                  setEdges((current) => current.filter((edge) =>
+                    !removedEdges.has(edge.id) && !affected.has(edge.source) && !affected.has(edge.target)));
+                  setInventory(refund);
+                  return false;
+                }
                 return { nodes: deleting, edges: deletingEdges };
               }}
               onPaneClick={(event) => {

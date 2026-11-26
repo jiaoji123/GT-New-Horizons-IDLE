@@ -78,10 +78,14 @@ export interface NonRecipeInfo {
   name: string;
   settings?: Record<string, string>;
 }
+import { addMachinePayment, type MachinePayments } from "./machine-payments";
+
 export type MachineNode = Node<
   {
     title: string;
     machineItemId?: string;
+    paidDevices?: MachinePayments;
+    paidParts?: MachinePayments;
     machineRecipe?: MachineRecipeState;
     sharedRecipes?: SharedRecipes;
     awaitingDevice?: true;
@@ -328,7 +332,9 @@ const ProductionCard = memo(function ProductionCard({
       return;
     }
     updateNodeData(id, { aePatterns: installingInterface
-      ? { ...settings, installed: true } : { ...settings, copies: settings.copies + 1 } });
+      ? { ...settings, installed: true } : { ...settings, copies: settings.copies + 1 },
+      ...(installingInterface ? {} : { paidDevices: addMachinePayment(node.data.paidDevices, itemId) }),
+    });
     setInventory((bag) => ({ ...bag, held: held.count > 1 ? { ...held, count: held.count - 1 } : null }));
     setInstallMessage("");
   };

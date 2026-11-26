@@ -1,0 +1,91 @@
+import { ME_INTERFACE_ID } from "../../ae/crafting/assembler";
+import type { Inventory, Stack } from "../../inventory/model";
+import type { IndexedResource } from "../../items/types";
+import { cropProduct } from "../agriculture/breeding/harvest";
+import type { BoardNode } from "../board/node-types";
+import { putInto } from "../containers/chests/chest-transfer";
+import { SMALL_LITHIUM_BATTERY } from "../energy/battery-data";
+import { fuelDefinition } from "../energy/power-devices";
+import { boilerFlowFor, boilerSlotKey } from "../power/boiler";
+import { GIANT_OUTPUT_HATCH } from "./giant-output-hatch";
+import { LIQUID_AIR_HATCH } from "./liquid-air-hatch";
+import type { MachineNode } from "./MachineCard";
+import { machinePorts, machineSlotKey } from "./machine-recipes";
+import type { MachinePayments } from "./machine-payments";
+
+const resourceFor = (id: string): IndexedResource => ({ kind: "item", id, recipeCount: 0 });
+const recorded = (payments: MachinePayments | undefined): Stack[] =>
+  Object.entries(payments ?? {}).map(([id, count]) => ({ resource: resourceFor(id), count }));
+const stackFor = (id: string, count = 1): Stack => ({ resource: resourceFor(id), count });
+
+export function machineHardwareRefunds(data: MachineNode["data"]): Stack[] {
+  const paidParts = data.paidParts ??
+    (typeof data.pendingConstruction === "object" ? data.pendingConstruction : undefined);
+  return [
+    ...recorded(data.paidDevices),
+    ...recorded(paidParts),
+    ...(data.liquidAirHatch ? [stackFor(LIQUID_AIR_HATCH)] : []),
+  ];
+}
+
+function machineRefunds(data: MachineNode["data"]): Stack[] {
+  const items = machineHardwareRefunds(data);
+  const add = (resource: (Omit<IndexedResource, "recipeCount"> & { recipeCount?: number }) | undefined, count: number) => {
+    if (resource?.kind === "item" && count >= 1)
+      items.push({ resource: { ...resource, recipeCount: resource.recipeCount ?? 0 }, count: Math.floor(count) });
+  };
+  for (const state of [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])]) {
+    if (!state) continue;
+    for (const port of machinePorts(state.recipe.inputs)) {
+      const key = machineSlotKey(port);
+      add(state.inputItems?.[key] ?? port, state.inputs[key] ?? 0);
+    }
+    for (const port of machinePorts(state.recipe.outputs))
+      add(port, state.outputs[machineSlotKey(port)] ?? 0);
+    if (state.giantOutputs?.length) items.push(stackFor(GIANT_OUTPUT_HATCH, state.giantOutputs.length));
+  }
+  if (data.aePatterns?.installed) items.push(stackFor(ME_INTERFACE_ID));
+  if (data.furnace?.fuel) items.push(data.furnace.fuel);
+  if (data.furnace?.autoInput) items.push(data.furnace.autoInput);
+  if (data.powerDevice) {
+    const device = data.powerDevice;
+    if (device.batteryInstalled)
+      items.push({ ...stackFor(SMALL_LITHIUM_BATTERY), chargeEU: device.stored });
+    const fuel = fuelDefinition(device.fuelId);
+    if (fuel) {
+      add(resourceFor(fuel.inputId), device.fuelCount);
+      add(resourceFor(fuel.outputId), device.emptyCount);
+    }
+  }
+  if (data.boiler) {
+    const model = boilerFlowFor(data.nonRecipe?.sourceId, data.boilerFuel);
+    for (const { resource } of model?.inputs ?? [])
+      add(resource, data.boiler.inputs?.[boilerSlotKey(resource)] ?? 0);
+    for (const { resource } of model?.outputs ?? [])
+      add(resource, data.boiler.outputs[boilerSlotKey(resource)] ?? 0);
+  }
+  return items;
+}
+
+export function refundRemovedMachines(nodes: readonly BoardNode[], inventory: Inventory) {
+  let slots = inventory.slots;
+  for (const node of nodes) {
+    const items = node.type === "machine" ? machineRefunds(node.data)
+      : node.type === "plant" || node.type === "water" ? recorded(node.data.paidDevices) : [];
+    if (node.type === "plant") {
+      const farm = node.data.industrialFarm;
+      items.push(...recorded(farm?.paidParts ?? farm?.submitted));
+      for (const item of [farm?.seed, farm?.subsoil, ...(farm?.modules ?? [])]) if (item) items.push(item);
+      for (const [id, output] of Object.entries(farm?.outputs ?? node.data.cropManager?.outputs ?? {})) {
+        const resource = cropProduct(id);
+        if (resource && output.count >= 1) items.push({ resource, count: Math.floor(output.count) });
+      }
+    }
+    for (const item of items) {
+      const result = putInto(slots, item);
+      if (result.rest) return "背包空间不足，无法返还机器物品";
+      slots = result.slots;
+    }
+  }
+  return slots === inventory.slots ? inventory : { ...inventory, slots };
+}

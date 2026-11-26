@@ -32,7 +32,8 @@ export function submitImportedDevice(node: Extract<BoardNode, { type: "machine" 
     return taken === stack.count ? null : { ...stack, count: stack.count - taken };
   });
   if (missing) return { node, bag };
-  const data = activateImportedStack({ ...node.data, awaitingDevice: undefined });
+  const data = activateImportedStack({ ...node.data, awaitingDevice: undefined,
+    paidDevices: itemId ? { [itemId]: node.data.importedCopies ?? 1 } : undefined });
   return { node: { ...node, data }, bag: { ...bag, slots } };
 }
 

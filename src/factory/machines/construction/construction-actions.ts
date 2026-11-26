@@ -9,6 +9,7 @@ import { isBlastCoil } from "../../energy/blast-heat";
 import { energyHatchTier, productionEnergy } from "../../energy/production-power";
 import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
 import { constructionParts, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
+import { addMachinePayment } from "../machine-payments";
 import type { MachineNode } from "../MachineCard";
 
 export function buildMachine(node: MachineNode, inventory: Inventory, choices: Record<string, string>, debug = false) {
@@ -29,9 +30,14 @@ export function buildMachine(node: MachineNode, inventory: Inventory, choices: R
     ? { inventory, progress: undefined, submitted: Object.fromEntries(selected.map((part) => [part.id, part.count])) }
     : submitConstruction(inventory, selected, progress);
   if (!next) return "背包没有可提交的部件";
+  const paidParts = debug
+    ? node.data.paidParts ?? (typeof progress === "object" ? progress : undefined)
+    : next.submitted;
+  const paidWaterParts = () => Object.entries(paidParts ?? {}).reduce(
+    (paid, [id, count]) => addMachinePayment(paid, id, count), node.data.paidDevices ?? {});
   const built: BoardNode = !next.progress && node.data.machineItemId === WATER_TANK_WALL_ITEM
-    ? { ...node, type: "water", data: { title: node.data.title, water: createWater() } }
-    : { ...node, data: activateImportedStack({ ...node.data, ...(settings && info ? { nonRecipe: { ...info, settings } } : {}), pendingConstruction: next.progress, ...(next.progress ? {} : {
+    ? { ...node, type: "water", data: { title: node.data.title, water: createWater(), paidDevices: paidWaterParts() } }
+    : { ...node, data: activateImportedStack({ ...node.data, paidParts, ...(settings && info ? { nonRecipe: { ...info, settings } } : {}), pendingConstruction: next.progress, ...(next.progress ? {} : {
       blastCoilId: node.data.machineItemId === EBF_ITEM ? Object.keys(next.submitted).find(isBlastCoil) : undefined,
       installedStructure: layout ? undefined : Object.fromEntries(requirements.map((part, index) => [part.id, selected[index].id])),
     }) }) };
@@ -66,10 +72,14 @@ export function swapMachinePart(node: MachineNode, inventory: Inventory, world: 
   if (node.data.machineRecipe?.processing || world.some((entry) =>
     entry.type === "ae" && entry.data.ae.orders?.some((order) => orderUses(order, node.id))))
     return "请等当前加工和 AE 订单完成后再替换";
-  const next = replaceConstructionPart(inventory, { ...replacement, count: part.count }, { resource: old, count: part.count });
+  const paidParts = { ...node.data.paidParts };
+  const oldCount = Math.min(part.count, paidParts[old.id] ?? 0);
+  if (oldCount === paidParts[old.id]) delete paidParts[old.id];
+  else if (oldCount) paidParts[old.id] -= oldCount;
+  const next = replaceConstructionPart(inventory, { ...replacement, count: part.count }, { resource: old, count: oldCount });
   if (typeof next === "string") return next;
   const installedStructure = { ...node.data.installedStructure, [key]: replacementId };
-  const data = { ...node.data, installedStructure,
+  const data = { ...node.data, installedStructure, paidParts: addMachinePayment(paidParts, replacementId, part.count),
     ...(energyHatchTier(key) !== undefined ? { energy: productionEnergy({ ...node.data, installedStructure }) } : {}),
     ...(node.data.machineItemId === EBF_ITEM && isBlastCoil(replacementId) ? { blastCoilId: replacementId } : {}),
   };

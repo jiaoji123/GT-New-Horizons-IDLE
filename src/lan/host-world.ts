@@ -1,3 +1,5 @@
+import { addMachinePayment } from "../factory/machines/machine-payments";
+import { refundRemovedMachines } from "../factory/machines/machine-refund";
 import { openHeldLootBag, takeAllLootPrizes, takeLootPrize, takeSelectedLoot, type LootNode } from "../factory/containers/loot/loot-card";
 import { craftedItemKey } from "../items/fortune";
 import { craftFromStation } from "../recipes/station/station";
@@ -306,13 +308,15 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (board.nodes.some((node) => node.type === "ae" && node.data.ae.orders?.some(
         (order) => ids.has(node.id) || [...ids].some((id) => orderUses(order, id)),
       ))) throw new Error("请等相关自动合成订单完成后再删除");
+      const refund = refundRemovedMachines(pending, bag);
+      if (typeof refund === "string") throw new Error(refund);
       archive(saveId, pending.filter((node): node is AENode => node.type === "ae"));
       const nodes = board.nodes.filter((node) => !ids.has(node.id)).map((node) => {
         if (node.type !== "ae" || !node.data.ae.links.some((link) => ids.has(link.target))) return node;
         return { ...node, data: { ...node.data, ae: { ...node.data.ae,
           links: node.data.ae.links.filter((link) => !ids.has(link.target)) } } };
       });
-      return { ...board, nodes, edges: board.edges.filter((wire) => !ids.has(wire.source) && !ids.has(wire.target)), inventory: bag };
+      return { ...board, nodes, edges: board.edges.filter((wire) => !ids.has(wire.source) && !ids.has(wire.target)), inventory: refund };
     }
     case "loot-take-selected": {
       if (!Array.isArray(command.ids) || command.ids.length > board.nodes.length ||
@@ -380,12 +384,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const manager = cropManagerDevice(itemId || undefined);
       if (!itemId || (!profile && !source && !manager && itemId !== INDUSTRIAL_FARM_ITEM) || board.nodes.length >= 2000) break;
       const base = { id: crypto.randomUUID(), position, ...boardField };
+      const paidDevices = free ? undefined : { [itemId]: 1 };
       const node: BoardNode = manager ? { ...base, type: "plant", data: {
-        title: manager.label, plant: createPlant(), cropManager: createCropManager(manager.id),
+        title: manager.label, paidDevices, plant: createPlant(), cropManager: createCropManager(manager.id),
       } } : itemId === INDUSTRIAL_FARM_ITEM ? { ...base, type: "plant", data: {
-        title: INDUSTRIAL_FARM_NAME, plant: createPlant(), industrialFarm: createIndustrialFarm(),
+        title: INDUSTRIAL_FARM_NAME, paidDevices, plant: createPlant(), industrialFarm: createIndustrialFarm(),
       } } : { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: profile!.label, machineItemId: itemId }),
+        paidDevices,
         ...(requiresConstruction(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt) ? { pendingConstruction: true } : {}),
       } };
       if (free) return { ...board, nodes: [...board.nodes, node], inventory: bag };
@@ -588,7 +594,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }
       if (bag.held.resource.id !== itemId || requiresConstruction(itemId, profile.structureArt)) break;
       if (settings.copies >= MAX_MACHINE_COPIES) throw new Error("机器堆叠已达上限");
-      return replace({ ...node, data: { ...node.data, aePatterns: { ...settings, copies: settings.copies + 1 } } }, consumeHeld());
+      return replace({ ...node, data: { ...node.data, paidDevices: addMachinePayment(node.data.paidDevices, itemId), aePatterns: { ...settings, copies: settings.copies + 1 } } }, consumeHeld());
     }
     case "debug-power": {
       const node = find(command.id);
