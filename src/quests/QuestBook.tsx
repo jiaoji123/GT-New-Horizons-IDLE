@@ -389,8 +389,8 @@ export function QuestBook({ close, container = document.body }: { close: () => v
                   run: () => run({ kind: "confirm", index: i }, () => confirmQuestReading(quest, i)),
                 } : undefined}
                 count={supportsQuestTask(entry) ? (item) => completed && quest.flags["taskLogic:8"] !== "OR" && entry.data["requireOnlyOneItem:1"] !== 1 ? item.count
-                  : entry.type === "crafting" ? questCraftCount(progress.crafted, item)
-                    : questItemCount(inventory.slots, item) : undefined} />)}
+                  : entry.type === "crafting" ? questCraftCount(progress.crafted, item, entry.data["ignoreNBT:1"] === 1)
+                    : questItemCount(inventory.slots, item, entry.data["ignoreNBT:1"] === 1) : undefined} />)}
               {quest.rewards.map((entry, i) => (
                 <div key={i}>
                   <QuestEntryDetails entry={entry} />

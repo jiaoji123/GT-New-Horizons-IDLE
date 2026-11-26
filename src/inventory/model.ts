@@ -1,3 +1,4 @@
+import { canOpenLootBag, rollLootBag } from "./loot-bag";
 import { validSurvival } from "../exploration/survival/survival";
 import type { IndexedResource } from "../items/types";
 import { batteryCharge, SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "../factory/energy/battery-data";
@@ -9,17 +10,19 @@ export type ExplorationStorage = {
   equipment: Record<string, Stack>;
   receipts: Record<string, number>;
 };
-export type Inventory = { slots: (Stack | null)[]; held: Stack | null; trash: Stack | null; exploration?: ExplorationStorage; expedition?: Expedition };
+export type Inventory = { slots: (Stack | null)[]; held: Stack | null; trash: Stack | null; lootClaims?: Record<string, number>; exploration?: ExplorationStorage; expedition?: Expedition };
 const KEY = "fzgtnh-base.inventory.v1";
 export const sameItem = (a: Stack, b: Stack) =>
   a.resource.kind === b.resource.kind &&
   a.resource.id === b.resource.id &&
+  a.resource.nbt === b.resource.nbt &&
   batteryCharge(a) === batteryCharge(b) &&
   (a.wear ?? 0) === (b.wear ?? 0);
 
 export function sortStorageSlots(slots: Inventory["slots"]): Inventory["slots"] {
   const stacks = slots.filter((stack): stack is Stack => stack !== null).sort((a, b) =>
     (a.resource.id < b.resource.id ? -1 : a.resource.id > b.resource.id ? 1 : 0) ||
+    (a.resource.nbt ?? "").localeCompare(b.resource.nbt ?? "") ||
     batteryCharge(a) - batteryCharge(b) || (a.wear ?? 0) - (b.wear ?? 0));
   const packed: Inventory["slots"] = [];
   for (const stack of stacks) {
@@ -56,6 +59,7 @@ export function parseInventory(value: unknown): Inventory | null {
         s.count <= 64 &&
         s.resource?.kind === "item" &&
         typeof s.resource.id === "string" &&
+        (s.resource.nbt === undefined || (typeof s.resource.nbt === "string" && s.resource.nbt.length <= 65536)) &&
         (s.wear === undefined || (Number.isSafeInteger(s.wear) && s.wear >= 0)) &&
         (s.chargeEU === undefined ||
           (s.resource.id === SMALL_LITHIUM_BATTERY &&
@@ -70,6 +74,10 @@ export function parseInventory(value: unknown): Inventory | null {
       valid(candidate.trash ?? null)
     )
       {
+        if (candidate.lootClaims !== undefined &&
+          (!candidate.lootClaims || typeof candidate.lootClaims !== "object" || Array.isArray(candidate.lootClaims) ||
+            !Object.entries(candidate.lootClaims).every(([id, count]) =>
+              /^[\da-f-]{36}$/i.test(id) && Number.isSafeInteger(count) && count > 0))) return null;
         const storage = candidate.exploration;
         if (storage !== undefined && (!storage || !Array.isArray(storage.slots) ||
           (storage.slots.length !== 54 && storage.slots.length !== EXPLORATION_WAREHOUSE_SIZE) || !storage.slots.every(valid) ||
@@ -124,6 +132,29 @@ export function clickSlot(value: Inventory, index: number, right: boolean): Inve
     held = value.held;
   if (!held) {
     if (!slot) return value;
+    if (right && canOpenLootBag(slot.resource)) {
+      const result = rollLootBag(slot.resource, value.lootClaims ?? {});
+      if (!result?.rewards.length) return value;
+      slots[index] = slot.count > 1 ? { ...slot, count: slot.count - 1 } : null;
+      for (const reward of result.rewards) {
+        let remaining = reward.count;
+        for (let i = 0; remaining && i < slots.length; i++) {
+          const existing = slots[i];
+          if (!existing || !sameItem(existing, reward)) continue;
+          const moved = Math.min(64 - existing.count, remaining);
+          slots[i] = { ...existing, count: existing.count + moved };
+          remaining -= moved;
+        }
+        for (let i = 0; remaining && i < slots.length; i++) {
+          if (slots[i]) continue;
+          const moved = Math.min(64, remaining);
+          slots[i] = { ...reward, count: moved };
+          remaining -= moved;
+        }
+        if (remaining) return value;
+      }
+      return { ...value, slots, lootClaims: result.claims };
+    }
     const count = right ? Math.ceil(slot.count / 2) : slot.count;
     slots[index] = slot.count > count ? { ...slot, count: slot.count - count } : null;
     return { ...value, slots, held: { ...slot, count } };

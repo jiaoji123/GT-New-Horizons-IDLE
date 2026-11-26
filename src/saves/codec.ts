@@ -1,6 +1,7 @@
 import { startPerformance, finishPerformance } from "../performance/metrics";
 import { parseQuestProgress, type QuestProgress } from "../quests/progress";
 import { parseBoardSave, type BoardSave } from "../factory/board/persistence";
+import { bagDropResource } from "../inventory/loot-bag";
 import { parseInventory, type Inventory } from "../inventory/model";
 import type { InventoryPosition } from "../inventory/position-store";
 import { wireStillFits } from "../factory/wires/model";
@@ -199,6 +200,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
       })),
     },
     inventory: {
+      ...(inventory.lootClaims ? { lootClaims: inventory.lootClaims } : {}),
       ...(inventory.exploration ? { exploration: inventory.exploration } : {}),
       ...(inventory.expedition ? { expedition: inventory.expedition } : {}),
       slots: inventory.slots.map((slot) => (slot ? { ...slot } : null)),
@@ -230,6 +232,7 @@ export function packWorld(snapshot: WorldSnapshot): PackedWorld {
         ...(value.kind === "item" && value.id.startsWith(CROP_SEED_PREFIX) && cropSeedResource(value.id)
           ? { $cropSeed: value.id }
           : { $resource: { kind: value.kind, id: value.id } }),
+        ...(typeof value.nbt === "string" ? { nbt: value.nbt } : {}),
         ...(typeof value.amount === "number" ? { amount: value.amount } : {}),
         ...(value.consumed === false ? { consumed: false } : {}),
         ...(typeof value.chance === "number" ? { chance: value.chance } : {}),
@@ -321,7 +324,8 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
     }
     if (object(value.$resource)) {
       const r = value.$resource,
-        resource = resourceById.get(`${r.kind}:${r.id}`);
+        resource = resourceById.get(`${r.kind}:${r.id}`) ??
+          (r.kind === "item" && typeof r.id === "string" ? bagDropResource(r.id) : undefined);
       if (isUnresolvedSeed(r) || !resource) return removed;
       const { $resource, ...extra } = value;
       return { ...structuredClone(resource), ...extra };

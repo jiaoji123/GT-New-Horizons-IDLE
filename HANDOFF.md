@@ -941,6 +941,8 @@ Esc 优先执行手持物品归还，成功后清除快捷栏选中状态。背�
 
 ## 战利品浏览
 
-配方浏览器可查看 GTNH 2.9.0 战利品袋和 TooMuchLoot 世界奖池。入口在 `src/recipes/browser/LootResults.tsx`，数据由 `tools/import-loot.py` 从本地配置生成。世界奖池目前覆盖 16 个配置池，更多池需补运行时导出。仅展示和查询，无开袋、箱子结算或存档改动。规则和逐项表见 `docs/战利品规则.md`。
+配方浏览器可查看 GTNH 2.9.0 战利品袋和 TooMuchLoot 世界奖池。入口在 `src/recipes/browser/LootResults.tsx`，数据由 `tools/import-loot.py` 从本地配置生成。世界奖池目前覆盖 16 个配置池，更多池需补运行时导出。战利品袋支持背包空手右键开启、时运 NBT、合成及任务书物品匹配。世界生成奖池仍仅供查询。规则和逐项表见 `docs/战利品规则.md`。
 
 战利品卡沿用配方卡的外框，内部覆盖机器配方的三列布局。池名称与九列方形物品格上下排列，窄窗口下物品格随卡片缩放。
+
+时运 NBT 存在物品资源的 `nbt` 字段，存档压缩保留该字段。背包的 `lootClaims` 按掉落 ID 记录限掉次数。时运袋的工作台配方复用原数据分片，打开逻辑在 `src/inventory/loot-bag.ts`，附魔解析在 `src/items/fortune.ts`。旧存档没有字段时仍可打开，原有提示文本不会推导出附魔物品。

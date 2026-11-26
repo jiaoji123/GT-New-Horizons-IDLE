@@ -1,3 +1,4 @@
+import { fortuneLevel, recipeFortuneResource } from "../../src/items/fortune";
 import blockedWorkbenchRecipes from "../../src/recipes/crafting/blocked-workbench-recipes.json";
 import { machineProfile } from "../../src/factory/machines/machine-recipes";
 import generatorFuels from "../../src/factory/energy/generator-fuels.json";
@@ -50,7 +51,7 @@ function hydrate(
     ? canonical.alternatives
     : indexed?.alternatives;
   return {
-    ...canonical,
+    ...recipeFortuneResource(canonical),
     ...(wildcardMetadata ? { wildcardMetadata: true } : {}),
     recipeCount: canonical.recipeCount ?? indexed?.recipeCount ?? 0,
     translatedName: seed ? seed.translatedName : chineseResourceName(canonical),
@@ -137,6 +138,7 @@ export async function handleRecipeRequest(
         !["takes", "makes"].includes(c.role) ||
         typeof c.id !== "string" ||
         typeof c.kind !== "string" ||
+        (c.nbt !== undefined && (typeof c.nbt !== "string" || c.nbt.length > 65536)) ||
         (c.wildcardMetadata !== undefined && typeof c.wildcardMetadata !== "boolean"),
     )
   )
@@ -329,7 +331,8 @@ export async function handleRecipeRequest(
       outputs: (recipe.outputs || []).map((r) => hydrate(r, resourceCatalog)),
     };
   };
-  if (only) {
+  const hasFortune = clauses.some((clause) => fortuneLevel(clause));
+  if (only || hasFortune) {
     for (const [map, ids] of buckets) {
       const kept: number[] = [];
       for (let start = 0; start < ids.length; start += 24) {
@@ -338,10 +341,15 @@ export async function handleRecipeRequest(
         recipes.forEach((r, n) => {
           const valid = (["takes", "makes"] as const).every((role) => {
             const side = clauses.filter((c) => c.role === role);
-            if (!side.length || (role === "takes" ? takesOp : makesOp) !== "only") return true;
-            return (
-              role === "takes" ? r.inputs.filter((x) => x.consumed !== false) : r.outputs
-            ).every((x) => side.some((c) => resourceMatches(x, c)));
+            if (!side.length) return true;
+            const op = role === "takes" ? takesOp : makesOp;
+            const items = role === "takes" ? r.inputs.filter((x) => x.consumed !== false) : r.outputs;
+            const exact = (item: ResourceAmount, clause: Clause) => resourceMatches(item, clause) &&
+              (!fortuneLevel(clause) || fortuneLevel(item) === fortuneLevel(clause));
+            if (op === "only" && !items.every((item) => side.some((clause) => exact(item, clause)))) return false;
+            if (!side.some((clause) => fortuneLevel(clause))) return true;
+            const found = (clause: Clause) => items.some((item) => exact(item, clause));
+            return op === "any" ? side.some(found) : side.every(found);
           });
           if (valid) kept.push(batch[n]);
         });

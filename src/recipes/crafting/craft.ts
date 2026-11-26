@@ -1,3 +1,5 @@
+import { fortuneLevel, recipeFortuneResource } from "../../items/fortune";
+import { resourceLabel } from "../../items/types";
 import type { IndexedResource } from "../../items/types";
 import type { Recipe, ResourceAmount } from "../types";
 import type { Inventory, Stack } from "../../inventory/model";
@@ -28,6 +30,8 @@ const metadataBase = (id: string) => id.replace(/@\d+$/, "");
 
 function matchesIngredient(item: IndexedResource, ingredient: IndexedResource) {
   if (item.kind !== ingredient.kind) return false;
+  const fortune = fortuneLevel(recipeFortuneResource(ingredient));
+  if (fortune && fortuneLevel(item) !== fortune) return false;
   if (item.id === ingredient.id) return true;
   return (ingredient.wildcardMetadata || ingredient.id.endsWith("@32767")) &&
     metadataBase(item.id) === metadataBase(ingredient.id);
@@ -155,7 +159,7 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number): C
       if (current) current.count += need;
       else
         missing.set(key, {
-          label: input.translatedName || input.displayName || input.id,
+          label: resourceLabel(recipeFortuneResource(input)),
           count: need,
         });
     } else if (!catalyst) {
@@ -178,7 +182,7 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number): C
     if (slot.count <= 0) next.slots[i] = null;
   }
   const supply = next.slots.splice(outputSlots);
-  if (!insertStack(next, { ...output }))
+  if (!insertStack(next, { ...recipeFortuneResource(output) }))
     return { ok: false, inventory, message: "背包空间不足，未消耗材料" };
   for (const returned of returns)
     if (!insertStack(next, { ...returned }))
@@ -194,7 +198,7 @@ export function craftedAmount(recipe: Recipe, target: number) {
 
 export function craftSuccessMessage(recipe: Recipe, count: number) {
   const output = recipe.outputs[0];
-  return `已合成：${output.translatedName || output.displayName || output.id} ×${count}`;
+  return `已合成：${resourceLabel(recipeFortuneResource(output))} ×${count}`;
 }
 
 export function craftTarget(recipe: Recipe, inventory: Inventory, target = 1, outputSlots = inventory.slots.length): CraftOutcome {

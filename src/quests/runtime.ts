@@ -1,3 +1,4 @@
+import { fortuneLevel, fortuneTag, isLootBag, questFortuneLevel } from "../items/fortune";
 import { chineseResourceName } from "../localization/resource-names";
 import { getInventory, setInventory } from "../inventory/store";
 import { sameItem, type Inventory, type Stack } from "../inventory/model";
@@ -9,6 +10,7 @@ import type { Quest, QuestEntry, QuestItem } from "./types";
 export const questResource = (item: QuestItem): IndexedResource => {
   const part = tinkersPart(item.id);
   const id = part?.id ?? item.id;
+  const fortune = questFortuneLevel(id, item.nbt);
   return {
     id,
     kind: "item",
@@ -16,12 +18,15 @@ export const questResource = (item: QuestItem): IndexedResource => {
     translatedName: part?.translatedName ?? chineseResourceName({ kind: "item", id }),
     iconPath: item.icon ?? part?.iconPath,
     recipeCount: 0,
+    ...(fortune ? { nbt: fortuneTag(id, fortune) } : {}),
   };
 };
 
 // RC-2's first delivery accepts vanilla log variants. Keep this compatibility scoped to logWood.
-function matches(stack: Stack, item: QuestItem) {
-  return stack.resource.kind === "item" && matchesId(stack.resource.id, item);
+function matches(stack: Stack, item: QuestItem, ignoreNbt = false) {
+  const level = questFortuneLevel(item.id, item.nbt);
+  return stack.resource.kind === "item" && matchesId(stack.resource.id, item) &&
+    (ignoreNbt || (!level && !isLootBag(item.id)) || fortuneLevel(stack.resource) === level);
 }
 
 function matchesId(id: string, item: QuestItem) {
@@ -44,7 +49,7 @@ export function supportsQuestTask(task: QuestEntry) {
     return false;
   return task.items.length > 0 && task.items.every((item) =>
     !!item.id && Number.isSafeInteger(item.count) && item.count > 0 &&
-    (!item.nbt || task.data["ignoreNBT:1"] === 1 || (
+    (!item.nbt || task.data["ignoreNBT:1"] === 1 || questFortuneLevel(item.id, item.nbt) > 0 || (
       // The local index collapses knife material variants into one item ID.
       task.type === "retrieval" && task.data["consume:1"] === 0 &&
       task.data["partialMatch:1"] === 1 && item.id === "gregtech:gt.metatool.01@34" &&
@@ -63,22 +68,30 @@ export function canCheckQuest(quest: Quest) {
     tasks.every((task) => task.type === "checkbox" || supportsQuestTask(task)));
 }
 
-export function questItemCount(slots: (Stack | null)[], item: QuestItem) {
-  return slots.reduce((sum, stack) => sum + (stack && matches(stack, item) ? stack.count : 0), 0);
+export function questItemCount(slots: (Stack | null)[], item: QuestItem, ignoreNbt = false) {
+  return slots.reduce((sum, stack) => sum + (stack && matches(stack, item, ignoreNbt) ? stack.count : 0), 0);
 }
 
-export function questCraftCount(crafted: Record<string, number>, item: QuestItem) {
+export function questCraftCount(crafted: Record<string, number>, item: QuestItem, ignoreNbt = false) {
   const id = tinkersPart(item.id)?.id ?? item.id;
-  if (!item.ore && !id.endsWith("@32767")) return Object.hasOwn(crafted, id) ? crafted[id] : 0;
-  return Object.entries(crafted).reduce((sum, [id, count]) => sum + (matchesId(id, item) ? count : 0), 0);
+  const level = questFortuneLevel(id, item.nbt);
+  if (!item.ore && !id.endsWith("@32767")) {
+    const count = (key: string) => Object.hasOwn(crafted, key) ? crafted[key] : 0;
+    if (level && !ignoreNbt) return count(id + "#fortune" + level);
+    return count(id) + (ignoreNbt ? [1, 2, 3].reduce((sum, fortune) => sum + count(id + "#fortune" + fortune), 0) : 0);
+  }
+  return Object.entries(crafted).reduce((sum, [key, count]) => {
+    const [base, suffix] = key.split("#fortune");
+    return sum + ((ignoreNbt || Number(suffix ?? 0) === level) && matchesId(base, item) ? count : 0);
+  }, 0);
 }
 
-function allocate(slots: (Stack | null)[], items: QuestItem[]) {
+function allocate(slots: (Stack | null)[], items: QuestItem[], ignoreNbt: boolean) {
   for (const item of items) {
     let need = item.count;
     for (const [index, stack] of slots.entries()) {
       if (!need) break;
-      if (!stack || !matches(stack, item)) continue;
+      if (!stack || !matches(stack, item, ignoreNbt)) continue;
       const take = Math.min(stack.count, need);
       slots[index] = take === stack.count ? null : { ...stack, count: stack.count - take };
       need -= take;
@@ -119,16 +132,17 @@ export function planQuestCompletion(quest: Quest, progress: QuestProgress, inven
     if (!supportsQuestTask(task)) return "这项任务的条件暂未接入";
     const hunt = huntTarget(task);
     if (hunt) return (progress.kills?.[hunt.id] ?? 0) >= hunt.count ? undefined : "击杀数量不足";
+    const ignoreNbt = task.data["ignoreNBT:1"] === 1;
     if (task.type === "crafting")
-      return task.items.every((item) => questCraftCount(progress.crafted, item) >= item.count)
+      return task.items.every((item) => questCraftCount(progress.crafted, item, ignoreNbt) >= item.count)
         ? undefined : "请在工作台实际合成所需物品";
     const consume = task.data["consume:1"] === 1;
     const available = consume ? slots : inventory.slots;
     const next = available.slice();
     const items = task.data["requireOnlyOneItem:1"] === 1
-      ? task.items.filter((item) => questItemCount(available, item) >= item.count).slice(0, 1)
+      ? task.items.filter((item) => questItemCount(available, item, ignoreNbt) >= item.count).slice(0, 1)
       : task.items;
-    if (!items.length || !allocate(next, items))
+    if (!items.length || !allocate(next, items, ignoreNbt))
       return consume ? "背包里的交付材料不足" : "背包里的检测物品不足";
     if (consume) slots = next;
   };
@@ -164,7 +178,7 @@ export function planQuestReward(quest: Quest, progress: QuestProgress, inventory
     if (reward.type === "choice" && !chosen) return "请先选择奖励";
     for (const item of reward.type === "choice" && chosen ? [chosen] : reward.items) {
       const resource = questResource(item);
-      if (!resource.displayName || item.nbt || !Number.isSafeInteger(item.count) || item.count <= 0)
+      if ((!resource.displayName && !resource.translatedName) || (item.nbt && !resource.nbt) || !Number.isSafeInteger(item.count) || item.count <= 0)
         return "这项奖励的物品数据暂不可用";
       let remaining = item.count;
       for (let i = 0; remaining && i < slots.length; i++) {

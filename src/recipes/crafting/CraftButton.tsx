@@ -1,3 +1,4 @@
+import { craftedItemKey } from "../../items/fortune";
 import { useReactFlow } from "@xyflow/react";
 import type { BoardNode } from "../../factory/board/node-types";
 import type { Wire } from "../../factory/wires/model";
@@ -79,7 +80,7 @@ export function CraftButton({ recipe, station }: { recipe: Recipe; station?: str
             }
             setInventory(result.inventory);
             const output = recipe.outputs[0];
-            recordQuestCraft(output.id, craftedAmount(recipe, target));
+            recordQuestCraft(craftedItemKey(output), craftedAmount(recipe, target));
           }
         }}
       >

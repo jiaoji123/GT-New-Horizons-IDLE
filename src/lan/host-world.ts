@@ -1,3 +1,4 @@
+import { craftedItemKey } from "../items/fortune";
 import { craftFromStation } from "../recipes/station/station";
 import { clickBreedingPlot, debugCropSeed, discardBreedingSeeds, fillBreedingPlots, reclaimBreedingPlots, resizeBreedingField, tillBreedingField } from "../factory/agriculture/breeding/core";
 import { cropFieldLocked, cropLinkAllowed, cropManagerDevice, createCropManager, isCropFieldWire, retierCropManager, setCropSupply, toggleCropManager } from "../factory/agriculture/breeding/crop-manager";
@@ -517,7 +518,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const result = craftFromStation(data.recipe, bag, command.target, command.station, board.nodes, board.edges);
       if (!result.ok) throw new Error(result.message);
       const output = data.recipe.outputs[0];
-      return { ...board, nodes: result.nodes, inventory: result.inventory, quests: addQuestCraft(board.quests, output.id, craftedAmount(data.recipe, command.target ?? 1)) };
+      return { ...board, nodes: result.nodes, inventory: result.inventory, quests: addQuestCraft(board.quests, craftedItemKey(output), craftedAmount(data.recipe, command.target ?? 1)) };
     }
     case "construction": {
       const node = find(command.id);

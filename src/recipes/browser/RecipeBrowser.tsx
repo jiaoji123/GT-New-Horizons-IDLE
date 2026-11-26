@@ -322,7 +322,7 @@ function BrowserWindow() {
     return () => observer.disconnect();
   }, []);
   const clausesKey = JSON.stringify(
-    query.clauses.map((c) => ({ kind: c.kind, id: c.id, role: c.role, wildcardMetadata: c.wildcardMetadata })),
+    query.clauses.map((c) => ({ kind: c.kind, id: c.id, role: c.role, nbt: c.nbt, wildcardMetadata: c.wildcardMetadata })),
   );
   const requestKey = JSON.stringify([
     clausesKey,
