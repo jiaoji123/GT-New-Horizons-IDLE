@@ -38,3 +38,5 @@ npm start
 ## 项目来源
 
 基于 [gtnh-factory-flow](https://github.com/jackwrichards/gtnh-factory-flow) 二次开发。原项目的许可证与版权声明见 LICENSE。
+
+配方、图标维护和 Windows 一键导出见 [数据与便携包维护](docs/数据与便携包维护.md)。
