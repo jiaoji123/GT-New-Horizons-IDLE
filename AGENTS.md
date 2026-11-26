@@ -11,6 +11,6 @@ Every round keeps two records current. `HANDOFF.md` describes the code as it is 
 
 Do not apply UI design/styling skills in this project, including ui-ux-pro-max, ui-styling, design and design-system. The user explicitly disabled them here. Extract the original project's components, styles and interactions; do not redesign them. Keep new button styles scoped to their owning component so they cannot leak into imported UI.
 
-See [项目开发与 Agent 指南](项目开发与Agent指南.md) for workflow, source-of-truth and module navigation, mapping constraints, and the skill index.
+See [项目开发指南](项目开发指南.md) for workflow, source-of-truth and module navigation, mapping constraints, and the skill index.
 
 本独立目录的启动入口、数据路径与依赖以 README.md 为准。

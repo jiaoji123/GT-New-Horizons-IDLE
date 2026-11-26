@@ -25,7 +25,7 @@ npm start
 - server/resources、server/recipes、server/lan 提供资源、配方和联机接口。
 - src/original/routing 内保存运行需要的原规划器路由与整理实现。规则再生成等个别开发工具仍需明确提供对应上游输入，游戏运行使用已经导入的规则。
 
-参见 [开发指南](项目开发与Agent指南.md)、[交接](HANDOFF.md) 和 [待办](docs/待办与待完善项.md)。迁移前交接记录包含历史路径。
+参见 [开发指南](项目开发指南.md)、[交接](HANDOFF.md) 和 [待办](docs/待办与待完善项.md)。迁移前交接记录包含历史路径。
 
 ## 独立目录验收
 
