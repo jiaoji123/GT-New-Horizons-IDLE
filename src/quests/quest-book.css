@@ -71,7 +71,8 @@
   display: grid;
   place-items: center;
   padding: 0;
-  background: #282c32;
+  --qb-fill: #282c32;
+  background: var(--qb-fill);
   color: #c7ced9;
   box-sizing: border-box;
   --qb-frame: #657080;
@@ -80,22 +81,42 @@
 }
 .qb-graph .qb-node.selected { --qb-frame: #f1c15e; }
 .qb-graph .qb-node.qb-side { border-radius: 5px; }
-.qb-graph .qb-node.qb-main::before {
+.qb-graph .react-flow__node.qb-main {
+  --qb-pixel-frame: polygon(
+    0 0, 8% 0, 8% 3%, 12% 3%, 12% 6%, 21% 6%, 21% 2%,
+    79% 2%, 79% 6%, 88% 6%, 88% 3%, 92% 3%, 92% 0, 100% 0,
+    100% 8%, 97% 8%, 97% 12%, 94% 12%, 94% 21%, 98% 21%,
+    98% 79%, 94% 79%, 94% 88%, 97% 88%, 97% 92%, 100% 92%, 100% 100%,
+    92% 100%, 92% 97%, 88% 97%, 88% 94%, 79% 94%, 79% 98%,
+    21% 98%, 21% 94%, 12% 94%, 12% 97%, 8% 97%, 8% 100%, 0 100%,
+    0 92%, 3% 92%, 3% 88%, 6% 88%, 6% 79%, 2% 79%,
+    2% 21%, 6% 21%, 6% 12%, 3% 12%, 3% 8%, 0 8%
+  );
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+}
+.qb-graph .qb-main::before,
+.qb-graph .qb-main::after {
   content: "";
   position: absolute;
-  inset: -3px;
   pointer-events: none;
-  background:
-    linear-gradient(135deg, var(--qb-frame) 50%, transparent 51%) top left,
-    linear-gradient(225deg, var(--qb-frame) 50%, transparent 51%) top right,
-    linear-gradient(45deg, var(--qb-frame) 50%, transparent 51%) bottom left,
-    linear-gradient(315deg, var(--qb-frame) 50%, transparent 51%) bottom right;
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
+  clip-path: var(--qb-pixel-frame);
 }
-.qb-graph .qb-node.qb-unlocked { background: #111; }
-.qb-graph .qb-node.qb-done { background: #294331; }
-.qb-graph .qb-node.qb-unclaimed { background: #133e41; }
+.qb-graph .qb-main::before {
+  inset: -3px;
+  background: #111418;
+  z-index: -2;
+}
+.qb-graph .qb-main::after {
+  inset: -2px;
+  background: var(--qb-fill);
+  box-shadow: inset 0 0 0 4px var(--qb-frame);
+  z-index: -1;
+}
+.qb-graph .qb-node.qb-unlocked { --qb-fill: #111; }
+.qb-graph .qb-node.qb-done { --qb-fill: #294331; }
+.qb-graph .qb-node.qb-unclaimed { --qb-fill: #133e41; }
 .qb-graph .qb-node img { width: 75%; height: 75%; object-fit: contain; image-rendering: pixelated; }
 .qb-graph .qb-node > .qb-node-hit {
   display: grid;
