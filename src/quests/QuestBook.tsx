@@ -6,7 +6,7 @@ import type { QuestAction } from "../lan/protocol";
 import { readBook } from "./book-data";
 import { createPortal } from "react-dom";
 import { BookOpen, Eye, EyeOff } from "lucide-react";
-import { Background, BaseEdge, ControlButton, Controls, Handle, MarkerType, Position, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
+import { Background, BaseEdge, ControlButton, Controls, Handle, Position, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
 import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
 import { canCheckQuest, huntTarget, claimQuest, completeQuest, confirmQuestReading, questCraftCount, questItemCount, questResource, supportsQuestTask } from "./runtime";
 import { questUnlocked, useQuestProgress } from "./progress";
@@ -91,9 +91,35 @@ function QuestNode({ data }: NodeProps<QuestGraphNode>) {
 }
 const nodeTypes = { quest: QuestNode };
 
-type QuestEdge = Edge<{ path: string }>;
-function QuestArrow({ id, data, markerEnd, style }: EdgeProps<QuestEdge>) {
-  return data ? <BaseEdge id={id} path={data.path} markerEnd={markerEnd} style={style} interactionWidth={0} /> : null;
+type QuestEdge = Edge<{
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  main: boolean;
+  color: string;
+}>;
+function QuestArrow({ id, data }: EdgeProps<QuestEdge>) {
+  if (!data) return null;
+  const { from, to, main, color } = data;
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+  const width = main ? 7 : 3.5;
+  const spacing = main ? 17 : 12;
+  const count = Math.max(1, Math.floor(length / spacing));
+  const depth = Math.min(width * 0.65, length / (count * 4));
+  const chevrons = Array.from({ length: count }, (_, index) => {
+    const x = length * (index + 0.5) / count;
+    return `M${x - depth},${-width / 2} L${x},0 L${x - depth},${width / 2}`;
+  }).join(" ");
+  return (
+    <>
+      <BaseEdge id={id} path={`M ${from.x},${from.y} L ${to.x},${to.y}`}
+        style={{ stroke: color, strokeWidth: width }} interactionWidth={0} />
+      <path d={chevrons} transform={`translate(${from.x} ${from.y}) rotate(${angle})`}
+        stroke="#111418" strokeOpacity={0.45} strokeWidth={main ? 1.5 : 1}
+        fill="none" pointerEvents="none" aria-hidden="true" />
+    </>
+  );
 }
 const edgeTypes = { questArrow: QuestArrow };
 
@@ -169,13 +195,12 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select
         if (!dx && !dy) continue;
         const from = edgePoint(source, dx, dy);
         const to = edgePoint(placement, -dx, -dy);
-        const color = quest.main && chapter.quests[parent]?.main ? "#a48b45" : "#68717d";
+        const main = !!(quest.main && chapter.quests[parent]?.main);
+        const color = main ? "#a48b45" : "#68717d";
         edges.push({
           id: `${source.nodeId}:${placement.nodeId}`, source: source.nodeId, target: placement.nodeId,
           type: "questArrow",
-          data: { path: `M ${from.x},${from.y} L ${to.x},${to.y}` },
-          markerEnd: { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
-          style: { stroke: color },
+          data: { from, to, main, color },
         });
       }
     }
