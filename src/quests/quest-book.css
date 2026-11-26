@@ -82,38 +82,22 @@
 .qb-graph .qb-node.selected { --qb-frame: #f1c15e; }
 .qb-graph .qb-node.qb-side { border-radius: 5px; }
 .qb-graph .react-flow__node.qb-main {
-  --qb-pixel-frame: polygon(
-    0 0, 8% 0, 8% 3%, 12% 3%, 12% 6%, 21% 6%, 21% 2%,
-    79% 2%, 79% 6%, 88% 6%, 88% 3%, 92% 3%, 92% 0, 100% 0,
-    100% 8%, 97% 8%, 97% 12%, 94% 12%, 94% 21%, 98% 21%,
-    98% 79%, 94% 79%, 94% 88%, 97% 88%, 97% 92%, 100% 92%, 100% 100%,
-    92% 100%, 92% 97%, 88% 97%, 88% 94%, 79% 94%, 79% 98%,
-    21% 98%, 21% 94%, 12% 94%, 12% 97%, 8% 97%, 8% 100%, 0 100%,
-    0 92%, 3% 92%, 3% 88%, 6% 88%, 6% 79%, 2% 79%,
-    2% 21%, 6% 21%, 6% 12%, 3% 12%, 3% 8%, 0 8%
-  );
-  isolation: isolate;
   border: 0;
-  background: #111418;
-  clip-path: var(--qb-pixel-frame);
+  background: transparent;
 }
-.qb-graph .qb-main::before,
-.qb-graph .qb-main::after {
-  content: "";
+.qb-graph .qb-main-frame {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  clip-path: var(--qb-pixel-frame);
+  shape-rendering: crispEdges;
+  fill: var(--qb-fill);
+  stroke: var(--qb-frame);
+  stroke-width: 2;
+  stroke-linejoin: miter;
 }
-.qb-graph .qb-main::before {
-  inset: 1px;
-  background: var(--qb-frame);
-  z-index: -2;
-}
-.qb-graph .qb-main::after {
-  inset: 2px;
-  background: var(--qb-fill);
-  z-index: -1;
-}
+.qb-graph .qb-main .qb-node-hit img { position: relative; }
 .qb-graph .qb-node.qb-unlocked { --qb-fill: #111; }
 .qb-graph .qb-node.qb-done { --qb-fill: #294331; }
 .qb-graph .qb-node.qb-unclaimed { --qb-fill: #133e41; }
