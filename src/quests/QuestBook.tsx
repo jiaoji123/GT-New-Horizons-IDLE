@@ -14,9 +14,11 @@ import { resourceLabel } from "../items/types";
 import { useInventory } from "../inventory/store";
 import type { Placement, QuestChapter, QuestEntry, QuestIndex, QuestItem } from "./types";
 import overrides from "./icon-overrides.json";
+import requirementTypes from "./requirement-types.json";
 import "./quest-book.css";
 
 const iconOverrides: Readonly<Record<string, string | undefined>> = overrides;
+const edgeTypesByQuest: Readonly<Record<string, Readonly<Record<string, string>>>> = requirementTypes;
 const LAST_CHAPTER_KEY = "fzgtnh-base.quest-book.last-chapter.v1";
 const labels: Record<string, string> = {
   retrieval: "持有物品",
@@ -95,6 +97,7 @@ type QuestEdge = Edge<{
   from: { x: number; y: number };
   to: { x: number; y: number };
   main: boolean;
+  implicit: boolean;
   color: string;
 }>;
 function QuestArrow({ id, data }: EdgeProps<QuestEdge>) {
@@ -123,16 +126,32 @@ function QuestArrow({ id, data }: EdgeProps<QuestEdge>) {
 }
 const edgeTypes = { questArrow: QuestArrow };
 
-function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select, closeDetails }: {
+function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, showImplicit, toggleImplicit, select, closeDetails }: {
   chapter: QuestChapter;
   selected?: string;
   focus?: string;
   hideLocked: boolean;
   toggleLocked: () => void;
+  showImplicit: boolean;
+  toggleImplicit: () => void;
   closeDetails: () => void;
   select: (id: string) => void;
 }) {
   const progress = useQuestProgress();
+  const [hoveredNode, setHoveredNode] = useState<string>();
+  const [shiftHeld, setShiftHeld] = useState(false);
+  useEffect(() => {
+    const trackShift = (event: KeyboardEvent) => setShiftHeld(event.shiftKey);
+    const clearShift = () => setShiftHeld(false);
+    window.addEventListener("keydown", trackShift, true);
+    window.addEventListener("keyup", trackShift, true);
+    window.addEventListener("blur", clearShift);
+    return () => {
+      window.removeEventListener("keydown", trackShift, true);
+      window.removeEventListener("keyup", trackShift, true);
+      window.removeEventListener("blur", clearShift);
+    };
+  }, []);
   const { setCenter } = useReactFlow<QuestGraphNode>();
   const initialized = useNodesInitialized();
   useEffect(() => {
@@ -180,6 +199,8 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select
         ariaLabel: quest.title,
       });
       for (const parent of quest.parents) {
+        const requirementType = edgeTypesByQuest[quest.id]?.[parent];
+        if (requirementType === "hidden") continue;
         const source = placements.get(parent)?.[0];
         if (!source) continue;
         const dx = placement.x + placement.width / 2 - source.x - source.width / 2;
@@ -192,19 +213,32 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select
         edges.push({
           id: `${source.nodeId}:${placement.nodeId}`, source: source.nodeId, target: placement.nodeId,
           type: "questArrow",
-          data: { from, to, main, color },
+          data: { from, to, main, color, implicit: requirementType === "implicit" },
         });
       }
     }
     return { nodes, edges };
   }, [chapter, selected, progress.completed, progress.claimed, hideLocked]);
+  const visibleEdges = useMemo(() => showImplicit || shiftHeld ? edges : edges.filter((edge) =>
+    !edge.data?.implicit || edge.source === hoveredNode || edge.target === hoveredNode
+  ), [edges, showImplicit, shiftHeld, hoveredNode]);
   return (
-    <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} zoomOnScroll panOnScroll={false} fitView fitViewOptions={{ padding: 0.14, maxZoom: 1.6 }}
+    <ReactFlow nodes={nodes} edges={visibleEdges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} zoomOnScroll panOnScroll={false} fitView fitViewOptions={{ padding: 0.14, maxZoom: 1.6 }}
       minZoom={0.02} maxZoom={3} nodesDraggable={false} nodesConnectable={false}
       nodesFocusable={false} elementsSelectable={false} deleteKeyCode={null}
+      onNodeMouseEnter={(_, node) => setHoveredNode(node.id)} onNodeMouseLeave={() => setHoveredNode(undefined)}
       onPaneClick={closeDetails} onNodeClick={(_, node) => select(node.data.questId)} proOptions={{ hideAttribution: true }}>
       <Background gap={20} />
       <Controls showInteractive={false} position="bottom-left">
+        <ControlButton className="qb-implicit-lines" aria-pressed={showImplicit}
+          aria-label={showImplicit ? "隐藏隐式前置连线" : "始终显示隐式前置连线"}
+          title={showImplicit ? "隐藏隐式前置连线" : "始终显示隐式前置连线"} onClick={toggleImplicit}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M5 5Q12 1 19 5M2 13Q12 2 22 13Q12 24 2 13Z" />
+            <circle cx="12" cy="13" r="3" />
+            {!showImplicit && <path d="M3 21L21 3" />}
+          </svg>
+        </ControlButton>
         <ControlButton className="qb-hide-locked" aria-pressed={hideLocked}
           aria-label={hideLocked ? "显示锁定任务" : "隐藏锁定任务"}
           title={hideLocked ? "显示锁定任务" : "隐藏锁定任务"} onClick={toggleLocked}>
@@ -225,6 +259,7 @@ export function QuestBook({ close, container = document.body }: { close: () => v
   const [focus, setFocus] = useState<string>();
   const [search, setSearch] = useState("");
   const [hideLocked, setHideLocked] = useState(false);
+  const [showImplicit, setShowImplicit] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [rewardSelection, setRewardSelection] = useState<{ questId: string; choices: Record<number, number> }>();
@@ -330,6 +365,7 @@ export function QuestBook({ close, container = document.body }: { close: () => v
               <ReactFlowProvider key={chapterId}>
                 <QuestGraph chapter={chapter} selected={selected} focus={focus} hideLocked={hideLocked} select={choose}
                   toggleLocked={() => setHideLocked((value) => !value)}
+                  showImplicit={showImplicit} toggleImplicit={() => setShowImplicit((value) => !value)}
                   closeDetails={() => setSelected(undefined)} />
               </ReactFlowProvider>
             ) : <p>正在读取任务书…</p>}

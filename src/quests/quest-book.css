@@ -50,7 +50,8 @@
 .qb-nav button { text-align: left; }
 .qb-graph .react-flow__controls { display: flex; flex-direction: column; }
 .qb-graph .react-flow__controls .qb-hide-locked { order: -1; padding: 0; }
-.qb-graph .react-flow__controls .qb-hide-locked svg { fill: none; stroke: currentColor; }
+.qb-graph .react-flow__controls .qb-implicit-lines { order: -2; padding: 0; }
+.qb-graph .react-flow__controls :is(.qb-hide-locked, .qb-implicit-lines) svg { fill: none; stroke: currentColor; }
 .qb-details {
   position: absolute;
   inset: 0;

@@ -33,3 +33,5 @@
 - `tools/import-questbook.py` 从客户端 ZIP 和本地资源索引生成带审计结果的任务数据。参数顺序为客户端 ZIP、资源索引 gzip，输出默认放在 `public/questbook`。
 - `public/questbook` 约 3.0 MB，入口首次打开才载入索引，章节按需读取。图标使用共享本地资源。
 - `src/quests` 包含任务书界面、进度和首批规则。存档接入在 `src/saves`，工作台合成事件在 `src/recipes/crafting/CraftButton.tsx`。
+
+前置关系类型由 tools/import-quest-edge-types.py 从 GTNH 2.9.0 正式版 Better Questing 数据按两个任务 ID 对补。RC-2 任务书已有的关系中匹配 400 条隐式、53 条隐藏，未匹配 0 条。枚举与渲染见 [Better Questing 源码](https://github.com/GTNewHorizons/BetterQuesting/blob/master/src/main/java/betterquesting/api2/client/gui/panels/lists/CanvasQuestLine.java#L385-L431)。
