@@ -152,7 +152,7 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select
         // The chapter already supplies dimensions. Keep the hit target visible during node updates.
         width: placement.width,
         height: placement.height,
-        className: `qb-node qb-${state} nopan`,
+        className: `qb-node qb-${state} ${quest.main ? "qb-main" : "qb-side"} nopan`,
         data: { questId: quest.id, label: (
           <button type="button" className="qb-node-hit" title={quest.title} aria-label={quest.title}>
             {iconPath ? <img src={iconPath} alt="" draggable={false} /> : "?"}

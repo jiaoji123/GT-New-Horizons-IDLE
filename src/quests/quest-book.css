@@ -74,10 +74,25 @@
   background: #282c32;
   color: #c7ced9;
   box-sizing: border-box;
-  border: 1px solid #657080;
+  --qb-frame: #657080;
+  border: 1px solid var(--qb-frame);
   cursor: pointer;
 }
-.qb-graph .qb-node.selected { border-color: #f1c15e; }
+.qb-graph .qb-node.selected { --qb-frame: #f1c15e; }
+.qb-graph .qb-node.qb-side { border-radius: 5px; }
+.qb-graph .qb-node.qb-main::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, var(--qb-frame) 50%, transparent 51%) top left,
+    linear-gradient(225deg, var(--qb-frame) 50%, transparent 51%) top right,
+    linear-gradient(45deg, var(--qb-frame) 50%, transparent 51%) bottom left,
+    linear-gradient(315deg, var(--qb-frame) 50%, transparent 51%) bottom right;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
 .qb-graph .qb-node.qb-unlocked { background: #111; }
 .qb-graph .qb-node.qb-done { background: #294331; }
 .qb-graph .qb-node.qb-unclaimed { background: #133e41; }
