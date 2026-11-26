@@ -17,23 +17,7 @@ npm start
 
 ## 代码入口
 
-- src/app 与 src/home 管标题、导航及 Home 工厂清单。
-- src/factory 管画布、机器、物流、供电、容器、农业和资源卡。
-- src/exploration 管地图、群系、角色、战斗、生物与采集。
-- src/ae、src/inventory、src/items、src/recipes 提供跨界面的系统。
-- src/saves 与 src/lan 管存档和局域网。
-- server/resources、server/recipes、server/lan 提供资源、配方和联机接口。
-- src/original/routing 内保存运行需要的原规划器路由与整理实现。规则再生成等个别开发工具仍需明确提供对应上游输入，游戏运行使用已经导入的规则。
-
-参见 [开发指南](项目开发指南.md)、[交接](HANDOFF.md) 和 [待办](docs/待办与待完善项.md)。迁移前交接记录包含历史路径。
-
-## 独立目录验收
-
-- 从独立目录执行 npm ci、npm run verify:data 和 npm run build。
-- 本地生产服务返回首页、工作台资源与两个不同的配方分页。
-- 图标索引包含 104971 个图标，抽查 5 个分卷各一张图，HTTP 响应和字节长度均通过。原资源索引引用的 rendered 图标已全部命中包索引。
-- 用无头 Chrome 的临时档案创建存档、进入 Home 与工厂画布，无未捕获页面错误。
-- 此轮覆盖迁移启动链路、数据读取和界面入口。存量玩家档、复杂生产行为、联机和便携打包需各自进一步验收。
+按功能和修改场景查找源码，请看 [代码索引](代码索引.md)。开发流程见 [项目开发指南](项目开发指南.md)，当前实现和未完成事项见 [交接记录](HANDOFF.md) 与 [待办](docs/待办与待完善项.md)。
 
 ## 项目来源
 
