@@ -40,6 +40,7 @@ import { resourceLabel, slotKey, type IndexedResource } from "../../items/types"
 import { isEditableKeyboardTarget } from "../../original/keyboard";
 import { ChromeMenu, chromeAnchorOf, type ChromeAnchor } from "../../items/chrome/ChromeMenu";
 import type { LookupHandlers } from "./LookupRow";
+import { findLootTabs, isLootMap, lootPageSize, LootResults } from "./LootResults";
 import "./recipes.css";
 const EMPTY: RecipeAnswer = { recipes: [], total: 0, map: "", maps: [], catalysts: [] };
 const mapNames: Readonly<Record<string, string>> = recipeMapNames;
@@ -105,8 +106,11 @@ function BrowserWindow() {
     [machineTarget, patternTarget, cropQuery, workbench]);
   const explicitCropMap = query.map === CROP_BREEDING_MAP || query.map === ALTERNATE_SEED_MAP ||
     query.map === CROP_POOL_MAP || query.map === CROP_HARVEST_MAP;
-  const recipeMap = explicitCropMap ? undefined : query.map;
-  const ordinaryPage = explicitCropMap ? 0 : query.page;
+  const lootTabs = useMemo(() => machineTarget || patternTarget || workbench ? [] : findLootTabs(cropQuery),
+    [machineTarget, patternTarget, workbench, cropQuery]);
+  const explicitLoot = isLootMap(query.map);
+  const recipeMap = explicitCropMap || explicitLoot ? undefined : query.map;
+  const ordinaryPage = explicitCropMap || explicitLoot ? 0 : query.page;
   const { getNode, setNodes, setEdges } = useReactFlow<BoardNode, Wire>();
   const [selectionError, setSelectionError] = useState("");
   const [dropRole, setDropRole] = useState<Role | null>(null);
@@ -394,17 +398,21 @@ function BrowserWindow() {
       });
     return () => controller.abort();
   }, [requestKey, retry]);
-  const resultCount = breedingPreview ? breedingResults.length : alternateSeedView ? alternateSeedResults.length :
+  const loot = lootTabs.find((tab) => tab.id === query.map) ??
+    (noOrdinaryMap && !cropMap ? lootTabs.find((tab) => tab.count > 0) : undefined);
+  const specialMap = loot?.id ?? cropMap;
+  const lootSize = loot ? lootPageSize(loot.id) : PAGE_SIZE;
+  const resultCount = loot ? loot.count : breedingPreview ? breedingResults.length : alternateSeedView ? alternateSeedResults.length :
     poolView ? pools.length : harvestView ? harvests.length : answer.total;
-  const pageCount = Math.max(1, Math.ceil(resultCount / (alternateSeedView ? alternatePageSize : PAGE_SIZE)));
-  const visiblePage = alternateSeedView ? Math.min(query.page, pageCount - 1) : query.page;
+  const pageCount = Math.max(1, Math.ceil(resultCount / (alternateSeedView ? alternatePageSize : lootSize)));
+  const visiblePage = alternateSeedView || loot ? Math.min(query.page, pageCount - 1) : query.page;
   const turn = useCallback(
     (step: number) => {
       if (pageCount < 2) return;
-      patchBrowserQuery({ ...(cropMap ? { map: cropMap } : {}),
+      patchBrowserQuery({ ...(specialMap ? { map: specialMap } : {}),
         page: (visiblePage + step + pageCount) % pageCount });
     },
-    [cropMap, visiblePage, pageCount],
+    [specialMap, visiblePage, pageCount],
   );
   const browse = useCallback((r: ResourceAmount, mode: "recipes" | "uses") => {
     hover.current = undefined;
@@ -506,10 +514,10 @@ function BrowserWindow() {
     if (showAlternateSeedTab) cropMaps.push({ ...cropBreedingTab, id: ALTERNATE_SEED_MAP, count: alternateSeedResults.length });
     if (pools.length || poolView) cropMaps.push({ ...cropBreedingTab, id: CROP_POOL_MAP, count: pools.length });
     if (harvests.length || harvestView) cropMaps.push({ ...cropBreedingTab, id: CROP_HARVEST_MAP, count: harvests.length });
-    return [...cropMaps, ...sorted];
+    return [...cropMaps, ...lootTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length), ...sorted];
   }, [answer.maps, alternateSeedResults.length, breedingResults.length, harvests.length, harvestView,
-    pools.length, poolView, showAlternateSeedTab, showBreedingTab]);
-  const activeMap = cropMap ?? answer.map;
+    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, query.map, query.clauses.length]);
+  const activeMap = specialMap ?? answer.map;
   const mapIndex = maps.findIndex((m) => m.id === activeMap);
   const tabPageCount = Math.max(1, Math.ceil(maps.length / tabsPerPage));
   const visibleTabs = maps.slice(
@@ -769,7 +777,7 @@ function BrowserWindow() {
           </div>
           <div className="nrw-body">
             <div className="nrw-machines" aria-label="适用机器">
-              {(cropMap ? [cropBreedingTab.icon] : answer.catalysts).map((r) => cropMap ? (
+              {(loot ? [] : cropMap ? [cropBreedingTab.icon] : answer.catalysts).map((r) => cropMap ? (
                 <span key={r.id} className="nrw-catalyst nrw-art" title={resourceLabel(r)}>
                   <ResourceArt resource={r} />
                 </span>
@@ -806,7 +814,9 @@ function BrowserWindow() {
                 }
               }}
             >
-              {breedingPreview ? (
+              {loot ? (
+                <LootResults handlers={handlers} rows={loot.rows.slice(visiblePage * lootSize, (visiblePage + 1) * lootSize)} />
+              ) : breedingPreview ? (
                 <CropBreedingResults handlers={handlers}
                   recipes={breedingResults.slice(query.page * PAGE_SIZE, (query.page + 1) * PAGE_SIZE)} />
               ) : alternateSeedView ? (

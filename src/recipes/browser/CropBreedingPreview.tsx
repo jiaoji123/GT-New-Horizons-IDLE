@@ -19,9 +19,9 @@ export const cropBreedingTab = {
 };
 const parentAreas = ["left", "right", "outer-left", "outer-right"];
 
-export function CropRecipeSlot({ area, label, resources, handlers, paused = false, count = 1, chance }: {
+export function CropRecipeSlot({ area, label, resources, handlers, paused = false, count = 1, chance, extra }: {
   area?: string; label: string; resources: IndexedResource[]; handlers: LookupHandlers;
-  paused?: boolean; count?: number; chance?: number;
+  paused?: boolean; count?: number; chance?: number; extra?: string[];
 }) {
   const [hover, setHover] = useState<{ x: number; y: number }>();
   const [index, setIndex] = useState(0);
@@ -61,7 +61,7 @@ export function CropRecipeSlot({ area, label, resources, handlers, paused = fals
     </button>
     {resource && name && hover && <McFloatingTip {...hover}
       lines={itemTipLines({ name, id: resource.id, tooltip: resource.tooltip,
-        extra: resources.length > 1 ? [`可用方块 ${index + 1}/${resources.length}`] : undefined })} />}
+        extra: extra ?? (resources.length > 1 ? [`可用方块 ${index + 1}/${resources.length}`] : undefined) })} />}
   </div>;
 }
 

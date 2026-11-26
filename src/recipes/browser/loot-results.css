@@ -1,0 +1,29 @@
+.nrw-grid.loot-results {
+  grid-template-columns: minmax(0, max-content);
+}
+.loot-pool {
+  min-width: 0;
+  padding: 8px;
+}
+.loot-pool-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.loot-pool-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.loot-pool .crop-breeding-slot {
+  width: 36px;
+  height: 36px;
+}
+
+
+.loot-pool .crop-breeding-slot > .nrw-slot {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
