@@ -123,14 +123,6 @@ function QuestArrow({ id, data }: EdgeProps<QuestEdge>) {
 }
 const edgeTypes = { questArrow: QuestArrow };
 
-function edgePoint(node: Placement, dx: number, dy: number) {
-  const distance = 1 / Math.max(Math.abs(dx) / (node.width / 2), Math.abs(dy) / (node.height / 2));
-  return {
-    x: node.x + node.width / 2 + dx * distance,
-    y: node.y + node.height / 2 + dy * distance,
-  };
-}
-
 function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select, closeDetails }: {
   chapter: QuestChapter;
   selected?: string;
@@ -193,8 +185,8 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select
         const dx = placement.x + placement.width / 2 - source.x - source.width / 2;
         const dy = placement.y + placement.height / 2 - source.y - source.height / 2;
         if (!dx && !dy) continue;
-        const from = edgePoint(source, dx, dy);
-        const to = edgePoint(placement, -dx, -dy);
+        const from = { x: source.x + source.width / 2, y: source.y + source.height / 2 };
+        const to = { x: placement.x + placement.width / 2, y: placement.y + placement.height / 2 };
         const main = !!(quest.main && chapter.quests[parent]?.main);
         const color = main ? "#a48b45" : "#68717d";
         edges.push({
