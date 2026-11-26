@@ -155,11 +155,6 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select
         className: `qb-node qb-${state} ${quest.main ? "qb-main" : "qb-side"} nopan`,
         data: { questId: quest.id, label: (
           <button type="button" className="qb-node-hit" title={quest.title} aria-label={quest.title}>
-            {quest.main && (
-              <svg className="qb-main-frame" viewBox="0 0 32 32" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 2H4V3H6V4H8V3H24V4H26V3H28V2H30V4H29V6H28V8H29V24H28V26H29V28H30V30H28V29H26V28H24V29H8V28H6V29H4V30H2V28H3V26H4V24H3V8H4V6H3V4H2Z" />
-              </svg>
-            )}
             {iconPath ? <img src={iconPath} alt="" draggable={false} /> : "?"}
           </button>
         ) },
