@@ -33,7 +33,7 @@ import { chestById } from "../containers/chests/chests";
 import { MAX_MACHINE_COPIES, validMachinePatterns } from "../../ae/crafting/machine-patterns";
 import { validAssembler } from "../../ae/crafting/assembler";
 import { validAE } from "../../ae/storage/model";
-import { validLootPrizes } from "../containers/loot/loot-card";
+import { LOOT_CARD_LIFETIME_MS, validLootPrizes } from "../containers/loot/loot-card";
 const KEY = "fzgtnh-base.board.v1";
 const validChest = (chestId: unknown, slots: unknown) => {
   if (typeof chestId !== "string" || !Array.isArray(slots)) return false;
@@ -119,7 +119,14 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
     };
     const migrated = migratePowerDevices(value);
     if (!migrated) return null;
-    value = migrated;
+    const now = Date.now();
+    value = { ...migrated, nodes: migrated.nodes.flatMap<BoardNode>((node) => {
+      if (node.type !== "loot") return [node];
+      if (node.data?.expiresAt === undefined && node.data) {
+        return [{ ...node, data: { ...node.data, expiresAt: now + LOOT_CARD_LIFETIME_MS } }];
+      }
+      return typeof node.data?.expiresAt === "number" && node.data.expiresAt <= now ? [] : [node];
+    }) };
     // A stored plant is rebuilt against its current drop table, so a save from before a drop changed still loads.
     // A stored pack gains the fields its card gained later (the power port), so older packs still load too.
     value = {
@@ -296,7 +303,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
                           : n.type === "ae"
                             ? validAE(n.data.ae)
                           : n.type === "loot"
-                            ? validLootPrizes(n.data.prizes)
+                            ? validLootPrizes(n.data.prizes) && Number.isSafeInteger(n.data.expiresAt) && n.data.expiresAt > 0
                           : n.type === "chest"
                             ? validChest(n.data.chestId, n.data.slots) &&
                               (n.data.routing === undefined || validChestRouting(n.data.routing))

@@ -1,5 +1,5 @@
 import { ArrowDownToLine } from "lucide-react";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory } from "../../../inventory/store";
 import { LanGuestActions } from "../../../lan/guest-actions";
@@ -13,6 +13,13 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
   const guest = useContext(LanGuestActions);
   const { getNode, setNodes } = useReactFlow<BoardNode>();
   const [notice, setNotice] = useState("");
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const remaining = Math.max(0, Math.ceil((data.expiresAt - now) / 1000));
+  const countdown = Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
   const take = (slot?: number) => {
     setNotice("");
     if (getInventory().held) {
@@ -41,9 +48,10 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
       return result.prizes.length ? [{ ...current, data: { ...current.data, prizes: result.prizes } }] : [];
     }));
   };
+  if (remaining === 0) return null;
   return <div className="cc-card base-empty-card chest-card loot-card" data-chest-inline=""
     data-selected={selected ? "" : undefined}>
-    <div className="cc-head card-drag"><span className="cc-name">{data.title}</span>
+    <div className="cc-head card-drag"><span className="cc-name">{data.title} <span className="loot-countdown" title="剩余时间">{countdown}</span></span>
       <button type="button" className="cc-key loot-take-all nodrag nopan"
         title="一键取出" aria-label="一键取出" onClick={(event) => { event.stopPropagation(); take(); }}>
         <ArrowDownToLine size={14} aria-hidden />

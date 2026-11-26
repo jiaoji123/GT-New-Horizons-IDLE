@@ -9,3 +9,9 @@
 .loot-card .loot-take-all::before {
   content: none;
 }
+
+.loot-card .loot-countdown {
+  margin-left: 5px;
+  color: var(--cc-muted);
+  font-variant-numeric: tabular-nums;
+}

@@ -300,6 +300,25 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const setNodes = useCallback<typeof writeNodes>((update) => {
     if (!guest) writeNodes(current => measurePerformance("publication", () => typeof update === "function" ? update(current) : update));
   }, [guest, writeNodes]);
+  const nextLootExpiry = useMemo(() => nodes.reduce((next, node) =>
+    node.type === "loot" ? Math.min(next, node.data.expiresAt) : next, Infinity), [nodes]);
+  useEffect(() => {
+    if (guest || !Number.isFinite(nextLootExpiry)) return;
+    const expire = () => {
+      const now = Date.now();
+      if (now < nextLootExpiry) {
+        schedule();
+        return;
+      }
+      setNodes((current) => current.filter((node) => node.type !== "loot" || node.data.expiresAt > now));
+    };
+    let timer: number;
+    const schedule = () => {
+      timer = window.setTimeout(expire, Math.min(2_147_483_647, Math.max(0, nextLootExpiry - Date.now())));
+    };
+    schedule();
+    return () => window.clearTimeout(timer);
+  }, [guest, nextLootExpiry, setNodes]);
   const setEdges = useCallback<typeof writeEdges>((update) => {
     if (!guest) writeEdges(current => measurePerformance("publication", () => typeof update === "function" ? update(current) : update));
   }, [guest, writeEdges]);

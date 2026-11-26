@@ -3,7 +3,9 @@ import type { Inventory, Stack } from "../../../inventory/model";
 import { insertStack } from "../../../recipes/crafting/craft";
 import { rollLootBag } from "../../../inventory/loot-bag";
 
-export type LootNode = Node<{ title: string; prizes: Stack[] }, "loot"> & { board?: string };
+export const LOOT_CARD_LIFETIME_MS = 5 * 60 * 1000;
+
+export type LootNode = Node<{ title: string; prizes: Stack[]; expiresAt: number }, "loot"> & { board?: string };
 
 export function openHeldLootBag(inventory: Inventory, position: XYPosition, board?: string) {
   const held = inventory.held;
@@ -22,7 +24,7 @@ export function openHeldLootBag(inventory: Inventory, position: XYPosition, boar
     position,
     ...(board ? { board } : {}),
     dragHandle: ".card-drag",
-    data: { title: "战利品", prizes },
+    data: { title: "战利品", prizes, expiresAt: Date.now() + LOOT_CARD_LIFETIME_MS },
   };
   return {
     node,
@@ -31,7 +33,7 @@ export function openHeldLootBag(inventory: Inventory, position: XYPosition, boar
 }
 
 export function takeLootPrize(node: LootNode, inventory: Inventory, index: number) {
-  if (inventory.held || !Number.isSafeInteger(index) || index < 0) return;
+  if (node.data.expiresAt <= Date.now() || inventory.held || !Number.isSafeInteger(index) || index < 0) return;
   const prize = node.data.prizes[index];
   if (!prize) return;
   const prizes = node.data.prizes.filter((_, slot) => slot !== index);
@@ -39,7 +41,7 @@ export function takeLootPrize(node: LootNode, inventory: Inventory, index: numbe
 }
 
 export function takeAllLootPrizes(node: LootNode, inventory: Inventory) {
-  if (inventory.held) return;
+  if (node.data.expiresAt <= Date.now() || inventory.held) return;
   const next = { ...inventory, slots: inventory.slots.slice() };
   for (const prize of node.data.prizes)
     if (!insertStack(next, { ...prize.resource, amount: prize.count })) return;
