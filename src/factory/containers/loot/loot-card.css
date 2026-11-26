@@ -1,0 +1,11 @@
+.loot-card .chest-inline-content {
+  align-items: flex-start;
+}
+.loot-card .loot-take-all {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+}
+.loot-card .loot-take-all::before {
+  content: none;
+}

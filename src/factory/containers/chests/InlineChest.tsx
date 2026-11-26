@@ -85,14 +85,14 @@ export function InlineChest({ id, slots, onSlots, onTake }: InlineChestProps) {
 
   return <div className="chest-grid chest-inline-grid nodrag nopan"
     style={{ gridTemplateColumns: "repeat(" + chestGridColumns(slots.length) + ", 36px)" }}
-    onDoubleClick={(event) => event.stopPropagation()} onContextMenu={(event) => {
+    onDoubleClick={(event) => event.stopPropagation()} onContextMenu={onTake ? undefined : (event) => {
       event.preventDefault();
       event.stopPropagation();
     }}>
     {slots.map((item, index) => <button key={index} type="button" className="inventory-slot chest-slot"
       aria-label={item ? resourceLabel(item.resource) + " ×" + item.count : "空格 " + (index + 1)}
       onPointerDown={(event) => {
-        if (!event.isPrimary || (event.button !== 0 && event.button !== 2)) return;
+        if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || onTake))) return;
         event.preventDefault();
         event.stopPropagation();
         if (onTake) {

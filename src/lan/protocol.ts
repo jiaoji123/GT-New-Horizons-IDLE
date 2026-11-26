@@ -42,6 +42,7 @@ export type LanCommand =
   | { type: "move"; id: string; x: number; y: number }
   | { type: "place"; itemId?: string; free?: boolean; board?: string; x: number; y: number }
   | { type: "loot-open"; board?: string; x: number; y: number }
+  | { type: "loot-take-all"; id: string }
   | { type: "loot-take"; id: string; slot: number }
   | { type: "place-chest"; chestId: string; fromHand?: boolean; board?: string; x: number; y: number }
   | { type: "harvest-output"; id: string; resourceId: string; right: boolean }

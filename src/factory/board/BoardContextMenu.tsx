@@ -109,6 +109,11 @@ export function BoardContextMenu({
           <MenuRow label="打包所选" disabled={!selectedCount} onClick={packSelection} />
           {!guest && <MenuRow label="背景" onClick={() => setChoosingBackground(true)} />}
         </>
+      ) : node?.type === "loot" ? (
+        <MenuRow label="删除" danger onClick={() => {
+          void deleteElements({ nodes: [{ id: node.id }] });
+          onClose();
+        }} />
       ) : (
         <>
           <MenuRow label="复制节点" onClick={onClose} />

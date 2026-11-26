@@ -290,7 +290,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         ...node.data,
         ae: { ...node.data.ae, links: node.data.ae.links.map((link) => ({ ...link, power: "off" as const })) },
       } : undefined;
-      return { ...node, ...(data ? { data } : {}), selected: false, dragHandle: node.type === "loot" ? ".card-drag" : undefined } as BoardNode;
+      return { ...node, ...(data ? { data } : {}), selected: false,
+        ...(node.type === "loot" ? { deletable: true, dragHandle: ".card-drag" } : { dragHandle: undefined }) } as BoardNode;
     });
     return guest ? initialNodes : refreshFactories(initialNodes, saved?.edges ?? [], aeTargetIds(initialNodes));
   });
@@ -1885,10 +1886,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 if (choice) placeMachine(choice, { x: event.clientX, y: event.clientY }, false, source);
               }}
               onPaneContextMenu={(event) => showMenu(event, "pane")}
-              onNodeContextMenu={(event, node) => {
-                if (node.type === "loot") { event.preventDefault(); return; }
-                showMenu(event, "node", node.id);
-              }}
+              onNodeContextMenu={(event, node) => showMenu(event, "node", node.id)}
               onSelectionContextMenu={(event) => showMenu(event, "pane")}
               proOptions={FLOW_PRO_OPTIONS}
             >

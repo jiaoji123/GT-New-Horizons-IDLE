@@ -1,25 +1,39 @@
-import { useContext } from "react";
+import { ArrowDownToLine } from "lucide-react";
+import { useContext, useState } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory } from "../../../inventory/store";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { BoardNode } from "../../board/node-types";
 import { InlineChest } from "../chests/InlineChest";
-import { takeLootPrize, type LootNode } from "./loot-card";
+import { takeAllLootPrizes, takeLootPrize, type LootNode } from "./loot-card";
 import "../chests/chest-card.css";
+import "./loot-card.css";
 
 export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
   const guest = useContext(LanGuestActions);
   const { getNode, setNodes } = useReactFlow<BoardNode>();
-  const take = (slot: number) => {
-    if (getInventory().held) return;
+  const [notice, setNotice] = useState("");
+  const take = (slot?: number) => {
+    setNotice("");
+    if (getInventory().held) {
+      if (slot === undefined) setNotice("请先放下手上的物品");
+      return;
+    }
     if (guest) {
-      guest({ type: "loot-take", id, slot });
+      if (slot === undefined) guest({ type: "loot-take-all", id }, (accepted) => {
+        if (!accepted) setNotice("未能领取全部战利品");
+      });
+      else guest({ type: "loot-take", id, slot });
       return;
     }
     const node = getNode(id);
     if (node?.type !== "loot" || node.data.prizes !== data.prizes) return;
-    const result = takeLootPrize(node, getInventory(), slot);
-    if (!result) return;
+    const inventory = getInventory();
+    const result = slot === undefined ? takeAllLootPrizes(node, inventory) : takeLootPrize(node, inventory, slot);
+    if (!result) {
+      if (slot === undefined) setNotice("背包空间不足");
+      return;
+    }
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
     setInventory(result.inventory);
     setNodes((nodes) => nodes.flatMap((current) => {
@@ -27,11 +41,17 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
       return result.prizes.length ? [{ ...current, data: { ...current.data, prizes: result.prizes } }] : [];
     }));
   };
-  return <div className="cc-card base-empty-card chest-card" data-chest-inline=""
+  return <div className="cc-card base-empty-card chest-card loot-card" data-chest-inline=""
     data-selected={selected ? "" : undefined}>
-    <div className="cc-head card-drag"><span className="cc-name">{data.title}</span></div>
+    <div className="cc-head card-drag"><span className="cc-name">{data.title}</span>
+      <button type="button" className="cc-key loot-take-all nodrag nopan"
+        title="一键取出" aria-label="一键取出" onClick={(event) => { event.stopPropagation(); take(); }}>
+        <ArrowDownToLine size={14} aria-hidden />
+      </button>
+    </div>
     <div className="cc-pic chest-inline-content">
       <InlineChest id={id} slots={data.prizes} onTake={take} />
+      {notice && <span role="status">{notice}</span>}
     </div>
   </div>;
 }

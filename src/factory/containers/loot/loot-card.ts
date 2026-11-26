@@ -1,5 +1,6 @@
 import type { Node, XYPosition } from "@xyflow/react";
 import type { Inventory, Stack } from "../../../inventory/model";
+import { insertStack } from "../../../recipes/crafting/craft";
 import { rollLootBag } from "../../../inventory/loot-bag";
 
 export type LootNode = Node<{ title: string; prizes: Stack[] }, "loot"> & { board?: string };
@@ -20,7 +21,6 @@ export function openHeldLootBag(inventory: Inventory, position: XYPosition, boar
     type: "loot",
     position,
     ...(board ? { board } : {}),
-    deletable: false,
     dragHandle: ".card-drag",
     data: { title: "战利品", prizes },
   };
@@ -36,6 +36,14 @@ export function takeLootPrize(node: LootNode, inventory: Inventory, index: numbe
   if (!prize) return;
   const prizes = node.data.prizes.filter((_, slot) => slot !== index);
   return { prizes, inventory: { ...inventory, held: prize } };
+}
+
+export function takeAllLootPrizes(node: LootNode, inventory: Inventory) {
+  if (inventory.held) return;
+  const next = { ...inventory, slots: inventory.slots.slice() };
+  for (const prize of node.data.prizes)
+    if (!insertStack(next, { ...prize.resource, amount: prize.count })) return;
+  return { prizes: [], inventory: next };
 }
 
 export function validLootPrizes(prizes: unknown): prizes is Stack[] {

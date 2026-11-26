@@ -156,7 +156,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
             data: { title: node.data.title, tier: node.data.tier, stored: node.data.stored },
           };
         if (node.type === "loot")
-          return { ...base, type: "loot", deletable: false, dragHandle: ".card-drag", data: node.data };
+          return { ...base, type: "loot", dragHandle: ".card-drag", data: node.data };
         if (node.type === "chest")
           return {
             ...base,

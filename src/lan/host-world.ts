@@ -1,4 +1,4 @@
-import { openHeldLootBag, takeLootPrize } from "../factory/containers/loot/loot-card";
+import { openHeldLootBag, takeAllLootPrizes, takeLootPrize } from "../factory/containers/loot/loot-card";
 import { craftedItemKey } from "../items/fortune";
 import { craftFromStation } from "../recipes/station/station";
 import { clickBreedingPlot, debugCropSeed, discardBreedingSeeds, fillBreedingPlots, reclaimBreedingPlots, resizeBreedingField, tillBreedingField } from "../factory/agriculture/breeding/core";
@@ -293,7 +293,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         command.ids.some((id) => typeof id !== "string")) break;
       const ids = new Set(command.ids);
       const pending = board.nodes.filter((node) => ids.has(node.id));
-      if (pending.length !== ids.size || pending.some((node) => node.type === "loot")) break;
+      if (pending.length !== ids.size) break;
       for (let i = 0; i < pending.length; i++) {
         const node = pending[i];
         if (node.type !== "pack") continue;
@@ -314,10 +314,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       });
       return { ...board, nodes, edges: board.edges.filter((wire) => !ids.has(wire.source) && !ids.has(wire.target)), inventory: bag };
     }
+    case "loot-take-all":
     case "loot-take": {
       const node = find(command.id);
       if (node?.type !== "loot") break;
-      const result = takeLootPrize(node, bag, command.slot);
+      const result = command.type === "loot-take-all" ? takeAllLootPrizes(node, bag) : takeLootPrize(node, bag, command.slot);
       if (!result) break;
       return result.prizes.length
         ? replace({ ...node, data: { ...node.data, prizes: result.prizes } }, result.inventory)
