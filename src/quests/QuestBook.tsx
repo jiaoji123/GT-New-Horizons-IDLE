@@ -188,7 +188,7 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, select
         const from = { x: source.x + source.width / 2, y: source.y + source.height / 2 };
         const to = { x: placement.x + placement.width / 2, y: placement.y + placement.height / 2 };
         const main = !!(quest.main && chapter.quests[parent]?.main);
-        const color = main ? "#a48b45" : "#68717d";
+        const color = state === "locked" ? "#68717d" : state === "unlocked" ? "#e9bf48" : "#42bf62";
         edges.push({
           id: `${source.nodeId}:${placement.nodeId}`, source: source.nodeId, target: placement.nodeId,
           type: "questArrow",
