@@ -212,8 +212,14 @@ function ChestWindow({
 
   return createPortal(
     <div
-      className="chest-overlay ui-zoom"
+      className="chest-overlay ui-zoom nokey"
+      onClick={(event) => event.stopPropagation()}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
       onPointerDown={(event) => {
+        event.stopPropagation();
         if (event.target === event.currentTarget) close();
       }}
     >
