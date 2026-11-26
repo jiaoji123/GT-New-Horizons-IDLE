@@ -9,7 +9,7 @@ import { McFloatingTip } from "../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
 import { isEditableKeyboardTarget } from "../original/keyboard";
 import { getUiScale } from "../original/ui-scale";
-import { clickSlot, clickTrash, distribute, gather, shiftSlot, sortStorageSlots, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
+import { clickSlot, clickTrash, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
 import { StorageSortIcon } from "./StorageSortIcon";
 import { useInventoryPosition } from "./useInventoryPosition";
 import { getInventory, useInventory, setInventory } from "./store";
@@ -337,7 +337,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
             <div className="inventory-window-actions">
               <button type="button" title="整理背包" aria-label="整理背包" onClick={() => {
                 if (guest) guest({ type: "bag-sort" });
-                else setInventory((value) => ({ ...value, slots: sortStorageSlots(value.slots) }));
+                else setInventory(sortBackpack);
               }}><StorageSortIcon /></button>
               <button onClick={placement.reset} title="复位到默认位置" aria-label="复位背包位置">
                 ↺

@@ -142,6 +142,11 @@ export function clickSlot(value: Inventory, index: number, right: boolean): Inve
 }
 export const HOTBAR_START = 27;
 
+export function sortBackpack(value: Inventory): Inventory {
+  const slots = sortStorageSlots(value.slots.slice(0, HOTBAR_START));
+  return { ...value, slots: [...slots, ...value.slots.slice(HOTBAR_START)] };
+}
+
 export function returnHeldToBackpack(value: Inventory, preferred: number | null): Inventory | undefined {
   const held = value.held;
   if (!held) return value;

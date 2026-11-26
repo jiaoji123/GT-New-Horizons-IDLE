@@ -4,7 +4,7 @@ import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from 
 import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel } from "../../../items/types";
 import { getInventory, setInventory, useInventory } from "../../../inventory/store";
-import { sortStorageSlots, type Stack } from "../../../inventory/model";
+import { sortBackpack, sortStorageSlots, type Stack } from "../../../inventory/model";
 import { StorageSortIcon } from "../../../inventory/StorageSortIcon";
 import { InlineChest } from "./InlineChest";
 import { settleChestHand, transferChestSlot } from "./chest-transfer";
@@ -196,7 +196,7 @@ function ChestWindow({
             <button type="button" className="chest-close chest-sort" title="整理背包" aria-label="整理背包"
               onClick={() => {
                 if (guest) guest({ type: "bag-sort" });
-                else setInventory((current) => ({ ...current, slots: sortStorageSlots(current.slots) }));
+                else setInventory(sortBackpack);
               }}>
               <StorageSortIcon />
             </button>
