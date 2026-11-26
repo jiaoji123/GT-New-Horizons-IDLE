@@ -16,7 +16,7 @@ import { Combine } from "lucide-react";
 import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
 import type { ArrangeInput, ArrangeResult } from "../../original/routing/board-arrange";
 import type { ArrangePhase, ArrangeReply, ArrangeRequest } from "./arrange.worker.ts";
-import { refundRemovedMachines } from "../machines/machine-refund";
+import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
 import { BoardFps } from "./BoardFps";
@@ -1155,7 +1155,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       } };
     } else if (chest) {
       card = { ...base, type: "chest", data: {
-        title: chest.label, chestId: chest.id, slots: Array(chest.slots).fill(null),
+        title: chest.label, chestId: chest.id, paidDevices, slots: Array(chest.slots).fill(null),
       } };
     } else if (choice.itemId) {
       card = { ...base, type: "machine", data: {
@@ -1902,7 +1902,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   return false;
                 }
                 const inventory = getInventory();
-                const refund = refundRemovedMachines(nodes.filter((node) => affected.has(node.id)), inventory);
+                const refund = refundRemovedCards(nodes.filter((node) => affected.has(node.id)), inventory);
                 if (typeof refund === "string") {
                   setBoardNotice(refund);
                   return false;

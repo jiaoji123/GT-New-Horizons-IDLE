@@ -162,7 +162,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
         if (node.type === "chest")
           return {
             ...base,
-            data: { title: node.data.title, chestId: node.data.chestId, slots: node.data.slots },
+            data: { title: node.data.title, chestId: node.data.chestId, slots: node.data.slots, paidDevices: node.data.paidDevices },
           };
         if (node.type === "assembler")
           return { ...base, data: { title: node.data.title, assembler: node.data.assembler } };

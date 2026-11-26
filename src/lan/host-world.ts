@@ -1,5 +1,5 @@
 import { addMachinePayment } from "../factory/machines/machine-payments";
-import { refundRemovedMachines } from "../factory/machines/machine-refund";
+import { refundRemovedCards } from "../factory/machines/machine-refund";
 import { openHeldLootBag, takeAllLootPrizes, takeLootPrize, takeSelectedLoot, type LootNode } from "../factory/containers/loot/loot-card";
 import { craftedItemKey } from "../items/fortune";
 import { craftFromStation } from "../recipes/station/station";
@@ -308,7 +308,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (board.nodes.some((node) => node.type === "ae" && node.data.ae.orders?.some(
         (order) => ids.has(node.id) || [...ids].some((id) => orderUses(order, id)),
       ))) throw new Error("请等相关自动合成订单完成后再删除");
-      const refund = refundRemovedMachines(pending, bag);
+      const refund = refundRemovedCards(pending, bag);
       if (typeof refund === "string") throw new Error(refund);
       archive(saveId, pending.filter((node): node is AENode => node.type === "ae"));
       const nodes = board.nodes.filter((node) => !ids.has(node.id)).map((node) => {
@@ -370,7 +370,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         if (command.fromHand && (bag.held?.resource.kind !== "item" ||
           chestForItem(bag.held.resource.id)?.id !== chest.id)) break;
         const node: BoardNode = { id: crypto.randomUUID(), type: "chest", position, ...boardField,
-          data: { title: chest.label, chestId: chest.id, slots: Array(chest.slots).fill(null) } };
+          data: { title: chest.label, chestId: chest.id, slots: Array(chest.slots).fill(null),
+            paidDevices: command.fromHand ? { [chest.itemId]: 1 } : undefined } };
         return { ...board, nodes: [...board.nodes, node], inventory: command.fromHand ? consumeHeld() : bag };
       }
       const index = command.itemId ? bag.slots.findIndex((slot) => slot?.resource.id === command.itemId) : -1;

@@ -22,8 +22,10 @@ import { chestById, chestGridColumns } from "./chests";
 import "../../../inventory/inventory.css";
 import "./chest-card.css";
 
+import type { MachinePayments } from "../../machines/machine-payments";
+
 export type ChestNode = Node<
-  { title: string; chestId: string; slots: Array<Stack | null>; routing?: ChestRouting },
+  { title: string; chestId: string; paidDevices?: MachinePayments; slots: Array<Stack | null>; routing?: ChestRouting },
   "chest"
 >;
 

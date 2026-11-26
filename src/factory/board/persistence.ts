@@ -217,7 +217,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             n.type === "ae") &&
           (n.board === undefined || typeof n.board === "string") &&
           typeof n.data?.title === "string" && validProductionMeter(n.productionMeter) &&
-          ((n.type !== "machine" && n.type !== "plant" && n.type !== "water") || validMachinePayments(n.data.paidDevices)) &&
+          ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest") || validMachinePayments(n.data.paidDevices)) &&
           (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
           (n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&

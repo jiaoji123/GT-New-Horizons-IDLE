@@ -67,11 +67,14 @@ function machineRefunds(data: MachineNode["data"]): Stack[] {
   return items;
 }
 
-export function refundRemovedMachines(nodes: readonly BoardNode[], inventory: Inventory) {
+export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inventory) {
   let slots = inventory.slots;
   for (const node of nodes) {
     const items = node.type === "machine" ? machineRefunds(node.data)
-      : node.type === "plant" || node.type === "water" ? recorded(node.data.paidDevices) : [];
+      : node.type === "plant" || node.type === "water" || node.type === "chest" ? recorded(node.data.paidDevices) : [];
+    if (node.type === "chest") {
+      for (const slot of node.data.slots) if (slot) items.push(slot);
+    }
     if (node.type === "plant") {
       const farm = node.data.industrialFarm;
       items.push(...recorded(farm?.paidParts ?? farm?.submitted));
@@ -83,7 +86,7 @@ export function refundRemovedMachines(nodes: readonly BoardNode[], inventory: In
     }
     for (const item of items) {
       const result = putInto(slots, item);
-      if (result.rest) return "背包空间不足，无法返还机器物品";
+      if (result.rest) return "背包空间不足，无法返还卡片物品";
       slots = result.slots;
     }
   }
