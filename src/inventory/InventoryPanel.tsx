@@ -25,6 +25,7 @@ type InventoryPanelProps = {
 
 const hotbarStart = 27;
 let hotbarVisible = true;
+let hotbarSelection: number | null = null;
 
 function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseShift }: InventoryPanelProps) {
   const targetWindow = targetDocument.defaultView ?? window;
@@ -32,6 +33,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const guest = useContext(LanGuestActions);
   const [open, setOpen] = useState(false);
   const [showHotbar, setShowHotbar] = useState(hotbarVisible);
+  const [selectedHotbar, setSelectedHotbar] = useState(hotbarSelection);
   const placement = useInventoryPosition(open, targetDocument);
   const { inventory, saveError } = useInventory();
   const [itemDetails, setItemDetails] = useState<Record<string, IndexedResource>>({});
@@ -94,10 +96,19 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       targetDocument.querySelector('[data-mod-settings], [role="menu"]');
 
     const onHotbarKey = (event: KeyboardEvent) => {
-      if (embedded || event.code !== "KeyZ" || ignoreKey(event)) return;
+      if (embedded || ignoreKey(event)) return;
+      if (event.code === "KeyZ") {
+        event.preventDefault();
+        hotbarVisible = !hotbarVisible;
+        setShowHotbar(hotbarVisible);
+        return;
+      }
+      if (!hotbarVisible || !/^[1-9]$/.test(event.key)) return;
       event.preventDefault();
-      hotbarVisible = !hotbarVisible;
-      setShowHotbar(hotbarVisible);
+      event.stopPropagation();
+      const slot = Number(event.key) - 1;
+      hotbarSelection = hotbarSelection === slot ? null : slot;
+      setSelectedHotbar(hotbarSelection);
     };
 
     const onBackpackKey = (event: KeyboardEvent) => {
@@ -256,6 +267,8 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
               else setInventory((value) => clickSlot(value, slot, right));
             };
             return <button key={slot} type="button" className="inventory-slot"
+              data-selected={selectedHotbar === index ? "" : undefined}
+              aria-pressed={selectedHotbar === index}
               aria-label={`快捷栏第${index + 1}格${item ? `：${resourceLabel(item)}` : "：空"}`}
               title={item ? resourceLabel(item) : undefined}
               onClick={() => activate(false)}
