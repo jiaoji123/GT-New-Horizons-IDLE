@@ -140,6 +140,21 @@ export function clickSlot(value: Inventory, index: number, right: boolean): Inve
   slots[index] = held;
   return { ...value, slots, held: slot };
 }
+export const HOTBAR_START = 27;
+
+export function selectHotbarSlot(value: Inventory, slot: number, previous: number | null): Inventory | undefined {
+  const valid = (index: number) => Number.isInteger(index) && index >= HOTBAR_START && index < value.slots.length;
+  if (!valid(slot) || (previous !== null && !valid(previous))) return;
+  let next = value;
+  if (value.held) {
+    if (previous === null) return;
+    const source = value.slots[previous];
+    if (source && (!sameItem(source, value.held) || source.count + value.held.count > 64)) return;
+    next = clickSlot(value, previous, false);
+  }
+  return slot === previous ? next : clickSlot(next, slot, false);
+}
+
 export function distribute(value: Inventory, indices: number[], right: boolean): Inventory {
   const held = value.held;
   if (!held) return value;
