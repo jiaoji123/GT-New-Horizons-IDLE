@@ -23,17 +23,21 @@ type InventoryPanelProps = {
   onWarehouseShift?: (index: number) => void;
 };
 
+const hotbarStart = 27;
+let hotbarVisible = true;
+
 function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseShift }: InventoryPanelProps) {
   const targetWindow = targetDocument.defaultView ?? window;
   const embedded = targetDocument !== document;
   const guest = useContext(LanGuestActions);
   const [open, setOpen] = useState(false);
+  const [showHotbar, setShowHotbar] = useState(hotbarVisible);
   const placement = useInventoryPosition(open, targetDocument);
   const { inventory, saveError } = useInventory();
   const [itemDetails, setItemDetails] = useState<Record<string, IndexedResource>>({});
   const missingItems = new Set<string>();
-  if (open || inventory.held) {
-    for (const stack of [...(open ? [...inventory.slots, inventory.trash] : []), inventory.held]) {
+  if (open || inventory.held || (!embedded && showHotbar)) {
+    for (const stack of [...(open ? [...inventory.slots, inventory.trash] : !embedded && showHotbar ? inventory.slots.slice(hotbarStart) : []), inventory.held]) {
       const resource = stack?.resource;
       if (resource?.kind === "item" && !Object.hasOwn(itemDetails, resource.id) &&
         (!resource.iconPath || !resource.displayName || resource.displayName === resource.id))
@@ -89,6 +93,13 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
         isEditableKeyboardTarget(event.target)) ||
       targetDocument.querySelector('[data-mod-settings], [role="menu"]');
 
+    const onHotbarKey = (event: KeyboardEvent) => {
+      if (embedded || event.code !== "KeyZ" || ignoreKey(event)) return;
+      event.preventDefault();
+      hotbarVisible = !hotbarVisible;
+      setShowHotbar(hotbarVisible);
+    };
+
     const onBackpackKey = (event: KeyboardEvent) => {
       if (event.code !== "KeyE" || ignoreKey(event)) return;
       event.preventDefault();
@@ -113,9 +124,11 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     const toggle = () => setOpen((value) => !value);
     targetWindow.addEventListener("fzgtnh-base:toggle-backpack", toggle);
     targetWindow.addEventListener("keydown", onBrowseKey, true);
+    targetWindow.addEventListener("keydown", onHotbarKey, true);
     targetWindow.addEventListener("keydown", onBackpackKey);
     return () => {
       targetWindow.removeEventListener("keydown", onBrowseKey, true);
+      targetWindow.removeEventListener("keydown", onHotbarKey, true);
       targetWindow.removeEventListener("keydown", onBackpackKey);
       targetWindow.removeEventListener("fzgtnh-base:toggle-backpack", toggle);
     };
@@ -233,6 +246,25 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const hovered = hover === 36 ? inventory.trash : hover !== null ? inventory.slots[hover] : null;
   return createPortal(
     <>
+      {!embedded && showHotbar && (
+        <div className="inventory-hotbar ui-zoom nodrag nopan" role="group" aria-label="快捷栏" title="Z 隐藏快捷栏">
+          {inventory.slots.slice(hotbarStart).map((stack, index) => {
+            const slot = hotbarStart + index;
+            const item = stack && displayResource(stack.resource);
+            const activate = (right: boolean) => {
+              if (guest) guest({ type: "bag", slot, right });
+              else setInventory((value) => clickSlot(value, slot, right));
+            };
+            return <button key={slot} type="button" className="inventory-slot"
+              aria-label={`快捷栏第${index + 1}格${item ? `：${resourceLabel(item)}` : "：空"}`}
+              title={item ? resourceLabel(item) : undefined}
+              onClick={() => activate(false)}
+              onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); activate(true); }}>
+              {item && <><ResourceArt resource={item} /><span className="inventory-count">{stack?.count}</span></>}
+            </button>;
+          })}
+        </div>
+      )}
       {open && (
         <section
           className="inventory-panel ui-zoom nodrag nopan nowheel"
@@ -272,7 +304,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
               <button
                 key={index}
                 className="inventory-slot"
-                data-hotbar={index >= 27 ? "" : undefined}
+                data-hotbar={index >= hotbarStart ? "" : undefined}
                 draggable={!!stack && !browser.open}
                 onDragStart={(event) => {
                   if (!stack || browser.open) return;

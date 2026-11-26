@@ -926,3 +926,4 @@ Windows 完整便携包 FZGTNH-Portable-fbfdae4.zip 已按源码 fbfdae4 构建�
 玩家 Wiki 初稿目录位于 docs/wiki，按安装、第一座工厂及玩法模块逐章编写，正文之后补图。
 玩家 Wiki 已补齐 12 章操作说明，可从 docs/wiki/README.md 进入。图片按清单后续补充。
 玩家 Wiki 第 02 章已用独立版临时存档实拍配图。
+游戏内快捷栏复用背包底排九格，Z 切换显示，默认显示，标题页不挂载。联机客机复用背包槽位命令。
