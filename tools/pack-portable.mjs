@@ -113,7 +113,12 @@ console.log("5/6 写启动脚本与说明");
 writeFileSync(join(out, "启动游戏.cmd"), LAUNCHER.replace(/\r?\n/g, "\r\n"), "utf8");
 const hostLauncher = LAUNCHER.replace('set "FZGTNH_PORT=3400"', 'set "FZGTNH_HOST=0.0.0.0"\nset "FZGTNH_PORT=3400"');
 writeFileSync(join(out, "局域网开房.cmd"), hostLauncher.replace(/\r?\n/g, "\r\n"), "utf8");
-copy(join(repo, "便携版说明.txt"), join(out, "启动说明.txt"));
+writeFileSync(join(out, "启动说明.txt"), [
+  "格雷科技：新视野（放置版）",
+  "解压整个文件夹后，双击启动游戏.cmd；联机房主使用局域网开房.cmd。",
+  "若浏览器未自动打开，请访问服务窗口显示的地址。关闭服务窗口即可停止游戏。",
+  "存档保存在浏览器本地。换浏览器或端口前，请从 Home 导出存档备份。",
+].join("\r\n") + "\r\n", "utf8");
 
 console.log("6/6 完成");
 function dirSize(dir) {

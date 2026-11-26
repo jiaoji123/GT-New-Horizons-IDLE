@@ -31,7 +31,7 @@
 | 本项目实际数据 | 追踪 API、数据读入口和运行模块消费的文件。数据可能来自共享数据集、项目内 JSON 或兼容表，各自记录来源和覆盖范围。 |
 | 原项目界面与提取边界 | [SOURCE-NOTES.md](SOURCE-NOTES.md)、[SOURCE-MANIFEST.json](SOURCE-MANIFEST.json)、src/original。外观参考和放置版运行逻辑各由本项目对应模块维护。 |
 | 代码导航与待办 | [文件功能与修改指南](文件功能与修改指南.md)、[待办与待完善项](docs/待办与待完善项.md)。 |
-| 专题知识 | [AE 开发记录](AE开发进程与想法.md)、[机器规则覆盖](docs/机器规则逐项覆盖表.md)、[工业农场](docs/工业农场规则与适配.md)、[探索战斗](docs/exploration-gtnh-combat-review.md)、[任务书](docs/GTNH任务书接入记录.md)、[性能监测](src/performance/README.md)、[专用服务器](docs/dedicated-server.md)。 |
+| 专题知识 | [AE 开发记录](docs/AE开发进程与想法.md)、[机器规则覆盖](docs/机器规则逐项覆盖表.md)、[工业农场](docs/工业农场规则与适配.md)、[探索战斗](docs/exploration-gtnh-combat-review.md)、[任务书](docs/GTNH任务书接入记录.md)、[性能监测](src/performance/README.md)、[专用服务器](docs/dedicated-server.md)。 |
 
 ## 技术栈与功能区域
 
