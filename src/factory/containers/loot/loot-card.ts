@@ -1,6 +1,6 @@
 import type { Node, XYPosition } from "@xyflow/react";
 import type { Inventory, Stack } from "../../../inventory/model";
-import { insertStack } from "../../../recipes/crafting/craft";
+import { insertStackRemainder } from "../../../recipes/crafting/craft";
 import { rollLootBag } from "../../../inventory/loot-bag";
 
 export const LOOT_CARD_LIFETIME_MS = 5 * 60 * 1000;
@@ -41,11 +41,30 @@ export function takeLootPrize(node: LootNode, inventory: Inventory, index: numbe
 }
 
 export function takeAllLootPrizes(node: LootNode, inventory: Inventory) {
-  if (node.data.expiresAt <= Date.now() || inventory.held) return;
+  const result = takeSelectedLoot([node], inventory);
+  if (!result?.received || result.remaining) return;
+  return { prizes: [], inventory: result.inventory };
+}
+
+export function takeSelectedLoot(nodes: readonly LootNode[], inventory: Inventory) {
+  if (inventory.held) return;
   const next = { ...inventory, slots: inventory.slots.slice() };
-  for (const prize of node.data.prizes)
-    if (!insertStack(next, { ...prize.resource, amount: prize.count })) return;
-  return { prizes: [], inventory: next };
+  const updates = new Map<string, Stack[]>();
+  let received = 0;
+  let remaining = 0;
+  const now = Date.now();
+  for (const node of nodes) {
+    if (node.data.expiresAt <= now) continue;
+    const prizes: Stack[] = [];
+    for (const prize of node.data.prizes) {
+      const left = insertStackRemainder(next, { ...prize.resource, amount: prize.count });
+      received += prize.count - left;
+      remaining += left;
+      if (left) prizes.push(left === prize.count ? prize : { ...prize, count: left });
+    }
+    updates.set(node.id, prizes);
+  }
+  return { inventory: next, updates, received, remaining };
 }
 
 export function validLootPrizes(prizes: unknown): prizes is Stack[] {

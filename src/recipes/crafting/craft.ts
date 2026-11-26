@@ -83,6 +83,10 @@ export function remainderFor(
 }
 
 export function insertStack(inventory: Inventory, stack: ResourceAmount): boolean {
+  return insertStackRemainder(inventory, stack) === 0;
+}
+
+export function insertStackRemainder(inventory: Inventory, stack: ResourceAmount): number {
   const slots = inventory.slots;
   const resource = stack as Stack["resource"];
   let remaining = stack.amount;
@@ -92,7 +96,7 @@ export function insertStack(inventory: Inventory, stack: ResourceAmount): boolea
       const amount = Math.min(remaining, 64 - slot.count);
       slots[i] = { ...slot, count: slot.count + amount };
       remaining -= amount;
-      if (!remaining) return true;
+      if (!remaining) return 0;
     }
   }
   for (let i = 0; i < slots.length; i++) {
@@ -100,10 +104,10 @@ export function insertStack(inventory: Inventory, stack: ResourceAmount): boolea
       const amount = Math.min(remaining, 64);
       slots[i] = { resource, count: amount };
       remaining -= amount;
-      if (!remaining) return true;
+      if (!remaining) return 0;
     }
   }
-  return !remaining;
+  return remaining;
 }
 
 /**

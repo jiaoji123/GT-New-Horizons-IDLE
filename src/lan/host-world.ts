@@ -1,4 +1,4 @@
-import { openHeldLootBag, takeAllLootPrizes, takeLootPrize } from "../factory/containers/loot/loot-card";
+import { openHeldLootBag, takeAllLootPrizes, takeLootPrize, takeSelectedLoot, type LootNode } from "../factory/containers/loot/loot-card";
 import { craftedItemKey } from "../items/fortune";
 import { craftFromStation } from "../recipes/station/station";
 import { clickBreedingPlot, debugCropSeed, discardBreedingSeeds, fillBreedingPlots, reclaimBreedingPlots, resizeBreedingField, tillBreedingField } from "../factory/agriculture/breeding/core";
@@ -313,6 +313,20 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
           links: node.data.ae.links.filter((link) => !ids.has(link.target)) } } };
       });
       return { ...board, nodes, edges: board.edges.filter((wire) => !ids.has(wire.source) && !ids.has(wire.target)), inventory: bag };
+    }
+    case "loot-take-selected": {
+      if (!Array.isArray(command.ids) || command.ids.length > board.nodes.length ||
+        command.ids.some((id) => typeof id !== "string")) break;
+      const ids = new Set(command.ids);
+      const result = takeSelectedLoot(board.nodes.filter((node): node is LootNode => node.type === "loot" && ids.has(node.id)), bag);
+      if (!result?.received) break;
+      const nodes = board.nodes.flatMap<BoardNode>((node) => {
+        if (node.type !== "loot") return [node];
+        const prizes = result.updates.get(node.id);
+        if (!prizes) return [node];
+        return prizes.length ? [{ ...node, data: { ...node.data, prizes } }] : [];
+      });
+      return { ...board, nodes, inventory: result.inventory };
     }
     case "loot-take-all":
     case "loot-take": {

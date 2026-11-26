@@ -140,7 +140,7 @@ import { archiveCores } from "../../ae/storage/recovery";
 import { withOffscreenShell } from "../../original/virtual/OffscreenCard";
 import { canOpenLootBag } from "../../inventory/loot-bag";
 import { LootCard } from "../containers/loot/LootCard";
-import { openHeldLootBag } from "../containers/loot/loot-card";
+import { openHeldLootBag, takeSelectedLoot, type LootNode } from "../containers/loot/loot-card";
 
 const nodeTypes = {
   machine: withOffscreenShell<MachineNode>(MachineCard, ({ data }) => !!data.aePatterns?.installed),
@@ -1048,6 +1048,33 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     return { x: occupied.reduce((right, node) =>
       Math.max(right, node.position.x + (node.measured?.width ?? width) + gap), x), y };
   }, [activeBoard, boardOf, screenToFlowPosition]);
+  const takeSelectedLootCards = () => {
+    const selected = visibleNodes.filter((node): node is LootNode => node.type === "loot" && node.selected === true);
+    const inventory = getInventory();
+    if (inventory.held) {
+      setBoardNotice("请先放下手上的物品");
+      return;
+    }
+    if (guest) {
+      guest({ type: "loot-take-selected", ids: selected.map((node) => node.id) }, (accepted) => {
+        if (!accepted) setBoardNotice("未能拾取战利品，请检查背包空间");
+      });
+      return;
+    }
+    const result = takeSelectedLoot(selected, inventory);
+    if (!result?.received) {
+      setBoardNotice(result?.remaining ? "背包空间不足" : "没有可拾取的战利品");
+      return;
+    }
+    setNodes((current) => current.flatMap<BoardNode>((node) => {
+      if (node.type !== "loot") return [node];
+      const prizes = result.updates.get(node.id);
+      if (!prizes) return [node];
+      return prizes.length ? [{ ...node, data: { ...node.data, prizes } }] : [];
+    }));
+    setInventory(result.inventory);
+    setBoardNotice(result.remaining ? "背包空间不足，剩余战利品已留在画布" : "");
+  };
   const addPlacedCard = useCallback((card: BoardNode, explicitPosition = false) => {
     if (!explicitPosition) focusNewCard.current = card.id;
     setNodes((current) => [
@@ -2049,6 +2076,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               </div>
             )}
             <div className="canvas-action-group canvas-action-group-right">
+              {visibleNodes.filter((node) => node.selected && node.type === "loot").length > 1 && (
+                <button type="button" className="mb-key" onClick={takeSelectedLootCards}>
+                  批量拾取
+                </button>
+              )}
               {visibleNodes.filter((node) => node.selected).length > 1 && (
                 <button type="button" className="mb-key" title="删除所选卡片（Delete）"
                   onClick={() => void deleteElements({ nodes: visibleNodes.filter((node) => node.selected) })}>
