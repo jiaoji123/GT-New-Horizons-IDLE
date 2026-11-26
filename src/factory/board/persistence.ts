@@ -33,6 +33,7 @@ import { chestById } from "../containers/chests/chests";
 import { MAX_MACHINE_COPIES, validMachinePatterns } from "../../ae/crafting/machine-patterns";
 import { validAssembler } from "../../ae/crafting/assembler";
 import { validAE } from "../../ae/storage/model";
+import { validLootPrizes } from "../containers/loot/loot-card";
 const KEY = "fzgtnh-base.board.v1";
 const validChest = (chestId: unknown, slots: unknown) => {
   if (typeof chestId !== "string" || !Array.isArray(slots)) return false;
@@ -203,6 +204,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             n.type === "pack" ||
             n.type === "trash" ||
             n.type === "chest" ||
+            n.type === "loot" ||
             n.type === "assembler" ||
             n.type === "ae") &&
           (n.board === undefined || typeof n.board === "string") &&
@@ -293,6 +295,8 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
                             ? validAssembler(n.data.assembler)
                           : n.type === "ae"
                             ? validAE(n.data.ae)
+                          : n.type === "loot"
+                            ? validLootPrizes(n.data.prizes)
                           : n.type === "chest"
                             ? validChest(n.data.chestId, n.data.slots) &&
                               (n.data.routing === undefined || validChestRouting(n.data.routing))

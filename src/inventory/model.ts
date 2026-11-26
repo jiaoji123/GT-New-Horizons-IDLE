@@ -1,4 +1,3 @@
-import { canOpenLootBag, rollLootBag } from "./loot-bag";
 import { validSurvival } from "../exploration/survival/survival";
 import type { IndexedResource } from "../items/types";
 import { batteryCharge, SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "../factory/energy/battery-data";
@@ -132,29 +131,6 @@ export function clickSlot(value: Inventory, index: number, right: boolean): Inve
     held = value.held;
   if (!held) {
     if (!slot) return value;
-    if (right && canOpenLootBag(slot.resource)) {
-      const result = rollLootBag(slot.resource, value.lootClaims ?? {});
-      if (!result?.rewards.length) return value;
-      slots[index] = slot.count > 1 ? { ...slot, count: slot.count - 1 } : null;
-      for (const reward of result.rewards) {
-        let remaining = reward.count;
-        for (let i = 0; remaining && i < slots.length; i++) {
-          const existing = slots[i];
-          if (!existing || !sameItem(existing, reward)) continue;
-          const moved = Math.min(64 - existing.count, remaining);
-          slots[i] = { ...existing, count: existing.count + moved };
-          remaining -= moved;
-        }
-        for (let i = 0; remaining && i < slots.length; i++) {
-          if (slots[i]) continue;
-          const moved = Math.min(64, remaining);
-          slots[i] = { ...reward, count: moved };
-          remaining -= moved;
-        }
-        if (remaining) return value;
-      }
-      return { ...value, slots, lootClaims: result.claims };
-    }
     const count = right ? Math.ceil(slot.count / 2) : slot.count;
     slots[index] = slot.count > count ? { ...slot, count: slot.count - count } : null;
     return { ...value, slots, held: { ...slot, count } };

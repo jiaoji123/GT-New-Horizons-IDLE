@@ -10,6 +10,7 @@ import type { PowerBufferNode } from "../power/PowerBufferCard";
 import type { WaterNode } from "../resource-cards/water/WaterCard";
 import type { PackNode } from "../packs/PackCard";
 import type { TrashNode } from "../containers/trash/TrashCard";
+import type { LootNode } from "../containers/loot/loot-card";
 import type { ChestNode } from "../containers/chests/ChestCard";
 import type { AssemblerNode } from "../../ae/crafting/assembler";
 import type { AENode } from "../../ae/storage/model";
@@ -33,6 +34,7 @@ export type BoardNode = (
   | PackNode
   | TrashNode
   | ChestNode
+  | LootNode
   | AENode
   | AssemblerNode
 ) &

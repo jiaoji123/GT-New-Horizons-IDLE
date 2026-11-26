@@ -138,6 +138,10 @@ import { AERecoveryPanel } from "../../ae/storage/AERecoveryPanel";
 import { createAE, type AENode } from "../../ae/storage/model";
 import { archiveCores } from "../../ae/storage/recovery";
 import { withOffscreenShell } from "../../original/virtual/OffscreenCard";
+import { canOpenLootBag } from "../../inventory/loot-bag";
+import { LootCard } from "../containers/loot/LootCard";
+import { openHeldLootBag } from "../containers/loot/loot-card";
+
 const nodeTypes = {
   machine: withOffscreenShell<MachineNode>(MachineCard, ({ data }) => !!data.aePatterns?.installed),
   vein: VeinCard,
@@ -151,6 +155,7 @@ const nodeTypes = {
   factoryLink: FactoryLinkCard,
   trash: TrashCard,
   chest: ChestCard,
+  loot: LootCard,
   ae: AECard,
   assembler: AssemblerCard,
 };
@@ -285,7 +290,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         ...node.data,
         ae: { ...node.data.ae, links: node.data.ae.links.map((link) => ({ ...link, power: "off" as const })) },
       } : undefined;
-      return { ...node, ...(data ? { data } : {}), selected: false, dragHandle: undefined } as BoardNode;
+      return { ...node, ...(data ? { data } : {}), selected: false, dragHandle: node.type === "loot" ? ".card-drag" : undefined } as BoardNode;
     });
     return guest ? initialNodes : refreshFactories(initialNodes, saved?.edges ?? [], aeTargetIds(initialNodes));
   });
@@ -1855,6 +1860,19 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
                 const held = getInventory().held;
                 if (!held || held.resource.kind !== "item") return;
+                if (canOpenLootBag(held.resource)) {
+                  const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+                  if (guest) {
+                    guest({ type: "loot-open", ...boardField(), ...position });
+                    return;
+                  }
+                  const opened = openHeldLootBag(getInventory(), position, boardField().board);
+                  if (opened) {
+                    addPlacedCard(opened.node, true);
+                    setInventory(opened.inventory);
+                  }
+                  return;
+                }
                 const chest = chestForItem(held.resource.id);
                 if (chest) {
                   placeMachine({ id: chest.id, itemId: held.resource.id, label: chest.label },
@@ -1867,7 +1885,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 if (choice) placeMachine(choice, { x: event.clientX, y: event.clientY }, false, source);
               }}
               onPaneContextMenu={(event) => showMenu(event, "pane")}
-              onNodeContextMenu={(event, node) => showMenu(event, "node", node.id)}
+              onNodeContextMenu={(event, node) => {
+                if (node.type === "loot") { event.preventDefault(); return; }
+                showMenu(event, "node", node.id);
+              }}
               onSelectionContextMenu={(event) => showMenu(event, "pane")}
               proOptions={FLOW_PRO_OPTIONS}
             >

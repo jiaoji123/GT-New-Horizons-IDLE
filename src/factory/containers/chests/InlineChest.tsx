@@ -22,11 +22,12 @@ function InlineChestTip({ stack, point }: { stack: Stack; point: { x: number; y:
   return !getInventory().held && <McFloatingTip x={pointer.x} y={pointer.y} lines={inventoryTipLines(stack)} />;
 }
 
-export function InlineChest({ id, slots, onSlots }: {
-  id: string;
-  slots: Array<Stack | null>;
-  onSlots: (slots: Array<Stack | null>) => void;
-}) {
+type InlineChestProps = { id: string; slots: Array<Stack | null> } & (
+  { onSlots: (slots: Array<Stack | null>) => void; onTake?: never } |
+  { onTake: (index: number) => void; onSlots?: never }
+);
+
+export function InlineChest({ id, slots, onSlots, onTake }: InlineChestProps) {
   const guest = useContext(LanGuestActions);
   const browser = useRecipeBrowser();
   const [hover, setHover] = useState<{ index: number; x: number; y: number }>();
@@ -43,7 +44,7 @@ export function InlineChest({ id, slots, onSlots }: {
     const current = getInventory();
     const next = discrete ? transferChestSlot(slots, current, "chest", indices[0], right, shift) :
       gestureChestSlots(slots, current, indices, right, collect);
-    if (next.slots !== slots) onSlots(next.slots);
+    if (next.slots !== slots) onSlots?.(next.slots);
     if (next.inventory.held !== current.held || next.inventory.slots !== current.slots) {
       window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
       setInventory(next.inventory);
@@ -94,6 +95,10 @@ export function InlineChest({ id, slots, onSlots }: {
         if (!event.isPrimary || (event.button !== 0 && event.button !== 2)) return;
         event.preventDefault();
         event.stopPropagation();
+        if (onTake) {
+          if (event.button === 0 && !getInventory().held) { setHover(undefined); onTake(index); }
+          return;
+        }
         const right = event.button === 2, now = performance.now();
         const previous = lastPickup.current;
         lastPickup.current = undefined;
@@ -113,7 +118,11 @@ export function InlineChest({ id, slots, onSlots }: {
       onPointerLeave={() => setHover(undefined)}
       onClick={(event) => {
         event.stopPropagation();
-        if (!event.detail) apply([index], false, event.shiftKey);
+        if (!event.detail) {
+          if (onTake) {
+            if (!getInventory().held) { setHover(undefined); onTake(index); }
+          } else apply([index], false, event.shiftKey);
+        }
       }}>
       {item && <><ResourceArt resource={item.resource} iconPixelSize={34} />
         <span className="inventory-count">{item.count}</span></>}

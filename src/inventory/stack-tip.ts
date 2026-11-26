@@ -15,7 +15,7 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
       stack.resource.kind === "fluid" ? `数量 ${stack.count.toLocaleString()} L` : `数量 ${stack.count}`,
       ...(stack.resource.nbt && !stack.resource.tooltip?.includes("NBT: " + stack.resource.nbt)
         ? ["NBT: " + stack.resource.nbt] : []),
-      ...(canOpenLootBag(stack.resource) ? ["\u7a7a\u624b\u53f3\u952e\u6253\u5f00"] : []),
+      ...(canOpenLootBag(stack.resource) ? ["\u624b\u6301\u540e\u5de6\u952e\u70b9\u51fb\u753b\u5e03\u7a7a\u5730"] : []),
       ...(battery ? [`NBT: {GT.ItemCharge:${batteryCharge(stack)}L}`] : []),
     ],
   });

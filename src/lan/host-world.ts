@@ -1,3 +1,4 @@
+import { openHeldLootBag, takeLootPrize } from "../factory/containers/loot/loot-card";
 import { craftedItemKey } from "../items/fortune";
 import { craftFromStation } from "../recipes/station/station";
 import { clickBreedingPlot, debugCropSeed, discardBreedingSeeds, fillBreedingPlots, reclaimBreedingPlots, resizeBreedingField, tillBreedingField } from "../factory/agriculture/breeding/core";
@@ -292,7 +293,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         command.ids.some((id) => typeof id !== "string")) break;
       const ids = new Set(command.ids);
       const pending = board.nodes.filter((node) => ids.has(node.id));
-      if (pending.length !== ids.size) break;
+      if (pending.length !== ids.size || pending.some((node) => node.type === "loot")) break;
       for (let i = 0; i < pending.length; i++) {
         const node = pending[i];
         if (node.type !== "pack") continue;
@@ -313,7 +314,17 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       });
       return { ...board, nodes, edges: board.edges.filter((wire) => !ids.has(wire.source) && !ids.has(wire.target)), inventory: bag };
     }
+    case "loot-take": {
+      const node = find(command.id);
+      if (node?.type !== "loot") break;
+      const result = takeLootPrize(node, bag, command.slot);
+      if (!result) break;
+      return result.prizes.length
+        ? replace({ ...node, data: { ...node.data, prizes: result.prizes } }, result.inventory)
+        : { ...board, nodes: board.nodes.filter((card) => card.id !== node.id), inventory: result.inventory };
+    }
     case "move":
+    case "loot-open":
     case "place-chest":
     case "place": {
       if (!Number.isFinite(command.x) || !Number.isFinite(command.y) ||
@@ -328,6 +339,12 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (boardId !== MAIN_BOARD &&
         !board.nodes.some((node) => node.type === "pack" && node.data.pack.boardId === boardId)) break;
       const boardField = boardId === MAIN_BOARD ? {} : { board: boardId };
+      if (command.type === "loot-open") {
+        if (board.nodes.length >= 2000) break;
+        const opened = openHeldLootBag(bag, position, boardField.board);
+        if (!opened) break;
+        return { ...board, nodes: [...board.nodes, opened.node], inventory: opened.inventory };
+      }
       if (command.type === "place-chest") {
         const chest = CHESTS.find((choice) => choice.id === command.chestId);
         if (!chest || board.nodes.length >= 2000) break;

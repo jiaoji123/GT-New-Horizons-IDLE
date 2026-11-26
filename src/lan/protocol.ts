@@ -41,6 +41,8 @@ export type LanCommand =
   | { type: "delete-nodes"; ids: string[] }
   | { type: "move"; id: string; x: number; y: number }
   | { type: "place"; itemId?: string; free?: boolean; board?: string; x: number; y: number }
+  | { type: "loot-open"; board?: string; x: number; y: number }
+  | { type: "loot-take"; id: string; slot: number }
   | { type: "place-chest"; chestId: string; fromHand?: boolean; board?: string; x: number; y: number }
   | { type: "harvest-output"; id: string; resourceId: string; right: boolean }
   | { type: "machine-rename"; id: string; title: string }

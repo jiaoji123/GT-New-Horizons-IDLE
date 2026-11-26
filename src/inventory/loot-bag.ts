@@ -35,6 +35,7 @@ export function canOpenLootBag(resource: IndexedResource) {
 }
 
 export function rollLootBag(resource: IndexedResource, previous: Readonly<Record<string, number>>) {
+  if (!canOpenLootBag(resource)) return;
   const pool = pools.get(resource.id.split("@")[1] ?? "0");
   if (!pool) return;
   const fortune = fortuneLevel(resource);
