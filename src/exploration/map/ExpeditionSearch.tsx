@@ -32,29 +32,62 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     if (!query) return;
     const filters = query;
     const chunks = nearbyChunks(position);
-    const matches: Match[] = [];
+    const exact: Match[] = [], partial: Match[] = [];
+    const width = radius * 2 + 1;
+    const left = position.x - radius, top = position.z - radius;
+    const checked = new Uint8Array(width * width);
+    const biomes = new Array<ReturnType<typeof chunkBiome> | undefined>(checked.length);
+    let region: { id: string; queue: number[]; index: number } | undefined;
     let timer: number;
+
+    const keyOf = (chunk: Chunk) => (chunk.z - top) * width + chunk.x - left;
+    const chunkAt = (key: number) => ({ x: left + key % width, z: top + Math.floor(key / width) });
+    const biomeAt = (key: number, chunk: Chunk) =>
+      biomes[key] ?? (biomes[key] = chunkBiome({ seed, worldgenVersion }, chunk));
+    function visitNeighbor(active: NonNullable<typeof region>, key: number) {
+      if (checked[key]) return;
+      const chunk = chunkAt(key);
+      if (!validChunk(chunk) || biomeAt(key, chunk).id !== active.id) return;
+      checked[key] = 1;
+      active.queue.push(key);
+    }
 
     function scan() {
       const end = performance.now() + 6;
       while (performance.now() < end) {
+        if (region) {
+          const key = region.queue[region.index++];
+          const column = key % width;
+          if (column > 0) visitNeighbor(region, key - 1);
+          if (column < width - 1) visitNeighbor(region, key + 1);
+          if (key >= width) visitNeighbor(region, key - width);
+          if (key + width < checked.length) visitNeighbor(region, key + width);
+          if (region.index === region.queue.length) region = undefined;
+          continue;
+        }
         const next = chunks.next();
-        if (next.done || matches.length === resultLimit) {
-          setResults(matches);
+        if (next.done || exact.length === resultLimit || (!filters.name && partial.length === resultLimit)) {
+          setResults(exact.length ? exact : partial);
           setBusy(false);
           return;
         }
         const chunk = next.value;
-        if (!validChunk(chunk)) continue;
-        const biome = chunkBiome({ seed, worldgenVersion }, chunk);
+        const key = keyOf(chunk);
+        if (!validChunk(chunk) || checked[key]) continue;
+        const biome = biomeAt(key, chunk);
+        const displayName = biome.name.toLowerCase(), registryName = biome.climate.name.toLowerCase();
         const temperature = biomeTemperature(biome.climate.temperature);
         const humidity = biomeHumidity(biome.climate.rainfall);
-        if ((!filters.name || biome.name.includes(filters.name) ||
-          biome.climate.name.toLowerCase().includes(filters.name)) &&
-          temperature >= filters.minTemp && temperature <= filters.maxTemp &&
-          humidity >= filters.minHumidity && humidity <= filters.maxHumidity) {
-          matches.push({ chunk, name: biome.name, temperature, humidity });
-        }
+        if (temperature < filters.minTemp || temperature > filters.maxTemp ||
+          humidity < filters.minHumidity || humidity > filters.maxHumidity) continue;
+        if (filters.name && !displayName.includes(filters.name) && !registryName.includes(filters.name)) continue;
+
+        const isExact = filters.name && (displayName === filters.name || registryName === filters.name);
+        const target = isExact ? exact : partial;
+        if (target.length >= resultLimit || (!isExact && exact.length)) continue;
+        target.push({ chunk, name: biome.name, temperature, humidity });
+        checked[key] = 1;
+        region = { id: biome.id, queue: [key], index: 0 };
       }
       timer = window.setTimeout(scan, 0);
     }
