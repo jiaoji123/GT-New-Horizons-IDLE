@@ -33,6 +33,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     const filters = query;
     const chunks = nearbyChunks(position);
     const exact: Match[] = [], partial: Match[] = [];
+    const nearestByBiome = new Map<string, Match>();
     const width = radius * 2 + 1;
     const left = position.x - radius, top = position.z - radius;
     const checked = new Uint8Array(width * width);
@@ -66,8 +67,15 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
           continue;
         }
         const next = chunks.next();
-        if (next.done || exact.length === resultLimit || (!filters.name && partial.length === resultLimit)) {
-          setResults(exact.length ? exact : partial);
+        if (next.done || (!filters.name && partial.length === resultLimit)) {
+          const ranked = [...exact, ...partial];
+          const selected = new Set([...nearestByBiome.values()].slice(0, resultLimit));
+          for (const match of ranked) {
+            if (selected.size >= resultLimit) break;
+            selected.add(match);
+          }
+          const exactMatches = new Set(exact);
+          setResults([...selected].sort((a, b) => Number(exactMatches.has(b)) - Number(exactMatches.has(a))));
           setBusy(false);
           return;
         }
@@ -84,8 +92,10 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
 
         const isExact = filters.name && (displayName === filters.name || registryName === filters.name);
         const target = isExact ? exact : partial;
-        if (target.length >= resultLimit || (!isExact && exact.length)) continue;
-        target.push({ chunk, name: biome.name, temperature, humidity });
+        if (target.length >= resultLimit && (!filters.name || nearestByBiome.has(biome.id))) continue;
+        const match = { chunk, name: biome.name, temperature, humidity };
+        if (target.length < resultLimit) target.push(match);
+        if (filters.name && !nearestByBiome.has(biome.id)) nearestByBiome.set(biome.id, match);
         checked[key] = 1;
         region = { id: biome.id, queue: [key], index: 0 };
       }
