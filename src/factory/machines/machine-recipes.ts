@@ -1,4 +1,4 @@
-import { tinkersStationLabel } from "../../recipes/tinkers/assembly";
+import { tinkersStationLabel, withTinkersPartTag } from "../../recipes/tinkers/assembly";
 import { recordProduction } from "../overview/production-meter";
 import type { IndexedResource } from "../../items/types";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
@@ -49,7 +49,8 @@ export function machinePorts(resources: ResourceAmount[]) {
   const cached = portsByRecipeSide.get(resources);
   if (cached) return cached;
   const ports = new Map<string, ResourceAmount>();
-  for (const resource of resources) {
+  for (const slot of resources) {
+    const resource = withTinkersPartTag(slot);
     const key = machineSlotKey(resource),
       previous = ports.get(key);
     ports.set(

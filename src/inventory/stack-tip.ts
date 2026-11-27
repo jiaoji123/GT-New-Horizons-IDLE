@@ -23,6 +23,8 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
         tool.parts.map((part) => part.name).join(" · "),
         `耐久 ${tool.stats.TotalDurability.toLocaleString()} · 攻击 ${tool.stats.Attack / 2} 心`,
         `采掘等级 ${tool.stats.HarvestLevel} · 采掘速度 ${tool.stats.MiningSpeed / 100}`,
+        ...(tool.stats.DrawSpeed === undefined ? [] : [`拉弓时间 ${tool.stats.DrawSpeed} tick · 箭矢速度 ${Number(tool.stats.FlightSpeed?.toFixed(3))}`]),
+        ...(tool.stats.Accuracy === undefined ? [] : [`准确度 ${tool.stats.Accuracy}% · 损坏几率 ${Number(((tool.stats.BreakChance ?? 0) * 100).toFixed(3))}%`]),
       ] : []),
       ...(!fluid && !tool && stack.resource.nbt && !tooltip?.includes("NBT: " + stack.resource.nbt)
         ? ["NBT: " + stack.resource.nbt] : []),

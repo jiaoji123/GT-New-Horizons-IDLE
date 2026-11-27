@@ -1,6 +1,7 @@
 import gzip, json, sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
+from tinkers_snbt import convert_tool_tag
 
 config = Path(sys.argv[1])
 root = Path(__file__).resolve().parents[1]
@@ -46,6 +47,13 @@ for path in sorted((config/'TooMuchLoot/loot').glob('*.xml')):
         entries.append(dict(item=item(raw), raw=raw, min=int(r['count_min']), max=int(r['count_max']), weight=float(r['weight']), nbt=r.get('nbt','')))
     pools.append(dict(kind='world', key=a.attrib['category'], name=a.attrib['category'], icon=item('minecraft:chest'),
         min=int(a.attrib['count_min']), max=int(a.attrib['count_max']), mode=a.attrib['loading_mode'], entries=entries))
+for pool in pools:
+    for entry in pool['entries']:
+        old = entry['nbt']
+        converted = convert_tool_tag(old)
+        if converted != old:
+            entry['sourceNbt'] = old
+            entry['nbt'] = converted
 output = root/'src/recipes/browser/loot-data.json'
 output.write_text(json.dumps(dict(pools=pools, resources=art), ensure_ascii=False, separators=(',', ':'))+'\n', encoding='utf8')
 def clean(value):

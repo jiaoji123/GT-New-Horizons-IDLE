@@ -25,7 +25,7 @@ interface Drop {
 const art: Record<string, Partial<IndexedResource>> = data.resources;
 const resource = (id: string): IndexedResource => ({ ...art[id], id, kind: "item", recipeCount: 0 });
 const pools = data.pools.map((pool) => ({
-  ...pool, icon: resource(pool.icon), drops: pool.entries.map((entry: Drop) => ({ ...entry, resource: resource(entry.item) })),
+  ...pool, icon: resource(pool.icon), drops: pool.entries.map((entry: Drop) => ({ ...entry, resource: { ...resource(entry.item), ...(entry.nbt ? { nbt: entry.nbt } : {}) } })),
 }));
 type Pool = (typeof pools)[number];
 const byMap = {
