@@ -998,3 +998,5 @@ Esc 优先执行手持物品归还，成功后清除快捷栏选中状态。背�
 石器时代任务书 9 个带 InfiTool 的匠魂图标按任务 NBT 和 GTNH 2.9.0 原始部件贴图预合成，按任务 ID 登记在 src/quests/icon-overrides.json，PNG 位于 public/questbook/tinkers。更新任务定义后需重核这组选图。此入口只影响任务节点图标。
 
 披萨手套左右变体共用 src/items/supplemental-item-icons.ts 的补图映射，资源搜索、配方图标与任务书均可读。贴图来自 GTNH CoreMod，位于 public/nei/dreamcraft。
+
+普通机器、合并配方和非配方动力设备的流体槽可双键操作手持容器，输出槽只装入容器，输入槽只接收匹配流体。src/inventory/fluid-container-recipes.json 来自 2.9.0-RC-2 储罐配方的 932 条 1 空容器加 1000 L 生成 1 满容器映射。大型流体单元沿用空单元流体白名单，容量见 fluid-containers.ts。内容写入现有物品 NBT，局域网由主机应用相同结算。独立仓储及特殊农业卡交互仍独立。

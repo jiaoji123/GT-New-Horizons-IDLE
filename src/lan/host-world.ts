@@ -43,6 +43,7 @@ import { WATER_TANK_WALL_ITEM } from "../factory/resource-cards/water/water-core
 import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel } from "../factory/machines/furnace/furnace";
 import { coalPlaceholder, FURNACE_FUEL_RESOURCE, FURNACE_FUEL_SLOT, isFurnace } from "../factory/machines/furnace/furnace-fuels";
 import { transferMachineSlot } from "../factory/machines/machine-transfer";
+import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { type IndexedResource } from "../items/types";
 import type { Recipe } from "../recipes/types";
@@ -497,6 +498,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         const result = transferFurnaceInput(node.data.machineRecipe, node.data.furnace ?? emptyFurnace(), bag.held, command.right === true);
         if (!result) break;
         return replace({ ...node, data: { ...node.data, furnace: result.furnace, machineRecipe: result.state } }, { ...bag, held: result.held });
+      }
+      if (command.side === "inputs" || command.side === "outputs") {
+        const fluid = transferCardFluid(node.data, command.side, command.key, bag);
+        if (fluid) return replace({ ...node, data: { ...node.data, ...fluid.patch } }, fluid.inventory);
       }
       if (node.data.nonRecipe && (command.side === "inputs" || command.side === "outputs")) {
         const result = transferSourceSlot(node.data, command.side, command.key, bag.held, command.right === true);

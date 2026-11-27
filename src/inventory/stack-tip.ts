@@ -3,9 +3,11 @@ import { batteryCharge, SMALL_LITHIUM_BATTERY } from "../factory/energy/battery-
 import { itemTipLines } from "../items/nei/McTip";
 import { resourceLabel, type IndexedResource } from "../items/types";
 import type { Stack } from "./model";
+import { containedFluid } from "./fluid-containers";
 
 export function inventoryTipLines(stack: Stack, resource: IndexedResource = stack.resource) {
   const tooltip = resource.tooltip ?? stack.resource.tooltip;
+  const fluid = containedFluid(stack.resource);
   const battery = stack.resource.id === SMALL_LITHIUM_BATTERY;
   return itemTipLines({
     name: resourceLabel({ ...resource, nbt: stack.resource.nbt }),
@@ -14,7 +16,8 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
     extra: [
       stack.resource.id,
       stack.resource.kind === "fluid" ? `数量 ${stack.count.toLocaleString()} L` : `数量 ${stack.count}`,
-      ...(stack.resource.nbt && !tooltip?.includes("NBT: " + stack.resource.nbt)
+      ...(fluid ? [`${fluid.name} ${fluid.amount.toLocaleString()} L`] : []),
+      ...(!fluid && stack.resource.nbt && !tooltip?.includes("NBT: " + stack.resource.nbt)
         ? ["NBT: " + stack.resource.nbt] : []),
       ...(canOpenLootBag(stack.resource) ? ["\u624b\u6301\u540e\u5de6\u952e\u70b9\u51fb\u753b\u5e03\u7a7a\u5730"] : []),
       ...(battery ? [`NBT: {GT.ItemCharge:${batteryCharge(stack)}L}`] : []),

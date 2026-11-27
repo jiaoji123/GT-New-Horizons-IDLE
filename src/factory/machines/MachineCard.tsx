@@ -49,6 +49,7 @@ import { ModPick } from "../../items/chrome/ModPick";
 import { memo, useContext, useMemo, useState, useLayoutEffect, type PointerEvent } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { getInventory, heldInventoryItem, setInventory } from "../../inventory/store";
+import { transferCardFluid } from "./card-fluid-transfer";
 import { useReactFlow, useStore, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
@@ -345,6 +346,12 @@ const ProductionCard = memo(function ProductionCard({
     }
     const current = getNode(id);
     if (current?.type !== "machine" || current.data.aePatterns?.mode === "ae") return;
+    const fluid = transferCardFluid(current.data, side, key, getInventory());
+    if (fluid) {
+      updateNodeData(id, fluid.patch);
+      setInventory(fluid.inventory);
+      return;
+    }
     if (current.data.nonRecipe) {
       const result = transferSourceSlot(current.data, side, key, heldInventoryItem(), right);
       if (!result) return;
@@ -465,7 +472,7 @@ const ProductionCard = memo(function ProductionCard({
           amount={showCounts ? { text: count.toLocaleString() } : displayRate(flow.perSecond, rateUnit, flow.unit === "L")}
           handleId={portId(direction, key)} keyboardBrowseOnly handlers={handlers}
           tip={side === "outputs" && flow.unit === "L" ? `缓存上限 ${sourceOutputCapacity(data, flow).toLocaleString()} L` : undefined}
-          onSlotTransfer={showCounts && flow.unit === "item" ? (right) => transfer(side, key, right) : undefined}
+          onSlotTransfer={(showCounts || flow.unit === "L") ? (right) => transfer(side, key, right) : undefined}
         />;
       })}
     </div>
@@ -491,7 +498,7 @@ const ProductionCard = memo(function ProductionCard({
                   rateUnit,
                   resource.kind === "fluid",
                 )}
-            onSlotTransfer={(showCounts || section > 0) ? (right) => transfer(side, sharedSlot(section, machineSlotKey(resource)), right) : undefined}
+            onSlotTransfer={(showCounts || section > 0 || resource.kind === "fluid") ? (right) => transfer(side, sharedSlot(section, machineSlotKey(resource)), right) : undefined}
             handleId={portId(side === "inputs" ? "input" : "output", furnaceMachine && index === 0 ? (side === "outputs" ? FURNACE_OUTPUT : AUTO_FURNACE_INPUT) : sharedSlot(section, machineSlotKey(resource)))}
             giantOutputSlot={side === "outputs" && resource.kind === "fluid"
               ? sharedSlot(section, machineSlotKey(resource)) : undefined}
