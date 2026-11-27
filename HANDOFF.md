@@ -1000,3 +1000,5 @@ Esc 优先执行手持物品归还，成功后清除快捷栏选中状态。背�
 披萨手套左右变体共用 src/items/supplemental-item-icons.ts 的补图映射，资源搜索、配方图标与任务书均可读。贴图来自 GTNH CoreMod，位于 public/nei/dreamcraft。
 
 普通机器、合并配方和非配方动力设备的流体槽可双键操作手持容器，输出槽只装入容器，输入槽只接收匹配流体。src/inventory/fluid-container-recipes.json 来自 2.9.0-RC-2 储罐配方的 932 条 1 空容器加 1000 L 生成 1 满容器映射。大型流体单元沿用空单元流体白名单，容量见 fluid-containers.ts。内容写入现有物品 NBT，局域网由主机应用相同结算。独立仓储及特殊农业卡交互仍独立。
+
+配方浏览器的「工具材料」分类使用 src/recipes/tinkers/tool-materials.json，一页一个材料。普通属性来自本机 Iguana 配置快照，材料图从本机矿辞典和随包资源索引关联，少数弓箭值来自 TConstruct 基础注册，精金数值由提供的 NEI 截图核对。分类是只读数据页，无法当作合成或机器配方使用。尚未取得 NEI 运行时完整清单。

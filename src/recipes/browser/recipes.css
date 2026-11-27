@@ -307,3 +307,40 @@
   outline: 2px solid #d6bc80;
   outline-offset: -2px;
 }
+
+.nrw .tool-material-results {
+  grid-template-columns: min(100%, 300px);
+}
+.nrw .tool-material-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 12px;
+}
+.tool-material-card section {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 12px;
+}
+.tool-material-art {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  color: #9298a2;
+}
+.tool-material-card dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+}
+.tool-material-card dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tool-material-card dt,
+.tool-material-card small {
+  color: #a2a8b1;
+}

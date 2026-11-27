@@ -352,3 +352,7 @@ SuperTiC 配置目前 263 条效果 ID 均为 0。材料的实际特性仍须查
 - 贴图包可存一个图集和索引，索引关联工具类别、图层、材料、损坏或动作帧及强化效果。成品图按可见状态动态合成并限量缓存，缓存键包含工具 ID、各 Render*、显式颜色、Broken 和效果；弓弩需要额外带动作帧。存档记录材料和成品状态，无需保存合成 PNG。
 
 参考源码入口：[GTNH 匠魂分支](https://github.com/GTNewHorizons/TinkersConstruct)、[SuperTiC](https://github.com/GTNewHorizons/Super-TiC)。本文渲染流程以实例中的 class 和资源文件为准。
+
+## 配方浏览器
+
+工具材料页使用 [工具材料数据](../src/recipes/tinkers/tool-materials.json)，基础耐久、手柄系数、速度、采掘等级和攻击取 Iguana 本地默认快照，满耐久按 NEI 的基础耐久乘手柄系数显示，攻击点数除以二换算成心。物品匹配使用本地 ore dictionary 的 ingot/gem 材料键及少量匠魂基础物品别名。弓箭部分读取 TinkerWeaponry 的基础注册值，精金用用户提供的实际 NEI 页面数据。未获得的运行时弓箭和额外材料属性留空。
