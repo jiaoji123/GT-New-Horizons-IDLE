@@ -1,3 +1,4 @@
+import { tinkersPartName } from "../recipes/tinkers/assembly";
 import { fortuneLevel, fortuneName } from "./fortune";
 
 export interface IndexedResource {
@@ -14,7 +15,9 @@ export interface IndexedResource {
   wildcardMetadata?: boolean;
 }
 export const resourceLabel = (r: IndexedResource) => {
-  const name = r.translatedName || r.displayName || r.id;
+  const indexedName = r.translatedName || r.displayName;
+  const name = indexedName && indexedName !== r.id && !/未知|\bunknown\b/i.test(indexedName)
+    ? indexedName : tinkersPartName(r) ?? indexedName ?? r.id;
   const enchantment = fortuneName(fortuneLevel(r));
   return enchantment ? name + " (" + enchantment + ")" : name;
 };

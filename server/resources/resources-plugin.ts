@@ -1,3 +1,4 @@
+import { tinkersPartName } from "../../src/recipes/tinkers/assembly";
 import type { Plugin, Connect } from "vite";
 import { readFile, realpath } from "node:fs/promises";
 import { createReadStream } from "node:fs";
@@ -56,11 +57,14 @@ async function loadIndex() {
     .map((r) => {
       const supplemental = r.kind === "item" ? tinkersPart(r.id) : undefined;
       if (supplemental) missingParts.delete(supplemental);
+      const translatedName = !r.iconPath && supplemental ? supplemental.translatedName : chineseResourceName(r);
+      const name = translatedName || r.displayName;
+      const correctedName = !name || name === r.id || /未知|\bunknown\b/i.test(name) ? tinkersPartName(r) : undefined;
       return {
         ...r,
         displayName: r.iconPath ? r.displayName : supplemental?.displayName ?? r.displayName,
         iconPath: r.iconPath ?? supplemental?.iconPath ?? (r.kind === "item" ? supplementalItemIcon(r.id) : undefined),
-        translatedName: !r.iconPath && supplemental ? supplemental.translatedName : chineseResourceName(r),
+        translatedName: correctedName ?? translatedName,
       };
     });
   resources.push(...missingParts);

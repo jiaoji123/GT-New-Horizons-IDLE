@@ -12,24 +12,13 @@ import { LanGuestActions } from "../../lan/guest-actions";
 import { recordQuestCraft } from "../../quests/progress";
 import {
   assembledTool, assemblyPart, assemblyTools, isToolForge, previewAssembly, takeAssembly,
-  tinkersStationLabel, type AssemblySelection,
+  tinkersPartLabels, tinkersStationLabel, type AssemblySelection,
 } from "./assembly";
 import info from "./assembly-info.json";
 import layout from "./assembly-layout.json";
 import { ArrowRight } from "lucide-react";
 import "./tool-assembly.css";
 
-const partLabels: Record<string, string> = {
-  pickaxehead: "镐头", shovelhead: "锹头", hatchethead: "斧刃", swordblade: "剑刃",
-  toolrod: "手柄", binding: "绑定结", wideguard: "宽护手", handguard: "护手", crossbar: "十字柄",
-  frypanhead: "盘面", signhead: "牌板", knifeblade: "刀刃", fullguard: "大型护手", chiselhead: "凿头",
-  scytheblade: "镰刀刀刃", toughrod: "坚韧手柄", toughbinding: "坚韧绑定结", broadaxehead: "宽斧刃",
-  heavyplate: "大板", largeswordblade: "宽剑刃", excavatorhead: "开掘铲头", hammerhead: "锤头",
-  arrowhead: "箭头", shurikenpart: "手里剑部件", bowlimbpart: "弓臂", bowstring: "弓弦",
-  crossbowbodypart: "弩身", crossbowlimbpart: "弩臂", arrowshaft: "箭杆", fletching: "箭羽", boltpart: "弩箭杆",
-};
-
-const toolInfo: Readonly<Record<string, string>> = info;
 const maintenanceSlots = [
   { label: "工具", x: 56, y: 37, glyph: [0, 13] },
   { label: "修复材料", x: 38, y: 28, glyph: [1, 13] },
@@ -162,7 +151,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
               </div>
             ) : <div key={tool.id} className="tinkers-assembly-parts" aria-label="装配槽">
               {tool.parts.map((id, index) => {
-                const label = partLabels[id.split(":")[1]] ?? id;
+                const label = tinkersPartLabels[id.split(":")[1]] ?? id;
                 const part = parts[index];
                 const [x, y] = graphics.positions[index];
                 return <button type="button" className="tinkers-item-slot" key={index} aria-pressed={index === active}
@@ -231,7 +220,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           <p>{tool.forge ? "工具装配台" : "工具组装台或工具装配台"}</p>
           <ul>
             {Array.from(new Set(tool.parts)).map((id) =>
-              <li key={id}>{partLabels[id.split(":")[1]] ?? id} ×{tool.parts.filter((part) => part === id).length}</li>)}
+              <li key={id}>{tinkersPartLabels[id.split(":")[1]] ?? id} ×{tool.parts.filter((part) => part === id).length}</li>)}
           </ul>
           {tool.id === "tconstruct:boltammo" && <p>弩箭杆由金属浇铸到手柄上制成。</p>}
           {result && <h4>成品属性</h4>}

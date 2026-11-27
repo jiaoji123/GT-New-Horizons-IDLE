@@ -35,6 +35,43 @@ for (const row of materials) {
   }
 }
 
+export const tinkersPartLabels: Record<string, string> = {
+  pickaxehead: "镐头", shovelhead: "锹头", hatchethead: "斧刃", swordblade: "剑刃",
+  toolrod: "手柄", binding: "绑定结", wideguard: "宽护手", handguard: "护手", crossbar: "十字柄",
+  frypanhead: "盘面", signhead: "牌板", knifeblade: "刀刃", fullguard: "大型护手", chiselhead: "凿头",
+  scytheblade: "镰刀刀刃", toughrod: "坚韧手柄", toughbinding: "坚韧绑定结", broadaxehead: "宽斧刃",
+  heavyplate: "大板", largeswordblade: "宽剑刃", excavatorhead: "开掘铲头", hammerhead: "锤头",
+  arrowhead: "箭头", shurikenpart: "手里剑部件", bowlimbpart: "弓臂", bowstring: "弓弦",
+  crossbowbodypart: "弩身", crossbowlimbpart: "弩臂", arrowshaft: "箭杆", fletching: "箭羽", boltpart: "弩箭杆", toolshard: "碎片",
+};
+
+const toolInfo: Readonly<Record<string, string>> = info;
+const gregPartKinds = new Map<string, string>(
+  Object.entries(gregParts).flatMap(([kind, registryName]) =>
+    registryName ? [[registryName, kind] as const] : []),
+);
+gregPartKinds.set("chunk", "toolshard");
+
+export function tinkersPartName(resource: IndexedResource): string | undefined {
+  if (resource.kind !== "item") return;
+  const [registry, metadata] = resource.id.toLowerCase().split("@");
+  const meta = Number(metadata ?? 0);
+  if (!Number.isInteger(meta) || meta < 0 || meta === 32767) return;
+  const gregKind = registry.startsWith("tgregworks:tgregtoolpart")
+    ? gregPartKinds.get(registry.slice("tgregworks:tgregtoolpart".length))
+    : undefined;
+  const kind = gregKind ?? (registry.startsWith("tconstruct:") ? registry.slice("tconstruct:".length) : "");
+  const label = tinkersPartLabels[kind];
+  if (!label) return;
+  const dedicated = specialPart(registry, meta);
+  if (kind === "bowstring" || kind === "fletching" || kind === "arrowshaft") return dedicated?.name;
+  const material = gregKind ? gregMaterials.get(String(meta)) :
+    materialsByPart.get(resource.id) ?? materialsById.get(meta);
+  if (!material) return;
+  const tip = kind === "boltpart" ? boltTip(resource) : undefined;
+  return (tip && tip.materialId !== material.materialId ? material.name + "·" + tip.name : material.name) + label;
+}
+
 const bowstrings = [
   { name: "弓弦", texture: "string", color: 15658734, draw: 1, flight: 1 },
   { name: "附魔弓弦", texture: "magicfabric", color: 6536409, draw: .8, flight: .9 },
