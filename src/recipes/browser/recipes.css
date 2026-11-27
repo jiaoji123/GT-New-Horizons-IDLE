@@ -311,11 +311,13 @@
 .nrw .tool-material-results {
   grid-template-columns: min(100%, 300px);
 }
-.nrw .tool-material-card {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
+.nrw .cc-card.tool-material-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 16px;
   padding: 12px;
+  line-height: 14px;
 }
 .tool-material-card section {
   display: grid;
