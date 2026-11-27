@@ -271,3 +271,5 @@ body:has(> .expedition-page) .workspace .panel-handle { visibility: hidden; }
 .expedition-mining-header button { display: grid; place-items: center; }
 
 .expedition-search-results small { display: block; margin-top: 3px; overflow-wrap: anywhere; }
+
+.expedition-menu .expedition-search-checkbox { display: flex; align-items: center; gap: 6px; }

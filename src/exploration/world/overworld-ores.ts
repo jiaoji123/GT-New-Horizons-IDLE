@@ -6,6 +6,13 @@ const layerRoles = [[1], [1], [1], [2, 1], [2], [0, 2], [0, 2], [0], [0]];
 type Vein = typeof data.veins[number];
 type Ore = Vein["ores"][number];
 
+const oreSearchNames = [...new Set([
+  ...data.veins.flatMap((vein) => vein.ores),
+  ...data.smallOres.map(({ ore }) => ore),
+].flatMap(({ id, name }) => [id.toLowerCase(), name.toLowerCase(), "散矿 · " + name.toLowerCase()]))];
+
+export const canMatchOverworldOre = (query: string) => oreSearchNames.some((name) => name.includes(query));
+
 function rockCeiling(seed: number, chunk: Chunk) {
   const biome = chunkBiome({ seed }, chunk);
   const tags = biome.climate.tags as readonly string[];

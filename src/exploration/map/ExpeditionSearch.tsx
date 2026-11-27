@@ -3,7 +3,7 @@ import { chunkAnimals } from "../animals/animals";
 import { chunkMonsters } from "../combat/combat";
 import { chunkGatherables } from "../gathering/chunk-gathering";
 import { getInventory } from "../../inventory/store";
-import { chunkOres } from "../world/overworld-ores";
+import { canMatchOverworldOre, chunkOres } from "../world/overworld-ores";
 import { biomeHumidity, biomeTemperature, chunkBiome, chunkKey, validChunk, type Chunk, type Expedition } from "../world/world";
 
 const defaultRadius = 256;
@@ -16,10 +16,10 @@ const resourceTypes = [
 ] as const;
 type ResourceType = typeof resourceTypes[number][0];
 type ResourceMatch = { name: string; tab: "blocks" | "surface" | "animals" | "combat" };
-type SearchQuery = { name: string; resource: string; resourceType: ResourceType; radius: number; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number };
-type Match = { chunk: Chunk; name: string; temperature: number; humidity: number; resources?: ResourceMatch[] };
+type SearchQuery = { name: string; resource: string; resourceType: ResourceType; includeUnexplored: boolean; radius: number; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number };
+type Match = { chunk: Chunk; name: string; temperature: number; humidity: number; resources?: ResourceMatch[]; unexplored?: boolean };
 
-function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery) {
+function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, matchOre: boolean) {
   const matches = new Map<string, ResourceMatch>();
   const record = (type: Exclude<ResourceType, "all">, tab: ResourceMatch["tab"],
     load: () => Array<{ name: string; id: string; remaining?: number; rank?: string }>) => {
@@ -31,7 +31,7 @@ function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery) 
       matches.set(tab + ":" + name, { name, tab });
     }
   };
-  record("ore", "blocks", () => chunkOres(world, chunk));
+  if (matchOre) record("ore", "blocks", () => chunkOres(world, chunk));
   record("surface", "surface", () => chunkGatherables(world, chunk, "surface"));
   record("animals", "animals", () => chunkAnimals(world, chunk));
   record("combat", "combat", () => chunkMonsters(world, chunk));
@@ -67,7 +67,9 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     const findResources = !!filters.resource || filters.resourceType !== "all";
     // Use a snapshot so live mining does not restart a search already in progress.
     const inventoryWorld = getInventory().expedition;
-    const resourceChunks = findResources && inventoryWorld ? Object.keys(inventoryWorld.chunks)
+    const matchOre = findResources && canMatchOverworldOre(filters.resource);
+    const discoveredOnly = findResources && !filters.includeUnexplored;
+    const resourceChunks = discoveredOnly && inventoryWorld ? Object.keys(inventoryWorld.chunks)
       .map((key) => {
         const [x, z] = key.split(",").map(Number);
         return { x, z };
@@ -75,7 +77,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
       .filter((chunk) => Math.abs(chunk.x - position.x) <= radius && Math.abs(chunk.z - position.z) <= radius)
       .sort((a, b) => Math.max(Math.abs(a.x - position.x), Math.abs(a.z - position.z)) -
         Math.max(Math.abs(b.x - position.x), Math.abs(b.z - position.z))) : [];
-    const chunks = findResources ? resourceChunks.values() : nearbyChunks(position, radius);
+    const chunks = discoveredOnly ? resourceChunks.values() : nearbyChunks(position, radius);
     const exact: Match[] = [], partial: Match[] = [];
     const nearestByBiome = new Map<string, Match>();
     const width = radius * 2 + 1;
@@ -135,8 +137,9 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
         if (filters.name && !displayName.includes(filters.name) && !registryName.includes(filters.name)) continue;
 
         if (findResources && inventoryWorld) {
-          const resources = matchingResources(inventoryWorld, chunk, filters);
-          if (resources.length) partial.push({ chunk, name: biome.name, temperature, humidity, resources });
+          const resources = matchingResources(inventoryWorld, chunk, filters, matchOre);
+          if (resources.length) partial.push({ chunk, name: biome.name, temperature, humidity, resources,
+            unexplored: !Object.hasOwn(inventoryWorld.chunks, chunkKey(chunk)) });
           continue;
         }
 
@@ -169,6 +172,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
         name: String(fields.get("biome") ?? "").trim().toLowerCase(),
         resource: String(fields.get("resource") ?? "").trim().toLowerCase(),
         resourceType: resourceTypes.find(([id]) => id === fields.get("resourceType"))?.[0] ?? "all",
+        includeUnexplored: fields.has("includeUnexplored"),
         radius: number("radius", defaultRadius),
         minTemp: number("minTemp", -Infinity), maxTemp: number("maxTemp", Infinity),
         minHumidity: number("minHumidity", 0), maxHumidity: number("maxHumidity", 100),
@@ -193,6 +197,9 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
           {resourceTypes.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </label>
+      <label className="expedition-search-checkbox">
+        <input type="checkbox" name="includeUnexplored" /> 包含未探索区块
+      </label>
       <fieldset><legend>温度（℃）</legend>
         <input type="number" name="minTemp" aria-label="最低温度" placeholder="最低" />
         <input type="number" name="maxTemp" aria-label="最高温度" placeholder="最高" />
@@ -209,12 +216,12 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     {busy && <p role="status">正在搜索区块…</p>}
     {results?.length === 0 && <p role="status">
       {query?.resource || (query && query.resourceType !== "all")
-        ? "搜索范围内已探索的区块没有匹配资源。" : "附近没有符合条件的区块。"}
+        ? query.includeUnexplored ? "搜索范围内没有匹配资源。" : "搜索范围内已探索的区块没有匹配资源。" : "附近没有符合条件的区块。"}
     </p>}
     {!!results?.length && <div className="expedition-search-results">
-      {results.map(({ chunk, name, temperature, humidity, resources }) =>
+      {results.map(({ chunk, name, temperature, humidity, resources, unexplored }) =>
         <button type="button" key={chunkKey(chunk)} onClick={() => onFocus(chunk, resources?.[0]?.tab)}>
-          {name} · {chunk.x}, {chunk.z} · {temperature} ℃ · {humidity}%
+          {name} · {chunk.x}, {chunk.z} · {temperature} ℃ · {humidity}%{unexplored ? " · 未探索" : ""}
           {resources && <small>{resources.map((resource) => resource.name).join("、")}</small>}
         </button>)}
     </div>}
