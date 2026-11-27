@@ -26,6 +26,7 @@ export type ResourceRule = {
   action?: string;
   unit?: string;
   plant?: GatherablePlant;
+  stalks?: readonly number[];
 };
 
 const oak = { id: "minecraft:log", name: "橡木", min: 0, max: 72 };
@@ -114,12 +115,13 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
   if (world.worldgenVersion === 3) {
     const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
     if (category === "surface" && biome.id === "43") {
-      let bamboo = 0;
+      const stalks: number[] = [];
       for (let attempt = 0; attempt < 30; attempt++) {
         const salt = 15300 + attempt * 3;
-        if (roll(salt) < 2 / 3 && roll(salt + 1) < .55) bamboo += 3 + Math.floor(roll(salt + 2) * 5);
+        if (roll(salt) < 2 / 3 && roll(salt + 1) < .55) stalks.push(3 + Math.floor(roll(salt + 2) * 5));
       }
-      if (bamboo) rules.push({ id: "biomesoplenty:bamboo", name: "竹子", min: bamboo, max: bamboo });
+      const bamboo = stalks.reduce((sum, count) => sum + count, 0);
+      if (bamboo) rules.push({ id: "biomesoplenty:bamboo", name: "竹子", min: bamboo, max: bamboo, stalks });
     }
     if (category === "blocks" && ["2", "48", "88", "113"].includes(biome.id)) {
       let quicksand = 0;
@@ -141,6 +143,17 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
     const perPlant = rule.plant?.producePerPlant ?? 1;
     const plantsRemaining = rule.plant ? Math.max(0, Math.ceil(amount / perPlant) - (used?.[plantKey] ?? 0)) : 0;
     const nextPlantProduce = Math.min(remaining, perPlant - ((used?.[key] ?? 0) % perPlant));
-    return { ...rule, key, amount, remaining, plantKey, plantsRemaining, nextPlantProduce };
+    let consumed = used?.[key] ?? 0;
+    let stalksRemaining = 0;
+    let nextStalk = 0;
+    // Previously harvested individual segments still count against the same seeded stalks.
+    for (const size of rule.stalks ?? []) {
+      if (consumed < size) {
+        stalksRemaining++;
+        if (!nextStalk) nextStalk = size - consumed;
+      }
+      consumed = Math.max(0, consumed - size);
+    }
+    return { ...rule, key, amount, remaining, plantKey, plantsRemaining, nextPlantProduce, stalksRemaining, nextStalk };
   }).filter((rule) => rule.amount > 0);
 }

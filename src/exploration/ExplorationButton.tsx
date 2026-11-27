@@ -315,9 +315,10 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       }
       const chunk = current.chunks[key];
       const harvested = chunk[id] ?? 0;
-      const logs = job.tree ? (plant ? job.tree.logs : Math.min(entry.remaining, job.tree.logs)) : 1;
+      const stalk = "nextStalk" in entry ? entry.nextStalk : 0;
+      const logs = job.tree ? (plant ? job.tree.logs : Math.min(entry.remaining, job.tree.logs)) : stalk || 1;
       const dropIndex = Math.floor(randomAt(job.seed, job.chunk.x, job.chunk.z, 11900 + harvested) * job.pool.length);
-      const drops = [{ resource: job.pool[dropIndex] ?? job.resource, count: job.tree ? logs : job.count }];
+      const drops = [{ resource: job.pool[dropIndex] ?? job.resource, count: job.tree || stalk ? logs : job.count }];
       if (plant?.nextPlantProduce && job.plantProduce) {
         drops.push({ resource: job.plantProduce, count: plant.nextPlantProduce });
       }
@@ -391,6 +392,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     const noDrop = entry.shovel === "for-drop" && !shovel;
     return <div className="expedition-ore" key={entry.key}>
       <div>{entry.name}<small>{entry.remaining.toLocaleString()} {entry.unit ?? "个"}
+        {entry.stalks && " · " + entry.stalksRemaining + " 根"}
         {entry.plant && ` · ${entry.plantsRemaining} ${entry.plant.wood ? "棵" : "株"}`}
         {entry.tool && ` · 需要${required[entry.tool]}${entry.tier ? `（采掘等级 ${entry.tier}）` : ""}`}
         {entry.bucket && " · 需要空桶"}
@@ -404,7 +406,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         <button type="button" disabled={!here || !entry.remaining || !hasTool}
           onClick={() => void harvest(category, entry.key, noDrop ? entry.id : entry.drop ?? entry.id,
             tree ? (faster ? 1800 : 4500) : (faster ? 750 : 1500), noDrop ? 0 : entry.count, entry)}>
-          {tree ? "伐木" : entry.action ?? "采集"}
+          {tree ? "伐木" : entry.stalks ? "采集整根" : entry.action ?? "采集"}
         </button>
       </div>
     </div>;
