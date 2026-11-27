@@ -111,9 +111,9 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
 
 .tinkers-assembly-window[data-stencil-table] .tinkers-assembly-tools {
   grid-template-columns: repeat(4, var(--tinkers-slot));
-  justify-content: space-evenly;
-  column-gap: 0;
-  padding-inline: 0;
+  justify-content: space-between;
+  column-gap: 4px;
+  padding-inline: 4px;
 }
 .tinkers-assembly-window[data-stencil-table] .tinkers-assembly-layout {
   grid-template-columns: 52px 40px 52px;
