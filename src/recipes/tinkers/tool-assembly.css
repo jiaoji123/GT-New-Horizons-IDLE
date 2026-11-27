@@ -52,6 +52,11 @@
 }
 .tinkers-assembly-parts { position: relative; height: 110px; }
 .tinkers-assembly-arrow { color: #a4acb6; justify-self: center; }
+.tinkers-assembly-window .tinkers-maintenance-slot {
+  color: #a4acb6;
+  text-align: center;
+  font-size: 10px;
+}
 .tinkers-assembly-result { display: grid; justify-items: center; }
 .tinkers-assembly-window .tinkers-item-slot {
   display: grid;

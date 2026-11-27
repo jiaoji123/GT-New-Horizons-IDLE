@@ -37,7 +37,8 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   const guest = useContext(LanGuestActions);
   const { inventory } = useInventory();
   const display = useStackDisplay(inventory.slots);
-  const [toolId, setTool] = useState(assemblyTools[0].id);
+  const [toolId, setTool] = useState<string | null>(null);
+  const maintenance = toolId === null;
   const [selection, select] = useState<AssemblySelection[]>([]);
   const [active, setActive] = useState(0);
   const [message, setMessage] = useState("");
@@ -45,7 +46,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   const browser = useRecipeBrowser();
   const [hover, setHover] = useState<{ stack: Stack; x: number; y: number } | null>(null);
   const windowRef = useRef<HTMLElement>(null);
-  const tool = assemblyTools.find((entry) => entry.id === toolId)!;
+  const tool = assemblyTools.find((entry) => entry.id === toolId) ?? assemblyTools[0];
   useEffect(() => {
     if (!browser.open) windowRef.current?.focus();
   }, [browser.open]);
@@ -55,7 +56,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
     const stack = inventory.slots[choice.slot];
     return stack && stack.resource.id === choice.itemId && stack.resource.nbt === choice.nbt ? stack.resource : undefined;
   });
-  const preview = previewAssembly(tool, parts);
+  const preview = maintenance ? undefined : previewAssembly(tool, parts);
   const result = preview && assembledTool(preview);
   const graphics = graphicsByTool[tool.id];
   const choices = Object.keys(graphicsByTool).flatMap((id) => {
@@ -81,6 +82,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   }, [hover, browser.open]);
 
   const accept = (slot: number, target = active) => {
+    if (maintenance) return;
     const stack = inventory.slots[slot];
     if (!stack) return;
     if (!assemblyPart(stack.resource, tool.parts[target])) {
@@ -130,16 +132,29 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           if (event.key === "Escape") close();
         }}>
         <div className="tinkers-assembly-tools" aria-label="工具">
+          <button type="button" className="tinkers-item-slot" aria-label="修复和强化" title="修复和强化"
+            aria-pressed={maintenance} onClick={() => {
+              setTool(null); select([]); setActive(0); setMessage(""); setHover(null);
+            }}><span className="tinkers-atlas-icon" style={spritePosition([3, 0])} aria-hidden /></button>
           {choices.map((entry) =>
             <button type="button" className="tinkers-item-slot" key={entry.id}
-              aria-label={entry.name} title={entry.name} aria-pressed={entry.id === tool.id} onClick={() => {
+              aria-label={entry.name} title={entry.name} aria-pressed={entry.id === toolId} onClick={() => {
                 setTool(entry.id); select([]); setActive(0); setMessage("");
               }}><span className="tinkers-atlas-icon" style={spritePosition(graphicsByTool[entry.id].icon)} aria-hidden /></button>)}
         </div>
         <div className="tinkers-assembly-workspace">
           <header><strong>{tinkersStationLabel(stationId)}</strong><button type="button" onClick={close} aria-label="关闭">×</button></header>
           <div className="tinkers-assembly-layout">
-            <div className="tinkers-assembly-parts" aria-label="装配槽">
+            {maintenance ? (
+              <div className="tinkers-assembly-parts" role="group" aria-label="修复和强化槽位预览">
+                {(isToolForge(stationId)
+                  ? [["强化材料", 8, 36], ["修复材料", 56, 0], ["强化材料", 56, 72], ["工具", 92, 36]] as const
+                  : [["修复材料", 56, 0], ["强化材料", 56, 72], ["工具", 92, 36]] as const
+                ).map(([label, left, top]) =>
+                  <span key={top + left} className="tinkers-item-slot tinkers-maintenance-slot"
+                    title={label} style={{ left, top }}>{label}</span>)}
+              </div>
+            ) : <div className="tinkers-assembly-parts" aria-label="装配槽">
               {tool.parts.map((id, index) => {
                 const label = partLabels[id.split(":")[1]] ?? id;
                 const part = parts[index];
@@ -164,7 +179,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                     : <span className="tinkers-atlas-icon" style={spritePosition(graphics.glyphs[index])} aria-hidden />}
                 </button>;
               })}
-            </div>
+            </div>}
             <ArrowRight className="tinkers-assembly-arrow" size={34} aria-hidden />
             <div className="tinkers-assembly-result">
               <button type="button" className="tinkers-item-slot" aria-label="取出成品" onPointerMove={(event) => preview && setItemHover(event, { resource: preview, count: 1 })}
@@ -182,7 +197,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
               return <button type="button" className="inventory-slot" key={index}
                 data-hotbar={index >= HOTBAR_START ? "" : undefined}
                 aria-label={item ? resourceLabel(item) : "空"}
-                draggable={remaining > 0}
+                draggable={!maintenance && remaining > 0}
                 onDragStart={(event) => {
                   setHover(null);
                   event.dataTransfer.setData("application/x-fzgtnh-inventory-slot", String(index));
@@ -198,6 +213,11 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           </div>
         </div>
         <aside className="tinkers-assembly-details">
+          {maintenance ? <>
+            <h3>修复和强化</h3>
+            <p>在 GTNH 中，这一页用于修复耐久或为工具添加强化。</p>
+            <p>修复和强化规则尚未接入。</p>
+          </> : <>
           <h3>{tool.name}</h3>
           <h4>GTNH 工具说明</h4>
           <p className="tinkers-tool-description">{toolInfo[tool.id.split(":")[1]]}</p>
@@ -221,6 +241,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
               {result.stats.BreakChance !== undefined && <><dt>损坏几率</dt><dd>{Number((100 * result.stats.BreakChance).toFixed(3))}%</dd></>}
             </dl>}
           {message && <small role="status">{message}</small>}
+          </>}
         </aside>
       </section>
       {hover && !browser.open && <McFloatingTip x={hover.x} y={hover.y} zIndex={12001}

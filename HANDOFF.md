@@ -4,6 +4,8 @@
 
 # FZGTNH-BASE 开发交接
 
+两种匠魂工作台默认打开「修复和强化」预览页，工具列表首项使用原版铁砧图标。修复耐久和强化规则尚未接入。圆盾与骑士盾由 Tinkers Defense 提供，当前组装表尚无两种盾的部件与渲染数据。
+
 匠魂装配窗口复用背包槽样式和物品提示，悬停可按 R/U。背包物品始终可浏览，点击或拖入部件时校验槽位，工具用途来自 GTNH 语言数据。
 
 匠魂工具组装台和装配台共用 `src/recipes/tinkers/ToolAssembly.tsx`。原版工具按钮和空槽图形来自 GTNH 2.9.0 的 TConstruct JAR 中 `assets/tinker/textures/gui/icons.png`，存放在 `public/nei/tinkers/tool-station-icons.png`。工具顺序、部件图形与坐标由 `src/recipes/tinkers/assembly-layout.json` 提供。
