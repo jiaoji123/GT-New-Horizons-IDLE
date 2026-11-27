@@ -996,3 +996,5 @@ Esc 优先执行手持物品归还，成功后清除快捷栏选中状态。背�
 匠魂材料来源、贴图与成品 NBT 渲染见 [GTNH 匠魂材料与工具渲染](docs/GTNH匠魂材料与工具渲染.md)。FZGTNH 目前有固定配方及部分部件图，整套动态工具渲染待接入。
 
 石器时代任务书 9 个带 InfiTool 的匠魂图标按任务 NBT 和 GTNH 2.9.0 原始部件贴图预合成，按任务 ID 登记在 src/quests/icon-overrides.json，PNG 位于 public/questbook/tinkers。更新任务定义后需重核这组选图。此入口只影响任务节点图标。
+
+披萨手套左右变体共用 src/items/supplemental-item-icons.ts 的补图映射，资源搜索、配方图标与任务书均可读。贴图来自 GTNH CoreMod，位于 public/nei/dreamcraft。

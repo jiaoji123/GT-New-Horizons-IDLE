@@ -4,6 +4,7 @@ import { getInventory, setInventory } from "../inventory/store";
 import { sameItem, type Inventory, type Stack } from "../inventory/model";
 import type { IndexedResource } from "../items/types";
 import { tinkersPart } from "../items/tconstruct-parts";
+import { supplementalItemIcon } from "../items/supplemental-item-icons";
 import { getQuestProgress, questUnlocked, updateQuestProgress, type QuestProgress } from "./progress";
 import type { Quest, QuestEntry, QuestItem } from "./types";
 
@@ -16,7 +17,7 @@ export const questResource = (item: QuestItem): IndexedResource => {
     kind: "item",
     displayName: part?.displayName ?? item.name,
     translatedName: part?.translatedName ?? chineseResourceName({ kind: "item", id }),
-    iconPath: item.icon ?? part?.iconPath,
+    iconPath: item.icon ?? part?.iconPath ?? supplementalItemIcon(id),
     recipeCount: 0,
     ...(fortune ? { nbt: fortuneTag(id, fortune) } : {}),
   };

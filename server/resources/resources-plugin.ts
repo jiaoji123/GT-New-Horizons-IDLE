@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { resolve, relative, isAbsolute, extname } from "node:path";
 import type { IndexedResource } from "../../src/items/types";
 import { tinkersParts, tinkersPart } from "../../src/items/tconstruct-parts";
+import { supplementalItemIcon } from "../../src/items/supplemental-item-icons";
 import { buildTinkersRecipes } from "../recipes/tinkers-recipes";
 import { buildCropBreederRecipes } from "../recipes/crop-breeder-recipes";
 import { TIERS } from "../../src/recipes/types";
@@ -58,7 +59,7 @@ async function loadIndex() {
       return {
         ...r,
         displayName: r.iconPath ? r.displayName : supplemental?.displayName ?? r.displayName,
-        iconPath: r.iconPath ?? supplemental?.iconPath,
+        iconPath: r.iconPath ?? supplemental?.iconPath ?? (r.kind === "item" ? supplementalItemIcon(r.id) : undefined),
         translatedName: !r.iconPath && supplemental ? supplemental.translatedName : chineseResourceName(r),
       };
     });

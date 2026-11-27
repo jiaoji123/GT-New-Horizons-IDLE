@@ -2,6 +2,7 @@ import { getFallbackFluidColor } from "../original/clean/fluid-colors";
 import { useState, type CSSProperties } from "react";
 import { getSpriteFitScale, peekSpriteFit, spriteFitStyle } from "./nei/sprite-fit";
 import type { IndexedResource } from "./types";
+import { supplementalItemIcon } from "./supplemental-item-icons";
 // Adapter for the indexed resource subset; fit measurements use the original sprite-fit module.
 export function ResourceArt({
   resource,
@@ -23,9 +24,11 @@ export function ResourceArt({
     resource,
     ...(resource.alternatives || []).flatMap((face) => [face, ...(face.alternatives || [])]),
   ];
+  const iconPath = (face: IndexedResource) =>
+    face.iconPath ?? (face.kind === "item" ? supplementalItemIcon(face.id) : undefined);
   const face =
-    faces.find((face) => supported(face.iconPath) && !failed.includes(face.iconPath!)) ?? resource;
-  const path = face.iconPath;
+    faces.find((face) => supported(iconPath(face)) && !failed.includes(iconPath(face)!)) ?? resource;
+  const path = iconPath(face);
   const valid = supported(path) && !failed.includes(path!);
   if (resource.kind === "fluid" && !valid)
     return (
