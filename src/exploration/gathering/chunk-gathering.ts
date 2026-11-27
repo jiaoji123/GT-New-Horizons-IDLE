@@ -1,5 +1,6 @@
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
 
+import { thaumcraftPlants, thaumcraftTrees } from "./thaumcraft-plants";
 import { modPlants, naturaTrees } from "./mod-plant-gathering";
 
 type GatherTool = "pickaxe" | "shears";
@@ -35,6 +36,7 @@ const acacia = { ...oak, id: "minecraft:log2", name: "金合欢木", max: 30 };
 const palm = { ...oak, id: "biomesoplenty:logs2@3", name: "棕榈木", max: 54 };
 const redwood = { ...oak, id: "biomesoplenty:logs3", name: "红杉木", max: 210 };
 const trees: Readonly<Record<string, { sapling: string; leaves: string; logs: number; apples?: boolean }>> = {
+  ...thaumcraftTrees,
   ...Object.fromEntries(naturaTrees.map((tree) => [tree.id, tree])),
   [oak.id]: { sapling: "minecraft:sapling", leaves: "minecraft:leaves", logs: 5, apples: true },
   [spruce.id]: { sapling: "minecraft:sapling@1", leaves: "minecraft:leaves@1", logs: 7 },
@@ -99,7 +101,7 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
   const biome = chunkBiome(world, chunk);
   const tags: readonly string[] = biome.climate.tags;
   const rules = category === "surface"
-    ? [...(plants[biome.id] ?? []), ...modPlants(world.seed, chunk, biome)]
+    ? [...(plants[biome.id] ?? []), ...modPlants(world.seed, chunk, biome), ...thaumcraftPlants(world, chunk, biome)]
     : [...terrain(biome.id, tags)];
   if (category === "blocks") {
     const waterway = tags.includes("OCEAN") || tags.includes("RIVER");

@@ -97,7 +97,7 @@ export function parseInventory(value: unknown): Inventory | null {
                 !Array.isArray(ores) && Object.values(ores).every((count) => Number.isSafeInteger(count) && count > 0);
             }))) ||
           !Number.isInteger(world.seed) || world.seed < 0 ||
-          world.seed > 0xffffffff || (world.worldgenVersion !== undefined && world.worldgenVersion !== 1) ||
+          world.seed > 0xffffffff || (world.worldgenVersion !== undefined && world.worldgenVersion !== 1 && world.worldgenVersion !== 2) ||
           !validSurvival(world.survival) || (world.mapLit !== undefined && typeof world.mapLit !== "boolean") ||
           !validChunk(world.position) || !world.chunks || Array.isArray(world.chunks) ||
           !Object.hasOwn(world.chunks, chunkKey(world.position)) ||

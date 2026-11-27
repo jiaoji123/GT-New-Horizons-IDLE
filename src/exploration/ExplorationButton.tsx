@@ -14,6 +14,7 @@ import { ExpeditionSearch } from "./map/ExpeditionSearch";
 import { CharacterEquipment } from "./character/CharacterEquipment";
 import { ExpeditionMap } from "./map/ExpeditionMap";
 import { warmCharacterPreview } from "./character/CharacterSkinPreview";
+import { TAINTED_LAND, taintFeatures } from "./gathering/thaumcraft-plants";
 import { chunkGatherables, treeHarvest, type GatherablePlant, type ResourceRule } from "./gathering/chunk-gathering";
 import { CharacterVitals, ExplorationFood } from "./survival/CharacterVitals";
 import { MonsterCombat } from "./combat/MonsterCombat";
@@ -159,7 +160,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     warmPreview();
     const bag = getInventory();
     const previous = bag.expedition;
-    const current = previous?.worldgenVersion === 1 ? previous :
+    const current = previous?.worldgenVersion ? previous :
       { ...newExpedition(randomSeed()), gear: previous?.gear ?? {} };
     if (current !== previous) stop();
     setInventory((latest) => latest.expedition === current && !latest.exploration ? latest :
@@ -373,6 +374,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks")
     ? chunkGatherables(world, selected, detailTab)
     : [];
+  const taintedFeatures = open && world && visited && detailTab === "surface" && biome?.id === TAINTED_LAND
+    ? taintFeatures(world, selected) : [];
   const tool = miningTool(equippedGatheringTool(world?.gear, "pickaxe"));
   const axe = equippedGatheringTool(world?.gear, "axe");
   const shears = equippedGatheringTool(world?.gear, "shears");
@@ -494,6 +497,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                     onDeath={() => { stop(); setSelected(origin); setMapFocus({ ...origin }); }} />
                 </> : detailTab === "surface" ? <>
                   <h3>树木与花草</h3>
+                  {taintedFeatures.length > 0 && <p>{taintedFeatures.join("、")}</p>}
                   {gatheringRows.length ? gatheringRows
                     : <p>暂无已适配的地表资源。</p>}
                 </> : <>

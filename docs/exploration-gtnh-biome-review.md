@@ -166,3 +166,7 @@
 魔法森林的大型魔法树和巨型蘑菇属于补充装饰。已确认装饰器有巨型蘑菇的条件式 1/40 尝试。它们首版沿用普通树木／蘑菇分类，拟新增独立资源权重为 0，待核对可收获方块后再细分。魔豆的资源索引包含通用入口，正式接入前需确认具体原质的造种及掉落 NBT，避免生成无原质魔豆。
 
 上游参考 [GTNH 的 Thaumcraft 配置](https://github.com/GTNewHorizons/GT-New-Horizons-Modpack/blob/master/config/Thaumcraft.cfg) · [RWG2 2.0.3 源码](https://github.com/GTNewHorizons/Realistic-World-Gen-2/tree/2.0.3)。上表拟接入权重待确认。
+
+### 地图生成接入
+
+地图生成版本 2 按上述锚点规则落地两个群系，版本 1 继续使用原群系。主世界矿脉继续按基础地形计算，新群系覆盖不改变矿量。树木复用现有采伐逻辑，首版一株宏伟之木与银树分别折算 12、10 个原木库存。RWG 的炎热沙漠 ID 318 的登记温度为 1.0，FZGTNH 直接按该群系匹配火焰草。魔豆原质 NBT、阴森地标和外域仍待接入。

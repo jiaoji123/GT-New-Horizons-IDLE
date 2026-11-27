@@ -25,7 +25,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
   const [query, setQuery] = useState<SearchQuery>();
   const [results, setResults] = useState<Match[]>();
   const [busy, setBusy] = useState(false);
-  const seed = world.seed;
+  const { seed, worldgenVersion } = world;
   const position = world.position;
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
         }
         const chunk = next.value;
         if (!validChunk(chunk)) continue;
-        const biome = chunkBiome({ seed }, chunk);
+        const biome = chunkBiome({ seed, worldgenVersion }, chunk);
         const temperature = biomeTemperature(biome.climate.temperature);
         const humidity = biomeHumidity(biome.climate.rainfall);
         if ((!filters.name || biome.name.includes(filters.name) ||
@@ -60,7 +60,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     }
     timer = window.setTimeout(scan, 0);
     return () => window.clearTimeout(timer);
-  }, [query, seed, position]);
+  }, [query, seed, worldgenVersion, position]);
 
   return <section className="expedition-menu" aria-label="区块搜索">
     <header><strong>区块搜索</strong><button type="button" onClick={onClose}>关闭</button></header>

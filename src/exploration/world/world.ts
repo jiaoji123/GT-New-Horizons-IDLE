@@ -12,7 +12,7 @@ export type Expedition = {
   seed: number;
   miningId?: string;
   machineMined?: Record<string, Record<string, number>>;
-  worldgenVersion?: 1;
+  worldgenVersion?: 1 | 2;
   mapLit?: boolean;
   survival?: Survival;
   position: Chunk;
@@ -69,7 +69,7 @@ export const validChunk = (chunk: Chunk) => !!chunk &&
 export const MAX_VISITED_CHUNKS = 10_000;
 
 export function newExpedition(seed: number): Expedition {
-  return { seed, miningId: crypto.randomUUID(), worldgenVersion: 1, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
+  return { seed, miningId: crypto.randomUUID(), worldgenVersion: 2, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
 }
 
 export function randomAt(seed: number, x: number, z: number, salt: number) {
@@ -138,18 +138,63 @@ function continentDistance(seed: number, { x, z }: Chunk) {
   return Math.sqrt(nearest);
 }
 
-export function chunkBiome({ seed }: Pick<Expedition, "seed">, chunk: Chunk) {
+function baseBiome(seed: number, chunk: Chunk) {
   const temperature = noise(seed, chunk, 144, 109);
   const humidity = noise(seed, chunk, 91, 113);
   const climate = climates[temperature < 0.2251875 ? 0 : temperature < 0.545 ? 1 :
     temperature < 0.78 ? 2 : humidity < 0.5 ? 3 : 4];
   const coast = 169 - continentDistance(seed, chunk) + (noise(seed, chunk, 46, 127) - 0.5) * 58;
   const island = coast < -3 && noise(seed, chunk, 37, 131) > 0.86;
-  if (coast < 0 && !island) return climate.ocean;
-  if (island && climate === climates[4]) return tropicalIsland;
-  if (coast >= 0 && coast < 2) return temperature < 0.2251875 ? snowyShore : shore;
-  if (Math.abs(noise(seed, chunk, 43, 137) - 0.5) < 0.012) return climate.river;
-  return climate.land[noise(seed, chunk, 20, 139) < 0.5 ? 0 : 1];
+  if (coast < 0 && !island) return { biome: climate.ocean };
+  if (island && climate === climates[4]) return { biome: tropicalIsland, land: true, coast };
+  if (coast >= 0 && coast < 2) return { biome: temperature < 0.2251875 ? snowyShore : shore };
+  if (Math.abs(noise(seed, chunk, 43, 137) - 0.5) < 0.012) return { biome: climate.river };
+  return { biome: climate.land[noise(seed, chunk, 20, 139) < 0.5 ? 0 : 1], land: true, coast,
+    coldIsland: island && coast >= -48 && temperature < 0.545 };
+}
+
+const magicalForest = style("192", "魔法森林", "#427b60", biomes[4]);
+const taintedLand = style("193", "腐化之地", "#765084");
+const regionSize = 32;
+type MagicalPatch = { center: Chunk; radius: number; biome: typeof magicalForest | typeof taintedLand };
+const patches = new Map<string, MagicalPatch | null>();
+
+function magicalPatch(seed: number, x: number, z: number) {
+  const key = seed + ":" + x + "," + z;
+  if (patches.has(key)) return patches.get(key);
+  const center = { x: x * regionSize + Math.floor(randomAt(seed, x, z, 15001) * regionSize),
+    z: z * regionSize + Math.floor(randomAt(seed, x, z, 15002) * regionSize) };
+  const roll = Math.floor(randomAt(seed, x, z, 15003) * 10_000);
+  let patch: MagicalPatch | null = null;
+  if (roll < 700 && validChunk(center)) {
+    const terrain = baseBiome(seed, center);
+    const magicWeight = terrain.coldIsland ? 500 : 0;
+    const taintWeight = terrain.land ? 200 : 0;
+    const sizeRoll = randomAt(seed, x, z, 15004);
+    if (roll < magicWeight) patch = { center, radius: (12 + Math.floor(sizeRoll * 13)) / 2, biome: magicalForest };
+    else if (roll < magicWeight + taintWeight)
+      patch = { center, radius: (5 + Math.floor(sizeRoll * 7)) / 2, biome: taintedLand };
+  }
+  if (patches.size >= 2048) patches.delete(patches.keys().next().value!);
+  patches.set(key, patch);
+  return patch;
+}
+
+export function chunkBiome(world: Pick<Expedition, "seed" | "worldgenVersion">, chunk: Chunk) {
+  const { seed, worldgenVersion } = world;
+  const terrain = baseBiome(seed, chunk);
+  if (worldgenVersion !== 2 || !terrain.land) return terrain.biome;
+  const minX = Math.floor((chunk.x - 12) / regionSize), maxX = Math.floor((chunk.x + 12) / regionSize);
+  const minZ = Math.floor((chunk.z - 12) / regionSize), maxZ = Math.floor((chunk.z + 12) / regionSize);
+  let winner: MagicalPatch | undefined;
+  let closest = Infinity;
+  for (let z = minZ; z <= maxZ; z++) for (let x = minX; x <= maxX; x++) {
+    const patch = magicalPatch(seed, x, z);
+    if (!patch || (patch.biome === magicalForest && !terrain.coldIsland)) continue;
+    const distance = ((chunk.x - patch.center.x) ** 2 + (chunk.z - patch.center.z) ** 2) / patch.radius ** 2;
+    if (distance <= 1 && distance < closest) { winner = patch; closest = distance; }
+  }
+  return winner?.biome ?? terrain.biome;
 }
 
 export function biomeHostileMobs(tags: readonly string[]) {
