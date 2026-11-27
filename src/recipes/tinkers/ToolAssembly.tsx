@@ -30,6 +30,13 @@ const partLabels: Record<string, string> = {
 };
 
 const toolInfo: Readonly<Record<string, string>> = info;
+const maintenanceSlots = [
+  { label: "工具", x: 56, y: 37, glyph: [0, 13] },
+  { label: "修复材料", x: 38, y: 28, glyph: [1, 13] },
+  { label: "强化材料", x: 38, y: 46, glyph: [2, 13] },
+  { label: "额外材料", x: 14, y: 37, glyph: [13, 13] },
+];
+
 const graphicsByTool: Readonly<Record<string, { icon: number[]; glyphs: number[][]; positions: number[][] }>> = layout;
 const spritePosition = ([x, y]: number[]) => ({ backgroundPosition: (-x * 36) + "px " + (-y * 36) + "px" });
 
@@ -139,22 +146,21 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           {choices.map((entry) =>
             <button type="button" className="tinkers-item-slot" key={entry.id}
               aria-label={entry.name} title={entry.name} aria-pressed={entry.id === toolId} onClick={() => {
-                setTool(entry.id); select([]); setActive(0); setMessage("");
+                setTool(entry.id); select([]); setActive(0); setMessage(""); setHover(null);
               }}><span className="tinkers-atlas-icon" style={spritePosition(graphicsByTool[entry.id].icon)} aria-hidden /></button>)}
         </div>
         <div className="tinkers-assembly-workspace">
           <header><strong>{tinkersStationLabel(stationId)}</strong><button type="button" onClick={close} aria-label="关闭">×</button></header>
           <div className="tinkers-assembly-layout">
             {maintenance ? (
-              <div className="tinkers-assembly-parts" role="group" aria-label="修复和强化槽位预览">
-                {(isToolForge(stationId)
-                  ? [["强化材料", 8, 36], ["修复材料", 56, 0], ["强化材料", 56, 72], ["工具", 92, 36]] as const
-                  : [["修复材料", 56, 0], ["强化材料", 56, 72], ["工具", 92, 36]] as const
-                ).map(([label, left, top]) =>
-                  <span key={top + left} className="tinkers-item-slot tinkers-maintenance-slot"
-                    title={label} style={{ left, top }}>{label}</span>)}
+              <div key="maintenance" className="tinkers-assembly-parts" role="group" aria-label="修复和强化槽位预览">
+                {maintenanceSlots.slice(0, isToolForge(stationId) ? 4 : 3).map(({ label, x, y, glyph }) =>
+                  <span key={label} className="tinkers-item-slot" title={label}
+                    style={{ left: (x - 14) * 2, top: (y - 19) * 2 }}>
+                    <span className="tinkers-atlas-icon" style={spritePosition(glyph)} aria-hidden />
+                  </span>)}
               </div>
-            ) : <div className="tinkers-assembly-parts" aria-label="装配槽">
+            ) : <div key={tool.id} className="tinkers-assembly-parts" aria-label="装配槽">
               {tool.parts.map((id, index) => {
                 const label = partLabels[id.split(":")[1]] ?? id;
                 const part = parts[index];
