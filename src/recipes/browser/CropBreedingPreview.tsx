@@ -19,9 +19,9 @@ export const cropBreedingTab = {
 };
 const parentAreas = ["left", "right", "outer-left", "outer-right"];
 
-export function CropRecipeSlot({ area, label, resources, handlers, paused = false, count = 1, chance, extra }: {
+export function CropRecipeSlot({ area, label, resources, handlers, paused = false, count = 1, chance, extra, showBeforeFit }: {
   area?: string; label: string; resources: IndexedResource[]; handlers: LookupHandlers;
-  paused?: boolean; count?: number; chance?: number; extra?: string[];
+  paused?: boolean; count?: number; chance?: number; extra?: string[]; showBeforeFit?: boolean;
 }) {
   const [hover, setHover] = useState<{ x: number; y: number }>();
   const [index, setIndex] = useState(0);
@@ -55,7 +55,7 @@ export function CropRecipeSlot({ area, label, resources, handlers, paused = fals
         if (event.shiftKey) handlers.onChipMenu(event, amount);
         else handlers.onBrowseResource(amount, "uses");
       }}>
-      {resource && <ResourceArt resource={resource} iconPixelSize={CROP_RECIPE_ICON_SIZE} />}
+      {resource && <ResourceArt resource={resource} iconPixelSize={CROP_RECIPE_ICON_SIZE} showBeforeFit={showBeforeFit} />}
       {chance !== undefined && chance < 1 && <span className="crop-product-chance">{(chance * 100).toFixed(2)}%</span>}
       {count > 1 && <span className="crop-product-count">{count}</span>}
     </button>

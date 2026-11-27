@@ -7,9 +7,11 @@ import { supplementalItemIcon } from "./supplemental-item-icons";
 export function ResourceArt({
   resource,
   iconPixelSize = 40,
+  showBeforeFit = false,
 }: {
   resource: IndexedResource;
   iconPixelSize?: number;
+  showBeforeFit?: boolean;
 }) {
   const [failed, setFailed] = useState<string[]>([]);
   const [fit, setFit] = useState<{ path: string; value: number | undefined }>();
@@ -64,6 +66,7 @@ export function ResourceArt({
           ? { value: fit.value, measured: true }
           : { value: peekSpriteFit(path), measured: false },
         iconPixelSize,
+        showBeforeFit,
       )}
       onLoad={(e) => setFit({ path: path!, value: getSpriteFitScale(e.currentTarget) })}
       onError={() => {
@@ -81,8 +84,9 @@ export function ResourceArt({
 function pictureSize(
   state: { value: number | undefined; measured: boolean },
   pixels: number,
+  showBeforeFit: boolean,
 ): CSSProperties {
   if (state.value === undefined && !state.measured)
-    return { width: pixels, height: pixels, visibility: "hidden" };
+    return showBeforeFit ? { width: "100%", height: "100%", objectFit: "contain" } : { width: pixels, height: pixels, visibility: "hidden" };
   return spriteFitStyle(state.value, pixels) ?? { width: pixels, height: pixels };
 }

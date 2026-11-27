@@ -14,10 +14,10 @@ export function ToolMaterialResults({ row, handlers }: { row?: ToolMaterial; han
   const [draw, flight] = row.bow ?? [];
   const [mass, breakChance] = row.arrow ?? [];
   return <div className="nrw-grid tool-material-results">
-    <article className="cc-card nrw-card tool-material-card" data-recipe="">
+    <article key={row.id} className="cc-card nrw-card tool-material-card" data-recipe="">
       <section>
         <div className="tool-material-art">
-          <CropRecipeSlot label={row.name} resources={resources} handlers={handlers} />
+          <CropRecipeSlot label={row.name} resources={resources} handlers={handlers} showBeforeFit />
           <Pickaxe size={22} aria-hidden />
         </div>
         <div>
@@ -36,7 +36,7 @@ export function ToolMaterialResults({ row, handlers }: { row?: ToolMaterial; han
       </section>
       {(row.bow || row.arrow) && <section>
         <div className="tool-material-art">
-          <CropRecipeSlot label={row.name} resources={resources} handlers={handlers} />
+          <CropRecipeSlot label={row.name} resources={resources} handlers={handlers} showBeforeFit />
         </div>
         <div>
           <strong>弓与箭</strong>
