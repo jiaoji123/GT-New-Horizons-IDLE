@@ -206,8 +206,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                   const slot = event.dataTransfer.getData("application/x-fzgtnh-inventory-slot");
                   if (slot) accept(Number(slot));
                 }}>
-                {blank ? <ResourceArt resource={{ ...display(blank.resource),
-                  iconPath: "/tconstruct-parts/blank-pattern.png" }} iconPixelSize={32} showBeforeFit />
+                {blank ? <img className="tinkers-stencil-item" src="/tconstruct-parts/blank-pattern.png" alt="" draggable={false} />
                   : <span className="tinkers-stencil-empty" aria-hidden />}
                 {blank && <small className="inventory-count">{blank.count}</small>}
               </button>
@@ -249,7 +248,9 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
             <div className="tinkers-assembly-result">
               <button type="button" className="tinkers-item-slot" aria-label="取出成品" onPointerMove={(event) => preview && setItemHover(event, { resource: preview, count: 1 })}
                 onPointerLeave={() => setHover(null)} onClick={take} disabled={!preview || pending}>
-                {preview && <ResourceArt resource={preview} iconPixelSize={44} showBeforeFit />}
+                {preview && (stencilTable
+                  ? <img className="tinkers-stencil-item" src={preview.iconPath} alt="" draggable={false} />
+                  : <ResourceArt resource={preview} iconPixelSize={44} showBeforeFit />)}
               </button>
             </div>
           </div>

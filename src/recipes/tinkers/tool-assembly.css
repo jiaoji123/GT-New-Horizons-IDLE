@@ -136,3 +136,11 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
   image-rendering: pixelated;
   pointer-events: none;
 }
+
+.tinkers-stencil-item {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
