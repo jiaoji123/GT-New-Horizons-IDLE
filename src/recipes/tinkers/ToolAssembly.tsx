@@ -19,6 +19,8 @@ import layout from "./assembly-layout.json";
 import { ArrowRight } from "lucide-react";
 import "./tool-assembly.css";
 
+const toolInfo: Readonly<Record<string, string>> = info;
+
 const maintenanceSlots = [
   { label: "工具", x: 56, y: 37, glyph: [0, 13] },
   { label: "修复材料", x: 38, y: 28, glyph: [1, 13] },

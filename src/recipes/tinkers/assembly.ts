@@ -45,7 +45,6 @@ export const tinkersPartLabels: Record<string, string> = {
   crossbowbodypart: "弩身", crossbowlimbpart: "弩臂", arrowshaft: "箭杆", fletching: "箭羽", boltpart: "弩箭杆", toolshard: "碎片",
 };
 
-const toolInfo: Readonly<Record<string, string>> = info;
 const gregPartKinds = new Map<string, string>(
   Object.entries(gregParts).flatMap(([kind, registryName]) =>
     registryName ? [[registryName, kind] as const] : []),
