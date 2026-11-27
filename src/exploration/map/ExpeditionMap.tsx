@@ -1,4 +1,4 @@
-import { Crosshair, ZoomIn, ZoomOut } from "lucide-react";
+import { Crosshair, Eye, EyeOff, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
@@ -112,10 +112,12 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | undefined>(undefined);
   const cache = useRef<{ seed: number; reveal: RevealIndex; colors: Map<string, string>; threats: ThreatCache } | undefined>(undefined);
+  const [showMiners, setShowMiners] = useState(true);
+  const visibleMiners = showMiners ? miners : noMiners;
   const icons = useRef(new Map<string, HTMLImageElement>());
   const [iconRevision, setIconRevision] = useState(0);
   useEffect(() => {
-    for (const { resource } of miners) {
+    for (const { resource } of visibleMiners) {
       if (icons.current.has(resource.id)) continue;
       const icon = new Image();
       icons.current.set(resource.id, icon);
@@ -125,7 +127,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
         if (item.iconPath) icon.src = item.iconPath;
       }).catch(() => {});
     }
-  }, [miners]);
+  }, [visibleMiners]);
   const [size, setSize] = useState<Size>({ width: 0, height: 0, ratio: 1 });
   const [view, setView] = useState<View>({ ...world.position, step: 36 });
 
@@ -176,10 +178,10 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
       }
       const { reveal, colors, threats } = cache.current;
       reveal.sync(world.chunks);
-      drawMap(canvas.current, size, view, world, selected, reveal, colors, threats, miners, icons.current);
+      drawMap(canvas.current, size, view, world, selected, reveal, colors, threats, visibleMiners, icons.current);
     });
     return () => cancelAnimationFrame(frame);
-  }, [size, view, world, selected, miners, iconRevision]);
+  }, [size, view, world, selected, visibleMiners, iconRevision]);
 
   return <div className="expedition-map-panel" ref={panel}>
     <canvas ref={canvas} width={Math.round(size.width * size.ratio)} height={Math.round(size.height * size.ratio)}
@@ -235,6 +237,11 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
       </button>
       <button type="button" aria-label="放大" title="放大" onClick={() => zoom(1.25)}><ZoomIn size={20} aria-hidden /></button>
       <button type="button" aria-label="缩小" title="缩小" onClick={() => zoom(0.8)}><ZoomOut size={20} aria-hidden /></button>
+      <button type="button" aria-label="显示地图采矿机和范围" aria-pressed={showMiners}
+        title={showMiners ? "隐藏采矿机和范围" : "显示采矿机和范围"}
+        onClick={() => setShowMiners((shown) => !shown)}>
+        {showMiners ? <Eye size={20} aria-hidden /> : <EyeOff size={20} aria-hidden />}
+      </button>
     </div>
   </div>;
 }
