@@ -11,7 +11,7 @@ type ToolMaterial = {
   resources?: Array<Omit<IndexedResource, "translatedName"> & { translatedName?: string | null }>;
   bow?: number[];
   arrow?: number[];
-  reference?: boolean;
+  materialId: number;
 };
 
 export const TOOL_MATERIAL_MAP = "工具材料";

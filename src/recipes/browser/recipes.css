@@ -342,7 +342,6 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.tool-material-card dt,
-.tool-material-card small {
+.tool-material-card dt {
   color: #a2a8b1;
 }

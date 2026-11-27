@@ -46,7 +46,6 @@ export function ToolMaterialResults({ row, handlers }: { row?: ToolMaterial; han
           </dl>
         </div>
       </section>}
-      <small>{row.reference ? "GTNH 游戏内数据" : (row.bow || row.arrow) ? "本地配置快照 · 弓箭为基础注册值" : "本地材料配置快照"}</small>
     </article>
   </div>;
 }
