@@ -499,15 +499,17 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                 </> : <>
                   <h3>常见方块</h3>
                   {gatheringRows}
-                  <h3>矿物</h3>
+                  <div className="expedition-mining-header">
+                    <h3>矿物</h3>
+                    <button type="button" title="将此区块的全部矿物推送到当前画布"
+                      aria-label="推送矿脉" disabled={!onPlaceMining || !ores.some((entry) => entry.remaining > 0)}
+                      onClick={() => placeMining(selected, false)}><ArrowUpRight size={15} aria-hidden /></button>
+                  </div>
                   {here && !tool && <p>在人物页签的工具栏装备镐。</p>}
                   {ores.length ? ores.map((ore) => <div className="expedition-ore" key={ore.key}>
                     <div>{ore.name}<small>{ore.remaining.toLocaleString()} 个 · 采掘等级 {ore.tier}</small></div>
-                    <span className="expedition-mining-actions"><button type="button" disabled={!here || !ore.remaining || !tool || tool.tier < ore.tier}
+                    <button type="button" disabled={!here || !ore.remaining || !tool || tool.tier < ore.tier}
                       onClick={() => tool && void harvest("ore", ore.key, ore.id, 12_000 / tool.speed)}>开采</button>
-                    <button type="button" title="将此区块的全部矿物推送到当前画布"
-                      aria-label="推送矿脉" disabled={!onPlaceMining || !ores.some((entry) => entry.remaining > 0)}
-                      onClick={() => placeMining(selected, false)}><ArrowUpRight size={15} aria-hidden /></button></span>
                   </div>) : <p>没有发现矿藏。</p>}
                 </>}
             </div>

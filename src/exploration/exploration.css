@@ -266,5 +266,6 @@ body:has(> .expedition-page) .workspace .panel-handle { visibility: hidden; }
 .expedition-monster > div { flex: 1; min-width: 0; }
 .expedition-monster-health small { white-space: nowrap; }
 
-.expedition-mining-actions { display: flex; flex: none; align-items: center; gap: 6px; }
-.expedition-mining-actions button:last-child { display: grid; place-items: center; }
+.expedition-mining-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
+.expedition-tab-content .expedition-mining-header h3 { margin: 0; }
+.expedition-mining-header button { display: grid; place-items: center; }
