@@ -1,4 +1,6 @@
 import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { getInventory, setInventory } from "../../inventory/store";
+import { boundMining } from "../resource-cards/veins/bound-vein";
 import { isWorldPaused } from "../../saves/store";
 import { publishPowerFlows } from "../energy/network-status";
 import type { BoardNode } from "../board/node-types";
@@ -41,12 +43,15 @@ export function TransportController({
       pendingNodes = undefined;
       last = now;
       let nodes = world.nodes;
+      const inventory = getInventory();
+      const mining = boundMining(inventory.expedition);
       // Run the normal logical steps together before a single canvas update.
       for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) {
-        nodes = transport.step({ ...world, nodes }, dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
+        nodes = transport.step({ ...world, nodes, boundMining: mining.apply }, dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
         recordTransportStep();
       }
       if (nodes === world.nodes) return;
+      if (mining.world !== inventory.expedition) setInventory({ ...inventory, expedition: mining.world });
       const before = new Map(world.nodes.map((node) => [node.id, node]));
       const after = new Map(nodes.map((node) => [node.id, node]));
       pendingNodes = world.nodes;

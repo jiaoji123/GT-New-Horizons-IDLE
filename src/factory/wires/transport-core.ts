@@ -23,7 +23,7 @@ import { chestOutputSlots, defaultChestRouting, takeChestOutput } from "../conta
 import { putInto } from "../containers/chests/chest-transfer";
 import { sameItem } from "../../inventory/model";
 import { isCraftingStationWire, matches, readPort, wireStillFits, type ResourcePort, type Wire } from "./model";
-import { advanceVeinMining } from "../resource-cards/veins/vein-core";
+import { advanceVeinMining, type VeinState } from "../resource-cards/veins/vein-core";
 import { advancePlantHarvest } from "../agriculture/plant-core";
 import { advanceOil } from "../resource-cards/oil/oil-core";
 import { advanceWater } from "../resource-cards/water/water-core";
@@ -168,7 +168,7 @@ function takeFrom(
   return undefined;
 }
 /** An output wired to storage must have somewhere to send its next complete batch. */
-type TransportWorld = { nodes: BoardNode[]; edges: Wire[] };
+type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; boundMining?: (vein: VeinState, dt: number) => VeinState };
 
 export function createTransportStepper(request = fetch) {
   const furnaceRecipes = createFurnaceRecipeLookup(request);
@@ -349,7 +349,9 @@ export function createTransportStepper(request = fetch) {
             return { ...node, data: { ...node.data, pack } };
           }
           if (node.type !== "vein") return node;
-          const vein = advanceVeinMining(node.data.vein, dt, Math.random);
+          const vein = node.data.vein.binding
+            ? world.boundMining?.(node.data.vein, dt) ?? node.data.vein
+            : advanceVeinMining(node.data.vein, dt, Math.random);
           if (vein === node.data.vein) return node;
           mined = true;
           return { ...node, data: { ...node.data, vein } };

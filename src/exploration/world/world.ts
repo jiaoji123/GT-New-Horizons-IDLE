@@ -10,6 +10,8 @@ export type AccessorySlot = "amulet" | "ringLeft" | "ringRight" | "belt";
 export type EquipmentSlot = GearSlot | AccessorySlot;
 export type Expedition = {
   seed: number;
+  miningId?: string;
+  machineMined?: Record<string, Record<string, number>>;
   worldgenVersion?: 1;
   mapLit?: boolean;
   survival?: Survival;
@@ -67,7 +69,7 @@ export const validChunk = (chunk: Chunk) => !!chunk &&
 export const MAX_VISITED_CHUNKS = 10_000;
 
 export function newExpedition(seed: number): Expedition {
-  return { seed, worldgenVersion: 1, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
+  return { seed, miningId: crypto.randomUUID(), worldgenVersion: 1, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
 }
 
 export function randomAt(seed: number, x: number, z: number, salt: number) {

@@ -1,9 +1,12 @@
 import { IRON_VEIN, initialAmounts, veinDefinition, hasVeinDefinition } from "./definitions";
+import { validChunk } from "../../../exploration/world/world";
+import type { VeinBinding } from "./bound-vein";
 import type { IndexedResource } from "../../../items/types";
 import { miningDevice, miningSpeed } from "./mining-devices";
 export const VEIN_SLOT_CAPACITY = 64;
 export interface VeinState {
   definitionId: string;
+  binding?: VeinBinding;
   remaining: Record<string, number>;
   buffer: Record<string, number>;
   outputId: string | null;
@@ -22,12 +25,20 @@ export function createVein(definitionId = IRON_VEIN.id): VeinState {
     expanded: false,
   };
 }
+export const veinStateDefinition = (vein: VeinState) => vein.binding ? {
+  id: vein.definitionId,
+  label: "探索矿脉",
+  coverId: vein.coverId,
+  total: vein.binding.ores.reduce((sum, ore) => sum + ore.weight, 0),
+  ores: vein.binding.ores,
+} : veinDefinition(vein.definitionId);
+
 export const remainingTotal = (vein: VeinState) =>
-  veinDefinition(vein.definitionId).ores.reduce((sum, ore) => sum + vein.remaining[ore.id], 0);
+  veinStateDefinition(vein).ores.reduce((sum, ore) => sum + vein.remaining[ore.id], 0);
 export const availableOutput = (vein: VeinState) =>
   vein.outputId ? vein.remaining[vein.outputId] : remainingTotal(vein);
 export const canMine = (vein: VeinState) =>
-  veinDefinition(vein.definitionId).ores.some(
+  veinStateDefinition(vein).ores.some(
     (ore) =>
       (!vein.outputId || vein.outputId === ore.id) &&
       vein.remaining[ore.id] > 0 &&
@@ -39,7 +50,7 @@ export function extractVein(
   roll: number,
 ): { vein: VeinState; drop: { id: string; amount: number } | null } {
   if (!Number.isFinite(roll) || roll < 0 || roll >= 1) throw new Error("随机数需要在0到1之间");
-  const ores = veinDefinition(vein.definitionId).ores.filter(
+  const ores = veinStateDefinition(vein).ores.filter(
     (ore) =>
       (!vein.outputId || vein.outputId === ore.id) &&
       vein.remaining[ore.id] > 0 &&
@@ -67,7 +78,7 @@ export function takeVeinOutput(vein: VeinState, id: string, count: number) {
   if (
     !Number.isSafeInteger(count) ||
     count < 1 ||
-    !veinDefinition(vein.definitionId).ores.some((ore) => ore.id === id)
+    !veinStateDefinition(vein).ores.some((ore) => ore.id === id)
   )
     return { vein, amount: 0 };
   const amount = Math.min(count, vein.buffer[id]);
@@ -79,8 +90,17 @@ export function takeVeinOutput(vein: VeinState, id: string, count: number) {
 export function isVeinState(value: unknown): value is VeinState {
   if (!value || typeof value !== "object") return false;
   const v = value as VeinState;
-  if (typeof v.definitionId !== "string" || !hasVeinDefinition(v.definitionId)) return false;
-  const definition = veinDefinition(v.definitionId),
+  const binding = v.binding;
+  if (binding !== undefined) {
+    if (!binding || v.definitionId !== "exploration" || typeof binding.worldId !== "string" ||
+      !/^[a-f0-9-]{36}$/i.test(binding.worldId) || !validChunk(binding.center) ||
+      ![1, 3, 5, 7, 9, 13, 19].includes(binding.range) ||
+      !Array.isArray(binding.ores) || !binding.ores.length || binding.ores.length > 512 ||
+      !binding.ores.every((ore) => ore && typeof ore.id === "string" && ore.id.includes(":") &&
+        typeof ore.name === "string" && Number.isSafeInteger(ore.weight) && ore.weight > 0) ||
+      new Set(binding.ores.map((ore) => ore.id)).size !== binding.ores.length) return false;
+  } else if (typeof v.definitionId !== "string" || !hasVeinDefinition(v.definitionId)) return false;
+  const definition = veinStateDefinition(v),
     initial = initialAmounts(definition),
     ids = definition.ores.map((ore) => ore.id);
   if (
@@ -120,7 +140,7 @@ export function isVeinState(value: unknown): value is VeinState {
       v.remaining[id] <= initial[id] &&
       Number.isSafeInteger(v.buffer[id]) &&
       v.buffer[id] >= 0 &&
-      v.buffer[id] <= initial[id] - v.remaining[id],
+      v.buffer[id] <= (binding ? VEIN_SLOT_CAPACITY : initial[id] - v.remaining[id]),
   );
 }
 

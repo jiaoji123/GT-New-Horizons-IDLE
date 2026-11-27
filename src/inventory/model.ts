@@ -88,7 +88,15 @@ export function parseInventory(value: unknown): Inventory | null {
           ? { ...storage, slots: [...storage.slots, ...Array(EXPLORATION_WAREHOUSE_SIZE - 54).fill(null)] }
           : storage;
         const world = candidate.expedition;
-        if (world !== undefined && (!world || !Number.isInteger(world.seed) || world.seed < 0 ||
+        if (world !== undefined && (!world ||
+          (world.miningId !== undefined && (typeof world.miningId !== "string" || !/^[a-f0-9-]{36}$/i.test(world.miningId))) ||
+          (world.machineMined !== undefined && (!world.machineMined || typeof world.machineMined !== "object" ||
+            Array.isArray(world.machineMined) || !Object.entries(world.machineMined).every(([key, ores]) => {
+              const [x, z] = key.split(",").map(Number);
+              return validChunk({ x, z }) && key === chunkKey({ x, z }) && ores && typeof ores === "object" &&
+                !Array.isArray(ores) && Object.values(ores).every((count) => Number.isSafeInteger(count) && count > 0);
+            }))) ||
+          !Number.isInteger(world.seed) || world.seed < 0 ||
           world.seed > 0xffffffff || (world.worldgenVersion !== undefined && world.worldgenVersion !== 1) ||
           !validSurvival(world.survival) || (world.mapLit !== undefined && typeof world.mapLit !== "boolean") ||
           !validChunk(world.position) || !world.chunks || Array.isArray(world.chunks) ||

@@ -1,5 +1,6 @@
 import { startPerformance, finishPerformance } from "../performance/metrics";
 import { parseQuestProgress, type QuestProgress } from "../quests/progress";
+import { pruneBoundVeins } from "../factory/resource-cards/veins/bound-vein";
 import { parseBoardSave, type BoardSave } from "../factory/board/persistence";
 import { bagDropResource } from "../inventory/loot-bag";
 import { parseInventory, type Inventory } from "../inventory/model";
@@ -43,14 +44,15 @@ type Obj = Record<string, unknown>;
 const object = (value: unknown): value is Obj =>
   !!value && typeof value === "object" && !Array.isArray(value);
 export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = false): WorldSnapshot {
-  const board = parseBoardSave(value?.board, removeInvalidEntries),
+  const parsedBoard = parseBoardSave(value?.board, removeInvalidEntries),
     inventory = parseInventory(value?.inventory),
     position = value?.inventoryPosition;
-  if (!board) throw new Error("画布状态无效");
+  if (!parsedBoard) throw new Error("画布状态无效");
   if (!inventory) throw new Error("玩家背包或探索仓库状态无效");
   if (position !== null &&
     (!object(position) || !Number.isFinite(position.x) || !Number.isFinite(position.y)))
     throw new Error("背包窗口位置无效");
+  const board = pruneBoundVeins(parsedBoard, inventory.expedition?.miningId);
   const ids = new Set(board.nodes.map((node) => node.id)),
     edges = board.edges || [];
   if (

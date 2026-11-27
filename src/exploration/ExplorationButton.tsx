@@ -1,6 +1,6 @@
 import { performanceScene } from "../performance/PerformanceMonitor";
 import { ExploreMenuButton, GameMenu } from "../app/shell/GameMenu";
-import { Pickaxe } from "lucide-react";
+import { ArrowUpRight, Pickaxe } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isEditableKeyboardTarget } from "../original/keyboard";
@@ -20,6 +20,11 @@ import { MonsterCombat } from "./combat/MonsterCombat";
 import { recoveryTick, spendEnergy } from "./survival/survival";
 import { AnimalGathering } from "./animals/AnimalGathering";
 import { fillExplorationBucket } from "./gathering/buckets";
+import { createBoundVein, pruneBoundVeins } from "../factory/resource-cards/veins/bound-vein";
+import { miningDevice } from "../factory/resource-cards/veins/mining-devices";
+import type { VeinState } from "../factory/resource-cards/veins/vein-core";
+import type { BoardNode } from "../factory/board/node-types";
+import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../saves/store";
 import { chunkOres } from "./world/overworld-ores";
 import "./exploration.css";
 
@@ -71,7 +76,12 @@ function availableResources(world: Expedition, chunk: Chunk, category: ResourceC
   return category === "ore" ? chunkOres(world, chunk) : chunkGatherables(world, chunk, category);
 }
 
-export function ExplorationButton() {
+const emptyCanvas: readonly BoardNode[] = [];
+export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, onResetMining }: {
+  canvasNodes?: readonly BoardNode[];
+  onPlaceMining?: (vein: VeinState, title: string) => boolean;
+  onResetMining?: (worldId: string | undefined) => void;
+} = {}) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"world" | "search">();
   const [detailTab, setDetailTab] = useState<DetailTab>("character");
@@ -88,6 +98,39 @@ export function ExplorationButton() {
   const page = useRef<HTMLElement>(null);
   const { inventory } = useInventory();
   const world = inventory.expedition;
+  const backgroundFactories = useSaveSelection((state) => open ? state.factories : undefined);
+  const activeFactory = readSaveState().factoryId;
+  const miningNodes = open ? [...canvasNodes, ...(backgroundFactories ?? [])
+    .filter((plan) => plan.id !== activeFactory).flatMap((plan) => plan.board.nodes)] : [];
+  const miners = miningNodes.flatMap((node) => {
+    if (node.type !== "vein") return [];
+    const { binding, miner } = node.data.vein;
+    return binding && miner && binding.worldId === world?.miningId ?
+      [{ center: binding.center, range: binding.range, resource: miner.resource }] : [];
+  });
+
+  function placeMining(chunk: Chunk, fromHand: boolean) {
+    if (!onPlaceMining) { setMessage("请先打开工厂画布"); return; }
+    const bag = getInventory();
+    if (!bag.expedition) return;
+    const expedition = bag.expedition.miningId ? bag.expedition : { ...bag.expedition, miningId: crypto.randomUUID() };
+    const held = fromHand ? bag.held : null;
+    if (fromHand ? !miningDevice(held?.resource) : !Object.hasOwn(expedition.chunks, chunkKey(chunk))) return;
+    if (miningNodes.some((node) => node.type === "vein" && node.data.vein.binding && node.data.vein.binding.worldId === expedition.miningId &&
+        chunkKey(node.data.vein.binding.center) === chunkKey(chunk) && !!node.data.vein.miner === fromHand)) {
+      setMessage("这个区块已有对应矿脉卡");
+      return;
+    }
+    const vein = createBoundVein(expedition, chunk, held?.resource);
+    if (!vein) { setMessage("范围内没有可采矿物"); return; }
+    if (!onPlaceMining(vein, "探索矿脉 (" + chunk.x + ", " + chunk.z + ")")) {
+      setMessage("工厂卡片已达上限");
+      return;
+    }
+    setInventory({ ...bag, expedition,
+      held: held ? held.count === 1 ? null : { ...held, count: held.count - 1 } : bag.held });
+    setMessage("矿脉卡已添加到工厂");
+  }
 
   useEffect(() => {
     if (open) page.current?.focus({ preventScroll: true });
@@ -134,8 +177,11 @@ export function ExplorationButton() {
     if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) return;
     if (!window.confirm("重新生成会清除当前世界的探索进度和矿物开采记录。继续吗？")) return;
     stop();
+    const fresh = newExpedition(seed);
+    onResetMining?.(fresh.miningId);
+    updateBackgroundFactories((plan) => pruneBoundVeins(plan.board, fresh.miningId));
     setInventory((bag) => ({ ...bag, exploration: undefined,
-      expedition: { ...newExpedition(seed), gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
+      expedition: { ...fresh, gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
     setSelected(origin);
     setMapFocus(undefined);
     setWorldRevision((revision) => revision + 1);
@@ -392,7 +438,8 @@ export function ExplorationButton() {
           </div>
         </GameMenu>
         <div className="expedition-layout">
-          <ExpeditionMap key={worldRevision} world={world} selected={selected} focus={mapFocus} onSelect={setSelected} />
+          <ExpeditionMap key={worldRevision} world={world} selected={selected} focus={mapFocus} onSelect={setSelected} miners={miners}
+            onChunkClick={(chunk) => { if (miningDevice(getInventory().held?.resource)) placeMining(chunk, true); }} />
           <aside className="expedition-details">
             <div className="expedition-location">
               <h2>区块 {selected.x}, {selected.z}</h2>
@@ -456,8 +503,11 @@ export function ExplorationButton() {
                   {here && !tool && <p>在人物页签的工具栏装备镐。</p>}
                   {ores.length ? ores.map((ore) => <div className="expedition-ore" key={ore.key}>
                     <div>{ore.name}<small>{ore.remaining.toLocaleString()} 个 · 采掘等级 {ore.tier}</small></div>
-                    <button type="button" disabled={!here || !ore.remaining || !tool || tool.tier < ore.tier}
+                    <span className="expedition-mining-actions"><button type="button" disabled={!here || !ore.remaining || !tool || tool.tier < ore.tier}
                       onClick={() => tool && void harvest("ore", ore.key, ore.id, 12_000 / tool.speed)}>开采</button>
+                    <button type="button" title="将此区块的全部矿物推送到当前画布"
+                      aria-label="推送矿脉" disabled={!onPlaceMining || !ores.some((entry) => entry.remaining > 0)}
+                      onClick={() => placeMining(selected, false)}><ArrowUpRight size={15} aria-hidden /></button></span>
                   </div>) : <p>没有发现矿藏。</p>}
                 </>}
             </div>

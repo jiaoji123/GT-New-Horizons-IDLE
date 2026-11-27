@@ -104,6 +104,7 @@ import { SelectionHandoffController } from "../../original/SelectionHandoffContr
 import { NodeDetailController } from "../../original/NodeDetailController";
 import { VeinCard } from "../resource-cards/veins/VeinCard";
 import { VEIN_DEFINITIONS, UNAVAILABLE_VEINS, veinDefinition } from "../resource-cards/veins/definitions";
+import { pruneBoundVeins } from "../resource-cards/veins/bound-vein";
 import { createVein } from "../resource-cards/veins/vein-core";
 import { PlantCard } from "../agriculture/PlantCard";
 import { createPlant } from "../agriculture/plant-core";
@@ -1437,7 +1438,18 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     <>
     <main className="app ui-scale-shell" inert={canvasLocked}>
       <GameMenu page="board" guest={!!guest} onManageRoom={onManageRoom}
-        exploration={!guest && !room ? <ExplorationButton key={saveId} /> : undefined}
+        exploration={!guest && !room ? <ExplorationButton key={saveId} canvasNodes={nodes}
+          onResetMining={(worldId) => {
+            const snapshot = readWorld();
+            const next = pruneBoundVeins(snapshot, worldId);
+            if (next !== snapshot) { setNodes(next.nodes); setEdges(next.edges ?? []); }
+          }}
+          onPlaceMining={(vein, title) => {
+            if (nodes.length >= 2000) return false;
+            addPlacedCard({ id: crypto.randomUUID(), type: "vein", position: { x: 0, y: 0 },
+              data: { title, vein }, ...boardField() });
+            return true;
+          }} /> : undefined}
         readScene={() => performanceScene("画布 · 当前工厂（含打包内部）", [readWorld()])}>
         <div className="game-menu-group">
           {activeBoard !== MAIN_BOARD && <button onClick={exitPack}>← 返回上级</button>}

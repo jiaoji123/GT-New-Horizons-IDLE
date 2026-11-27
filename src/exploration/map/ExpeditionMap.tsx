@@ -1,15 +1,20 @@
 import { Crosshair, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { IndexedResource } from "../../items/types";
+import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import { chunkMonsters } from "../combat/combat";
 import { chunkBiome, chunkKey, RevealIndex, validChunk, type Chunk, type Expedition } from "../world/world";
 
+type MapMiner = { center: Chunk; range: number; resource: IndexedResource };
+const noMiners: readonly MapMiner[] = [];
 type View = Chunk & { step: number };
 type ThreatCache = Map<string, { state: Expedition["chunks"][string]; active: boolean }>;
 type Size = { width: number; height: number; ratio: number };
 const limit = (value: number) => Math.max(-1_875_000, Math.min(1_875_000, value));
 
 function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Expedition, selected: Chunk,
-  reveal: RevealIndex, colors: Map<string, string>, threats: ThreatCache) {
+  reveal: RevealIndex, colors: Map<string, string>, threats: ThreatCache,
+  miners: readonly MapMiner[], icons: Map<string, HTMLImageElement>) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width, height, ratio } = size;
@@ -72,6 +77,23 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
   ctx.strokeStyle = "#e9d689";
   ctx.lineWidth = 2;
   ctx.strokeRect(left + selected.x * step + 1, top + selected.z * step + 1, step - 2, step - 2);
+  for (const { center, range, resource } of miners) {
+    const half = (range - 1) / 2;
+    const x = left + (center.x + .5) * step, y = top + (center.z + .5) * step;
+    if (center.x + half < x0 || center.x - half >= x1 || center.z + half < z0 || center.z - half >= z1) continue;
+    const span = range * step;
+    ctx.strokeStyle = "#ffb552";
+    ctx.strokeRect(x - span / 2 + 1, y - span / 2 + 1, span - 2, span - 2);
+    const icon = icons.get(resource.id);
+    const size = Math.min(step * .8, 54);
+    if (icon?.naturalWidth) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(icon, x - size / 2, y - size / 2, size, size);
+    } else {
+      ctx.fillStyle = "#ffb552";
+      ctx.fillRect(x - 3, y - 3, 6, 6);
+    }
+  }
   const px = left + (world.position.x + .5) * step;
   const py = top + (world.position.z + .5) * step;
   ctx.beginPath();
@@ -82,13 +104,28 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
   ctx.stroke();
 }
 
-export function ExpeditionMap({ world, selected, focus, onSelect }: {
+export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMiners, onChunkClick }: {
   world: Expedition; selected: Chunk; focus?: Chunk; onSelect: (chunk: Chunk) => void;
+  miners?: readonly MapMiner[]; onChunkClick?: (chunk: Chunk) => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | undefined>(undefined);
   const cache = useRef<{ seed: number; reveal: RevealIndex; colors: Map<string, string>; threats: ThreatCache } | undefined>(undefined);
+  const icons = useRef(new Map<string, HTMLImageElement>());
+  const [iconRevision, setIconRevision] = useState(0);
+  useEffect(() => {
+    for (const { resource } of miners) {
+      if (icons.current.has(resource.id)) continue;
+      const icon = new Image();
+      icons.current.set(resource.id, icon);
+      icon.onload = () => setIconRevision((value) => value + 1);
+      if (resource.iconPath) icon.src = resource.iconPath;
+      else void loadItemResource(resource.id).then((item) => {
+        if (item.iconPath) icon.src = item.iconPath;
+      }).catch(() => {});
+    }
+  }, [miners]);
   const [size, setSize] = useState<Size>({ width: 0, height: 0, ratio: 1 });
   const [view, setView] = useState<View>({ ...world.position, step: 36 });
 
@@ -139,10 +176,10 @@ export function ExpeditionMap({ world, selected, focus, onSelect }: {
       }
       const { reveal, colors, threats } = cache.current;
       reveal.sync(world.chunks);
-      drawMap(canvas.current, size, view, world, selected, reveal, colors, threats);
+      drawMap(canvas.current, size, view, world, selected, reveal, colors, threats, miners, icons.current);
     });
     return () => cancelAnimationFrame(frame);
-  }, [size, view, world, selected]);
+  }, [size, view, world, selected, miners, iconRevision]);
 
   return <div className="expedition-map-panel" ref={panel}>
     <canvas ref={canvas} width={Math.round(size.width * size.ratio)} height={Math.round(size.height * size.ratio)}
@@ -172,7 +209,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect }: {
           x: Math.floor(view.x + .5 + (event.clientX - rect.left - rect.width / 2) / view.step),
           z: Math.floor(view.z + .5 + (event.clientY - rect.top - rect.height / 2) / view.step),
         };
-        if (validChunk(chunk)) onSelect(chunk);
+        if (validChunk(chunk)) { onSelect(chunk); onChunkClick?.(chunk); }
       }}
       onPointerCancel={() => { drag.current = undefined; }}
       onLostPointerCapture={() => { drag.current = undefined; }}

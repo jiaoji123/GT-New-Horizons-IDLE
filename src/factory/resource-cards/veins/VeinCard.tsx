@@ -3,7 +3,7 @@ import { LanGuestActions } from "../../../lan/guest-actions";
 import { getInventory, heldInventoryItem, setInventory, useInventory } from "../../../inventory/store";
 import { miningDevice, miningSpeed } from "./mining-devices";
 import { portId } from "../../wires/model";
-import { memo, useContext, useEffect, useLayoutEffect, useState, useRef, type PointerEvent } from "react";
+import { memo, useContext, useEffect, useLayoutEffect, useMemo, useState, useRef, type PointerEvent } from "react";
 import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
@@ -12,8 +12,9 @@ import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
 import { LookupRow, type LookupHandlers } from "../../../recipes/browser/LookupRow";
 import { ModPick } from "../../../items/chrome/ModPick";
-import { veinDefinition, initialAmounts } from "./definitions";
-import { extractVein, remainingTotal, availableOutput, canMine, type VeinState } from "./vein-core";
+import { initialAmounts } from "./definitions";
+import { boundMining } from "./bound-vein";
+import { veinStateDefinition, extractVein, remainingTotal, availableOutput, canMine, type VeinState } from "./vein-core";
 import "../../../original/clean/clean.css";
 import "./vein.css";
 export type VeinNode = Node<{ title: string; vein: VeinState }, "vein">;
@@ -39,7 +40,7 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
     if (!held) return;
     const upgrade = miningDevice(held.resource),
       node = getNode(id);
-    if (!node || node.type !== "vein") return;
+    if (!node || node.type !== "vein" || node.data.vein.binding) return;
     if (!upgrade) {
       setUpgradeMessage("请使用采矿机或矿石钻井设备");
       return;
@@ -81,7 +82,7 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
   useLayoutEffect(() => {
     updateInternals(id);
   }, [id, data.vein.outputId, data.vein.expanded, data.vein.miner?.resource.id, updateInternals]);
-  const definition = veinDefinition(data.vein.definitionId);
+  const definition = useMemo(() => veinStateDefinition(data.vein), [data.vein.definitionId, data.vein.binding]);
   const initial = initialAmounts(definition);
   const [pictures, setPictures] = useState<Record<string, IndexedResource>>({});
   useEffect(() => {
@@ -128,6 +129,16 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
   const toggle = () => guest ? guest({ type: "special-action", id, action: "expand" }) : change((v) => ({ ...v, expanded: !v.expanded }));
   const output = () => {
     if (guest) return guest({ type: "special-action", id, action: "produce" });
+    if (vein.binding) {
+      const node = getNode(id);
+      const bag = getInventory();
+      if (node?.type !== "vein" || !bag.expedition) return;
+      const stock = boundMining(bag.expedition);
+      const next = stock.apply(node.data.vein);
+      if (next !== node.data.vein) updateNodeData(id, { vein: next });
+      if (stock.world !== bag.expedition) setInventory({ ...bag, expedition: stock.world });
+      return;
+    }
     const roll = Math.random();
     change((v) => extractVein(v, roll).vein);
   };
@@ -136,7 +147,7 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
       className="cc-card base-empty-card vein-card"
       data-node-glance-root=""
       data-selected={selected ? "" : undefined}
-      data-miner-ready={heldDevice && (!device || heldDevice.tier > device.tier) ? "" : undefined}
+      data-miner-ready={!vein.binding && heldDevice && (!device || heldDevice.tier > device.tier) ? "" : undefined}
       onPointerUpCapture={installMiner}
       onClickCapture={(event) => {
         if (Date.now() - installedAt.current < 500) {

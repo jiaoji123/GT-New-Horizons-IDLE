@@ -31,7 +31,8 @@ function pickVein(seed: number, x: number, z: number) {
 
 export function chunkOres(world: Expedition, chunk: Chunk) {
   const { seed } = world;
-  const mined = world.chunks[chunkKey(chunk)];
+  const key = chunkKey(chunk);
+  const mined = world.chunks[key], machineMined = world.machineMined?.[key];
   const ceiling = rockCeiling(seed, chunk);
   const deposits = new Map<string, { key: string; id: string; name: string; tier: number; amount: number }>();
   function add(ore: Ore, amount: number, small = false) {
@@ -96,6 +97,6 @@ export function chunkOres(world: Expedition, chunk: Chunk) {
     add(ore, placed, true);
   });
   return Array.from(deposits.values(), (ore) => ({
-    ...ore, remaining: Math.max(0, ore.amount - (mined?.[ore.key] ?? 0)),
+    ...ore, remaining: Math.max(0, ore.amount - (mined?.[ore.key] ?? 0) - (machineMined?.[ore.key] ?? 0)),
   }));
 }

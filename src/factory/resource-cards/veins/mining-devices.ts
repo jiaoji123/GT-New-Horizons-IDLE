@@ -1,12 +1,12 @@
 import type { IndexedResource } from "../../../items/types";
-export const MINING_DEVICES: Record<string, { tier: number; label: string }> = {
-  "gregtech:gt.blockmachines@679": { tier: 1, label: "LV" },
-  "gregtech:gt.blockmachines@680": { tier: 2, label: "MV" },
-  "gregtech:gt.blockmachines@681": { tier: 3, label: "HV" },
-  "gregtech:gt.blockmachines@1158": { tier: 2, label: "MV" },
-  "gregtech:gt.blockmachines@1177": { tier: 3, label: "HV" },
-  "gregtech:gt.blockmachines@1178": { tier: 4, label: "EV" },
-  "gregtech:gt.blockmachines@1179": { tier: 5, label: "IV" },
+export const MINING_DEVICES: Record<string, { tier: number; label: string; range: number }> = {
+  "gregtech:gt.blockmachines@679": { tier: 1, label: "LV", range: 3 },
+  "gregtech:gt.blockmachines@680": { tier: 2, label: "MV", range: 5 },
+  "gregtech:gt.blockmachines@681": { tier: 3, label: "HV", range: 7 },
+  "gregtech:gt.blockmachines@1158": { tier: 2, label: "MV", range: 7 },
+  "gregtech:gt.blockmachines@1177": { tier: 3, label: "HV", range: 9 },
+  "gregtech:gt.blockmachines@1178": { tier: 4, label: "EV", range: 13 },
+  "gregtech:gt.blockmachines@1179": { tier: 5, label: "IV", range: 19 },
 };
 // Exact local item IDs prevent similarly named bags, plants and components from becoming upgrades.
 export function miningDevice(resource: IndexedResource | undefined) {

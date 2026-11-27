@@ -74,6 +74,7 @@ export function actOnSpecial(node: BoardNode, { action, choice }: Action, held: 
     const previous = node.data.vein;
     let vein = previous;
     const miner = vein.miner;
+    if (vein.binding && (action === "produce" || action === "upgrade")) return;
     if (action === "produce") vein = extractVein(vein, Math.random()).vein;
     else if (action === "expand") vein = { ...vein, expanded: !vein.expanded };
     else if (action === "toggle" && miner) vein = { ...vein, miner: { ...miner, enabled: miner.enabled === false } };

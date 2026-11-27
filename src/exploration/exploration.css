@@ -265,3 +265,6 @@ body:has(> .expedition-page) .workspace .panel-handle { visibility: hidden; }
 .expedition-monster { flex-wrap: wrap; }
 .expedition-monster > div { flex: 1; min-width: 0; }
 .expedition-monster-health small { white-space: nowrap; }
+
+.expedition-mining-actions { display: flex; flex: none; align-items: center; gap: 6px; }
+.expedition-mining-actions button:last-child { display: grid; place-items: center; }
