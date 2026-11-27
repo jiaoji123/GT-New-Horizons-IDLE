@@ -7,59 +7,107 @@
   background: #0009;
 }
 .tinkers-assembly-window {
-  width: min(560px, calc(100vw - 24px));
-  max-height: calc(100vh - 24px);
-  box-sizing: border-box;
+  --tinkers-slot: 36px;
+  display: grid;
+  grid-template-columns: 192px minmax(0, 354px) minmax(170px, 220px);
+  align-items: start;
+  gap: 8px;
+  width: min(790px, calc(100vw - 20px));
+  max-height: calc(100vh - 20px);
   overflow: auto;
-  padding: 12px;
-  background: #22252a;
   color: #e7e9ef;
-  border: 1px solid #4a4c54;
-  box-shadow: 6px 8px 14px #0009;
+  outline: none;
 }
-.tinkers-assembly-window header,
-.tinkers-assembly-layout {
+.tinkers-assembly-tools {
+  display: grid;
+  grid-template-columns: repeat(5, var(--tinkers-slot));
+  gap: 2px;
+  padding: 3px 2px;
+  background: #1c1b18;
+}
+.tinkers-assembly-workspace {
+  padding: 10px 12px 12px;
+  color: #252525;
+  background: #c4c4c4;
+  border: 2px solid #ececec;
+  box-shadow: inset 0 0 0 2px #969696, 2px 3px #3b3b3b;
+}
+.tinkers-assembly-workspace header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  align-items: center;
 }
-.tinkers-assembly-window button {
-  background: #191b1f;
-  color: inherit;
-  border: 1px solid #4a4c54;
+.tinkers-assembly-workspace header button {
+  border: 1px solid #666;
+  background: #aaa;
+  color: #242424;
+  cursor: pointer;
 }
-.tinkers-assembly-window button:enabled { cursor: pointer; }
-.tinkers-assembly-window button[aria-pressed=true],
-.tinkers-assembly-window button:enabled:hover { border-color: #51bbc6; }
-.tinkers-assembly-tools,
-.tinkers-assembly-parts {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: start;
-  gap: 4px;
+.tinkers-assembly-layout {
+  display: grid;
+  grid-template-columns: 128px 40px 52px;
+  justify-content: center;
+  align-items: center;
+  min-height: 128px;
 }
-.tinkers-assembly-tools { margin: 10px 0; }
-.tinkers-assembly-tools button { padding: 4px 8px; }
-.tinkers-assembly-parts button { display: grid; justify-items: center; padding: 4px; min-width: 60px; }
-.tinkers-assembly-parts button span,
-.tinkers-assembly-result > button,
-.tinkers-assembly-inventory button {
+.tinkers-assembly-parts { position: relative; height: 110px; }
+.tinkers-assembly-arrow { color: #737373; justify-self: center; }
+.tinkers-assembly-result { display: grid; justify-items: center; }
+.tinkers-assembly-window .tinkers-item-slot {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  position: relative;
+  box-sizing: border-box;
+  width: var(--tinkers-slot);
+  height: var(--tinkers-slot);
+  min-width: 0;
   padding: 0;
+  border: 0;
+  background-color: #898989;
+  box-shadow: inset 2px 2px #484848, inset -2px -2px #eeeeee;
+  color: white;
 }
-.tinkers-assembly-result { display: grid; justify-items: end; align-content: start; }
-.tinkers-assembly-result > button { width: 48px; height: 48px; }
-.tinkers-assembly-result dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 6px 0; }
-.tinkers-assembly-result dd { margin: 0; text-align: right; }
+.tinkers-assembly-window .tinkers-assembly-parts .tinkers-item-slot { position: absolute; }
+.tinkers-assembly-window .tinkers-assembly-result > .tinkers-item-slot { width: 52px; height: 52px; }
+.tinkers-assembly-window .tinkers-item-slot:enabled { cursor: pointer; }
+.tinkers-assembly-window .tinkers-item-slot[aria-pressed=true],
+.tinkers-assembly-window .tinkers-item-slot:enabled:hover {
+  outline: 2px solid #bfe9ec;
+  outline-offset: -2px;
+  filter: brightness(1.15);
+  z-index: 1;
+}
+.tinkers-atlas-icon {
+  width: var(--tinkers-slot);
+  height: var(--tinkers-slot);
+  background-image: url("/nei/tinkers/tool-station-icons.png");
+  background-size: 512px 512px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
 .tinkers-assembly-inventory {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 36px));
-  gap: 2px;
-  margin-top: 12px;
+  grid-template-columns: repeat(9, minmax(0, var(--tinkers-slot)));
+  margin-top: 4px;
 }
-.tinkers-assembly-inventory button { position: relative; width: 100%; }
-.tinkers-assembly-inventory button:disabled { opacity: .5; }
-.tinkers-assembly-inventory small { position: absolute; right: 2px; bottom: 0; }
+.tinkers-assembly-inventory .tinkers-item-slot { width: 100%; }
+.tinkers-assembly-inventory .tinkers-item-slot:nth-child(n + 28) { margin-top: 6px; }
+.tinkers-assembly-inventory .tinkers-item-slot:disabled img { opacity: .5; }
+.tinkers-assembly-inventory small { position: absolute; right: 3px; bottom: 3px; text-shadow: 1px 1px #222; }
+.tinkers-assembly-details {
+  align-self: stretch;
+  padding: 12px;
+  background: #202020;
+  border: 2px solid #494949;
+  box-shadow: inset 0 0 0 2px #141414;
+}
+.tinkers-assembly-details h3 { margin: 0 0 12px; text-align: center; }
+.tinkers-assembly-details p { margin: 0 0 12px; line-height: 1.5; }
+.tinkers-assembly-details dl { display: grid; grid-template-columns: auto auto; gap: 4px 12px; margin: 0; }
+.tinkers-assembly-details dd { margin: 0; text-align: right; }
+.tinkers-assembly-details [role=status] { display: block; margin-top: 10px; }
+@media (max-width: 760px) {
+  .tinkers-assembly-window { grid-template-columns: minmax(0, 354px); justify-content: center; }
+  .tinkers-assembly-tools { grid-template-columns: repeat(auto-fill, var(--tinkers-slot)); }
+}

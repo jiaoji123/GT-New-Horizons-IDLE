@@ -10,6 +10,8 @@ import {
   assembledTool, assemblyPart, assemblyTools, isToolForge, previewAssembly, takeAssembly,
   tinkersStationLabel, type AssemblySelection,
 } from "./assembly";
+import layout from "./assembly-layout.json";
+import { ArrowRight } from "lucide-react";
 import "./tool-assembly.css";
 
 const partLabels: Record<string, string> = {
@@ -21,6 +23,9 @@ const partLabels: Record<string, string> = {
   arrowhead: "箭头", shurikenpart: "手里剑部件", bowlimbpart: "弓臂", bowstring: "弓弦",
   crossbowbodypart: "弩身", crossbowlimbpart: "弩臂", arrowshaft: "箭杆", fletching: "箭羽", boltpart: "弩箭杆",
 };
+
+const graphicsByTool: Readonly<Record<string, { icon: number[]; glyphs: number[][]; positions: number[][] }>> = layout;
+const spritePosition = ([x, y]: number[]) => ({ backgroundPosition: (-x * 36) + "px " + (-y * 36) + "px" });
 
 export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; stationId: string; close: () => void }) {
   const guest = useContext(LanGuestActions);
@@ -42,6 +47,11 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   });
   const preview = previewAssembly(tool, parts);
   const result = preview && assembledTool(preview);
+  const graphics = graphicsByTool[tool.id];
+  const choices = Object.keys(graphicsByTool).flatMap((id) => {
+    const entry = assemblyTools.find((candidate) => candidate.id === id);
+    return entry && (isToolForge(stationId) || !entry.forge) ? [entry] : [];
+  });
   const accept = (slot: number) => {
     const stack = inventory.slots[slot];
     if (!stack || !assemblyPart(stack.resource, tool.parts[active])) return;
@@ -87,34 +97,58 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           event.stopPropagation();
           if (event.key === "Escape") close();
         }}>
-        <header><strong>{tinkersStationLabel(stationId)}</strong><button type="button" onClick={close} aria-label="关闭">×</button></header>
         <div className="tinkers-assembly-tools" aria-label="工具">
-          {assemblyTools.filter((entry) => isToolForge(stationId) || !entry.forge).map((entry) =>
-            <button type="button" key={entry.id} aria-pressed={entry.id === tool.id} onClick={() => {
-              setTool(entry.id); select([]); setActive(0); setMessage("");
-            }}>{entry.name}</button>)}
+          {choices.map((entry) =>
+            <button type="button" className="tinkers-item-slot" key={entry.id}
+              aria-label={entry.name} title={entry.name} aria-pressed={entry.id === tool.id} onClick={() => {
+                setTool(entry.id); select([]); setActive(0); setMessage("");
+              }}><span className="tinkers-atlas-icon" style={spritePosition(graphicsByTool[entry.id].icon)} aria-hidden /></button>)}
         </div>
-        <div className="tinkers-assembly-layout">
-          <div className="tinkers-assembly-parts" aria-label="装配槽">
-            {tool.parts.map((id, index) => {
-              const label = partLabels[id.split(":")[1]] ?? id;
-              const part = parts[index];
-              return <button type="button" key={index} aria-pressed={index === active}
-                title={part ? resourceLabel(part) : label} onClick={() => setActive(index)}
-                onContextMenu={(event) => {
-                  event.preventDefault();
-                  select(selection.map((choice, i) => i === index ? null : choice));
-                  setActive(index);
-                }}>
-                <span>{part && <ResourceArt resource={display(part)} iconPixelSize={32} showBeforeFit />}</span>
-                {label}
-              </button>;
-            })}
+        <div className="tinkers-assembly-workspace">
+          <header><strong>{tinkersStationLabel(stationId)}</strong><button type="button" onClick={close} aria-label="关闭">×</button></header>
+          <div className="tinkers-assembly-layout">
+            <div className="tinkers-assembly-parts" aria-label="装配槽">
+              {tool.parts.map((id, index) => {
+                const label = partLabels[id.split(":")[1]] ?? id;
+                const part = parts[index];
+                const [x, y] = graphics.positions[index];
+                return <button type="button" className="tinkers-item-slot" key={index} aria-pressed={index === active}
+                  aria-label={label} title={part ? resourceLabel(part) : label}
+                  style={{ left: (x - 14) * 2, top: (y - 19) * 2 }} onClick={() => setActive(index)}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    select(selection.map((choice, i) => i === index ? null : choice));
+                    setActive(index);
+                  }}>
+                  {part ? <ResourceArt resource={display(part)} iconPixelSize={32} showBeforeFit />
+                    : <span className="tinkers-atlas-icon" style={spritePosition(graphics.glyphs[index])} aria-hidden />}
+                </button>;
+              })}
+            </div>
+            <ArrowRight className="tinkers-assembly-arrow" size={34} aria-hidden />
+            <div className="tinkers-assembly-result">
+              <button type="button" className="tinkers-item-slot" aria-label="取出成品" title="取出成品" onClick={take} disabled={!preview || pending}>
+                {preview && <ResourceArt resource={preview} iconPixelSize={44} showBeforeFit />}
+              </button>
+            </div>
           </div>
-          <div className="tinkers-assembly-result">
-            <button type="button" aria-label="取出成品" title="取出成品" onClick={take} disabled={!preview || pending}>
-              {preview && <ResourceArt resource={preview} iconPixelSize={44} showBeforeFit />}
-            </button>
+          <div>物品栏</div>
+          <div className="tinkers-assembly-inventory" aria-label="背包">
+          {inventory.slots.map((stack, index) => {
+            const item = stack && display(stack.resource);
+            const remaining = stack ? stack.count - selection.filter((choice) =>
+              choice?.slot === index && choice.itemId === stack.resource.id).length : 0;
+            return <button type="button" className="tinkers-item-slot" key={index} disabled={!item || remaining <= 0 || !assemblyPart(item, tool.parts[active])}
+              title={item ? resourceLabel(item) : undefined} onClick={() => accept(index)}>
+              {item && <ResourceArt resource={item} iconPixelSize={30} showBeforeFit />}
+              {remaining > 1 && <small>{remaining}</small>}
+            </button>;
+          })}
+        </div>
+        </div>
+        <aside className="tinkers-assembly-details">
+          <h3>{tool.name}</h3>
+          <p>{tool.parts.map((id) => partLabels[id.split(":")[1]] ?? id).join(" · ")}</p>
             {result && <dl>
               <dt>耐久</dt><dd>{result.stats.TotalDurability.toLocaleString()}</dd>
               <dt>攻击力</dt><dd>{result.stats.Attack / 2} 心</dd>
@@ -126,21 +160,8 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
               {result.stats.Accuracy !== undefined && <><dt>准确度</dt><dd>{result.stats.Accuracy}%</dd></>}
               {result.stats.BreakChance !== undefined && <><dt>损坏几率</dt><dd>{Number((100 * result.stats.BreakChance).toFixed(3))}%</dd></>}
             </dl>}
-            {message && <small role="status">{message}</small>}
-          </div>
-        </div>
-        <div className="tinkers-assembly-inventory" aria-label="背包">
-          {inventory.slots.map((stack, index) => {
-            const item = stack && display(stack.resource);
-            const remaining = stack ? stack.count - selection.filter((choice) =>
-              choice?.slot === index && choice.itemId === stack.resource.id).length : 0;
-            return <button type="button" key={index} disabled={!item || remaining <= 0 || !assemblyPart(item, tool.parts[active])}
-              title={item ? resourceLabel(item) : undefined} onClick={() => accept(index)}>
-              {item && <ResourceArt resource={item} iconPixelSize={30} showBeforeFit />}
-              {remaining > 1 && <small>{remaining}</small>}
-            </button>;
-          })}
-        </div>
+          {message && <small role="status">{message}</small>}
+        </aside>
       </section>
     </div>, document.body,
   );

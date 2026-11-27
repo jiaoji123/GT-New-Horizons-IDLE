@@ -4,6 +4,8 @@
 
 # FZGTNH-BASE 开发交接
 
+匠魂工具组装台和装配台共用 `src/recipes/tinkers/ToolAssembly.tsx`。原版工具按钮和空槽图形来自 GTNH 2.9.0 的 TConstruct JAR 中 `assets/tinker/textures/gui/icons.png`，存放在 `public/nei/tinkers/tool-station-icons.png`。工具顺序、部件图形与坐标由 `src/recipes/tinkers/assembly-layout.json` 提供。
+
 探索地图在内存中按 32×32 区域索引亮区，所有缩放级别统一使用纯群系色，重绘由浏览器帧调度。存档仍只保存到达记录。
 
 「作物」配方页对没有育种田杂交记录的作物，从 cropsnh-breeding.json 的 harvestSoilByCrop 和 harvestSoilGroups 显示普通种植土壤。工业农场底土仍使用独立清单。
