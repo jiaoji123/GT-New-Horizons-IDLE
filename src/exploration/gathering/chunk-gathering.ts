@@ -86,13 +86,15 @@ const plants: Readonly<Record<string, readonly ResourceRule[]>> = {
   "324": [oak, birch, grass, poppy, dandelion], "325": tropical,
   "326": tropical, "327": tropical, "328": tropical, "329": [redwood, ...tropical],
   "16": [reeds],
+  "2": [cactus, shrub], "43": [fern, grass], "48": [acacia, grass, shrub],
+  "88": [palm, reeds, grass], "113": tropical,
 };
 
 function terrain(id: string, tags: readonly string[]): readonly ResourceRule[] {
   if (tags.includes("OCEAN") || tags.includes("RIVER")) return [sand, gravel, clay, stone];
-  if (id === "318") return [sand, sandstone, stone];
+  if (id === "318" || id === "2") return [sand, sandstone, stone];
   if (id === "16" || id === "26") return id === "26" ? [snow, sand, gravel, stone] : [sand, gravel, stone];
-  if (id === "320" || id === "323") return [terrainGrass, dirt, sand, stone];
+  if (id === "320" || id === "323" || id === "88") return [terrainGrass, dirt, sand, stone];
   if (tags.includes("SNOWY")) return [snow, terrainGrass, dirt, stone];
   return [terrainGrass, dirt, stone];
 }
@@ -108,6 +110,26 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
     if (waterway) rules.push(water);
     const lavaChance = waterway ? 0.02 : 0.08;
     if (randomAt(world.seed, chunk.x, chunk.z, 12501) < lavaChance) rules.push(lava, obsidian);
+  }
+  if (world.worldgenVersion === 3) {
+    const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
+    if (category === "surface" && biome.id === "43") {
+      let bamboo = 0;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const salt = 15300 + attempt * 3;
+        if (roll(salt) < 2 / 3 && roll(salt + 1) < .55) bamboo += 3 + Math.floor(roll(salt + 2) * 5);
+      }
+      if (bamboo) rules.push({ id: "biomesoplenty:bamboo", name: "竹子", min: bamboo, max: bamboo });
+    }
+    if (category === "blocks" && ["2", "48", "88", "113"].includes(biome.id)) {
+      let quicksand = 0;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const salt = 15400 + attempt * 2;
+        if (roll(salt) < .15) quicksand += 6 + Math.floor(roll(salt + 1) * 19);
+      }
+      if (quicksand) rules.push({ id: "biomesoplenty:mud@1", name: "流沙",
+        min: quicksand, max: quicksand, shovel: "faster" });
+    }
   }
   const used = world.chunks[chunkKey(chunk)];
   return rules.map((rule, index) => {

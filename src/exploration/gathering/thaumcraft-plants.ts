@@ -13,7 +13,7 @@ export function thaumcraftPlants(world: Expedition, chunk: Chunk, biome: {
   id: string;
   climate: { tags: readonly string[] };
 }): ResourceRule[] {
-  if (world.worldgenVersion !== 2) return [];
+  if ((world.worldgenVersion ?? 1) < 2) return [];
   const { id, climate } = biome;
   const magical = id === MAGICAL_FOREST;
   const rolls = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
@@ -34,14 +34,14 @@ export function thaumcraftPlants(world: Expedition, chunk: Chunk, biome: {
     if (hit(15105, 7000)) add("thaumcraft:blockcustomplant@2", "水银花", quantity(15106, 4));
   }
   // RWG Hot Desert exports temperature 1.0, so its biome ID identifies the hot sandy habitat.
-  if (id === "318" && hit(15107, 330))
+  if ((id === "318" || id === "2") && hit(15107, 330))
     add("thaumcraft:blockcustomplant@3", "火焰草", quantity(15108, 4));
   if (magical && hit(15109, 4500)) add("thaumcraft:blockcustomplant@5", "纤毛菇", quantity(15110, 5));
   return result;
 }
 
 export function taintFeatures(world: Expedition, chunk: Chunk): string[] {
-  if (world.worldgenVersion !== 2) return [];
+  if ((world.worldgenVersion ?? 1) < 2) return [];
   const { seed } = world;
   const features: string[] = [];
   if (randomAt(seed, chunk.x, chunk.z, 15111) < 0.8) features.push("腐化植被");

@@ -12,7 +12,7 @@ export type Expedition = {
   seed: number;
   miningId?: string;
   machineMined?: Record<string, Record<string, number>>;
-  worldgenVersion?: 1 | 2;
+  worldgenVersion?: 1 | 2 | 3;
   mapLit?: boolean;
   survival?: Survival;
   position: Chunk;
@@ -69,7 +69,7 @@ export const validChunk = (chunk: Chunk) => !!chunk &&
 export const MAX_VISITED_CHUNKS = 10_000;
 
 export function newExpedition(seed: number): Expedition {
-  return { seed, miningId: crypto.randomUUID(), worldgenVersion: 2, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
+  return { seed, miningId: crypto.randomUUID(), worldgenVersion: 3, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
 }
 
 export function randomAt(seed: number, x: number, z: number, salt: number) {
@@ -156,8 +156,8 @@ function baseBiome(seed: number, chunk: Chunk) {
 const magicalForest = style("192", "魔法森林", "#427b60", biomes[4]);
 const taintedLand = style("193", "腐化之地", "#765084");
 const regionSize = 32;
-type MagicalPatch = { center: Chunk; radius: number; biome: typeof magicalForest | typeof taintedLand };
-const patches = new Map<string, MagicalPatch | null>();
+type BiomePatch = { center: Chunk; radius: number; biome: ReturnType<typeof style> };
+const patches = new Map<string, BiomePatch | null>();
 
 function magicalPatch(seed: number, x: number, z: number) {
   const key = seed + ":" + x + "," + z;
@@ -165,7 +165,7 @@ function magicalPatch(seed: number, x: number, z: number) {
   const center = { x: x * regionSize + Math.floor(randomAt(seed, x, z, 15001) * regionSize),
     z: z * regionSize + Math.floor(randomAt(seed, x, z, 15002) * regionSize) };
   const roll = Math.floor(randomAt(seed, x, z, 15003) * 10_000);
-  let patch: MagicalPatch | null = null;
+  let patch: BiomePatch | null = null;
   if (roll < 700 && validChunk(center)) {
     const terrain = baseBiome(seed, center);
     const magicWeight = terrain.coldIsland ? 500 : 0;
@@ -180,21 +180,71 @@ function magicalPatch(seed: number, x: number, z: number) {
   return patch;
 }
 
+const bambooForest = style("43", "竹林", "#638a3d", biomes[1]);
+const bopRainforest = style("113", "BOP 热带雨林", "#285f48", biomes[1]);
+const bopDesert = style("2", "沙漠", "#c7ae71");
+const brushland = style("48", "灌木地", "#8e834d", biomes[0]);
+const bopOasis = style("88", "BOP 绿洲", "#749b51", biomes[0]);
+const bopPatches = new Map<string, BiomePatch | null>();
+
+function bopHabitat(id: string) {
+  if (id === "322" || id === "326") return "wet";
+  if (id === "318") return "desert";
+  if (id === "317") return "dry-forest";
+}
+
+function bopPatch(seed: number, x: number, z: number) {
+  const key = seed + ":" + x + "," + z;
+  if (bopPatches.has(key)) return bopPatches.get(key);
+  const center = { x: x * regionSize + Math.floor(randomAt(seed, x, z, 15201) * regionSize),
+    z: z * regionSize + Math.floor(randomAt(seed, x, z, 15202) * regionSize) };
+  const roll = randomAt(seed, x, z, 15203);
+  let patch: BiomePatch | null = null;
+  if (roll < .25 && validChunk(center)) {
+    const habitat = bopHabitat(baseBiome(seed, center).biome.id);
+    const size = randomAt(seed, x, z, 15204);
+    if (habitat === "wet")
+      patch = roll < .12 ? { center, biome: bambooForest, radius: 5 + Math.floor(size * 8) }
+        : roll < .20 ? { center, biome: bopRainforest, radius: 6 + Math.floor(size * 7) } : null;
+    else if (habitat === "desert") {
+      const nearRiver = Math.abs(noise(seed, center, 43, 137) - .5) < .05;
+      patch = nearRiver && roll < .08 ? { center, biome: bopOasis, radius: 3 + Math.floor(size * 4) }
+        : { center, biome: bopDesert, radius: 6 + Math.floor(size * 7) };
+    } else if (habitat === "dry-forest" && roll < .20)
+      patch = { center, biome: brushland, radius: 5 + Math.floor(size * 8) };
+  }
+  if (bopPatches.size >= 2048) bopPatches.delete(bopPatches.keys().next().value!);
+  bopPatches.set(key, patch);
+  return patch;
+}
+
 export function chunkBiome(world: Pick<Expedition, "seed" | "worldgenVersion">, chunk: Chunk) {
   const { seed, worldgenVersion } = world;
   const terrain = baseBiome(seed, chunk);
-  if (worldgenVersion !== 2 || !terrain.land) return terrain.biome;
+  if (!worldgenVersion || worldgenVersion === 1 || !terrain.land) return terrain.biome;
   const minX = Math.floor((chunk.x - 12) / regionSize), maxX = Math.floor((chunk.x + 12) / regionSize);
   const minZ = Math.floor((chunk.z - 12) / regionSize), maxZ = Math.floor((chunk.z + 12) / regionSize);
-  let winner: MagicalPatch | undefined;
+  let winner: BiomePatch | undefined;
+  let bopWinner: BiomePatch | undefined;
+  let bopClosest = Infinity;
+  const habitat = worldgenVersion === 3 ? bopHabitat(terrain.biome.id) : undefined;
   let closest = Infinity;
   for (let z = minZ; z <= maxZ; z++) for (let x = minX; x <= maxX; x++) {
     const patch = magicalPatch(seed, x, z);
-    if (!patch || (patch.biome === magicalForest && !terrain.coldIsland)) continue;
-    const distance = ((chunk.x - patch.center.x) ** 2 + (chunk.z - patch.center.z) ** 2) / patch.radius ** 2;
-    if (distance <= 1 && distance < closest) { winner = patch; closest = distance; }
+    if (patch && (patch.biome !== magicalForest || terrain.coldIsland)) {
+      const distance = ((chunk.x - patch.center.x) ** 2 + (chunk.z - patch.center.z) ** 2) / patch.radius ** 2;
+      if (distance <= 1 && distance < closest) { winner = patch; closest = distance; }
+    }
+    if (!habitat) continue;
+    const bop = bopPatch(seed, x, z);
+    if (!bop) continue;
+    const patchHabitat = bop.biome === bambooForest || bop.biome === bopRainforest ? "wet"
+      : bop.biome === brushland ? "dry-forest" : "desert";
+    if (patchHabitat !== habitat) continue;
+    const distance = ((chunk.x - bop.center.x) ** 2 + (chunk.z - bop.center.z) ** 2) / bop.radius ** 2;
+    if (distance <= 1 && distance < bopClosest) { bopWinner = bop; bopClosest = distance; }
   }
-  return winner?.biome ?? terrain.biome;
+  return winner?.biome ?? bopWinner?.biome ?? terrain.biome;
 }
 
 export function biomeHostileMobs(tags: readonly string[]) {
