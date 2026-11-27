@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { biomeHumidity, biomeTemperature, chunkBiome, chunkKey, validChunk, type Chunk, type Expedition } from "../world/world";
 
-const radius = 256;
+const defaultRadius = 256;
+const maxRadius = 1024;
 const resultLimit = 24;
 
-type SearchQuery = { name: string; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number };
+type SearchQuery = { name: string; radius: number; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number };
 type Match = { chunk: Chunk; name: string; temperature: number; humidity: number };
 
-function* nearbyChunks(center: Chunk) {
+function* nearbyChunks(center: Chunk, radius: number) {
   yield center;
   for (let r = 1; r <= radius; r++) {
     for (let offset = -r; offset < r; offset++) {
@@ -31,7 +32,8 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
   useEffect(() => {
     if (!query) return;
     const filters = query;
-    const chunks = nearbyChunks(position);
+    const { radius } = filters;
+    const chunks = nearbyChunks(position, radius);
     const exact: Match[] = [], partial: Match[] = [];
     const nearestByBiome = new Map<string, Match>();
     const width = radius * 2 + 1;
@@ -117,6 +119,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
       };
       const next = {
         name: String(fields.get("biome") ?? "").trim().toLowerCase(),
+        radius: number("radius", defaultRadius),
         minTemp: number("minTemp", -Infinity), maxTemp: number("maxTemp", Infinity),
         minHumidity: number("minHumidity", 0), maxHumidity: number("maxHumidity", 100),
       };
@@ -124,7 +127,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
       const maxHumidity = form.elements.namedItem("maxHumidity") as HTMLInputElement;
       maxTemp.setCustomValidity(next.maxTemp < next.minTemp ? "最高温度不能低于最低温度" : "");
       maxHumidity.setCustomValidity(next.maxHumidity < next.minHumidity ? "最高湿度不能低于最低湿度" : "");
-      if (!form.reportValidity()) return;
+      if (!form.reportValidity() || !Number.isInteger(next.radius) || next.radius < 1 || next.radius > maxRadius) return;
       setResults(undefined);
       setBusy(true);
       setQuery(next);
@@ -142,7 +145,10 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
         <input type="number" name="minHumidity" min={0} max={100} aria-label="最低湿度" placeholder="最低" />
         <input type="number" name="maxHumidity" min={0} max={100} aria-label="最高湿度" placeholder="最高" />
       </fieldset>
-      <button type="submit">搜索附近 {radius} 格</button>
+      <label>搜索范围（区块）
+        <input type="number" name="radius" defaultValue={defaultRadius} min={1} max={maxRadius} step={1} required />
+      </label>
+      <button type="submit">搜索</button>
     </form>
     {busy && <p role="status">正在搜索区块…</p>}
     {results?.length === 0 && <p role="status">附近没有符合条件的区块。</p>}
