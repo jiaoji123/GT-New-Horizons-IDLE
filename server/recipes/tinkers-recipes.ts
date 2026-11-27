@@ -1,4 +1,4 @@
-import { TINKERS_ASSEMBLY, TINKERS_PARTS, TINKERS_STENCIL } from "../../src/recipes/tinkers/tinkers-stations";
+import { TINKERS_PARTS, TINKERS_STENCIL } from "../../src/recipes/tinkers/tinkers-stations";
 import type { Recipe, ResourceAmount } from "../../src/recipes/types";
 import type { IndexedResource } from "../../src/items/types";
 
@@ -61,20 +61,5 @@ export function buildTinkersRecipes(resources: readonly IndexedResource[]): Reci
   }
   recipes.push(create(TINKERS_PARTS, [station(1, [2, 3, 4]),
     { ...item(tc("pattern@3")), consumed: false }, { ...planks, amount: 2 }], tc("bowlimbpart"), mc("stick")));
-  const tools = [
-    ["pickaxe", ["pickaxehead@3", "binding"]],
-    ["shovel", ["shovelhead@3"]],
-    ["hatchet", ["hatchethead@3"]],
-    ["broadsword", ["swordblade@3", "wideguard@5"]],
-    ["throwingknife", ["knifeblade@3"]],
-  ] as const;
-  for (const [output, components] of tools) {
-    recipes.push(create(TINKERS_ASSEMBLY,
-      [station(0), ...components.map((id) => item(tc(id))), item(mc("stick"))], tc(output)));
-  }
-  recipes.push(
-    create(TINKERS_ASSEMBLY, [station(0), item(tc("bowlimbpart"), 2), item(tc("bowstring"))], tc("shortbow")),
-    create(TINKERS_ASSEMBLY, [station(0), item(tc("arrowhead@3")), item(tc("toolrod@5")), item(tc("fletching"))], tc("arrowammo")),
-  );
   return recipes;
 }
