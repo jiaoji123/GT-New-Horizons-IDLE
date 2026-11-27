@@ -1,14 +1,15 @@
 import type { Inventory, Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
-import { isStencilTable } from "./tinkers-stations";
+import { isPartBuilder, isStencilTable } from "./tinkers-stations";
 import tools from "./assembly-tools.json";
 import materials from "./tool-materials.json";
+import partRecipes from "./part-recipes.json";
 
 export const TOOL_STATION = "tconstruct:toolstationblock";
 export const TOOL_FORGE = "tconstruct:toolforgeblock";
 export const isToolForge = (id?: string) => !!id && /^tconstruct:toolforgeblock(?:@(?:[1-9]|1[0-3]))?$/.test(id);
 export const tinkersStationLabel = (id?: string) =>
-  isStencilTable(id) ? "模具加工台" : id === TOOL_STATION ? "工具组装台" : isToolForge(id) ? "工具装配台" : undefined;
+  isPartBuilder(id) ? "部件加工台" : isStencilTable(id) ? "模具加工台" : id === TOOL_STATION ? "工具组装台" : isToolForge(id) ? "工具装配台" : undefined;
 export const assemblyTools = tools;
 export type AssemblyTool = (typeof assemblyTools)[number];
 type Material = (typeof materials)[number];
@@ -16,6 +17,10 @@ type Material = (typeof materials)[number];
 const materialsById = new Map(materials.map((row) => [row.materialId, row]));
 const materialsByPart = new Map<string, Material>();
 const gregMaterials = new Map<string, Material>();
+for (const { output } of partRecipes.recipes) {
+  const material = materialsById.get(Number(output.id.split("@")[1] ?? 0));
+  if (material) materialsByPart.set(output.id, material);
+}
 const gregParts: Readonly<Record<string, string | undefined>> = {
   pickaxehead: "pickaxehead", shovelhead: "shovelhead", hatchethead: "axehead",
   swordblade: "swordblade", toolrod: "toolrod", binding: "binding", wideguard: "mediumguard",

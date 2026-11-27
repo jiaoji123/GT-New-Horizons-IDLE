@@ -24,3 +24,6 @@ export function takeStencil(bag: Inventory, station: string | undefined, output:
   slots[slot] = input.count === 1 ? null : { ...input, count: input.count - 1 };
   return { ...bag, slots, held: { resource, count: 1 } satisfies Stack };
 }
+
+export const PART_BUILDER = "tconstruct:toolstationblock@1";
+export const isPartBuilder = (id?: string) => !!id && /^tconstruct:toolstationblock@[1-4]$/.test(id);

@@ -144,3 +144,33 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
   object-fit: contain;
   image-rendering: pixelated;
 }
+
+.tinkers-assembly-window[data-part-table] {
+  grid-template-columns: minmax(0, 446px) minmax(160px, 220px);
+  width: min(674px, calc(100vw - 20px));
+}
+.tinkers-part-layout {
+  display: grid;
+  grid-template-columns: 74px 44px 74px;
+  justify-content: center;
+  align-items: center;
+  min-height: 128px;
+}
+.tinkers-part-grid {
+  display: grid;
+  grid-template-columns: repeat(2, var(--tinkers-slot));
+  gap: 2px;
+}
+.tinkers-part-glyph {
+  width: 36px;
+  height: 36px;
+  background: url("/nei/tinkers/toolparts.png") no-repeat;
+  background-size: 512px 512px;
+  filter: invert(.72);
+  image-rendering: pixelated;
+}
+@media (max-width: 620px) {
+  .tinkers-assembly-window[data-part-table] {
+    grid-template-columns: minmax(0, 446px);
+  }
+}

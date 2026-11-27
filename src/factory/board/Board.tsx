@@ -70,7 +70,7 @@ import {
   type EdgeChange,
 } from "@xyflow/react";
 import { useMachineCatalog } from "../machines/useMachineCatalog";
-import { STENCIL_TABLE } from "../../recipes/tinkers/tinkers-stations";
+import { PART_BUILDER, STENCIL_TABLE } from "../../recipes/tinkers/tinkers-stations";
 import { TOOL_FORGE, TOOL_STATION, tinkersStationLabel } from "../../recipes/tinkers/assembly";
 import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, machineProfile } from "../machines/machine-recipes";
 import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
@@ -208,6 +208,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     () => [
       { id: WORKBENCH_ITEM, itemId: WORKBENCH_ITEM, label: "工作台" },
       { id: CRAFTING_STATION_ITEM, itemId: CRAFTING_STATION_ITEM, label: "合成站" },
+      { id: PART_BUILDER, itemId: PART_BUILDER, label: "部件加工台" },
       { id: STENCIL_TABLE, itemId: STENCIL_TABLE, label: "模具加工台" },
       { id: TOOL_STATION, itemId: TOOL_STATION, label: "工具组装台" },
       { id: TOOL_FORGE, itemId: TOOL_FORGE, label: "工具装配台" },

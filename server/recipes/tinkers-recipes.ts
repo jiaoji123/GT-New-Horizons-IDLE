@@ -1,10 +1,9 @@
+import { partRules } from "../../src/recipes/tinkers/part-builder";
 import { stencilPatterns, TINKERS_PARTS, TINKERS_STENCIL } from "../../src/recipes/tinkers/tinkers-stations";
 import type { Recipe, ResourceAmount } from "../../src/recipes/types";
 import type { IndexedResource } from "../../src/items/types";
 
 const tc = (id: string) => `tconstruct:${id}`;
-const mc = (id: string) => `minecraft:${id}`;
-const pattern = (meta: number) => tc(`woodpattern@${meta}`);
 
 export function buildTinkersRecipes(resources: readonly IndexedResource[]): Recipe[] {
   const catalog = new Map(resources.filter((r) => r.kind === "item").map((r) => [r.id, r]));
@@ -34,30 +33,19 @@ export function buildTinkersRecipes(resources: readonly IndexedResource[]): Reci
   });
   const recipes = stencilPatterns.map(({ id }) =>
     create(TINKERS_STENCIL, [station(10, [11, 12, 13]), item(tc("blankpattern"))], id));
-  const planks = {
-    ...item(mc("planks")),
-    alternatives: resources.filter((r) => r.kind === "item" && r.id.startsWith("minecraft:planks@"))
-      .map((r) => ({ ...r, amount: 1 })),
-  };
-  // The RC-2 pattern table measures material in half-units. The last column returns the unused half.
-  const parts = [
-    [2, "pickaxehead@3", item(mc("flint"))],
-    [3, "shovelhead@3", item(mc("flint"))],
-    [4, "hatchethead@3", item(mc("flint"))],
-    [5, "swordblade@3", item(mc("flint"))],
-    [6, "wideguard@5", item(mc("bone")), mc("dye@15")],
-    [9, "binding", planks, mc("stick")],
-    [12, "knifeblade@3", item(mc("flint")), tc("toolshard@3")],
-    [25, "arrowhead@3", item(mc("flint"))],
-    [1, "toolrod@5", item(mc("bone")), mc("dye@15")],
-    [23, "bowstring", item(mc("string"), 3)],
-    [24, "fletching", item(mc("feather"))],
-  ] as const;
-  for (const [meta, output, material, remainder] of parts) {
-    recipes.push(create(TINKERS_PARTS, [station(1, [2, 3, 4]),
-      { ...item(pattern(meta)), consumed: false }, material], tc(output), remainder));
+  for (const rule of partRules) {
+    for (const [index, group] of rule.materials.entries()) {
+      const amount = Math.ceil(rule.cost / group.units);
+      const [first, ...alternatives] = group.ids.filter((id) => catalog.has(id));
+      if (!first) continue;
+      const recipe = create(TINKERS_PARTS, [
+        station(1, [2, 3, 4]),
+        { ...item(rule.pattern), consumed: false },
+        { ...item(first, amount), alternatives: alternatives.map((id) => item(id, amount)) },
+      ], rule.output.id, amount * group.units > rule.cost ? rule.remainder?.id : undefined);
+      if (index) recipe.id += ":" + index;
+      recipes.push(recipe);
+    }
   }
-  recipes.push(create(TINKERS_PARTS, [station(1, [2, 3, 4]),
-    { ...item(tc("pattern@3")), consumed: false }, { ...planks, amount: 2 }], tc("bowlimbpart"), mc("stick")));
   return recipes;
 }

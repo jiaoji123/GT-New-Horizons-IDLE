@@ -14,7 +14,8 @@ import {
   assembledTool, assemblyPart, assemblyTools, isToolForge, previewAssembly, takeAssembly,
   tinkersPartLabels, tinkersStationLabel, type AssemblySelection,
 } from "./assembly";
-import { BLANK_PATTERN, isStencilTable, stencilPatterns, takeStencil } from "./tinkers-stations";
+import { isPartMaterial, isPartPattern, partPreview, takePart } from "./part-builder";
+import { BLANK_PATTERN, isPartBuilder, isStencilTable, stencilPatterns, takeStencil } from "./tinkers-stations";
 import stencilGlyphs from "./stencil-glyphs.json";
 import info from "./assembly-info.json";
 import layout from "./assembly-layout.json";
@@ -40,11 +41,18 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   const display = useStackDisplay(inventory.slots);
   const [toolId, setTool] = useState<string | null>(null);
   const stencilTable = isStencilTable(stationId);
+  const partTable = isPartBuilder(stationId);
+  const [partSlots, setPartSlots] = useState<(number | undefined)[]>([]);
+  const partInputs = Array.from({ length: 4 }, (_, index) => {
+    const slot = partSlots[index];
+    return slot === undefined ? undefined : inventory.slots[slot];
+  });
+  const partOutputs = [partPreview(partInputs[0], partInputs[1]), partPreview(partInputs[2], partInputs[3])];
   const [pattern, setPattern] = useState<IndexedResource>();
   const [blankSlot, setBlankSlot] = useState<number>();
   const blankStack = blankSlot === undefined ? null : inventory.slots[blankSlot];
   const blank = blankStack?.resource.id === BLANK_PATTERN ? blankStack : null;
-  const maintenance = !stencilTable && toolId === null;
+  const maintenance = !partTable && !stencilTable && toolId === null;
   const [selection, select] = useState<AssemblySelection[]>([]);
   const [active, setActive] = useState(0);
   const [message, setMessage] = useState("");
@@ -62,7 +70,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
     const stack = inventory.slots[choice.slot];
     return stack && stack.resource.id === choice.itemId && stack.resource.nbt === choice.nbt ? stack.resource : undefined;
   });
-  const preview = stencilTable ? (blank ? pattern : undefined)
+  const preview = partTable ? undefined : stencilTable ? (blank ? pattern : undefined)
     : maintenance ? undefined : previewAssembly(tool, parts);
   const result = !stencilTable && preview ? assembledTool(preview) : undefined;
   const graphics = graphicsByTool[tool.id];
@@ -103,6 +111,18 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
     if (maintenance) return;
     const stack = inventory.slots[slot];
     if (!stack) return;
+    if (partTable) {
+      if (!(target % 2 ? isPartMaterial(stack.resource.id) : isPartPattern(stack.resource.id))) {
+        setMessage(target % 2 ? "请选择可用的固体材料。金属部件请使用浇铸配方。" : "请选择部件模具");
+        return;
+      }
+      const updated = Array.from({ length: 4 }, (_, i) =>
+        i === target ? slot : partSlots[i]);
+      setPartSlots(updated);
+      if (!(target % 2)) setActive(target + 1);
+      setMessage("");
+      return;
+    }
     if (stencilTable) {
       if (stack.resource.id !== BLANK_PATTERN) {
         setMessage("请放入空白模具");
@@ -153,6 +173,28 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
       setMessage("已取出成品");
     }
   };
+  const takePartRow = (row: number) => {
+    const patternSlot = partSlots[row * 2], materialSlot = partSlots[row * 2 + 1];
+    if (pending || patternSlot === undefined || materialSlot === undefined) return;
+    const bag = getInventory();
+    const next = takePart(bag, stationId, patternSlot, materialSlot);
+    if (!next?.held) {
+      setMessage(bag.held ? "请先放下手持物品" : "请检查材料数量及背包的余料空间");
+      return;
+    }
+    if (guest) {
+      setPending(true);
+      guest({ type: "tinkers-part", id: nodeId, patternSlot, materialSlot }, (accepted) => {
+        setPending(false);
+        setMessage(accepted ? "已取出部件" : "材料已变动或背包空间不足");
+      });
+    } else {
+      setInventory(next);
+      recordQuestCraft(next.held.resource.id, 1);
+      setMessage("已取出部件");
+    }
+  };
+
   return createPortal(
     <div className="tinkers-assembly-overlay" data-browser-open={browser.open || undefined}
       onPointerDown={(event) => {
@@ -169,10 +211,10 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
         event.preventDefault();
         event.stopPropagation();
       }}>
-      <section data-stencil-table={stencilTable || undefined} className="tinkers-assembly-window" ref={windowRef} tabIndex={-1}
+      <section data-part-table={partTable || undefined} data-stencil-table={stencilTable || undefined} className="tinkers-assembly-window" ref={windowRef} tabIndex={-1}
         role="dialog" aria-modal="true" aria-label={tinkersStationLabel(stationId)}
         onKeyDown={(event) => event.stopPropagation()} onKeyUp={(event) => event.stopPropagation()}>
-        <div className="tinkers-assembly-tools" aria-label="工具">
+        {!partTable && <div className="tinkers-assembly-tools" aria-label="工具">
           {stencilTable ? stencilPatterns.map((entry) => (
             <button type="button" className="tinkers-item-slot tinkers-stencil-choice" key={entry.id}
               aria-label={resourceLabel(entry)} title={resourceLabel(entry)} aria-pressed={entry.id === pattern?.id}
@@ -190,10 +232,50 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                 setTool(entry.id); select([]); setActive(0); setMessage(""); setHover(null);
               }}><span className="tinkers-atlas-icon" style={spritePosition(graphicsByTool[entry.id].icon)} aria-hidden /></button>)}
           </>}
-        </div>
+        </div>}
         <div className="tinkers-assembly-workspace">
           <header><strong>{tinkersStationLabel(stationId)}</strong><button type="button" onClick={close} aria-label="关闭">×</button></header>
-          <div className="tinkers-assembly-layout">
+          {partTable ? <div className="tinkers-part-layout">
+            <div className="tinkers-part-grid" aria-label="部件加工输入">
+              {partInputs.map((stack, index) => {
+                const label = index % 2 ? "加工材料" : "部件模具";
+                return <button type="button" className="tinkers-item-slot" key={index}
+                  aria-label={label} aria-pressed={active === index} title={stack ? undefined : label}
+                  onClick={() => setActive(index)}
+                  onContextMenu={(event) => {
+                    event.preventDefault(); setHover(null);
+                    setPartSlots(partSlots.map((slot, i) => i === index ? undefined : slot));
+                  }}
+                  onPointerMove={(event) => stack && setItemHover(event, stack)}
+                  onPointerLeave={() => setHover(null)}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    const slot = event.dataTransfer.getData("application/x-fzgtnh-inventory-slot");
+                    if (slot) accept(Number(slot), index);
+                  }}>
+                  {stack ? <ResourceArt resource={display(stack.resource)} iconPixelSize={32} showBeforeFit />
+                    : <span className="tinkers-part-glyph" style={{ backgroundPosition: "-352px " + (index % 2 ? -36 * (1 + (index >> 1)) : 0) + "px" }} aria-hidden />}
+                </button>;
+              })}
+            </div>
+            <ArrowRight className="tinkers-assembly-arrow" size={34} aria-hidden />
+            <div className="tinkers-part-grid" aria-label="部件与加工余料">
+              {partOutputs.flatMap((result, row) => [
+                <button type="button" className="tinkers-item-slot" key={row + ":output"} aria-label="取出部件"
+                  disabled={!result || pending || !!inventory.held} onClick={() => takePartRow(row)}
+                  onPointerMove={(event) => result && setItemHover(event, { resource: result.output, count: 1 })}
+                  onPointerLeave={() => setHover(null)}>
+                  {result && <ResourceArt resource={result.output} iconPixelSize={32} showBeforeFit />}
+                </button>,
+                <span className="tinkers-item-slot" key={row + ":remainder"} aria-label="返还余料"
+                  onPointerMove={(event) => result?.remainder && setItemHover(event, { resource: result.remainder, count: 1 })}
+                  onPointerLeave={() => setHover(null)}>
+                  {result?.remainder && <ResourceArt resource={result.remainder} iconPixelSize={32} showBeforeFit />}
+                </span>,
+              ])}
+            </div>
+          </div> : <div className="tinkers-assembly-layout">
             {stencilTable ? (
               <button type="button" className="tinkers-item-slot tinkers-stencil-input"
                 title="空白模具" aria-label="空白模具"
@@ -253,7 +335,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                   : <ResourceArt resource={preview} iconPixelSize={44} showBeforeFit />)}
               </button>
             </div>
-          </div>
+          </div>}
           <div>物品栏</div>
           <div className="inventory-grid tinkers-assembly-inventory" aria-label="背包">
             {inventory.slots.map((stack, index) => {
@@ -285,7 +367,13 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           </div>
         </div>
         <aside className="tinkers-assembly-details">
-          {stencilTable ? <>
+          {partTable ? <>
+            <h3>锻造工具部件</h3>
+            <p>在同一行放入模具与材料，再点击右侧部件取出。模具可重复使用，余料返还背包。</p>
+            <p>金属部件通过浇铸制作。</p>
+            {partOutputs.map((result, row) => result &&
+              <p key={row}>{resourceLabel(result.output)} · 消耗材料 ×{result.count}</p>)}
+          </> : stencilTable ? <>
             <h3>{pattern ? resourceLabel(pattern) : "模具加工台"}</h3>
             <p>选择左侧模板，再从背包放入空白模具。</p>
             <p>每次取出一张模板消耗一个空白模具。</p>
