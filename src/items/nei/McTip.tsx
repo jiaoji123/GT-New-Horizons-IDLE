@@ -31,7 +31,7 @@ export function McTipLines({ lines }: { lines: readonly McTipLine[] }) {
  * A Minecraft tooltip at the pointer, shown at once as the game shows an item's: 12 px right of and above the
  * pointer, kept on screen. `x` and `y` are real (unzoomed) pixels; the panel is a body portal wearing `.ui-zoom`.
  */
-export function McFloatingTip({ lines, x, y, targetDocument = document }: { lines: readonly McTipLine[]; x: number; y: number; targetDocument?: Document }) {
+export function McFloatingTip({ lines, x, y, targetDocument = document, zIndex }: { lines: readonly McTipLine[]; x: number; y: number; targetDocument?: Document; zIndex?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 200, h: 40 });
   useLayoutEffect(() => {
@@ -55,7 +55,7 @@ export function McFloatingTip({ lines, x, y, targetDocument = document }: { line
       ref={ref}
       className="mc-tip ui-zoom pointer-events-none fixed z-[9999] w-max max-w-[420px]"
       data-minecraft-tooltip="true"
-      style={{ left: Math.max(4, left), top }}
+      style={{ left: Math.max(4, left), top, zIndex }}
     >
       <McTipLines lines={lines} />
     </div>,

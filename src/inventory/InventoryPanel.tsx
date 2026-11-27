@@ -2,7 +2,7 @@ import { inventoryTipLines } from "./stack-tip";
 import { memo, useContext, useEffect, useRef, useState, type DragEvent } from "react";
 import { LanGuestActions } from "../lan/guest-actions";
 import { createPortal } from "react-dom";
-import { loadItemResource } from "../factory/machines/useMachinePicture";
+import { useStackDisplay } from "./useStackDisplay";
 import { ResourceArt } from "../items/ResourceArt";
 import { resourceLabel, type IndexedResource } from "../items/types";
 import { McFloatingTip } from "../items/nei/McTip";
@@ -35,35 +35,10 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const [selectedHotbar, setSelectedHotbar] = useState(hotbarSelection);
   const placement = useInventoryPosition(open, targetDocument);
   const { inventory, saveError } = useInventory();
-  const [itemDetails, setItemDetails] = useState<Record<string, IndexedResource>>({});
-  const missingItems = new Set<string>();
-  if (open || inventory.held || (!embedded && showHotbar)) {
-    for (const stack of [...(open ? [...inventory.slots, inventory.trash] : !embedded && showHotbar ? inventory.slots.slice(HOTBAR_START) : []), inventory.held]) {
-      const resource = stack?.resource;
-      if (resource?.kind === "item" && !Object.hasOwn(itemDetails, resource.id) &&
-        (!resource.iconPath || !resource.displayName || resource.displayName === resource.id))
-        missingItems.add(resource.id);
-    }
-  }
-  const missingKey = JSON.stringify([...missingItems].sort());
-  useEffect(() => {
-    let active = true;
-    void Promise.allSettled((JSON.parse(missingKey) as string[]).map(async (id) => {
-      const details = await loadItemResource(id);
-      if (active && details.id === id)
-        setItemDetails((current) => ({ ...current, [id]: details }));
-    }));
-    return () => { active = false; };
-  }, [missingKey]);
-  const displayResource = (resource: IndexedResource): IndexedResource => {
-    const details = Object.hasOwn(itemDetails, resource.id) ? itemDetails[resource.id] : undefined;
-    return details ? {
-      ...resource,
-      iconPath: resource.iconPath || details.iconPath,
-      displayName: details.displayName || resource.displayName,
-      translatedName: resource.translatedName || details.translatedName,
-    } : resource;
-  };
+  const displayResource = useStackDisplay([
+    ...(open ? [...inventory.slots, inventory.trash] : !embedded && showHotbar ? inventory.slots.slice(HOTBAR_START) : []),
+    inventory.held,
+  ]);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   useEffect(() => {
     const update = (event: Event) => {

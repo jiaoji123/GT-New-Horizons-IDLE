@@ -11,7 +11,9 @@ import { settleChestHand, transferChestSlot } from "./chest-transfer";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { openRecipeBrowser } from "../../../recipes/browser/browser-state";
-import { McFloatingTip, itemTipLines } from "../../../items/nei/McTip";
+import { inventoryTipLines } from "../../../inventory/stack-tip";
+import { useStackDisplay } from "../../../inventory/useStackDisplay";
+import { McFloatingTip } from "../../../items/nei/McTip";
 import { getUiScale } from "../../../original/ui-scale";
 import { CHEST_PORT, portId } from "../../wires/model";
 import { PortHandle } from "../../wires/PortHandle";
@@ -59,6 +61,7 @@ function ChestWindow({
   ), [slots, inventory, pendingClicks]);
   const [localHeld, setHeld] = useState<Stack | null>(() => getInventory().held);
   const held = guest ? preview.inventory.held : localHeld;
+  const displayResource = useStackDisplay([...preview.slots, ...preview.inventory.slots, held]);
   const [message, setMessage] = useState("");
   const [hover, setHover] = useState<Stack | null>(null);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
@@ -168,7 +171,6 @@ function ChestWindow({
             ? `${resourceLabel(stack.resource)} ${stack.count}个`
             : `第 ${index + 1} 格，空`
         }
-        title={stack ? `${resourceLabel(stack.resource)} ×${stack.count}` : undefined}
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return;
           skipPointerClick.current = false;
@@ -204,7 +206,7 @@ function ChestWindow({
       >
         {stack && (
           <>
-            <ResourceArt resource={stack.resource} iconPixelSize={34} />
+            <ResourceArt resource={displayResource(stack.resource)} iconPixelSize={34} />
             <span className="inventory-count">{stack.count}</span>
           </>
         )}
@@ -264,7 +266,7 @@ function ChestWindow({
           className="chest-held"
           style={{ left: pointer.x / getUiScale() + 8, top: pointer.y / getUiScale() + 8 }}
         >
-          <ResourceArt resource={held.resource} />
+          <ResourceArt resource={displayResource(held.resource)} />
           <span className="inventory-count">{held.count}</span>
         </div>
       )}
@@ -272,12 +274,8 @@ function ChestWindow({
         <McFloatingTip
           x={pointer.x}
           y={pointer.y}
-          lines={itemTipLines({
-            name: resourceLabel(hover.resource),
-            id: hover.resource.id,
-            tooltip: hover.resource.tooltip,
-            extra: [`数量 ${hover.count}`],
-          })}
+          zIndex={20002}
+          lines={inventoryTipLines(hover, displayResource(hover.resource))}
         />
       )}
     </div>,

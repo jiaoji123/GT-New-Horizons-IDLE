@@ -2,24 +2,25 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { Stack } from "../../../inventory/model";
 import { getInventory, setInventory } from "../../../inventory/store";
+import { useStackDisplay } from "../../../inventory/useStackDisplay";
 import { inventoryTipLines } from "../../../inventory/stack-tip";
 import { isEditableKeyboardTarget } from "../../../original/keyboard";
 import { isWiringConnection } from "../../../original/connection-drag";
 import { openRecipeBrowser, useRecipeBrowser } from "../../../recipes/browser/browser-state";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { McFloatingTip } from "../../../items/nei/McTip";
-import { resourceLabel } from "../../../items/types";
+import { resourceLabel, type IndexedResource } from "../../../items/types";
 import { gestureChestSlots, transferChestSlot } from "./chest-transfer";
 import { chestGridColumns } from "./chests";
 
-function InlineChestTip({ stack, point }: { stack: Stack; point: { x: number; y: number } }) {
+function InlineChestTip({ stack, resource, point }: { stack: Stack; resource: IndexedResource; point: { x: number; y: number } }) {
   const [pointer, setPointer] = useState(point);
   useEffect(() => {
     const move = (event: PointerEvent) => setPointer({ x: event.clientX, y: event.clientY });
     window.addEventListener("pointermove", move);
     return () => window.removeEventListener("pointermove", move);
   }, []);
-  return !getInventory().held && <McFloatingTip x={pointer.x} y={pointer.y} lines={inventoryTipLines(stack)} />;
+  return !getInventory().held && <McFloatingTip x={pointer.x} y={pointer.y} lines={inventoryTipLines(stack, resource)} />;
 }
 
 type InlineChestProps = { id: string; slots: Array<Stack | null> } & (
@@ -30,6 +31,7 @@ type InlineChestProps = { id: string; slots: Array<Stack | null> } & (
 export function InlineChest({ id, slots, onSlots, onTake }: InlineChestProps) {
   const guest = useContext(LanGuestActions);
   const browser = useRecipeBrowser();
+  const displayResource = useStackDisplay(slots);
   const [hover, setHover] = useState<{ index: number; x: number; y: number }>();
   const gesture = useRef<{ indices: number[]; right: boolean; pointer: number } | undefined>(undefined);
   const lastPickup = useRef<{ index: number; time: number } | undefined>(undefined);
@@ -90,7 +92,7 @@ export function InlineChest({ id, slots, onSlots, onTake }: InlineChestProps) {
       event.stopPropagation();
     }}>
     {slots.map((item, index) => <button key={index} type="button" className="inventory-slot chest-slot"
-      aria-label={item ? resourceLabel(item.resource) + " ×" + item.count : "空格 " + (index + 1)}
+      aria-label={item ? resourceLabel(displayResource(item.resource)) + " ×" + item.count : "空格 " + (index + 1)}
       onPointerDown={(event) => {
         if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || onTake))) return;
         event.preventDefault();
@@ -124,9 +126,9 @@ export function InlineChest({ id, slots, onSlots, onTake }: InlineChestProps) {
           } else apply([index], false, event.shiftKey);
         }
       }}>
-      {item && <><ResourceArt resource={item.resource} iconPixelSize={34} />
+      {item && <><ResourceArt resource={displayResource(item.resource)} iconPixelSize={34} />
         <span className="inventory-count">{item.count}</span></>}
     </button>)}
-    {stack && hover && !browser.open && <InlineChestTip key={hover.index} point={hover} stack={stack} />}
+    {stack && hover && !browser.open && <InlineChestTip key={hover.index} point={hover} stack={stack} resource={displayResource(stack.resource)} />}
   </div>;
 }
