@@ -7,6 +7,7 @@
   background: #0009;
 }
 .tinkers-assembly-overlay[data-browser-open] { display: none; }
+body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z-index: 12001; }
 .tinkers-assembly-window {
   --tinkers-slot: 36px;
   display: grid;

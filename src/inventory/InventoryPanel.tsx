@@ -69,7 +69,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
       (embedded ? (event.target as Element | null)?.closest?.("input, textarea, select, [contenteditable]") :
         isEditableKeyboardTarget(event.target)) ||
-      targetDocument.querySelector('[data-mod-settings], [role="menu"]');
+      targetDocument.querySelector('[data-mod-settings], [role="menu"], .tinkers-assembly-overlay:not([data-browser-open])');
 
     const onHotbarKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && getInventory().held) {

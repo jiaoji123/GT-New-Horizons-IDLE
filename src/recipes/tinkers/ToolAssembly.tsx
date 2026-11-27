@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { inventoryTipLines } from "../../inventory/stack-tip";
-import { HOTBAR_START, type Stack } from "../../inventory/model";
+import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
 import { McFloatingTip } from "../../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../browser/browser-state";
 import { ResourceArt } from "../../items/ResourceArt";
@@ -65,19 +65,30 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
     setHover({ stack, x: event.clientX, y: event.clientY });
   };
   useEffect(() => {
-    if (!hover || browser.open) return;
-    const browse = (event: KeyboardEvent) => {
+    if (browser.open) return;
+    const onKey = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
-      if ((key !== "r" && key !== "u") || event.altKey || event.ctrlKey || event.metaKey || event.repeat ||
-          !windowRef.current?.matches(":hover")) return;
+      // Native button activation and the shared held-item return still work inside the window.
+      if (key === "enter" || key === " " || key === "tab" || (key === "escape" && getInventory().held)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      setHover(null);
-      openRecipeBrowser(hover.stack.resource, key === "r" ? "recipes" : "uses");
+      if (event.repeat || event.isComposing) return;
+      if (key === "escape") close();
+      if (hover && !getInventory().held && (key === "r" || key === "u") &&
+          !event.altKey && !event.ctrlKey && !event.metaKey && windowRef.current?.matches(":hover")) {
+        setHover(null);
+        openRecipeBrowser(hover.stack.resource, key === "r" ? "recipes" : "uses");
+      }
     };
-    window.addEventListener("keydown", browse, true);
-    return () => window.removeEventListener("keydown", browse, true);
-  }, [hover, browser.open]);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [hover, browser.open, close]);
+
+  const placeHeld = (slot: number, right: boolean) => {
+    setHover(null);
+    if (guest) guest({ type: "bag", slot, right });
+    else setInventory((bag) => bag.held ? clickSlot(bag, slot, right) : bag);
+  };
 
   const accept = (slot: number, target = active) => {
     if (maintenance) return;
@@ -120,15 +131,24 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
     }
   };
   return createPortal(
-    <div className="tinkers-assembly-overlay" data-browser-open={browser.open || undefined} onPointerDown={(event) => {
-      event.stopPropagation();
-      if (event.target === event.currentTarget) close();
-    }} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
+    <div className="tinkers-assembly-overlay" data-browser-open={browser.open || undefined}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        if (event.target === event.currentTarget) event.preventDefault();
+      }}
+      onPointerUp={(event) => event.stopPropagation()}
+      onMouseDown={(event) => event.stopPropagation()}
+      onMouseUp={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
+      onWheel={(event) => event.stopPropagation()}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}>
       <section className="tinkers-assembly-window" ref={windowRef} tabIndex={-1}
-        role="dialog" aria-modal="true" aria-label={tinkersStationLabel(stationId)} onKeyDown={(event) => {
-          event.stopPropagation();
-          if (event.key === "Escape") close();
-        }}>
+        role="dialog" aria-modal="true" aria-label={tinkersStationLabel(stationId)}
+        onKeyDown={(event) => event.stopPropagation()} onKeyUp={(event) => event.stopPropagation()}>
         <div className="tinkers-assembly-tools" aria-label="工具">
           <button type="button" className="tinkers-item-slot" aria-label="修复和强化" title="修复和强化"
             aria-pressed={maintenance} onClick={() => {
@@ -194,7 +214,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
               return <button type="button" className="inventory-slot" key={index}
                 data-hotbar={index >= HOTBAR_START ? "" : undefined}
                 aria-label={item ? resourceLabel(item) : "空"}
-                draggable={!maintenance && remaining > 0}
+                draggable={!inventory.held && !maintenance && remaining > 0}
                 onDragStart={(event) => {
                   setHover(null);
                   event.dataTransfer.setData("application/x-fzgtnh-inventory-slot", String(index));
@@ -202,7 +222,13 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                 }}
                 onPointerMove={(event) => stack && setItemHover(event, stack)}
                 onPointerLeave={() => setHover(null)}
-                onClick={() => remaining > 0 && accept(index)}>
+                onContextMenu={() => {
+                  if (getInventory().held) placeHeld(index, true);
+                }}
+                onClick={() => {
+                  if (getInventory().held) placeHeld(index, false);
+                  else if (remaining > 0) accept(index);
+                }}>
                 {item && <ResourceArt resource={item} iconPixelSize={32} showBeforeFit />}
                 {stack && stack.count > 1 && <small className="inventory-count">{stack.count}</small>}
               </button>;
@@ -241,7 +267,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           </>}
         </aside>
       </section>
-      {hover && !browser.open && <McFloatingTip x={hover.x} y={hover.y} zIndex={12001}
+      {hover && !browser.open && !inventory.held && <McFloatingTip x={hover.x} y={hover.y} zIndex={12001}
         lines={inventoryTipLines(hover.stack, display(hover.stack.resource))} />}
     </div>, document.body,
   );
