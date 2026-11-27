@@ -111,9 +111,14 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
 
 .tinkers-assembly-window[data-stencil-table] .tinkers-assembly-tools {
   grid-template-columns: repeat(4, var(--tinkers-slot));
-  justify-content: space-between;
-  column-gap: 4px;
-  padding-inline: 4px;
+  justify-self: start;
+  gap: 2px;
+  padding: 2px;
+}
+@media (min-width: 881px) {
+  .tinkers-assembly-window[data-stencil-table] {
+    grid-template-columns: max-content minmax(0, 446px) minmax(170px, 220px);
+  }
 }
 .tinkers-assembly-window[data-stencil-table] .tinkers-assembly-layout {
   grid-template-columns: 52px 40px 52px;
