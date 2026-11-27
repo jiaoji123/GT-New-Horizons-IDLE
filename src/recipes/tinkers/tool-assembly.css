@@ -111,7 +111,9 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
 
 .tinkers-assembly-window[data-stencil-table] .tinkers-assembly-tools {
   grid-template-columns: repeat(4, var(--tinkers-slot));
-  justify-content: center;
+  justify-content: space-evenly;
+  column-gap: 0;
+  padding-inline: 0;
 }
 .tinkers-assembly-window[data-stencil-table] .tinkers-assembly-layout {
   grid-template-columns: 52px 40px 52px;
@@ -120,7 +122,8 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
 .tinkers-assembly-window .tinkers-stencil-choice[aria-pressed=true] {
   background-color: #353a42;
 }
-.tinkers-stencil-choice > .tinkers-atlas-icon { filter: invert(.72); }
+.tinkers-stencil-choice > .tinkers-atlas-icon,
+.tinkers-stencil-empty { filter: invert(.72); }
 .tinkers-stencil-empty {
   width: 36px;
   height: 36px;
