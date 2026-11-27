@@ -116,4 +116,19 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
 .tinkers-assembly-window[data-stencil-table] .tinkers-assembly-layout {
   grid-template-columns: 52px 40px 52px;
 }
-.tinkers-stencil-input:not([data-loaded]) > img { opacity: .4; }
+.tinkers-assembly-window .tinkers-stencil-choice {
+  background: url("/nei/tinkers/tool-station-icons.png") -360px -468px / 512px 512px;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+.tinkers-assembly-window .tinkers-stencil-choice:hover,
+.tinkers-assembly-window .tinkers-stencil-choice[aria-pressed=true] {
+  background-position: -432px -468px;
+}
+.tinkers-stencil-empty {
+  width: 36px;
+  height: 36px;
+  background: url("/nei/tinkers/patternshaper.png") -352px 0 / 512px 512px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}

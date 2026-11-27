@@ -15,11 +15,13 @@ import {
   tinkersPartLabels, tinkersStationLabel, type AssemblySelection,
 } from "./assembly";
 import { BLANK_PATTERN, isStencilTable, stencilPatterns, takeStencil } from "./tinkers-stations";
+import stencilGlyphs from "./stencil-glyphs.json";
 import info from "./assembly-info.json";
 import layout from "./assembly-layout.json";
 import { ArrowRight } from "lucide-react";
 import "./tool-assembly.css";
 
+const stencilIcons: Readonly<Record<string, number[]>> = stencilGlyphs;
 const toolInfo: Readonly<Record<string, string>> = info;
 
 const maintenanceSlots = [
@@ -172,10 +174,10 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
         onKeyDown={(event) => event.stopPropagation()} onKeyUp={(event) => event.stopPropagation()}>
         <div className="tinkers-assembly-tools" aria-label="工具">
           {stencilTable ? stencilPatterns.map((entry) => (
-            <button type="button" className="tinkers-item-slot" key={entry.id}
+            <button type="button" className="tinkers-item-slot tinkers-stencil-choice" key={entry.id}
               aria-label={resourceLabel(entry)} title={resourceLabel(entry)} aria-pressed={entry.id === pattern?.id}
               onClick={() => { setPattern(entry); setMessage(""); }}>
-              <ResourceArt resource={entry} iconPixelSize={36} showBeforeFit />
+              <span className="tinkers-atlas-icon" style={spritePosition(stencilIcons[entry.id])} aria-hidden />
             </button>
           )) : <>
           <button type="button" className="tinkers-item-slot" aria-label="修复和强化" title="修复和强化"
@@ -193,7 +195,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           <header><strong>{tinkersStationLabel(stationId)}</strong><button type="button" onClick={close} aria-label="关闭">×</button></header>
           <div className="tinkers-assembly-layout">
             {stencilTable ? (
-              <button type="button" className="tinkers-item-slot tinkers-stencil-input" data-loaded={!!blank || undefined}
+              <button type="button" className="tinkers-item-slot tinkers-stencil-input"
                 title="空白模具" aria-label="空白模具"
                 onPointerMove={(event) => blank && setItemHover(event, blank)}
                 onPointerLeave={() => setHover(null)}
@@ -204,8 +206,9 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                   const slot = event.dataTransfer.getData("application/x-fzgtnh-inventory-slot");
                   if (slot) accept(Number(slot));
                 }}>
-                <ResourceArt resource={{ kind: "item", id: BLANK_PATTERN, recipeCount: 0,
+                {blank ? <ResourceArt resource={{ ...display(blank.resource),
                   iconPath: "/tconstruct-parts/blank-pattern.png" }} iconPixelSize={32} showBeforeFit />
+                  : <span className="tinkers-stencil-empty" aria-hidden />}
                 {blank && <small className="inventory-count">{blank.count}</small>}
               </button>
             ) : maintenance ? (
