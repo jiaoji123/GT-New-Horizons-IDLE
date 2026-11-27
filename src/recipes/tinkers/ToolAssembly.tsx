@@ -1,5 +1,9 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
+import { inventoryTipLines } from "../../inventory/stack-tip";
+import { HOTBAR_START, type Stack } from "../../inventory/model";
+import { McFloatingTip } from "../../items/nei/McTip";
+import { openRecipeBrowser, useRecipeBrowser } from "../browser/browser-state";
 import { ResourceArt } from "../../items/ResourceArt";
 import { resourceLabel } from "../../items/types";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
@@ -10,6 +14,7 @@ import {
   assembledTool, assemblyPart, assemblyTools, isToolForge, previewAssembly, takeAssembly,
   tinkersStationLabel, type AssemblySelection,
 } from "./assembly";
+import info from "./assembly-info.json";
 import layout from "./assembly-layout.json";
 import { ArrowRight } from "lucide-react";
 import "./tool-assembly.css";
@@ -24,6 +29,7 @@ const partLabels: Record<string, string> = {
   crossbowbodypart: "弩身", crossbowlimbpart: "弩臂", arrowshaft: "箭杆", fletching: "箭羽", boltpart: "弩箭杆",
 };
 
+const toolInfo: Readonly<Record<string, string>> = info;
 const graphicsByTool: Readonly<Record<string, { icon: number[]; glyphs: number[][]; positions: number[][] }>> = layout;
 const spritePosition = ([x, y]: number[]) => ({ backgroundPosition: (-x * 36) + "px " + (-y * 36) + "px" });
 
@@ -36,9 +42,13 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   const [active, setActive] = useState(0);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const browser = useRecipeBrowser();
+  const [hover, setHover] = useState<{ stack: Stack; x: number; y: number } | null>(null);
   const windowRef = useRef<HTMLElement>(null);
   const tool = assemblyTools.find((entry) => entry.id === toolId)!;
-  useEffect(() => { windowRef.current?.focus(); }, []);
+  useEffect(() => {
+    if (!browser.open) windowRef.current?.focus();
+  }, [browser.open]);
   const parts = tool.parts.map((_, index) => {
     const choice = selection[index];
     if (!choice) return undefined;
@@ -52,13 +62,35 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
     const entry = assemblyTools.find((candidate) => candidate.id === id);
     return entry && (isToolForge(stationId) || !entry.forge) ? [entry] : [];
   });
-  const accept = (slot: number) => {
+  const setItemHover = (event: PointerEvent, stack: Stack) => {
+    setHover({ stack, x: event.clientX, y: event.clientY });
+  };
+  useEffect(() => {
+    if (!hover || browser.open) return;
+    const browse = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if ((key !== "r" && key !== "u") || event.altKey || event.ctrlKey || event.metaKey || event.repeat ||
+          !windowRef.current?.matches(":hover")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setHover(null);
+      openRecipeBrowser(hover.stack.resource, key === "r" ? "recipes" : "uses");
+    };
+    window.addEventListener("keydown", browse, true);
+    return () => window.removeEventListener("keydown", browse, true);
+  }, [hover, browser.open]);
+
+  const accept = (slot: number, target = active) => {
     const stack = inventory.slots[slot];
-    if (!stack || !assemblyPart(stack.resource, tool.parts[active])) return;
-    const reserved = selection.filter((entry, index) => index !== active && entry?.slot === slot).length;
+    if (!stack) return;
+    if (!assemblyPart(stack.resource, tool.parts[target])) {
+      setMessage("该物品无法放入此部件槽");
+      return;
+    }
+    const reserved = selection.filter((entry, index) => index !== target && entry?.slot === slot).length;
     if (reserved >= stack.count) return;
     const updated = Array.from({ length: tool.parts.length }, (_, i) =>
-      i === active ? { slot, itemId: stack.resource.id, nbt: stack.resource.nbt } : selection[i] ?? null);
+      i === target ? { slot, itemId: stack.resource.id, nbt: stack.resource.nbt } : selection[i] ?? null);
     select(updated);
     const next = updated.findIndex((choice) => !choice);
     if (next >= 0) setActive(next);
@@ -88,7 +120,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
     }
   };
   return createPortal(
-    <div className="tinkers-assembly-overlay" onPointerDown={(event) => {
+    <div className="tinkers-assembly-overlay" data-browser-open={browser.open || undefined} onPointerDown={(event) => {
       event.stopPropagation();
       if (event.target === event.currentTarget) close();
     }} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
@@ -113,7 +145,15 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                 const part = parts[index];
                 const [x, y] = graphics.positions[index];
                 return <button type="button" className="tinkers-item-slot" key={index} aria-pressed={index === active}
-                  aria-label={label} title={part ? resourceLabel(part) : label}
+                  aria-label={label} title={part ? undefined : label}
+                  onPointerMove={(event) => part && setItemHover(event, { resource: part, count: 1 })}
+                  onPointerLeave={() => setHover(null)}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    const slot = event.dataTransfer.getData("application/x-fzgtnh-inventory-slot");
+                    if (slot) accept(Number(slot), index);
+                  }}
                   style={{ left: (x - 14) * 2, top: (y - 19) * 2 }} onClick={() => setActive(index)}
                   onContextMenu={(event) => {
                     event.preventDefault();
@@ -127,28 +167,48 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
             </div>
             <ArrowRight className="tinkers-assembly-arrow" size={34} aria-hidden />
             <div className="tinkers-assembly-result">
-              <button type="button" className="tinkers-item-slot" aria-label="取出成品" title="取出成品" onClick={take} disabled={!preview || pending}>
+              <button type="button" className="tinkers-item-slot" aria-label="取出成品" onPointerMove={(event) => preview && setItemHover(event, { resource: preview, count: 1 })}
+                onPointerLeave={() => setHover(null)} onClick={take} disabled={!preview || pending}>
                 {preview && <ResourceArt resource={preview} iconPixelSize={44} showBeforeFit />}
               </button>
             </div>
           </div>
           <div>物品栏</div>
-          <div className="tinkers-assembly-inventory" aria-label="背包">
-          {inventory.slots.map((stack, index) => {
-            const item = stack && display(stack.resource);
-            const remaining = stack ? stack.count - selection.filter((choice) =>
-              choice?.slot === index && choice.itemId === stack.resource.id).length : 0;
-            return <button type="button" className="tinkers-item-slot" key={index} disabled={!item || remaining <= 0 || !assemblyPart(item, tool.parts[active])}
-              title={item ? resourceLabel(item) : undefined} onClick={() => accept(index)}>
-              {item && <ResourceArt resource={item} iconPixelSize={30} showBeforeFit />}
-              {remaining > 1 && <small>{remaining}</small>}
-            </button>;
-          })}
-        </div>
+          <div className="inventory-grid tinkers-assembly-inventory" aria-label="背包">
+            {inventory.slots.map((stack, index) => {
+              const item = stack && display(stack.resource);
+              const remaining = stack ? stack.count - selection.filter((choice) =>
+                choice?.slot === index && choice.itemId === stack.resource.id && choice.nbt === stack.resource.nbt).length : 0;
+              return <button type="button" className="inventory-slot" key={index}
+                data-hotbar={index >= HOTBAR_START ? "" : undefined}
+                aria-label={item ? resourceLabel(item) : "空"}
+                draggable={remaining > 0}
+                onDragStart={(event) => {
+                  setHover(null);
+                  event.dataTransfer.setData("application/x-fzgtnh-inventory-slot", String(index));
+                  event.dataTransfer.effectAllowed = "copy";
+                }}
+                onPointerMove={(event) => stack && setItemHover(event, stack)}
+                onPointerLeave={() => setHover(null)}
+                onClick={() => remaining > 0 && accept(index)}>
+                {item && <ResourceArt resource={item} iconPixelSize={32} showBeforeFit />}
+                {stack && stack.count > 1 && <small className="inventory-count">{stack.count}</small>}
+              </button>;
+            })}
+          </div>
         </div>
         <aside className="tinkers-assembly-details">
           <h3>{tool.name}</h3>
-          <p>{tool.parts.map((id) => partLabels[id.split(":")[1]] ?? id).join(" · ")}</p>
+          <h4>GTNH 工具说明</h4>
+          <p className="tinkers-tool-description">{toolInfo[tool.id.split(":")[1]]}</p>
+          <h4>装配需求</h4>
+          <p>{tool.forge ? "工具装配台" : "工具组装台或工具装配台"}</p>
+          <ul>
+            {Array.from(new Set(tool.parts)).map((id) =>
+              <li key={id}>{partLabels[id.split(":")[1]] ?? id} ×{tool.parts.filter((part) => part === id).length}</li>)}
+          </ul>
+          {tool.id === "tconstruct:boltammo" && <p>弩箭杆由金属浇铸到手柄上制成。</p>}
+          {result && <h4>成品属性</h4>}
             {result && <dl>
               <dt>耐久</dt><dd>{result.stats.TotalDurability.toLocaleString()}</dd>
               <dt>攻击力</dt><dd>{result.stats.Attack / 2} 心</dd>
@@ -163,6 +223,8 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
           {message && <small role="status">{message}</small>}
         </aside>
       </section>
+      {hover && !browser.open && <McFloatingTip x={hover.x} y={hover.y} zIndex={12001}
+        lines={inventoryTipLines(hover.stack, display(hover.stack.resource))} />}
     </div>, document.body,
   );
 }

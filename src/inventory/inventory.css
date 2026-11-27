@@ -43,7 +43,7 @@
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 4px;
 }
-.inventory-panel .inventory-slot, .inventory-hotbar .inventory-slot {
+.inventory-panel .inventory-slot, .inventory-hotbar .inventory-slot, .tinkers-assembly-inventory .inventory-slot {
   aspect-ratio: 1;
   position: relative;
   min-width: 0;
@@ -54,7 +54,7 @@
   box-shadow: inset 0 0 0 1px #373b41;
   touch-action: none;
 }
-.inventory-panel .inventory-slot:hover, .inventory-hotbar .inventory-slot:hover {
+.inventory-panel .inventory-slot:hover, .inventory-hotbar .inventory-slot:hover, .tinkers-assembly-inventory .inventory-slot:hover {
   background: #353a42;
   box-shadow: inset 0 0 0 1px #8b929c;
 }
