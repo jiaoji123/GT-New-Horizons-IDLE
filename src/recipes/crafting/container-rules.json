@@ -9,6 +9,16 @@
     "verification": "Local client bytecode inspected with javap: adb item registration assigns water_bucket, lava_bucket and milk_bucket the same container item as bucket via c(Ladb;)Ladb;. Empty bucket and glass_bottle have no configured crafting container. No mod runtime registry export was performed."
   },
   "rules": {
+    "iguanatweakstconstruct:claybucketwater": {
+      "remainder": {
+        "kind": "item",
+        "id": "iguanatweakstconstruct:claybucketfired",
+        "translatedName": "烤制的黏土桶",
+        "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fired_clay_bucket-245284c9cd09.png",
+        "dominantColor": "#ba542e",
+        "amount": 1
+      }
+    },
     "minecraft:water_bucket": {
       "remainder": {
         "kind": "item",
