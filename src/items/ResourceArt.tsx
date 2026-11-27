@@ -1,5 +1,6 @@
 import { getFallbackFluidColor } from "../original/clean/fluid-colors";
-import { useState, type CSSProperties } from "react";
+import { assembledToolArt } from "../recipes/tinkers/assembly-art";
+import { useEffect, useState, type CSSProperties } from "react";
 import { getSpriteFitScale, peekSpriteFit, spriteFitStyle } from "./nei/sprite-fit";
 import type { IndexedResource } from "./types";
 import { supplementalItemIcon } from "./supplemental-item-icons";
@@ -13,6 +14,15 @@ export function ResourceArt({
   iconPixelSize?: number;
   showBeforeFit?: boolean;
 }) {
+  const [toolArt, setToolArt] = useState<{ key: string; url: string }>();
+  const artKey = resource.id + (resource.nbt ?? "");
+  useEffect(() => {
+    const request = assembledToolArt(resource);
+    if (!request) return;
+    let live = true;
+    void request.then((url) => { if (live && url) setToolArt({ key: artKey, url }); });
+    return () => { live = false; };
+  }, [artKey]);
   const [failed, setFailed] = useState<string[]>([]);
   const [fit, setFit] = useState<{ path: string; value: number | undefined }>();
   const supported = (path: string | undefined) =>
@@ -32,6 +42,9 @@ export function ResourceArt({
     faces.find((face) => supported(iconPath(face)) && !failed.includes(iconPath(face)!)) ?? resource;
   const path = iconPath(face);
   const valid = supported(path) && !failed.includes(path!);
+  if (toolArt?.key === artKey)
+    return <img src={toolArt.url} alt="" draggable={false}
+      style={{ width: iconPixelSize, height: iconPixelSize, maxWidth: "100%", maxHeight: "100%", imageRendering: "pixelated" }} />;
   if (resource.kind === "fluid" && !valid)
     return (
       <span

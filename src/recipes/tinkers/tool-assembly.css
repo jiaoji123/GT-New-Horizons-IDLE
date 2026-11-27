@@ -1,0 +1,65 @@
+.tinkers-assembly-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  background: #0009;
+}
+.tinkers-assembly-window {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 12px;
+  background: #22252a;
+  color: #e7e9ef;
+  border: 1px solid #4a4c54;
+  box-shadow: 6px 8px 14px #0009;
+}
+.tinkers-assembly-window header,
+.tinkers-assembly-layout {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tinkers-assembly-window button {
+  background: #191b1f;
+  color: inherit;
+  border: 1px solid #4a4c54;
+}
+.tinkers-assembly-window button:enabled { cursor: pointer; }
+.tinkers-assembly-window button[aria-pressed=true],
+.tinkers-assembly-window button:enabled:hover { border-color: #51bbc6; }
+.tinkers-assembly-tools,
+.tinkers-assembly-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 4px;
+}
+.tinkers-assembly-tools { margin: 10px 0; }
+.tinkers-assembly-tools button { padding: 4px 8px; }
+.tinkers-assembly-parts button { display: grid; justify-items: center; padding: 4px; min-width: 60px; }
+.tinkers-assembly-parts button span,
+.tinkers-assembly-result > button,
+.tinkers-assembly-inventory button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+.tinkers-assembly-result { display: grid; justify-items: end; align-content: start; }
+.tinkers-assembly-result > button { width: 48px; height: 48px; }
+.tinkers-assembly-result dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 6px 0; }
+.tinkers-assembly-result dd { margin: 0; text-align: right; }
+.tinkers-assembly-inventory {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 36px));
+  gap: 2px;
+  margin-top: 12px;
+}
+.tinkers-assembly-inventory button { position: relative; width: 100%; }
+.tinkers-assembly-inventory button:disabled { opacity: .5; }
+.tinkers-assembly-inventory small { position: absolute; right: 2px; bottom: 0; }

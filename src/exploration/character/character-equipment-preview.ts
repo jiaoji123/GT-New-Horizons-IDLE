@@ -6,13 +6,14 @@ import {
 import type { SkinViewer } from "skinview3d";
 import type { Expedition, GearSlot } from "../world/world";
 
+import { assembledToolArt } from "../../recipes/tinkers/assembly-art";
 import { armorMaterial, heldAsset, loadEquipmentAsset, type ArmorSlot } from "./vanilla-preview-assets";
 
 type ArmorPart = { parent: Object3D; offset: readonly [number, number]; size: readonly [number, number, number]; y?: number; uvWidth?: number; mirrored?: boolean };
 
 async function asset(path: string, signal: AbortSignal) {
   signal.throwIfAborted();
-  const blob = await loadEquipmentAsset(path);
+  const blob = path.startsWith("data:image/png;") ? await (await fetch(path)).blob() : await loadEquipmentAsset(path);
   signal.throwIfAborted();
   const bitmap = await createImageBitmap(blob);
   try {
@@ -172,13 +173,15 @@ export async function attachVanillaEquipment(viewer: SkinViewer, gear: Expeditio
       }
     }),
     ...(["weapon", "offhand"] as GearSlot[]).map(async (slot) => {
-      const path = heldAsset(gear[slot]?.resource.id);
-      if (!path) return;
+      const resource = gear[slot]?.resource;
+      const composed = resource && await assembledToolArt(resource);
+      const path = composed ?? heldAsset(resource?.id);
+      if (!path || signal.aborted || viewer.disposed) return;
       const { canvas, ctx } = await asset(path, signal);
       if (signal.aborted || viewer.disposed) return;
       const offhand = slot === "offhand";
       const arm = offhand ? skin.leftArm : skin.rightArm;
-      const model = heldMesh(canvas, ctx, path.endsWith("_pickaxe.png"));
+      const model = heldMesh(canvas, ctx, resource?.id === "tconstruct:pickaxe" || path.endsWith("_pickaxe.png"));
       model.position.set(0, -5, 2);
       // Rotate the sprite's upward diagonal from the side into the character's forward axis.
       model.rotation.y = -Math.PI / 2;

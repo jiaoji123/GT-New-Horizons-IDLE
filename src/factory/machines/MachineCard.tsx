@@ -57,6 +57,8 @@ import { ResourceArt } from "../../items/ResourceArt";
 import { useMachineCatalog } from "./useMachineCatalog";
 import { transferMachineSlot } from "./machine-transfer";
 import { useMachinePicture } from "./useMachinePicture";
+import { ToolAssembly } from "../../recipes/tinkers/ToolAssembly";
+import { tinkersStationLabel } from "../../recipes/tinkers/assembly";
 import { openMachineRecipeBrowser, openWorkbenchRecipeBrowser } from "../../recipes/browser/browser-state";
 import { LookupRow, type LookupHandlers } from "../../recipes/browser/LookupRow";
 import {
@@ -114,10 +116,15 @@ export type MachineNode = Node<
 // Original card structure; recipe slots read physical buffers, independently of planner rates.
 function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
   const station = isCraftingStation(data.machineItemId);
-  const picture = useMachinePicture(station ? CRAFTING_STATION_ITEM : WORKBENCH_ITEM);
+  const tinkers = tinkersStationLabel(data.machineItemId);
+  const [assemblyOpen, setAssemblyOpen] = useState(false);
+  const picture = useMachinePicture(tinkers ? data.machineItemId! : station ? CRAFTING_STATION_ITEM : WORKBENCH_ITEM);
   const updateInternals = useUpdateNodeInternals();
   useLayoutEffect(() => updateInternals(id), [id, station, updateInternals]);
-  const open = () => openWorkbenchRecipeBrowser(station ? id : undefined);
+  const open = () => {
+    if (tinkers) setAssemblyOpen(true);
+    else openWorkbenchRecipeBrowser(station ? id : undefined);
+  };
   return (
     <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected ? "" : undefined}
       onDoubleClick={(event) => {
@@ -128,7 +135,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
           aria-haspopup="menu" onClick={(event) => openCardActions(id, event.currentTarget)} />
         <div className="cc-name">{data.title}</div>
       </div>
-      <div className="cc-pic" role="button" tabIndex={0} aria-label={station ? "打开合成站配方" : "打开工作台配方"}
+      <div className="cc-pic" role="button" tabIndex={0} aria-label={tinkers ? "打开" + tinkers : station ? "打开合成站配方" : "打开工作台配方"}
         onKeyDown={(event) => {
           if (event.key !== "Enter" && event.key !== " ") return;
           event.preventDefault();
@@ -136,6 +143,8 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
           open();
         }}>
         {station && <PortHandle id={CRAFTING_STATION_PORT} side="input" />}
+        {tinkers && assemblyOpen && <ToolAssembly nodeId={id} stationId={data.machineItemId!}
+          close={() => setAssemblyOpen(false)} />}
         {picture ? (
           <span className="cc-machine base-machine-art">
             <ResourceArt resource={picture} iconPixelSize={109} />

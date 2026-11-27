@@ -1,3 +1,4 @@
+import { assembledTool } from "../../recipes/tinkers/assembly";
 import plants from "../gathering/mod-plants.json";
 import type { Expedition } from "../world/world";
 import { origin } from "../world/world";
@@ -67,7 +68,8 @@ export function playerCombat(gear: Expedition["gear"]) {
     const material = /^minecraft:([^_]+)_/.exec(gear[slot]?.resource.id ?? "")?.[1];
     return total + (material ? armor[material]?.[index] ?? 0 : 0);
   }, 0);
-  return { attack: 1 + (weapon ? swordDamage[weapon[1]] ?? 0 : 0), defense };
+  const tool = gear.weapon && assembledTool(gear.weapon.resource);
+  return { attack: 1 + (tool?.stats.Attack ?? (weapon ? swordDamage[weapon[1]] ?? 0 : 0)), defense };
 }
 
 export function armoredDamage(amount: number, armor: number) {

@@ -1,3 +1,4 @@
+import { tinkersStationLabel } from "../../recipes/tinkers/assembly";
 import { recordProduction } from "../overview/production-meter";
 import type { IndexedResource } from "../../items/types";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
@@ -6,7 +7,7 @@ export const WORKBENCH_ITEM = "minecraft:crafting_table";
 export const CRAFTING_STATION_ITEM = "tconstruct:craftingstation";
 export const isCraftingStation = (itemId?: string) =>
   itemId === CRAFTING_STATION_ITEM || itemId === "fzgtnh:crafting_station";
-export const isManualWorkbench = (itemId?: string) => itemId === WORKBENCH_ITEM || isCraftingStation(itemId);
+export const isManualWorkbench = (itemId?: string) => itemId === WORKBENCH_ITEM || isCraftingStation(itemId) || !!tinkersStationLabel(itemId);
 export const DEFAULT_MACHINE_ITEM = "minecraft:furnace";
 export interface MachineProfile {
   itemId: string;
@@ -25,6 +26,8 @@ export function machineProfile(
 ): MachineProfile | undefined {
   if (isCraftingStation(itemId)) return { itemId: CRAFTING_STATION_ITEM, label: "合成站", recipeMaps: [] };
   if (itemId === WORKBENCH_ITEM) return { itemId, label: "工作台", recipeMaps: [] };
+  const tinkers = tinkersStationLabel(itemId);
+  if (tinkers) return { itemId, label: tinkers, recipeMaps: [] };
   if (catalog) return catalog.find((machine) => machine.itemId === itemId);
   return (
     profiles.get(itemId) ??

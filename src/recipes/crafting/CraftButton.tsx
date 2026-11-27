@@ -11,6 +11,7 @@ import { getInventory, setInventory } from "../../inventory/store";
 import type { Recipe } from "../types";
 import { craftedAmount, craftSuccessMessage, isWorkbench } from "./craft";
 import { isTinkersCraft, TINKERS_ASSEMBLY } from "../tinkers/tinkers-stations";
+import { assemblyTools } from "../tinkers/assembly";
 import "./crafting.css";
 
 /** The recipe card's "合成" key: one click consumes backpack materials and inserts the output. */
@@ -26,6 +27,8 @@ export function CraftButton({ recipe, station }: { recipe: Recipe; station?: str
   }, [message]);
   const tinkers = isTinkersCraft(recipe);
   if (!isWorkbench(recipe) && !tinkers) return null;
+  if (recipe.machineType === TINKERS_ASSEMBLY &&
+      assemblyTools.some((tool) => tool.id === recipe.outputs[0]?.id)) return null;
   return (
     <div className="craft-control">
       {[2, 3, 4, 5, 64].map((factor) => (

@@ -32,6 +32,7 @@ import { submitAssembly } from "../ae/crafting/assembly-orders";
 import { aeItemKey, deposit, moveAEStockIntoBag, withdraw } from "../ae/storage/model";
 import type { BoardNode } from "../factory/board/node-types";
 import type { MachineNode } from "../factory/machines/MachineCard";
+import { takeAssembly } from "../recipes/tinkers/assembly";
 import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, isManualWorkbench, machineProfile, recipeFitsMachine } from "../factory/machines/machine-recipes";
 import { requiresConstruction } from "../factory/machines/construction/construction";
 import { buildMachine, swapMachinePart } from "../factory/machines/construction/construction-actions";
@@ -556,6 +557,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         throw new Error("该配方没有匹配的连线槽位");
       }
       return { ...next, edges };
+    }
+    case "tinkers-assemble": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice) break;
+      const inventory = takeAssembly(bag, node.data.machineItemId, command.tool, command.parts);
+      if (!inventory) break;
+      return { ...board, inventory, quests: addQuestCraft(board.quests, command.tool, 1) };
     }
     case "craft": {
       if (!data.recipe) break;

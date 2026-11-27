@@ -70,6 +70,7 @@ import {
   type EdgeChange,
 } from "@xyflow/react";
 import { useMachineCatalog } from "../machines/useMachineCatalog";
+import { TOOL_FORGE, TOOL_STATION, tinkersStationLabel } from "../../recipes/tinkers/assembly";
 import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, machineProfile } from "../machines/machine-recipes";
 import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
 import { MachineCard, type MachineNode } from "../machines/MachineCard";
@@ -206,6 +207,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     () => [
       { id: WORKBENCH_ITEM, itemId: WORKBENCH_ITEM, label: "工作台" },
       { id: CRAFTING_STATION_ITEM, itemId: CRAFTING_STATION_ITEM, label: "合成站" },
+      { id: TOOL_STATION, itemId: TOOL_STATION, label: "工具组装台" },
+      { id: TOOL_FORGE, itemId: TOOL_FORGE, label: "工具装配台" },
       ...cropManagerDevices.map((device) => ({ ...device, itemId: device.id, searchText: `Crop Manager ${device.voltage}` })),
       { id: INDUSTRIAL_FARM_ITEM, itemId: INDUSTRIAL_FARM_ITEM, label: INDUSTRIAL_FARM_NAME, art: INDUSTRIAL_FARM_ART, searchText: "Industrial Farm" },
       {
@@ -222,7 +225,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         searchText: `箱子 chest ${chest.searchText} ${chest.slots}`,
       })),
       ...(machines.length
-        ? machines.filter((machine) => machine.itemId !== CRAFTING_STATION_ITEM && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
+        ? machines.filter((machine) => machine.itemId !== CRAFTING_STATION_ITEM && !tinkersStationLabel(machine.itemId) && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
             id: machine.itemId,
             itemId: machine.itemId,
             label: machine.label,
@@ -1952,6 +1955,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 const chest = chestForItem(held.resource.id);
                 if (chest) {
                   placeMachine({ id: chest.id, itemId: held.resource.id, label: chest.label },
+                    { x: event.clientX, y: event.clientY });
+                  return;
+                }
+                const tinkers = tinkersStationLabel(held.resource.id);
+                if (tinkers) {
+                  placeMachine({ id: held.resource.id, itemId: held.resource.id, label: tinkers },
                     { x: event.clientX, y: event.clientY });
                   return;
                 }

@@ -1,3 +1,4 @@
+import { assembledTool } from "../../recipes/tinkers/assembly";
 import type { Survival } from "../survival/survival";
 import type { Stack } from "../../inventory/model";
 import biomeRegistry from "./gtnh-biomes.json";
@@ -258,12 +259,18 @@ const picks = {
   diamond: { tier: 3, speed: 8 }, golden: { tier: 0, speed: 12 },
 };
 export function miningTool(stack?: Stack) {
+  const assembled = stack && assembledTool(stack.resource);
+  if (assembled?.tool.id === "tconstruct:pickaxe" || assembled?.tool.id === "tconstruct:hammer")
+    return { tier: assembled.stats.HarvestLevel, speed: assembled.stats.MiningSpeed / 100 };
   const material = /^minecraft:(wooden|stone|iron|diamond|golden)_pickaxe$/.exec(stack?.resource.id ?? "")?.[1];
   return material ? picks[material as keyof typeof picks] : undefined;
 }
 
 export function gatheringToolType(id: string) {
   if (id === "minecraft:shears") return "shears";
+  if (id === "tconstruct:pickaxe" || id === "tconstruct:hammer") return "pickaxe";
+  if (id === "tconstruct:hatchet" || id === "tconstruct:lumberaxe") return "axe";
+  if (id === "tconstruct:shovel" || id === "tconstruct:excavator") return "shovel";
   return /^minecraft:(?:wooden|stone|iron|diamond|golden)_(pickaxe|axe|shovel|hoe)$/.exec(id)?.[1];
 }
 
@@ -284,7 +291,7 @@ export function fitsEquipmentSlot(slot: string, stack: Stack) {
     return !!tool || /^minecraft:(?:fishing_rod|flint_and_steel)$/.test(item);
   }
   if (slot === "weapon" || slot === "offhand") {
-    return !!tool || /(?:^|[:_.])sword(?:@|$|[_.])/i.test(item) ||
+    return !!assembledTool(stack.resource) || !!tool || /(?:^|[:_.])sword(?:@|$|[_.])/i.test(item) ||
       /^(?:battlegear2:shield\.|minecraft:shield(?:@|$))/.test(item) ||
       /^minecraft:(?:bow|fishing_rod)$/.test(item);
   }
