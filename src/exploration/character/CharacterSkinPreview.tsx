@@ -113,7 +113,7 @@ export function CharacterSkinPreview({ fallback, gear }: { fallback: ReactNode; 
     try { return localStorage.getItem(capeKey) === "1"; } catch { return false; }
   });
   const [ready, setReady] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
+  const [failure, setFailure] = useState("");
   const [message, setMessage] = useState("");
 
   useEffect(() => warmCharacterPreview(gear), [gear]);
@@ -136,29 +136,39 @@ export function CharacterSkinPreview({ fallback, gear }: { fallback: ReactNode; 
         try {
           // Draw pixel art directly so Three applies the canvas sRGB output conversion.
           instance.renderer.render(instance.scene, instance.camera);
-          setUnavailable(false);
+          setFailure("");
           setReady(true);
-        } catch {
-          contextLost = true;
+        } catch (error) {
           setReady(false);
-          setUnavailable(true);
+          setFailure("3D 角色绘制失败。");
+          console.warn("Character preview render failed", error);
         }
       });
     }
-    function loseContext() {
+    function loseContext(event: Event) {
+      event.preventDefault();
       contextLost = true;
       setReady(false);
-      setUnavailable(true);
+      setFailure("3D 图形连接已中断，等待浏览器恢复。");
     }
     function restoreContext() {
       contextLost = false;
-      setUnavailable(false);
+      setFailure("");
       schedule();
     }
 
     void import("skinview3d").then(({ SkinViewer }) => {
       if (cancelled) return;
-      instance = new SkinViewer({ canvas: surface, renderPaused: true, pixelRatio: 1, zoom: 0.91 });
+      try {
+        instance = new SkinViewer({ canvas: surface, renderPaused: true, pixelRatio: 1, zoom: 0.91 });
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        setFailure(/error creating webgl context/i.test(detail)
+          ? "浏览器无法开启 WebGL。请检查图形加速设置。"
+          : "3D 角色初始化失败。");
+        console.warn("Character preview initialization failed", error);
+        return;
+      }
       instance.controls.enableDamping = false;
       instance.controls.enableZoom = false;
       instance.controls.addEventListener("change", schedule);
@@ -177,8 +187,10 @@ export function CharacterSkinPreview({ fallback, gear }: { fallback: ReactNode; 
       resize.observe(host);
       size();
       setViewer(instance);
-    }).catch(() => {
-      if (!cancelled) setUnavailable(true);
+    }, (error) => {
+      if (cancelled) return;
+      setFailure("3D 预览模块加载失败，请刷新页面。");
+      console.warn("Character preview module failed to load", error);
     });
 
     return () => {
@@ -215,11 +227,12 @@ export function CharacterSkinPreview({ fallback, gear }: { fallback: ReactNode; 
         setSkinRevision((revision) => revision + 1);
       } catch {
         if (!cancelled) {
-          setMessage("无法加载皮肤，已恢复默认预览。");
-          if (source) setSource(undefined);
-          else {
+          if (source) {
+            setMessage("无法加载皮肤，已恢复默认预览。");
+            setSource(undefined);
+          } else {
             setReady(false);
-            setUnavailable(true);
+            setFailure("默认皮肤加载失败。");
           }
         }
       }
@@ -299,7 +312,7 @@ export function CharacterSkinPreview({ fallback, gear }: { fallback: ReactNode; 
       <div ref={stage} className="expedition-skin-view">
         <canvas ref={canvas} className="expedition-skin-canvas" data-ready={ready || undefined}
           role="img" aria-label="可拖动旋转的角色预览" title={ready ? "拖动旋转角色" : undefined} />
-        {unavailable && !ready && <div className="expedition-skin-fallback">{fallback}</div>}
+        {failure && !ready && <div className="expedition-skin-fallback">{fallback}</div>}
       </div>
       <div className="expedition-skin-actions">
         <button type="button" title="换肤" aria-label="换肤" onClick={() => picker.current?.click()}>
@@ -313,7 +326,7 @@ export function CharacterSkinPreview({ fallback, gear }: { fallback: ReactNode; 
           <RotateCcw size={15} aria-hidden />
         </button>
         <button type="button" title={showCape ? "隐藏披风" : "显示披风"} aria-label="显示披风"
-          aria-pressed={showCape} disabled={!viewer || unavailable} onClick={toggleCape}>
+          aria-pressed={showCape} disabled={!viewer || !!failure} onClick={toggleCape}>
           <Flag size={15} aria-hidden />
         </button>
       </div>
@@ -331,8 +344,8 @@ export function CharacterSkinPreview({ fallback, gear }: { fallback: ReactNode; 
           if (request.current === id) setMessage(error.message);
         });
       }} />
-    {(message || unavailable) && <small className="expedition-skin-message" role="status">
-      {message || "3D 预览不可用，已显示二维角色。"}
+    {(failure || message) && <small className="expedition-skin-message" role="status">
+      {failure ? failure + "已显示二维角色。" : message}
     </small>}
   </>;
 }
