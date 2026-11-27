@@ -59,6 +59,7 @@ export type LanCommand =
   | { type: "slot"; id: string; side: "inputs" | "outputs" | "fuel"; key: string; right: boolean }
   | { type: "recipe"; id: string; recipeId: string; pendingWire?: PendingRecipeWire }
   | { type: "craft"; recipeId: string; target?: number; station?: string }
+  | { type: "tinkers-stencil"; id: string; output: string; slot: number }
   | { type: "tinkers-assemble"; id: string; tool: string; parts: import("../recipes/tinkers/assembly").AssemblySelection[] }
   | { type: "chest-routing"; id: string; routing: import("../factory/containers/chests/chest-routing").ChestRouting }
   | { type: "chest-slot"; id: string; area: "chest" | "bag"; slot: number; right: boolean; shift: boolean }

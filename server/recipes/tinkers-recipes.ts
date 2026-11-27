@@ -1,4 +1,4 @@
-import { TINKERS_PARTS, TINKERS_STENCIL } from "../../src/recipes/tinkers/tinkers-stations";
+import { stencilPatterns, TINKERS_PARTS, TINKERS_STENCIL } from "../../src/recipes/tinkers/tinkers-stations";
 import type { Recipe, ResourceAmount } from "../../src/recipes/types";
 import type { IndexedResource } from "../../src/items/types";
 
@@ -20,7 +20,7 @@ export function buildTinkersRecipes(resources: readonly IndexedResource[]): Reci
   });
   const create = (machineType: string, inputs: ResourceAmount[], output: string, remainder?: string): Recipe => ({
     id: `local-tinkers:${output}`,
-    name: item(output).displayName ?? output,
+    name: item(output).translatedName ?? item(output).displayName ?? output,
     machineType,
     durationTicks: 0,
     eut: 0,
@@ -32,9 +32,7 @@ export function buildTinkersRecipes(resources: readonly IndexedResource[]): Reci
       ...(remainder ? { craftingRemainders: { perInput: [{ inputIndex: 2, remainder: item(remainder) }] } } : {}),
     },
   });
-  const stencils = [1, 2, 3, 4, 5, 6, 9, 10, 12, 15, 16, 23, 24, 25].map(pattern)
-    .concat([tc("pattern@1"), tc("pattern@2"), tc("pattern@3")]);
-  const recipes = stencils.map((id) =>
+  const recipes = stencilPatterns.map(({ id }) =>
     create(TINKERS_STENCIL, [station(10, [11, 12, 13]), item(tc("blankpattern"))], id));
   const planks = {
     ...item(mc("planks")),

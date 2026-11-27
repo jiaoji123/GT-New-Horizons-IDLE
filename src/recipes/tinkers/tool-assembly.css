@@ -108,3 +108,12 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
   .tinkers-assembly-window { grid-template-columns: minmax(0, 446px); justify-content: center; }
   .tinkers-assembly-tools { grid-template-columns: repeat(auto-fill, var(--tinkers-slot)); }
 }
+
+.tinkers-assembly-window[data-stencil-table] .tinkers-assembly-tools {
+  grid-template-columns: repeat(4, var(--tinkers-slot));
+  justify-content: center;
+}
+.tinkers-assembly-window[data-stencil-table] .tinkers-assembly-layout {
+  grid-template-columns: 52px 40px 52px;
+}
+.tinkers-stencil-input:not([data-loaded]) > img { opacity: .4; }

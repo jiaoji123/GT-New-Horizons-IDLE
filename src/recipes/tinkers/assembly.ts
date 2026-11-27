@@ -1,5 +1,6 @@
 import type { Inventory, Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
+import { isStencilTable } from "./tinkers-stations";
 import tools from "./assembly-tools.json";
 import materials from "./tool-materials.json";
 
@@ -7,7 +8,7 @@ export const TOOL_STATION = "tconstruct:toolstationblock";
 export const TOOL_FORGE = "tconstruct:toolforgeblock";
 export const isToolForge = (id?: string) => !!id && /^tconstruct:toolforgeblock(?:@(?:[1-9]|1[0-3]))?$/.test(id);
 export const tinkersStationLabel = (id?: string) =>
-  id === TOOL_STATION ? "工具组装台" : isToolForge(id) ? "工具装配台" : undefined;
+  isStencilTable(id) ? "模具加工台" : id === TOOL_STATION ? "工具组装台" : isToolForge(id) ? "工具装配台" : undefined;
 export const assemblyTools = tools;
 export type AssemblyTool = (typeof assemblyTools)[number];
 type Material = (typeof materials)[number];
@@ -269,7 +270,7 @@ export type AssemblySelection = { slot: number; itemId: string; nbt?: string } |
 
 export function takeAssembly(bag: Inventory, stationId: string | undefined, toolId: string, selection: readonly AssemblySelection[]) {
   const tool = assemblyTools.find((entry) => entry.id === toolId);
-  if (!tinkersStationLabel(stationId) || !tool || (tool.forge && !isToolForge(stationId)) ||
+  if ((stationId !== TOOL_STATION && !isToolForge(stationId)) || !tool || (tool.forge && !isToolForge(stationId)) ||
       !Array.isArray(selection) || selection.length !== tool.parts.length || bag.held) return;
   const slots = bag.slots.slice();
   const resources: IndexedResource[] = [];

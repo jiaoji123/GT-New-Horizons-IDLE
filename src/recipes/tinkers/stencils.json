@@ -1,0 +1,198 @@
+[
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@1",
+    "translatedName": "手柄模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-1.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@9",
+    "translatedName": "绑定结模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-9.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@14",
+    "translatedName": "坚韧手柄模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-14.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@15",
+    "translatedName": "坚韧绑定结模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-15.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@2",
+    "translatedName": "镐头模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-2.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@3",
+    "translatedName": "锹头模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-3.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@4",
+    "translatedName": "斧刃模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-4.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@18",
+    "translatedName": "镰刀刀刃模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-18.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@21",
+    "translatedName": "锤头模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-21.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@19",
+    "translatedName": "开掘铲头模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-19.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@17",
+    "translatedName": "宽斧刃模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-17.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@16",
+    "translatedName": "大板模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-16.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@10",
+    "translatedName": "煎锅盘面模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-10.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@11",
+    "translatedName": "牌板模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-11.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@13",
+    "translatedName": "凿头模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-13.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@12",
+    "translatedName": "刀刃模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-12.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@5",
+    "translatedName": "剑刃模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-5.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@20",
+    "translatedName": "宽剑刃模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-20.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@8",
+    "translatedName": "十字柄模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-8.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@7",
+    "translatedName": "宽护手模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-7.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@6",
+    "translatedName": "护手模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-6.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@25",
+    "translatedName": "箭头模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-25.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@24",
+    "translatedName": "箭羽模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-24.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:woodpattern@23",
+    "translatedName": "弓弦模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/woodpattern-23.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:pattern",
+    "translatedName": "手里剑部件模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/pattern-0.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:pattern@1",
+    "translatedName": "弩臂模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/pattern-1.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:pattern@2",
+    "translatedName": "弩身模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/pattern-2.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:pattern@3",
+    "translatedName": "弓臂模具",
+    "recipeCount": 0,
+    "iconPath": "/tconstruct-parts/pattern-3.png"
+  }
+]
