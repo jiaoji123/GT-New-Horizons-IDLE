@@ -1,12 +1,43 @@
 import { useEffect, useState } from "react";
+import { chunkAnimals } from "../animals/animals";
+import { chunkMonsters } from "../combat/combat";
+import { chunkGatherables } from "../gathering/chunk-gathering";
+import { getInventory } from "../../inventory/store";
+import { chunkOres } from "../world/overworld-ores";
 import { biomeHumidity, biomeTemperature, chunkBiome, chunkKey, validChunk, type Chunk, type Expedition } from "../world/world";
 
 const defaultRadius = 256;
 const maxRadius = 1024;
 const resultLimit = 24;
 
-type SearchQuery = { name: string; radius: number; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number };
-type Match = { chunk: Chunk; name: string; temperature: number; humidity: number };
+const resourceTypes = [
+  ["all", "全部"], ["ore", "矿物"], ["surface", "地表资源"],
+  ["animals", "中立生物"], ["combat", "怪物"], ["blocks", "常见方块"],
+] as const;
+type ResourceType = typeof resourceTypes[number][0];
+type ResourceMatch = { name: string; tab: "blocks" | "surface" | "animals" | "combat" };
+type SearchQuery = { name: string; resource: string; resourceType: ResourceType; radius: number; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number };
+type Match = { chunk: Chunk; name: string; temperature: number; humidity: number; resources?: ResourceMatch[] };
+
+function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery) {
+  const matches = new Map<string, ResourceMatch>();
+  const record = (type: Exclude<ResourceType, "all">, tab: ResourceMatch["tab"],
+    load: () => Array<{ name: string; id: string; remaining?: number; rank?: string }>) => {
+    if (query.resourceType !== "all" && query.resourceType !== type) return;
+    for (const item of load()) {
+      if (item.remaining === 0) continue;
+      const name = item.rank ? item.rank + " " + item.name : item.name;
+      if (!name.toLowerCase().includes(query.resource) && !item.id.toLowerCase().includes(query.resource)) continue;
+      matches.set(tab + ":" + name, { name, tab });
+    }
+  };
+  record("ore", "blocks", () => chunkOres(world, chunk));
+  record("surface", "surface", () => chunkGatherables(world, chunk, "surface"));
+  record("animals", "animals", () => chunkAnimals(world, chunk));
+  record("combat", "combat", () => chunkMonsters(world, chunk));
+  record("blocks", "blocks", () => chunkGatherables(world, chunk, "blocks"));
+  return [...matches.values()];
+}
 
 function* nearbyChunks(center: Chunk, radius: number) {
   yield center;
@@ -21,7 +52,7 @@ function* nearbyChunks(center: Chunk, radius: number) {
 }
 
 export function ExpeditionSearch({ world, onFocus, onClose }: {
-  world: Expedition; onFocus: (chunk: Chunk) => void; onClose: () => void;
+  world: Expedition; onFocus: (chunk: Chunk, tab?: ResourceMatch["tab"]) => void; onClose: () => void;
 }) {
   const [query, setQuery] = useState<SearchQuery>();
   const [results, setResults] = useState<Match[]>();
@@ -33,12 +64,23 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     if (!query) return;
     const filters = query;
     const { radius } = filters;
-    const chunks = nearbyChunks(position, radius);
+    const findResources = !!filters.resource || filters.resourceType !== "all";
+    // Use a snapshot so live mining does not restart a search already in progress.
+    const inventoryWorld = getInventory().expedition;
+    const resourceChunks = findResources && inventoryWorld ? Object.keys(inventoryWorld.chunks)
+      .map((key) => {
+        const [x, z] = key.split(",").map(Number);
+        return { x, z };
+      })
+      .filter((chunk) => Math.abs(chunk.x - position.x) <= radius && Math.abs(chunk.z - position.z) <= radius)
+      .sort((a, b) => Math.max(Math.abs(a.x - position.x), Math.abs(a.z - position.z)) -
+        Math.max(Math.abs(b.x - position.x), Math.abs(b.z - position.z))) : [];
+    const chunks = findResources ? resourceChunks.values() : nearbyChunks(position, radius);
     const exact: Match[] = [], partial: Match[] = [];
     const nearestByBiome = new Map<string, Match>();
     const width = radius * 2 + 1;
     const left = position.x - radius, top = position.z - radius;
-    const checked = new Uint8Array(width * width);
+    const checked = new Uint8Array(findResources ? 0 : width * width);
     const biomes = new Array<ReturnType<typeof chunkBiome> | undefined>(checked.length);
     let region: { id: string; queue: number[]; index: number } | undefined;
     let timer: number;
@@ -69,7 +111,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
           continue;
         }
         const next = chunks.next();
-        if (next.done || (!filters.name && partial.length === resultLimit)) {
+        if (next.done || ((findResources || !filters.name) && partial.length === resultLimit)) {
           const ranked = [...exact, ...partial];
           const selected = new Set([...nearestByBiome.values()].slice(0, resultLimit));
           for (const match of ranked) {
@@ -91,6 +133,12 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
         if (temperature < filters.minTemp || temperature > filters.maxTemp ||
           humidity < filters.minHumidity || humidity > filters.maxHumidity) continue;
         if (filters.name && !displayName.includes(filters.name) && !registryName.includes(filters.name)) continue;
+
+        if (findResources && inventoryWorld) {
+          const resources = matchingResources(inventoryWorld, chunk, filters);
+          if (resources.length) partial.push({ chunk, name: biome.name, temperature, humidity, resources });
+          continue;
+        }
 
         const isExact = filters.name && (displayName === filters.name || registryName === filters.name);
         const target = isExact ? exact : partial;
@@ -119,6 +167,8 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
       };
       const next = {
         name: String(fields.get("biome") ?? "").trim().toLowerCase(),
+        resource: String(fields.get("resource") ?? "").trim().toLowerCase(),
+        resourceType: resourceTypes.find(([id]) => id === fields.get("resourceType"))?.[0] ?? "all",
         radius: number("radius", defaultRadius),
         minTemp: number("minTemp", -Infinity), maxTemp: number("maxTemp", Infinity),
         minHumidity: number("minHumidity", 0), maxHumidity: number("maxHumidity", 100),
@@ -137,6 +187,12 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
       (form.elements.namedItem("maxHumidity") as HTMLInputElement).setCustomValidity("");
     }}>
       <label>群系 <input name="biome" placeholder="群系名称" /></label>
+      <label>资源 <input name="resource" placeholder="名称或物品 ID" /></label>
+      <label>资源类型
+        <select name="resourceType">
+          {resourceTypes.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
       <fieldset><legend>温度（℃）</legend>
         <input type="number" name="minTemp" aria-label="最低温度" placeholder="最低" />
         <input type="number" name="maxTemp" aria-label="最高温度" placeholder="最高" />
@@ -151,11 +207,15 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
       <button type="submit">搜索</button>
     </form>
     {busy && <p role="status">正在搜索区块…</p>}
-    {results?.length === 0 && <p role="status">附近没有符合条件的区块。</p>}
+    {results?.length === 0 && <p role="status">
+      {query?.resource || (query && query.resourceType !== "all")
+        ? "搜索范围内已探索的区块没有匹配资源。" : "附近没有符合条件的区块。"}
+    </p>}
     {!!results?.length && <div className="expedition-search-results">
-      {results.map(({ chunk, name, temperature, humidity }) =>
-        <button type="button" key={chunkKey(chunk)} onClick={() => onFocus(chunk)}>
+      {results.map(({ chunk, name, temperature, humidity, resources }) =>
+        <button type="button" key={chunkKey(chunk)} onClick={() => onFocus(chunk, resources?.[0]?.tab)}>
           {name} · {chunk.x}, {chunk.z} · {temperature} ℃ · {humidity}%
+          {resources && <small>{resources.map((resource) => resource.name).join("、")}</small>}
         </button>)}
     </div>}
   </section>;

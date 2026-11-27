@@ -536,7 +536,11 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
           </form>
         </section>}
         {panel === "search" && <ExpeditionSearch world={world} onClose={() => setPanel(undefined)}
-          onFocus={(chunk) => { setSelected(chunk); setMapFocus({ ...chunk }); }} />}
+          onFocus={(chunk, tab) => {
+            setSelected(chunk);
+            setMapFocus({ ...chunk });
+            if (tab) setDetailTab(tab);
+          }} />}
         </div>
       </section>, document.body)}
   </>;
