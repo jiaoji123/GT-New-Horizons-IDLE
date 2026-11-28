@@ -74,14 +74,20 @@ export const fluidResource = (id: string, nbt?: string): IndexedResource => ({
 const melting = new Map(registry.melting.map((row) => [idOf(row.input), row]));
 export const fuels = new Map(registry.fuels.map((row) => [row.id.toLowerCase(), row]));
 export const meltingRecipe = (id: string) => melting.get(id) ?? melting.get(id.split("@")[0] + "@32767");
-const fluidEqual = (a: Pick<Fluid, "id" | "nbt">, b: Pick<Fluid, "id" | "nbt">) => a.id === b.id && (a.nbt ?? "") === (b.nbt ?? "");
+export const fluidEqual = (a: Pick<Fluid, "id" | "nbt">, b: Pick<Fluid, "id" | "nbt">) => a.id === b.id && (a.nbt ?? "") === (b.nbt ?? "");
 const normalized = (stack: RegisteredStack): Fluid => ({ ...stack, id: stack.id.toLowerCase() });
 const total = (layers: readonly Fluid[]) => layers.reduce((sum, layer) => sum + layer.amount, 0);
 
-function addFluid(layers: Fluid[], fluid: Fluid) {
-  const existing = layers.findIndex((layer) => fluidEqual(layer, fluid));
-  if (existing < 0) layers.push(fluid);
-  else layers[existing] = { ...layers[existing], amount: layers[existing].amount + fluid.amount };
+// Layers are stored bottom first. Smelting preserves the position of an existing fluid.
+function addFluid(layers: Fluid[], fluid: Fluid, bottom = false) {
+  const index = layers.findIndex((layer) => fluidEqual(layer, fluid));
+  const existing = layers[index];
+  const combined = existing ? { ...existing, amount: existing.amount + fluid.amount } : fluid;
+  if (bottom) {
+    if (existing) layers.splice(index, 1);
+    layers.unshift(combined);
+  } else if (existing) layers[index] = combined;
+  else layers.push(combined);
 }
 
 function alloy(layers: Fluid[], capacity: number) {
@@ -104,7 +110,7 @@ function alloy(layers: Fluid[], capacity: number) {
     for (let i = layers.length - 1; i >= 0; i--) if (!layers[i].amount) layers.splice(i, 1);
     products.push({ ...normalized(recipe.output), amount: recipe.output.amount * count });
   }
-  for (const product of products) addFluid(layers, product);
+  for (const product of products) addFluid(layers, product, true);
 }
 
 export function advanceSmeltery(state: Furnace, seconds: number): Furnace {

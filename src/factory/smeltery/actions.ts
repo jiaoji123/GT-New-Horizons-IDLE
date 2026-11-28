@@ -2,11 +2,12 @@ import { clickSlot, gather, sameItem, type Inventory, type Stack } from "../../i
 import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
 import { putInto } from "../containers/chests/chest-transfer";
 import type { MachineNode } from "../machines/MachineCard";
-import { acceptsCastingItem, castingFluidInputRoom, fluidResource, fuels, meltingRecipe, smelteryKind, type Furnace } from "./model";
+import { acceptsCastingItem, castingFluidInputRoom, fluidEqual, fluidResource, fuels, meltingRecipe, smelteryKind, type Furnace } from "./model";
 import { fuelCapacity } from "./ports";
 
 export type SmelteryAction =
   | { target: "drain"; index: number; fluid: string | null }
+  | { target: "layer-bottom"; id: string; nbt?: string }
   | { target: "ore-auto" }
   | { target: "ore-shift"; area: "ore" | "bag"; index: number }
   | { target: "ore-gather" }
@@ -48,6 +49,14 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
   const data = node.data;
   const furnace = data.smeltery;
   if (kind === "furnace" && furnace) {
+    if (action.target === "layer-bottom") {
+      const index = furnace.layers.findIndex((layer) => fluidEqual(layer, action));
+      if (index <= 0) return;
+      const layers = furnace.layers.slice();
+      const [layer] = layers.splice(index, 1);
+      layers.unshift(layer);
+      return { data: { ...data, smeltery: { ...furnace, layers } }, inventory: bag };
+    }
     if (action.target === "drain") {
       const { index, fluid } = action;
       if (!Number.isInteger(index) || index < 0 || index >= furnace.drains.length ||

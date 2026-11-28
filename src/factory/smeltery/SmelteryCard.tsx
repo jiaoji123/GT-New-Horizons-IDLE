@@ -6,7 +6,7 @@ import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import { inventoryTipLines } from "../../inventory/stack-tip";
 import { ResourceArt } from "../../items/ResourceArt";
-import { McFloatingTip } from "../../items/nei/McTip";
+import { itemTipLines, McFloatingTip } from "../../items/nei/McTip";
 import { resourceLabel } from "../../items/types";
 import { wasRecentWireDrop } from "../../original/connection-drag";
 import { getFallbackFluidColor } from "../../original/clean/fluid-colors";
@@ -20,7 +20,7 @@ import type { MachineNode } from "../machines/MachineCard";
 import { useMachinePicture } from "../machines/useMachinePicture";
 import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
-import { castingFluidCapacity, fluidResource, fuels, meltingRecipe, moltenCapacity, smelteryKind } from "./model";
+import { castingFluidCapacity, fluidEqual, fluidResource, fuels, meltingRecipe, moltenCapacity, smelteryKind, type Fluid } from "./model";
 import { interactSmeltery, type SmelteryAction } from "./actions";
 import { CASTING_INPUT, CASTING_ITEM_INPUT, FUEL_INPUT, MELTING_INPUT, castingOutputResource, fuelCapacity, smelteryPorts } from "./ports";
 import "./smeltery.css";
@@ -192,6 +192,8 @@ function SmelteryWindow({ id, title, furnace, close }: {
   const guest = useContext(LanGuestActions);
   const browser = useRecipeBrowser();
   const [hover, setHover] = useState<{ stack: Stack; x: number; y: number } | null>(null);
+  const [fluidHover, setFluidHover] = useState<(Pick<Fluid, "id" | "nbt"> & { x: number; y: number }) | null>(null);
+  const hoveredLayer = fluidHover && furnace.layers.find((layer) => fluidEqual(layer, fluidHover));
   const display = useStackDisplay([...inventory.slots, ...furnace.slots]);
   const dialog = useRef<HTMLElement>(null);
   const quickMove = useRef<{ pointer: number; visited: Set<string> } | null>(null);
@@ -336,11 +338,17 @@ function SmelteryWindow({ id, title, furnace, close }: {
         <div className="smeltery-window-main">
           <div className="smeltery-gauges">
             <div className="smeltery-tank" aria-label="熔液分层">
-              {furnace.layers.map((layer, index) => <div className="smeltery-layer" key={index}
+              {furnace.layers.map((layer) => <button type="button" className="smeltery-layer"
+                key={JSON.stringify([layer.id, layer.nbt ?? ""])}
                 style={{ height: (100 * layer.amount / moltenCapacity(furnace.layout)) + "%", backgroundColor: fluidColor(layer.id) }}
-                title={fluidName(layer.id) + " · " + layer.amount.toLocaleString() + " L"}>
-                {fluidName(layer.id)} · {layer.amount.toLocaleString()} L
-              </div>)}
+                aria-label={fluidName(layer.id) + " · " + layer.amount.toLocaleString() + " L，移到底部"}
+                onPointerMove={(event) => setFluidHover({ id: layer.id, nbt: layer.nbt, x: event.clientX, y: event.clientY })}
+                onPointerLeave={() => setFluidHover(null)}
+                onClick={() => {
+                  setFluidHover(null);
+                  act({ target: "layer-bottom", id: layer.id, nbt: layer.nbt });
+                }}
+              />)}
             </div>
             <button type="button" className="smeltery-fuel" onClick={() => act({ target: "fuel" })}
               title={"燃料 " + (furnace.fuel?.amount ?? 0).toLocaleString() + " / " + fuelCapacity(furnace.layout.tanks) + " L"}>
@@ -364,6 +372,9 @@ function SmelteryWindow({ id, title, furnace, close }: {
         </div>
       </div>
     </section>
+    {fluidHover && hoveredLayer && !browser.open && <McFloatingTip x={fluidHover.x} y={fluidHover.y} zIndex={12001}
+      lines={itemTipLines({ name: fluidName(hoveredLayer.id), id: hoveredLayer.id,
+        extra: [hoveredLayer.amount.toLocaleString() + " L"] })} />}
     {hover && !browser.open && !inventory.held && <McFloatingTip x={hover.x} y={hover.y} zIndex={12001}
       lines={inventoryTipLines(hover.stack, display(hover.stack.resource))} />}
   </div>, document.body);

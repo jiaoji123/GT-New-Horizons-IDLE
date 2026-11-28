@@ -20,8 +20,14 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
 .smeltery-window .inventory-slot { display: grid; place-items: center; width: 100%; }
 .smeltery-gauges { display: flex; gap: 8px; height: 115px; }
 .smeltery-tank, .smeltery-fuel { border: 1px solid #474d55; background: #191c20; }
-.smeltery-tank { flex: 1; display: flex; flex-direction: column-reverse; overflow: hidden; }
-.smeltery-layer { display: flex; align-items: center; overflow: hidden; min-height: 2px; font-size: 12px; }
+.smeltery-tank { flex: 1; display: flex; flex-direction: column-reverse; overflow: auto; }
+.smeltery-layer {
+  width: 100%;
+  min-height: 6px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
 .smeltery-fuel { position: relative; width: 28px; }
 .smeltery-fuel > span { position: absolute; inset: auto 0 0; background: #d78339; pointer-events: none; }
 .smeltery-heat { position: absolute; inset: auto auto 0 0; height: 3px; background: #ef9b45; }
