@@ -1,3 +1,4 @@
+import { buildSmelteryRecipes } from "../recipes/smeltery-recipes";
 import { tinkersPartName } from "../../src/recipes/tinkers/assembly";
 import type { Plugin, Connect } from "vite";
 import { readFile, realpath } from "node:fs/promises";
@@ -129,7 +130,8 @@ async function loadIndex() {
     }
   }
   const machineMapIcons = recipeMapIcons.slice();
-  const supplementalRecipes = new Map([...buildTinkersRecipes(resources), ...buildCropBreederRecipes(resources)]
+  const supplementalRecipes = new Map([...buildTinkersRecipes(resources), ...buildCropBreederRecipes(resources),
+    ...buildSmelteryRecipes([...resourceByKey.values(), ...resources])]
     .map((recipe) => [recipe.id, recipe]));
   for (const recipe of supplementalRecipes.values()) {
     if (!lookup.recipeMaps.includes(recipe.machineType)) {
