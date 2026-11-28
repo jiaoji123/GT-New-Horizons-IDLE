@@ -1,4 +1,4 @@
-import { acceptsCastingFluid, acceptsCastingItem, CASTING_BUFFER, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
+import { acceptsCastingItem, castingFluidInputRoom, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
 import type { IndexedResource } from "../../items/types";
 import type { MachineNode } from "../machines/MachineCard";
 import type { ResourcePort } from "../wires/model";
@@ -61,9 +61,7 @@ export function smelteryInputRoom(node: MachineNode, key: string, source: Resour
   const caster = node.data.caster;
   if (key === CASTING_ITEM_INPUT)
     return !caster?.cast && acceptsCastingItem(kind, source.id) ? 1 : 0;
-  if (key !== CASTING_INPUT || !acceptsCastingFluid(kind, source.id) ||
-      (caster?.fluid && (caster.fluid.id !== source.id || caster.fluid.nbt !== source.nbt))) return 0;
-  return CASTING_BUFFER - (caster?.fluid?.amount ?? 0);
+  return key === CASTING_INPUT && source.kind === "fluid" ? castingFluidInputRoom(kind, caster, source) : 0;
 }
 
 export function depositSmeltery(node: MachineNode, key: string, source: ResourcePort["resource"], count: number): MachineNode {

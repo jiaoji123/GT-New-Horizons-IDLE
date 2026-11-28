@@ -19,7 +19,7 @@ export function smelteryKind(id?: string) {
 
 export interface SmelteryLayout { width: number; length: number; height: number; drains: number; tanks: number }
 export const smelteryComponentLimit = (width: number, length: number) => 2 * (width + length);
-export const CASTING_BUFFER = 64_000;
+const LEGACY_CASTING_BUFFER = 64_000;
 
 export function smelteryLayout(choices?: Readonly<Record<string, string>>, legacy = false): SmelteryLayout {
   const value = (key: string, fallback: number, max: number) => {
@@ -74,7 +74,7 @@ export const fluidResource = (id: string, nbt?: string): IndexedResource => ({
 const melting = new Map(registry.melting.map((row) => [idOf(row.input), row]));
 export const fuels = new Map(registry.fuels.map((row) => [row.id.toLowerCase(), row]));
 export const meltingRecipe = (id: string) => melting.get(id) ?? melting.get(id.split("@")[0] + "@32767");
-const fluidEqual = (a: Fluid, b: Fluid) => a.id === b.id && (a.nbt ?? "") === (b.nbt ?? "");
+const fluidEqual = (a: Pick<Fluid, "id" | "nbt">, b: Pick<Fluid, "id" | "nbt">) => a.id === b.id && (a.nbt ?? "") === (b.nbt ?? "");
 const normalized = (stack: RegisteredStack): Fluid => ({ ...stack, id: stack.id.toLowerCase() });
 const total = (layers: readonly Fluid[]) => layers.reduce((sum, layer) => sum + layer.amount, 0);
 
@@ -151,16 +151,10 @@ const casting = {
   basin: registry.basinCasting,
 };
 export type CastingKind = keyof typeof casting;
-const castingFluids = {
-  table: new Set(casting.table.map((row) => row.fluid.id.toLowerCase())),
-  basin: new Set(casting.basin.map((row) => row.fluid.id.toLowerCase())),
-};
 const castingItems = {
   table: new Set(casting.table.flatMap((row) => "cast" in row && row.cast ? [idOf(row.cast)] : [])),
   basin: new Set(casting.basin.flatMap((row) => "cast" in row && row.cast ? [idOf(row.cast)] : [])),
 };
-export const castingFluidIds = (kind: CastingKind) => castingFluids[kind];
-export const acceptsCastingFluid = (kind: CastingKind, id: string) => castingFluids[kind].has(id);
 export const acceptsCastingItem = (kind: CastingKind, id: string) =>
   castingItems[kind].has(id) || castingItems[kind].has(id.split("@")[0] + "@32767");
 const fitsCast = (recipe: { cast?: RegisteredStack; ignoreNBT: boolean }, stack?: Stack) =>
@@ -169,8 +163,22 @@ const fitsCast = (recipe: { cast?: RegisteredStack; ignoreNBT: boolean }, stack?
       (recipe.cast.meta === 32767 && recipe.cast.id.toLowerCase() === stack.resource.id.split("@")[0])) &&
     (recipe.cast.meta === 32767 || recipe.ignoreNBT || (recipe.cast.nbt ?? "") === (stack.resource.nbt ?? "")) : !stack;
 
-export function castingRecipe(kind: CastingKind, cast: Stack | undefined, fluid: Fluid) {
-  return casting[kind].find((row) => fluidEqual(normalized(row.fluid), fluid) && fitsCast(row, cast));
+type CastingFluid = Pick<Fluid, "id" | "nbt">;
+
+function castingRecipe(kind: CastingKind, cast: Stack | undefined, fluid: CastingFluid) {
+  return casting[kind].find((row) =>
+    row.fluid.id.toLowerCase() === fluid.id &&
+    (("nbt" in row.fluid ? row.fluid.nbt : undefined) ?? "") === (fluid.nbt ?? "") &&
+    fitsCast(row, cast));
+}
+
+export function castingFluidCapacity(kind: CastingKind, state: Caster | undefined, fluid: CastingFluid) {
+  return castingRecipe(kind, state?.cast, fluid)?.fluid.amount ?? 0;
+}
+
+export function castingFluidInputRoom(kind: CastingKind, state: Caster | undefined, fluid: CastingFluid) {
+  if (state?.cooling || state?.output || (state?.fluid && !fluidEqual(state.fluid, fluid))) return 0;
+  return Math.max(0, castingFluidCapacity(kind, state, fluid) - (state?.fluid?.amount ?? 0));
 }
 
 export function advanceCasting(kind: CastingKind, state: Caster, seconds: number): Caster {
@@ -226,7 +234,7 @@ export function validCastingState(state: Caster) {
     (state.cast === undefined || validItem(state.cast)) &&
     (state.output === undefined || validItem(state.output)) &&
     (state.product === undefined || validItem({ resource: state.product, count: 1 })) &&
-    (state.fluid === undefined || (validFluid(state.fluid) && state.fluid.amount <= CASTING_BUFFER)) &&
+    (state.fluid === undefined || (validFluid(state.fluid) && state.fluid.amount <= LEGACY_CASTING_BUFFER)) &&
     (state.cooling === undefined || (!!state.cooling && Number.isFinite(state.cooling.ticks) &&
       state.cooling.ticks >= 0 && validItem(state.cooling.output)));
 }

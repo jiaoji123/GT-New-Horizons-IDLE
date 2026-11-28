@@ -1,7 +1,7 @@
 import { clickSlot, sameItem, type Inventory, type Stack } from "../../inventory/model";
-import { transferFluidContainer } from "../../inventory/fluid-containers";
+import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
 import type { MachineNode } from "../machines/MachineCard";
-import { acceptsCastingFluid, acceptsCastingItem, CASTING_BUFFER, castingFluidIds, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
+import { acceptsCastingItem, castingFluidInputRoom, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
 import { fuelCapacity } from "./ports";
 
 export type SmelteryAction =
@@ -88,14 +88,14 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
   const caster = data.caster ?? {};
   if (action.target === "casting-fluid") {
     const current = caster.fluid;
-    const ids = current ? [current.id] : action.right ? [] : castingFluidIds(kind);
-    for (const id of ids) {
-      if (!acceptsCastingFluid(kind, id)) continue;
-      const moved = transferFluidContainer(bag, action.right ? "outputs" : "inputs",
-        fluidResource(id), current?.amount ?? 0, CASTING_BUFFER);
-      if (moved) return { data: { ...data, caster: { ...caster,
-        fluid: moved.volume ? { ...current, id, amount: moved.volume } : undefined } }, inventory: moved.inventory };
-    }
+    const fluid = action.right ? current && fluidResource(current.id, current.nbt) :
+      bag.held && fluidInContainer(bag.held.resource);
+    if (!fluid) return;
+    const stored = current?.amount ?? 0;
+    const capacity = action.right ? stored : stored + castingFluidInputRoom(kind, caster, fluid);
+    const moved = transferFluidContainer(bag, action.right ? "outputs" : "inputs", fluid, stored, capacity);
+    if (moved) return { data: { ...data, caster: { ...caster,
+      fluid: moved.volume ? { id: fluid.id, nbt: fluid.nbt, amount: moved.volume } : undefined } }, inventory: moved.inventory };
   }
   if (action.target === "cast" && (!bag.held ||
       (bag.held.resource.kind === "item" && acceptsCastingItem(kind, bag.held.resource.id)))) {

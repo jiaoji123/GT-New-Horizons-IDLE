@@ -20,7 +20,7 @@ import type { MachineNode } from "../machines/MachineCard";
 import { useMachinePicture } from "../machines/useMachinePicture";
 import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
-import { CASTING_BUFFER, fluidResource, fuels, meltingRecipe, moltenCapacity, smelteryKind } from "./model";
+import { castingFluidCapacity, fluidResource, fuels, meltingRecipe, moltenCapacity, smelteryKind } from "./model";
 import { interactSmeltery, type SmelteryAction } from "./actions";
 import { CASTING_INPUT, CASTING_ITEM_INPUT, FUEL_INPUT, MELTING_INPUT, castingOutputResource, fuelCapacity, smelteryPorts } from "./ports";
 import "./smeltery.css";
@@ -57,6 +57,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
   const act = useSmelteryAction(id);
   const furnace = data.smeltery;
   const caster = data.caster;
+  const kind = smelteryKind(data.machineItemId);
   const inputs = smelteryPorts(node, "inputs");
   const outputs = smelteryPorts(node, "outputs");
   const cast = caster?.cast;
@@ -94,12 +95,14 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
         const fuel = key === FUEL_INPUT;
         const liquid = fuel ? furnace?.fuel : key === CASTING_INPUT ? caster?.fluid : undefined;
         const fluidId = liquid?.id ?? (fuel ? furnace?.fuelId : undefined);
-        const capacity = fuel && furnace ? fuelCapacity(furnace.layout.tanks) : CASTING_BUFFER;
+        const capacity = fuel && furnace ? fuelCapacity(furnace.layout.tanks) :
+          liquid && (kind === "table" || kind === "basin") ? castingFluidCapacity(kind, caster, liquid) : 0;
         const item = key === CASTING_ITEM_INPUT ? cast : undefined;
         const resource = item ? display(item.resource) : fluidId ? liquidArt(fluidId) : undefined;
         const count = item ? item.count.toLocaleString() : (liquid?.amount ?? 0).toLocaleString() + " L";
         const title = isItem ? (key === CASTING_ITEM_INPUT ? label + " · " + (item?.count ?? 0) + " / 1" : label) :
-          label + " · " + (liquid?.amount ?? 0).toLocaleString() + " / " + capacity.toLocaleString() + " L";
+          capacity ? label + " · " + (liquid?.amount ?? 0).toLocaleString() + " / " + capacity.toLocaleString() + " L" :
+          liquid ? label + " · " + liquid.amount.toLocaleString() + " L · 当前配方不接收" : label;
         return <div key={key} className={"cc-row nodrag " + (resource ? "" : "machine-recipe-picker")}
           data-side="input" data-port="" title={title}
           onClick={(event) => { event.stopPropagation(); if (!wasRecentWireDrop()) useInput(key, false); }}
