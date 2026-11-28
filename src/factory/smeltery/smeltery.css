@@ -28,13 +28,17 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
 .smeltery-cast-grid.inventory-grid { grid-template-columns: 36px 36px 1fr; align-items: center; }
 .smeltery-machine-card { width: 430px; }
 .smeltery-card-ports {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 108px minmax(0, 1fr);
   align-items: start;
   gap: 5px;
   padding: 5px;
 }
+.smeltery-card-ports > :is(.cc-rail, .cc-pic) { grid-row: 1; }
 .smeltery-card-ports > .cc-rail { min-width: 0; }
+.smeltery-card-ports .cc-icon { display: grid; place-items: center; }
+.smeltery-machine-card .smeltery-fuel-picker { grid-column: 1 / -1; justify-self: start; }
 .smeltery-card-ports .cc-row { cursor: pointer; }
 .smeltery-inline-picker { max-width: 100%; color: inherit; background: #191c20; }
 .smeltery-inline-picker select { margin-inline-start: 6px; }

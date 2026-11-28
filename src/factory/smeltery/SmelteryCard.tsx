@@ -2,7 +2,6 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
-import { Settings } from "lucide-react";
 import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import { inventoryTipLines } from "../../inventory/stack-tip";
@@ -70,18 +69,16 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
     else if (key === CASTING_ITEM_INPUT) act({ target: "cast", right });
     else act({ target: "casting-fluid", right });
   };
-  return <div className="cc-card smeltery-machine-card" data-node-glance-root="" data-selected={selected ? "" : undefined}
+  return <div className="cc-card base-empty-card smeltery-machine-card" data-node-glance-root="" data-selected={selected ? "" : undefined}
     onDoubleClick={(event) => { if (!(event.target as HTMLElement).closest(".nodrag")) setOpen(true); }}>
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)} />
-      {furnace && <button type="button" className="cc-key nodrag" aria-label="燃料设置" title="燃料设置"
-        aria-expanded={picker === "fuel"} onClick={() => setPicker(picker === "fuel" ? null : "fuel")}>
-        <Settings size={16} aria-hidden />
-      </button>}
+      {furnace && <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="燃料设置" title="燃料设置"
+        aria-expanded={picker === "fuel"} onClick={() => setPicker(picker === "fuel" ? null : "fuel")} />}
       <div className="cc-name">{data.title}</div>
     </div>
-    {picker === "fuel" && furnace && <label className="nodrag smeltery-inline-picker">输入燃料
+    {picker === "fuel" && furnace && <label className="nodrag smeltery-inline-picker smeltery-fuel-picker">输入燃料
       <select value={furnace.fuelId ?? ""} onChange={(event) => {
         act({ target: "fuel-settings", id: event.target.value || null }); setPicker(null);
       }}>
@@ -101,7 +98,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
           data-side="input" data-port="" title={liquid ? label + " · " + liquid.amount + " / " + CASTING_BUFFER + " L" : label}
           onClick={(event) => { event.stopPropagation(); useInput(key, false); }}
           onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); useInput(key, true); }}>
-          {resource ? <><ResourceArt resource={resource} iconPixelSize={32} />
+          {resource ? <><span className="cc-icon recipe-resource-art"><ResourceArt resource={resource} iconPixelSize={32} /></span>
             <span className="cc-num">{count}</span><span className="cc-pname">{resourceLabel(resource)}</span></> : <span aria-hidden>＋</span>}
           <PortHandle side="input" id={portId("input", key)} />
         </div>;
@@ -111,7 +108,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
           if (event.key !== "Enter" && event.key !== " ") return;
           event.preventDefault(); setOpen(true);
         }}>
-        {picture && <ResourceArt resource={picture} iconPixelSize={96} />}
+        {picture && <span className="cc-machine base-machine-art"><ResourceArt resource={picture} iconPixelSize={109} /></span>}
       </div>
       <div className="cc-rail" data-side="output">
         {furnace ? outputs.map((key, index) => {
@@ -120,7 +117,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
           return <div key={key}>
             <div className={"cc-row nodrag " + (fluid ? "" : "machine-recipe-picker")} data-side="output" data-port=""
               title={"排液口 " + (index + 1)} onClick={(event) => { event.stopPropagation(); setPicker(picker === index ? null : index); }}>
-              {fluid ? <><ResourceArt resource={liquidArt(fluid)} iconPixelSize={32} />
+              {fluid ? <><span className="cc-icon recipe-resource-art"><ResourceArt resource={liquidArt(fluid)} iconPixelSize={32} /></span>
                 <span className="cc-num">{amount.toLocaleString()} L</span><span className="cc-pname">{liquidName(fluid)}</span></> : <span aria-hidden>＋</span>}
               <PortHandle side="output" id={portId("output", key)} disabled={!fluid} />
             </div>
@@ -135,7 +132,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
           </div>;
         }) : <div className={"cc-row nodrag " + (keptProduct ? "" : "machine-recipe-picker")} data-side="output" data-port=""
           title="浇铸成品" onClick={(event) => { event.stopPropagation(); act({ target: "output" }); }}>
-          {keptProduct ? <><ResourceArt resource={display(keptProduct)} iconPixelSize={32} />
+          {keptProduct ? <><span className="cc-icon recipe-resource-art"><ResourceArt resource={display(keptProduct)} iconPixelSize={32} /></span>
             <span className="cc-num">{output?.count ?? 0}</span><span className="cc-pname">{resourceLabel(display(keptProduct))}</span></> : <span aria-hidden>＋</span>}
           {outputs.map((key) => <PortHandle key={key} side="output" id={portId("output", key)} />)}
         </div>}
