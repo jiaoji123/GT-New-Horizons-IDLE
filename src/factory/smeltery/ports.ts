@@ -29,20 +29,21 @@ export function smelteryPorts(node: MachineNode, side: "inputs" | "outputs"): st
   if (kind !== "furnace") return side === "inputs" ? [CASTING_ITEM_INPUT, CASTING_INPUT] : castingOutputResource(node.data.caster) ? [CASTING_OUTPUT] : [];
   if (!node.data.smeltery) return [];
   return side === "inputs" ? [MELTING_INPUT, FUEL_INPUT] :
-    node.data.smeltery.drains.map((_, index) => drainKey(index));
+    Array.from({ length: node.data.smeltery.layout.drains }, (_, index) => drainKey(index));
 }
 
-export function readSmelteryPort(node: MachineNode, key: string, side: ResourcePort["side"]): ResourcePort | undefined {
+export function readSmelteryPort(
+  node: MachineNode, key: string, side: ResourcePort["side"], includeEmptyDrain = false,
+): ResourcePort | undefined {
   if (!smelteryPorts(node, side).includes(key)) return;
   if (key === CASTING_OUTPUT) {
     const product = castingOutputResource(node.data.caster);
     if (product) return { key, side, resource: { ...product, amount: 1 }, recipe: "smeltery:" + node.id + ":" + key };
   }
-  const state = node.data.smeltery;
-  const id = side === "outputs" ? state?.drains[Number(key.slice("smeltery-drain-".length))] : key;
-  if (!id) return;
+  const bottom = side === "outputs" ? node.data.smeltery?.layers[0] : undefined;
+  if (side === "outputs" && !bottom && !includeEmptyDrain) return;
   return { key, side, recipe: "smeltery:" + node.id + ":" + key,
-    resource: { ...fluidResource(id, state?.layers.find((layer) => layer.id === id)?.nbt), kind: isItemInput(key) ? "item" : "fluid", amount: 1 } };
+    resource: { ...fluidResource(bottom?.id ?? key, bottom?.nbt), kind: isItemInput(key) ? "item" : "fluid", amount: 1 } };
 }
 
 export function smelteryInputRoom(node: MachineNode, key: string, source: ResourcePort["resource"]) {
@@ -85,17 +86,16 @@ export function depositSmeltery(node: MachineNode, key: string, source: Resource
 }
 
 export function smelteryFluidAvailable(node: MachineNode, id: string) {
-  return node.data.smeltery?.layers.find((layer) => layer.id === id)?.amount ?? 0;
+  const layer = node.data.smeltery?.layers[0];
+  return layer?.id === id ? layer.amount : 0;
 }
 
 export function drainSmeltery(node: MachineNode, id: string, amount: number) {
   const state = node.data.smeltery;
-  if (!state) return node;
-  const index = state.layers.findIndex((layer) => layer.id === id);
-  if (index < 0) return node;
+  const bottom = state?.layers[0];
+  if (!state || !bottom || bottom.id !== id) return node;
   const layers = state.layers.slice();
-  const available = layers[index].amount;
-  if (available <= amount) layers.splice(index, 1);
-  else layers[index] = { ...layers[index], amount: available - amount };
+  if (bottom.amount <= amount) layers.shift();
+  else layers[0] = { ...bottom, amount: bottom.amount - amount };
   return { ...node, data: { ...node.data, smeltery: { ...state, layers } } };
 }

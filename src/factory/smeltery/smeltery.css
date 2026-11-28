@@ -1,7 +1,11 @@
 body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 12001; }
 .smeltery-window {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   padding: 12px;
-  max-width: calc(100vw - 24px);
+  width: min(420px, calc(100vw - 24px));
+  height: 440px;
   max-height: calc(100vh - 24px);
   overflow: auto;
   background: #23262b;
@@ -9,18 +13,25 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
   color: #e7e9ef;
 }
 .smeltery-window > header { display: flex; justify-content: space-between; margin-bottom: 10px; }
-.smeltery-window-body { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; }
-.smeltery-window-main { display: grid; width: min(420px, 75vw); gap: 6px; }
-.smeltery-ore-grid.inventory-grid {
-  grid-template-columns: repeat(4, 36px);
-  width: auto;
-  max-height: min(380px, 55vh);
+.smeltery-window-body { display: flex; flex: 1; flex-direction: column; gap: 6px; min-height: 0; }
+.smeltery-gauges {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  flex: 1;
+  gap: 4px;
+  min-height: 88px;
+}
+.smeltery-gauges .smeltery-ore-grid {
+  grid-column: span 5;
+  display: block;
+  margin: 0;
+  min-height: 0;
   overflow: auto;
 }
+.smeltery-ore-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .smeltery-window .inventory-slot { display: grid; place-items: center; width: 100%; }
-.smeltery-gauges { display: flex; gap: 8px; height: 115px; }
 .smeltery-tank, .smeltery-fuel { border: 1px solid #474d55; background: #191c20; }
-.smeltery-tank { flex: 1; display: flex; flex-direction: column-reverse; overflow: auto; }
+.smeltery-tank { grid-column: span 3; display: flex; flex-direction: column-reverse; overflow: auto; }
 .smeltery-layer {
   width: 100%;
   min-height: 6px;
@@ -28,7 +39,7 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
   border: 0;
   cursor: pointer;
 }
-.smeltery-fuel { position: relative; width: 28px; }
+.smeltery-fuel { position: relative; grid-column: span 1; min-width: 0; padding: 0; }
 .smeltery-fuel > span { position: absolute; inset: auto 0 0; min-height: 1px; pointer-events: none; }
 .smeltery-fluid-fill {
   background-position: left bottom;

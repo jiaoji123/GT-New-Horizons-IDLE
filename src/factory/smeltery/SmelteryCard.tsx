@@ -63,11 +63,12 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
   const { id, data, selected } = props;
   const node = { id, data, type: "machine" } as MachineNode;
   const [open, setOpen] = useState(false);
-  const [picker, setPicker] = useState<"fuel" | number | null>(null);
+  const [fuelSettingsOpen, setFuelSettingsOpen] = useState(false);
   const picture = useMachinePicture(data.machineItemId);
   const updateInternals = useUpdateNodeInternals();
   const act = useSmelteryAction(id);
   const furnace = data.smeltery;
+  const bottomFluid = furnace?.layers[0];
   const caster = data.caster;
   const kind = smelteryKind(data.machineItemId);
   const inputs = smelteryPorts(node, "inputs");
@@ -76,7 +77,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
   const output = caster?.output;
   const keptProduct = castingOutputResource(caster);
   const display = useStackDisplay([cast ?? null, output ?? null, keptProduct ? { resource: keptProduct, count: 1 } : null]);
-  useLayoutEffect(() => { updateInternals(id); }, [id, inputs.length, outputs.length, furnace?.drains, picker, updateInternals]);
+  useLayoutEffect(() => { updateInternals(id); }, [id, inputs.length, outputs.length, fuelSettingsOpen, updateInternals]);
   const useInput = (key: string, right: boolean) => {
     if (key === MELTING_INPUT) act({ target: "ore-auto" });
     else if (key === FUEL_INPUT) act({ target: "fuel", right });
@@ -91,12 +92,12 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)} />
       {furnace && <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="燃料设置" title="燃料设置"
-        aria-expanded={picker === "fuel"} onClick={() => setPicker(picker === "fuel" ? null : "fuel")} />}
+        aria-expanded={fuelSettingsOpen} onClick={() => setFuelSettingsOpen(!fuelSettingsOpen)} />}
       <div className="cc-name">{data.title}</div>
     </div>
-    {picker === "fuel" && furnace && <label className="nodrag smeltery-inline-picker smeltery-fuel-picker">输入燃料
+    {fuelSettingsOpen && furnace && <label className="nodrag smeltery-inline-picker smeltery-fuel-picker">输入燃料
       <select value={furnace.fuelId ?? ""} onChange={(event) => {
-        act({ target: "fuel-settings", id: event.target.value || null }); setPicker(null);
+        act({ target: "fuel-settings", id: event.target.value || null }); setFuelSettingsOpen(false);
       }}>
         <option value="">自动接受燃料</option>
         {[...fuels.keys()].map((key) => <option key={key} value={key}>{liquidName(key)}</option>)}
@@ -141,29 +142,17 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
         </div>}
       </div>
       <div className="cc-rail" data-side="output">
-        {furnace ? outputs.map((key, index) => {
-          const fluid = furnace.drains[index];
-          const amount = furnace.layers.filter((layer) => layer.id === fluid).reduce((sum, layer) => sum + layer.amount, 0);
-          return <div key={key}>
-            <div className={"cc-row nodrag " + (fluid ? "" : "machine-recipe-picker")} data-side="output" data-port=""
-              title={"排液口 " + (index + 1)} onClick={(event) => {
-                event.stopPropagation();
-                if (!wasRecentWireDrop()) setPicker(picker === index ? null : index);
-              }}>
-              {fluid ? <><span className="cc-icon recipe-resource-art"><ResourceArt resource={liquidArt(fluid)} iconPixelSize={32} /></span>
-                <span className="cc-num">{amount.toLocaleString()} L</span><span className="cc-pname">{liquidName(fluid)}</span></> : <span aria-hidden>＋</span>}
-              {fluid && <PortHandle side="output" id={portId("output", key)} />}
-            </div>
-            {picker === index && <select className="nodrag smeltery-inline-picker" aria-label={"排液口 " + (index + 1)}
-              value={fluid ?? ""} onChange={(event) => {
-                act({ target: "drain", index, fluid: event.target.value || null }); setPicker(null);
-              }}>
-              <option value="">{furnace.layers.length ? "选择熔液" : "暂无熔液"}</option>
-              {[...new Set([...furnace.layers.map((layer) => layer.id), ...(fluid ? [fluid] : [])])].map((value) =>
-                <option key={value} value={value}>{liquidName(value)}</option>)}
-            </select>}
-          </div>;
-        }) : <div className={"cc-row nodrag " + (keptProduct ? "" : "machine-recipe-picker")} data-side="output" data-port=""
+        {furnace ? outputs.map((key, index) => (
+          <div key={key} className="cc-row nodrag" data-side="output" data-port=""
+            title={"排液口 " + (index + 1) + " · 自动输出最底层熔液"}>
+            {bottomFluid ? <>
+              <span className="cc-icon recipe-resource-art"><ResourceArt resource={liquidArt(bottomFluid.id)} iconPixelSize={32} /></span>
+              <span className="cc-num">{bottomFluid.amount.toLocaleString()} L</span>
+              <span className="cc-pname">{liquidName(bottomFluid.id)}</span>
+            </> : <span className="cc-pname">暂无熔液</span>}
+            <PortHandle side="output" id={portId("output", key)} disabled={!bottomFluid} />
+          </div>
+        )) : <div className={"cc-row nodrag " + (keptProduct ? "" : "machine-recipe-picker")} data-side="output" data-port=""
           title="浇铸成品" onClick={(event) => {
             event.stopPropagation();
             if (!wasRecentWireDrop()) act({ target: "output" });
@@ -334,52 +323,46 @@ function SmelteryWindow({ id, title, furnace, close }: {
       }}>
       <header><strong>{title}</strong><button type="button" onClick={close} aria-label="关闭">×</button></header>
       <div className="smeltery-window-body">
-        <div className="inventory-grid tinkers-assembly-inventory smeltery-ore-grid" aria-label="熔炼槽">
-          {furnace.slots.map((stack, index) => {
-            const temperature = stack && meltingRecipe(stack.resource.id)?.temperature;
-            const threshold = temperature && temperature * 10;
-            const progress = threshold ? Math.min(100, Math.max(0, ((furnace.heat[index] ?? 200) - 200) /
-              Math.max(1, threshold - 200) * 100)) : undefined;
-            return slot("ore", index, "投料槽 " + (index + 1), stack, progress);
-          })}
-        </div>
-        <div className="smeltery-window-main">
-          <div className="smeltery-gauges">
-            <div className="smeltery-tank" aria-label="熔液分层">
-              {furnace.layers.map((layer) => <button type="button" className="smeltery-layer smeltery-fluid-fill"
-                key={JSON.stringify([layer.id, layer.nbt ?? ""])}
-                style={{ ...fluidFillStyle(layer.id), height: (100 * layer.amount / moltenCapacity(furnace.layout)) + "%" }}
-                aria-label={fluidName(layer.id) + " · " + layer.amount.toLocaleString() + " L，移到底部"}
-                onPointerMove={(event) => setFluidHover({ id: layer.id, nbt: layer.nbt, x: event.clientX, y: event.clientY })}
-                onPointerLeave={() => setFluidHover(null)}
-                onClick={() => {
-                  setFluidHover(null);
-                  act({ target: "layer-bottom", id: layer.id, nbt: layer.nbt });
-                }}
-              />)}
+        <div className="smeltery-gauges">
+          <div className="inventory-grid tinkers-assembly-inventory smeltery-ore-grid" aria-label="熔炼槽">
+            <div className="smeltery-ore-slots">
+              {furnace.slots.map((stack, index) => {
+                const temperature = stack && meltingRecipe(stack.resource.id)?.temperature;
+                const threshold = temperature && temperature * 10;
+                const progress = threshold ? Math.min(100, Math.max(0, ((furnace.heat[index] ?? 200) - 200) /
+                  Math.max(1, threshold - 200) * 100)) : undefined;
+                return slot("ore", index, "投料槽 " + (index + 1), stack, progress);
+              })}
             </div>
-            <button type="button" className="smeltery-fuel" onClick={() => act({ target: "fuel" })}
-              title={(furnace.fuel ? fluidName(furnace.fuel.id) : "燃料") + " · " +
-                (furnace.fuel?.amount ?? 0).toLocaleString() + " / " + fuelCapacity(furnace.layout.tanks) + " L"}>
-              {furnace.fuel && <span className="smeltery-fluid-fill"
-                style={{ ...fluidFillStyle(furnace.fuel.id),
-                  height: (100 * furnace.fuel.amount / fuelCapacity(furnace.layout.tanks)) + "%" }} />}
-            </button>
           </div>
-          <small>炉温 {furnace.burn ? furnace.power : 20} °C · 熔液 {furnace.layers.reduce((sum, layer) =>
-            sum + layer.amount, 0).toLocaleString()} / {moltenCapacity(furnace.layout).toLocaleString()} L</small>
-          {furnace.drains.map((fluid, index) => <label key={index}>排液口 {index + 1} <select
-            value={fluid ?? ""} onChange={(event) => act({ target: "drain", index, fluid: event.target.value || null })}>
-            <option value="">选择熔液</option>
-            {[...new Set([...furnace.layers.map((layer) => layer.id), ...(fluid ? [fluid] : [])])].map((key) =>
-              <option key={key} value={key}>{fluidName(key)}</option>)}
-          </select></label>)}
-          <div>物品栏</div>
-          <div className="inventory-grid tinkers-assembly-inventory" aria-label="背包">
-            {inventory.slots.map((stack, index) => <div key={index} data-hotbar={index >= HOTBAR_START ? "" : undefined}>
-              {slot("bag", index, "背包格 " + (index + 1), stack)}
-            </div>)}
+          <div className="smeltery-tank" aria-label="熔液分层">
+            {furnace.layers.map((layer) => <button type="button" className="smeltery-layer smeltery-fluid-fill"
+              key={JSON.stringify([layer.id, layer.nbt ?? ""])}
+              style={{ ...fluidFillStyle(layer.id), height: (100 * layer.amount / moltenCapacity(furnace.layout)) + "%" }}
+              aria-label={fluidName(layer.id) + " · " + layer.amount.toLocaleString() + " L，移到底部"}
+              onPointerMove={(event) => setFluidHover({ id: layer.id, nbt: layer.nbt, x: event.clientX, y: event.clientY })}
+              onPointerLeave={() => setFluidHover(null)}
+              onClick={() => {
+                setFluidHover(null);
+                act({ target: "layer-bottom", id: layer.id, nbt: layer.nbt });
+              }}
+            />)}
           </div>
+          <button type="button" className="smeltery-fuel" onClick={() => act({ target: "fuel" })}
+            title={(furnace.fuel ? fluidName(furnace.fuel.id) : "燃料") + " · " +
+              (furnace.fuel?.amount ?? 0).toLocaleString() + " / " + fuelCapacity(furnace.layout.tanks) + " L"}>
+            {furnace.fuel && <span className="smeltery-fluid-fill"
+              style={{ ...fluidFillStyle(furnace.fuel.id),
+                height: (100 * furnace.fuel.amount / fuelCapacity(furnace.layout.tanks)) + "%" }} />}
+          </button>
+        </div>
+        <small>炉温 {furnace.burn ? furnace.power : 20} °C · 熔液 {furnace.layers.reduce((sum, layer) =>
+          sum + layer.amount, 0).toLocaleString()} / {moltenCapacity(furnace.layout).toLocaleString()} L</small>
+        <div>物品栏</div>
+        <div className="inventory-grid tinkers-assembly-inventory" aria-label="背包">
+          {inventory.slots.map((stack, index) => <div key={index} data-hotbar={index >= HOTBAR_START ? "" : undefined}>
+            {slot("bag", index, "背包格 " + (index + 1), stack)}
+          </div>)}
         </div>
       </div>
     </section>

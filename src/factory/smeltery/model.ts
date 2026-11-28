@@ -52,7 +52,6 @@ export interface Furnace {
   burn: number;
   power: number;
   carry: number;
-  drains: (string | null)[];
 }
 export interface Caster {
   cast?: Stack;
@@ -64,7 +63,7 @@ export interface Caster {
 
 export function newSmeltery(layout = smelteryLayout()): Furnace {
   return { layout, slots: Array(slotCount(layout)).fill(null), heat: [], layers: [],
-    burn: 0, power: 20, carry: 0, drains: Array(layout.drains).fill(null) };
+    burn: 0, power: 20, carry: 0 };
 }
 
 const idOf = (row: RegisteredStack) => row.id.toLowerCase() + (row.meta ? "@" + row.meta : "");
@@ -229,8 +228,6 @@ export function validSmelteryState(state: Furnace) {
     Array.isArray(state.heat) && state.heat.length <= state.slots.length &&
     state.heat.every((heat) => heat == null || (Number.isFinite(heat) && heat >= 200)) &&
     Array.isArray(state.layers) && state.layers.every(validFluid) && total(state.layers) <= moltenCapacity(layout) &&
-    Array.isArray(state.drains) && state.drains.length === layout.drains &&
-    state.drains.every((id) => id === null || (typeof id === "string" && id.length > 0)) &&
     (state.fuelId === undefined || fuels.has(state.fuelId)) &&
     (state.fuel === undefined || (validFluid(state.fuel) && fuels.has(state.fuel.id) && state.fuel.amount <= 4000 * layout.tanks)) &&
     [state.burn, state.power, state.carry].every((value) => Number.isFinite(value) && value >= 0);

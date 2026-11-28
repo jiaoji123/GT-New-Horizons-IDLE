@@ -1,5 +1,5 @@
 import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
-import { CASTING_INPUT, CASTING_ITEM_INPUT, drawerResourceKey, isSmelteryDrawerKey, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
+import { CASTING_INPUT, CASTING_ITEM_INPUT, drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
 import { CROP_FIELD_LINK, CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLY_RESOURCES, cropSupply } from "../agriculture/breeding/crop-manager";
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT, farmFluid, farmItemPort } from "../agriculture/breeding/industrial-farm";
@@ -409,7 +409,11 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
     return false;
   if (wire.source === wire.target && blocksSelfLink(getNode(wire.source), wire.sourceHandle))
     return false;
-  const from = readPort(getNode(wire.source), wire.sourceHandle),
+  const sourceNode = getNode(wire.source);
+  const drainHandle = wire.sourceHandle && isSmelteryDrain(wire.sourceHandle) ? wire.sourceHandle : undefined;
+  const from = drainHandle && sourceNode?.type === "machine"
+      ? readSmelteryPort(sourceNode, drainHandle.slice(2), "outputs", true)
+      : readPort(sourceNode, wire.sourceHandle),
     targetNode = getNode(wire.target),
     to = readPort(targetNode, wire.targetHandle);
   // A trash card has one wildcard input: its wire is valid when what it carries is material or power.
@@ -428,6 +432,8 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
     to.side === "inputs" &&
     (to.recipe.startsWith("furnace-auto:") ? from.resource.kind === "item" :
       canLink(to, from) ||
+      // A drain stays plumbed when the tank empties or its bottom fluid changes. Transport checks the fluid.
+      (!!drainHandle && from.resource.kind === "fluid" && to.resource.kind === "fluid") ||
       // Preserve the drawer's original wire while the smeltery checks material compatibility on transfer.
       (isSmelteryDrawerKey(from.key) && from.key === to.key &&
         to.recipe.startsWith("smeltery:") && to.resource.kind === from.resource.kind))

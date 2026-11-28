@@ -6,7 +6,6 @@ import { acceptsCastingItem, castingFluidInputRoom, fluidEqual, fluidResource, f
 import { fuelCapacity } from "./ports";
 
 export type SmelteryAction =
-  | { target: "drain"; index: number; fluid: string | null }
   | { target: "layer-bottom"; id: string; nbt?: string }
   | { target: "ore-auto" }
   | { target: "ore-shift"; area: "ore" | "bag"; index: number }
@@ -56,14 +55,6 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
       const [layer] = layers.splice(index, 1);
       layers.unshift(layer);
       return { data: { ...data, smeltery: { ...furnace, layers } }, inventory: bag };
-    }
-    if (action.target === "drain") {
-      const { index, fluid } = action;
-      if (!Number.isInteger(index) || index < 0 || index >= furnace.drains.length ||
-          (fluid !== null && !furnace.layers.some((layer) => layer.id === fluid) && furnace.drains[index] !== fluid)) return;
-      const drains = furnace.drains.slice();
-      drains[index] = fluid;
-      return { data: { ...data, smeltery: { ...furnace, drains } }, inventory: bag };
     }
     if (action.target === "fuel-settings") {
       const id = action.id ?? undefined;
