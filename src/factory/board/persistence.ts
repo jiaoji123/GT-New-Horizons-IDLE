@@ -10,7 +10,7 @@ import { uiScaleFactor, UI_SCALE_MAX_PERCENT, UI_SCALE_BASE } from "../../origin
 import type { Viewport } from "@xyflow/react";
 import type { BoardNode } from "./node-types";
 import { validFurnace } from "../machines/furnace/furnace";
-import { smelteryChoices, smelteryKind, validCastingState, validSmelteryState } from "../smeltery/model";
+import { DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
 import { isMachineRecipeState } from "../machines/machine-recipes";
 import { portId, validWire, type Wire } from "../wires/model";
@@ -349,6 +349,17 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
         } } };
       }) };
     }
+    // Legacy saves omitted the entire furnace state. Restore ports before callers validate wires.
+    value = { ...value, nodes: value.nodes.map((node) => {
+      if (node.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice ||
+          node.data.smeltery || smelteryKind(node.data.machineItemId) !== "furnace") return node;
+      const { installedStructure, paidParts } = node.data;
+      const drains = paidParts?.[installedStructure?.[DRAIN] ?? DRAIN] ?? 1;
+      const tanks = paidParts?.[installedStructure?.[TANK] ?? TANK] ?? 1;
+      const height = Math.ceil((drains + tanks + 1) / 12);
+      const layout = smelteryLayout({ drains: String(drains), tanks: String(tanks), height: String(height) }, true);
+      return { ...node, data: { ...node.data, smeltery: newSmeltery(layout) } };
+    }) };
     const owners = factoryOwners(value.nodes);
     const addresses = new Set<string>(), aeTargets = new Set<string>();
     for (const node of value.nodes) {

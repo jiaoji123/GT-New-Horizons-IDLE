@@ -121,6 +121,8 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               paidParts: node.data.paidParts,
               aePatterns: node.data.aePatterns,
               furnace: node.data.furnace,
+              smeltery: node.data.smeltery,
+              caster: node.data.caster,
               energy: node.data.energy,
               debugTuning: node.data.debugTuning,
               liquidAirHatch: node.data.liquidAirHatch,
