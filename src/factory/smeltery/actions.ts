@@ -1,12 +1,15 @@
-import { clickSlot, sameItem, type Inventory, type Stack } from "../../inventory/model";
+import { clickSlot, gather, sameItem, type Inventory, type Stack } from "../../inventory/model";
 import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
+import { putInto } from "../containers/chests/chest-transfer";
 import type { MachineNode } from "../machines/MachineCard";
-import { acceptsCastingItem, castingFluidInputRoom, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
+import { acceptsCastingItem, castingFluidInputRoom, fluidResource, fuels, meltingRecipe, smelteryKind, type Furnace } from "./model";
 import { fuelCapacity } from "./ports";
 
 export type SmelteryAction =
   | { target: "drain"; index: number; fluid: string | null }
   | { target: "ore-auto" }
+  | { target: "ore-shift"; area: "ore" | "bag"; index: number }
+  | { target: "ore-gather" }
   | { target: "fuel-settings"; id: string | null }
   | { target: "casting-fluid"; right: boolean }
   | { target: "ore"; index: number; right: boolean }
@@ -17,6 +20,26 @@ export type SmelteryAction =
 function exchange(bag: Inventory, current: Stack | undefined | null, right: boolean) {
   const result = clickSlot({ ...bag, slots: [current ?? null] }, 0, right);
   return { slot: result.slots[0] ?? undefined, inventory: { ...bag, held: result.held } };
+}
+
+function updateOreSlots(furnace: Furnace, slots: Furnace["slots"]): Furnace {
+  const heat = furnace.heat.slice();
+  slots.forEach((slot, index) => {
+    if (slot !== furnace.slots[index]) heat[index] = 200;
+  });
+  return { ...furnace, slots, heat };
+}
+
+function fillOreSlots(furnace: Furnace, stack: Stack) {
+  if (stack.resource.kind !== "item" || !meltingRecipe(stack.resource.id)) return;
+  let remaining = stack.count;
+  const slots = furnace.slots.map((slot) => {
+    if (slot || !remaining) return slot;
+    remaining--;
+    return { ...stack, count: 1 };
+  });
+  if (remaining < stack.count)
+    return { furnace: updateOreSlots(furnace, slots), rest: remaining ? { ...stack, count: remaining } : null };
 }
 
 export function interactSmeltery(node: MachineNode, bag: Inventory, action: SmelteryAction) {
@@ -39,17 +62,39 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
       return { data: { ...data, smeltery: { ...furnace, fuelId: id } }, inventory: bag };
     }
     if (action.target === "ore-auto") {
-      const held = bag.held;
-      if (!held || held.resource.kind !== "item" || !meltingRecipe(held.resource.id)) return;
-      let remaining = held.count;
-      const slots = furnace.slots.map((slot) => {
-        if (slot || !remaining) return slot;
-        remaining--;
-        return { ...held, count: 1 };
-      });
-      if (remaining === held.count) return;
-      return { data: { ...data, smeltery: { ...furnace, slots } },
-        inventory: { ...bag, held: remaining ? { ...held, count: remaining } : null } };
+      const next = bag.held && fillOreSlots(furnace, bag.held);
+      if (next) return { data: { ...data, smeltery: next.furnace }, inventory: { ...bag, held: next.rest } };
+      return;
+    }
+    if (action.target === "ore-shift") {
+      const { area, index } = action;
+      if (area !== "ore" && area !== "bag") return;
+      const source = area === "ore" ? furnace.slots : bag.slots;
+      if (!Number.isInteger(index) || index < 0 || index >= source.length) return;
+      const stack = source[index];
+      if (!stack) return;
+
+      if (area === "bag") {
+        const next = fillOreSlots(furnace, stack);
+        if (!next) return;
+        const slots = bag.slots.slice();
+        slots[index] = next.rest;
+        return { data: { ...data, smeltery: next.furnace }, inventory: { ...bag, slots } };
+      }
+
+      const target = putInto(bag.slots, stack);
+      if (target.slots === bag.slots) return;
+      const slots = furnace.slots.slice();
+      slots[index] = target.rest;
+      return { data: { ...data, smeltery: updateOreSlots(furnace, slots) },
+        inventory: { ...bag, slots: target.slots } };
+    }
+    if (action.target === "ore-gather") {
+      if (!bag.held) return;
+      const next = gather({ ...bag, slots: furnace.slots });
+      if (!next.held || next.held.count === bag.held.count) return;
+      return { data: { ...data, smeltery: updateOreSlots(furnace, next.slots) },
+        inventory: { ...bag, held: next.held } };
     }
     if (action.target === "ore") {
       const { index, right } = action;

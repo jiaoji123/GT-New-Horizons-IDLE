@@ -1,5 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
 import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
@@ -194,6 +194,27 @@ function SmelteryWindow({ id, title, furnace, close }: {
   const [hover, setHover] = useState<{ stack: Stack; x: number; y: number } | null>(null);
   const display = useStackDisplay([...inventory.slots, ...furnace.slots]);
   const dialog = useRef<HTMLElement>(null);
+  const quickMove = useRef<{ pointer: number; visited: Set<string> } | null>(null);
+  const skipPointerClick = useRef(false);
+  const firstPickup = useRef<number | null>(null);
+  useEffect(() => {
+    const cancel = () => { quickMove.current = null; };
+    const release = (event: PointerEvent) => {
+      if (event.pointerId === quickMove.current?.pointer) cancel();
+    };
+    const keyup = (event: KeyboardEvent) => { if (event.key === "Shift") cancel(); };
+    // The window stops pointer events from reaching the canvas, so release in capture.
+    window.addEventListener("pointerup", release, true);
+    window.addEventListener("pointercancel", release, true);
+    window.addEventListener("keyup", keyup, true);
+    window.addEventListener("blur", cancel);
+    return () => {
+      window.removeEventListener("pointerup", release, true);
+      window.removeEventListener("pointercancel", release, true);
+      window.removeEventListener("keyup", keyup, true);
+      window.removeEventListener("blur", cancel);
+    };
+  }, []);
   useEffect(() => { if (!browser.open) dialog.current?.focus(); }, [browser.open]);
   useEffect(() => {
     if (browser.open) return;
@@ -223,18 +244,68 @@ function SmelteryWindow({ id, title, furnace, close }: {
     if (guest) guest({ type: "bag", slot: index, right });
     else setInventory((bag) => clickSlot(bag, index, right));
   };
-  const slot = (label: string, stack: Stack | undefined | null, click: (right: boolean) => void,
-      key: string | number, progress?: number) => (
-    <button key={key} type="button" className="inventory-slot" aria-label={stack ? resourceLabel(display(stack.resource)) : label}
-      title={stack ? undefined : label} onClick={() => click(false)}
-      onContextMenu={(event) => { event.preventDefault(); click(true); }}
-      onPointerMove={(event) => stack && setHover({ stack, x: event.clientX, y: event.clientY })}
+  const slot = (area: "ore" | "bag", index: number, label: string, stack: Stack | null, progress?: number) => {
+    const key = area + ":" + index;
+    const move = () => {
+      const transfer = () => act({ target: "ore-shift", area, index });
+      if (guest) transfer();
+      // A pointer can cross several slots in one frame. Commit each local transfer before the next reads the furnace.
+      else flushSync(transfer);
+    };
+    const click = (right: boolean) => {
+      if (area === "ore") act({ target: "ore", index, right });
+      else bagClick(index, right);
+    };
+    return <button key={key} type="button" className="inventory-slot"
+      aria-label={stack ? resourceLabel(display(stack.resource)) : label} title={stack ? undefined : label}
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        skipPointerClick.current = false;
+        if (!event.shiftKey || getInventory().held) return;
+        event.preventDefault();
+        firstPickup.current = null;
+        skipPointerClick.current = true;
+        quickMove.current = { pointer: event.pointerId, visited: new Set([key]) };
+        if (stack) move();
+      }}
+      onPointerEnter={(event) => {
+        const drag = quickMove.current;
+        if (!drag || drag.pointer !== event.pointerId || getInventory().held ||
+            !event.shiftKey || !(event.buttons & 1) || drag.visited.has(key)) return;
+        drag.visited.add(key);
+        if (stack) move();
+      }}
+      onClick={(event) => {
+        if (event.detail > 0 && skipPointerClick.current) {
+          skipPointerClick.current = false;
+          return;
+        }
+        if (event.shiftKey) {
+          firstPickup.current = null;
+          move();
+          return;
+        }
+        if (area === "ore" && event.detail === 2 && firstPickup.current === index) {
+          firstPickup.current = null;
+          act({ target: "ore-gather" });
+          return;
+        }
+        firstPickup.current = area === "ore" && event.detail === 1 && stack && !getInventory().held ? index : null;
+        click(false);
+      }}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        firstPickup.current = null;
+        if (event.shiftKey) move();
+        else click(true);
+      }}
+      onPointerMove={(event) => stack && !quickMove.current && setHover({ stack, x: event.clientX, y: event.clientY })}
       onPointerLeave={() => setHover(null)}>
-      {stack && <ResourceArt resource={display(stack.resource)} iconPixelSize={32} showBeforeFit />}
-      {stack && stack.count > 1 && <small className="inventory-count">{stack.count}</small>}
-      {progress !== undefined && <span className="smeltery-heat" style={{ width: progress + "%" }} />}
-    </button>
-  );
+        {stack && <ResourceArt resource={display(stack.resource)} iconPixelSize={32} showBeforeFit />}
+        {stack && stack.count > 1 && <small className="inventory-count">{stack.count}</small>}
+        {progress !== undefined && <span className="smeltery-heat" style={{ width: progress + "%" }} />}
+      </button>;
+  };
   const fluidName = (key: string) => chineseResourceName(fluidResource(key)) ??
     smelteryResources.find((resource) => resource.kind === "fluid" && resource.id === key)?.translatedName ?? key;
   const fluidColor = (key: string) => {
@@ -259,7 +330,7 @@ function SmelteryWindow({ id, title, furnace, close }: {
             const threshold = temperature && temperature * 10;
             const progress = threshold ? Math.min(100, Math.max(0, ((furnace.heat[index] ?? 200) - 200) /
               Math.max(1, threshold - 200) * 100)) : undefined;
-            return slot("投料槽 " + (index + 1), stack, (right) => act({ target: "ore", index, right }), index, progress);
+            return slot("ore", index, "投料槽 " + (index + 1), stack, progress);
           })}
         </div>
         <div className="smeltery-window-main">
@@ -287,7 +358,7 @@ function SmelteryWindow({ id, title, furnace, close }: {
           <div>物品栏</div>
           <div className="inventory-grid tinkers-assembly-inventory" aria-label="背包">
             {inventory.slots.map((stack, index) => <div key={index} data-hotbar={index >= HOTBAR_START ? "" : undefined}>
-              {slot("背包格 " + (index + 1), stack, (right) => bagClick(index, right), index)}
+              {slot("bag", index, "背包格 " + (index + 1), stack)}
             </div>)}
           </div>
         </div>
