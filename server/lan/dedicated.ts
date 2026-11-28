@@ -187,6 +187,7 @@ async function main() {
         if (result.nodes !== next.nodes || result.edges !== next.edges) {
           const previous = new Map(next.nodes.map((node) => [node.id, node]));
           refreshPacks ||= ["pack", "unpack", "delete-nodes", "ae-link-add", "ae-link-remove"].includes(action.type) ||
+            (["wire", "wire-pause", "wire-delete", "wire-delete-many"].includes(action.type) && result.edges !== next.edges) ||
             result.nodes.some((node) => node.board && previous.get(node.id) !== node);
         }
         if (result.nodes !== next.nodes || result.edges !== next.edges || result.quests !== next.quests)

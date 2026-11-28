@@ -9,13 +9,14 @@ import { WireTransportInstaller } from "../wires/WireTransportInstaller";
 import { FactoryLinkCard } from "../links/FactoryLinkCard";
 import { LINK_ADD, linkKey } from "../links/model";
 import { registerFactoryLinkWorld } from "../links/runtime";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { useCanvasKeyboardLock, useFactoryCanvasLoad } from "./useFactoryCanvasLoad";
 import { tuneProductionPower } from "../energy/production-power";
 import { Combine } from "lucide-react";
 import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
 import type { ArrangeInput, ArrangeResult } from "../../original/routing/board-arrange";
 import type { ArrangePhase, ArrangeReply, ArrangeRequest } from "./arrange.worker.ts";
+import { refundRemovedWirePipes } from "../wires/transport-devices";
 import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
@@ -477,6 +478,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     zoomOut,
     getNode,
     getNodes,
+    getEdges,
     getInternalNode,
     deleteElements,
     setCenter,
@@ -509,6 +511,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       const powerSource = sourceNode?.type === "machine" ? electricOutput(sourceNode) : undefined;
       if (from.resource.kind === "power" && !powerSource && sourceNode?.type !== "power" && sourceNode?.type !== "pack") return;
       const targetNode = getNode(connection.target);
+      const existing = getEdges().find((edge) => edge.source === connection.source && edge.target === connection.target &&
+        edge.sourceHandle === connection.sourceHandle && edge.targetHandle === connection.targetHandle);
+      if (existing) {
+        void deleteElements({ edges: [existing] });
+        return;
+      }
       // A trash card learns a resource the first time a wire is dropped on it, and keeps that port afterwards.
       if (targetNode?.type === "trash") {
         const kind = from.resource.kind as "item" | "fluid" | "power";
@@ -527,14 +535,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           );
         const recipe = `trash:${targetNode.id}`;
         setEdges((current) => {
-          const same = current.find(
-            (edge) =>
-              edge.source === connection.source &&
-              edge.target === connection.target &&
-              edge.sourceHandle === connection.sourceHandle &&
-              edge.targetHandle === connection.targetHandle,
-          );
-          if (same) return current.filter((edge) => edge.id !== same.id);
           return [
             ...current,
             {
@@ -572,14 +572,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       }
       const to = readPort(targetNode, connection.targetHandle)!;
       setEdges((current) => {
-        const same = current.find(
-          (edge) =>
-            edge.source === connection.source &&
-            edge.target === connection.target &&
-            edge.sourceHandle === connection.sourceHandle &&
-            edge.targetHandle === connection.targetHandle,
-        );
-        if (same) return current.filter((edge) => edge.id !== same.id);
         return [
           ...current,
           {
@@ -597,7 +589,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         ];
       });
     },
-    [guest, getNode, edges, setEdges, activeBoard, setNodes, boardField],
+    [guest, getNode, getEdges, deleteElements, edges, setEdges, activeBoard, setNodes, boardField],
   );
   /** Walks the camera to a card and selects it, which is what an overview row does. */
   const locateNode = useCallback(
@@ -1839,36 +1831,27 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 }
                 const reconnectTarget = getNode(connection.target);
                 if (reconnectTarget?.type === "factoryLink" && connection.targetHandle === portId("input", LINK_ADD)) {
-                  connect(connection);
-                  setEdges((current) => current.filter((edge) => edge.id !== old.id));
+                  void deleteElements({ edges: [old] }).then(({ deletedEdges }) => {
+                    if (deletedEdges.length || !getEdges().some((edge) => edge.id === old.id)) connect(connection);
+                  });
                   return;
                 }
                 const from = readPort(getNode(connection.source), connection.sourceHandle)!,
                   to = readPort(getNode(connection.target), connection.targetHandle)!;
-                setEdges((current) => {
-                  const duplicate = current.some(
-                    (edge) =>
-                      edge.id !== old.id &&
-                      edge.source === connection.source &&
-                      edge.target === connection.target &&
-                      edge.sourceHandle === connection.sourceHandle &&
-                      edge.targetHandle === connection.targetHandle,
-                  );
-                  if (duplicate) return current.filter((edge) => edge.id !== old.id);
-                  return current.map((edge) =>
-                    edge.id === old.id
-                      ? {
-                          ...edge,
-                          ...connection,
-                          data: {
-                            ...edge.data!,
-                            sourceRecipe: from.recipe,
-                            targetRecipe: to.recipe,
-                          },
-                        }
-                      : edge,
-                  );
-                });
+                const duplicate = getEdges().some((edge) => edge.id !== old.id &&
+                  edge.source === connection.source && edge.target === connection.target &&
+                  edge.sourceHandle === connection.sourceHandle && edge.targetHandle === connection.targetHandle);
+                if (duplicate) {
+                  void deleteElements({ edges: [old] });
+                  return;
+                }
+                setEdges((current) => current.map((edge) =>
+                  edge.id === old.id ? {
+                    ...edge,
+                    ...connection,
+                    data: { ...edge.data!, sourceRecipe: from.recipe, targetRecipe: to.recipe },
+                  } : edge,
+                ));
               }}
               onEdgeContextMenu={(event, edge) => {
                 event.preventDefault();
@@ -1924,8 +1907,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               deleteKeyCode={["Backspace", "Delete"]}
               onBeforeDelete={async ({ nodes: deleting, edges: deletingEdges }) => {
                 if (guest) {
-                  if (deleting.length) guest({ type: "delete-nodes", ids: deleting.map((node) => node.id) });
-                  else for (const edge of deletingEdges) guest({ type: "wire-delete", id: edge.id });
+                  const wireIds = deletingEdges.map((edge) => edge.id);
+                  if (deleting.length) guest({ type: "delete-nodes", ids: deleting.map((node) => node.id), wireIds });
+                  else if (wireIds.length) guest({ type: "wire-delete-many", ids: wireIds });
                   return false;
                 }
                 const ids = new Set(deleting.map((node) => node.id));
@@ -1949,7 +1933,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   return false;
                 }
                 const inventory = getInventory();
-                const refund = refundRemovedCards(nodes.filter((node) => affected.has(node.id)), inventory);
+                const cardsRefund = refundRemovedCards(nodes.filter((node) => affected.has(node.id)), inventory);
+                const selectedWires = new Set(deletingEdges.map((edge) => edge.id));
+                const removedWires = edges.filter((edge) =>
+                  selectedWires.has(edge.id) || affected.has(edge.source) || affected.has(edge.target));
+                const refund = typeof cardsRefund === "string" ? cardsRefund : refundRemovedWirePipes(removedWires, cardsRefund);
                 if (typeof refund === "string") {
                   setBoardNotice(refund);
                   return false;
@@ -1957,11 +1945,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 try { archiveCores(factoryScope, cores); }
                 catch (error) { setBoardNotice(`核心找回存档写入失败，已取消删除：${String(error)}`); return false; }
                 if (refund !== inventory) {
-                  setNodes((current) => current.filter((node) => !affected.has(node.id)));
-                  const removedEdges = new Set(deletingEdges.map((edge) => edge.id));
-                  setEdges((current) => current.filter((edge) =>
-                    !removedEdges.has(edge.id) && !affected.has(edge.source) && !affected.has(edge.target)));
-                  setInventory(refund);
+                  const removedEdges = new Set(removedWires.map((edge) => edge.id));
+                  flushSync(() => {
+                    if (affected.size) setNodes((current) => current.filter((node) => !affected.has(node.id)));
+                    setEdges((current) => current.filter((edge) => !removedEdges.has(edge.id)));
+                    setInventory(refund);
+                  });
                   return false;
                 }
                 return { nodes: deleting, edges: deletingEdges };

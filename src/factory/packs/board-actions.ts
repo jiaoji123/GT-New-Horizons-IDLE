@@ -89,6 +89,7 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
       rate: edge.data.rate,
       unit: edge.data.unit,
       transport: edge.data.transport,
+      paused: edge.data.paused,
       powerLimit: edge.data.powerLimit,
     });
   }
@@ -143,6 +144,7 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
       data: {
         rate: wire.rate,
         transport: wire.transport,
+        paused: wire.paused,
         powerLimit: wire.powerLimit,
         unit: wire.unit as RateUnit,
         sourceRecipe: outerSource ? wire.sourceRecipe : packRecipe,
@@ -187,16 +189,20 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
   if (!packNode || packNode.type !== "pack") throw new Error("工厂已不存在");
   const pack = packNode.data.pack;
   const parentField = pack.parentBoard === MAIN_BOARD ? {} : { board: pack.parentBoard };
-  const restored: Wire[] = pack.wires.map(
+  const restoredExternal = new Set<string>();
+  const restored: Wire[] = pack.wires.flatMap(
     (original) => {
-      const current = edges.find((edge) =>
+      const current = edges.find((edge) => !restoredExternal.has(edge.id) && (
         original.direction === "input"
           ? edge.target === packId && edge.source === original.outerNodeId && edge.sourceHandle === original.outerHandleId &&
             edge.targetHandle === portId("input", original.kind === "power" ? ENERGY_SLOT : original.key)
           : edge.source === packId && edge.target === original.outerNodeId && edge.targetHandle === original.outerHandleId &&
-            edge.sourceHandle === portId("output", original.kind === "power" ? ENERGY_SLOT : original.key));
-      const wire = current?.data ? { ...original, rate: current.data.rate, unit: current.data.unit,
-        transport: current.data.transport, powerLimit: current.data.powerLimit } : original;
+            edge.sourceHandle === portId("output", original.kind === "power" ? ENERGY_SLOT : original.key)));
+      // The saved mapping locates the original ports. The live wire owns the installed pipe.
+      if (!current?.data) return [];
+      restoredExternal.add(current.id);
+      const wire = { ...original, rate: current.data.rate, unit: current.data.unit,
+        transport: current.data.transport, paused: current.data.paused, powerLimit: current.data.powerLimit };
       return ({
         id: crypto.randomUUID(),
         type: "resource",
@@ -209,6 +215,7 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
         data: {
           rate: wire.rate,
           transport: wire.transport,
+          paused: wire.paused,
           powerLimit: wire.powerLimit,
           unit: wire.unit,
           sourceRecipe: wire.sourceRecipe,
@@ -227,13 +234,7 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
     if (!port) continue;
     const output = edge.source === packId,
       outerSource = !output;
-    const externalNode = output ? edge.target : edge.source;
-    const externalHandle = output ? edge.targetHandle : edge.sourceHandle;
-    if (pack.wires.some((wire) =>
-      wire.direction === (output ? "output" : "input") &&
-      wire.key === port.resource.id && wire.kind === port.resource.kind &&
-      wire.outerNodeId === externalNode && wire.outerHandleId === externalHandle,
-    )) continue;
+    if (restoredExternal.has(edge.id)) continue;
     const inner = findInnerPort(
       innerNodes,
       port.resource.id,
@@ -251,10 +252,11 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
       data: {
         rate: edge.data?.rate ?? 0,
         transport: edge.data?.transport,
+        paused: edge.data?.paused,
         powerLimit: edge.data?.powerLimit,
         unit: edge.data?.unit ?? "/s",
-        sourceRecipe: outerSource ? (edge.data?.targetRecipe ?? "") : inner.recipe,
-        targetRecipe: outerSource ? inner.recipe : (edge.data?.sourceRecipe ?? ""),
+        sourceRecipe: outerSource ? (edge.data?.sourceRecipe ?? "") : inner.recipe,
+        targetRecipe: outerSource ? inner.recipe : (edge.data?.targetRecipe ?? ""),
       },
       ...parentField,
     } as Wire);

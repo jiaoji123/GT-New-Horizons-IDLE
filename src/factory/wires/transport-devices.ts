@@ -60,6 +60,20 @@ export function validWireDevice(value: unknown) {
   const stack = value as Stack | undefined;
   return !!stack && stack.count === 1 && !!stack.resource && !!transportDevice(stack.resource);
 }
+export function refundRemovedWirePipes(wires: readonly Wire[], inventory: Inventory) {
+  let slots = inventory.slots;
+  for (const wire of wires) {
+    const pipe = wire.data?.transport;
+    if (!pipe) continue;
+    const kind = transportDevice(pipe.resource)?.kind;
+    if (kind !== "item" && kind !== "fluid") continue;
+    const returned = putInto(slots, pipe);
+    if (returned.rest) return "背包空间不足，无法返还管道";
+    slots = returned.slots;
+  }
+  return slots === inventory.slots ? inventory : { ...inventory, slots };
+}
+
 export function installWireTransport(wire: Wire, bag: Inventory, kind: string | undefined, fromBag?: number) {
   if (!wire.data) throw new Error("连线已不存在");
   if (fromBag !== undefined && (!Number.isInteger(fromBag) || fromBag < 0 || fromBag >= bag.slots.length))

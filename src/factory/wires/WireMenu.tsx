@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useReactFlow } from "@xyflow/react";
 import { BoardMenu, MenuLine, MenuRow } from "../../items/board-menu/BoardMenu";
 import type { BoardNode } from "../board/node-types";
-import { isCraftingStationWire, rateFactors, readPort, wireRateLimit, type RateUnit, type Wire } from "./model";
+import { isCraftingStationWire, rateFactors, readPort, wireMaterialKind, wireRateLimit, type RateUnit, type Wire } from "./model";
 import { useDebugMode } from "../board/debug-mode";
 import { MAX_WIRE_VOLTAGE, MAX_WIRE_AMPS, validWirePower } from "./transport-devices";
 export type WireMenuTarget = { id: string; x: number; y: number };
@@ -18,7 +18,7 @@ export function WireMenu({
   onClose: () => void;
   onInsert: (edge: Wire, point: { x: number; y: number }) => void;
 }) {
-  const { getEdge, getNode, setEdges } = useReactFlow<BoardNode, Wire>();
+  const { deleteElements, getEdge, getNode, setEdges, updateEdgeData } = useReactFlow<BoardNode, Wire>();
   const guest = useContext(LanGuestActions);
   const [editing, setEditing] = useState(false);
   const debug = useDebugMode();
@@ -41,6 +41,15 @@ export function WireMenu({
           onClose();
         }}
       />
+      {wireMaterialKind(edge, getNode) && <MenuRow
+        label={edge.data?.paused ? "打开传输" : "关闭传输"}
+        onClick={() => {
+          const paused = !edge.data?.paused;
+          if (guest) guest({ type: "wire-pause", id: edge.id, paused });
+          else updateEdgeData(edge.id, { paused });
+          onClose();
+        }}
+      />}
       <MenuRow label={kind === "power" ? "调整传输电压、电流" : "调整传输速度"} disabled={!debug || accessLink} onClick={() => setEditing(true)} />
       <MenuRow
         label="清除路径控制点"
@@ -64,8 +73,7 @@ export function WireMenu({
         label="删除连线"
         danger
         onClick={() => {
-          if (guest) guest({ type: "wire-delete", id: edge.id });
-          else setEdges((edges) => edges.filter((wire) => wire.id !== edge.id));
+          void deleteElements({ edges: [edge] });
           onClose();
         }}
       />

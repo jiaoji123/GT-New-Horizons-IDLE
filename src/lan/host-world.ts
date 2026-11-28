@@ -11,7 +11,7 @@ import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } fro
 import { getPowerStructureArt } from "../factory/power/structure-art";
 import { configureSource, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
-import { installWireTransport, validWirePower } from "../factory/wires/transport-devices";
+import { installWireTransport, refundRemovedWirePipes, validWirePower } from "../factory/wires/transport-devices";
 import { setPlannerSetting } from "../factory/power/source-settings";
 import { WATER_SETTINGS } from "../factory/resource-cards/water/water-core";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
@@ -53,7 +53,7 @@ import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { type IndexedResource } from "../items/types";
 import type { Recipe } from "../recipes/types";
-import { CHEST_PORT, isCraftingStationWire, normalizeConnection, portId, rateFactors, readPort, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
+import { CHEST_PORT, isCraftingStationWire, normalizeConnection, portId, rateFactors, readPort, wireMaterialKind, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
 import { CHESTS, chestForItem } from "../factory/containers/chests/chests";
 import { bufferCountAfterDeposit, bufferInputRoom, chestLevel } from "../factory/wires/buffer-upgrades";
 import { gestureChestSlots, settleChestHand, transferChestSlot } from "../factory/containers/chests/chest-transfer";
@@ -321,7 +321,15 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (board.nodes.some((node) => node.type === "ae" && node.data.ae.orders?.some(
         (order) => ids.has(node.id) || [...ids].some((id) => orderUses(order, id)),
       ))) throw new Error("请等相关自动合成订单完成后再删除");
-      const refund = refundRemovedCards(pending, bag);
+      if (command.wireIds !== undefined && (!Array.isArray(command.wireIds) ||
+          command.wireIds.length > board.edges.length || command.wireIds.some((id) => typeof id !== "string"))) break;
+      const selectedWires = new Set(command.wireIds);
+      const removedWires = board.edges.filter((wire) =>
+        selectedWires.has(wire.id) || ids.has(wire.source) || ids.has(wire.target));
+      const removedWireIds = new Set(removedWires.map((wire) => wire.id));
+      const cardsRefund = refundRemovedCards(pending, bag);
+      if (typeof cardsRefund === "string") throw new Error(cardsRefund);
+      const refund = refundRemovedWirePipes(removedWires, cardsRefund);
       if (typeof refund === "string") throw new Error(refund);
       archive(saveId, pending.filter((node): node is AENode => node.type === "ae"));
       const nodes = board.nodes.filter((node) => !ids.has(node.id)).map((node) => {
@@ -329,7 +337,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         return { ...node, data: { ...node.data, ae: { ...node.data.ae,
           links: node.data.ae.links.filter((link) => !ids.has(link.target)) } } };
       });
-      return { ...board, nodes, edges: board.edges.filter((wire) => !ids.has(wire.source) && !ids.has(wire.target)), inventory: refund };
+      return { ...board, nodes, edges: board.edges.filter((wire) => !removedWireIds.has(wire.id)), inventory: refund };
     }
     case "loot-take-selected": {
       if (!Array.isArray(command.ids) || command.ids.length > board.nodes.length ||
@@ -927,20 +935,31 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const result = installWireTransport(edge, bag, kind, command.fromBag);
       return { ...board, edges: board.edges.map((wire) => wire.id === edge.id ? result.wire : wire), inventory: result.inventory };
     }
+    case "wire-delete":
+    case "wire-delete-many": {
+      const ids = command.type === "wire-delete" ? [command.id] : command.ids;
+      if (!Array.isArray(ids) || ids.length > board.edges.length || ids.some((id) => typeof id !== "string")) break;
+      const selected = new Set(ids);
+      const refund = refundRemovedWirePipes(board.edges.filter((wire) => selected.has(wire.id)), bag);
+      if (typeof refund === "string") throw new Error(refund);
+      return { ...board, edges: board.edges.filter((edge) => !selected.has(edge.id)), inventory: refund };
+    }
     case "wire-points":
     case "wire-rate":
-    case "wire-delete":
+    case "wire-pause":
     case "wire-clear-path": {
       const wire = board.edges.find((edge) => edge.id === command.id && find(edge.source) && find(edge.target));
       if (!wire?.data) break;
-      if (command.type === "wire-delete")
-        return { ...board, edges: board.edges.filter((edge) => edge.id !== wire.id), inventory: bag };
       let updated: NonNullable<Wire["data"]> = { ...wire.data, waypoints: [] };
       if (command.type === "wire-points") {
         if (!Array.isArray(command.points) || command.points.length > 100 ||
           command.points.some((point) => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
             Math.abs(point.x) > 1_000_000 || Math.abs(point.y) > 1_000_000)) break;
         updated.waypoints = command.points.map(({ x, y }) => ({ x, y }));
+      }
+      if (command.type === "wire-pause") {
+        if (typeof command.paused !== "boolean" || !wireMaterialKind(wire, find)) break;
+        updated = { ...wire.data, paused: command.paused };
       }
       if (command.type === "wire-rate") {
         if (!isDebugMode() || isCropFieldWire(wire) || isCraftingStationWire(wire)) break;
@@ -1022,15 +1041,16 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const duplicate = board.edges.find((edge) => edge.id !== command.replaceId && edge.source === connection.source &&
         edge.target === connection.target && edge.sourceHandle === connection.sourceHandle && edge.targetHandle === connection.targetHandle);
       if (duplicate) {
-        if (old || target.type === "trash")
-          return { ...board, edges: board.edges.filter((edge) => edge.id !== (old ? old.id : duplicate.id)), inventory: bag };
-        break;
+        const removed = old ?? duplicate;
+        const refund = refundRemovedWirePipes([removed], bag);
+        if (typeof refund === "string") throw new Error(refund);
+        return { ...board, edges: board.edges.filter((edge) => edge.id !== removed.id), inventory: refund };
       }
       const targetRecipe = target.type === "trash" ? `trash:${target.id}` : to!.recipe;
       const edge: Wire = { ...connection, id: old ? old.id : crypto.randomUUID(), board: source.board, type: "resource", data: {
         sourceRecipe: from.recipe, targetRecipe,
         rate: old?.data?.rate ?? 0,
-        transport: old?.data?.transport, powerLimit: old?.data?.powerLimit,
+        transport: old?.data?.transport, powerLimit: old?.data?.powerLimit, paused: old?.data?.paused,
         unit: old?.data?.unit ?? (kind === "power" ? "/t" : "/s"),
       } };
       edge.data!.rate = Math.min(edge.data!.rate, wireRateLimit(edge, kind));

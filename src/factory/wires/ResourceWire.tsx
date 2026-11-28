@@ -1,4 +1,5 @@
 import { loadItemResource } from "../machines/useMachinePicture";
+import { isSmelteryDrain } from "../smeltery/ports";
 import { CROP_FIELD_SOURCE } from "../agriculture/breeding/crop-manager";
 import { resourceLabel, type IndexedResource } from "../../items/types";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -299,6 +300,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
         <FlowEdgeLabelPortal>
           <span
             className="wire-speed-label nodrag nopan"
+            data-paused={data.paused ? "" : undefined}
             data-wire-install-id={cropLink || stationLink ? undefined : id}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
@@ -340,8 +342,9 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
                   undefined,
                   { maximumFractionDigits: 2 },
                 )}
-                {resource?.kind === "fluid" ? " L" : ""}
+                {resource?.kind === "fluid" || isSmelteryDrain(sourceHandleId) ? " L" : ""}
                 {data.unit}
+                {data.paused && " (关闭)"}
               </>
             )}
           </span>

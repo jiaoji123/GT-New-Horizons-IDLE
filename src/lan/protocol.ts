@@ -38,7 +38,7 @@ export type LanCommand =
   | { type: "pack"; ids: string[] }
   | { type: "unpack"; id: string }
   | { type: "pack-rename"; id: string; title: string }
-  | { type: "delete-nodes"; ids: string[] }
+  | { type: "delete-nodes"; ids: string[]; wireIds?: string[] }
   | { type: "move"; id: string; x: number; y: number }
   | { type: "place"; itemId?: string; free?: boolean; board?: string; x: number; y: number }
   | { type: "loot-open"; board?: string; x: number; y: number }
@@ -96,6 +96,8 @@ export type LanCommand =
   | { type: "wire-install"; id: string; fromBag?: number }
   | { type: "wire-rate"; id: string; rate: number; unit: string; powerLimit?: { voltage: number; amps: number } }
   | { type: "wire-delete" | "wire-clear-path"; id: string }
+  | { type: "wire-delete-many"; ids: string[] }
+  | { type: "wire-pause"; id: string; paused: boolean }
   | { type: "wire"; replaceId?: string; source: string; sourceHandle: string; target: string; targetHandle: string };
 
 export const LAN_PROTOCOL = 3;

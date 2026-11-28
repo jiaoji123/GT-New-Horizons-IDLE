@@ -49,6 +49,7 @@ export type Wire = Edge<
     transport?: Stack;
     powerLimit?: WirePowerLimit;
     awaitingDevice?: boolean;
+    paused?: boolean;
     unit: RateUnit;
     sourceRecipe: string;
     targetRecipe: string;
@@ -69,6 +70,15 @@ export const CHEST_PORT = "special:chest-items";
 export const CRAFTING_STATION_PORT = portId("input", "special:crafting-station");
 export const isCraftingStationWire = (wire: Pick<Wire, "targetHandle">) =>
   wire.targetHandle === CRAFTING_STATION_PORT;
+export function wireMaterialKind(wire: Pick<Wire, "source" | "sourceHandle" | "target" | "targetHandle">,
+  getNode: (id: string) => BoardNode | undefined) {
+  if (isCropFieldWire(wire) || isCraftingStationWire(wire)) return;
+  const kind = isSmelteryDrain(wire.sourceHandle) ? "fluid" :
+    readPort(getNode(wire.source), wire.sourceHandle)?.resource.kind ??
+    readPort(getNode(wire.target), wire.targetHandle)?.resource.kind;
+  return kind === "item" || kind === "fluid" ? kind : undefined;
+}
+
 export const isDynamicOutput = (port: ResourcePort) =>
   port.recipe.startsWith("furnace-output:") || port.resource.id === CHEST_PORT;
 const canLink = (input: ResourcePort, output: ResourcePort) => {
@@ -392,6 +402,7 @@ export function validWire(value: Wire) {
     Object.hasOwn(rateFactors, value.data.unit) &&
     (value.data.powerLimit === undefined || validWirePower(value.data.powerLimit)) &&
     (value.data.transport === undefined || validWireDevice(value.data.transport)) &&
+    (value.data.paused === undefined || typeof value.data.paused === "boolean") &&
     typeof value.data.sourceRecipe === "string" &&
     typeof value.data.targetRecipe === "string" &&
     (value.data.waypoints === undefined ||

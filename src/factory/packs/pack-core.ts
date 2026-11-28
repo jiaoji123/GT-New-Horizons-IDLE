@@ -48,6 +48,7 @@ export interface PackWire {
   rate: number;
   unit: string;
   transport?: NonNullable<Wire["data"]>["transport"];
+  paused?: boolean;
   powerLimit?: NonNullable<Wire["data"]>["powerLimit"];
 }
 
@@ -278,6 +279,7 @@ export function collectTrashSinks(
   const byId = new Map(nodes.map((node) => [node.id, node])),
     sinks: PackSink[] = [];
   for (const edge of edges) {
+    if (edge.data?.paused) continue;
     const from = byId.get(edge.source),
       to = byId.get(edge.target);
     if (!from || to?.type !== "trash") continue;
@@ -490,7 +492,8 @@ export function isPackState(value: unknown): value is PackState {
         typeof wire.innerNodeId === "string" &&
         typeof wire.innerHandleId === "string" &&
         typeof wire.outerNodeId === "string" &&
-        typeof wire.outerHandleId === "string",
+        typeof wire.outerHandleId === "string" &&
+        (wire.paused === undefined || typeof wire.paused === "boolean"),
     )
   )
     return false;

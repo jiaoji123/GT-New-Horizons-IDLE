@@ -398,7 +398,7 @@ export function createTransportStepper(request = fetch) {
       for (const id of credit.keys()) if (!active.has(id)) credit.delete(id);
       for (let n = 0; n < edges.length; n++) {
         const edge = edges[(n + turn) % edges.length];
-        if (!wireStillFits(edge, (id) => byId.get(id)) || !edge.data?.rate) {
+        if (edge.data?.paused || !edge.data?.rate || !wireStillFits(edge, (id) => byId.get(id))) {
           credit.delete(edge.id);
           continue;
         }
