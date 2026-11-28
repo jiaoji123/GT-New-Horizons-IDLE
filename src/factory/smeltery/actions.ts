@@ -99,7 +99,10 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
   }
   if (action.target === "cast" && (!bag.held ||
       (bag.held.resource.kind === "item" && acceptsCastingItem(kind, bag.held.resource.id)))) {
-    const { slot, inventory } = exchange(bag, caster.cast, action.right);
+    const held = bag.held;
+    const current = caster.cast;
+    if (held && current && (held.count !== 1 || sameItem(held, current))) return;
+    const { slot, inventory } = exchange(bag, current, held && !current ? true : action.right);
     return { data: { ...data, caster: { ...caster, cast: slot } }, inventory };
   }
   if (action.target === "output" && caster.output && !bag.held)

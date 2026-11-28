@@ -1612,7 +1612,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                       kind = resource.kind,
                       containerResource =
                         resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : isSmelteryDrawerKey(resource.id)
-                          ? { ...resource, translatedName: resource.kind === "fluid" ? "选择燃料" : "选择物品" } : resource,
+                          ? { ...resource, translatedName: resource.kind === "fluid" ? "选择流体" : "选择物品" } : resource,
                       handleKey = kind === "power" ? ENERGY_SLOT : containerResource.id,
                       recipe =
                         kind === "power"
@@ -1659,6 +1659,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                         ...boardField(),
                       } as Wire,
                     ]);
+                    wireStart.current = null;
+                    wireOrigin.current = null;
+                    setWiringConnection(false);
+                    boardRef.current?.classList.remove(WIRING_BOARD_CLASS);
                     return;
                   }
                   // Only the empty recipe slot accepts a deferred connection; the fuel slot remains physical.

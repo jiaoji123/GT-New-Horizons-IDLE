@@ -974,7 +974,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!source || !port || !Number.isFinite(command.x) || !Number.isFinite(command.y) ||
         Math.abs(command.x) > 1_000_000 || Math.abs(command.y) > 1_000_000 ||
         board.nodes.length >= 2000 || board.edges.length >= 10000) break;
-      if (port.key === AUTO_FURNACE_INPUT) break;
+      if (port.key === AUTO_FURNACE_INPUT || (isSmelteryDrain(command.handle) &&
+          board.edges.some((edge) => edge.source === source.id && edge.sourceHandle === command.handle))) break;
       const resource = port.resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : port.resource;
       if (resource.kind !== "item" && resource.kind !== "fluid" && resource.kind !== "power") break;
       const fluid = resource.kind === "fluid";

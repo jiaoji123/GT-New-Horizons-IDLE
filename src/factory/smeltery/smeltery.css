@@ -34,6 +34,7 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
 }
 .smeltery-card-ports > :is(.cc-rail, .cc-pic) { grid-row: 1; }
 .smeltery-card-ports > .cc-rail { min-width: 0; }
+.smeltery-card-ports > .cc-pic { align-self: stretch; }
 .smeltery-card-ports .cc-icon { display: grid; place-items: center; }
 .smeltery-machine-card .smeltery-fuel-picker { grid-column: 1 / -1; justify-self: start; }
 .smeltery-card-ports .cc-row { cursor: pointer; }
