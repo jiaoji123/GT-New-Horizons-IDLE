@@ -1545,6 +1545,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 boardRef.current?.classList.add(WIRING_BOARD_CLASS);
               }}
               onConnectEnd={(event, connectionState) => {
+                const dragOrigin = wireOrigin.current;
                 const point = "changedTouches" in event ? event.changedTouches[0] : event;
                 if (
                   point &&
@@ -1558,7 +1559,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 if (
                   point &&
                   wireStart.current &&
-                  wireOrigin.current &&
+                  dragOrigin &&
                   !connectionState.isValid &&
                   Math.hypot(
                     point.clientX - wireStart.current.x,
@@ -1567,10 +1568,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 ) {
                   // A line dropped on empty canvas leaves its container there, wired in the drag's direction.
                   const dropElement = document.elementFromPoint(point.clientX, point.clientY);
-                  const dropOriginNode = getNode(wireOrigin.current.nodeId);
-                  const dropOriginPort = readPort(dropOriginNode, wireOrigin.current.handleId);
-                  if (isSmelteryDrain(wireOrigin.current.handleId) && edges.some((edge) =>
-                    edge.source === dropOriginNode?.id && edge.sourceHandle === wireOrigin.current?.handleId)) {
+                  const dropOriginNode = getNode(dragOrigin.nodeId);
+                  const dropOriginPort = readPort(dropOriginNode, dragOrigin.handleId);
+                  if (isSmelteryDrain(dragOrigin.handleId) && edges.some((edge) =>
+                    edge.source === dropOriginNode?.id && edge.sourceHandle === dragOrigin.handleId)) {
                     setBoardNotice("该排液口已连接");
                     wireOrigin.current = null;
                     wireStart.current = null;
@@ -1579,11 +1580,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     return;
                   }
                   const overNode = dropElement?.closest(".react-flow__node");
-                  if (wireOrigin.current.handleId === CROP_FIELD_SOURCE || wireOrigin.current.handleId === CRAFTING_STATION_PORT) {
+                  if (dragOrigin.handleId === CROP_FIELD_SOURCE || dragOrigin.handleId === CRAFTING_STATION_PORT) {
                     const target = overNode?.getAttribute("data-id");
                     if (target) {
-                      const sourceHandle = wireOrigin.current.handleId;
-                      connect({ source: wireOrigin.current.nodeId, sourceHandle, target,
+                      const sourceHandle = dragOrigin.handleId;
+                      connect({ source: dragOrigin.nodeId, sourceHandle, target,
                         targetHandle: sourceHandle === CRAFTING_STATION_PORT ? portId("output", CHEST_PORT) : CROP_FIELD_TARGET });
                     }
                     wireStart.current = null;
@@ -1644,12 +1645,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                         type: "resource",
                         source: output ? dropOriginNode.id : id,
                         sourceHandle: output
-                          ? wireOrigin.current!.handleId
+                          ? dragOrigin.handleId
                           : portId("output", handleKey),
                         target: output ? id : dropOriginNode.id,
                         targetHandle: output
                           ? portId("input", handleKey)
-                          : wireOrigin.current!.handleId,
+                          : dragOrigin.handleId,
                         data: {
                           rate: 0,
                           unit: kind === "power" ? "/t" : "/s",
@@ -1672,14 +1673,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   const destination =
                     emptySlot?.closest<HTMLElement>(".react-flow__node")?.dataset.id;
                   const machine = destination ? getNode(destination) : undefined;
-                  const originNode = getNode(wireOrigin.current.nodeId);
+                  const originNode = getNode(dragOrigin.nodeId);
                   const side = emptySlot?.dataset.side;
                   // A container exposes both directions for the same stock. The destination decides
                   // its direction, regardless of which half of the container started the drag.
                   const originHandle =
                     originNode?.type === "buffer" && (side === "input" || side === "output")
                       ? portId(side === "input" ? "output" : "input", drawerResourceKey(originNode.data))
-                      : wireOrigin.current.handleId;
+                      : dragOrigin.handleId;
                   const originPort = readPort(originNode, originHandle);
                   const profile =
                     machine?.type === "machine"
@@ -1693,7 +1694,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     originPort.resource.kind !== "power" &&
                     ![CHEST_PORT, FURNACE_OUTPUT].includes(originPort.resource.id) &&
                     !machine.data.debugPower && !smelteryKind(machine.data.machineItemId) &&
-                    machine.id !== wireOrigin.current.nodeId &&
+                    machine.id !== dragOrigin.nodeId &&
                     (side === "input" || side === "output")
                   ) {
                     openMachineRecipeBrowser(
@@ -1705,7 +1706,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                           (side === "input" && originPort.side === "outputs") ||
                           (side === "output" && originPort.side === "inputs")
                             ? {
-                                nodeId: wireOrigin.current.nodeId,
+                                nodeId: dragOrigin.nodeId,
                                 handleId: originHandle,
                                 recipe: originPort.recipe,
                                 side,
@@ -1722,7 +1723,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   }
                   const snap = findConnectionSnap(
                     screenToFlowPosition({ x: point.clientX, y: point.clientY }),
-                    wireOrigin.current,
+                    dragOrigin,
                     getNodes(),
                     getInternalNode,
                   );
@@ -1730,13 +1731,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   else if (guest && dropOriginNode && dropOriginPort && dropOriginPort.key !== AUTO_FURNACE_INPUT && ![CHEST_PORT, FURNACE_OUTPUT].includes(dropOriginPort.resource.id) && !overNode && onCanvas &&
                     ["item", "fluid", "power"].includes(dropOriginPort.resource.kind)) {
                     const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
-                    guest({ type: "wire-container", id: dropOriginNode.id, handle: wireOrigin.current.handleId,
+                    guest({ type: "wire-container", id: dropOriginNode.id, handle: dragOrigin.handleId,
                       x: Math.round(at.x / BOARD_GRID) * BOARD_GRID, y: Math.round(at.y / BOARD_GRID) * BOARD_GRID });
                   }
                   else if (!guest) {
-                    const at = screenToFlowPosition({ x: point.clientX, y: point.clientY }),
-                      origin = wireOrigin.current;
-                    const port = readPort(getNode(origin.nodeId), origin.handleId);
+                    const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
+                    const port = readPort(getNode(dragOrigin.nodeId), dragOrigin.handleId);
                     if (
                       port && port.key !== AUTO_FURNACE_INPUT && ![CHEST_PORT, FURNACE_OUTPUT].includes(port.resource.id) &&
                       (port?.resource.kind === "item" || port?.resource.kind === "fluid") &&
@@ -1781,10 +1781,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                         {
                           id: crypto.randomUUID(),
                           type: "resource",
-                          source: output ? origin.nodeId : id,
-                          target: output ? id : origin.nodeId,
-                          sourceHandle: output ? origin.handleId : portId("output", resource.id),
-                          targetHandle: output ? portId("input", resource.id) : origin.handleId,
+                          source: output ? dragOrigin.nodeId : id,
+                          target: output ? id : dragOrigin.nodeId,
+                          sourceHandle: output ? dragOrigin.handleId : portId("output", resource.id),
+                          targetHandle: output ? portId("input", resource.id) : dragOrigin.handleId,
                           data: {
                             rate: 0,
                             unit: "/s",
