@@ -1,9 +1,11 @@
-import { castingRecipe, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
+import { acceptsCastingFluid, acceptsCastingItem, CASTING_BUFFER, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
+import { sameItem } from "../../inventory/model";
 import type { MachineNode } from "../machines/MachineCard";
 import type { ResourcePort } from "../wires/model";
 
 export const MELTING_INPUT = "smeltery-ore";
 export const FUEL_INPUT = "smeltery-fuel";
+export const CASTING_ITEM_INPUT = "smeltery-cast-item";
 export const CASTING_INPUT = "smeltery-casting";
 export const CASTING_OUTPUT = "smeltery-product";
 export const isSmelteryDrain = (handle?: string | null) => !!handle?.startsWith("o:smeltery-drain-");
@@ -14,7 +16,7 @@ export function smelteryPorts(node: MachineNode, side: "inputs" | "outputs"): st
   if (node.data.pendingConstruction || node.data.awaitingDevice) return [];
   const kind = smelteryKind(node.data.machineItemId);
   if (!kind) return [];
-  if (kind !== "furnace") return side === "inputs" ? [CASTING_INPUT] : node.data.caster?.product ? [CASTING_OUTPUT] : [];
+  if (kind !== "furnace") return side === "inputs" ? [CASTING_ITEM_INPUT, CASTING_INPUT] : node.data.caster?.product ? [CASTING_OUTPUT] : [];
   if (!node.data.smeltery) return [];
   return side === "inputs" ? [MELTING_INPUT, FUEL_INPUT] :
     node.data.smeltery.drains.map((_, index) => drainKey(index));
@@ -28,7 +30,7 @@ export function readSmelteryPort(node: MachineNode, key: string, side: ResourceP
   const id = side === "outputs" ? state?.drains[Number(key.slice("smeltery-drain-".length))] : key;
   if (!id) return;
   return { key, side, recipe: "smeltery:" + node.id + ":" + key,
-    resource: { ...fluidResource(id, state?.layers.find((layer) => layer.id === id)?.nbt), kind: key === MELTING_INPUT ? "item" : "fluid", amount: 1 } };
+    resource: { ...fluidResource(id, state?.layers.find((layer) => layer.id === id)?.nbt), kind: key === MELTING_INPUT || key === CASTING_ITEM_INPUT ? "item" : "fluid", amount: 1 } };
 }
 
 export function smelteryInputRoom(node: MachineNode, key: string, source: ResourcePort["resource"]) {
@@ -38,16 +40,21 @@ export function smelteryInputRoom(node: MachineNode, key: string, source: Resour
     return furnace.slots.reduce((sum, slot) =>
       sum + (!slot ? 1 : 0), 0);
   }
-  if (furnace && key === FUEL_INPUT && fuels.has(source.id) &&
+  if (furnace && key === FUEL_INPUT && fuels.has(source.id) && (!furnace.fuelId || furnace.fuelId === source.id) &&
       (!furnace.fuel || furnace.fuel.id === source.id)) {
     return fuelCapacity(furnace.layout.tanks) - (furnace.fuel?.amount ?? 0);
   }
   const kind = smelteryKind(node.data.machineItemId);
-  if (key !== CASTING_INPUT || (kind !== "table" && kind !== "basin")) return 0;
+  if (kind !== "table" && kind !== "basin") return 0;
   const caster = node.data.caster;
-  if (caster?.cooling || caster?.output || (caster?.fluid && caster.fluid.id !== source.id)) return 0;
-  const recipe = castingRecipe(kind, caster?.cast, { id: source.id, amount: 1, nbt: source.nbt });
-  return recipe ? recipe.fluid.amount - (caster?.fluid?.amount ?? 0) : 0;
+  if (key === CASTING_ITEM_INPUT) {
+    if (!acceptsCastingItem(kind, source.id)) return 0;
+    const current = caster?.cast;
+    return !current || sameItem(current, { resource: source, count: 1 }) ? 64 - (current?.count ?? 0) : 0;
+  }
+  if (key !== CASTING_INPUT || !acceptsCastingFluid(kind, source.id) ||
+      (caster?.fluid && (caster.fluid.id !== source.id || caster.fluid.nbt !== source.nbt))) return 0;
+  return CASTING_BUFFER - (caster?.fluid?.amount ?? 0);
 }
 
 export function depositSmeltery(node: MachineNode, key: string, source: ResourcePort["resource"], count: number): MachineNode {
@@ -64,6 +71,8 @@ export function depositSmeltery(node: MachineNode, key: string, source: Resource
     return { ...node, data: { ...node.data, smeltery: { ...smeltery,
       fuel: { id: source.id, amount: (smeltery.fuel?.amount ?? 0) + count } } } };
   const caster = node.data.caster;
+  if (key === CASTING_ITEM_INPUT) return { ...node, data: { ...node.data, caster: { ...caster,
+    cast: { resource: source, count: (caster?.cast?.count ?? 0) + count } } } };
   return { ...node, data: { ...node.data, caster: { ...caster,
     fluid: { id: source.id, nbt: source.nbt, amount: (caster?.fluid?.amount ?? 0) + count } } } };
 }

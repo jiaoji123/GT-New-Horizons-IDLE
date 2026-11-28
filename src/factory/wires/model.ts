@@ -1,5 +1,5 @@
 import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
-import { CASTING_INPUT, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
+import { CASTING_INPUT, CASTING_ITEM_INPUT, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
 import { CROP_FIELD_LINK, CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLY_RESOURCES, cropSupply } from "../agriculture/breeding/crop-manager";
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT, farmFluid, farmItemPort } from "../agriculture/breeding/industrial-farm";
@@ -308,6 +308,7 @@ export function matches(input: ResourceAmount, output: ResourceAmount, depth = 0
   if (input.id === MELTING_INPUT) return output.kind === "item" && !!meltingRecipe(output.id);
   if (input.id === FUEL_INPUT) return output.kind === "fluid" && fuels.has(output.id);
   if (input.id === CASTING_INPUT) return output.kind === "fluid";
+  if (input.id === CASTING_ITEM_INPUT) return output.kind === "item";
   if (input.id === FARM_SEED_PORT) return !!industrialSeed({ resource: output, count: 1 });
   if (input.id === FARM_SUBSOIL_PORT) return output.kind === "item";
   if (input.id === AUTO_FURNACE_INPUT || input.id === CHEST_PORT) return output.kind === "item";

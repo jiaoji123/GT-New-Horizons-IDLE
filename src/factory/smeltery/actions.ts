@@ -1,13 +1,16 @@
 import { clickSlot, sameItem, type Inventory, type Stack } from "../../inventory/model";
 import { transferFluidContainer } from "../../inventory/fluid-containers";
 import type { MachineNode } from "../machines/MachineCard";
-import { fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
+import { acceptsCastingFluid, acceptsCastingItem, CASTING_BUFFER, castingFluidIds, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
 import { fuelCapacity } from "./ports";
 
 export type SmelteryAction =
   | { target: "drain"; index: number; fluid: string | null }
+  | { target: "ore-auto" }
+  | { target: "fuel-settings"; id: string | null }
+  | { target: "casting-fluid"; right: boolean }
   | { target: "ore"; index: number; right: boolean }
-  | { target: "fuel" }
+  | { target: "fuel"; right?: boolean }
   | { target: "cast"; right: boolean }
   | { target: "output" };
 
@@ -30,6 +33,24 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
       drains[index] = fluid;
       return { data: { ...data, smeltery: { ...furnace, drains } }, inventory: bag };
     }
+    if (action.target === "fuel-settings") {
+      const id = action.id ?? undefined;
+      if (id && !fuels.has(id)) return;
+      return { data: { ...data, smeltery: { ...furnace, fuelId: id } }, inventory: bag };
+    }
+    if (action.target === "ore-auto") {
+      const held = bag.held;
+      if (!held || held.resource.kind !== "item" || !meltingRecipe(held.resource.id)) return;
+      let remaining = held.count;
+      const slots = furnace.slots.map((slot) => {
+        if (slot || !remaining) return slot;
+        remaining--;
+        return { ...held, count: 1 };
+      });
+      if (remaining === held.count) return;
+      return { data: { ...data, smeltery: { ...furnace, slots } },
+        inventory: { ...bag, held: remaining ? { ...held, count: remaining } : null } };
+    }
     if (action.target === "ore") {
       const { index, right } = action;
       if (!Number.isInteger(index) || index < 0 || index >= furnace.slots.length ||
@@ -44,8 +65,17 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
       return { data: { ...data, smeltery: { ...furnace, slots, heat } }, inventory };
     }
     if (action.target === "fuel") {
-      const ids = furnace.fuel ? [furnace.fuel.id] : [...fuels.keys()];
+      if (action.right) {
+        const fuel = furnace.fuel;
+        if (!fuel) return;
+        const moved = transferFluidContainer(bag, "outputs", fluidResource(fuel.id), fuel.amount, 0);
+        if (moved) return { data: { ...data, smeltery: { ...furnace,
+          fuel: moved.volume ? { ...fuel, amount: moved.volume } : undefined } }, inventory: moved.inventory };
+        return;
+      }
+      const ids = furnace.fuel ? [furnace.fuel.id] : furnace.fuelId ? [furnace.fuelId] : [...fuels.keys()];
       for (const id of ids) {
+        if (furnace.fuelId && furnace.fuelId !== id) continue;
         const filled = transferFluidContainer(bag, "inputs", fluidResource(id),
           furnace.fuel?.amount ?? 0, fuelCapacity(furnace.layout.tanks));
         if (filled) return { data: { ...data, smeltery: { ...furnace,
@@ -56,8 +86,19 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
   }
   if (kind !== "table" && kind !== "basin") return;
   const caster = data.caster ?? {};
-  if (action.target === "cast" && !caster.fluid && !caster.cooling && !caster.output &&
-      (!bag.held || bag.held.resource.kind === "item")) {
+  if (action.target === "casting-fluid") {
+    const current = caster.fluid;
+    const ids = current ? [current.id] : action.right ? [] : castingFluidIds(kind);
+    for (const id of ids) {
+      if (!acceptsCastingFluid(kind, id)) continue;
+      const moved = transferFluidContainer(bag, action.right ? "outputs" : "inputs",
+        fluidResource(id), current?.amount ?? 0, CASTING_BUFFER);
+      if (moved) return { data: { ...data, caster: { ...caster,
+        fluid: moved.volume ? { ...current, id, amount: moved.volume } : undefined } }, inventory: moved.inventory };
+    }
+  }
+  if (action.target === "cast" && (!bag.held ||
+      (bag.held.resource.kind === "item" && acceptsCastingItem(kind, bag.held.resource.id)))) {
     const { slot, inventory } = exchange(bag, caster.cast, action.right);
     return { data: { ...data, caster: { ...caster, cast: slot } }, inventory };
   }

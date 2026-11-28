@@ -64,6 +64,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
     (to.type === "trash" || matches(target!.resource, resource)) &&
+    (to.type !== "machine" || !smelteryKind(to.data.machineItemId) || !!target && smelteryInputRoom(to, target.key, resource) > 0) &&
     (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
     (to.type !== "chest" || !to.data.routing?.input.length || to.data.routing.input.includes(resource.id));
   if (from.type !== "chest")

@@ -18,15 +18,19 @@ export function smelteryKind(id?: string) {
 }
 
 export interface SmelteryLayout { width: number; length: number; height: number; drains: number; tanks: number }
-export function smelteryLayout(choices?: Readonly<Record<string, string>>): SmelteryLayout {
+export const smelteryComponentLimit = (width: number, length: number) => 2 * (width + length);
+export const CASTING_BUFFER = 64_000;
+
+export function smelteryLayout(choices?: Readonly<Record<string, string>>, legacy = false): SmelteryLayout {
   const value = (key: string, fallback: number, max: number) => {
     const n = Number(choices?.[key]);
     return Number.isInteger(n) ? Math.max(1, Math.min(max, n)) : fallback;
   };
   const width = value("width", 3, 5), length = value("length", 3, 5), height = value("height", 1, 16);
-  const wall = 2 * (width + length) * height;
-  const tanks = value("tanks", 1, wall - 2);
-  const drains = value("drains", 1, wall - tanks - 1);
+  const perimeter = smelteryComponentLimit(width, length);
+  const componentLimit = legacy ? perimeter * height - 1 : Math.min(perimeter, perimeter * height - 1);
+  const tanks = value("tanks", 1, componentLimit - 1);
+  const drains = value("drains", 1, componentLimit - tanks);
   return { width, length, height, tanks, drains };
 }
 export const smelteryChoices = (layout: SmelteryLayout) =>
@@ -44,6 +48,7 @@ export interface Furnace {
   heat: number[];
   layers: Fluid[];
   fuel?: Fluid;
+  fuelId?: string;
   burn: number;
   power: number;
   carry: number;
@@ -146,6 +151,18 @@ const casting = {
   basin: registry.basinCasting,
 };
 export type CastingKind = keyof typeof casting;
+const castingFluids = {
+  table: new Set(casting.table.map((row) => row.fluid.id.toLowerCase())),
+  basin: new Set(casting.basin.map((row) => row.fluid.id.toLowerCase())),
+};
+const castingItems = {
+  table: new Set(casting.table.flatMap((row) => "cast" in row && row.cast ? [idOf(row.cast)] : [])),
+  basin: new Set(casting.basin.flatMap((row) => "cast" in row && row.cast ? [idOf(row.cast)] : [])),
+};
+export const castingFluidIds = (kind: CastingKind) => castingFluids[kind];
+export const acceptsCastingFluid = (kind: CastingKind, id: string) => castingFluids[kind].has(id);
+export const acceptsCastingItem = (kind: CastingKind, id: string) =>
+  castingItems[kind].has(id) || castingItems[kind].has(id.split("@")[0] + "@32767");
 const fitsCast = (recipe: { cast?: RegisteredStack; ignoreNBT: boolean }, stack?: Stack) =>
   recipe.cast ? !!stack && stack.count >= recipe.cast.amount &&
     (idOf(recipe.cast) === stack.resource.id ||
@@ -190,7 +207,7 @@ function validItem(value: Stack | undefined) {
 
 export function validSmelteryState(state: Furnace) {
   if (!state?.layout || typeof state.layout !== "object") return false;
-  const layout = smelteryLayout(smelteryChoices(state.layout));
+  const layout = smelteryLayout(smelteryChoices(state.layout), true);
   return Object.entries(layout).every(([key, value]) => state.layout[key as keyof SmelteryLayout] === value) &&
     Array.isArray(state.slots) && state.slots.length === slotCount(layout) &&
     state.slots.every((stack) => stack === null || (validItem(stack) && stack.count === 1)) &&
@@ -199,6 +216,7 @@ export function validSmelteryState(state: Furnace) {
     Array.isArray(state.layers) && state.layers.every(validFluid) && total(state.layers) <= moltenCapacity(layout) &&
     Array.isArray(state.drains) && state.drains.length === layout.drains &&
     state.drains.every((id) => id === null || (typeof id === "string" && id.length > 0)) &&
+    (state.fuelId === undefined || fuels.has(state.fuelId)) &&
     (state.fuel === undefined || (validFluid(state.fuel) && fuels.has(state.fuel.id) && state.fuel.amount <= 4000 * layout.tanks)) &&
     [state.burn, state.power, state.carry].every((value) => Number.isFinite(value) && value >= 0);
 }
@@ -208,7 +226,7 @@ export function validCastingState(state: Caster) {
     (state.cast === undefined || validItem(state.cast)) &&
     (state.output === undefined || validItem(state.output)) &&
     (state.product === undefined || validItem({ resource: state.product, count: 1 })) &&
-    (state.fluid === undefined || validFluid(state.fluid)) &&
+    (state.fluid === undefined || (validFluid(state.fluid) && state.fluid.amount <= CASTING_BUFFER)) &&
     (state.cooling === undefined || (!!state.cooling && Number.isFinite(state.cooling.ticks) &&
       state.cooling.ticks >= 0 && validItem(state.cooling.output)));
 }

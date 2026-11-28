@@ -2,6 +2,7 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
+import { Settings } from "lucide-react";
 import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import { inventoryTipLines } from "../../inventory/stack-tip";
@@ -19,50 +20,132 @@ import type { MachineNode } from "../machines/MachineCard";
 import { useMachinePicture } from "../machines/useMachinePicture";
 import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
-import { fluidResource, meltingRecipe, moltenCapacity, smelteryKind } from "./model";
+import { CASTING_BUFFER, fluidResource, fuels, meltingRecipe, moltenCapacity, smelteryKind } from "./model";
 import { interactSmeltery, type SmelteryAction } from "./actions";
-import { fuelCapacity, smelteryPorts } from "./ports";
+import { CASTING_ITEM_INPUT, FUEL_INPUT, MELTING_INPUT, fuelCapacity, smelteryPorts } from "./ports";
 import "./smeltery.css";
+
+const fluidNames = new Map(smelteryResources.filter((entry) => entry.kind === "fluid")
+  .map((entry) => [entry.id, entry.translatedName]));
+const liquidName = (id: string) => chineseResourceName(fluidResource(id)) ?? fluidNames.get(id) ?? id;
+const liquidArt = (id: string) => ({
+  ...fluidResource(id), translatedName: liquidName(id), dominantColor: getFallbackFluidColor(id),
+});
+
+function useSmelteryAction(id: string) {
+  const guest = useContext(LanGuestActions);
+  const { getNode, updateNodeData } = useReactFlow<MachineNode>();
+  return (action: SmelteryAction) => {
+    if (guest) { guest({ type: "tinkers-smeltery", id, action }); return; }
+    const node = getNode(id);
+    const result = node && interactSmeltery(node, getInventory(), action);
+    if (!result) return;
+    updateNodeData(id, result.data);
+    setInventory(result.inventory);
+    const output = action.target === "output" ? result.inventory.held : undefined;
+    if (output) recordQuestCraft(output.resource.id, output.count);
+  };
+}
 
 export function SmelteryCard(props: NodeProps<MachineNode>) {
   const { id, data, selected } = props;
   const node = { id, data, type: "machine" } as MachineNode;
   const [open, setOpen] = useState(false);
+  const [picker, setPicker] = useState<"fuel" | number | null>(null);
   const picture = useMachinePicture(data.machineItemId);
   const updateInternals = useUpdateNodeInternals();
+  const act = useSmelteryAction(id);
+  const furnace = data.smeltery;
+  const caster = data.caster;
   const inputs = smelteryPorts(node, "inputs");
   const outputs = smelteryPorts(node, "outputs");
+  const cast = caster?.cast;
+  const output = caster?.output;
+  const keptProduct = caster?.product;
+  const display = useStackDisplay([cast ?? null, output ?? null, keptProduct ? { resource: keptProduct, count: 1 } : null]);
   useLayoutEffect(() => { updateInternals(id); }, [id, inputs.length, outputs.length, updateInternals]);
-  return <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected ? "" : undefined}
-    onDoubleClick={(event) => { if (!(event.target as HTMLElement).closest("button")) setOpen(true); }}>
+  const useInput = (key: string, right: boolean) => {
+    if (key === MELTING_INPUT) act({ target: "ore-auto" });
+    else if (key === FUEL_INPUT) act({ target: "fuel", right });
+    else if (key === CASTING_ITEM_INPUT) act({ target: "cast", right });
+    else act({ target: "casting-fluid", right });
+  };
+  return <div className="cc-card smeltery-machine-card" data-node-glance-root="" data-selected={selected ? "" : undefined}
+    onDoubleClick={(event) => { if (!(event.target as HTMLElement).closest(".nodrag")) setOpen(true); }}>
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)} />
+      {furnace && <button type="button" className="cc-key nodrag" aria-label="燃料设置" title="燃料设置"
+        aria-expanded={picker === "fuel"} onClick={() => setPicker(picker === "fuel" ? null : "fuel")}>
+        <Settings size={16} aria-hidden />
+      </button>}
       <div className="cc-name">{data.title}</div>
     </div>
-    <div className="cc-pic" role="button" tabIndex={0} aria-label={"打开" + data.title}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault(); setOpen(true);
+    {picker === "fuel" && furnace && <label className="nodrag smeltery-inline-picker">输入燃料
+      <select value={furnace.fuelId ?? ""} onChange={(event) => {
+        act({ target: "fuel-settings", id: event.target.value || null }); setPicker(null);
       }}>
-      {picture && <ResourceArt resource={picture} iconPixelSize={96} />}
-    </div>
+        <option value="">自动接受燃料</option>
+        {[...fuels.keys()].map((key) => <option key={key} value={key}>{liquidName(key)}</option>)}
+      </select>
+    </label>}
     <div className="smeltery-card-ports">
-      <div>{inputs.map((key, index) => <div key={key} className="smeltery-card-port">
-        <PortHandle side="input" id={portId("input", key)} />
-        {data.smeltery ? index === 0 ? "投料" : "燃料" : "熔液"}
-      </div>)}</div>
-      <div>{outputs.map((key, index) => <div key={key} className="smeltery-card-port">
-        {data.smeltery ? "排液口 " + (index + 1) : "成品"}
-        <PortHandle side="output" id={portId("output", key)} disabled={!!data.smeltery && !data.smeltery.drains[index]} />
-      </div>)}</div>
+      <div className="cc-rail" data-side="input">{inputs.map((key) => {
+        const isItem = key === MELTING_INPUT || key === CASTING_ITEM_INPUT;
+        const label = furnace ? isItem ? "物品输入" : "流体燃料输入" : isItem ? "铸模或样件" : "熔液输入";
+        const liquid = !isItem && caster?.fluid;
+        const item = key === CASTING_ITEM_INPUT ? cast : undefined;
+        const resource = item ? display(item.resource) : liquid ? liquidArt(liquid.id) : undefined;
+        const count = item ? item.count.toLocaleString() : liquid ? liquid.amount.toLocaleString() + " L" : "";
+        return <div key={key} className={"cc-row nodrag " + (resource ? "" : "machine-recipe-picker")}
+          data-side="input" data-port="" title={liquid ? label + " · " + liquid.amount + " / " + CASTING_BUFFER + " L" : label}
+          onClick={(event) => { event.stopPropagation(); useInput(key, false); }}
+          onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); useInput(key, true); }}>
+          {resource ? <><ResourceArt resource={resource} iconPixelSize={32} />
+            <span className="cc-num">{count}</span><span className="cc-pname">{resourceLabel(resource)}</span></> : <span aria-hidden>＋</span>}
+          <PortHandle side="input" id={portId("input", key)} />
+        </div>;
+      })}</div>
+      <div className="cc-pic" role="button" tabIndex={0} aria-label={"打开" + data.title}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault(); setOpen(true);
+        }}>
+        {picture && <ResourceArt resource={picture} iconPixelSize={96} />}
+      </div>
+      <div className="cc-rail" data-side="output">
+        {furnace ? outputs.map((key, index) => {
+          const fluid = furnace.drains[index];
+          const amount = furnace.layers.filter((layer) => layer.id === fluid).reduce((sum, layer) => sum + layer.amount, 0);
+          return <div key={key}>
+            <div className={"cc-row nodrag " + (fluid ? "" : "machine-recipe-picker")} data-side="output" data-port=""
+              title={"排液口 " + (index + 1)} onClick={(event) => { event.stopPropagation(); setPicker(picker === index ? null : index); }}>
+              {fluid ? <><ResourceArt resource={liquidArt(fluid)} iconPixelSize={32} />
+                <span className="cc-num">{amount.toLocaleString()} L</span><span className="cc-pname">{liquidName(fluid)}</span></> : <span aria-hidden>＋</span>}
+              <PortHandle side="output" id={portId("output", key)} disabled={!fluid} />
+            </div>
+            {picker === index && <select className="nodrag smeltery-inline-picker" aria-label={"排液口 " + (index + 1)}
+              value={fluid ?? ""} onChange={(event) => {
+                act({ target: "drain", index, fluid: event.target.value || null }); setPicker(null);
+              }}>
+              <option value="">{furnace.layers.length ? "选择熔液" : "暂无熔液"}</option>
+              {[...new Set([...furnace.layers.map((layer) => layer.id), ...(fluid ? [fluid] : [])])].map((value) =>
+                <option key={value} value={value}>{liquidName(value)}</option>)}
+            </select>}
+          </div>;
+        }) : <div className={"cc-row nodrag " + (keptProduct ? "" : "machine-recipe-picker")} data-side="output" data-port=""
+          title="浇铸成品" onClick={(event) => { event.stopPropagation(); act({ target: "output" }); }}>
+          {keptProduct ? <><ResourceArt resource={display(keptProduct)} iconPixelSize={32} />
+            <span className="cc-num">{output?.count ?? 0}</span><span className="cc-pname">{resourceLabel(display(keptProduct))}</span></> : <span aria-hidden>＋</span>}
+          {outputs.map((key) => <PortHandle key={key} side="output" id={portId("output", key)} />)}
+        </div>}
+      </div>
     </div>
     {open && <SmelteryWindow id={id} data={data} close={() => setOpen(false)} />}
   </div>;
 }
 
 function SmelteryWindow({ id, data, close }: Pick<MachineNode, "id" | "data"> & { close: () => void }) {
-  const { getNode, updateNodeData } = useReactFlow<MachineNode>();
   const { inventory } = useInventory();
   const guest = useContext(LanGuestActions);
   const browser = useRecipeBrowser();
@@ -89,16 +172,10 @@ function SmelteryWindow({ id, data, close }: Pick<MachineNode, "id" | "data"> & 
     window.addEventListener("keydown", key, true);
     return () => window.removeEventListener("keydown", key, true);
   }, [hover, browser.open]);
+  const runAction = useSmelteryAction(id);
   const act = (action: SmelteryAction) => {
     setHover(null);
-    if (guest) { guest({ type: "tinkers-smeltery", id, action }); return; }
-    const node = getNode(id);
-    const result = node && interactSmeltery(node, getInventory(), action);
-    if (!result) return;
-    updateNodeData(id, result.data);
-    setInventory(result.inventory);
-    const output = action.target === "output" ? result.inventory.held : undefined;
-    if (output) recordQuestCraft(output.resource.id, output.count);
+    runAction(action);
   };
   const bagClick = (index: number, right: boolean) => {
     setHover(null);

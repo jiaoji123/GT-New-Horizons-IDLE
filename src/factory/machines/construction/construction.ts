@@ -164,7 +164,7 @@ for (const [id, layout] of Object.entries(expansion.machines as Record<string, E
 
 export const constructionParts = (itemId?: string, copies = 1, settings?: Readonly<Record<string, string>>) => {
   if (smelteryKind(itemId) === "furnace") {
-    const layout = smelteryLayout(settings);
+    const layout = smelteryLayout(settings, true);
     return [
       { id: DRAIN, label: "冶炼炉排液口", count: layout.drains,
         options: [{ id: "tconstruct:smelterynether@1", label: "下界冶炼炉排液口" }] },
