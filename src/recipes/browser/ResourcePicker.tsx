@@ -6,10 +6,12 @@ import type { Role } from "../types";
 // Extracted from ItemPickerPopover: the same item pane, anchored above the stencil.
 export function ResourcePicker({
   role,
+  resourceKind,
   onPick,
   onClose,
 }: {
   role: Role;
+  resourceKind?: "item" | "fluid";
   onPick: (r: IndexedResource) => void | boolean;
   onClose: () => void;
 }) {
@@ -25,7 +27,7 @@ export function ResourcePicker({
       ref={rootRef}
       className="recipe-picker nodrag nowheel"
       role="dialog"
-      aria-label="选择物品"
+      aria-label={resourceKind === "fluid" ? "选择流体" : "选择物品"}
       data-item-picker={role}
       onPointerDown={(e) => e.stopPropagation()}
     >
@@ -33,6 +35,7 @@ export function ResourcePicker({
         open
         onToggle={() => {}}
         pickerMode
+        resourceKind={resourceKind}
         onPick={(resource) => {
           if (onPick(resource) !== false) onClose();
         }}

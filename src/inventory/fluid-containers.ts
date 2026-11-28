@@ -9,6 +9,9 @@ const capacityById = new Map(capacities.map((capacity, index) => [`gregtech:gt.m
 const itemData: Readonly<Record<string, Partial<IndexedResource> | undefined>> = recipes.items;
 const fills = new Map(recipes.fills.map(([empty, fluid, full]) => [`${empty}/${fluid}`, full]));
 const drains = new Map(recipes.fills.map(([empty, fluid, full]) => [`${full}/${fluid}`, empty]));
+const fluidByFilledContainer = new Map(recipes.fills.map(([, fluid, full]) => [full, fluid]));
+// Both steam IDs produce the same IC2 cell. Empty the shared cell into standard steam.
+fluidByFilledContainer.set("ic2:itemcellempty@14", "steam");
 const CELL = "ic2:itemcellempty";
 const PREFIX = "fzgtnh:contained-fluid:";
 
@@ -22,6 +25,13 @@ export function containedFluid(resource: IndexedResource) {
   } catch {
     return;
   }
+}
+
+export function fluidInContainer(resource: IndexedResource): IndexedResource | undefined {
+  if (resource.kind !== "item") return;
+  const content = containedFluid(resource);
+  const id = content?.id ?? (resource.nbt ? undefined : fluidByFilledContainer.get(resource.id));
+  if (id) return { id, kind: "fluid", recipeCount: 0, displayName: content?.name };
 }
 
 function containerItem(id: string): IndexedResource {

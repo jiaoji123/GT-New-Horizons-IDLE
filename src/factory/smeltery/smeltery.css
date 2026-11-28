@@ -57,6 +57,20 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
   color: inherit;
   cursor: pointer;
 }
+.smeltery-drawer-picker {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 10039;
+}
+.smeltery-drawer-picker .recipe-picker {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  transform: none;
+}
 .smeltery-drawer-message {
   position: fixed;
   z-index: 10040;

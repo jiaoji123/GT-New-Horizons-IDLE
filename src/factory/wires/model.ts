@@ -426,6 +426,10 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
     to.recipe === wire.data?.targetRecipe &&
     from.side === "outputs" &&
     to.side === "inputs" &&
-    (to.recipe.startsWith("furnace-auto:") ? from.resource.kind === "item" : canLink(to, from))
+    (to.recipe.startsWith("furnace-auto:") ? from.resource.kind === "item" :
+      canLink(to, from) ||
+      // Preserve the drawer's original wire while the smeltery checks material compatibility on transfer.
+      (isSmelteryDrawerKey(from.key) && from.key === to.key &&
+        to.recipe.startsWith("smeltery:") && to.resource.kind === from.resource.kind))
   );
 }

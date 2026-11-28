@@ -48,14 +48,17 @@ function ResourceIndexPaneInner({
   onToggle,
   pickerMode = false,
   onPick,
+  resourceKind,
 }: {
   open: boolean;
   onToggle: () => void;
   pickerMode?: boolean;
+  resourceKind?: "item" | "fluid";
   onPick?: (resource: IndexedResource) => void;
 }) {
   const [sort, setSort] = useState<ResourceSortMode>("popular");
-  const [filter, setFilter] = useState<ResourceFilterMode>("all");
+  const [chosenFilter, setFilter] = useState<ResourceFilterMode>("all");
+  const filter = resourceKind ?? chosenFilter;
   const shellRef = useRef<HTMLDivElement>(null);
   const widthRef = useRef(
     (() => {
@@ -263,7 +266,7 @@ function ResourceIndexPaneInner({
             )
           }
           trailing={
-            <NeiListMenu filter={filter} sort={sort} onFilter={setFilter} onSort={setSort} />
+            !resourceKind && <NeiListMenu filter={filter} sort={sort} onFilter={setFilter} onSort={setSort} />
           }
         />
         {error && <button onClick={() => setRetry((r) => r + 1)}>重新加载</button>}
@@ -272,7 +275,7 @@ function ResourceIndexPaneInner({
         {recent.length > 0 && (
           <div ref={recentRef} className="nei-recent" role="listbox" aria-label="最近查看的物品">
             <NeiSlots
-              resources={recent}
+              resources={resourceKind ? recent.filter((resource) => resource.kind === resourceKind) : recent}
               activeResource={selected}
               onBrowse={browse}
               hint="最近查看"

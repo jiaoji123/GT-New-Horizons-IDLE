@@ -33,6 +33,7 @@ import { aeItemKey, deposit, moveAEStockIntoBag, withdraw } from "../ae/storage/
 import type { BoardNode } from "../factory/board/node-types";
 import type { MachineNode } from "../factory/machines/MachineCard";
 import { isSmelteryDrain, isSmelteryDrawerKey, smelteryDrawerAccepts } from "../factory/smeltery/ports";
+import { fillEmptySmelteryDrawer } from "../factory/smeltery/drawer-deposit";
 import { interactSmeltery } from "../factory/smeltery/actions";
 import { takePart } from "../recipes/tinkers/part-builder";
 import { takeStencil } from "../recipes/tinkers/tinkers-stations";
@@ -950,6 +951,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         updated = { ...wire.data, rate: kind === "power" ? command.powerLimit!.voltage * command.powerLimit!.amps * 20 : command.rate, unit: command.unit as RateUnit, powerLimit: kind === "power" ? command.powerLimit : undefined };
       }
       return { ...board, edges: board.edges.map((edge) => edge.id === wire.id ? { ...wire, data: updated } : edge), inventory: bag };
+    }
+    case "smeltery-drawer-deposit": {
+      const node = find(command.id);
+      if (node?.type !== "buffer" && node?.type !== "tank") break;
+      const result = fillEmptySmelteryDrawer(node, bag);
+      if (!result) break;
+      return replace({ ...node, data: { ...node.data, ...result.patch } }, result.inventory);
     }
     case "smeltery-drawer-select": {
       const node = find(command.id);

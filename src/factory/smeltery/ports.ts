@@ -8,8 +8,7 @@ export const MELTING_INPUT = "smeltery-ore";
 export const FUEL_INPUT = "smeltery-fuel";
 export const isSmelteryDrawerKey = (key?: string) => key === MELTING_INPUT || key === FUEL_INPUT;
 export const smelteryDrawerAccepts = (key: string, resource: IndexedResource) =>
-  key === MELTING_INPUT ? resource.kind === "item" && !!meltingRecipe(resource.id) :
-    key === FUEL_INPUT && resource.kind === "fluid" && fuels.has(resource.id);
+  key === MELTING_INPUT ? resource.kind === "item" : key === FUEL_INPUT && resource.kind === "fluid";
 export const drawerResourceKey = (data: { resource: IndexedResource; smelteryDrawerKey?: string }) =>
   data.smelteryDrawerKey ?? data.resource.id;
 export const CASTING_ITEM_INPUT = "smeltery-cast-item";
