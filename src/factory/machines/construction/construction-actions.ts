@@ -1,3 +1,4 @@
+import { newSmeltery, smelteryChoices, smelteryKind, smelteryLayout } from "../../smeltery/model";
 import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
 import { activateImportedStack } from "../imported-stack";
 import { EBF_ITEM } from "../../energy/model";
@@ -22,7 +23,10 @@ export function buildMachine(node: MachineNode, inventory: Inventory, choices: R
     ? { ...info?.settings, size: layout.size.key, pressure: layout.pressure.key, firebox,
       fuel: firebox === "liquid" ? "Creosote Oil" : "Coal" }
     : undefined;
-  const requirements = constructionParts(node.data.machineItemId, node.data.importedCopies, settings);
+  const smeltery = smelteryKind(node.data.machineItemId) === "furnace"
+    ? node.data.smeltery ?? newSmeltery(smelteryLayout(choices)) : undefined;
+  const requirements = constructionParts(node.data.machineItemId, node.data.importedCopies,
+    smeltery ? smelteryChoices(smeltery.layout) : settings);
   if (!progress || !requirements) return "这张卡片无法提交搭建";
   const selected = requirements.map((part) => resolveConstructionPart(part, progress,
     Object.hasOwn(choices, part.id) ? choices[part.id] : undefined));
@@ -37,7 +41,7 @@ export function buildMachine(node: MachineNode, inventory: Inventory, choices: R
     (paid, [id, count]) => addMachinePayment(paid, id, count), node.data.paidDevices ?? {});
   const built: BoardNode = !next.progress && node.data.machineItemId === WATER_TANK_WALL_ITEM
     ? { ...node, type: "water", data: { title: node.data.title, water: createWater(), paidDevices: paidWaterParts() } }
-    : { ...node, data: activateImportedStack({ ...node.data, paidParts, ...(settings && info ? { nonRecipe: { ...info, settings } } : {}), pendingConstruction: next.progress, ...(next.progress ? {} : {
+    : { ...node, data: activateImportedStack({ ...node.data, paidParts, ...(smeltery ? { smeltery } : {}), ...(settings && info ? { nonRecipe: { ...info, settings } } : {}), pendingConstruction: next.progress, ...(next.progress ? {} : {
       blastCoilId: node.data.machineItemId === EBF_ITEM ? Object.keys(next.submitted).find(isBlastCoil) : undefined,
       installedStructure: layout ? undefined : Object.fromEntries(requirements.map((part, index) => [part.id, selected[index].id])),
     }) }) };

@@ -1,3 +1,5 @@
+import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
+import { CASTING_INPUT, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
 import { CROP_FIELD_LINK, CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLY_RESOURCES, cropSupply } from "../agriculture/breeding/crop-manager";
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT, farmFluid, farmItemPort } from "../agriculture/breeding/industrial-farm";
@@ -72,7 +74,7 @@ export const isDynamicOutput = (port: ResourcePort) =>
 const canLink = (input: ResourcePort, output: ResourcePort) =>
   isDynamicOutput(output) ? input.resource.kind === "item" : matches(input.resource, output.resource);
 const blocksSelfLink = (node: BoardNode | undefined, handle: string | null | undefined) =>
-  node?.type === "buffer" || node?.type === "tank" || node?.type === "chest" ||
+  (node?.type === "machine" && !!smelteryKind(node.data.machineItemId)) || node?.type === "buffer" || node?.type === "tank" || node?.type === "chest" ||
   (node?.type === "plant" && !!node.data.industrialFarm) || handle === portId("output", ENERGY_SLOT);
 
 export interface ResourcePort {
@@ -97,6 +99,7 @@ export function readPort(
   if (handle === CRAFTING_STATION_PORT && node.type === "machine" && isCraftingStation(node.data.machineItemId))
     return { key, side, resource: { id: key, kind: "item", amount: 1, recipeCount: 0 },
       recipe: `crafting-station:${node.id}` };
+  if (node.type === "machine" && smelteryKind(node.data.machineItemId)) return readSmelteryPort(node, key, side);
   if (node.type === "machine" && node.data.nonRecipe) {
     const model = sourceFlows(node.data);
     if (model) {
@@ -302,6 +305,9 @@ export function readPort(
   return { key, side, resource, recipe: section.state.recipe.id };
 }
 export function matches(input: ResourceAmount, output: ResourceAmount, depth = 0): boolean {
+  if (input.id === MELTING_INPUT) return output.kind === "item" && !!meltingRecipe(output.id);
+  if (input.id === FUEL_INPUT) return output.kind === "fluid" && fuels.has(output.id);
+  if (input.id === CASTING_INPUT) return output.kind === "fluid";
   if (input.id === FARM_SEED_PORT) return !!industrialSeed({ resource: output, count: 1 });
   if (input.id === FARM_SUBSOIL_PORT) return output.kind === "item";
   if (input.id === AUTO_FURNACE_INPUT || input.id === CHEST_PORT) return output.kind === "item";

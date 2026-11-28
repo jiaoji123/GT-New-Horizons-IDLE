@@ -1,3 +1,4 @@
+import { BRICK, DRAIN, TANK, brickCount, smelteryKind, smelteryLayout } from "../../smeltery/model";
 import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
 import layouts from "../multiblock-layouts.json";
 import expansion from "../multiblock-expansion.json";
@@ -162,6 +163,21 @@ for (const [id, layout] of Object.entries(expansion.machines as Record<string, E
 }
 
 export const constructionParts = (itemId?: string, copies = 1, settings?: Readonly<Record<string, string>>) => {
+  if (smelteryKind(itemId) === "furnace") {
+    const layout = smelteryLayout(settings);
+    return [
+      { id: DRAIN, label: "冶炼炉排液口", count: layout.drains,
+        options: [{ id: "tconstruct:smelterynether@1", label: "下界冶炼炉排液口" }] },
+      { id: TANK, label: "焦黑储罐", count: layout.tanks,
+        options: [{ id: "tconstruct:lavatank@1", label: "焦黑玻璃" }, { id: "tconstruct:lavatank@2", label: "焦黑视窗" },
+          { id: "tconstruct:lavatanknether", label: "下界储罐" }] },
+      { id: BRICK, label: "焦黑砖块", count: brickCount(layout),
+        options: [2, 4, 5, 6, 7, 8, 9, 10, 11].flatMap((meta) => [
+          { id: `tconstruct:smelterynether@${meta}`, label: "下界焦黑炉墙" },
+          ...(meta === 2 ? [] : [{ id: `tconstruct:smeltery@${meta}`, label: "焦黑炉墙" }]),
+        ]) },
+    ];
+  }
   const firebox = railcraftFirebox(itemId);
   if (firebox && itemId) {
     const { size, pressure } = railcraftLayout(settings);
@@ -247,6 +263,7 @@ export function resolveConstructionPart(
   progress: PendingConstruction | undefined,
   selected?: string,
 ) {
+  if (submittedPartCount(progress, part.id) > 0) return { ...part, locked: true };
   const locked = part.options?.find((option) => submittedPartCount(progress, option.id) > 0);
   const variant = locked ?? part.options?.find((option) => option.id === selected);
   return { ...part, ...variant, locked: !!locked };

@@ -1,4 +1,5 @@
 // GregTech main pipe registry, matching docs/GTNH管道与电线传输参数表.md.
+import { FAUCET, FAUCET_RATE } from "../smeltery/model";
 import catalog from "./transport-catalog.json";
 import type { IndexedResource } from "../../items/types";
 import type { Inventory, Stack } from "../../inventory/model";
@@ -45,6 +46,8 @@ for (const row of catalog) {
 }
 export function transportDevice(resource: IndexedResource): TransportDevice | undefined {
   if (resource.kind !== "item") return;
+  if (resource.id === FAUCET || resource.id === "tconstruct:searedblocknether@1")
+    return { kind: "fluid", rate: FAUCET_RATE };
   const match = /^gregtech:gt\.blockmachines@(\d+)$/.exec(resource.id);
   return match ? devices.get(Number(match[1])) : undefined;
 }

@@ -1,3 +1,4 @@
+import { smelteryKind } from "../smeltery/model";
 import { tinkersStationLabel, withTinkersPartTag } from "../../recipes/tinkers/assembly";
 import { recordProduction } from "../overview/production-meter";
 import type { IndexedResource } from "../../items/types";
@@ -26,6 +27,8 @@ export function machineProfile(
 ): MachineProfile | undefined {
   if (isCraftingStation(itemId)) return { itemId: CRAFTING_STATION_ITEM, label: "合成站", recipeMaps: [] };
   if (itemId === WORKBENCH_ITEM) return { itemId, label: "工作台", recipeMaps: [] };
+  const smeltery = smelteryKind(itemId);
+  if (smeltery) return { itemId, label: smeltery === "furnace" ? "冶炼炉控制器" : smeltery === "table" ? "浇铸台" : "浇铸盆", recipeMaps: [] };
   const tinkers = tinkersStationLabel(itemId);
   if (tinkers) return { itemId, label: tinkers, recipeMaps: [] };
   if (catalog) return catalog.find((machine) => machine.itemId === itemId);

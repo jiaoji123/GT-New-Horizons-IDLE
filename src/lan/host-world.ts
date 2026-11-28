@@ -32,6 +32,8 @@ import { submitAssembly } from "../ae/crafting/assembly-orders";
 import { aeItemKey, deposit, moveAEStockIntoBag, withdraw } from "../ae/storage/model";
 import type { BoardNode } from "../factory/board/node-types";
 import type { MachineNode } from "../factory/machines/MachineCard";
+import { isSmelteryDrain } from "../factory/smeltery/ports";
+import { interactSmeltery } from "../factory/smeltery/actions";
 import { takePart } from "../recipes/tinkers/part-builder";
 import { takeStencil } from "../recipes/tinkers/tinkers-stations";
 import { takeAssembly } from "../recipes/tinkers/assembly";
@@ -560,6 +562,15 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }
       return { ...next, edges };
     }
+    case "tinkers-smeltery": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !command.action) break;
+      const result = interactSmeltery(node, bag, command.action);
+      if (!result) break;
+      const updated = replace({ ...node, data: result.data }, result.inventory);
+      const output = command.action.target === "output" ? result.inventory.held : undefined;
+      return output ? { ...updated, quests: addQuestCraft(updated.quests, output.resource.id, output.count) } : updated;
+    }
     case "tinkers-part": {
       const node = find(command.id);
       if (node?.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice) break;
@@ -972,6 +983,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!connection || (connection.source === connection.target && find(connection.source)?.type !== "machine")) break;
       const old = command.replaceId ? board.edges.find((edge) => edge.id === command.replaceId) : undefined;
       if (command.replaceId ? !old : board.edges.length >= 10000) break;
+      if (isSmelteryDrain(connection.sourceHandle) && board.edges.some((edge) => edge.id !== old?.id &&
+        edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) break;
       if ((old && (isCropFieldWire(old) || isCraftingStationWire(old) || isCraftingStationWire(connection))) || (isCropFieldWire(connection) &&
         (old || !cropLinkAllowed(connection.source, connection.target, board.edges, find)))) break;
       const source = find(connection.source), target = find(connection.target);

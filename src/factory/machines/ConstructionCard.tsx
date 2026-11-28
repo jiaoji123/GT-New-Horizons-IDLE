@@ -1,5 +1,6 @@
 import { BlueprintPorts } from "./BlueprintPorts";
 import { ModPick } from "../../items/chrome/ModPick";
+import { moltenCapacity, smelteryChoices, smelteryKind, smelteryLayout, slotCount } from "../smeltery/model";
 import { railcraftFirebox, railcraftLayout, RAILCRAFT_BOILER_SIZES, RAILCRAFT_PRESSURES } from "../power/railcraft-structure";
 import { useDebugMode } from "../board/debug-mode";
 import { useContext, useEffect, useRef, useState } from "react";
@@ -132,7 +133,9 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const railcraft = !!railcraftFirebox(data.machineItemId);
   const locked = data.pendingConstruction !== true;
   const structure = railcraft ? railcraftLayout(locked ? data.nonRecipe?.settings : choices) : undefined;
-  const parts = constructionParts(data.machineItemId, copies, structure && {
+  const smeltery = smelteryKind(data.machineItemId) === "furnace"
+    ? data.smeltery?.layout ?? smelteryLayout(choices) : undefined;
+  const parts = constructionParts(data.machineItemId, copies, smeltery ? smelteryChoices(smeltery) : structure && {
     size: structure.size.key, pressure: structure.pressure.key,
   });
   const rows = parts?.map((part) => ({
@@ -192,6 +195,16 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             onChange={(pressure) => setChoices((previous) => ({ ...previous, pressure }))} />
           <span>蒸汽缓存</span>
           <span>{structure.steamCapacity.toLocaleString()} L</span>
+        </div>}
+        {smeltery && <div className="railcraft-construction-options">
+          {([["width", "内宽", 5], ["length", "内长", 5], ["height", "有效层数", 16],
+            ["drains", "排液口", 2 * (smeltery.width + smeltery.length) * smeltery.height - smeltery.tanks - 1],
+            ["tanks", "储罐", 2 * (smeltery.width + smeltery.length) * smeltery.height - smeltery.drains - 1]] as const)
+            .map(([key, label, max]) => <label key={key}>{label}
+              <input type="number" min={1} max={max} value={smeltery[key]} disabled={locked}
+                onChange={(event) => setChoices({ ...smelteryChoices(smeltery), [key]: event.target.value })} />
+            </label>)}
+          <span>熔炼槽 {slotCount(smeltery)}</span><span>熔液 {moltenCapacity(smeltery).toLocaleString()} L</span>
         </div>}
         {rows ? (
           <>

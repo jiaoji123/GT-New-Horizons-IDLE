@@ -1,3 +1,5 @@
+import { advanceCasting, advanceSmeltery, smelteryKind } from "../smeltery/model";
+import { depositSmeltery, drainSmeltery, smelteryFluidAvailable, smelteryInputRoom } from "../smeltery/ports";
 import { stepBreedingField } from "../agriculture/breeding/core";
 import { addFarmItem, advanceIndustrialFarm, farmCapacity, farmFluidCapacity, farmInputCount, farmItemPort } from "../agriculture/breeding/industrial-farm";
 import { advanceCropManager, cropSupply, cropSupplyCapacity, cropSupplyPotency, isCropFieldWire, toggleCropManager } from "../agriculture/breeding/crop-manager";
@@ -45,6 +47,8 @@ function availableFrom(node: BoardNode, port: { key: string; resource: { kind: s
     return node.data.pack.outputs[flowKey(port.resource.kind, port.key)] ?? 0;
   if (node.type === "tank" || node.type === "buffer") return node.data.debugUnlimited ? Infinity : node.data.count;
   if (node.type === "machine") {
+    if (node.data.smeltery) return smelteryFluidAvailable(node, port.resource.id);
+    if (node.data.caster) return node.data.caster.output?.count ?? 0;
     if (node.data.boiler) return node.data.boiler.outputs[port.key] ?? 0;
     const section = machineSection(node.data, port.key);
     return section.state?.outputs[section.key] ?? 0;
@@ -83,6 +87,8 @@ function takeFrom(
   port: { key: string; resource: { kind: string; id: string } },
   amount: number,
 ): BoardNode | undefined {
+  if (node.type === "oil") return { ...node, data: { ...node.data, oil: { ...node.data.oil, buffer: node.data.oil.buffer - amount } } };
+  if (node.type === "water") return { ...node, data: { ...node.data, water: { ...node.data.water, buffer: node.data.water.buffer - amount } } };
   if (node.type === "vein")
     return {
       ...node,
@@ -143,6 +149,13 @@ function takeFrom(
       },
     };
   if (node.type === "machine") {
+    if (node.data.smeltery) return drainSmeltery(node, port.resource.id, amount);
+    if (node.data.caster) {
+      const output = node.data.caster.output;
+      if (!output || output.count < amount) return;
+      return { ...node, data: { ...node.data, caster: { ...node.data.caster,
+        output: output.count === amount ? undefined : { ...output, count: output.count - amount } } } };
+    }
     if (node.data.boiler)
       return {
         ...node,
@@ -246,6 +259,21 @@ export function createTransportStepper(request = fetch) {
       }
       const nodes = poweredNodes.map((node) => captureProduction(node, () => {
           if (node.type === "machine" && node.data.aePatterns?.mode === "ae") return node;
+          if (node.type === "machine" && !node.data.pendingConstruction && !node.data.awaitingDevice) {
+            const kind = smelteryKind(node.data.machineItemId);
+            if (kind === "furnace" && node.data.smeltery) {
+              const smeltery = advanceSmeltery(node.data.smeltery, dt);
+              if (smeltery === node.data.smeltery) return node;
+              mined = true;
+              return { ...node, data: { ...node.data, smeltery } };
+            }
+            if ((kind === "table" || kind === "basin") && node.data.caster) {
+              const caster = advanceCasting(kind, node.data.caster, dt);
+              if (caster === node.data.caster) return node;
+              mined = true;
+              return { ...node, data: { ...node.data, caster } };
+            }
+          }
           if (node.type === "machine" && isFurnace(node.data.machineItemId)) {
             const currentHeat = node.data.furnace ?? emptyFurnace();
             const advanced = advanceAutomaticFurnace(node.data.machineRecipe, currentHeat, furnaceRecipes, dt, node.data.aePatterns?.copies);
@@ -382,6 +410,19 @@ export function createTransportStepper(request = fetch) {
           continue;
         }
         const target = targetPort ?? source;
+        if (to.type === "machine" && smelteryKind(to.data.machineItemId)) {
+          const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
+          const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),
+            smelteryInputRoom(to, target.key, source.resource)));
+          credit.set(edge.id, budget - Math.floor(budget));
+          if (count <= 0) continue;
+          const debit = takeFrom(from, source, count);
+          if (!debit) continue;
+          byId.set(from.id, debit);
+          byId.set(to.id, depositSmeltery(to, target.key, source.resource, count));
+          changed = true;
+          continue;
+        }
         if (from.type !== "machine" && from.type !== "pack" && from.type !== "factoryLink" &&
             from.type !== "chest" && from.type !== "buffer" && from.type !== "tank" && from.type !== "vein" &&
             from.type !== "plant" && from.type !== "oil" && from.type !== "water") continue;

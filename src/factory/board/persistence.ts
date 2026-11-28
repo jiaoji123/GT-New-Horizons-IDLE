@@ -10,6 +10,7 @@ import { uiScaleFactor, UI_SCALE_MAX_PERCENT, UI_SCALE_BASE } from "../../origin
 import type { Viewport } from "@xyflow/react";
 import type { BoardNode } from "./node-types";
 import { validFurnace } from "../machines/furnace/furnace";
+import { smelteryChoices, smelteryKind, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
 import { isMachineRecipeState } from "../machines/machine-recipes";
 import { portId, validWire, type Wire } from "../wires/model";
@@ -221,6 +222,8 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
           (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
           (n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
+              (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
+              (n.data.caster === undefined || (["table", "basin"].includes(smelteryKind(n.data.machineItemId) ?? "") && validCastingState(n.data.caster))) &&
               (n.data.blastCoilId === undefined || (n.data.machineItemId === EBF_ITEM &&
                 !n.data.pendingConstruction && typeof n.data.blastCoilId === "string" && isBlastCoil(n.data.blastCoilId))) &&
               (n.data.installedStructure === undefined || (!n.data.pendingConstruction &&
@@ -237,7 +240,8 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
                   n.data.importedCopies >= 2 && n.data.importedCopies <= MAX_MACHINE_COPIES)) &&
               (n.data.pendingConstruction === undefined || (
                 typeof n.data.machineItemId === "string" &&
-                validConstruction(n.data.pendingConstruction, n.data.machineItemId, n.data.importedCopies, n.data.nonRecipe?.settings) &&
+                validConstruction(n.data.pendingConstruction, n.data.machineItemId, n.data.importedCopies,
+                  n.data.smeltery ? smelteryChoices(n.data.smeltery.layout) : n.data.nonRecipe?.settings) &&
                 !n.data.aePatterns &&
                 !n.data.energy && !n.data.furnace && !n.data.nonRecipe && !n.data.debugPower)) &&
               (n.data.boiler === undefined || validBoiler(n.data.boiler)) &&

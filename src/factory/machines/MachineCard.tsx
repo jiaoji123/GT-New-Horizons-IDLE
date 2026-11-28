@@ -83,9 +83,14 @@ export interface NonRecipeInfo {
 }
 import { addMachinePayment, type MachinePayments } from "./machine-payments";
 
+import { smelteryKind, type Furnace as SmelteryState, type Caster } from "../smeltery/model";
+import { SmelteryCard } from "../smeltery/SmelteryCard";
+
 export type MachineNode = Node<
   {
     title: string;
+    smeltery?: SmelteryState;
+    caster?: Caster;
     machineItemId?: string;
     paidDevices?: MachinePayments;
     paidParts?: MachinePayments;
@@ -161,6 +166,7 @@ export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNod
   if (props.data.awaitingDevice) return <AwaitingDeviceCard {...props} />;
   if (isManualWorkbench(props.data.machineItemId)) return <WorkbenchCard {...props} />;
   if (props.data.pendingConstruction) return <ConstructionCard {...props} />;
+  if (smelteryKind(props.data.machineItemId)) return <SmelteryCard {...props} />;
   return props.data.debugPower ? (
     <DebugPowerCard {...props} />
   ) : powerDeviceKind(props.data.machineItemId) ? (

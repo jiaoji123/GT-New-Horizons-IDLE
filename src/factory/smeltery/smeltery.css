@@ -1,0 +1,30 @@
+body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 12001; }
+.smeltery-window {
+  padding: 12px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  background: #23262b;
+  border: 1px solid #474d55;
+  color: #e7e9ef;
+}
+.smeltery-window > header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.smeltery-window-body { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; }
+.smeltery-window-main { display: grid; width: min(420px, 75vw); gap: 6px; }
+.smeltery-ore-grid.inventory-grid {
+  grid-template-columns: repeat(4, 36px);
+  width: auto;
+  max-height: min(380px, 55vh);
+  overflow: auto;
+}
+.smeltery-window .inventory-slot { display: grid; place-items: center; width: 100%; }
+.smeltery-gauges { display: flex; gap: 8px; height: 115px; }
+.smeltery-tank, .smeltery-fuel { border: 1px solid #474d55; background: #191c20; }
+.smeltery-tank { flex: 1; display: flex; flex-direction: column-reverse; overflow: hidden; }
+.smeltery-layer { display: flex; align-items: center; overflow: hidden; min-height: 2px; font-size: 12px; }
+.smeltery-fuel { position: relative; width: 28px; }
+.smeltery-fuel > span { position: absolute; inset: auto 0 0; background: #d78339; pointer-events: none; }
+.smeltery-heat { position: absolute; inset: auto auto 0 0; height: 3px; background: #ef9b45; }
+.smeltery-cast-grid.inventory-grid { grid-template-columns: 36px 36px 1fr; align-items: center; }
+.smeltery-card-ports { display: flex; justify-content: space-between; padding: 4px 8px; max-height: 190px; overflow: auto; }
+.smeltery-card-port { position: relative; padding: 3px 8px; }

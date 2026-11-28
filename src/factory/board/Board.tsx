@@ -99,6 +99,8 @@ import { PixelIcon, PixelBolt } from "../../items/chrome/pixel-icons";
 import { PowerPicker, type PickedPowerSource } from "../power/PowerPicker";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../power/placement";
 import { getPowerStructureArt } from "../power/structure-art";
+import { isSmelteryDrain } from "../smeltery/ports";
+import { SMELTERY, CASTING_BASIN, CASTING_TABLE, smelteryKind } from "../smeltery/model";
 import { RAILCRAFT_BOILER_ID } from "../power/railcraft-structure";
 import { useUiScale } from "../../original/ui-scale";
 import { BoardContextMenu, BOARD_CONTEXT_EVENT, type ContextTarget } from "./BoardContextMenu";
@@ -208,6 +210,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     () => [
       { id: WORKBENCH_ITEM, itemId: WORKBENCH_ITEM, label: "工作台" },
       { id: CRAFTING_STATION_ITEM, itemId: CRAFTING_STATION_ITEM, label: "合成站" },
+      { id: SMELTERY, itemId: SMELTERY, label: "冶炼炉控制器" },
+      { id: CASTING_TABLE, itemId: CASTING_TABLE, label: "浇铸台" },
+      { id: CASTING_BASIN, itemId: CASTING_BASIN, label: "浇铸盆" },
       { id: PART_BUILDER, itemId: PART_BUILDER, label: "部件加工台" },
       { id: STENCIL_TABLE, itemId: STENCIL_TABLE, label: "模具加工台" },
       { id: TOOL_STATION, itemId: TOOL_STATION, label: "工具组装台" },
@@ -485,6 +490,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     (candidate: Connection) => {
       const connection = normalizeConnection(candidate, getNode);
       if (!connection) return;
+      if (isSmelteryDrain(connection.sourceHandle) && edges.some((edge) =>
+        edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) {
+        setBoardNotice("该排液口已连接");
+        return;
+      }
       if (isCropFieldWire(connection) && !cropLinkAllowed(connection.source, connection.target, edges, getNode)) {
         setBoardNotice("育种田已连接、管理器正在运行，或连接后超过槽位上限");
         return;
@@ -1559,6 +1569,15 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   const dropElement = document.elementFromPoint(point.clientX, point.clientY);
                   const dropOriginNode = getNode(wireOrigin.current.nodeId);
                   const dropOriginPort = readPort(dropOriginNode, wireOrigin.current.handleId);
+                  if (isSmelteryDrain(wireOrigin.current.handleId) && edges.some((edge) =>
+                    edge.source === dropOriginNode?.id && edge.sourceHandle === wireOrigin.current?.handleId)) {
+                    setBoardNotice("该排液口已连接");
+                    wireOrigin.current = null;
+                    wireStart.current = null;
+                    setWiringConnection(false);
+                    boardRef.current?.classList.remove(WIRING_BOARD_CLASS);
+                    return;
+                  }
                   const overNode = dropElement?.closest(".react-flow__node");
                   if (wireOrigin.current.handleId === CROP_FIELD_SOURCE || wireOrigin.current.handleId === CRAFTING_STATION_PORT) {
                     const target = overNode?.getAttribute("data-id");
@@ -1802,6 +1821,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               onReconnect={(old, candidate) => {
                 const connection = normalizeConnection(candidate, getNode);
                 if (!connection || isCropFieldWire(old) || isCropFieldWire(connection) || isCraftingStationWire(old) || isCraftingStationWire(connection)) return;
+                if (isSmelteryDrain(connection.sourceHandle) && edges.some((edge) => edge.id !== old.id &&
+                  edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) {
+                  setBoardNotice("该排液口已连接");
+                  return;
+                }
                 if (guest) {
                   if (connection.sourceHandle && connection.targetHandle)
                     guest({ type: "wire", ...connection, sourceHandle: connection.sourceHandle,
@@ -1958,6 +1982,13 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 const chest = chestForItem(held.resource.id);
                 if (chest) {
                   placeMachine({ id: chest.id, itemId: held.resource.id, label: chest.label },
+                    { x: event.clientX, y: event.clientY });
+                  return;
+                }
+                const smeltery = smelteryKind(held.resource.id);
+                if (smeltery) {
+                  const label = smeltery === "furnace" ? "冶炼炉控制器" : smeltery === "table" ? "浇铸台" : "浇铸盆";
+                  placeMachine({ id: held.resource.id, itemId: held.resource.id, label },
                     { x: event.clientX, y: event.clientY });
                   return;
                 }

@@ -1,3 +1,5 @@
+import { smelteryKind } from "../smeltery/model";
+import { smelteryPorts } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLIES, cropSupply } from "../agriculture/breeding/crop-manager";
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT } from "../agriculture/breeding/industrial-farm";
@@ -27,6 +29,8 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
     ...Object.keys(side === "input" ? node.data.inputs : node.data.outputs).map((key) => portId(side, key)),
     ...(side === "input" ? [portId(side, LINK_ADD)] : []),
   ];
+  if (node.type === "machine" && smelteryKind(node.data.machineItemId))
+    return smelteryPorts(node, side === "input" ? "inputs" : "outputs").map((key) => portId(side, key));
   if (node.type === "machine" && node.data.debugPower)
     return side === "output" ? [portId(side, ENERGY_SLOT)] : [];
   if (node.type === "machine" && node.data.nonRecipe) {
