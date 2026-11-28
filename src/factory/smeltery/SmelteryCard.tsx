@@ -22,7 +22,7 @@ import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
 import { CASTING_BUFFER, fluidResource, fuels, meltingRecipe, moltenCapacity, smelteryKind } from "./model";
 import { interactSmeltery, type SmelteryAction } from "./actions";
-import { CASTING_ITEM_INPUT, FUEL_INPUT, MELTING_INPUT, castingOutputResource, fuelCapacity, smelteryPorts } from "./ports";
+import { CASTING_INPUT, CASTING_ITEM_INPUT, FUEL_INPUT, MELTING_INPUT, castingOutputResource, fuelCapacity, smelteryPorts } from "./ports";
 import "./smeltery.css";
 
 const fluidNames = new Map(smelteryResources.filter((entry) => entry.kind === "fluid")
