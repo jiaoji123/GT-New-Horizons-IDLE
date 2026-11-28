@@ -118,6 +118,12 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
           event.preventDefault(); setOpen(true);
         }}>
         {picture && <span className="cc-machine base-machine-art"><ResourceArt resource={picture} iconPixelSize={109} /></span>}
+        {!furnace && (kind === "table" || kind === "basin") && <div className="furnace-work nodrag">
+          {caster?.cooling ? <CastingCoolingProgress cooling={caster.cooling} /> :
+            <div className="furnace-progress">
+              <span className="furnace-progress-time">{output ? "成品待取" : "等待浇铸"}</span>
+            </div>}
+        </div>}
       </div>
       <div className="cc-rail" data-side="output">
         {furnace ? outputs.map((key, index) => {
