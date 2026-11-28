@@ -26,6 +26,7 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
 .smeltery-fuel > span { position: absolute; inset: auto 0 0; background: #d78339; pointer-events: none; }
 .smeltery-heat { position: absolute; inset: auto auto 0 0; height: 3px; background: #ef9b45; }
 .smeltery-cast-grid.inventory-grid { grid-template-columns: 36px 36px 1fr; align-items: center; }
+.smeltery-cast-grid .smeltery-cooling-progress { grid-column: 1 / -1; }
 .smeltery-card-ports {
   grid-column: 1 / -1;
   display: grid;

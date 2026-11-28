@@ -57,7 +57,7 @@ export interface Furnace {
 export interface Caster {
   cast?: Stack;
   fluid?: Fluid;
-  cooling?: { ticks: number; output: Stack };
+  cooling?: { ticks: number; totalTicks?: number; output: Stack };
   output?: Stack;
   product?: IndexedResource;
 }
@@ -185,7 +185,8 @@ export function advanceCasting(kind: CastingKind, state: Caster, seconds: number
   if (state.output) return state;
   if (state.cooling) {
     const ticks = state.cooling.ticks - seconds * 20;
-    return ticks > 0 ? { ...state, cooling: { ...state.cooling, ticks } } :
+    return ticks > 0 ? { ...state, cooling: { ...state.cooling, ticks,
+      totalTicks: state.cooling.totalTicks ?? state.cooling.ticks } } :
       { ...state, cooling: undefined, output: state.cooling.output, product: state.cooling.output.resource };
   }
   if (!state.fluid) return state;
@@ -198,7 +199,7 @@ export function advanceCasting(kind: CastingKind, state: Caster, seconds: number
   const casts = (state.cast?.count ?? 0) - (recipe.consumeCast ? recipe.cast?.amount ?? 0 : 0);
   return { fluid: amount ? { ...state.fluid, amount } : undefined,
     cast: state.cast && casts ? { ...state.cast, count: casts } : undefined,
-    cooling: { ticks: recipe.coolTicks, output }, product: state.product };
+    cooling: { ticks: recipe.coolTicks, totalTicks: recipe.coolTicks, output }, product: state.product };
 }
 
 function validFluid(value: Fluid | undefined) {
@@ -236,5 +237,8 @@ export function validCastingState(state: Caster) {
     (state.product === undefined || validItem({ resource: state.product, count: 1 })) &&
     (state.fluid === undefined || (validFluid(state.fluid) && state.fluid.amount <= LEGACY_CASTING_BUFFER)) &&
     (state.cooling === undefined || (!!state.cooling && Number.isFinite(state.cooling.ticks) &&
-      state.cooling.ticks >= 0 && validItem(state.cooling.output)));
+      state.cooling.ticks >= 0 &&
+      (state.cooling.totalTicks === undefined || (Number.isFinite(state.cooling.totalTicks) &&
+        state.cooling.totalTicks >= state.cooling.ticks)) &&
+      validItem(state.cooling.output)));
 }

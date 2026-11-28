@@ -159,6 +159,20 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
   </div>;
 }
 
+function CastingCoolingProgress({ cooling }: {
+  cooling: NonNullable<NonNullable<MachineNode["data"]["caster"]>["cooling"]>;
+}) {
+  const total = cooling.totalTicks ?? cooling.ticks;
+  const elapsed = total - cooling.ticks;
+  const secondsLeft = (Math.ceil(cooling.ticks / 2) / 10).toFixed(1);
+  return <div className="furnace-progress smeltery-cooling-progress" role="progressbar"
+    aria-label="浇铸冷却" aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={elapsed}
+    aria-valuetext={"剩余 " + secondsLeft + " 秒"}>
+    <div className="furnace-progress-fill" style={{ width: (total ? 100 * elapsed / total : 100) + "%" }} />
+    <span className="furnace-progress-time">冷却 · 剩余 {secondsLeft} 秒</span>
+  </div>;
+}
+
 function SmelteryWindow({ id, data, close }: Pick<MachineNode, "id" | "data"> & { close: () => void }) {
   const { inventory } = useInventory();
   const guest = useContext(LanGuestActions);
@@ -262,7 +276,7 @@ function SmelteryWindow({ id, data, close }: Pick<MachineNode, "id" | "data"> & 
             {slot("铸模或样件", caster?.cast, (right) => act({ target: "cast", right }), "cast")}
             {slot("取出浇铸产物", caster?.output, () => act({ target: "output" }), "output")}
             <span>{caster?.fluid ? fluidName(caster.fluid.id) + " · " + caster.fluid.amount + " L" : "等待管线供液"}</span>
-            {caster?.cooling && <span>冷却 {Math.ceil(caster.cooling.ticks / 20)} 秒</span>}
+            {caster?.cooling && <CastingCoolingProgress cooling={caster.cooling} />}
           </div>}
           <div>物品栏</div>
           <div className="inventory-grid tinkers-assembly-inventory" aria-label="背包">
