@@ -18,13 +18,15 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
   const { getNode, updateNodeData } = useReactFlow<BoardNode>();
   const fluid = resource.kind === "fluid";
   return <div className={"cd-wrap " + (fluid ? "wire-tank" : "wire-buffer")}>
-    <div className="cd" data-kind={fluid ? "fluid" : "buffer"} data-selected={selected || undefined}>
+    <div className="cd smeltery-drawer-empty" data-kind={fluid ? "fluid" : "buffer"} data-selected={selected || undefined}>
+      <div className="cd-edge" aria-hidden="true" />
+      <div className="cd-fill" aria-hidden="true"><div className="cd-bar" /></div>
       <div className="cd-body">
-        <button type="button" className="nodrag smeltery-drawer-pick" onClick={(event) => {
+        <button type="button" className="nodrag nopan smeltery-drawer-pick" aria-label={fluid ? "选择流体" : "选择物品"} onClick={(event) => {
           event.stopPropagation();
           setMessage("");
           setPicker(true);
-        }}>{fluid ? "＋ 选择燃料" : "＋ 选择物品"}</button>
+        }}><span aria-hidden="true">＋</span></button>
         <PortHandle id={portId("output", resource.id)} side="output" />
       </div>
     </div>

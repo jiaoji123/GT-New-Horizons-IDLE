@@ -40,9 +40,18 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
 .smeltery-inline-picker { max-width: 100%; color: inherit; background: #191c20; }
 .smeltery-inline-picker select { margin-inline-start: 6px; }
 
+.cd.smeltery-drawer-empty::before {
+  height: 16px;
+}
 .smeltery-drawer-pick {
-  width: 100%;
-  min-height: 100%;
+  position: absolute;
+  inset: 1px;
+  z-index: 31;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
   border: 0;
   background: transparent;
   color: inherit;
