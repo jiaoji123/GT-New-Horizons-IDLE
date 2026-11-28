@@ -33,6 +33,7 @@ import { ALTERNATE_SEED_MAP, AlternateSeedResults, alternateSeedPageCapacity } f
 import { CROP_BREEDING_MAP, CROP_HARVEST_MAP, CROP_POOL_MAP, findAlternateSeedRecipes, findCropBreedingRecipes, findCropHarvests, findCropPools } from "../../factory/agriculture/breeding/recipe-data";
 import recipeMapNames from "../../localization/recipe-map-names.json";
 import { getInventory } from "../../inventory/store";
+import { useStackDisplay } from "../../inventory/useStackDisplay";
 import { ResourcePicker } from "./ResourcePicker";
 import { ResourceArt } from "../../items/ResourceArt";
 import { PixelBolt } from "../../items/chrome/pixel-icons";
@@ -89,6 +90,7 @@ function RecipeBrowserInner() {
 function BrowserWindow() {
   const guest = useContext(LanGuestActions);
   const { query, back, forward, machineTarget, patternTarget, workbench, craftingStation } = useRecipeBrowser();
+  const displayResource = useStackDisplay(query.clauses.map((resource) => ({ resource, count: 1 })));
   const cropQuery = useMemo(() => {
     const [clause] = query.clauses;
     if (query.clauses.length !== 1 || !clause?.alternatives?.length || !isRecipeResourceGroup(clause)) return query;
@@ -589,35 +591,36 @@ function BrowserWindow() {
         </div>
       </div>
       <div className="recipe-clauses">
-        {query.clauses.map(
-          (c, i) =>
-            c.role === role && (
-              <div
-                className="nrw-cond"
-                key={`${role}-${slotKey(c)}`}
-                draggable
-                onDragStart={(e) =>
-                  e.dataTransfer.setData("application/x-fzgtnh-recipe-clause", String(i))
+        {query.clauses.map((c, i) => {
+          if (c.role !== role) return null;
+          const display = displayResource(c);
+          return (
+            <div
+              className="nrw-cond"
+              key={`${role}-${slotKey(c)}`}
+              draggable
+              onDragStart={(e) =>
+                e.dataTransfer.setData("application/x-fzgtnh-recipe-clause", String(i))
+              }
+            >
+              <span className="nrw-slot" data-empty="">
+                <span className="nrw-art">
+                  <ResourceArt resource={display} />
+                </span>
+              </span>
+              <span className="nrw-cond-name">{resourceLabel(display)}</span>
+              <button
+                className="nei-btn"
+                aria-label="移除条件"
+                onClick={() =>
+                  patchBrowserQuery({ clauses: query.clauses.filter((_, n) => n !== i) })
                 }
               >
-                <span className="nrw-slot" data-empty="">
-                  <span className="nrw-art">
-                    <ResourceArt resource={c} />
-                  </span>
-                </span>
-                <span className="nrw-cond-name">{resourceLabel(c)}</span>
-                <button
-                  className="nei-btn"
-                  aria-label="移除条件"
-                  onClick={() =>
-                    patchBrowserQuery({ clauses: query.clauses.filter((_, n) => n !== i) })
-                  }
-                >
-                  <X size={12} aria-hidden />
-                </button>
-              </div>
-            ),
-        )}
+                <X size={12} aria-hidden />
+              </button>
+            </div>
+          );
+        })}
         <button className="nrw-add-cond" onClick={() => {
           const held = getInventory().held;
           if (held) addClause(held.resource, role);
