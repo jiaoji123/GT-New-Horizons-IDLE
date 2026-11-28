@@ -1,5 +1,5 @@
 import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
-import { CASTING_INPUT, CASTING_ITEM_INPUT, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
+import { CASTING_INPUT, CASTING_ITEM_INPUT, drawerResourceKey, isSmelteryDrawerKey, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
 import { CROP_FIELD_LINK, CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLY_RESOURCES, cropSupply } from "../agriculture/breeding/crop-manager";
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT, farmFluid, farmItemPort } from "../agriculture/breeding/industrial-farm";
@@ -71,8 +71,12 @@ export const isCraftingStationWire = (wire: Pick<Wire, "targetHandle">) =>
   wire.targetHandle === CRAFTING_STATION_PORT;
 export const isDynamicOutput = (port: ResourcePort) =>
   port.recipe.startsWith("furnace-output:") || port.resource.id === CHEST_PORT;
-const canLink = (input: ResourcePort, output: ResourcePort) =>
-  isDynamicOutput(output) ? input.resource.kind === "item" : matches(input.resource, output.resource);
+const canLink = (input: ResourcePort, output: ResourcePort) => {
+  if (isSmelteryDrawerKey(output.resource.id))
+    return input.recipe.startsWith("smeltery:") && input.resource.id === output.resource.id &&
+      input.resource.kind === output.resource.kind;
+  return isDynamicOutput(output) ? input.resource.kind === "item" : matches(input.resource, output.resource);
+};
 const blocksSelfLink = (node: BoardNode | undefined, handle: string | null | undefined) =>
   (node?.type === "machine" && !!smelteryKind(node.data.machineItemId)) || node?.type === "buffer" || node?.type === "tank" || node?.type === "chest" ||
   (node?.type === "plant" && !!node.data.industrialFarm) || handle === portId("output", ENERGY_SLOT);
@@ -158,7 +162,7 @@ export function readPort(
     return;
   }
   if (node.type === "buffer") {
-    if (key !== node.data.resource.id) return;
+    if (key !== drawerResourceKey(node.data) || (side === "inputs" && isSmelteryDrawerKey(node.data.resource.id))) return;
     return {
       key,
       side,
@@ -219,7 +223,7 @@ export function readPort(
     };
   }
   if (node.type === "tank") {
-    if (key !== node.data.resource.id) return;
+    if (key !== drawerResourceKey(node.data) || (side === "inputs" && isSmelteryDrawerKey(node.data.resource.id))) return;
     return {
       key,
       side,

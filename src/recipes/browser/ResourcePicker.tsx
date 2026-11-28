@@ -10,7 +10,7 @@ export function ResourcePicker({
   onClose,
 }: {
   role: Role;
-  onPick: (r: IndexedResource) => void;
+  onPick: (r: IndexedResource) => void | boolean;
   onClose: () => void;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -34,8 +34,7 @@ export function ResourcePicker({
         onToggle={() => {}}
         pickerMode
         onPick={(resource) => {
-          onPick(resource);
-          onClose();
+          if (onPick(resource) !== false) onClose();
         }}
       />
     </div>

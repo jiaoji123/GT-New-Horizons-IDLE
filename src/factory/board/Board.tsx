@@ -99,7 +99,7 @@ import { PixelIcon, PixelBolt } from "../../items/chrome/pixel-icons";
 import { PowerPicker, type PickedPowerSource } from "../power/PowerPicker";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../power/placement";
 import { getPowerStructureArt } from "../power/structure-art";
-import { isSmelteryDrain } from "../smeltery/ports";
+import { drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey } from "../smeltery/ports";
 import { SMELTERY, CASTING_BASIN, CASTING_TABLE, smelteryKind } from "../smeltery/model";
 import { RAILCRAFT_BOILER_ID } from "../power/railcraft-structure";
 import { useUiScale } from "../../original/ui-scale";
@@ -1611,7 +1611,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                       resource = dropOriginPort.resource,
                       kind = resource.kind,
                       containerResource =
-                        resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : resource,
+                        resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : isSmelteryDrawerKey(resource.id)
+                          ? { ...resource, translatedName: resource.kind === "fluid" ? "选择燃料" : "选择物品" } : resource,
                       handleKey = kind === "power" ? ENERGY_SLOT : containerResource.id,
                       recipe =
                         kind === "power"
@@ -1673,7 +1674,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   // its direction, regardless of which half of the container started the drag.
                   const originHandle =
                     originNode?.type === "buffer" && (side === "input" || side === "output")
-                      ? portId(side === "input" ? "output" : "input", originNode.data.resource.id)
+                      ? portId(side === "input" ? "output" : "input", drawerResourceKey(originNode.data))
                       : wireOrigin.current.handleId;
                   const originPort = readPort(originNode, originHandle);
                   const profile =
@@ -1687,7 +1688,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     originPort &&
                     originPort.resource.kind !== "power" &&
                     ![CHEST_PORT, FURNACE_OUTPUT].includes(originPort.resource.id) &&
-                    !machine.data.debugPower &&
+                    !machine.data.debugPower && !smelteryKind(machine.data.machineItemId) &&
                     machine.id !== wireOrigin.current.nodeId &&
                     (side === "input" || side === "output")
                   ) {

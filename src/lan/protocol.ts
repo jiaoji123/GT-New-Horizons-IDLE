@@ -88,6 +88,7 @@ export type LanCommand =
   | { type: "power-device-toggle"; id: string; setting: "enabled" | "stepUp" }
   | { type: "power-device-fuel"; id: string; fuelId: string }
   | { type: "power-device-slot"; id: string; slot: "fuel" | "empty" | "battery"; right: boolean }
+  | { type: "smeltery-drawer-select"; id: string; kind: "item" | "fluid"; resourceId: string }
   | { type: "wire-container"; id: string; handle: string; x: number; y: number }
   | { type: "wire-insert"; id: string; x: number; y: number }
   | { type: "wire-points"; id: string; points: { x: number; y: number }[] }

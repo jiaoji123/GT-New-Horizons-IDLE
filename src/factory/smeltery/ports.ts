@@ -1,10 +1,17 @@
 import { acceptsCastingFluid, acceptsCastingItem, CASTING_BUFFER, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
 import { sameItem } from "../../inventory/model";
+import type { IndexedResource } from "../../items/types";
 import type { MachineNode } from "../machines/MachineCard";
 import type { ResourcePort } from "../wires/model";
 
 export const MELTING_INPUT = "smeltery-ore";
 export const FUEL_INPUT = "smeltery-fuel";
+export const isSmelteryDrawerKey = (key?: string) => key === MELTING_INPUT || key === FUEL_INPUT;
+export const smelteryDrawerAccepts = (key: string, resource: IndexedResource) =>
+  key === MELTING_INPUT ? resource.kind === "item" && !!meltingRecipe(resource.id) :
+    key === FUEL_INPUT && resource.kind === "fluid" && fuels.has(resource.id);
+export const drawerResourceKey = (data: { resource: IndexedResource; smelteryDrawerKey?: string }) =>
+  data.smelteryDrawerKey ?? data.resource.id;
 export const CASTING_ITEM_INPUT = "smeltery-cast-item";
 export const CASTING_INPUT = "smeltery-casting";
 export const CASTING_OUTPUT = "smeltery-product";

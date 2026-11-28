@@ -13,6 +13,8 @@ import { wasRecentWireDrop } from "../../original/connection-drag";
 import { useMachinePicture, loadItemResource } from "../machines/useMachinePicture";
 import { PortHandle } from "./PortHandle";
 import { batteryCharge } from "../energy/battery-data";
+import { UnassignedSmelteryDrawer } from "../smeltery/UnassignedSmelteryDrawer";
+import { drawerResourceKey, isSmelteryDrawerKey } from "../smeltery/ports";
 import { portId } from "./model";
 import "../../original/drawer.css";
 export type BufferNode = Node<
@@ -20,6 +22,7 @@ export type BufferNode = Node<
     title: string;
     resource: ResourceAmount;
     count: number;
+    smelteryDrawerKey?: string;
     debugUnlimited?: boolean;
     voidOverflow?: boolean;
     upgrade?: { resource: IndexedResource };
@@ -27,7 +30,13 @@ export type BufferNode = Node<
   "buffer"
 >;
 // The original drawer skin holds one concrete resource; chest upgrades expand its physical capacity.
-export function BufferCard({ id, data, selected }: NodeProps<BufferNode>) {
+export function BufferCard(props: NodeProps<BufferNode>) {
+  return isSmelteryDrawerKey(props.data.resource.id)
+    ? <UnassignedSmelteryDrawer id={props.id} resource={props.data.resource} selected={props.selected} />
+    : <ConfiguredDrawer {...props} />;
+}
+
+function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
   const guest = useContext(LanGuestActions);
   const picture = useMachinePicture(data.resource.id);
   const resource = picture ? { ...data.resource, ...picture } : data.resource;
@@ -222,8 +231,8 @@ export function BufferCard({ id, data, selected }: NodeProps<BufferNode>) {
           <span className="buffer-capacity">
             Lv{level} · {capacity.toLocaleString()}
           </span>
-          <PortHandle id={portId("input", data.resource.id)} side="input" />
-          <PortHandle id={portId("output", data.resource.id)} side="output" />
+          <PortHandle id={portId("input", drawerResourceKey(data))} side="input" />
+          <PortHandle id={portId("output", drawerResourceKey(data))} side="output" />
         </div>
       </div>
     </div>

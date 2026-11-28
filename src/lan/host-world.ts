@@ -32,7 +32,7 @@ import { submitAssembly } from "../ae/crafting/assembly-orders";
 import { aeItemKey, deposit, moveAEStockIntoBag, withdraw } from "../ae/storage/model";
 import type { BoardNode } from "../factory/board/node-types";
 import type { MachineNode } from "../factory/machines/MachineCard";
-import { isSmelteryDrain } from "../factory/smeltery/ports";
+import { isSmelteryDrain, isSmelteryDrawerKey, smelteryDrawerAccepts } from "../factory/smeltery/ports";
 import { interactSmeltery } from "../factory/smeltery/actions";
 import { takePart } from "../recipes/tinkers/part-builder";
 import { takeStencil } from "../recipes/tinkers/tinkers-stations";
@@ -99,6 +99,12 @@ export async function loadCommandData(command: LanCommand, request = fetch,
   } else if (command.type === "harvest-output") {
     if (typeof command.resourceId !== "string" || command.resourceId.length > 150) throw new Error("无效物品");
     resource = await loadItem(command.resourceId);
+  } else if (command.type === "smeltery-drawer-select") {
+    if ((command.kind !== "item" && command.kind !== "fluid") ||
+        typeof command.resourceId !== "string" || command.resourceId.length > 150) throw new Error("资源 ID 无效");
+    const response = await request(`/api/resource?kind=${command.kind}&id=${encodeURIComponent(command.resourceId)}`);
+    if (!response.ok) throw new Error("找不到这个资源");
+    resource = await response.json();
   } else if (command.type === "debug") {
     if (typeof command.id !== "string" || command.id.length > 150) throw new Error("物品 ID 无效");
     const response = await request(`/api/resource?kind=item&id=${encodeURIComponent(command.id)}`);
@@ -944,6 +950,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         updated = { ...wire.data, rate: kind === "power" ? command.powerLimit!.voltage * command.powerLimit!.amps * 20 : command.rate, unit: command.unit as RateUnit, powerLimit: kind === "power" ? command.powerLimit : undefined };
       }
       return { ...board, edges: board.edges.map((edge) => edge.id === wire.id ? { ...wire, data: updated } : edge), inventory: bag };
+    }
+    case "smeltery-drawer-select": {
+      const node = find(command.id);
+      if ((node?.type !== "buffer" && node?.type !== "tank") || node.data.count || !data.resource) break;
+      const key = node.data.resource.id;
+      if (!isSmelteryDrawerKey(key) || !smelteryDrawerAccepts(key, data.resource)) break;
+      return replace({ ...node, data: { ...node.data,
+        resource: { ...data.resource, amount: 1 }, smelteryDrawerKey: key } });
     }
     case "wire-container": {
       const source = find(command.id);

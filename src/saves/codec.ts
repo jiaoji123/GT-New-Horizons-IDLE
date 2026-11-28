@@ -1,3 +1,4 @@
+import { isSmelteryDrawerKey } from "../factory/smeltery/ports";
 import { startPerformance, finishPerformance } from "../performance/metrics";
 import { parseQuestProgress, type QuestProgress } from "../quests/progress";
 import { pruneBoundVeins } from "../factory/resource-cards/veins/bound-vein";
@@ -176,6 +177,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
             data: {
               title: node.data.title,
               resource: node.data.resource,
+              smelteryDrawerKey: node.data.smelteryDrawerKey,
               count: node.data.count,
               debugUnlimited: node.data.debugUnlimited,
               voidOverflow: node.data.voidOverflow,
@@ -187,6 +189,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
           data: {
             title: node.data.title,
             resource: node.data.resource,
+            smelteryDrawerKey: node.data.smelteryDrawerKey,
             count: node.data.count,
             debugUnlimited: node.data.debugUnlimited,
             voidOverflow: node.data.voidOverflow,
@@ -232,7 +235,7 @@ export function packWorld(snapshot: WorldSnapshot): PackedWorld {
     if (
       typeof value.id === "string" &&
       typeof value.kind === "string" &&
-      ["item", "fluid", "power"].includes(value.kind)
+      ["item", "fluid", "power"].includes(value.kind) && !isSmelteryDrawerKey(value.id)
     )
       return {
         ...(value.kind === "item" && value.id.startsWith(CROP_SEED_PREFIX) && cropSeedResource(value.id)
@@ -285,7 +288,7 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
         const r = value.$resource;
         if (!object(r) || typeof r.kind !== "string" || typeof r.id !== "string")
           throw new Error("物品引用无效");
-        if (!isUnresolvedSeed(r)) resources.set(`${r.kind}:${r.id}`, { kind: r.kind, id: r.id });
+        if (!isUnresolvedSeed(r) && !isSmelteryDrawerKey(r.id)) resources.set(`${r.kind}:${r.id}`, { kind: r.kind, id: r.id });
       }
       if ("$cropSeed" in value && typeof value.$cropSeed !== "string")
         throw new Error("育种种子引用无效");
@@ -330,7 +333,8 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
     }
     if (object(value.$resource)) {
       const r = value.$resource,
-        resource = resourceById.get(`${r.kind}:${r.id}`) ??
+        resource = (typeof r.id === "string" && isSmelteryDrawerKey(r.id) ? { kind: r.kind, id: r.id, recipeCount: 0 } : undefined) ??
+          resourceById.get(`${r.kind}:${r.id}`) ??
           (r.kind === "item" && typeof r.id === "string" ? bagDropResource(r.id) : undefined);
       if (isUnresolvedSeed(r) || !resource) return removed;
       const { $resource, ...extra } = value;

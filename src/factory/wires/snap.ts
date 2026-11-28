@@ -1,5 +1,5 @@
 import { smelteryKind } from "../smeltery/model";
-import { smelteryPorts } from "../smeltery/ports";
+import { drawerResourceKey, isSmelteryDrawerKey, smelteryPorts } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLIES, cropSupply } from "../agriculture/breeding/crop-manager";
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT } from "../agriculture/breeding/industrial-farm";
@@ -53,7 +53,9 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
     return ports;
   }
   if (node.type === "power") return [portId(side, ENERGY_SLOT)];
-  if (node.type === "buffer") return [portId(side, node.data.resource.id)];  if (node.type === "tank") return [portId(side, node.data.resource.id)];
+  if (node.type === "buffer" || node.type === "tank")
+    return side === "input" && isSmelteryDrawerKey(node.data.resource.id)
+      ? [] : [portId(side, drawerResourceKey(node.data))];
   if (node.type === "chest") return [portId(side, CHEST_PORT)];
   if (node.type === "oil") return side === "input" ? [] : [portId(side, OIL_ID)];
   if (node.type === "water") return side === "input" ? [] : [portId(side, WATER_ID)];

@@ -11,6 +11,8 @@ import type { ResourceAmount } from "../../../recipes/types";
 import { openRecipeBrowser, useRecipeBrowser } from "../../../recipes/browser/browser-state";
 import { isEditableKeyboardTarget } from "../../../original/keyboard";
 import { PortHandle } from "../../wires/PortHandle";
+import { UnassignedSmelteryDrawer } from "../../smeltery/UnassignedSmelteryDrawer";
+import { drawerResourceKey, isSmelteryDrawerKey } from "../../smeltery/ports";
 import { portId } from "../../wires/model";
 import "../../../original/drawer.css";
 import "./fluids.css";
@@ -21,6 +23,7 @@ export type TankNode = Node<
     resource: ResourceAmount;
     /** L in the container. */
     count: number;
+    smelteryDrawerKey?: string;
     debugUnlimited?: boolean;
     voidOverflow?: boolean;
     upgrade?: { resource: IndexedResource };
@@ -32,7 +35,13 @@ export type TankNode = Node<
  * A fluid container: the item container's drawer skin in two blues, holding one fluid in L and widened by fluid tanks.
  * It has no inventory side, so fluid only moves over wires.
  */
-export function FluidBufferCard({ id, data, selected }: NodeProps<TankNode>) {
+export function FluidBufferCard(props: NodeProps<TankNode>) {
+  return isSmelteryDrawerKey(props.data.resource.id)
+    ? <UnassignedSmelteryDrawer id={props.id} resource={props.data.resource} selected={props.selected} />
+    : <ConfiguredDrawer {...props} />;
+}
+
+function ConfiguredDrawer({ id, data, selected }: NodeProps<TankNode>) {
   const { getNode, updateNodeData } = useReactFlow<TankNode>();
   const { inventory } = useInventory();
   const guest = useContext(LanGuestActions);
@@ -178,8 +187,8 @@ export function FluidBufferCard({ id, data, selected }: NodeProps<TankNode>) {
             {level ? `Lv${level} · ` : ""}
             {capacity.toLocaleString()} L
           </span>
-          <PortHandle id={portId("input", data.resource.id)} side="input" />
-          <PortHandle id={portId("output", data.resource.id)} side="output" />
+          <PortHandle id={portId("input", drawerResourceKey(data))} side="input" />
+          <PortHandle id={portId("output", drawerResourceKey(data))} side="output" />
         </div>
       </div>
     </div>
