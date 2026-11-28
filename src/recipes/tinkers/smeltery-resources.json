@@ -1,0 +1,786 @@
+[
+  {
+    "kind": "fluid",
+    "id": "blackdwarfmatter",
+    "translatedName": "熔融黑矮星物质",
+    "dominantColor": "#383440",
+    "recipeCount": 0
+  },
+  {
+    "kind": "fluid",
+    "id": "molten.blood_infused_iron",
+    "translatedName": "熔融注血铁",
+    "dominantColor": "#782022",
+    "recipeCount": 0
+  },
+  {
+    "kind": "fluid",
+    "id": "molten.unstableingots",
+    "translatedName": "熔融不稳定金属",
+    "dominantColor": "#dfddd9",
+    "recipeCount": 0
+  },
+  {
+    "kind": "fluid",
+    "id": "moltenaeonsteel",
+    "translatedName": "熔融伊恩钢",
+    "dominantColor": "#b565e6",
+    "recipeCount": 0
+  },
+  {
+    "kind": "fluid",
+    "id": "moltendogbearium",
+    "translatedName": "熔融多格比合金",
+    "dominantColor": "#754200",
+    "recipeCount": 0
+  },
+  {
+    "kind": "fluid",
+    "id": "moltenqueensgold",
+    "translatedName": "熔融女王之金",
+    "dominantColor": "#eaee57",
+    "recipeCount": 0
+  },
+  {
+    "kind": "fluid",
+    "id": "whitedwarfmatter",
+    "translatedName": "熔融白矮星物质",
+    "dominantColor": "#e2ddeb",
+    "recipeCount": 0
+  },
+  {
+    "kind": "item",
+    "id": "forestry:gearbronze",
+    "recipeCount": 0,
+    "translatedName": "青铜齿轮",
+    "iconPath": "/tconstruct-parts/smeltery/gearBronze-e28631810820.png"
+  },
+  {
+    "kind": "item",
+    "id": "forestry:gearcopper",
+    "recipeCount": 0,
+    "translatedName": "铜齿轮",
+    "iconPath": "/tconstruct-parts/smeltery/gearCopper-ee82cf9ad2b5.png"
+  },
+  {
+    "kind": "item",
+    "id": "forestry:geartin",
+    "recipeCount": 0,
+    "translatedName": "锡齿轮",
+    "iconPath": "/tconstruct-parts/smeltery/gearTin-cb606f96d3ee.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:arrowhead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁箭头",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_arrowhead-8b542d712873.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:binding@18",
+    "recipeCount": 0,
+    "translatedName": "生铁绑定结",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_binding-b2fb744507cc.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:binding@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢绑定结",
+    "iconPath": "/tconstruct-parts/smeltery/_binding-a977d29d9697.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:binding@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金绑定结",
+    "iconPath": "/tconstruct-parts/smeltery/_binding-a977d29d9697.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:binding@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金绑定结",
+    "iconPath": "/tconstruct-parts/smeltery/_binding-a977d29d9697.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:bowlimbpart@18",
+    "recipeCount": 0,
+    "translatedName": "生铁弓臂",
+    "iconPath": "/tconstruct-parts/smeltery/_bow_limb-325885a8122e.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:broadaxehead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁宽斧刃",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_lumberaxe_head-d31bdd5deb9a.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:broadaxehead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢宽斧刃",
+    "iconPath": "/tconstruct-parts/smeltery/_lumberaxe_head-6cefc8386de6.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:broadaxehead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金宽斧刃",
+    "iconPath": "/tconstruct-parts/smeltery/_lumberaxe_head-6cefc8386de6.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:broadaxehead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金宽斧刃",
+    "iconPath": "/tconstruct-parts/smeltery/_lumberaxe_head-6cefc8386de6.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:chiselhead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁凿头",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_chisel_head-831cede60717.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:chiselhead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢凿头",
+    "iconPath": "/tconstruct-parts/smeltery/_chisel_head-fe236aa6fe02.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:chiselhead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金凿头",
+    "iconPath": "/tconstruct-parts/smeltery/_chisel_head-fe236aa6fe02.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:chiselhead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金凿头",
+    "iconPath": "/tconstruct-parts/smeltery/_chisel_head-fe236aa6fe02.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:crossbar@18",
+    "recipeCount": 0,
+    "translatedName": "生铁十字柄",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_crossbar-5a8d2ce46b1f.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:crossbar@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢十字柄",
+    "iconPath": "/tconstruct-parts/smeltery/_crossbar-d8d4235ae06d.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:crossbar@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金十字柄",
+    "iconPath": "/tconstruct-parts/smeltery/_crossbar-d8d4235ae06d.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:crossbar@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金十字柄",
+    "iconPath": "/tconstruct-parts/smeltery/_crossbar-d8d4235ae06d.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:crossbowbodypart@18",
+    "recipeCount": 0,
+    "translatedName": "生铁弩身",
+    "iconPath": "/tconstruct-parts/smeltery/_crossbow_body-4e21794b6b66.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:crossbowlimbpart@18",
+    "recipeCount": 0,
+    "translatedName": "生铁弩臂",
+    "iconPath": "/tconstruct-parts/smeltery/_crossbow_limb-d22ff7b6ec60.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:excavatorhead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁开掘铲头",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_excavator_head-c5e9ce5945bb.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:excavatorhead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢开掘铲头",
+    "iconPath": "/tconstruct-parts/smeltery/_excavator_head-1ff9f6cec991.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:excavatorhead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金开掘铲头",
+    "iconPath": "/tconstruct-parts/smeltery/_excavator_head-1ff9f6cec991.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:excavatorhead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金开掘铲头",
+    "iconPath": "/tconstruct-parts/smeltery/_excavator_head-1ff9f6cec991.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:frypanhead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁盘面",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_frypan_head-bf3a3347e163.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:frypanhead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢盘面",
+    "iconPath": "/tconstruct-parts/smeltery/_frypan_head-525984076166.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:frypanhead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金盘面",
+    "iconPath": "/tconstruct-parts/smeltery/_frypan_head-525984076166.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:frypanhead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金盘面",
+    "iconPath": "/tconstruct-parts/smeltery/_frypan_head-525984076166.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:fullguard@1",
+    "recipeCount": 0,
+    "translatedName": "石大型护手",
+    "iconPath": "/tconstruct-parts/smeltery/stone_full_guard-4d20dc1bc425.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:fullguard@18",
+    "recipeCount": 0,
+    "translatedName": "生铁大型护手",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_full_guard-7e2bc4ed65ca.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:fullguard@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢大型护手",
+    "iconPath": "/tconstruct-parts/smeltery/_full_guard-e9bd86ae8944.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:fullguard@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金大型护手",
+    "iconPath": "/tconstruct-parts/smeltery/_full_guard-e9bd86ae8944.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:fullguard@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金大型护手",
+    "iconPath": "/tconstruct-parts/smeltery/_full_guard-e9bd86ae8944.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:gearcast",
+    "recipeCount": 0,
+    "translatedName": "齿轮铸模",
+    "iconPath": "/tconstruct-parts/smeltery/gear_cast-1209c25d93bf.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:goldhead",
+    "recipeCount": 0,
+    "translatedName": "黄金头颅",
+    "iconPath": "/tconstruct-parts/smeltery/skull_char_gold-9162a16a2daf.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:hammerhead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁锤头",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_hammer_head-41cd073a3990.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:hammerhead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢锤头",
+    "iconPath": "/tconstruct-parts/smeltery/_hammer_head-93faed881987.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:hammerhead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金锤头",
+    "iconPath": "/tconstruct-parts/smeltery/_hammer_head-93faed881987.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:hammerhead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金锤头",
+    "iconPath": "/tconstruct-parts/smeltery/_hammer_head-93faed881987.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:handguard@18",
+    "recipeCount": 0,
+    "translatedName": "生铁护手",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_medium_guard-eb497fdce89f.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:handguard@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢护手",
+    "iconPath": "/tconstruct-parts/smeltery/_medium_guard-67bff3a7dc80.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:handguard@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金护手",
+    "iconPath": "/tconstruct-parts/smeltery/_medium_guard-67bff3a7dc80.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:handguard@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金护手",
+    "iconPath": "/tconstruct-parts/smeltery/_medium_guard-67bff3a7dc80.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:hatchethead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁斧刃",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_axe_head-67cc9473946f.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:hatchethead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢斧刃",
+    "iconPath": "/tconstruct-parts/smeltery/_axe_head-ec725f1c6de9.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:hatchethead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金斧刃",
+    "iconPath": "/tconstruct-parts/smeltery/_axe_head-ec725f1c6de9.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:hatchethead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金斧刃",
+    "iconPath": "/tconstruct-parts/smeltery/_axe_head-ec725f1c6de9.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:heavyplate@18",
+    "recipeCount": 0,
+    "translatedName": "生铁大板",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_largeplate-5f09dd22faec.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:heavyplate@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢大板",
+    "iconPath": "/tconstruct-parts/smeltery/_largeplate-d359e414dabc.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:heavyplate@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金大板",
+    "iconPath": "/tconstruct-parts/smeltery/_largeplate-d359e414dabc.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:heavyplate@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金大板",
+    "iconPath": "/tconstruct-parts/smeltery/_largeplate-d359e414dabc.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:knifeblade@18",
+    "recipeCount": 0,
+    "translatedName": "生铁刀刃",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_knife_blade-70490cf607a2.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:knifeblade@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢刀刃",
+    "iconPath": "/tconstruct-parts/smeltery/_knife_blade-7d5dd01baf6e.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:knifeblade@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金刀刃",
+    "iconPath": "/tconstruct-parts/smeltery/_knife_blade-7d5dd01baf6e.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:knifeblade@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金刀刃",
+    "iconPath": "/tconstruct-parts/smeltery/_knife_blade-7d5dd01baf6e.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:largeswordblade@18",
+    "recipeCount": 0,
+    "translatedName": "生铁宽剑刃",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_large_sword_blade-eadadefb7b2d.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:largeswordblade@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢宽剑刃",
+    "iconPath": "/tconstruct-parts/smeltery/_large_sword_blade-6e1c7b2ef951.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:largeswordblade@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金宽剑刃",
+    "iconPath": "/tconstruct-parts/smeltery/_large_sword_blade-6e1c7b2ef951.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:largeswordblade@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金宽剑刃",
+    "iconPath": "/tconstruct-parts/smeltery/_large_sword_blade-6e1c7b2ef951.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:metalpattern@26",
+    "recipeCount": 0,
+    "translatedName": "宝石铸模",
+    "iconPath": "/tconstruct-parts/smeltery/cast_gem-369c344c9d32.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:metalpattern@27",
+    "recipeCount": 0,
+    "translatedName": "粒铸模",
+    "iconPath": "/tconstruct-parts/smeltery/cast_nugget-bf1a07bc8d2c.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:pickaxehead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁镐头",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_pickaxe_head-b3a514cbdf7a.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:pickaxehead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢镐头",
+    "iconPath": "/tconstruct-parts/smeltery/_pickaxe_head-33c9f82e33b8.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:pickaxehead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金镐头",
+    "iconPath": "/tconstruct-parts/smeltery/_pickaxe_head-33c9f82e33b8.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:pickaxehead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金镐头",
+    "iconPath": "/tconstruct-parts/smeltery/_pickaxe_head-33c9f82e33b8.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:scytheblade@18",
+    "recipeCount": 0,
+    "translatedName": "生铁镰刀刀刃",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_scythe_head-66f3c9dc2249.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:scytheblade@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢镰刀刀刃",
+    "iconPath": "/tconstruct-parts/smeltery/_scythe_head-b51968d03074.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:scytheblade@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金镰刀刀刃",
+    "iconPath": "/tconstruct-parts/smeltery/_scythe_head-b51968d03074.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:scytheblade@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金镰刀刀刃",
+    "iconPath": "/tconstruct-parts/smeltery/_scythe_head-b51968d03074.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:shovelhead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁锹头",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_shovel_head-705281cb9f3a.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:shovelhead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢锹头",
+    "iconPath": "/tconstruct-parts/smeltery/_shovel_head-d19b1ec3afdf.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:shovelhead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金锹头",
+    "iconPath": "/tconstruct-parts/smeltery/_shovel_head-d19b1ec3afdf.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:shovelhead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金锹头",
+    "iconPath": "/tconstruct-parts/smeltery/_shovel_head-d19b1ec3afdf.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:shurikenpart@18",
+    "recipeCount": 0,
+    "translatedName": "生铁手里剑部件",
+    "iconPath": "/tconstruct-parts/smeltery/_shuriken-fd1b56e304f5.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:signhead@18",
+    "recipeCount": 0,
+    "translatedName": "生铁牌板",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_battlesign_head-1a590ad181d9.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:signhead@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢牌板",
+    "iconPath": "/tconstruct-parts/smeltery/_battlesign_head-da8194fd9bf8.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:signhead@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金牌板",
+    "iconPath": "/tconstruct-parts/smeltery/_battlesign_head-da8194fd9bf8.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:signhead@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金牌板",
+    "iconPath": "/tconstruct-parts/smeltery/_battlesign_head-da8194fd9bf8.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:swordblade@18",
+    "recipeCount": 0,
+    "translatedName": "生铁剑刃",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_sword_blade-632e9ae27f17.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:swordblade@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢剑刃",
+    "iconPath": "/tconstruct-parts/smeltery/_sword_blade-2aef2f72e66c.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:swordblade@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金剑刃",
+    "iconPath": "/tconstruct-parts/smeltery/_sword_blade-2aef2f72e66c.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:swordblade@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金剑刃",
+    "iconPath": "/tconstruct-parts/smeltery/_sword_blade-2aef2f72e66c.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toolshard@2",
+    "recipeCount": 0,
+    "translatedName": "铁碎片",
+    "iconPath": "/tconstruct-parts/smeltery/iron_chunk-9c170aec2aa2.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toolshard@10",
+    "recipeCount": 0,
+    "translatedName": "钴碎片",
+    "iconPath": "/tconstruct-parts/smeltery/cobalt_chunk-7f138365e2e1.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toolshard@11",
+    "recipeCount": 0,
+    "translatedName": "阿迪特碎片",
+    "iconPath": "/tconstruct-parts/smeltery/ardite_chunk-acc185694b2f.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toolshard@12",
+    "recipeCount": 0,
+    "translatedName": "玛玉灵碎片",
+    "iconPath": "/tconstruct-parts/smeltery/manyullyn_chunk-c642dc1b55da.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toolshard@13",
+    "recipeCount": 0,
+    "translatedName": "铜碎片",
+    "iconPath": "/tconstruct-parts/smeltery/copper_chunk-12d58b5fb4de.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toolshard@14",
+    "recipeCount": 0,
+    "translatedName": "青铜碎片",
+    "iconPath": "/tconstruct-parts/smeltery/bronze_chunk-0e7331fe7d8a.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toolshard@15",
+    "recipeCount": 0,
+    "translatedName": "锌曜钢碎片",
+    "iconPath": "/tconstruct-parts/smeltery/alumite_chunk-8533a014e521.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toolshard@16",
+    "recipeCount": 0,
+    "translatedName": "钢碎片",
+    "iconPath": "/tconstruct-parts/smeltery/steel_chunk-ad325d40166f.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toughbinding@18",
+    "recipeCount": 0,
+    "translatedName": "生铁坚韧绑定结",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_toughbind-558d2a75a0cf.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toughbinding@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢坚韧绑定结",
+    "iconPath": "/tconstruct-parts/smeltery/_toughbind-f0930638ea02.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toughbinding@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金坚韧绑定结",
+    "iconPath": "/tconstruct-parts/smeltery/_toughbind-f0930638ea02.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toughbinding@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金坚韧绑定结",
+    "iconPath": "/tconstruct-parts/smeltery/_toughbind-f0930638ea02.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toughrod@18",
+    "recipeCount": 0,
+    "translatedName": "生铁坚韧手柄",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_toughrod-1d464c403689.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toughrod@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢坚韧手柄",
+    "iconPath": "/tconstruct-parts/smeltery/_toughrod-d24f1de55909.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toughrod@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金坚韧手柄",
+    "iconPath": "/tconstruct-parts/smeltery/_toughrod-d24f1de55909.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:toughrod@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金坚韧手柄",
+    "iconPath": "/tconstruct-parts/smeltery/_toughrod-d24f1de55909.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:wideguard@18",
+    "recipeCount": 0,
+    "translatedName": "生铁宽护手",
+    "iconPath": "/tconstruct-parts/smeltery/pigiron_large_guard-c4e39d099517.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:wideguard@201",
+    "recipeCount": 0,
+    "translatedName": "伊恩钢宽护手",
+    "iconPath": "/tconstruct-parts/smeltery/_large_guard-db86fb83fce3.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:wideguard@202",
+    "recipeCount": 0,
+    "translatedName": "女王之金宽护手",
+    "iconPath": "/tconstruct-parts/smeltery/_large_guard-db86fb83fce3.png"
+  },
+  {
+    "kind": "item",
+    "id": "tconstruct:wideguard@203",
+    "recipeCount": 0,
+    "translatedName": "多格比合金宽护手",
+    "iconPath": "/tconstruct-parts/smeltery/_large_guard-db86fb83fce3.png"
+  }
+]

@@ -1,4 +1,5 @@
-import { buildSmelteryRecipes } from "../recipes/smeltery-recipes";
+import smelteryResources from "../../src/recipes/tinkers/smeltery-resources.json";
+import { buildSmelteryRecipes, smelteryRecipeMachineId } from "../recipes/smeltery-recipes";
 import { tinkersPartName } from "../../src/recipes/tinkers/assembly";
 import type { Plugin, Connect } from "vite";
 import { readFile, realpath } from "node:fs/promises";
@@ -69,6 +70,23 @@ async function loadIndex() {
       };
     });
   resources.push(...missingParts);
+  const byResourceKey = new Map(resources.map((resource, index) =>
+    [resource.kind + ":" + resource.id.toLowerCase(), index]));
+  for (const supplemental of smelteryResources) {
+    const key = supplemental.kind + ":" + supplemental.id;
+    const index = byResourceKey.get(key);
+    if (index === undefined) {
+      byResourceKey.set(key, resources.length);
+      resources.push(supplemental);
+      continue;
+    }
+    const current = resources[index];
+    resources[index] = {
+      ...supplemental, ...current,
+      translatedName: current.translatedName ?? supplemental.translatedName,
+      iconPath: current.iconPath ?? ("iconPath" in supplemental ? supplemental.iconPath : undefined),
+    };
+  }
   resources.push(...cropsNhSeedResources);
   if (!resources.some((r) => r.kind === "item" && r.id.toLowerCase() === "lootgames:lootgamesmasterblock")) {
     resources.push({
@@ -136,7 +154,10 @@ async function loadIndex() {
   for (const recipe of supplementalRecipes.values()) {
     if (!lookup.recipeMaps.includes(recipe.machineType)) {
       lookup.recipeMaps.push(recipe.machineType);
-      recipeMapIcons.push({ recipeMap: recipe.machineType, resource: recipe.inputs[0] });
+      const machine = smelteryRecipeMachineId(recipe.machineType);
+      const index = machine ? byResourceKey.get("item:" + machine) : undefined;
+      const resource = index === undefined ? recipe.inputs[0] : resources[index];
+      recipeMapIcons.push({ recipeMap: recipe.machineType, resource });
     }
     const map = lookup.recipeMaps.indexOf(recipe.machineType);
     const index = lookup.recipeIds.length;

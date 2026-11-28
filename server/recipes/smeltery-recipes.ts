@@ -1,14 +1,24 @@
 import { createHash } from "node:crypto";
 import type { IndexedResource } from "../../src/items/types";
 import type { Recipe, ResourceAmount } from "../../src/recipes/types";
+import { chineseResourceName } from "../../src/localization/resource-names";
+import { tinkersPartName } from "../../src/recipes/tinkers/assembly";
 import registry from "../../src/recipes/tinkers/smeltery-registry.json";
+
+const smelteryIcons: Readonly<Record<string, string>> = {
+  "匠魂熔炼": "tconstruct:smeltery",
+  "匠魂合金": "tconstruct:smeltery",
+  "匠魂浇铸台": "tconstruct:searedblock",
+  "匠魂浇铸盆": "tconstruct:searedblock@2",
+};
+export const smelteryRecipeMachineId = (map: string) => smelteryIcons[map];
 
 type RegisteredStack = { id: string; meta?: number; amount: number; nbt?: string };
 
 export function buildSmelteryRecipes(resources: readonly IndexedResource[]): Recipe[] {
   const byId = new Map(resources.map((resource) => [resource.kind + ":" + resource.id.toLowerCase(), resource]));
   const variantsByItem = new Map<string, IndexedResource[]>();
-  for (const resource of resources) {
+  for (const resource of byId.values()) {
     if (resource.kind !== "item" || resource.id.endsWith("@32767")) continue;
     const key = resource.id.split("@")[0].toLowerCase();
     const variants = variantsByItem.get(key);
@@ -22,8 +32,10 @@ export function buildSmelteryRecipes(resources: readonly IndexedResource[]): Rec
     const id = kind === "item" && source.meta ? base + "@" + source.meta : base;
     const resource = byId.get(kind + ":" + id) ??
       (wildcardMetadata ? variantsByItem.get(base)?.[0] : undefined);
+    const identity = { ...resource, kind, id, recipeCount: resource?.recipeCount ?? 0 };
     return {
-      ...resource, kind, id, recipeCount: resource?.recipeCount ?? 0, amount: source.amount,
+      ...identity, amount: source.amount,
+      translatedName: resource?.translatedName ?? chineseResourceName(identity) ?? tinkersPartName(identity),
       ...(source.nbt ? { nbt: source.nbt } : {}),
       ...(wildcardMetadata ? {
         wildcardMetadata,

@@ -1,3 +1,4 @@
+import { smelteryRecipeMachineId } from "./smeltery-recipes";
 import { fortuneLevel, recipeFortuneResource } from "../../src/items/fortune";
 import blockedWorkbenchRecipes from "../../src/recipes/crafting/blocked-workbench-recipes.json";
 import { machineProfile } from "../../src/factory/machines/machine-recipes";
@@ -398,6 +399,12 @@ export async function handleRecipeRequest(
   const mapId = lookup.recipeMaps.indexOf(active.id);
   const matches = buckets.get(mapId) || [];
   const recipes = await Promise.all(matches.slice(offset, offset + limit).map(fetchRecipe));
+  const smelteryMachineId = smelteryRecipeMachineId(active.id);
+  if (smelteryMachineId) {
+    const machine = active.icon?.id === smelteryMachineId ? active.icon
+      : data.resources.find((resource) => resource.kind === "item" && resource.id === smelteryMachineId);
+    return { recipes, total: matches.length, map: active.id, maps, catalysts: machine ? [machine] : [] };
+  }
   const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
   const entry = data.machineHandlerIcons.find((x) => norm(x.familyId) === norm(active.id));
   // The column is every machine the recipes of this map name in their `machineHandlers`: that list includes the
