@@ -54,7 +54,7 @@ import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { type IndexedResource } from "../items/types";
 import type { Recipe } from "../recipes/types";
-import { CHEST_PORT, isAccessWire, normalizeConnection, portId, rateFactors, readPort, wireMaterialKind, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
+import { CHEST_PORT, isAccessWire, isPatternChestWire, normalizeConnection, portId, rateFactors, readPort, wireMaterialKind, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
 import { CHESTS, chestById, chestForItem } from "../factory/containers/chests/chests";
 import { bufferCountAfterDeposit, bufferInputRoom, chestLevel } from "../factory/wires/buffer-upgrades";
 import { gestureChestSlots, settleChestHand, transferChestSlot } from "../factory/containers/chests/chest-transfer";
@@ -1047,6 +1047,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const duplicate = board.edges.find((edge) => edge.id !== command.replaceId && edge.source === connection.source &&
         edge.target === connection.target && edge.sourceHandle === connection.sourceHandle && edge.targetHandle === connection.targetHandle);
       if (duplicate) {
+        if (isPatternChestWire(duplicate)) break;
         const removed = old ?? duplicate;
         const refund = refundRemovedWirePipes([removed], bag);
         if (typeof refund === "string") throw new Error(refund);

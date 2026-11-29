@@ -43,7 +43,7 @@ import { WireVisibilityProvider } from "../wires/WireVisibility";
 import type { FactoryCanvasCache } from "../wires/factory-canvas-cache";
 import { WireRoutes, useRoutes } from "../wires/routes";
 import { ResourceWire, ResourceConnectionLine } from "../wires/ResourceWire";
-import { CHEST_PORT, PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, isAccessWire, normalizeConnection, readPort, wireStillFits, portId, type Wire } from "../wires/model";
+import { CHEST_PORT, PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, isAccessWire, isPatternChestWire, normalizeConnection, readPort, wireStillFits, portId, type Wire } from "../wires/model";
 import { TransportController } from "../wires/transport";
 import { WireMenu, type WireMenuTarget } from "../wires/WireMenu";
 import { BufferCard } from "../wires/BufferCard";
@@ -514,7 +514,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       const existing = getEdges().find((edge) => edge.source === connection.source && edge.target === connection.target &&
         edge.sourceHandle === connection.sourceHandle && edge.targetHandle === connection.targetHandle);
       if (existing) {
-        void deleteElements({ edges: [existing] });
+        if (!isPatternChestWire(existing)) void deleteElements({ edges: [existing] });
         return;
       }
       // A trash card learns a resource the first time a wire is dropped on it, and keeps that port afterwards.
@@ -1523,9 +1523,13 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               edgeTypes={edgeTypes}
               onEdgesChange={onEdgesChange}
               connectionMode={ConnectionMode.Loose}
+              connectOnClick={false}
+              connectionDragThreshold={5}
               connectionLineComponent={ResourceConnectionLine}
               isValidConnection={validConnection}
-              onConnect={connect}
+              onConnect={(connection) => {
+                if (wireOrigin.current) connect(connection);
+              }}
               onConnectStart={(event, params) => {
                 wireOrigin.current =
                   params.nodeId && params.handleId
@@ -1538,7 +1542,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               }}
               onConnectEnd={(event, connectionState) => {
                 const dragOrigin = wireOrigin.current;
-                const point = "changedTouches" in event ? event.changedTouches[0] : event;
+                const point = event.type === "touchend" && "changedTouches" in event ? event.changedTouches[0]
+                  : event.type === "mouseup" && !("changedTouches" in event) ? event : undefined;
                 if (
                   point &&
                   wireStart.current &&
@@ -1803,7 +1808,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 boardRef.current?.classList.add(WIRING_BOARD_CLASS);
               }}
               onReconnectEnd={(event) => {
-                const point = "changedTouches" in event ? event.changedTouches[0] : event;
+                const point = event.type === "touchend" && "changedTouches" in event ? event.changedTouches[0]
+                  : event.type === "mouseup" && !("changedTouches" in event) ? event : undefined;
                 if (
                   point &&
                   wireStart.current &&

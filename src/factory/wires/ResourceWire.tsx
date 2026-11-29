@@ -24,7 +24,7 @@ import {
 } from "../../original/wire-drawing";
 import { useWireVisible } from "./WireVisibility";
 import { useWireRoutes, clearWaypoint } from "./routes";
-import { PART_BUILDER_PORT, CRAFTING_STATION_PORT, readPort, rateFactors, type Wire } from "./model";
+import { PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, isPatternChestWire, readPort, rateFactors, type Wire } from "./model";
 import { electricInput, electricOutput } from "../energy/power-devices";
 import { usePowerFlow } from "../energy/network-status";
 import { getPublishedNodeDetailLevel, NODE_DETAIL_FULL, subscribeNodeDetailLevel } from "../../original/node-detail";
@@ -364,7 +364,7 @@ export function ResourceConnectionLine(props: ConnectionLineComponentProps<Board
     getInternalNode,
   );
   const deleting =
-    snap &&
+    snap && !isPatternChestWire(snap.connection) &&
     getEdges().some(
       (edge) =>
         edge.source === snap.connection.source &&
@@ -390,6 +390,7 @@ export function ResourceConnectionLine(props: ConnectionLineComponentProps<Board
   // make the fluid container.
   const spawn =
     !valid && props.fromHandle.id !== CROP_FIELD_SOURCE &&
+    props.fromHandle.id !== PATTERN_CHEST_PORT && props.fromHandle.id !== PART_BUILDER_PORT &&
     (resource?.kind === "item" || resource?.kind === "fluid") &&
     !isPointOverCard({ x: props.toX, y: props.toY }, getNodes(), getInternalNode);
   const color = valid || spawn ? "#22c55e" : "#ef4444";
