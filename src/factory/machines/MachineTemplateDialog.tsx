@@ -42,23 +42,23 @@ const groups: ReadonlyArray<{ title: string; controls: ReadonlyArray<readonly [K
 const parameterLimits = new Map(groups.flatMap(({ controls }) =>
   controls.map(([key, label, min, max]) => [key, { label, min, max }] as const)));
 
-type ResizeTarget = { id: string; label: string; selector: string; width?: Key; height?: Key };
+type ResizeTarget = { id: string; label: string; selector: string; parent?: string; width?: Key; height?: Key };
 const fixedTargets: readonly ResizeTarget[] = [
   { id: "frame", label: "卡片外框", selector: ".cc-card", width: "cardWidth", height: "minHeight" },
-  { id: "header", label: "标题栏", selector: ".cc-head", height: "headerHeight" },
-  { id: "button", label: "菜单按钮", selector: '.cc-head .cc-key[data-glyph="menu"]', width: "headerButton", height: "headerButtonHeight" },
-  { id: "gear", label: "设置按钮", selector: '.cc-head .cc-key[data-glyph="gear"]', width: "headerButton", height: "headerButtonHeight" },
-  { id: "title", label: "标题", selector: ".cc-head .cc-name" },
-  { id: "power", label: "电压与电流", selector: ".energy-controls" },
-  { id: "input", label: "输入列", selector: '.cc-rail[data-side="input"]', width: "inputWidth" },
-  { id: "center", label: "中间设备区", selector: ".cc-pic", width: "centerWidth" },
-  { id: "output", label: "输出列", selector: '.cc-rail[data-side="output"]', width: "outputWidth" },
+  { id: "header", parent: "frame", label: "标题栏", selector: ".cc-head", height: "headerHeight" },
+  { id: "button", parent: "header", label: "菜单按钮", selector: '.cc-head .cc-key[data-glyph="menu"]', width: "headerButton", height: "headerButtonHeight" },
+  { id: "gear", parent: "header", label: "设置按钮", selector: '.cc-head .cc-key[data-glyph="gear"]', width: "headerButton", height: "headerButtonHeight" },
+  { id: "title", parent: "header", label: "标题", selector: ".cc-head .cc-name" },
+  { id: "power", parent: "header", label: "电压与电流", selector: ".energy-controls" },
+  { id: "input", parent: "frame", label: "输入列", selector: '.cc-rail[data-side="input"]', width: "inputWidth" },
+  { id: "center", parent: "frame", label: "中间设备区", selector: ".cc-pic", width: "centerWidth" },
+  { id: "output", parent: "frame", label: "输出列", selector: '.cc-rail[data-side="output"]', width: "outputWidth" },
 
-  { id: "art", label: "机器图", selector: ".cc-pic :is(.cc-art, .cc-machine, .base-machine-placeholder)", width: "machineArt", height: "machineArtHeight" },
-  { id: "count", label: "机器数量", selector: ".cc-pic .cc-count" },
-  { id: "status", label: "运行状态", selector: ".cc-pic .furnace-status" },
-  { id: "progress", label: "进度条", selector: ".furnace-progress", height: "progressHeight" },
-  { id: "energy", label: "电量条", selector: ".energy-bar", height: "energyHeight" },
+  { id: "art", parent: "center", label: "机器图", selector: ".cc-pic :is(.cc-art, .cc-machine, .base-machine-placeholder)", width: "machineArt", height: "machineArtHeight" },
+  { id: "count", parent: "center", label: "机器数量", selector: ".cc-pic .cc-count" },
+  { id: "status", parent: "center", label: "运行状态", selector: ".cc-pic .furnace-status" },
+  { id: "progress", parent: "center", label: "进度条", selector: ".furnace-progress", height: "progressHeight" },
+  { id: "energy", parent: "frame", label: "电量条", selector: ".energy-bar", height: "energyHeight" },
 ];
 const slotTargets: ResizeTarget[] = (["input", "output"] as const).flatMap((side) =>
   [1, 2, 3].flatMap((index) => {
@@ -67,15 +67,36 @@ const slotTargets: ResizeTarget[] = (["input", "output"] as const).flatMap((side
     const row = rail + " .machine-buffer-rows > .cc-row:nth-child(" + index + ")";
     const suffix = side + "-" + index;
     const firstInput = side === "input" && index === 1;
+    const id = firstInput ? "slot" : "slot-" + suffix;
     return [
-      { id: firstInput ? "slot" : "slot-" + suffix, label: sideName + "槽 " + index,
+      { id, parent: side, label: sideName + "槽 " + index,
         selector: index === 1 ? row + ", " + rail + " > .machine-recipe-picker" : row, height: "slotHeight" },
-      { id: firstInput ? "icon" : "icon-" + suffix, label: sideName + "槽 " + index + " 图标",
+      { id: firstInput ? "icon" : "icon-" + suffix, parent: id, label: "图标",
         selector: row + " .cc-icon", width: "slotIcon", height: "slotIconHeight" },
+      { id: "name-" + suffix, parent: id, label: "名称", selector: row + " .cc-pname" },
+      { id: "amount-" + suffix, parent: id, label: "数量或速率", selector: row + " .cc-num" },
     ] satisfies ResizeTarget[];
   }),
 );
 const resizeTargets = [...fixedTargets, ...slotTargets];
+const targetIndices = new Map(resizeTargets.map(({ id }, index) => [id, index]));
+const targetPaths = resizeTargets.map((target, index) => {
+  const path = [index];
+  for (let parent = target.parent; parent !== undefined;) {
+    const parentIndex = targetIndices.get(parent);
+    if (parentIndex === undefined) break;
+    path.unshift(parentIndex);
+    parent = resizeTargets[parentIndex].parent;
+  }
+  return path;
+});
+const targetOptions = resizeTargets.map((target, index) => ({ ...target, index, path: targetPaths[index] }))
+  .sort((a, b) => {
+    const firstDifference = a.path.findIndex((index, depth) => depth < b.path.length && b.path[depth] !== index);
+    return firstDifference < 0 ? a.path.length - b.path.length : a.path[firstDifference] - b.path[firstDifference];
+  });
+const optionLabel = ({ label, path }: typeof targetOptions[number]) =>
+  path.length > 1 ? "\u3000".repeat(path.length - 2) + "└ " + label : label;
 const slotPositions = slotTargets.map(({ selector, id }) =>
   selector.split(", ").map((part) =>
     ".machine-template-card " + part + " { translate: var(--machine-template-position-" + id + ", none); }").join("\n"),
@@ -241,12 +262,15 @@ function ParameterInput({ id, value, min, max, change }: {
   id: string; value: number; min: number; max: number; change: (value: number) => void;
 }) {
   const [draft, setDraft] = useState<string>();
+  useEffect(() => setDraft(undefined), [value]);
   return <input id={"template-" + id} type="number" min={min} max={max} value={draft ?? value}
     onBlur={() => setDraft(undefined)}
     onChange={(event) => {
       const number = event.currentTarget.valueAsNumber;
-      setDraft(event.currentTarget.value);
-      if (Number.isInteger(number) && number >= min && number <= max) change(number);
+      if (Number.isInteger(number) && number >= min && number <= max) {
+        setDraft(undefined);
+        change(number);
+      } else setDraft(event.currentTarget.value);
     }} />;
 }
 
@@ -425,22 +449,26 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
         event.clientY >= box.top && event.clientY <= box.bottom ? [{ index, bounds, element }] : [];
     });
     if (!candidates.length) return;
-    const selected = candidates.find(({ index }) => index === resizeIndex);
-    const children = selected ? candidates.filter(({ element }) =>
-      element !== selected.element && selected.element.contains(element)) : [];
-    const direct = children.find(({ element }) => !children.some((parent) =>
-      parent.element !== element && parent.element.contains(element)));
-    const clicked = direct ?? candidates.at(-1)!;
-    const moving = selected && selected.index !== 0 ? selected : clicked;
-    const movingTarget = resizeTargets[moving.index];
+    const deepest = candidates.reduce((best, candidate) => {
+      const depth = targetPaths[candidate.index].length, bestDepth = targetPaths[best.index].length;
+      if (depth !== bestDepth) return depth > bestDepth ? candidate : best;
+      return candidate.bounds.width * candidate.bounds.height < best.bounds.width * best.bounds.height ? candidate : best;
+    });
+    const path = targetPaths[deepest.index];
+    const selectedDepth = path.indexOf(resizeIndex);
+    const clickIndex = path[Math.min(path.length - 1, Math.max(1, selectedDepth + 1))];
+    const movingIndex = selectedDepth > 0 ? resizeIndex : clickIndex;
+    const movingTarget = resizeTargets[movingIndex];
+    const movingBounds = boundsOf(root, movingTarget.selector);
+    if (!movingBounds) return;
     const references = resizeTargets.flatMap((other) => {
       const box = alignmentReference(root, movingTarget, other);
       return box ? [box] : [];
     });
     event.currentTarget.setPointerCapture(event.pointerId);
     move.current = { pointer: event.pointerId, origin: { x: event.clientX, y: event.clientY },
-      offset: offsets[movingTarget.id] ?? zero, index: moving.index, clickIndex: clicked.index,
-      bounds: moving.bounds, references, moving: false };
+      offset: offsets[movingTarget.id] ?? zero, index: movingIndex, clickIndex,
+      bounds: movingBounds, references, moving: false };
   };
 
   const updateMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -497,7 +525,14 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
 
   return createPortal(
     <dialog ref={dialog} className="machine-template-dialog" role="dialog" aria-labelledby="machine-template-title"
-      onKeyDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (!event.ctrlKey || event.altKey || event.isComposing) return;
+        const key = event.key.toLowerCase();
+        if (key !== "z" && key !== "y") return;
+        event.preventDefault();
+        restore(key === "y" || event.shiftKey);
+      }}
       onKeyUp={(event) => event.stopPropagation()}
       onCancel={(event) => { event.preventDefault(); dismiss(); }}>
       <style>{slotPositions}</style>
@@ -548,7 +583,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
             <label><input type="checkbox" checked={selected} onChange={(event) => setSelected(event.currentTarget.checked)} />选中</label>
             <label>拖拽调整 <select value={glance ? 0 : resizeIndex} disabled={glance}
               onChange={(event) => selectTarget(Number(event.currentTarget.value))}>
-              {resizeTargets.map(({ label }, index) => <option value={index} key={label}>{label}</option>)}
+              {targetOptions.map((option) => <option value={option.index} key={option.id}>{optionLabel(option)}</option>)}
             </select></label>
             <label><input type="checkbox" checked={glance} onChange={(event) => { setGlance(event.currentTarget.checked); setGuide({}); }} />缩略图</label>
           </div>
@@ -556,8 +591,8 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
             <label>对齐到 <select value={referenceIndex} onChange={(event) => {
               setReferenceIndex(Number(event.currentTarget.value)); setGuide({});
             }}>
-              {resizeTargets.map(({ id, label }, index) =>
-                id !== target.id && <option value={index} key={id}>{label}</option>)}
+              {targetOptions.map((option) => option.id !== target.id &&
+                <option value={option.index} key={option.id}>{optionLabel(option)}</option>)}
             </select></label>
             <div className="machine-template-align" role="group" aria-label="水平对齐">
               {["左", "水平居中", "右"].map((label, index) =>
