@@ -27,7 +27,6 @@ export function MachineTemplateLayoutCode({ target, label, empty, code, update, 
 
   return <section className="machine-template-code" aria-label="卡片代码">
     <div className="machine-template-actions">
-      <strong>卡片代码</strong>
       <button type="button" aria-pressed={mode === "css"} onClick={() => setMode("css")}>实时样式 CSS</button>
       <button type="button" aria-pressed={mode === "layout"} onClick={() => setMode("layout")}>布局代码 JSON</button>
       <button type="button" aria-pressed={mode === "source"} onClick={() => setMode("source")}>组件源码</button>
