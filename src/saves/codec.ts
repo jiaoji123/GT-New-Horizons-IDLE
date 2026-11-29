@@ -130,6 +130,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               powerDevice: node.data.powerDevice,
               nonRecipe: node.data.nonRecipe,
               nonRecipePaused: node.data.nonRecipePaused,
+              pinnedSettings: node.data.pinnedSettings,
               powerShutdown: node.data.powerShutdown,
               boiler: node.data.boiler,
               boilerFuel: node.data.boilerFuel,
