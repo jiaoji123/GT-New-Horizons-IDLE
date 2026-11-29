@@ -1,3 +1,4 @@
+import type { RecipeAnswer } from "../../recipes/types";
 import { GameMenu } from "../../app/shell/GameMenu";
 import { createBreedingField } from "../agriculture/breeding/core";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, cropLinkAllowed, cropManagerDevice, cropManagerDevices, createCropManager, isCropFieldWire } from "../agriculture/breeding/crop-manager";
@@ -73,7 +74,7 @@ import {
 import { useMachineCatalog } from "../machines/useMachineCatalog";
 import { PART_BUILDER, STENCIL_TABLE } from "../../recipes/tinkers/tinkers-stations";
 import { TOOL_FORGE, TOOL_STATION, tinkersStationLabel } from "../../recipes/tinkers/assembly";
-import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, machineProfile } from "../machines/machine-recipes";
+import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, createMachineRecipe, machineProfile } from "../machines/machine-recipes";
 import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
 import { MachineCard, type MachineNode } from "../machines/MachineCard";
 import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
@@ -1335,6 +1336,30 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     setBoardNotice(`已提交 ${submittedCopies} 台设备${failures.length ? `，${failures.length} 张卡片待处理：${failures[0]}` : ""}`);
     closeDebug();
   };
+  const addMachineTemplate = () => {
+    if (guest || !debugMode) return;
+    const id = crypto.randomUUID();
+    const itemId = "gregtech:gt.blockmachines@301";
+    addPlacedCard({
+      id, type: "machine", position: { x: 0, y: 0 }, ...boardField(),
+      data: { title: "标准模板 · 基础打粉机", machineItemId: itemId },
+    });
+    closeDebug();
+    const query = new URLSearchParams({
+      map: "Macerator", maxTier: "LV", machineItemId: itemId, limit: "24",
+      clauses: JSON.stringify([{ id: "minecraft:cobblestone", kind: "item", role: "takes" }]),
+    });
+    void fetch("/api/recipes?" + query).then(async (response) => {
+      if (!response.ok) throw new Error("无法读取模板配方");
+      const { recipes } = await response.json() as RecipeAnswer;
+      const recipe = recipes.find((entry) => entry.eut > 0 && entry.inputs.length === 1 &&
+        entry.inputs[0].id === "minecraft:cobblestone" && entry.outputs.length > 0);
+      if (!recipe) throw new Error("缺少模板配方");
+      setNodes((current) => current.map((node) => node.id === id && node.type === "machine" && !node.data.machineRecipe
+        ? { ...node, data: { ...node.data, machineRecipe: createMachineRecipe(recipe) } }
+        : node));
+    }).catch(() => setBoardNotice("已放置标准模板卡，请用加号手动选择配方"));
+  };
   const arrangeVisible = () => {
     if (canvasLocked || arrangeJob.current || !window.confirm("重新整理当前画布？卡片位置和连线转折点将重新计算。")) return;
     const fail = (reason: string) => {
@@ -2060,6 +2085,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   </button>}
                   {!guest && debugMode && <button type="button" onClick={submitBlueprints}>
                     一键提交画布设备
+                  </button>}
+                  {!guest && debugMode && <button type="button" onClick={addMachineTemplate}>
+                    ＋ 普通机器标准模板
                   </button>}
                   <AddCardMenu
                     label="＋ 添加机器卡片"
