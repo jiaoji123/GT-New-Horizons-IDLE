@@ -621,6 +621,8 @@ export function MachineTemplateEditor() {
   const preview = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<{ id: string; props: AppearanceMap[string] }>();
   const [resizeIndex, setResizeIndex] = useState(0);
+  const [hasSelection, setHasSelection] = useState(true);
+  const blankClick = useRef<{ pointer: number; origin: Point }>();
   const [expanded, setExpanded] = useState(() => new Set(layerChildren.keys()));
   const [codeJump, setCodeJump] = useState(0);
   const [referenceIndex, setReferenceIndex] = useState(0);
@@ -713,6 +715,7 @@ export function MachineTemplateEditor() {
   };
   const selectTarget = (index: number) => {
     setCodeJump((current) => current + 1);
+    setHasSelection(true);
     setResizeIndex(index);
     setExpanded((current) => new Set([...current, ...targetPaths[index].slice(0, -1).map((ancestor) => resizeTargets[ancestor].id)]));
     setReferenceIndex(0);
@@ -828,9 +831,10 @@ export function MachineTemplateEditor() {
   };
   const startMove = (event: PointerEvent<HTMLDivElement>) => {
     const root = preview.current;
-    if (!root || glance || move.current || event.button !== 0 ||
+    if (!root || move.current || event.button !== 0 ||
       (event.target as HTMLElement).closest(".machine-template-handle")) return;
-    const candidates = resizeTargets.flatMap((candidate, index) => {
+    blankClick.current = undefined;
+    const candidates = (glance ? resizeTargets.slice(0, 1) : resizeTargets).flatMap((candidate, index) => {
       const element = root.querySelector(candidate.selector);
       const bounds = boundsOf(root, candidate.selector);
       const box = element?.getBoundingClientRect();
@@ -838,14 +842,17 @@ export function MachineTemplateEditor() {
       return element && bounds && box && event.clientX >= box.left && event.clientX <= box.right &&
         event.clientY >= box.top - padding && event.clientY <= box.bottom + padding ? [{ index, bounds }] : [];
     });
-    if (!candidates.length) return;
+    if (!candidates.length) {
+      blankClick.current = { pointer: event.pointerId, origin: { x: event.clientX, y: event.clientY } };
+      return;
+    }
     const deepest = candidates.reduce((best, candidate) => {
       const depth = targetPaths[candidate.index].length, bestDepth = targetPaths[best.index].length;
       if (depth !== bestDepth) return depth > bestDepth ? candidate : best;
       return candidate.bounds.width * candidate.bounds.height < best.bounds.width * best.bounds.height ? candidate : best;
     });
     const path = targetPaths[deepest.index];
-    const selectedDepth = path.indexOf(resizeIndex);
+    const selectedDepth = hasSelection ? path.indexOf(resizeIndex) : -1;
     const clickIndex = path[Math.min(path.length - 1, Math.max(1, selectedDepth + 1))];
     const movingIndex = selectedDepth > 0 ? resizeIndex : clickIndex;
     const movingTarget = resizeTargets[movingIndex];
@@ -892,6 +899,15 @@ export function MachineTemplateEditor() {
   };
 
   const endMove = (event: PointerEvent<HTMLDivElement>) => {
+    const blank = blankClick.current;
+    if (blank?.pointer === event.pointerId) {
+      blankClick.current = undefined;
+      if (event.type === "pointerup" && Math.hypot(event.clientX - blank.origin.x, event.clientY - blank.origin.y) < 5) {
+        setHasSelection(false);
+        setSelected(false);
+        setGuide({});
+      }
+    }
     if (panGesture.current?.pointer === event.pointerId) {
       panGesture.current = undefined;
       setPanning(false);
@@ -1039,7 +1055,7 @@ export function MachineTemplateEditor() {
           <div className="machine-template-actions">
             <ToolButton icon={Magnet} label="吸附参考线" shortcut="拖动时按 Alt 临时关闭"
               pressed={snap} action={() => setSnap((current) => !current)} />
-            <label>对齐到 <select value={referenceIndex} disabled={target.id === "frame"} onChange={(event) => {
+            <label>对齐到 <select value={referenceIndex} disabled={!hasSelection || target.id === "frame"} onChange={(event) => {
               setReferenceIndex(Number(event.currentTarget.value)); setGuide({});
             }}>
               {targetOptions.map((option) => option.id !== target.id &&
@@ -1047,11 +1063,11 @@ export function MachineTemplateEditor() {
             </select></label>
             <div className="machine-template-align" role="group" aria-label="水平对齐">
               {horizontalAlignment.map(({ label, icon }, index) =>
-                <ToolButton key={label} icon={icon} label={label} disabled={target.id === "frame"} action={() => align("x", marks[index])} />)}
+                <ToolButton key={label} icon={icon} label={label} disabled={!hasSelection || target.id === "frame"} action={() => align("x", marks[index])} />)}
             </div>
             <div className="machine-template-align" role="group" aria-label="垂直对齐">
               {verticalAlignment.map(({ label, icon }, index) =>
-                <ToolButton key={label} icon={icon} label={label} disabled={target.id === "frame"} action={() => align("y", marks[index])} />)}
+                <ToolButton key={label} icon={icon} label={label} disabled={!hasSelection || target.id === "frame"} action={() => align("y", marks[index])} />)}
             </div>
           </div>
       </nav>
@@ -1063,7 +1079,7 @@ export function MachineTemplateEditor() {
         <nav ref={layersPanel} className="machine-template-layers machine-template-panel"
           data-collapsed={collapsed.layers || undefined} aria-label="图层树">
           <PanelTitle icon={Layers} label="图层" collapsed={collapsed.layers} toggle={() => togglePanel("layers")} />
-          {!collapsed.layers && <div className="machine-template-panel-body">{glance ? <button type="button" className="machine-template-layer-select" aria-current="true"
+          {!collapsed.layers && <div className="machine-template-panel-body">{glance ? <button type="button" className="machine-template-layer-select" aria-current={hasSelection}
             onClick={() => selectTarget(0)}>卡片缩略图</button> :
             <>
             <div className="machine-template-layer-search">
@@ -1073,7 +1089,7 @@ export function MachineTemplateEditor() {
               {layerQuery && <ToolButton icon={X} label="清除图层搜索" action={() => setLayerQuery("")} />}
             </div>
             {visibleLayers?.size === 0 ? <p className="machine-template-layer-empty">没有匹配的图层</p> :
-            <LayerList parent="" current={resizeIndex} expanded={expanded} visible={visibleLayers} select={selectTarget} toggle={(id) => {
+            <LayerList parent="" current={hasSelection ? resizeIndex : -1} expanded={expanded} visible={visibleLayers} select={selectTarget} toggle={(id) => {
               setExpanded((current) => {
                 const next = new Set(current);
                 if (next.has(id)) next.delete(id);
@@ -1087,7 +1103,7 @@ export function MachineTemplateEditor() {
         <div ref={propertiesPanel} className="machine-template-controls machine-template-panel"
           data-collapsed={collapsed.properties || undefined}>
           <PanelTitle icon={SlidersHorizontal} label="属性" collapsed={collapsed.properties} toggle={() => togglePanel("properties")} />
-          {!collapsed.properties && <div className="machine-template-panel-body"><table aria-label="当前控件属性">
+          {!collapsed.properties && hasSelection && <div className="machine-template-panel-body"><table aria-label="当前控件属性">
             <tbody>
               <tr><th colSpan={2} scope="rowgroup">{target.label}的外观</th></tr>
               {isIcon && <tr><td colSpan={2}><label><input type="checkbox" checked={aspectLock}
@@ -1151,7 +1167,8 @@ export function MachineTemplateEditor() {
             tabIndex={0} aria-label="卡片预览画布" data-tool={tool === "pan" || spacePan ? "pan" : "select"}
             data-panning={panning || undefined} onPointerDownCapture={startPan}
             onPointerDown={startMove} onPointerMove={updateMove} onPointerUp={endMove}
-            onPointerCancel={endMove} onLostPointerCapture={endMove}>
+            onPointerCancel={endMove} onLostPointerCapture={endMove}
+            onPointerLeave={() => { blankClick.current = undefined; }}>
             <div className="machine-template-card" ref={preview} style={{
               zoom, left: camera.x / zoom, top: camera.y / zoom, "--editor-handle-size": (9 / zoom) + "px", "--editor-handle-outline": (1 / zoom) + "px",
             } as CSSProperties}>
@@ -1160,9 +1177,9 @@ export function MachineTemplateEditor() {
                   dragging={false} zIndex={0} selectable={false} deletable={false} draggable={false}
                   isConnectable={false} positionAbsoluteX={0} positionAbsoluteY={0} />
               </ReactFlowProvider></div>
-              <ResizeControls key={target.id} preview={preview} target={target}
+              {hasSelection && <ResizeControls key={target.id} preview={preview} target={target}
                 settings={settings} change={change} offset={offset} translate={translate} guide={guide}
-                begin={begin} finish={finish} locked={lockRatio} />
+                begin={begin} finish={finish} locked={lockRatio} />}
             </div>
           </div>
           </MachineTemplateViewport>

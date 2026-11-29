@@ -239,11 +239,11 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
       onSubmit={(event) => {
         event.preventDefault();
         const position = Number(menu.input);
-        if (!menu.input.trim() || !Number.isFinite(position)) return;
+        if (!menu.input.trim() || !Number.isInteger(position)) return;
         moveGuide(menu.id, position);
         setMenu(undefined);
       }}>
-      <label>位置（px）<input type="number" step="any" required autoFocus value={menu.input}
+      <label>位置（px）<input type="number" step="1" required autoFocus value={menu.input}
         onFocus={(event) => event.currentTarget.select()}
         onChange={(event) => setMenu({ ...menu, input: event.currentTarget.value })} /></label>
       <div><button type="submit">应用</button><button type="button" onClick={() => removeGuide(menu.id)}>删除标线</button></div>
