@@ -12,7 +12,7 @@ import type { BoardNode } from "../board/node-types";
 import { plantDefinition } from "../agriculture/definitions";
 import { hasPlantDefinition } from "../agriculture/definitions";
 import { harvestDevice } from "../agriculture/harvest-devices";
-import { WATER_ID, waterRate } from "../resource-cards/water/water-core";
+import { WATER_ID, WATER_PER_SECOND } from "../resource-cards/water/water-core";
 import { readPort, type Wire } from "../wires/model";
 
 /** Items and fluids a packed card buffers for one resource, in its own units. */
@@ -164,7 +164,7 @@ function collect(nodes: readonly BoardNode[], totals: Totals, simulation: boolea
       continue;
     }
     if (node.type === "water") {
-      addTotal(totals.produced, "fluid", WATER_ID, node.data.water.paused ? 0 : waterRate(node.data.water));
+      addTotal(totals.produced, "fluid", WATER_ID, node.data.water.paused ? 0 : WATER_PER_SECOND);
       continue;
     }
     if (node.type === "plant") {

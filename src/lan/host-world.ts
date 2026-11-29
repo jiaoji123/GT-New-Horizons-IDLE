@@ -14,8 +14,6 @@ import { getPowerStructureArt } from "../factory/power/structure-art";
 import { configureSource, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { installWireTransport, refundRemovedWirePipes, validWirePower } from "../factory/wires/transport-devices";
-import { setPlannerSetting } from "../factory/power/source-settings";
-import { WATER_SETTINGS } from "../factory/resource-cards/water/water-core";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
 import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
 import { removeSharedRecipe } from "../factory/machines/remove-shared-recipe";
@@ -445,11 +443,6 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "nonrecipe-setting": {
       const node = find(command.id);
       if (typeof command.key !== "string" || typeof command.value !== "string") break;
-      if (node?.type === "water") {
-        const info = setPlannerSetting({ ...WATER_SETTINGS, settings: node.data.water.settings }, command.key, command.value);
-        if (!info) break;
-        return replace({ ...node, data: { ...node.data, water: { ...node.data.water, settings: info.settings } } });
-      }
       if (node?.type !== "machine" || !node.data.nonRecipe) break;
       const next = configureSource(node.data, command.key, command.value);
       if (!next) break;

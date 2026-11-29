@@ -1,10 +1,6 @@
 import type { MachinePayments } from "../../machines/machine-payments";
-import { anchorOf, type MenuAnchor } from "../../../items/board-menu/MenuPortal";
-import { LanGuestActions } from "../../../lan/guest-actions";
-import { SourceSettings } from "../../power/SourceSettings";
-import { setPlannerSetting } from "../../power/source-settings";
-import { memo, useContext, useEffect, useState } from "react";
-import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
+import { memo, useEffect, useState } from "react";
+import type { Node, NodeProps } from "@xyflow/react";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { loadResource } from "../../machines/useMachinePicture";
 import { ResourceArt } from "../../../items/ResourceArt";
@@ -14,8 +10,7 @@ import { LookupRow, type LookupHandlers } from "../../../recipes/browser/LookupR
 import { portId } from "../../wires/model";
 import {
   WATER_ID,
-  WATER_SETTINGS,
-  waterRate,
+  WATER_PER_SECOND,
   WATER_SLOT_CAPACITY,
   isWaterFull,
   type WaterState,
@@ -39,10 +34,7 @@ const outputHandlers: LookupHandlers = {
  * laid out like the oil field, without a collect button.
  */
 export const WaterCard = memo(function WaterCard({ id, data, selected }: NodeProps<WaterNode>) {
-  const [settings, setSettings] = useState<MenuAnchor>();
-  const { getNode, updateNodeData } = useReactFlow<WaterNode>();
-  const guest = useContext(LanGuestActions);
-  const rate = waterRate(data.water);
+  const rate = WATER_PER_SECOND;
   const [resource, setResource] = useState<IndexedResource>({
     id: WATER_ID,
     kind: "fluid",
@@ -77,9 +69,6 @@ export const WaterCard = memo(function WaterCard({ id, data, selected }: NodePro
           aria-label="集水器操作"
           onClick={(e) => openCardActions(id, e.currentTarget)}
         />
-        <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="机器设置"
-          data-menu-anchor="" aria-expanded={!!settings}
-          onClick={(event) => setSettings(settings ? undefined : anchorOf(event.currentTarget))} />
         <div className="cc-name">{data.title}</div>
       </div>
       <div className="cc-pic">
@@ -116,20 +105,9 @@ export const WaterCard = memo(function WaterCard({ id, data, selected }: NodePro
       <div className="water-status nodrag">
         <span>
           自动产水 · {rate.toLocaleString()} L/s ·{" "}
-          {data.water.paused ? "已关闭" : full ? "输出槽已满" : rate ? "产水中" : "停止产水"}
+          {data.water.paused ? "已关闭" : full ? "输出槽已满" : "产水中"}
         </span>
       </div>
-      {settings && <SourceSettings anchor={settings} info={{ ...WATER_SETTINGS, settings: data.water.settings }}
-        onClose={() => setSettings(undefined)} onChange={(key, value) => {
-          if (guest) {
-            guest({ type: "nonrecipe-setting", id, key, value });
-            return;
-          }
-          const current = getNode(id);
-          if (!current) return;
-          const next = setPlannerSetting({ ...WATER_SETTINGS, settings: current.data.water.settings }, key, value);
-          if (next) updateNodeData(id, { water: { ...current.data.water, settings: next.settings } });
-        }} />}
       <div
         className="cc-glance"
         data-node-detail="glance"
