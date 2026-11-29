@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
 import { defaultEnergy } from "../energy/model";
+import { MachineTemplateViewport } from "./MachineTemplateViewport";
 import { MachineTemplateLayoutCode } from "./MachineTemplateLayoutCode";
 import { appearanceCss, appearanceFields, readAppearance, type AppearanceMap } from "./template-appearance";
 import { MachineCard, type MachineNode } from "./MachineCard";
@@ -591,7 +592,14 @@ export function MachineTemplateEditor() {
   const [scenario, setScenario] = useState<Scenario>("waiting");
   const [selected, setSelected] = useState(false);
   const [glance, setGlance] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, updateMessage] = useState<{ id: number; text: string }>();
+  const messageId = useRef(0);
+  const setMessage = (text: string) => updateMessage(text ? { id: ++messageId.current, text } : undefined);
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => updateMessage(undefined), 3400);
+    return () => window.clearTimeout(timer);
+  }, [message]);
   const display = useStackDisplay(sampleStacks);
   useEffect(() => {
     const element = stage.current;
@@ -882,7 +890,8 @@ export function MachineTemplateEditor() {
         <strong id="machine-template-title">FZGTNH 卡片编辑器 · 普通机器</strong>
         <a href={import.meta.env.BASE_URL}>打开游戏</a>
       </header>
-      <nav aria-label="编辑操作" className="machine-template-menu">\n          <div className="machine-template-actions">
+      <nav aria-label="编辑操作" className="machine-template-menu">
+          <div className="machine-template-actions">
             <label>示例状态 <select value={scenario} onChange={(event) => { setScenario(event.currentTarget.value as Scenario); setGuide({}); }}>
               {scenarios.map(([id, name]) => <option value={id} key={id}>{name}</option>)}
             </select></label>
@@ -919,7 +928,6 @@ export function MachineTemplateEditor() {
             </div>
           </div>
       </nav>
-      {message && <output className="machine-template-notice" role="status">{message}</output>}
       <div className="machine-template-layout" style={{
         "--editor-layers-width": (collapsed.layers ? 34 : layersWidth) + "px",
         "--editor-properties-width": (collapsed.properties ? 34 : propertyWidth) + "px",
@@ -1003,6 +1011,7 @@ export function MachineTemplateEditor() {
         </div>
         <div className="machine-template-center" ref={centerPanel}>
         <section className="machine-template-example" aria-label="机器实时预览">
+          <MachineTemplateViewport stage={stage} card={preview} zoom={zoom} message={message}>
           <div ref={stage} className="machine-template-stage" data-template-glance={glance || undefined} style={style}
             onPointerDown={startMove} onPointerMove={updateMove} onPointerUp={endMove}
             onPointerCancel={endMove} onLostPointerCapture={endMove}>
@@ -1019,6 +1028,7 @@ export function MachineTemplateEditor() {
                 begin={begin} finish={finish} locked={lockRatio} />
             </div>
           </div>
+          </MachineTemplateViewport>
         </section>
         <PanelDivider axis="y" reverse label="代码区" disabled={collapsed.code} size={() => codePanel.current?.offsetHeight ?? codeHeight}
           resize={(value) => setCodeHeight(Math.max(100, Math.min((centerPanel.current?.clientHeight ?? 600) - 100, value)))} />
