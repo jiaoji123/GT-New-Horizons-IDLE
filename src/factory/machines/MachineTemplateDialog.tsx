@@ -6,9 +6,10 @@ import type { Recipe, ResourceAmount } from "../../recipes/types";
 import { defaultEnergy } from "../energy/model";
 import { MachineCard, type MachineNode } from "./MachineCard";
 import { createMachineRecipe, machineOutputCapacity, machineSlotKey } from "./machine-recipes";
-import defaults from "./machine-template-defaults.json";
+import templateDefaults from "./machine-template-defaults.json";
 import "./machine-template.css";
 
+const { offsets: defaultOffsets, ...defaults } = templateDefaults;
 type Settings = typeof defaults;
 type Key = keyof Settings;
 const groups: ReadonlyArray<{ title: string; controls: ReadonlyArray<readonly [Key, string, number, number]> }> = [
@@ -17,7 +18,7 @@ const groups: ReadonlyArray<{ title: string; controls: ReadonlyArray<readonly [K
     ["cardPadding", "水平内边距", 0, 32], ["borderWidth", "边框宽度", 0, 8], ["selectionWidth", "选中描边", 0, 12],
   ] },
   { title: "标题栏", controls: [
-    ["headerHeight", "高度", 20, 90], ["headerButton", "按钮尺寸", 12, 48],
+    ["headerHeight", "高度", 20, 90], ["headerButton", "按钮宽度", 12, 48], ["headerButtonHeight", "按钮高度", 12, 48],
     ["headerGap", "按钮间距", 0, 24], ["titleSize", "标题字号", 7, 28],
   ] },
   { title: "三列", controls: [
@@ -25,11 +26,11 @@ const groups: ReadonlyArray<{ title: string; controls: ReadonlyArray<readonly [K
     ["outputWidth", "输出列宽度", 30, 400], ["columnGap", "列间距", 0, 36],
   ] },
   { title: "资源槽", controls: [
-    ["slotHeight", "槽位高度", 16, 90], ["slotIcon", "图标尺寸", 8, 64],
+    ["slotHeight", "槽位高度", 16, 90], ["slotIcon", "图标宽度", 8, 64], ["slotIconHeight", "图标高度", 8, 64],
     ["slotGap", "上下间距", 0, 30], ["slotName", "名称字号", 6, 24], ["slotCount", "读数字号", 6, 28],
   ] },
   { title: "设备区", controls: [
-    ["machineArt", "机器图尺寸", 16, 240], ["machineCount", "数量字号", 6, 32],
+    ["machineArt", "机器图宽度", 16, 240], ["machineArtHeight", "机器图高度", 16, 240], ["machineCount", "数量字号", 6, 32],
     ["progressHeight", "进度条高度", 8, 60], ["statusGap", "状态行间距", 0, 24],
   ] },
   { title: "电量与缩略图", controls: [
@@ -42,92 +43,171 @@ const parameterLimits = new Map(groups.flatMap(({ controls }) =>
   controls.map(([key, label, min, max]) => [key, { label, min, max }] as const)));
 
 const resizeTargets = [
-  { label: "卡片外框", selector: ".cc-card", width: "cardWidth", height: "minHeight" },
-  { label: "标题栏", selector: ".cc-head", height: "headerHeight" },
-  { label: "菜单按钮", selector: ".cc-head .cc-key", width: "headerButton", height: "headerButton" },
-  { label: "输入列", selector: '.cc-rail[data-side="input"]', width: "inputWidth" },
-  { label: "中间设备区", selector: ".cc-pic", width: "centerWidth" },
-  { label: "输出列", selector: '.cc-rail[data-side="output"]', width: "outputWidth" },
-  { label: "资源槽", selector: ".machine-buffer-rows .cc-row, .cc-rail .base-empty-port", height: "slotHeight" },
-  { label: "资源槽图标", selector: '.cc-rail[data-side="input"] .cc-icon', width: "slotIcon", height: "slotIcon" },
-  { label: "机器图", selector: ".cc-pic :is(.cc-art, .cc-machine, .base-machine-placeholder)", width: "machineArt", height: "machineArt" },
-  { label: "进度条", selector: ".furnace-progress", height: "progressHeight" },
-  { label: "电量条", selector: ".energy-bar", height: "energyHeight" },
-] as const satisfies ReadonlyArray<{ label: string; selector: string; width?: Key; height?: Key }>;
-type ResizeTarget = { selector: string; width?: Key; height?: Key };
+  { id: "frame", label: "卡片外框", selector: ".cc-card", width: "cardWidth", height: "minHeight" },
+  { id: "header", label: "标题栏", selector: ".cc-head", height: "headerHeight" },
+  { id: "button", label: "菜单按钮", selector: ".cc-head .cc-key", width: "headerButton", height: "headerButtonHeight" },
+  { id: "input", label: "输入列", selector: '.cc-rail[data-side="input"]', width: "inputWidth" },
+  { id: "center", label: "中间设备区", selector: ".cc-pic", width: "centerWidth" },
+  { id: "output", label: "输出列", selector: '.cc-rail[data-side="output"]', width: "outputWidth" },
+  { id: "slot", label: "资源槽", selector: ".machine-buffer-rows .cc-row, .cc-rail .base-empty-port", height: "slotHeight" },
+  { id: "icon", label: "资源槽图标", selector: '.cc-rail[data-side="input"] .cc-icon', width: "slotIcon", height: "slotIconHeight" },
+  { id: "art", label: "机器图", selector: ".cc-pic :is(.cc-art, .cc-machine, .base-machine-placeholder)", width: "machineArt", height: "machineArtHeight" },
+  { id: "progress", label: "进度条", selector: ".furnace-progress", height: "progressHeight" },
+  { id: "energy", label: "电量条", selector: ".energy-bar", height: "energyHeight" },
+] as const satisfies ReadonlyArray<{ id: string; label: string; selector: string; width?: Key; height?: Key }>;
+type ResizeTarget = { id: typeof resizeTargets[number]["id"]; selector: string; width?: Key; height?: Key };
 type Bounds = { left: number; top: number; width: number; height: number };
+type Point = { x: number; y: number };
+type Offsets = Partial<Record<ResizeTarget["id"], Point>>;
+type Axis = keyof Point;
+type Mark = 0 | 0.5 | 1;
+type Guides = Partial<Point>;
+const marks: readonly Mark[] = [0, 0.5, 1];
+const zero = { x: 0, y: 0 };
+const handleNames = ["左上", "顶部", "右上", "左侧", "", "右侧", "左下", "底部", "右下"];
 
-function ResizeControls({ preview, target, settings, change }: {
+function edge(bounds: Bounds, axis: Axis, mark: Mark) {
+  return axis === "x" ? bounds.left + bounds.width * mark : bounds.top + bounds.height * mark;
+}
+
+function boundsOf(root: HTMLElement, selector: string) {
+  const element = root.querySelector<HTMLElement>(selector);
+  if (!element) return;
+  const box = element.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const origin = root.getBoundingClientRect();
+  return { left: box.left - origin.left, top: box.top - origin.top, width: box.width, height: box.height };
+}
+
+function alignmentReference(root: HTMLElement, target: ResizeTarget, candidate: ResizeTarget) {
+  const source = root.querySelector(target.selector), other = root.querySelector(candidate.selector);
+  return source && other && !source.contains(other) ? boundsOf(root, candidate.selector) : undefined;
+}
+
+function closestGuide(bounds: Bounds, others: Bounds[], axis: Axis) {
+  let distance = 4;
+  let guide: number | undefined;
+  for (const other of others) {
+    for (const mark of marks) {
+      for (const otherMark of marks) {
+        const position = edge(other, axis, otherMark);
+        const difference = Math.abs(edge(bounds, axis, mark) - position);
+        if (difference < distance) {
+          distance = difference;
+          guide = position;
+        }
+      }
+    }
+  }
+  return guide;
+}
+
+function ResizeControls({ preview, target, settings, change, offset, translate, guide }: {
   preview: RefObject<HTMLDivElement | null>; target: ResizeTarget;
-  settings: Settings; change: (key: Key, value: number) => void;
+  settings: Settings; change: (patch: Partial<Settings>) => void;
+  offset: Point; translate: (value: Point) => void; guide: Guides;
 }) {
   const [bounds, setBounds] = useState<Bounds>();
-  const drag = useRef<{ pointer: number; key: Key; axis: "x" | "y"; origin: number; start: number }>();
+  const [nearby, setNearby] = useState<Guides>({});
+  const drag = useRef<{ pointer: number; index: number; origin: Point; values: Settings; anchor: Guides }>();
+  const anchorPending = useRef(false);
 
   useLayoutEffect(() => {
     const root = preview.current;
-    const element = root?.querySelector<HTMLElement>(target.selector);
-    if (!root || !element) {
-      setBounds(undefined);
-      return;
-    }
+    if (!root) return;
     const measure = () => {
-      const box = element.getBoundingClientRect();
-      if (!box.width || !box.height) {
-        setBounds(undefined);
-        return;
-      }
-      const origin = root.getBoundingClientRect();
-      const next = { left: box.left - origin.left, top: box.top - origin.top, width: box.width, height: box.height };
-      setBounds((current) => current && current.left === next.left && current.top === next.top &&
-        current.width === next.width && current.height === next.height ? current : next);
+      const next = boundsOf(root, target.selector);
+      setBounds((current) => current?.left === next?.left && current?.top === next?.top &&
+        current?.width === next?.width && current?.height === next?.height ? current : next);
+      if (!next || !drag.current) return;
+      const references = resizeTargets.flatMap((other) => {
+        const box = alignmentReference(root, target, other);
+        return box ? [box] : [];
+      });
+      const x = closestGuide(next, references, "x"), y = closestGuide(next, references, "y");
+      setNearby((current) => current.x === x && current.y === y ? current : { x, y });
     };
+
+    if (anchorPending.current && drag.current && target.id !== "frame") {
+      anchorPending.current = false;
+      const next = boundsOf(root, target.selector);
+      const { anchor } = drag.current;
+      if (next) {
+        const x = anchor.x === undefined ? offset.x : offset.x + Math.round(anchor.x - edge(next, "x", 1));
+        const y = anchor.y === undefined ? offset.y : offset.y + Math.round(anchor.y - edge(next, "y", 1));
+        if (x !== offset.x || y !== offset.y) translate({ x, y });
+      }
+    }
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(root);
-    observer.observe(element);
+    const element = root.querySelector(target.selector);
+    if (element && element !== root) observer.observe(element);
     return () => observer.disconnect();
   });
 
   if (!bounds) return null;
-  const handles = [
-    { key: target.width, axis: "x", left: bounds.width, top: bounds.height / 2 },
-    { key: target.height, axis: "y", left: bounds.width / 2, top: bounds.height },
-  ] as const;
-  return <div className="machine-template-resize" style={bounds}>
-    {handles.map(({ key, axis, left, top }) => {
-      if (!key) return null;
-      const { label, min, max } = parameterLimits.get(key)!;
-      const update = (value: number) => change(key, Math.max(min, Math.min(max, Math.round(value))));
-      return <button key={axis} type="button" className="machine-template-handle" data-axis={axis}
-        aria-label={label + " " + (axis === "x" ? "横向控制点" : "纵向控制点")}
-        title={label + " · " + settings[key] + " px"} style={{ left, top }}
-        onPointerDown={(event) => {
-          if (event.button !== 0) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          drag.current = { pointer: event.pointerId, key, axis,
-            origin: axis === "x" ? event.clientX : event.clientY, start: settings[key] };
-        }}
-        onPointerMove={(event) => {
-          const active = drag.current;
-          if (active?.pointer !== event.pointerId || active.axis !== axis || active.key !== key) return;
-          update(active.start + (axis === "x" ? event.clientX : event.clientY) - active.origin);
-        }}
-        onLostPointerCapture={() => { drag.current = undefined; }}
-        onKeyDown={(event) => {
-          const direction = axis === "x"
-            ? (event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0)
-            : (event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0);
-          if (!direction) return;
-          event.preventDefault();
-          update(settings[key] + direction * (event.shiftKey ? 10 : 1));
-        }} />;
-    })}
-  </div>;
+  const lineX = drag.current ? nearby.x : guide.x;
+  const lineY = drag.current ? nearby.y : guide.y;
+  const resize = (values: Settings, width: Key | undefined, height: Key | undefined, dx: number, dy: number) => {
+    const result: Partial<Settings> = {};
+    for (const [key, delta] of [[width, dx], [height, dy]] as const) {
+      if (!key) continue;
+      const { min, max } = parameterLimits.get(key)!;
+      result[key] = Math.max(min, Math.min(max, Math.round(values[key] + delta)));
+    }
+    change(result);
+  };
+
+  return <>
+    {lineX !== undefined && <span className="machine-template-guide" data-axis="x" style={{ left: lineX }} />}
+    {lineY !== undefined && <span className="machine-template-guide" data-axis="y" style={{ top: lineY }} />}
+    <div className="machine-template-resize" style={bounds}>
+      {marks.flatMap((row, y) => marks.map((column, x) => {
+        const index = y * 3 + x;
+        if (index === 4) return null;
+        const width = column !== 0.5 ? target.width : undefined;
+        const height = row !== 0.5 ? target.height : undefined;
+        const signX = column === 0 ? -1 : 1, signY = row === 0 ? -1 : 1;
+        if (!width && !height) return null;
+        const cursor = width && height ? (x === y ? "nwse-resize" : "nesw-resize") : width ? "ew-resize" : "ns-resize";
+        return <button key={index} type="button" className="machine-template-handle"
+          aria-label={handleNames[index] + "控制点"}
+          style={{ left: bounds.width * column, top: bounds.height * row, cursor }}
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            drag.current = { pointer: event.pointerId, index,
+              origin: { x: event.clientX, y: event.clientY }, values: settings,
+              anchor: { x: width && column === 0 ? edge(bounds, "x", 1) : undefined,
+                y: height && row === 0 ? edge(bounds, "y", 1) : undefined } };
+          }}
+          onPointerMove={(event) => {
+            const active = drag.current;
+            if (active?.pointer !== event.pointerId || active.index !== index) return;
+            anchorPending.current = true;
+            resize(active.values, width, height, signX * (event.clientX - active.origin.x), signY * (event.clientY - active.origin.y));
+          }}
+          onLostPointerCapture={() => {
+            drag.current = undefined;
+            anchorPending.current = false;
+            setNearby({});
+          }}
+          onKeyDown={(event) => {
+            const dx = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+            const dy = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+            if ((!width || !dx) && (!height || !dy)) return;
+            event.preventDefault();
+            const step = event.shiftKey ? 10 : 1;
+            resize(settings, width, height, signX * dx * step, signY * dy * step);
+          }} />;
+      }))}
+    </div>
+  </>;
 }
 
 function ParameterInput({ id, value, min, max, change }: {
-  id: Key; value: number; min: number; max: number; change: (value: number) => void;
+  id: string; value: number; min: number; max: number; change: (value: number) => void;
 }) {
   const [draft, setDraft] = useState<string>();
   return <input id={"template-" + id} type="number" min={min} max={max} value={draft ?? value}
@@ -195,6 +275,11 @@ function readSettings(input: unknown): Settings {
     }
   }
   if (!seen) throw new Error("文件里没有可用的模板参数");
+  for (const [width, height] of [
+    ["headerButton", "headerButtonHeight"], ["slotIcon", "slotIconHeight"], ["machineArt", "machineArtHeight"],
+  ] as const) {
+    if (Object.hasOwn(input, width) && !Object.hasOwn(input, height)) result[height] = result[width];
+  }
   return result;
 }
 
@@ -203,6 +288,10 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
   const fileInput = useRef<HTMLInputElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const [resizeIndex, setResizeIndex] = useState(0);
+  const [referenceIndex, setReferenceIndex] = useState(0);
+  const [offsetOverrides, setOffsets] = useState<Offsets>();
+  const offsets: Offsets = offsetOverrides ?? defaultOffsets;
+  const [guide, setGuide] = useState<Guides>({});
   const [overrides, setSettings] = useState<Settings>();
   const settings = overrides ?? defaults;
   const [scenario, setScenario] = useState<Scenario>("waiting");
@@ -219,24 +308,64 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
   const importFile = async (file: File) => {
     try {
       if (file.size > 32_768) throw new Error("参数文件超过 32 KB");
-      setSettings(readSettings(JSON.parse(await file.text())));
+      const input = JSON.parse(await file.text());
+      const parameters = readSettings(input);
+      const importedOffsets: Offsets = {};
+      for (const { id } of resizeTargets) {
+        if (id === "frame" || input.offsets?.[id] === undefined) continue;
+        const point = input.offsets[id];
+        if (!point || ![point.x, point.y].every((value) => Number.isInteger(value) && Math.abs(value) <= 2000))
+          throw new Error("控件位置必须为 −2000 到 2000 之间的整数");
+        importedOffsets[id] = { x: point.x, y: point.y };
+      }
+      setSettings(parameters);
+      setOffsets(importedOffsets);
+      setGuide({});
       setMessage("已载入参数");
     } catch (error) {
       setMessage(error instanceof SyntaxError ? "JSON 格式错误" : error instanceof Error ? error.message : "无法读取参数文件");
     }
   };
   const exportFile = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(settings, null, 2) + "\n"], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...settings, offsets }, null, 2) + "\n"], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "machine-template-defaults.json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const change = (key: Key, value: number) =>
-    setSettings((current) => ({ ...(current ?? defaults), [key]: value }));
-  const style = Object.fromEntries(Object.entries(settings).map(([key, value]) =>
-    ["--machine-template-" + key, value + (key === "glanceArt" ? "%" : "px")])) as CSSProperties;
+  const target = resizeTargets[glance ? 0 : resizeIndex];
+  const offset = offsets[target.id] ?? zero;
+  const change = (patch: Partial<Settings>) => {
+    setGuide({});
+    setSettings((current) => ({ ...(current ?? defaults), ...patch }));
+  };
+  const translate = (value: Point) => setOffsets((current) => ({
+    ...(current ?? defaultOffsets),
+    [target.id]: { x: Math.max(-2000, Math.min(2000, value.x)), y: Math.max(-2000, Math.min(2000, value.y)) },
+  }));
+  const align = (axis: Axis, mark: Mark) => {
+    const root = preview.current;
+    if (!root || target.id === "frame") return;
+    const selected = boundsOf(root, target.selector);
+    const reference = alignmentReference(root, target, resizeTargets[referenceIndex]);
+    if (!selected || !reference) {
+      setMessage("当前场景中无法对齐所选的两个控件");
+      return;
+    }
+    const position = edge(reference, axis, mark);
+    translate({ ...offset, [axis]: offset[axis] + Math.round(position - edge(selected, axis, mark)) });
+    setGuide({ [axis]: position });
+    setMessage("");
+  };
+  const style = Object.fromEntries([
+    ...Object.entries(settings).map(([key, value]) =>
+      ["--machine-template-" + key, value + (key === "glanceArt" ? "%" : "px")]),
+    ...resizeTargets.flatMap(({ id }) => {
+      const value = offsets[id];
+      return value ? [["--machine-template-position-" + id, value.x + "px " + value.y + "px"]] : [];
+    }),
+  ]) as CSSProperties;
 
   return createPortal(
     <dialog ref={dialog} className="machine-template-dialog" role="dialog" aria-labelledby="machine-template-title"
@@ -250,7 +379,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
       <div className="machine-template-layout">
         <div className="machine-template-controls">
           <div className="machine-template-actions">
-            <button type="button" onClick={() => { setSettings(undefined); setMessage("已恢复默认值"); }}>恢复默认值</button>
+            <button type="button" onClick={() => { setSettings(undefined); setOffsets(undefined); setGuide({}); setMessage("已恢复默认值"); }}>恢复默认值</button>
             <button type="button" onClick={() => fileInput.current?.click()}>导入 JSON</button>
             <button type="button" onClick={exportFile}>导出 JSON</button>
             <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(event) => {
@@ -267,23 +396,47 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
               {controls.map(([key, label, min, max]) => <tr key={key}>
                 <th scope="row"><label htmlFor={"template-" + key}>{label}</label></th>
                 <td><ParameterInput id={key} min={min} max={max} value={settings[key]}
-                  change={(value) => change(key, value)} /></td>
+                  change={(value) => change({ [key]: value })} /></td>
               </tr>)}
             </tbody>)}
+            {target.id !== "frame" && <tbody>
+              <tr><th colSpan={2} scope="rowgroup">当前控件位置</th></tr>
+              {(["x", "y"] as const).map((axis) => <tr key={axis}>
+                <th scope="row"><label htmlFor={"template-offset-" + axis}>{axis === "x" ? "横向偏移" : "纵向偏移"}</label></th>
+                <td><ParameterInput key={target.id + axis} id={"offset-" + axis} min={-2000} max={2000} value={offset[axis]}
+                  change={(value) => { translate({ ...offset, [axis]: value }); setGuide({}); }} /></td>
+              </tr>)}
+            </tbody>}
           </table>
         </div>
         <section className="machine-template-example" aria-label="机器实时预览">
           <div className="machine-template-actions">
-            <label>示例状态 <select value={scenario} onChange={(event) => setScenario(event.currentTarget.value as Scenario)}>
+            <label>示例状态 <select value={scenario} onChange={(event) => { setScenario(event.currentTarget.value as Scenario); setGuide({}); }}>
               {scenarios.map(([id, name]) => <option value={id} key={id}>{name}</option>)}
             </select></label>
             <label><input type="checkbox" checked={selected} onChange={(event) => setSelected(event.currentTarget.checked)} />选中</label>
             <label>拖拽调整 <select value={glance ? 0 : resizeIndex} disabled={glance}
-              onChange={(event) => setResizeIndex(Number(event.currentTarget.value))}>
+              onChange={(event) => { setResizeIndex(Number(event.currentTarget.value)); setReferenceIndex(0); setGuide({}); }}>
               {resizeTargets.map(({ label }, index) => <option value={index} key={label}>{label}</option>)}
             </select></label>
-            <label><input type="checkbox" checked={glance} onChange={(event) => setGlance(event.currentTarget.checked)} />缩略图</label>
+            <label><input type="checkbox" checked={glance} onChange={(event) => { setGlance(event.currentTarget.checked); setGuide({}); }} />缩略图</label>
           </div>
+          {target.id !== "frame" && <div className="machine-template-actions">
+            <label>对齐到 <select value={referenceIndex} onChange={(event) => {
+              setReferenceIndex(Number(event.currentTarget.value)); setGuide({});
+            }}>
+              {resizeTargets.map(({ id, label }, index) =>
+                id !== target.id && <option value={index} key={id}>{label}</option>)}
+            </select></label>
+            <div className="machine-template-align" role="group" aria-label="水平对齐">
+              {["左", "水平居中", "右"].map((label, index) =>
+                <button key={label} type="button" onClick={() => align("x", marks[index])}>{label}</button>)}
+            </div>
+            <div className="machine-template-align" role="group" aria-label="垂直对齐">
+              {["上", "垂直居中", "下"].map((label, index) =>
+                <button key={label} type="button" onClick={() => align("y", marks[index])}>{label}</button>)}
+            </div>
+          </div>}
           <div className="machine-template-stage" data-template-glance={glance || undefined} style={style}>
             <div className="machine-template-card" ref={preview}>
               <div inert><ReactFlowProvider>
@@ -291,8 +444,8 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
                   dragging={false} zIndex={0} selectable={false} deletable={false} draggable={false}
                   isConnectable={false} positionAbsoluteX={0} positionAbsoluteY={0} />
               </ReactFlowProvider></div>
-              <ResizeControls preview={preview} target={resizeTargets[glance ? 0 : resizeIndex]}
-                settings={settings} change={change} />
+              <ResizeControls key={target.id} preview={preview} target={target}
+                settings={settings} change={change} offset={offset} translate={translate} guide={guide} />
             </div>
           </div>
         </section>

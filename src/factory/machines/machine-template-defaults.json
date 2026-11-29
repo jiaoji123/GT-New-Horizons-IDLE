@@ -6,6 +6,7 @@
   "selectionWidth": 2,
   "headerHeight": 40,
   "headerButton": 20,
+  "headerButtonHeight": 20,
   "headerGap": 2,
   "titleSize": 10,
   "inputWidth": 112,
@@ -14,15 +15,18 @@
   "columnGap": 0,
   "slotHeight": 38,
   "slotIcon": 32,
+  "slotIconHeight": 32,
   "slotGap": 2,
   "slotName": 9,
   "slotCount": 14,
   "machineArt": 64,
+  "machineArtHeight": 64,
   "machineCount": 14,
   "progressHeight": 22,
   "statusGap": 4,
   "energyHeight": 16,
   "glanceArt": 100,
   "glanceName": 11,
-  "glanceCount": 20
+  "glanceCount": 20,
+  "offsets": {}
 }
