@@ -1,7 +1,9 @@
-import { Handle, Position } from "@xyflow/react";
+import { Handle, Position, useNodeId } from "@xyflow/react";
 import { useInventory } from "../../inventory/store";
 export function PortHandle({ id, side, disabled = false }: { id: string; side: "input" | "output"; disabled?: boolean }) {
+  const nodeId = useNodeId();
   const { inventory } = useInventory();
+  if (!nodeId) return null;
   return (
     <Handle
       id={id}
