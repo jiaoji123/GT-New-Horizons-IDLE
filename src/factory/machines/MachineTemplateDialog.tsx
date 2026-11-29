@@ -210,8 +210,7 @@ function PanelDivider({ axis, label, disabled, size, resize, reverse = false }: 
 }
 
 const controlPositions = resizeTargets.filter(({ id }) => id !== "frame").map(({ selector, id }) =>
-  selector.split(", ").map((part) =>
-    ".machine-template-card " + part + " { translate: var(--machine-template-position-" + id + ", none); }").join("\n"),
+  targetSelector(selector) + " { translate: var(--machine-template-position-" + id + ", none); }",
 ).join("\n");
 type Bounds = { left: number; top: number; width: number; height: number };
 type Point = { x: number; y: number };
@@ -529,7 +528,7 @@ function decodeValues(input: unknown): Values {
 }
 
 function targetSelector(selector: string) {
-  return selector.split(", ").map((part) => ".machine-template-card " + part).join(", ");
+  return ".machine-template-card " + (selector.includes(",") ? ":is(" + selector + ")" : selector);
 }
 
 function layoutCss({ settings, offsets, appearance }: Values) {
@@ -549,7 +548,12 @@ function decodeCss(code: string): Values {
   const input: Record<string, unknown> = {};
   const offsets: Offsets = {};
   const appearance: AppearanceMap = {};
-  const selectors = new Map(resizeTargets.map(({ id, selector }) => [targetSelector(selector), id]));
+  const selectors = new Map<string, string>();
+  for (const { id, selector } of resizeTargets) {
+    selectors.set(targetSelector(selector), id);
+    if (selector.includes(","))
+      selectors.set(selector.split(", ").map((part) => ".machine-template-card " + part).join(", "), id);
+  }
   const source = code.replace(/\/\*[\s\S]*?\*\//g, "");
   if (!source.trimEnd().endsWith("}")) throw new Error("CSS 缺少右花括号");
   for (const block of source.split("}")) {
@@ -950,7 +954,7 @@ export function MachineTemplateEditor() {
     const override = appearance[id];
     if (!override) return [];
     const css = appearanceCss(override);
-    return selector.split(", ").map((part) => ".machine-template-card " + part + "{" + css + "}");
+    return [targetSelector(selector) + "{" + css + "}"];
   }).join("\n");
   const writeAppearance = (key: keyof AppearanceMap[string], value?: string | number) => apply((current) => {
     const map = { ...current.appearance };

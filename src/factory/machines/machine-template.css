@@ -192,7 +192,11 @@
 .machine-template-card .cc-count::before { font-size: var(--machine-template-machineCount); }
 .machine-template-card .furnace-progress { height: var(--machine-template-progressHeight); }
 .machine-template-card .furnace-work { gap: var(--machine-template-statusGap); }
-.machine-template-card .energy-bar.cc-foot.cc-row { min-height: 0; height: var(--machine-template-energyHeight); }
+.machine-template-card .energy-bar.cc-foot.cc-row {
+  min-height: 0;
+  height: var(--machine-template-energyHeight);
+  overflow: visible;
+}
 .machine-template-card .cc-glance { display: none; }
 .machine-template-stage[data-template-glance] .cc-card > :not(.cc-glance) { display: none; }
 .machine-template-stage[data-template-glance] .cc-glance {
@@ -462,6 +466,7 @@
 .machine-template-manual-guide::after { content: ""; position: absolute; background: currentColor; }
 .machine-template-manual-guide[data-axis="x"]::after { inset: 0 auto 0 50%; width: 1px; }
 .machine-template-manual-guide[data-axis="y"]::after { inset: 50% 0 auto; height: 1px; }
+.machine-template-dialog .machine-template-manual-guide[aria-pressed="true"] { color: #c1f4ff; }
 .machine-template-guide-coordinate, .machine-template-guide-distance {
   position: absolute;
   z-index: 6;
