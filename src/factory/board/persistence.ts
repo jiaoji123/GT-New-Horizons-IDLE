@@ -1,3 +1,4 @@
+import { validMachineSettingPins } from "../machines/machine-setting-pins";
 import { validBreedingField } from "../agriculture/breeding/core";
 import { validCropManager } from "../agriculture/breeding/crop-manager";
 import { validIndustrialFarm } from "../agriculture/breeding/industrial-farm";
@@ -234,6 +235,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
               (n.data.installedStructure === undefined || (!n.data.pendingConstruction &&
                 validInstalledStructure(n.data.installedStructure, n.data.machineItemId))) &&
               (n.data.nonRecipePaused === undefined || typeof n.data.nonRecipePaused === "boolean") &&
+              (n.data.pinnedSettings === undefined || validMachineSettingPins(n.data.pinnedSettings)) &&
               (n.data.powerShutdown === undefined || (n.data.powerShutdown === true && n.data.nonRecipePaused === true)) &&
               (n.data.nonRecipe === undefined || validNonRecipe(n.data.nonRecipe)) &&
               (n.data.importedTier === undefined || validTier(n.data.importedTier)) &&

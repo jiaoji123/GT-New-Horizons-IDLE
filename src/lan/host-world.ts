@@ -49,6 +49,8 @@ import { ENERGY_SLOT, validDebugPower, isElectricMachine } from "../factory/ener
 import { WATER_TANK_WALL_ITEM } from "../factory/resource-cards/water/water-core";
 import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel } from "../factory/machines/furnace/furnace";
 import { coalPlaceholder, FURNACE_FUEL_RESOURCE, FURNACE_FUEL_SLOT, isFurnace } from "../factory/machines/furnace/furnace-fuels";
+import { validMachineSettingId } from "../factory/machines/machine-setting-pins";
+import { productionEnergy } from "../factory/energy/production-power";
 import { clearMachineSideCache, transferMachineSlot } from "../factory/machines/machine-transfer";
 import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
@@ -482,6 +484,28 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const sharedRecipes = moveSharedRecipe(node.data.sharedRecipes, command.section, command.direction);
       if (!sharedRecipes) break;
       return replace({ ...node, data: { ...node.data, sharedRecipes } });
+    }
+    case "machine-pin-setting": {
+      const node = find(command.id);
+      const setting = command.setting;
+      if (node?.type !== "machine" || !validMachineSettingId(setting) || node.data.pendingConstruction ||
+        node.data.awaitingDevice || node.data.nonRecipe || isManualWorkbench(node.data.machineItemId)) break;
+      if (setting === "power" || setting === "energy") {
+        if (!isElectricMachine(node.data.machineItemId)) break;
+      } else if ((setting === "automatic" || setting === "fuel") && !isFurnace(node.data.machineItemId)) break;
+      if (node.data.aePatterns?.mode === "ae" && (setting === "inputs" || setting === "outputs" || setting === "automatic")) break;
+      const pins = node.data.pinnedSettings ?? [];
+      return replace({ ...node, data: { ...node.data, pinnedSettings: pins.includes(setting)
+        ? pins.filter((id) => id !== setting) : [...pins, setting] } });
+    }
+    case "machine-clear-energy": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !isElectricMachine(node.data.machineItemId) || node.data.pendingConstruction ||
+        node.data.awaitingDevice || node.data.machineRecipe?.processing ||
+        node.data.sharedRecipes?.extra.some(({ processing }) => !!processing)) break;
+      const energy = productionEnergy(node.data);
+      if (energy.stored > 0) return replace({ ...node, data: { ...node.data, energy: { ...energy, stored: 0 } } });
+      break;
     }
     case "machine-clear-cache": {
       const node = find(command.id);

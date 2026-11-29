@@ -114,3 +114,32 @@
   padding: 2px 8px;
 }
 .machine-settings-action:disabled { opacity: .5; }
+
+.machine-setting-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+}
+.machine-setting-pin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  color: #8a8d96;
+  background: transparent;
+}
+.machine-setting-pin[aria-pressed="true"] { color: #5aa7d9; }
+.machine-setting-control .machine-settings-action { flex: 1; text-align: left; }
+.machine-pinned-settings {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px 4px;
+}
+.machine-pinned-settings .machine-settings-action { min-height: 19px; font: inherit; }

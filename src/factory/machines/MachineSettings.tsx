@@ -1,11 +1,24 @@
+import { Pin } from "lucide-react";
 import type { ReactNode } from "react";
 import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { formatCompact } from "../../original/format-compact";
 import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
 import { electricMachineDefinition, electricRecipeStats, TIER_NAMES, VOLTAGES, type EnergyState } from "../energy/model";
 import { electricRoundPreview } from "../energy/runtime";
+import type { MachineSettingId } from "./machine-setting-pins";
 import type { MachineRecipeState } from "./machine-recipes";
 import "../power/source-settings.css";
+
+export type MachineSetting = { id: MachineSettingId; label: string; control: ReactNode };
+
+export function PinnedMachineSettings({ controls, pins }: {
+  controls: MachineSetting[]; pins: MachineSettingId[];
+}) {
+  const pinned = controls.filter(({ id }) => pins.includes(id));
+  return pinned.length ? <div className="machine-pinned-settings nodrag nopan" aria-label="已固定的机器设置">
+    {pinned.map(({ id, control }) => <div key={id}>{control}</div>)}
+  </div> : null;
+}
 
 const number = (value: number) => value.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
 
@@ -62,9 +75,10 @@ function formulas(runtime: MachineRecipeState | undefined, energy: EnergyState |
   ];
 }
 
-export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, coilId, runtime, children }: {
+export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, coilId, runtime, controls, pins, togglePin, message }: {
   anchor: MenuAnchor; onClose: () => void; energy?: EnergyState; inputAmps: number;
-  itemId?: string; coilId?: string; runtime?: MachineRecipeState; children?: ReactNode;
+  itemId?: string; coilId?: string; runtime?: MachineRecipeState;
+  controls: MachineSetting[]; pins: MachineSettingId[]; togglePin: (id: MachineSettingId) => void; message?: string;
 }) {
   const rows = formulas(runtime, energy, itemId, inputAmps, coilId);
   return <MenuPortal anchor={anchor} width={600} maxHeight={360} label="机器设置" onClose={onClose}
@@ -72,7 +86,16 @@ export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, co
     <div className="source-setting-columns">
       <section className="source-setting-column">
         <h3>设置</h3>
-        {children ?? <p className="machine-settings-empty">此机器没有可调整的设置。</p>}
+        {controls.map(({ id, label, control }) => <div className="machine-setting-control" key={id}>
+          <button className="machine-setting-pin" type="button" aria-pressed={pins.includes(id)}
+            aria-label={(pins.includes(id) ? "取消固定" : "固定") + label}
+            title={(pins.includes(id) ? "取消固定" : "固定到卡片")} onClick={() => togglePin(id)}>
+            <Pin size={13} aria-hidden />
+          </button>
+          {control}
+        </div>)}
+        {!controls.length && <p className="machine-settings-empty">此机器没有可调整的设置。</p>}
+        {message && <div className="machine-settings-empty" role="status">{message}</div>}
       </section>
       <section className="source-setting-column">
         <h3>计算公式</h3>

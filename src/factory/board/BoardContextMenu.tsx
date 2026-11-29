@@ -1,4 +1,3 @@
-import { isElectricMachine } from "../energy/model";
 import { toggleCropManager } from "../agriculture/breeding/crop-manager";
 import type { Wire } from "../wires/model";
 import { defaultPowerDevice } from "../energy/power-devices";
@@ -125,7 +124,7 @@ export function BoardContextMenu({
             if (guest) guest({ type: "machine-rename", id: node.id, title });
             else updateNodeData(node.id, { title });
           }} />}
-          {node?.type === "machine" && (node.data.nonRecipe || isElectricMachine(node.data.machineItemId) || powerDeviceKind(node.data.machineItemId)) && (() => {
+          {node?.type === "machine" && (node.data.nonRecipe || powerDeviceKind(node.data.machineItemId)) && (() => {
             const device = powerDeviceKind(node.data.machineItemId) ? node.data.powerDevice ?? defaultPowerDevice(node.data.machineItemId!) : undefined;
             const enabled = device ? device.enabled : !node.data.nonRecipePaused;
             return <MenuRow label={enabled ? "关闭机器" : "开启机器"} onClick={() => {

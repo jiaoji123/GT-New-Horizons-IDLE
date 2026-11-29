@@ -3,7 +3,8 @@ import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo,
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
 import { anchorOf, type MenuAnchor } from "../../items/board-menu/MenuPortal";
-import { MachineSettings } from "./MachineSettings";
+import { MachineSettings, PinnedMachineSettings, type MachineSetting } from "./MachineSettings";
+import type { MachineSettingId } from "./machine-setting-pins";
 import { SourceSettings } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
@@ -114,6 +115,7 @@ export type MachineNode = Node<
     /** A machine from the non-recipe picker: no recipe, its runtime is wired per category later. */
     nonRecipe?: NonRecipeInfo;
     nonRecipePaused?: boolean;
+    pinnedSettings?: MachineSettingId[];
     powerShutdown?: true;
     boiler?: BoilerState;
     boilerFuel?: BoilerFuelSelection;
@@ -611,6 +613,53 @@ const ProductionCard = memo(function ProductionCard({
       <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
     </div>
   );
+  const pins = data.pinnedSettings ?? [];
+  const controls: MachineSetting[] = [];
+  if ((panel || pins.length > 0) && !nonRecipe) {
+    if (electric) {
+      const paused = !!data.nonRecipePaused;
+      controls.push({ id: "power", label: "机器开关", control: <button type="button" className="machine-settings-action"
+        onClick={() => {
+          if (guest) guest({ type: "nonrecipe-toggle", id, paused: !paused });
+          else updateNodeData(id, { nonRecipePaused: !paused, powerShutdown: undefined });
+        }}>{paused ? "开启机器" : "关闭机器"}</button> });
+    }
+    if (!aeMode) {
+      for (const [side, label] of [["inputs", "清空输入"], ["outputs", "清空输出"]] as const) {
+        controls.push({ id: side, label, control: <button type="button" className="machine-settings-action"
+          title="丢弃该侧槽位的缓存" disabled={!hasMachineSideCache(data, side)} onClick={() => {
+            if (guest) { guest({ type: "machine-clear-cache", id, side }); return; }
+            const current = getNode(id);
+            const next = current && clearMachineSideCache(current.data, side);
+            if (next) updateNodeData(id, next);
+          }}>{label}</button> });
+      }
+    }
+    if (furnaceMachine) {
+      if (!aeMode) controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
+        className="machine-settings-action" aria-pressed={!!furnace.autoRecipe}
+        onClick={() => setAutomatic(!furnace.autoRecipe)}>自动配方 · {furnace.autoRecipe ? "开启" : "关闭"}</button> });
+      controls.push({ id: "fuel", label: "燃料", control: <ModPick nested searchable value={furnace.fuelId ?? ""} label="熔炉燃料"
+        options={[{ value: "", label: "自动接受燃料" }, ...furnaceFuelIds.map((fuelId) => ({
+          value: fuelId, label: chineseResourceName({ id: fuelId, kind: "item" }) ?? fuelId,
+        }))]} onChange={changeFurnaceFuel} /> });
+    } else if (electric) {
+      controls.push({ id: "energy", label: "清空电量", control: <button type="button" className="machine-settings-action"
+        disabled={!!activeRuntime?.processing || energy.stored <= 0} onClick={() => {
+          if (guest) { guest({ type: "machine-clear-energy", id }); return; }
+          const current = getNode(id);
+          if (current) updateNodeData(id, { energy: { ...productionEnergy(current.data), stored: 0 } });
+        }}>清空电量</button> });
+    }
+  }
+  const togglePin = (setting: MachineSettingId) => {
+    if (guest) { guest({ type: "machine-pin-setting", id, setting }); return; }
+    const current = getNode(id);
+    if (!current) return;
+    const existing = current.data.pinnedSettings ?? [];
+    updateNodeData(id, { pinnedSettings: existing.includes(setting)
+      ? existing.filter((entry) => entry !== setting) : [...existing, setting] });
+  };
   const machinePicture = (
       <div className="cc-pic">
         {art ? (
@@ -906,6 +955,7 @@ const ProductionCard = memo(function ProductionCard({
       />
       {electric && <EnergyBar energy={energy} inputAmps={inputAmps} />}
       {generator && <EnergyBar energy={generatorEnergy} />}
+      {pins.length > 0 && <PinnedMachineSettings controls={controls} pins={pins} />}
       {patternsOpen && <MachinePatternPanel id={id} data={data} close={() => setPatternsOpen(false)} />}
       {panel && nonRecipe && !furnaceMachine ? (
         <SourceSettings anchor={panel} info={sourceSettingsInfo(data) ?? nonRecipe} onClose={() => setPanel(undefined)}
@@ -931,48 +981,8 @@ const ProductionCard = memo(function ProductionCard({
           }} />
       ) : panel && (
         <MachineSettings anchor={panel} onClose={() => setPanel(undefined)} energy={electric ? energy : undefined}
-          inputAmps={inputAmps} itemId={data.machineItemId} coilId={data.blastCoilId} runtime={activeRuntime}>
-          {!aeMode && <div className="source-setting-tile">
-            {([{ side: "inputs", label: "清空输入" }, { side: "outputs", label: "清空输出" }] as const).map(({ side, label }) =>
-              <button key={side} type="button" className="machine-settings-action" title="丢弃该侧槽位的缓存"
-                disabled={!hasMachineSideCache(data, side)} onClick={() => {
-                  if (guest) {
-                    guest({ type: "machine-clear-cache", id, side });
-                    return;
-                  }
-                  const current = getNode(id);
-                  if (!current) return;
-                  const next = clearMachineSideCache(current.data, side);
-                  if (next) updateNodeData(id, next);
-                }}>{label}</button>)}
-          </div>}
-          {furnaceMachine ? <>
-            {!aeMode && <div className="source-setting-tile">
-              <span>自动配方</span>
-              <button type="button" className="machine-settings-action" aria-label="自动配方" aria-pressed={!!furnace.autoRecipe}
-                onClick={() => setAutomatic(!furnace.autoRecipe)}>{furnace.autoRecipe ? "开启" : "关闭"}</button>
-            </div>}
-            <div className="source-setting-tile">
-              <span>燃料</span>
-              <ModPick nested searchable value={furnace.fuelId ?? ""} label="熔炉燃料"
-                options={[{ value: "", label: "自动接受燃料" }, ...furnaceFuelIds.map((fuelId) => ({
-                  value: fuelId, label: chineseResourceName({ id: fuelId, kind: "item" }) ?? fuelId,
-                }))]}
-                onChange={changeFurnaceFuel} />
-            </div>
-            {installMessage && <div role="status">{installMessage}</div>}
-          </> : electric ? (
-            <div className="source-setting-tile">
-              <button type="button" className="machine-settings-action" disabled={!!activeRuntime?.processing || energy.stored <= 0}
-                onClick={() => {
-                  const current = getNode(id);
-                  if (current) updateNodeData(id, { energy: { ...productionEnergy(current.data), stored: 0 } });
-                }}>
-                清空电量
-              </button>
-            </div>
-          ) : undefined}
-        </MachineSettings>
+          inputAmps={inputAmps} itemId={data.machineItemId} coilId={data.blastCoilId} runtime={activeRuntime}
+          controls={controls} pins={pins} togglePin={togglePin} message={furnaceMachine ? installMessage : undefined} />
       )}
     </div>
   );
