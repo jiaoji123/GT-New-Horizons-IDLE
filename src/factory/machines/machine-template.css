@@ -462,9 +462,21 @@
 .machine-template-manual-guide::after { content: ""; position: absolute; background: currentColor; }
 .machine-template-manual-guide[data-axis="x"]::after { inset: 0 auto 0 50%; width: 1px; }
 .machine-template-manual-guide[data-axis="y"]::after { inset: 50% 0 auto; height: 1px; }
-.machine-template-dialog .machine-template-manual-guide:is(:hover, [data-selected]) { color: #c1f4ff; }
-.machine-template-manual-guide[data-axis="x"][data-selected]::after { width: 2px; }
-.machine-template-manual-guide[data-axis="y"][data-selected]::after { height: 2px; }
+.machine-template-guide-coordinate, .machine-template-guide-distance {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 3px 6px;
+  color: #e2f7fb;
+  background: #222b34;
+  border: 1px solid #4c8794;
+  border-radius: 3px;
+  font: 11px/1.1 Consolas, monospace;
+}
+.machine-template-guide-coordinate { transform: translate(-100%, -100%); }
+.machine-template-guide-distance[data-axis="x"] { top: 8px; transform: translateX(-50%); }
+.machine-template-guide-distance[data-axis="y"] { left: 8px; transform: translateY(-50%); }
 .machine-template-dialog .machine-template-manual-guide[data-draft] { pointer-events: none; }
 .machine-template-guide-menu { width: 175px; }
 .machine-template-guide-menu label { display: flex; align-items: center; gap: 4px; padding: 3px; white-space: nowrap; }

@@ -58,8 +58,8 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
   const [measure, setMeasure] = useState({ x: hidden, y: hidden });
   const [menu, setMenu] = useState<Popup>();
   const [guides, setGuides] = useState<Guide[]>([]);
-  const [selectedGuide, setSelectedGuide] = useState<number>();
-  const [draft, setDraft] = useState<Guide>();
+  const [selectedGuides, setSelectedGuides] = useState<number[]>([]);
+  const [draft, setDraft] = useState<(Guide & { cursor: { x: number; y: number } })>();
   const drag = useRef<Drag>();
   const nextId = useRef(0);
 
@@ -120,13 +120,11 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
   const openGuide = (guide: Guide, event: MouseEvent) => {
     const place = popupPosition(event, 175, 100);
     if (!place) return;
-    setSelectedGuide(guide.id);
     setMenu({ ...place, kind: "guide", id: guide.id, input: String(guide.position) });
   };
   const beginDrag = (axis: Axis, event: ReactPointerEvent, guide?: Guide) => {
     if (event.button !== 0 || drag.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    if (guide) setSelectedGuide(guide.id);
     setMenu(undefined);
     drag.current = { pointer: event.pointerId, axis, origin: axis === "x" ? event.clientX : event.clientY,
       guide, started: false };
@@ -139,9 +137,24 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
     const left = rect.left + area.clientLeft, top = rect.top + area.clientTop;
     if (clientX < left || clientX >= left + area.clientWidth || clientY < top || clientY >= top + area.clientHeight) return;
     const client = active.axis === "x" ? clientX : clientY;
-    if (active.guide) return Math.round(active.guide.position + (client - active.origin) / zoom);
     const cardRect = wrapper.getBoundingClientRect();
-    return Math.round((client - (active.axis === "x" ? cardRect.left : cardRect.top)) / zoom);
+    const origin = active.axis === "x" ? cardRect.left : cardRect.top;
+    const position = active.guide ? active.guide.position + (client - active.origin) / zoom : (client - origin) / zoom;
+    if (!event.altKey) {
+      const face = wrapper.querySelector(".cc-card")?.getBoundingClientRect() ?? cardRect;
+      const edges = active.axis === "x" ? [face.left, face.right] : [face.top, face.bottom];
+      let closest = 6;
+      let snapped = position;
+      for (const edge of edges) {
+        const gap = Math.abs(origin + position * zoom - edge);
+        if (gap <= closest) {
+          closest = gap;
+          snapped = (edge - origin) / zoom;
+        }
+      }
+      return Math.round(snapped);
+    }
+    return Math.round(position);
   };
   const updateDrag = (event: ReactPointerEvent) => {
     const active = drag.current;
@@ -150,7 +163,11 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
     active.started ||= Math.abs(coordinate - active.origin) >= 3;
     if (!active.started) return;
     const position = positionAt(event, active);
-    setDraft(position === undefined ? undefined : { id: active.guide?.id ?? -1, axis: active.axis, position });
+    const viewport = host.current?.getBoundingClientRect();
+    setDraft(position === undefined || !viewport ? undefined : {
+      id: active.guide?.id ?? -1, axis: active.axis, position,
+      cursor: { x: event.clientX - viewport.left, y: event.clientY - viewport.top },
+    });
   };
   const cancelDrag = (event: ReactPointerEvent) => {
     if (drag.current?.pointer !== event.pointerId) return;
@@ -160,9 +177,17 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
   const moveGuide = (id: number, position: number) => {
     setGuides((current) => current.map((guide) => guide.id === id ? { ...guide, position } : guide));
   };
+  const selectGuide = (guide: Guide, additive: boolean) => {
+    setSelectedGuides((current) => {
+      if (!additive) return [guide.id];
+      if (current.includes(guide.id)) return current.filter((id) => id !== guide.id);
+      const sameAxis = current.filter((id) => guides.some((entry) => entry.id === id && entry.axis === guide.axis));
+      return [...sameAxis.slice(-1), guide.id];
+    });
+  };
   const removeGuide = (id: number) => {
     setGuides((current) => current.filter((guide) => guide.id !== id));
-    setSelectedGuide((current) => current === id ? undefined : current);
+    setSelectedGuides((current) => current.filter((entry) => entry !== id));
     setMenu(undefined);
   };
   const finishDrag = (event: ReactPointerEvent) => {
@@ -170,23 +195,36 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
     if (active?.pointer !== event.pointerId) return;
     const coordinate = active.axis === "x" ? event.clientX : event.clientY;
     const position = active.started || Math.abs(coordinate - active.origin) >= 3 ? positionAt(event, active) : undefined;
-    if (position !== undefined) {
-      if (active.guide) {
+    if (active.guide) {
+      if (position !== undefined) {
         moveGuide(active.guide.id, position);
-      } else {
-        const id = ++nextId.current;
-        setGuides((current) => [...current, { id, axis: active.axis, position }]);
-        setSelectedGuide(id);
+      } else if (!active.started && Math.abs(coordinate - active.origin) < 3) {
+        selectGuide(active.guide, event.shiftKey);
       }
+    } else if (position !== undefined) {
+      const id = ++nextId.current;
+      setGuides((current) => [...current, { id, axis: active.axis, position }]);
     }
     cancelDrag(event);
   };
   const positions = menu?.kind === "ruler" && menu.axis === "x" ? (["top", "bottom"] as const) : (["left", "right"] as const);
   const visibleGuides = !draft ? guides : draft.id < 0 ? [...guides, draft]
     : guides.map((guide) => guide.id === draft.id ? draft : guide);
+  const pair = selectedGuides.flatMap((id) => visibleGuides.filter((guide) => guide.id === id));
+  const first = pair[0], second = pair[1];
+  const axis = first?.axis;
+  const distance = first && second && first.axis === second.axis ? Math.abs(first.position - second.position) : undefined;
+  const midpoint = first && second && axis
+    ? Math.min(Math.max(24, measure[axis].size - 24), Math.max(24, measure[axis].origin + (first.position + second.position) * zoom / 2))
+    : 0;
   return <div ref={host} className="machine-template-viewport" data-horizontal={horizontal} data-vertical={vertical}
     onPointerMove={updateDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}
-    onKeyDown={(event) => { if (event.key === "Escape" && menu) setMenu(undefined); }}>
+    onPointerDown={(event) => { if (event.button === 0 && event.target === stage.current) setSelectedGuides([]); }}
+    onKeyDown={(event) => {
+      if (event.key !== "Escape") return;
+      if (menu) setMenu(undefined);
+      else setSelectedGuides([]);
+    }}>
     <Ruler axis="x" side={horizontal} measure={measure.x} zoom={zoom} open={(event) => openMenu("x", event)}
       start={(event) => beginDrag("y", event)} />
     <Ruler axis="y" side={vertical} measure={measure.y} zoom={zoom} open={(event) => openMenu("y", event)}
@@ -199,13 +237,12 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
         if (!Number.isFinite(pixel) || drag.current?.guide?.id !== id && (pixel < 0 || pixel >= measure[axis].size)) return null;
         const label = (axis === "x" ? "竖向标线 X " : "横向标线 Y ") + position;
         return <button key={id} type="button" className="machine-template-manual-guide" data-axis={axis}
-          data-selected={selectedGuide === id || draft?.id === id || undefined}
           data-draft={id < 0 || undefined}
-          aria-label={label} aria-pressed={selectedGuide === id} tabIndex={id < 0 ? -1 : 0} title={label + " px"}
+          aria-label={label} aria-pressed={selectedGuides.includes(id)} tabIndex={id < 0 ? -1 : 0}
           style={axis === "x" ? { left: pixel } : { top: pixel }}
           onPointerDown={(event) => beginDrag(axis, event, guide)}
           onContextMenu={(event) => openGuide(guide, event)}
-          onClick={() => setSelectedGuide(id)}
+          onClick={(event) => { if (event.detail === 0) selectGuide(guide, event.shiftKey); }}
           onKeyDown={(event) => {
             if (event.key === "Delete") {
               event.preventDefault();
@@ -215,14 +252,19 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
               const box = event.currentTarget.getBoundingClientRect();
               const hostBox = host.current?.getBoundingClientRect();
               if (!hostBox) return;
-              setSelectedGuide(id);
               setMenu({ kind: "guide", id, input: String(position),
                 left: Math.max(2, Math.min(hostBox.width - 179, box.left - hostBox.left)),
                 top: Math.max(2, Math.min(hostBox.height - 104, box.top - hostBox.top)) });
             }
           }} />;
       })}
+      {distance !== undefined && <output className="machine-template-guide-distance" data-axis={axis}
+        style={axis === "x" ? { left: midpoint } : { top: midpoint }}>间距 {distance} px</output>}
     </div>
+    {draft && <output className="machine-template-guide-coordinate"
+      style={{ left: Math.max(85, draft.cursor.x - 12), top: Math.max(24, draft.cursor.y - 12) }}>
+      {draft.axis.toUpperCase()} {draft.position} px
+    </output>}
     {message && <output key={message.id} className="machine-template-notice" role="status">{message.text}</output>}
     {menu?.kind === "ruler" && <div ref={(node) => { menuRoot.current = node; }} className="machine-template-ruler-menu" aria-label="标尺位置"
       style={{ left: menu.left, top: menu.top }}>
