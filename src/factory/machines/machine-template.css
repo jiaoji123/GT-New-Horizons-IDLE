@@ -50,7 +50,27 @@
   background: #17191d;
   overflow: auto;
 }
-.machine-template-card { width: max-content; margin-inline: auto; }
+.machine-template-card { position: relative; width: max-content; margin-inline: auto; }
+.machine-template-resize {
+  position: absolute;
+  z-index: 4;
+  outline: 1px dashed #50c5e0;
+  pointer-events: none;
+}
+.machine-template-dialog .machine-template-handle {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: 1px solid #10262e;
+  border-radius: 2px;
+  background: #58cbe4;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+}
+.machine-template-handle[data-axis="x"] { cursor: ew-resize; }
+.machine-template-handle[data-axis="y"] { cursor: ns-resize; }
 .machine-template-card .cc-card {
   width: var(--machine-template-cardWidth);
   min-height: var(--machine-template-minHeight);

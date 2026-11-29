@@ -1,5 +1,5 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
@@ -37,6 +37,94 @@ const groups: ReadonlyArray<{ title: string; controls: ReadonlyArray<readonly [K
     ["glanceName", "缩略图名称字号", 6, 36], ["glanceCount", "缩略图数量字号", 6, 36],
   ] },
 ];
+
+const parameterLimits = new Map(groups.flatMap(({ controls }) =>
+  controls.map(([key, label, min, max]) => [key, { label, min, max }] as const)));
+
+const resizeTargets = [
+  { label: "卡片外框", selector: ".cc-card", width: "cardWidth", height: "minHeight" },
+  { label: "标题栏", selector: ".cc-head", height: "headerHeight" },
+  { label: "菜单按钮", selector: ".cc-head .cc-key", width: "headerButton", height: "headerButton" },
+  { label: "输入列", selector: '.cc-rail[data-side="input"]', width: "inputWidth" },
+  { label: "中间设备区", selector: ".cc-pic", width: "centerWidth" },
+  { label: "输出列", selector: '.cc-rail[data-side="output"]', width: "outputWidth" },
+  { label: "资源槽", selector: ".machine-buffer-rows .cc-row, .cc-rail .base-empty-port", height: "slotHeight" },
+  { label: "资源槽图标", selector: '.cc-rail[data-side="input"] .cc-icon', width: "slotIcon", height: "slotIcon" },
+  { label: "机器图", selector: ".cc-pic :is(.cc-art, .cc-machine, .base-machine-placeholder)", width: "machineArt", height: "machineArt" },
+  { label: "进度条", selector: ".furnace-progress", height: "progressHeight" },
+  { label: "电量条", selector: ".energy-bar", height: "energyHeight" },
+] as const satisfies ReadonlyArray<{ label: string; selector: string; width?: Key; height?: Key }>;
+type ResizeTarget = { selector: string; width?: Key; height?: Key };
+type Bounds = { left: number; top: number; width: number; height: number };
+
+function ResizeControls({ preview, target, settings, change }: {
+  preview: RefObject<HTMLDivElement | null>; target: ResizeTarget;
+  settings: Settings; change: (key: Key, value: number) => void;
+}) {
+  const [bounds, setBounds] = useState<Bounds>();
+  const drag = useRef<{ pointer: number; key: Key; axis: "x" | "y"; origin: number; start: number }>();
+
+  useLayoutEffect(() => {
+    const root = preview.current;
+    const element = root?.querySelector<HTMLElement>(target.selector);
+    if (!root || !element) {
+      setBounds(undefined);
+      return;
+    }
+    const measure = () => {
+      const box = element.getBoundingClientRect();
+      if (!box.width || !box.height) {
+        setBounds(undefined);
+        return;
+      }
+      const origin = root.getBoundingClientRect();
+      const next = { left: box.left - origin.left, top: box.top - origin.top, width: box.width, height: box.height };
+      setBounds((current) => current && current.left === next.left && current.top === next.top &&
+        current.width === next.width && current.height === next.height ? current : next);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+
+  if (!bounds) return null;
+  const handles = [
+    { key: target.width, axis: "x", left: bounds.width, top: bounds.height / 2 },
+    { key: target.height, axis: "y", left: bounds.width / 2, top: bounds.height },
+  ] as const;
+  return <div className="machine-template-resize" style={bounds}>
+    {handles.map(({ key, axis, left, top }) => {
+      if (!key) return null;
+      const { label, min, max } = parameterLimits.get(key)!;
+      const update = (value: number) => change(key, Math.max(min, Math.min(max, Math.round(value))));
+      return <button key={axis} type="button" className="machine-template-handle" data-axis={axis}
+        aria-label={label + " " + (axis === "x" ? "横向控制点" : "纵向控制点")}
+        title={label + " · " + settings[key] + " px"} style={{ left, top }}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = { pointer: event.pointerId, key, axis,
+            origin: axis === "x" ? event.clientX : event.clientY, start: settings[key] };
+        }}
+        onPointerMove={(event) => {
+          const active = drag.current;
+          if (active?.pointer !== event.pointerId || active.axis !== axis || active.key !== key) return;
+          update(active.start + (axis === "x" ? event.clientX : event.clientY) - active.origin);
+        }}
+        onLostPointerCapture={() => { drag.current = undefined; }}
+        onKeyDown={(event) => {
+          const direction = axis === "x"
+            ? (event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0)
+            : (event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0);
+          if (!direction) return;
+          event.preventDefault();
+          update(settings[key] + direction * (event.shiftKey ? 10 : 1));
+        }} />;
+    })}
+  </div>;
+}
 
 function ParameterInput({ id, value, min, max, change }: {
   id: Key; value: number; min: number; max: number; change: (value: number) => void;
@@ -113,6 +201,8 @@ function readSettings(input: unknown): Settings {
 export function MachineTemplateDialog({ open, close }: { open: boolean; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
+  const [resizeIndex, setResizeIndex] = useState(0);
   const [overrides, setSettings] = useState<Settings>();
   const settings = overrides ?? defaults;
   const [scenario, setScenario] = useState<Scenario>("waiting");
@@ -143,6 +233,8 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const change = (key: Key, value: number) =>
+    setSettings((current) => ({ ...(current ?? defaults), [key]: value }));
   const style = Object.fromEntries(Object.entries(settings).map(([key, value]) =>
     ["--machine-template-" + key, value + (key === "glanceArt" ? "%" : "px")])) as CSSProperties;
 
@@ -175,7 +267,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
               {controls.map(([key, label, min, max]) => <tr key={key}>
                 <th scope="row"><label htmlFor={"template-" + key}>{label}</label></th>
                 <td><ParameterInput id={key} min={min} max={max} value={settings[key]}
-                  change={(value) => setSettings((current) => ({ ...(current ?? defaults), [key]: value }))} /></td>
+                  change={(value) => change(key, value)} /></td>
               </tr>)}
             </tbody>)}
           </table>
@@ -186,15 +278,21 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
               {scenarios.map(([id, name]) => <option value={id} key={id}>{name}</option>)}
             </select></label>
             <label><input type="checkbox" checked={selected} onChange={(event) => setSelected(event.currentTarget.checked)} />选中</label>
+            <label>拖拽调整 <select value={glance ? 0 : resizeIndex} disabled={glance}
+              onChange={(event) => setResizeIndex(Number(event.currentTarget.value))}>
+              {resizeTargets.map(({ label }, index) => <option value={index} key={label}>{label}</option>)}
+            </select></label>
             <label><input type="checkbox" checked={glance} onChange={(event) => setGlance(event.currentTarget.checked)} />缩略图</label>
           </div>
           <div className="machine-template-stage" data-template-glance={glance || undefined} style={style}>
-            <div className="machine-template-card" inert>
-              <ReactFlowProvider>
+            <div className="machine-template-card" ref={preview}>
+              <div inert><ReactFlowProvider>
                 <MachineCard id="debug-template-preview" type="machine" data={previewData(scenario, display)} selected={selected}
                   dragging={false} zIndex={0} selectable={false} deletable={false} draggable={false}
                   isConnectable={false} positionAbsoluteX={0} positionAbsoluteY={0} />
-              </ReactFlowProvider>
+              </ReactFlowProvider></div>
+              <ResizeControls preview={preview} target={resizeTargets[glance ? 0 : resizeIndex]}
+                settings={settings} change={change} />
             </div>
           </div>
         </section>
