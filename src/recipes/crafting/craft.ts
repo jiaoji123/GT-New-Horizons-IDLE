@@ -5,6 +5,7 @@ import type { Recipe, ResourceAmount } from "../types";
 import type { Inventory, Stack } from "../../inventory/model";
 import { sameItem } from "../../inventory/model";
 import rules from "./container-rules.json";
+import blockedWorkbenchRecipes from "./blocked-workbench-recipes.json";
 import { isTinkersCraft } from "../tinkers/tinkers-stations";
 
 export interface CraftOutcome {
@@ -12,6 +13,8 @@ export interface CraftOutcome {
   inventory: Inventory;
   message: string;
 }
+
+const blockedWorkbenchIds = new Set(blockedWorkbenchRecipes);
 
 export const isWorkbench = (recipe: Recipe) =>
   recipe.machineType === "Shaped Crafting" || recipe.machineType === "Shapeless Crafting";
@@ -206,6 +209,7 @@ export function craftSuccessMessage(recipe: Recipe, count: number) {
 }
 
 export function craftTarget(recipe: Recipe, inventory: Inventory, target = 1, outputSlots = inventory.slots.length): CraftOutcome {
+  if (blockedWorkbenchIds.has(recipe.id)) return { ok: false, inventory, message: "此配方已停用" };
   if (!Number.isSafeInteger(target) || target < 1)
     return { ok: false, inventory, message: "请输入正整数作为目标数量" };
   const count = craftedAmount(recipe, target);

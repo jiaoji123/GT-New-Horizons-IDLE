@@ -56,6 +56,7 @@ export function openRecipeBrowser(
   resource = { ...resource, recipeCount: resource.recipeCount ?? 0 };
   const group = isRecipeResourceGroup(resource);
   const craftingStation = keepMachine ? state.craftingStation : undefined;
+  const preferWorkbench = keepMachine && state.query.preferWorkbench;
   const role = mode === "recipes" ? "makes" : "takes";
   // Ingredient groups need the full browser so their materials can come from any machine.
   keepMachine = keepMachine && !group;
@@ -64,11 +65,12 @@ export function openRecipeBrowser(
   const next: BrowserQuery = {
     ...empty,
     maxTier: state.query.maxTier,
+    preferWorkbench,
     clauses: [{ ...resource, role }],
   };
   state = {
     open: true,
-    workbench: keepMachine && state.workbench,
+    workbench: keepMachine && state.workbench && !preferWorkbench,
     craftingStation,
     machineTarget: keepMachine ? state.machineTarget : undefined,
     patternTarget: keepMachine ? state.patternTarget : undefined,
@@ -115,7 +117,7 @@ export function openPatternRecipeBrowser(
 }
 export function openWorkbenchRecipeBrowser(craftingStation?: string) {
   state = { open: true, workbench: true, craftingStation, machineTarget: undefined, patternTarget: undefined,
-    query: { ...empty, map: "Shaped Crafting" }, back: [], forward: [] };
+    query: { ...empty, map: "Shaped Crafting", preferWorkbench: true }, back: [], forward: [] };
   publish();
 }
 export function patchBrowserQuery(patch: Partial<BrowserQuery>) {
@@ -126,7 +128,7 @@ export function browseAllInRecipeMap(map: string) {
   if (state.query.map === map && !state.query.clauses.length && !state.query.query && state.query.maxTier === "all") return;
   state = {
     ...state,
-    query: { ...empty, map },
+    query: { ...empty, map, preferWorkbench: state.query.preferWorkbench },
     back: [...state.back, state.query].slice(-60),
     forward: [],
   };

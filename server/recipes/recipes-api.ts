@@ -156,6 +156,7 @@ export async function handleRecipeRequest(
   if (machineItemId && !profile) throw new Error("该机器尚未接入配方配置");
   const workbench = url.searchParams.get("workbench") === "1";
   const requested = url.searchParams.get("map");
+  const preferWorkbench = url.searchParams.get("preferWorkbench") === "1";
   if (!normalized.length && !profile && !workbench && !requested) return empty;
   let resources = resourceCache.get(data);
   if (!resources) {
@@ -380,6 +381,10 @@ export async function handleRecipeRequest(
     maps,
     catalysts: powerCatalysts(powerMatches, data),
   });
+  if (preferWorkbench) {
+    const priority = (id: string) => id === "Shaped Crafting" ? 0 : id === "Shapeless Crafting" ? 1 : 2;
+    maps.sort((a, b) => priority(a.id) - priority(b.id));
+  }
   const active = maps.find((m) => m.id === requested) || maps[0];
   if (!active) {
     if (powerMatches.length) return powerAnswer();

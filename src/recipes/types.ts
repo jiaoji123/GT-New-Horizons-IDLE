@@ -32,6 +32,7 @@ export type Clause = IndexedResource & { role: Role };
 export type RateView = "recipe" | "tick" | "second" | "minute" | "hour" | "ratio" | "eu";
 export type BrowseMode = "recipes" | "uses";
 export interface BrowserQuery {
+  preferWorkbench?: boolean;
   clauses: Clause[];
   takesOp: SideOp;
   makesOp: SideOp;

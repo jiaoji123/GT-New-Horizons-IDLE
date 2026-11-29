@@ -89,7 +89,10 @@ function RecipeBrowserInner() {
 }
 function BrowserWindow() {
   const guest = useContext(LanGuestActions);
-  const { query, back, forward, machineTarget, patternTarget, workbench, craftingStation } = useRecipeBrowser();
+  const { query, back, forward, machineTarget, patternTarget, workbench: restrictedWorkbench, craftingStation } = useRecipeBrowser();
+  const preferWorkbench = query.preferWorkbench === true;
+  const workbench = restrictedWorkbench || (preferWorkbench && query.clauses.length === 0 &&
+    (query.map === "Shaped Crafting" || query.map === "Shapeless Crafting"));
   const displayResource = useStackDisplay(query.clauses.map((resource) => ({ resource, count: 1 })));
   const cropQuery = useMemo(() => {
     const [clause] = query.clauses;
@@ -342,6 +345,7 @@ function BrowserWindow() {
     query.makesOp,
     machineTarget?.itemId || "",
     workbench,
+    preferWorkbench,
   ]);
   useEffect(() => {
     const hit = cache.get(requestKey);
@@ -365,6 +369,7 @@ function BrowserWindow() {
       makesOp: query.makesOp,
       machineItemId: machineTarget?.itemId || "",
       workbench: workbench ? "1" : "",
+      preferWorkbench: preferWorkbench ? "1" : "",
     });
     fetch(`/api/recipes?${params}`, { signal: controller.signal })
       .then(async (r) => {
@@ -393,6 +398,7 @@ function BrowserWindow() {
               query.makesOp,
               machineTarget?.itemId || "",
               workbench,
+              preferWorkbench,
             ]),
             controller.signal,
           );
@@ -517,15 +523,21 @@ function BrowserWindow() {
   // The synthetic "Generators" tab is appended by the server; the original browser shows it first, with a bolt.
   const maps = useMemo(() => {
     const found = answer.maps.findIndex((entry) => entry.id === "Generators");
-    const sorted = found <= 0 ? answer.maps :
+    const sorted = preferWorkbench || found <= 0 ? answer.maps :
       [answer.maps[found], ...answer.maps.slice(0, found), ...answer.maps.slice(found + 1)];
     const cropMaps = [];
     if (showBreedingTab) cropMaps.push({ ...cropBreedingTab, count: breedingResults.length });
     if (showAlternateSeedTab) cropMaps.push({ ...cropBreedingTab, id: ALTERNATE_SEED_MAP, count: alternateSeedResults.length });
     if (pools.length || poolView) cropMaps.push({ ...cropBreedingTab, id: CROP_POOL_MAP, count: pools.length });
     if (harvests.length || harvestView) cropMaps.push({ ...cropBreedingTab, id: CROP_HARVEST_MAP, count: harvests.length });
-    return [...cropMaps, ...(showToolMaterials ? [{ ...toolMaterialTab, count: toolMaterials.length }] : []), ...lootTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length), ...sorted];
-  }, [answer.maps, alternateSeedResults.length, breedingResults.length, harvests.length, harvestView,
+    const otherTabs = [...cropMaps, ...(showToolMaterials ? [{ ...toolMaterialTab, count: toolMaterials.length }] : []),
+      ...lootTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length)];
+    const all = [...otherTabs, ...sorted];
+    if (!preferWorkbench) return all;
+    const isWorkbenchTab = (entry: { id: string }) =>
+      entry.id === "Shaped Crafting" || entry.id === "Shapeless Crafting";
+    return [...all.filter(isWorkbenchTab), ...all.filter((entry) => !isWorkbenchTab(entry))];
+  }, [answer.maps, preferWorkbench, alternateSeedResults.length, breedingResults.length, harvests.length, harvestView,
     pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, query.map, query.clauses.length, showToolMaterials, toolMaterials.length]);
   const activeMap = specialMap ?? answer.map;
   const mapIndex = maps.findIndex((m) => m.id === activeMap);
