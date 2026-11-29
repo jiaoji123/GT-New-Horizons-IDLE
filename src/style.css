@@ -251,6 +251,11 @@ input:focus-visible {
   color: var(--cc-muted);
   cursor: default;
 }
+/* Keep buffered input rows from collapsing their margins against each other. */
+.cc-rail[data-side="input"] > .machine-buffer-rows {
+  display: flex;
+  flex-direction: column;
+}
 .machine-buffer-rows .nrw-port {
   cursor: pointer;
 }
