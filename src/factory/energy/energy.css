@@ -16,6 +16,7 @@
   font-size: 8px;
   cursor: crosshair;
 }
+.energy-bar [data-energy-label] > span { display: inline-block; }
 .energy-bar > span {
   position: relative;
   pointer-events: none;

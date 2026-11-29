@@ -577,7 +577,7 @@ const ProductionCard = memo(function ProductionCard({
         transferAuto(event.button === 2);
       } : undefined}
       onContextMenu={side === "input" ? (event) => event.preventDefault() : undefined}>
-      <span aria-hidden>＋</span>
+      <span className="machine-recipe-plus" aria-hidden>＋</span>
       <PortHandle side={side} id={portId(side, side === "input" ? AUTO_FURNACE_INPUT : FURNACE_OUTPUT)} />
     </div>
   );
@@ -595,7 +595,7 @@ const ProductionCard = memo(function ProductionCard({
         selectRecipe(side);
       }}
     >
-      <span aria-hidden>＋</span>
+      <span className="machine-recipe-plus" aria-hidden>＋</span>
       {furnaceMachine && <PortHandle side={side} id={portId(side, side === "output" ? FURNACE_OUTPUT : AUTO_FURNACE_INPUT)} />}
     </button>
   );
@@ -769,7 +769,7 @@ const ProductionCard = memo(function ProductionCard({
           aria-label="卡片操作"
           aria-haspopup="menu"
           onClick={(event) => openCardActions(id, event.currentTarget)}
-        />
+        ><span className="cc-key-glyph" aria-hidden /></button>
         <button
           type="button"
           className="cc-key nodrag"
@@ -778,7 +778,7 @@ const ProductionCard = memo(function ProductionCard({
           aria-expanded={!!panel}
           data-menu-anchor=""
           onClick={(event) => setPanel(panel ? undefined : anchorOf(event.currentTarget))}
-        />
+        ><span className="cc-key-glyph" aria-hidden /></button>
         <div className="cc-name">{title}{data.sharedRecipes ? ` · ${1 + data.sharedRecipes.extra.length} 个配方` : ""}</div>
         {data.aePatterns?.installed && <button className="cc-chip nodrag nopan" type="button"
           onClick={() => setPatternsOpen(true)} title="打开机器样板">样板</button>}
@@ -795,6 +795,7 @@ const ProductionCard = memo(function ProductionCard({
             const patch = tuneProductionPower(current.data, part, value);
             if (patch) updateNodeData(id, patch);
           } : undefined} />}
+        <span className="cc-head-divider" aria-hidden />
       </div>
       {shared ? (
         <div className="machine-shared-rails">

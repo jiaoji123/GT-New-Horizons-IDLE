@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
 import { defaultEnergy } from "../energy/model";
+import { MachineTemplateCode } from "./MachineTemplateCode";
 import { MachineCard, type MachineNode } from "./MachineCard";
 import { createMachineRecipe, machineOutputCapacity, machineSlotKey } from "./machine-recipes";
 import templateDefaults from "./machine-template-defaults.json";
@@ -59,6 +60,24 @@ const fixedTargets: readonly ResizeTarget[] = [
   { id: "status", parent: "center", label: "运行状态", selector: ".cc-pic .furnace-status" },
   { id: "progress", parent: "center", label: "进度条", selector: ".furnace-progress", height: "progressHeight" },
   { id: "energy", parent: "frame", label: "电量条", selector: ".energy-bar", height: "energyHeight" },
+  { id: "divider", parent: "header", label: "分割线", selector: '.cc-head-divider' },
+  { id: "amps", parent: "power", label: "电流", selector: '[data-energy-chip="amps"]' },
+  { id: "tier", parent: "power", label: "电压", selector: '[data-energy-chip="tier"]' },
+  { id: "power-row", parent: "input", label: "电力输入槽", selector: '.cc-rail[data-side="input"] .cc-row[data-power]', height: "slotHeight" },
+  { id: "power-bolt", parent: "power-row", label: "闪电图标", selector: '.cc-rail .cc-row[data-power] .cc-bolt' },
+  { id: "power-number", parent: "power-row", label: "耗电读数", selector: '.cc-rail .cc-row[data-power] .cc-num' },
+  { id: "power-name", parent: "power-row", label: "电力名称", selector: '.cc-rail .cc-row[data-power] .cc-pname' },
+  { id: "progress-fill", parent: "progress", label: "进度填充", selector: '.furnace-progress .furnace-progress-fill' },
+  { id: "progress-text", parent: "progress", label: "时间文字", selector: '.furnace-progress .furnace-progress-time' },
+  { id: "work-power", parent: "center", label: "耗电与超频文字", selector: '.cc-pic .furnace-burn' },
+  { id: "energy-tier", parent: "energy", label: "电量条等级文字", selector: '[data-energy-label="tier"]' },
+  { id: "energy-amount", parent: "energy", label: "电量条容量文字", selector: '[data-energy-label="stored"]' },
+  { id: "menu-glyph", parent: "button", label: "三横线图标", selector: '.cc-key[data-glyph="menu"] > .cc-key-glyph' },
+  { id: "gear-glyph", parent: "gear", label: "齿轮图标", selector: '.cc-key[data-glyph="gear"] > .cc-key-glyph' },
+  { id: "energy-bolt", parent: "energy-tier", label: "电量条闪电", selector: '[data-energy-label="bolt"]' },
+  { id: "energy-voltage", parent: "energy-tier", label: "电量条电压", selector: '[data-energy-label="voltage"]' },
+  { id: "energy-current", parent: "energy-amount", label: "当前电量", selector: '[data-energy-label="current"]' },
+  { id: "energy-capacity", parent: "energy-amount", label: "电量上限", selector: '[data-energy-label="capacity"]' },
 ];
 const slotTargets: ResizeTarget[] = (["input", "output"] as const).flatMap((side) =>
   [1, 2, 3].flatMap((index) => {
@@ -75,6 +94,8 @@ const slotTargets: ResizeTarget[] = (["input", "output"] as const).flatMap((side
         selector: row + " .cc-icon", width: "slotIcon", height: "slotIconHeight" },
       { id: "name-" + suffix, parent: id, label: "名称", selector: row + " .cc-pname" },
       { id: "amount-" + suffix, parent: id, label: "数量或速率", selector: row + " .cc-num" },
+      ...(index === 1 ? [{ id: "plus-" + side, parent: id, label: "选择配方的加号",
+        selector: rail + " > .machine-recipe-picker .machine-recipe-plus" }] : []),
     ] satisfies ResizeTarget[];
   }),
 );
@@ -97,7 +118,7 @@ const targetOptions = resizeTargets.map((target, index) => ({ ...target, index, 
   });
 const optionLabel = ({ label, path }: typeof targetOptions[number]) =>
   path.length > 1 ? "\u3000".repeat(path.length - 2) + "└ " + label : label;
-const slotPositions = slotTargets.map(({ selector, id }) =>
+const controlPositions = resizeTargets.filter(({ id }) => id !== "frame").map(({ selector, id }) =>
   selector.split(", ").map((part) =>
     ".machine-template-card " + part + " { translate: var(--machine-template-position-" + id + ", none); }").join("\n"),
 ).join("\n");
@@ -445,8 +466,9 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
       const element = root.querySelector(candidate.selector);
       const bounds = boundsOf(root, candidate.selector);
       const box = element?.getBoundingClientRect();
+      const padding = candidate.id === "divider" ? 3 : 0;
       return element && bounds && box && event.clientX >= box.left && event.clientX <= box.right &&
-        event.clientY >= box.top && event.clientY <= box.bottom ? [{ index, bounds, element }] : [];
+        event.clientY >= box.top - padding && event.clientY <= box.bottom + padding ? [{ index, bounds }] : [];
     });
     if (!candidates.length) return;
     const deepest = candidates.reduce((best, candidate) => {
@@ -535,7 +557,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
       }}
       onKeyUp={(event) => event.stopPropagation()}
       onCancel={(event) => { event.preventDefault(); dismiss(); }}>
-      <style>{slotPositions}</style>
+      <style>{controlPositions}</style>
       <header>
         <strong id="machine-template-title">普通机器模板调试</strong>
         <button type="button" aria-label="关闭" onClick={dismiss}>×</button>
@@ -619,6 +641,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
           </div>
         </section>
       </div>
+      <MachineTemplateCode key={target.id} target={target.id} label={target.label} empty={scenario === "empty"} />
     </dialog>, document.body,
   );
 }

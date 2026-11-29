@@ -216,7 +216,7 @@ export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, o
             }} />
         </span>
       ) : onTune ? (
-        <button type="button" className="cc-chip" data-power-part="amps" style={style}
+        <button type="button" className="cc-chip" data-power-part="amps" data-energy-chip="amps" style={style}
           aria-label={`调整电流 ${inputAmps} A`}
           onMouseEnter={(e) => chipHover("amps", e)}
           onClick={(e) => { if (e.altKey) onTune("amps", undefined); else setDraft(String(inputAmps)); }}
@@ -224,11 +224,11 @@ export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, o
           {compact(inputAmps)}A
         </button>
       ) : (
-        <span className="cc-chip" data-fixed="" style={style} aria-label={`最大输入 ${inputAmps} A`}
+        <span className="cc-chip" data-fixed="" data-energy-chip="amps" style={style} aria-label={`最大输入 ${inputAmps} A`}
           onMouseEnter={(e) => chipHover("amps", e)}>{compact(inputAmps)}A</span>
       ))}
       {onTune ? (
-        <button type="button" className="cc-chip" data-power-part="tier" data-underline={underline} style={style}
+        <button type="button" className="cc-chip" data-power-part="tier" data-energy-chip="tier" data-underline={underline} style={style}
           aria-label={`调整电压 ${TIER_NAMES[energy.tier]}`}
           onMouseEnter={(e) => chipHover("tier", e)}
           onClick={(e) => { if (e.altKey) onTune("tier", undefined); else moveTier(1); }}
@@ -236,7 +236,7 @@ export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, o
           {TIER_NAMES[energy.tier]}
         </button>
       ) : (
-        <span className="cc-chip" data-fixed="" data-underline={underline} style={style}
+        <span className="cc-chip" data-fixed="" data-energy-chip="tier" data-underline={underline} style={style}
           aria-label={`电压等级 ${TIER_NAMES[energy.tier]}`}
           onMouseEnter={(e) => chipHover("tier", e)}>{TIER_NAMES[energy.tier]}</span>
       )}

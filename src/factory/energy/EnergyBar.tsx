@@ -25,9 +25,12 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), capacity = e
       title={`${TIER_NAMES[energy.tier]} ${VOLTAGES[energy.tier]} V · 最大输入${inputAmps} A\n${Math.floor(energy.stored).toLocaleString()} / ${capacity.toLocaleString()} EU\n拖动整条缓存条连接电源，电源须为同电压等级`}
       style={{ "--fill": `calc((100% - 4px) * ${percent / 100})` } as CSSProperties}
     >
-      <span>⚡ {TIER_NAMES[energy.tier]}</span>
-      <span>
-        {Math.floor(energy.stored).toLocaleString()} / {capacity.toLocaleString()} EU
+      <span data-energy-label="tier">
+        <span data-energy-label="bolt">⚡</span>{" "}<span data-energy-label="voltage">{TIER_NAMES[energy.tier]}</span>
+      </span>
+      <span data-energy-label="stored">
+        <span data-energy-label="current">{Math.floor(energy.stored).toLocaleString()}</span>{" / "}
+        <span data-energy-label="capacity">{capacity.toLocaleString()} EU</span>
       </span>
       {children}
     </div>
