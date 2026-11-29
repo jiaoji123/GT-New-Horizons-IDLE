@@ -46,6 +46,7 @@ for (const row of catalog) {
 }
 export function transportDevice(resource: IndexedResource): TransportDevice | undefined {
   if (resource.kind !== "item") return;
+  if (resource.id === "minecraft:hopper") return { kind: "item", rate: 20 / 8 };
   if (resource.id === FAUCET || resource.id === "tconstruct:searedblocknether@1")
     return { kind: "fluid", rate: FAUCET_RATE };
   const match = /^gregtech:gt\.blockmachines@(\d+)$/.exec(resource.id);
@@ -80,8 +81,8 @@ export function installWireTransport(wire: Wire, bag: Inventory, kind: string | 
     throw new Error("背包槽位无效");
   const stack = fromBag === undefined ? bag.held : bag.slots[fromBag];
   const device = stack && transportDevice(stack.resource);
-  if (!stack || !device) throw new Error("请从背包拿起或拖入 GregTech 管道或线缆");
-  if (device.kind !== kind) throw new Error("物品管道、流体管道和线缆需要对应连线类型");
+  if (!stack || !device) throw new Error("请从背包拿起或拖入可用的传输设备");
+  if (device.kind !== kind) throw new Error("传输设备与连线类型不匹配");
   if (wire.data.transport?.resource.id === stack.resource.id) return {
     wire: { ...wire, data: { ...wire.data, rate: device.rate,
       unit: device.kind === "power" ? "/t" as const : "/s" as const, powerLimit: device.powerLimit } },

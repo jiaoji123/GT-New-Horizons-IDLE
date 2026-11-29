@@ -33,7 +33,7 @@ export function WireTransportInstaller({ notice }: { notice: (message: string) =
         setInventory(next.inventory);
         installedAt = Date.now();
         window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
-        notice("已安装管道或线缆");
+        notice("已安装传输设备");
       } catch (error) {
         notice(error instanceof Error ? error.message : String(error));
       }
