@@ -1,10 +1,11 @@
+import { Copy } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { MachineTemplateCode } from "./MachineTemplateCode";
 
 type Mode = "layout" | "css" | "source";
-export function MachineTemplateLayoutCode({ target, label, empty, code, update, error, mode, setMode, selector, jump }: {
+export function MachineTemplateLayoutCode({ target, label, empty, code, update, error, mode, setMode, selector, jump, notify }: {
   target: string; label: string; empty: boolean; code: string; update: (code: string) => void; error?: string;
-  mode: Mode; setMode: (mode: Mode) => void; selector: string; jump: number;
+  mode: Mode; setMode: (mode: Mode) => void; selector: string; jump: number; notify: (message: string) => void;
 }) {
   const editor = useRef<HTMLTextAreaElement>(null);
   const highlight = useRef<HTMLDivElement>(null);
@@ -30,6 +31,12 @@ export function MachineTemplateLayoutCode({ target, label, empty, code, update, 
       <button type="button" aria-pressed={mode === "css"} onClick={() => setMode("css")}>实时样式 CSS</button>
       <button type="button" aria-pressed={mode === "layout"} onClick={() => setMode("layout")}>布局代码 JSON</button>
       <button type="button" aria-pressed={mode === "source"} onClick={() => setMode("source")}>组件源码</button>
+      {mode !== "source" && <button type="button" className="machine-template-tool" aria-label="复制完整代码"
+        title="复制完整代码" onClick={() => {
+          if (!navigator.clipboard) { notify("无法访问剪贴板，可选中代码后手动复制"); return; }
+          void navigator.clipboard.writeText(code).then(() => notify("已复制完整代码"))
+            .catch(() => notify("无法访问剪贴板，可选中代码后手动复制"));
+        }}><Copy size={15} aria-hidden /></button>}
       <span>{label}{start >= 0 && mode !== "source" ? " · 第 " + (start + 1) + " 行" : ""}</span>
     </div>
     {mode === "source" ? <MachineTemplateCode key={target} jump={jump} target={target} label={label} empty={empty} /> :

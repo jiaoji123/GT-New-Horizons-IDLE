@@ -1,3 +1,9 @@
+import {
+  AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical,
+  AlignStartHorizontal, AlignStartVertical, ChevronDown, ChevronRight, Code2, Download, Hand, Layers, Magnet,
+  MousePointer2, Redo2, RotateCcw, Scan, Search, SlidersHorizontal, Undo2, Upload, X, ZoomIn, ZoomOut,
+  type LucideIcon,
+} from "lucide-react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
@@ -137,29 +143,42 @@ const textLayers = new Set(["title", "count", "status", "work-power", "progress-
 const surfaceLayers = new Set(["frame", "header", "input", "center", "output", "divider", "progress", "progress-fill", "energy"]);
 const optionLabel = ({ label, path }: typeof targetOptions[number]) =>
   path.length > 1 ? "\u3000".repeat(path.length - 2) + "└ " + label : label;
-function LayerList({ parent, expanded, current, select, toggle }: {
-  parent: string; expanded: ReadonlySet<string>; current: number; select: (index: number) => void; toggle: (id: string) => void;
+function LayerList({ parent, expanded, current, select, toggle, visible }: {
+  parent: string; expanded: ReadonlySet<string>; current: number; select: (index: number) => void; toggle: (id: string) => void; visible?: ReadonlySet<string>;
 }) {
-  return <ul>{layerChildren.get(parent)?.map((layer) => {
-    const hasChildren = layerChildren.has(layer.id);
-    const open = expanded.has(layer.id);
+  return <ul>{layerChildren.get(parent)?.filter(({ id }) => !visible || visible.has(id)).map((layer) => {
+    const hasChildren = layerChildren.get(layer.id)?.some(({ id }) => !visible || visible.has(id));
+    const open = !!visible || expanded.has(layer.id);
+    const Disclosure = open ? ChevronDown : ChevronRight;
     return <li key={layer.id}>
       <div className="machine-template-layer-row">
         {hasChildren ? <button type="button" className="machine-template-layer-toggle"
           aria-label={(open ? "折叠" : "展开") + layer.label} aria-expanded={open}
-          onClick={() => toggle(layer.id)}>{open ? "▾" : "▸"}</button> : <span />}
+          disabled={!!visible} onClick={() => toggle(layer.id)}><Disclosure size={13} aria-hidden /></button> : <span />}
         <button type="button" className="machine-template-layer-select" aria-current={current === layer.index}
           title={layer.label + " · " + layer.id}
           onClick={() => select(layer.index)}>{layer.label} <code>{layer.id}</code></button>
       </div>
-      {hasChildren && open && <LayerList parent={layer.id} expanded={expanded} current={current} select={select} toggle={toggle} />}
+      {hasChildren && open && <LayerList parent={layer.id} expanded={expanded} current={current} select={select} toggle={toggle} visible={visible} />}
     </li>;
   })}</ul>;
 }
 
-function PanelTitle({ label, collapsed, toggle }: { label: string; collapsed: boolean; toggle: () => void }) {
+function ToolButton({ icon: Icon, label, action, disabled, pressed, shortcut }: {
+  icon: LucideIcon; label: string; action: () => void; disabled?: boolean; pressed?: boolean; shortcut?: string;
+}) {
+  return <button className="machine-template-tool" type="button" aria-label={label}
+    title={shortcut ? label + "（" + shortcut + "）" : label} disabled={disabled} aria-pressed={pressed} onClick={action}>
+    <Icon size={16} strokeWidth={1.65} aria-hidden />
+  </button>;
+}
+
+function PanelTitle({ label, collapsed, toggle, icon: Icon }: {
+  label: string; collapsed: boolean; toggle: () => void; icon: LucideIcon;
+}) {
+  const Disclosure = collapsed ? ChevronRight : ChevronDown;
   return <button className="machine-template-panel-title" type="button" aria-expanded={!collapsed} onClick={toggle}>
-    <span aria-hidden>{collapsed ? "▸" : "▾"}</span> {label}
+    <Icon size={15} aria-hidden /><span>{label}</span><Disclosure size={13} aria-hidden />
   </button>;
 }
 
@@ -207,6 +226,15 @@ const baseline: Values = { settings: defaults, offsets: defaultOffsets, appearan
 const defaultScale = 1;
 const defaultViewZoom = 1.5;
 const zoomPercent = { min: 35, max: 400 };
+const limitZoom = (scale: number) => Math.max(zoomPercent.min / 100, Math.min(zoomPercent.max / 100, scale));
+const horizontalAlignment = [
+  { icon: AlignStartVertical, label: "左对齐" }, { icon: AlignCenterVertical, label: "水平居中" },
+  { icon: AlignEndVertical, label: "右对齐" },
+];
+const verticalAlignment = [
+  { icon: AlignStartHorizontal, label: "顶端对齐" }, { icon: AlignCenterHorizontal, label: "垂直居中" },
+  { icon: AlignEndHorizontal, label: "底部对齐" },
+];
 const previewScale = (element: HTMLElement) => parseFloat(getComputedStyle(element).zoom) || defaultScale;
 const appendHistory = (past: Values[], entry: Values) => [...past.slice(-49), entry];
 const marks: readonly Mark[] = [0, 0.5, 1];
@@ -233,17 +261,17 @@ function alignmentReference(root: HTMLElement, target: ResizeTarget, candidate: 
   return source && other && !source.contains(other) ? boundsOf(root, candidate.selector) : undefined;
 }
 
-function closestGuide(bounds: Bounds, others: Bounds[], axis: Axis) {
-  let distance = 4;
-  let guide: number | undefined;
+function nearestAlignment(bounds: Bounds, others: Bounds[], axis: Axis, tolerance = 4) {
+  let distance = tolerance;
+  let guide: { position: number; delta: number } | undefined;
   for (const other of others) {
     for (const mark of marks) {
       for (const otherMark of marks) {
         const position = edge(other, axis, otherMark);
-        const difference = Math.abs(edge(bounds, axis, mark) - position);
-        if (difference < distance) {
-          distance = difference;
-          guide = position;
+        const delta = position - edge(bounds, axis, mark);
+        if (Math.abs(delta) < distance) {
+          distance = Math.abs(delta);
+          guide = { position, delta };
         }
       }
     }
@@ -292,7 +320,7 @@ function ResizeControls({ preview, target, settings, change, offset, translate, 
         const box = alignmentReference(root, target, other);
         return box ? [box] : [];
       });
-      const x = closestGuide(next, references, "x"), y = closestGuide(next, references, "y");
+      const x = nearestAlignment(next, references, "x")?.position, y = nearestAlignment(next, references, "y")?.position;
       setNearby((current) => current.x === x && current.y === y ? current : { x, y });
     };
 
@@ -576,6 +604,16 @@ export function MachineTemplateEditor() {
   const togglePanel = (key: keyof typeof collapsed) =>
     setCollapsed((current) => ({ ...current, [key]: !current[key] }));
   const [zoom, setZoom] = useState(defaultViewZoom);
+  const [camera, setCamera] = useState(zero);
+  const [tool, setTool] = useState<"select" | "pan">("select");
+  const [spacePan, setSpacePan] = useState(false);
+  const [snap, setSnap] = useState(true);
+  const [panning, setPanning] = useState(false);
+  const panGesture = useRef<{ pointer: number; origin: Point; camera: Point }>();
+  const [layerQuery, setLayerQuery] = useState("");
+  const query = layerQuery.trim().toLowerCase();
+  const visibleLayers = query ? new Set(targetOptions.filter(({ id, label }) =>
+    (label + " " + id).toLowerCase().includes(query)).flatMap(({ path }) => path.map((index) => resizeTargets[index].id))) : undefined;
   const [codeMode, setCodeMode] = useState<CodeMode>("css");
   const [codeDraft, setCodeDraft] = useState<string>();
   const [codeError, setCodeError] = useState<string>();
@@ -608,17 +646,42 @@ export function MachineTemplateEditor() {
     if (!element) return;
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
-      if (move.current || !event.deltaY) return;
+      if (move.current || panGesture.current || !event.deltaY) return;
       const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
-      setZoom((current) => Math.max(zoomPercent.min / 100, Math.min(zoomPercent.max / 100, current * factor)));
+      setZoom((current) => limitZoom(current * factor));
     };
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
   }, []);
-  const resetView = () => {
-    setZoom(defaultViewZoom);
+  useEffect(() => {
+    const release = () => setSpacePan(false);
+    window.addEventListener("blur", release);
+    return () => window.removeEventListener("blur", release);
+  }, []);
+  useLayoutEffect(() => {
+    const panel = layersPanel.current?.querySelector<HTMLElement>(".machine-template-panel-body");
+    const row = panel?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!panel || !row) return;
+    const viewport = panel.getBoundingClientRect(), item = row.getBoundingClientRect();
+    if (item.top < viewport.top) panel.scrollTop += item.top - viewport.top;
+    else if (item.bottom > viewport.bottom) panel.scrollTop += item.bottom - viewport.bottom;
+  }, [resizeIndex, codeJump, collapsed.layers]);
+  const setView = (scale: number) => {
+    setZoom(limitZoom(scale));
+    setCamera(zero);
     stage.current?.scrollTo(0, 0);
   };
+  const resetView = () => setView(defaultViewZoom);
+  const fitView = () => {
+    const area = stage.current, card = preview.current;
+    if (!area || !card) return;
+    const bounds = card.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const scale = Math.min(Math.max(1, area.clientWidth - 48) / bounds.width,
+      Math.max(1, area.clientHeight - 48) / bounds.height) * zoom;
+    setView(scale);
+  };
+  const zoomBy = (factor: number) => setZoom((current) => limitZoom(current * factor));
   const clearCodeDraft = () => { setCodeDraft(undefined); setCodeError(undefined); };
   const apply = (transform: (current: Values) => Values, fromCode = false) => {
     if (!fromCode) clearCodeDraft();
@@ -752,6 +815,17 @@ export function MachineTemplateEditor() {
     } else change({ [key]: value });
   };
 
+  const startPan = (event: PointerEvent<HTMLDivElement>) => {
+    if (move.current || panGesture.current || !(event.button === 1 || event.button === 0 && (tool === "pan" || spacePan))) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    panGesture.current = { pointer: event.pointerId, origin: { x: event.clientX, y: event.clientY },
+      camera: { x: camera.x - event.currentTarget.scrollLeft, y: camera.y - event.currentTarget.scrollTop } };
+    event.currentTarget.scrollTo(0, 0);
+    setCamera(panGesture.current.camera);
+    setPanning(true);
+  };
   const startMove = (event: PointerEvent<HTMLDivElement>) => {
     const root = preview.current;
     if (!root || glance || move.current || event.button !== 0 ||
@@ -788,6 +862,11 @@ export function MachineTemplateEditor() {
   };
 
   const updateMove = (event: PointerEvent<HTMLDivElement>) => {
+    const pan = panGesture.current;
+    if (pan?.pointer === event.pointerId) {
+      setCamera({ x: pan.camera.x + event.clientX - pan.origin.x, y: pan.camera.y + event.clientY - pan.origin.y });
+      return;
+    }
     const active = move.current;
     if (active?.pointer !== event.pointerId || !active.index) return;
     const scale = preview.current ? previewScale(preview.current) : defaultScale;
@@ -801,12 +880,23 @@ export function MachineTemplateEditor() {
       selectTarget(active.index);
     }
     const id = resizeTargets[active.index].id;
-    position(id, { x: active.offset.x + x, y: active.offset.y + y });
     const moved = { ...active.bounds, left: active.bounds.left + x, top: active.bounds.top + y };
-    setGuide({ x: closestGuide(moved, active.references, "x"), y: closestGuide(moved, active.references, "y") });
+    const guides = { x: nearestAlignment(moved, active.references, "x", 5 / scale),
+      y: nearestAlignment(moved, active.references, "y", 5 / scale) };
+    const snapping = snap && !event.altKey;
+    position(id, {
+      x: Math.round(active.offset.x + x + (snapping ? guides.x?.delta ?? 0 : 0)),
+      y: Math.round(active.offset.y + y + (snapping ? guides.y?.delta ?? 0 : 0)),
+    });
+    setGuide({ x: guides.x?.position, y: guides.y?.position });
   };
 
   const endMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (panGesture.current?.pointer === event.pointerId) {
+      panGesture.current = undefined;
+      setPanning(false);
+      return;
+    }
     const active = move.current;
     if (active?.pointer !== event.pointerId) return;
     move.current = undefined;
@@ -880,13 +970,29 @@ export function MachineTemplateEditor() {
     <main className="machine-template-dialog" aria-labelledby="machine-template-title"
       onKeyDown={(event) => {
         event.stopPropagation();
-        if (!event.ctrlKey || event.altKey || event.nativeEvent.isComposing) return;
+        if (event.altKey || event.nativeEvent.isComposing) return;
         const key = event.key.toLowerCase();
-        if (key !== "z" && key !== "y") return;
+        if (event.ctrlKey || event.metaKey) {
+          if (key !== "z" && key !== "y") return;
+          event.preventDefault();
+          restore(key === "y" || event.shiftKey);
+          return;
+        }
+        if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]")) return;
+        if (key === "v") setTool("select");
+        else if (key === "h") setTool("pan");
+        else if (key === "f") fitView();
+        else if (key === "0") resetView();
+        else if (key === "+" || key === "=") zoomBy(1.2);
+        else if (key === "-") zoomBy(1 / 1.2);
+        else if (key === " " && !(event.target instanceof Element && event.target.closest("button, a"))) setSpacePan(true);
+        else return;
         event.preventDefault();
-        restore(key === "y" || event.shiftKey);
       }}
-      onKeyUp={(event) => event.stopPropagation()}>
+      onKeyUp={(event) => {
+        event.stopPropagation();
+        if (event.key === " ") setSpacePan(false);
+      }}>
       <style>{controlPositions + "\n" + appearanceRules}</style>
       <header>
         <strong id="machine-template-title">FZGTNH 卡片编辑器 · 普通机器</strong>
@@ -894,22 +1000,36 @@ export function MachineTemplateEditor() {
       </header>
       <nav aria-label="编辑操作" className="machine-template-menu">
           <div className="machine-template-actions">
+            <div className="machine-template-tool-group" role="group" aria-label="画布工具">
+              <ToolButton icon={MousePointer2} label="选择" shortcut="V" pressed={tool === "select"} action={() => setTool("select")} />
+              <ToolButton icon={Hand} label="平移" shortcut="H，中键也可平移" pressed={tool === "pan"} action={() => setTool("pan")} />
+            </div>
             <label>示例状态 <select value={scenario} onChange={(event) => { setScenario(event.currentTarget.value as Scenario); setGuide({}); }}>
               {scenarios.map(([id, name]) => <option value={id} key={id}>{name}</option>)}
             </select></label>
             <label><input type="checkbox" checked={selected} onChange={(event) => setSelected(event.currentTarget.checked)} />选中</label>
-            <button type="button" onClick={resetView}>复位画面</button>
-            <label className="machine-template-zoom">缩放
-              <ParameterInput id="zoom" value={Math.round(zoom * 100)} min={zoomPercent.min} max={zoomPercent.max}
-                change={(value) => setZoom(value / 100)} />%
-            </label>
+            <div className="machine-template-tool-group" role="group" aria-label="预览缩放">
+              <ToolButton icon={ZoomOut} label="缩小" shortcut="−" action={() => zoomBy(1 / 1.2)} />
+              <label className="machine-template-zoom" htmlFor="template-zoom"><span className="machine-template-sr">缩放</span>
+                <ParameterInput id="zoom" value={Math.round(zoom * 100)} min={zoomPercent.min} max={zoomPercent.max}
+                  change={(value) => setZoom(value / 100)} />%
+              </label>
+              <ToolButton icon={ZoomIn} label="放大" shortcut="+" action={() => zoomBy(1.2)} />
+              <ToolButton icon={Scan} label="适合窗口" shortcut="F" action={fitView} />
+              <ToolButton icon={RotateCcw} label="复位画面" shortcut="0" action={resetView} />
+            </div>
             <label><input type="checkbox" checked={glance} onChange={(event) => { setGlance(event.currentTarget.checked); setGuide({}); }} />缩略图</label>
 
-            <button type="button" disabled={!history.past.length || !!history.start} onClick={() => restore(false)}>撤销</button>
-            <button type="button" disabled={!history.future.length || !!history.start} onClick={() => restore(true)}>重做</button>
-            <button type="button" onClick={() => { apply(() => baseline); setGuide({}); setMessage("已恢复默认值"); }}>恢复默认值</button>
-            <button type="button" onClick={() => fileInput.current?.click()}>导入 JSON</button>
-            <button type="button" onClick={exportFile}>导出 JSON</button>
+            <div className="machine-template-tool-group" role="group" aria-label="编辑记录">
+              <ToolButton icon={Undo2} label="撤销" shortcut="Ctrl+Z" disabled={!history.past.length || !!history.start} action={() => restore(false)} />
+              <ToolButton icon={Redo2} label="重做" shortcut="Ctrl+Y" disabled={!history.future.length || !!history.start} action={() => restore(true)} />
+              <ToolButton icon={RotateCcw} label="恢复模板默认值"
+                action={() => { apply(() => baseline); setGuide({}); setMessage("已恢复默认值"); }} />
+            </div>
+            <div className="machine-template-tool-group" role="group" aria-label="模板文件">
+              <ToolButton icon={Upload} label="导入 JSON" action={() => fileInput.current?.click()} />
+              <ToolButton icon={Download} label="导出 JSON" action={exportFile} />
+            </div>
             <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(event) => {
               const file = event.currentTarget.files?.[0];
               event.currentTarget.value = "";
@@ -917,6 +1037,8 @@ export function MachineTemplateEditor() {
             }} />
           </div>
           <div className="machine-template-actions">
+            <ToolButton icon={Magnet} label="吸附参考线" shortcut="拖动时按 Alt 临时关闭"
+              pressed={snap} action={() => setSnap((current) => !current)} />
             <label>对齐到 <select value={referenceIndex} disabled={target.id === "frame"} onChange={(event) => {
               setReferenceIndex(Number(event.currentTarget.value)); setGuide({});
             }}>
@@ -924,12 +1046,12 @@ export function MachineTemplateEditor() {
                 <option value={option.index} key={option.id}>{optionLabel(option)}</option>)}
             </select></label>
             <div className="machine-template-align" role="group" aria-label="水平对齐">
-              {["左", "水平居中", "右"].map((label, index) =>
-                <button key={label} type="button" disabled={target.id === "frame"} onClick={() => align("x", marks[index])}>{label}</button>)}
+              {horizontalAlignment.map(({ label, icon }, index) =>
+                <ToolButton key={label} icon={icon} label={label} disabled={target.id === "frame"} action={() => align("x", marks[index])} />)}
             </div>
             <div className="machine-template-align" role="group" aria-label="垂直对齐">
-              {["上", "垂直居中", "下"].map((label, index) =>
-                <button key={label} type="button" disabled={target.id === "frame"} onClick={() => align("y", marks[index])}>{label}</button>)}
+              {verticalAlignment.map(({ label, icon }, index) =>
+                <ToolButton key={label} icon={icon} label={label} disabled={target.id === "frame"} action={() => align("y", marks[index])} />)}
             </div>
           </div>
       </nav>
@@ -940,23 +1062,31 @@ export function MachineTemplateEditor() {
       } as CSSProperties}>
         <nav ref={layersPanel} className="machine-template-layers machine-template-panel"
           data-collapsed={collapsed.layers || undefined} aria-label="图层树">
-          <PanelTitle label="图层" collapsed={collapsed.layers} toggle={() => togglePanel("layers")} />
+          <PanelTitle icon={Layers} label="图层" collapsed={collapsed.layers} toggle={() => togglePanel("layers")} />
           {!collapsed.layers && <div className="machine-template-panel-body">{glance ? <button type="button" className="machine-template-layer-select" aria-current="true"
             onClick={() => selectTarget(0)}>卡片缩略图</button> :
-            <LayerList parent="" current={resizeIndex} expanded={expanded} select={selectTarget} toggle={(id) => {
+            <>
+            <div className="machine-template-layer-search">
+              <Search size={14} aria-hidden />
+              <input type="search" aria-label="搜索图层" placeholder="搜索图层或控件 ID" value={layerQuery}
+                onChange={(event) => setLayerQuery(event.currentTarget.value)} />
+              {layerQuery && <ToolButton icon={X} label="清除图层搜索" action={() => setLayerQuery("")} />}
+            </div>
+            {visibleLayers?.size === 0 ? <p className="machine-template-layer-empty">没有匹配的图层</p> :
+            <LayerList parent="" current={resizeIndex} expanded={expanded} visible={visibleLayers} select={selectTarget} toggle={(id) => {
               setExpanded((current) => {
                 const next = new Set(current);
                 if (next.has(id)) next.delete(id);
                 else next.add(id);
                 return next;
               });
-            }} />}</div>}
+            }} />}</>}</div>}
         </nav>
         <PanelDivider axis="x" label="图层区" disabled={collapsed.layers} size={() => layersPanel.current?.offsetWidth ?? layersWidth}
           resize={(value) => setLayersWidth(Math.max(140, Math.min(540, value)))} />
         <div ref={propertiesPanel} className="machine-template-controls machine-template-panel"
           data-collapsed={collapsed.properties || undefined}>
-          <PanelTitle label="属性" collapsed={collapsed.properties} toggle={() => togglePanel("properties")} />
+          <PanelTitle icon={SlidersHorizontal} label="属性" collapsed={collapsed.properties} toggle={() => togglePanel("properties")} />
           {!collapsed.properties && <div className="machine-template-panel-body"><table aria-label="当前控件属性">
             <tbody>
               <tr><th colSpan={2} scope="rowgroup">{target.label}的外观</th></tr>
@@ -1016,12 +1146,14 @@ export function MachineTemplateEditor() {
         </div>
         <div className="machine-template-center" ref={centerPanel}>
         <section className="machine-template-example" aria-label="机器实时预览">
-          <MachineTemplateViewport stage={stage} card={preview} zoom={zoom} message={message}>
+          <MachineTemplateViewport stage={stage} card={preview} zoom={zoom} camera={camera} message={message}>
           <div ref={stage} className="machine-template-stage" data-template-glance={glance || undefined} style={style}
+            tabIndex={0} aria-label="卡片预览画布" data-tool={tool === "pan" || spacePan ? "pan" : "select"}
+            data-panning={panning || undefined} onPointerDownCapture={startPan}
             onPointerDown={startMove} onPointerMove={updateMove} onPointerUp={endMove}
             onPointerCancel={endMove} onLostPointerCapture={endMove}>
             <div className="machine-template-card" ref={preview} style={{
-              zoom, "--editor-handle-size": (9 / zoom) + "px", "--editor-handle-outline": (1 / zoom) + "px",
+              zoom, left: camera.x / zoom, top: camera.y / zoom, "--editor-handle-size": (9 / zoom) + "px", "--editor-handle-outline": (1 / zoom) + "px",
             } as CSSProperties}>
               <div inert><ReactFlowProvider>
                 <MachineCard id="debug-template-preview" type="machine" data={previewData(scenario, display)} selected={selected}
@@ -1038,12 +1170,12 @@ export function MachineTemplateEditor() {
         <PanelDivider axis="y" reverse label="代码区" disabled={collapsed.code} size={() => codePanel.current?.offsetHeight ?? codeHeight}
           resize={(value) => setCodeHeight(Math.max(100, Math.min((centerPanel.current?.clientHeight ?? 600) - 100, value)))} />
         <div ref={codePanel} className="machine-template-panel machine-template-code-panel">
-          <PanelTitle label="卡片代码" collapsed={collapsed.code} toggle={() => togglePanel("code")} />
+          <PanelTitle icon={Code2} label="卡片代码" collapsed={collapsed.code} toggle={() => togglePanel("code")} />
           {!collapsed.code && <MachineTemplateLayoutCode target={target.id} label={target.label} empty={scenario === "empty"}
             mode={codeMode} selector={targetSelector(target.selector)} jump={codeJump}
             setMode={(mode) => { clearCodeDraft(); setCodeMode(mode); }}
             code={codeDraft ?? (codeMode === "css" ? layoutCss(history.current) : layoutCode)}
-            update={updateCode} error={codeError} />}
+            update={updateCode} error={codeError} notify={setMessage} />}
         </div>
         </div>
       </div>

@@ -43,9 +43,9 @@ function Ruler({ axis, side, measure, zoom, open }: {
   </button>;
 }
 
-export function MachineTemplateViewport({ stage, card, zoom, children, message }: {
+export function MachineTemplateViewport({ stage, card, zoom, camera, children, message }: {
   stage: RefObject<HTMLDivElement | null>; card: RefObject<HTMLDivElement | null>;
-  zoom: number; children: ReactNode; message?: { id: number; text: string };
+  zoom: number; camera: { x: number; y: number }; children: ReactNode; message?: { id: number; text: string };
 }) {
   const host = useRef<HTMLDivElement>(null);
   const menuRoot = useRef<HTMLDivElement>(null);
@@ -82,7 +82,7 @@ export function MachineTemplateViewport({ stage, card, zoom, children, message }
       observer.disconnect();
       area.removeEventListener("scroll", schedule);
     };
-  }, [card, stage, zoom, horizontal, vertical]);
+  }, [card, stage, zoom, horizontal, vertical, camera.x, camera.y]);
 
   useEffect(() => {
     if (!menu) return;
