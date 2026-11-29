@@ -1,0 +1,86 @@
+import type { ReactNode } from "react";
+import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
+import { formatCompact } from "../../original/format-compact";
+import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
+import { electricMachineDefinition, electricRecipeStats, TIER_NAMES, VOLTAGES, type EnergyState } from "../energy/model";
+import { electricRoundPreview } from "../energy/runtime";
+import type { MachineRecipeState } from "./machine-recipes";
+import "../power/source-settings.css";
+
+const number = (value: number) => value.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
+
+type Formula = { label: string; math?: ReactNode; result: string };
+function formulas(runtime: MachineRecipeState | undefined, energy: EnergyState | undefined,
+  itemId: string | undefined, inputAmps: number, coilId?: string): Formula[] {
+  if (!energy) {
+    const ticks = runtime?.recipe.durationTicks;
+    return ticks && ticks > 0 ? [
+      { label: "耗时", result: number(ticks) + " t" },
+      { label: "耗电", result: "不耗电" },
+      { label: "配方速率", math: <>20 / {number(ticks)} t</>, result: formatCompact(20 / ticks) + " 次/秒" },
+    ] : [];
+  }
+  const single = electricMachineDefinition(itemId)?.kind === "single";
+  const voltage = VOLTAGES[energy.tier];
+  const pool = voltage * inputAmps;
+  const rows: Formula[] = [{ label: "供电",
+    math: single ? <><em>{TIER_NAMES[energy.tier]}</em> 机器</> : <><em>{number(voltage)}</em> V × <em>{number(inputAmps)}</em> A</>,
+    result: number(single ? voltage : pool) + " EU/t",
+  }];
+  if (!runtime) return rows;
+
+  const idle = { ...runtime, processing: undefined };
+  const base = electricRecipeStats(idle, itemId);
+  if (!(base.eut > 0 && base.durationTicks > 0)) return rows;
+  // Report the configured capability of one machine even when its current buffer is empty.
+  const supply = carryRuleStructure(energy, { ...energy, stored: Infinity });
+  const { batches, round } = electricRoundPreview(idle, supply, itemId, coilId);
+  const parallel = Math.max(1, batches);
+  const source = originalMachineRun(runtime.recipe, supply, itemId, coilId, parallel);
+  const perfect = round.heatOverclocks, normal = Math.max(0, round.overclocks - perfect);
+  const speedFactor = source?.stats.perfectSpeedFactor ?? 4;
+  const powerFactor = source?.stats.perfectEuFactor ?? 4;
+  const minimumDraw = Math.max(32, Math.ceil(base.eut * parallel));
+  const logSteps = Math.max(0, Math.floor(Math.log(pool / minimumDraw) / Math.log(4)));
+  const time = base.durationTicks / speedFactor ** perfect / 2 ** normal;
+  const draw = base.eut * powerFactor ** perfect * 4 ** normal * parallel;
+  return [...rows,
+    { label: "超频", math: !single && logSteps === round.overclocks && pool >= minimumDraw
+        ? <>向下取整（log<sub>4</sub>（{number(pool)} / {number(minimumDraw)}））</> : undefined,
+      result: number(round.overclocks) + (perfect ? "（" + perfect + " 次完美超频）" : "") },
+    { label: "耗时", math: round.overclocks > 0 && Math.max(1, Math.floor(time)) === round.durationTicks
+        ? <>{number(base.durationTicks)}{perfect > 0 && <> / {number(speedFactor)}<sup>{perfect}</sup></>}
+            {normal > 0 && <> / 2<sup>{normal}</sup></>}</> : undefined,
+      result: number(round.durationTicks) + " t" },
+    { label: "耗电", math: (round.overclocks > 0 || parallel > 1) && Math.ceil(draw) === round.eut
+        ? <>{number(base.eut)}{perfect > 0 && <> × {number(powerFactor)}<sup>{perfect}</sup></>}
+            {normal > 0 && <> × 4<sup>{normal}</sup></>}
+            {parallel > 1 && <> × {number(parallel)}</>}</> : undefined,
+      result: number(round.eut) + " EU/t" },
+    { label: "配方速率", math: batches > 0 ? <>{number(batches)} × 20 / {number(round.durationTicks)} t</> : undefined,
+      result: formatCompact(batches * 20 / round.durationTicks) + " 次/秒" },
+  ];
+}
+
+export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, coilId, runtime, children }: {
+  anchor: MenuAnchor; onClose: () => void; energy?: EnergyState; inputAmps: number;
+  itemId?: string; coilId?: string; runtime?: MachineRecipeState; children?: ReactNode;
+}) {
+  const rows = formulas(runtime, energy, itemId, inputAmps, coilId);
+  return <MenuPortal anchor={anchor} width={600} maxHeight={360} label="机器设置" onClose={onClose}
+    className="source-settings machine-settings-sheet" keepOpenOn="[data-cm-child]">
+    <div className="source-setting-columns">
+      <section className="source-setting-column">
+        <h3>设置</h3>
+        {children ?? <p className="machine-settings-empty">此机器没有可调整的设置。</p>}
+      </section>
+      <section className="source-setting-column">
+        <h3>计算公式</h3>
+        {rows.map(({ label, math, result }) => <div className="source-setting-fact" key={label}>
+          <span>{label}</span><span>{math && <>{math} <strong>= </strong></>}<strong>{result}</strong></span>
+        </div>)}
+        {!runtime && <p className="machine-settings-empty">选择配方后显示加工公式。</p>}
+      </section>
+    </div>
+  </MenuPortal>;
+}

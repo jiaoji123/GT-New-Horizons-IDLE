@@ -98,3 +98,19 @@
   border-top: 1px solid #2c2e34;
   color: #8a8d96;
 }
+
+.machine-settings-empty {
+  margin: 4px 13px 7px;
+  color: #8a8d96;
+}
+.machine-settings-sheet .source-setting-fact { align-items: baseline; }
+.machine-settings-sheet .source-setting-fact > :first-child { flex: none; }
+.machine-settings-sheet .source-setting-fact > :last-child { text-align: right; overflow-wrap: anywhere; }
+.machine-settings-sheet .source-setting-fact em { color: #5aa7d9; font-style: normal; }
+.machine-settings-sheet .source-setting-fact :is(sup, sub) { line-height: 0; }
+.machine-settings-action {
+  min-height: 25px;
+  color: inherit;
+  padding: 2px 8px;
+}
+.machine-settings-action:disabled { opacity: .5; }

@@ -2,7 +2,8 @@ import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
-import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
+import { anchorOf, type MenuAnchor } from "../../items/board-menu/MenuPortal";
+import { MachineSettings } from "./MachineSettings";
 import { SourceSettings } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
@@ -782,12 +783,6 @@ const ProductionCard = memo(function ProductionCard({
         <div className="cc-name">{title}{data.sharedRecipes ? ` · ${1 + data.sharedRecipes.extra.length} 个配方` : ""}</div>
         {data.aePatterns?.installed && <button className="cc-chip nodrag nopan" type="button"
           onClick={() => setPatternsOpen(true)} title="打开机器样板">样板</button>}
-        {furnaceMachine && !aeMode && (
-          <button type="button" className="cc-key furnace-auto-key nodrag nopan"
-            aria-label="自动配方" aria-pressed={!!furnace.autoRecipe}
-            title={furnace.autoRecipe ? "关闭自动配方" : "开启自动配方"}
-            onClick={() => setAutomatic(!furnace.autoRecipe)}>AUTO</button>
-        )}
         {electric && <EnergyControls data={data} energy={energy} runtime={activeRuntime} inputAmps={inputAmps}
           activeDraw={activeDraw} onTune={canTunePower ? (part, value) => {
             const current = getNode(id);
@@ -934,11 +929,15 @@ const ProductionCard = memo(function ProductionCard({
               wireStillFits(edge, (key) => key === id ? updated : getNode(key))));
             setInstallMessage("");
           }} />
-      ) : panel && furnaceMachine ? (
-        <MenuPortal anchor={panel} width={300} maxHeight={180} label="熔炉设置" onClose={() => setPanel(undefined)}
-          className="source-settings" keepOpenOn="[data-cm-child]">
-          <section className="source-setting-column">
-            <h3>设置</h3>
+      ) : panel && (
+        <MachineSettings anchor={panel} onClose={() => setPanel(undefined)} energy={electric ? energy : undefined}
+          inputAmps={inputAmps} itemId={data.machineItemId} coilId={data.blastCoilId} runtime={activeRuntime}>
+          {furnaceMachine ? <>
+            {!aeMode && <div className="source-setting-tile">
+              <span>自动配方</span>
+              <button type="button" className="machine-settings-action" aria-label="自动配方" aria-pressed={!!furnace.autoRecipe}
+                onClick={() => setAutomatic(!furnace.autoRecipe)}>{furnace.autoRecipe ? "开启" : "关闭"}</button>
+            </div>}
             <div className="source-setting-tile">
               <span>燃料</span>
               <ModPick nested searchable value={furnace.fuelId ?? ""} label="熔炉燃料"
@@ -948,30 +947,18 @@ const ProductionCard = memo(function ProductionCard({
                 onChange={changeFurnaceFuel} />
             </div>
             {installMessage && <div role="status">{installMessage}</div>}
-          </section>
-        </MenuPortal>
-      ) : panel && (
-        <div className="base-card-panel nodrag nopan nowheel">
-          {electric && (
-            <button
-              type="button"
-              disabled={!!activeRuntime?.processing || energy.stored <= 0}
-              onClick={() => {
-                const current = getNode(id);
-                if (current)
-                  updateNodeData(id, {
-                    energy: {
-                      ...productionEnergy(current.data),
-                      stored: 0,
-                    },
-                  });
-              }}
-            >
-              清空电量
-            </button>
-          )}
-          <button onClick={() => setPanel(undefined)}>关闭</button>
-        </div>
+          </> : electric ? (
+            <div className="source-setting-tile">
+              <button type="button" className="machine-settings-action" disabled={!!activeRuntime?.processing || energy.stored <= 0}
+                onClick={() => {
+                  const current = getNode(id);
+                  if (current) updateNodeData(id, { energy: { ...productionEnergy(current.data), stored: 0 } });
+                }}>
+                清空电量
+              </button>
+            </div>
+          ) : undefined}
+        </MachineSettings>
       )}
     </div>
   );
