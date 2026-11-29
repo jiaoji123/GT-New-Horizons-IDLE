@@ -57,7 +57,7 @@ import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
 import { ResourceArt } from "../../items/ResourceArt";
 import { useMachineCatalog } from "./useMachineCatalog";
-import { transferMachineSlot } from "./machine-transfer";
+import { clearMachineSideCache, hasMachineSideCache, transferMachineSlot } from "./machine-transfer";
 import { useMachinePicture } from "./useMachinePicture";
 import { ToolAssembly } from "../../recipes/tinkers/ToolAssembly";
 import { tinkersStationLabel } from "../../recipes/tinkers/assembly";
@@ -932,6 +932,20 @@ const ProductionCard = memo(function ProductionCard({
       ) : panel && (
         <MachineSettings anchor={panel} onClose={() => setPanel(undefined)} energy={electric ? energy : undefined}
           inputAmps={inputAmps} itemId={data.machineItemId} coilId={data.blastCoilId} runtime={activeRuntime}>
+          {!aeMode && <div className="source-setting-tile">
+            {([{ side: "inputs", label: "清空输入" }, { side: "outputs", label: "清空输出" }] as const).map(({ side, label }) =>
+              <button key={side} type="button" className="machine-settings-action" title="丢弃该侧槽位的缓存"
+                disabled={!hasMachineSideCache(data, side)} onClick={() => {
+                  if (guest) {
+                    guest({ type: "machine-clear-cache", id, side });
+                    return;
+                  }
+                  const current = getNode(id);
+                  if (!current) return;
+                  const next = clearMachineSideCache(current.data, side);
+                  if (next) updateNodeData(id, next);
+                }}>{label}</button>)}
+          </div>}
           {furnaceMachine ? <>
             {!aeMode && <div className="source-setting-tile">
               <span>自动配方</span>

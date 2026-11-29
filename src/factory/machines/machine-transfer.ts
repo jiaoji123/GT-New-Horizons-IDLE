@@ -1,3 +1,4 @@
+import type { MachineNode } from "./MachineCard";
 import type { Stack } from "../../inventory/model";
 import { batteryCharge } from "../energy/battery-data";
 import type { IndexedResource } from "../../items/types";
@@ -43,5 +44,31 @@ export function transferMachineSlot(
   return {
     state: { ...state, [side]: { ...state[side], [key]: count - moved } },
     held: { resource: actual, count: (held?.count ?? 0) + moved } as Stack,
+  };
+}
+
+type CacheSide = "inputs" | "outputs";
+const hasCache = (state: MachineRecipeState | undefined, side: CacheSide) =>
+  !!state && Object.values(state[side]).some((amount) => amount > 0);
+
+export function hasMachineSideCache(data: MachineNode["data"], side: CacheSide) {
+  return data.aePatterns?.mode !== "ae" && !data.nonRecipe &&
+    (hasCache(data.machineRecipe, side) || !!data.sharedRecipes?.extra.some((state) => hasCache(state, side)) ||
+      (side === "inputs" && !!(data.furnace?.autoInput || data.furnace?.fuel)));
+}
+
+export function clearMachineSideCache(data: MachineNode["data"], side: CacheSide): MachineNode["data"] | undefined {
+  if (!hasMachineSideCache(data, side)) return;
+  const clear = (state: MachineRecipeState): MachineRecipeState => hasCache(state, side) ? {
+    ...state,
+    [side]: Object.fromEntries(Object.keys(state[side]).map((key) => [key, 0])),
+    ...(side === "inputs" ? { inputItems: undefined } : {}),
+  } : state;
+  return {
+    ...data,
+    machineRecipe: data.machineRecipe && clear(data.machineRecipe),
+    sharedRecipes: data.sharedRecipes && { ...data.sharedRecipes, extra: data.sharedRecipes.extra.map(clear) },
+    furnace: side === "inputs" && data.furnace
+      ? { ...data.furnace, autoInput: undefined, autoMissing: undefined, fuel: null } : data.furnace,
   };
 }

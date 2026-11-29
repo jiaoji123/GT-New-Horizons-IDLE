@@ -54,6 +54,7 @@ export type LanCommand =
   | { type: "liquid-air-hatch"; id: string }
   | { type: "shared-recipe-remove"; id: string; section: number }
   | { type: "shared-recipe-move"; id: string; section: number; direction: -1 | 1 }
+  | { type: "machine-clear-cache"; id: string; side: "inputs" | "outputs" }
   | { type: "furnace-mode"; id: string; automatic: boolean }
   | { type: "furnace-fuel"; id: string; fuelId: string }
   | { type: "slot"; id: string; side: "inputs" | "outputs" | "fuel"; key: string; right: boolean }

@@ -49,7 +49,7 @@ import { ENERGY_SLOT, validDebugPower, isElectricMachine } from "../factory/ener
 import { WATER_TANK_WALL_ITEM } from "../factory/resource-cards/water/water-core";
 import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel } from "../factory/machines/furnace/furnace";
 import { coalPlaceholder, FURNACE_FUEL_RESOURCE, FURNACE_FUEL_SLOT, isFurnace } from "../factory/machines/furnace/furnace-fuels";
-import { transferMachineSlot } from "../factory/machines/machine-transfer";
+import { clearMachineSideCache, transferMachineSlot } from "../factory/machines/machine-transfer";
 import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { type IndexedResource } from "../items/types";
@@ -482,6 +482,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const sharedRecipes = moveSharedRecipe(node.data.sharedRecipes, command.section, command.direction);
       if (!sharedRecipes) break;
       return replace({ ...node, data: { ...node.data, sharedRecipes } });
+    }
+    case "machine-clear-cache": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice ||
+        (command.side !== "inputs" && command.side !== "outputs")) break;
+      const data = clearMachineSideCache(node.data, command.side);
+      if (data) return replace({ ...node, data });
+      break;
     }
     case "furnace-mode": {
       const node = find(command.id);
