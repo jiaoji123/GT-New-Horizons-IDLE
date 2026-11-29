@@ -123,6 +123,11 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
     if (!migrated) return null;
     const now = Date.now();
     value = { ...migrated, nodes: migrated.nodes.flatMap<BoardNode>((node) => {
+      if (node.type === "chest" && Array.isArray(node.data?.slots) && node.data.slots.length === 30) {
+        const chest = chestById(node.data.chestId);
+        if (chest.patternOnly)
+          return [{ ...node, data: { ...node.data, slots: [...node.data.slots, ...Array<null>(chest.slots - 30).fill(null)] } }];
+      }
       if (node.type !== "loot") return [node];
       if (node.data?.expiresAt === undefined && node.data) {
         return [{ ...node, data: { ...node.data, expiresAt: now + LOOT_CARD_LIFETIME_MS } }];

@@ -112,7 +112,7 @@ export const CHESTS: readonly ChestDefinition[] = [
     ["tconstruct:toolstationblock@5", "pattern_chest-f41a2a774fbf.png"],
     ["tconstruct:craftingslab@4", "pattern_chest-b1a5cb43116b.png"],
   ].map(([itemId, image]) => ({
-    id: "chest:" + itemId, itemId, label: "模具箱子", art: art(image), slots: 30,
+    id: "chest:" + itemId, itemId, label: "模具箱子", art: art(image), slots: 36,
     patternOnly: true, searchText: "匠魂 模具箱子 pattern chest",
   })),
 ];
@@ -126,7 +126,6 @@ export const chestForItem = (id: string) => {
 };
 
 export function chestGridColumns(slots: number) {
-  if (slots === 30) return 6;
   if (slots >= 72 && slots % 12 === 0) return 12;
   return Math.min(9, slots);
 }
