@@ -151,8 +151,8 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
 }
 @media (min-width: 850px) {
   .tinkers-assembly-window[data-pattern-chests] {
-    grid-template-columns: 270px minmax(0, 446px) minmax(160px, 220px);
-    width: min(952px, calc(100vw - 20px));
+    grid-template-columns: max-content minmax(0, 446px) minmax(160px, 220px);
+    width: min(914px, calc(100vw - 20px));
   }
 }
 @media (max-width: 849px) {
@@ -166,11 +166,11 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
   justify-content: center;
   align-content: start;
   box-sizing: border-box;
-  width: min(270px, 100%);
-  padding-inline: 4px;
+  width: max-content;
+  padding: 3px;
   max-height: 300px;
   overflow: auto;
-  scrollbar-gutter: stable both-edges;
+  scrollbar-width: none;
 }
 .tinkers-part-layout {
   display: grid;
