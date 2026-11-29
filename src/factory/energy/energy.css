@@ -34,6 +34,26 @@
   opacity: 1;
   z-index: 5;
 }
+.machine-glance-count { display: none; }
+.factory-flow-board[data-detail-level="glance"] .cc-glance[data-count-on-energy]::after { content: none; }
+.factory-flow-board[data-detail-level="glance"] .machine-glance-count {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: start;
+  justify-self: end;
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  height: 0;
+  margin: -2px calc(2px + 6px / var(--board-zoom, 1)) 0 0;
+  pointer-events: none;
+  font-size: min(calc(20px / var(--board-zoom, 1)), 90px);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cc-ink);
+  text-shadow: 0 0 6px #000c;
+}
 .energy-controls {
   display: flex;
   flex: none;

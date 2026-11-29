@@ -947,6 +947,7 @@ const ProductionCard = memo(function ProductionCard({
         className="cc-glance"
         data-node-detail="glance"
         data-count={`×${copies}`}
+        data-count-on-energy={electric || generator || undefined}
         data-name={title}
         aria-hidden
         style={
@@ -957,6 +958,9 @@ const ProductionCard = memo(function ProductionCard({
       />
       {electric && <EnergyBar energy={energy} inputAmps={inputAmps} />}
       {generator && <EnergyBar energy={generatorEnergy} />}
+      {(electric || generator) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
+        ×{copies}
+      </span>}
       {pins.length > 0 && <PinnedMachineSettings controls={controls} pins={pins} />}
       {patternsOpen && <MachinePatternPanel id={id} data={data} close={() => setPatternsOpen(false)} />}
       {panel && nonRecipe && !furnaceMachine ? (
