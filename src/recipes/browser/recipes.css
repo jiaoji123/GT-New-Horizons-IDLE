@@ -37,15 +37,6 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
-.recipe-resource-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.recipe-resource-art img {
-  max-width: none;
-}
 .recipe-browser .cc-key {
   padding: 0;
   border: 0;

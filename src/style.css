@@ -119,6 +119,15 @@ input:focus-visible {
   border-radius: 3px;
   font-size: 9px;
 }
+.recipe-resource-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.recipe-resource-art img {
+  max-width: none;
+}
 /* The original well is 64px; its padded sprite is fitted without stretching. */
 .base-machine-art {
   display: flex;
