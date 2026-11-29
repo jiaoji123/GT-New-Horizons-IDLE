@@ -58,7 +58,7 @@ import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
 import { ResourceArt } from "../../items/ResourceArt";
 import { useMachineCatalog } from "./useMachineCatalog";
-import { clearMachineSideCache, hasMachineSideCache, transferMachineSlot } from "./machine-transfer";
+import { clearMachineSideCache, transferMachineSlot } from "./machine-transfer";
 import { useMachinePicture } from "./useMachinePicture";
 import { ToolAssembly } from "../../recipes/tinkers/ToolAssembly";
 import { tinkersStationLabel } from "../../recipes/tinkers/assembly";
@@ -627,7 +627,7 @@ const ProductionCard = memo(function ProductionCard({
     if (!aeMode) {
       for (const [side, label] of [["inputs", "清空输入"], ["outputs", "清空输出"]] as const) {
         controls.push({ id: side, label, control: <button type="button" className="machine-settings-action"
-          title="丢弃该侧槽位的缓存" disabled={!hasMachineSideCache(data, side)} onClick={() => {
+          title="丢弃该侧槽位的缓存" onClick={() => {
             if (guest) { guest({ type: "machine-clear-cache", id, side }); return; }
             const current = getNode(id);
             const next = current && clearMachineSideCache(current.data, side);
@@ -645,10 +645,12 @@ const ProductionCard = memo(function ProductionCard({
         }))]} onChange={changeFurnaceFuel} /> });
     } else if (electric) {
       controls.push({ id: "energy", label: "清空电量", control: <button type="button" className="machine-settings-action"
-        disabled={!!activeRuntime?.processing || energy.stored <= 0} onClick={() => {
+        onClick={() => {
           if (guest) { guest({ type: "machine-clear-energy", id }); return; }
           const current = getNode(id);
-          if (current) updateNodeData(id, { energy: { ...productionEnergy(current.data), stored: 0 } });
+          if (!current) return;
+          const stored = productionEnergy(current.data);
+          if (stored.stored > 0) updateNodeData(id, { energy: { ...stored, stored: 0 } });
         }}>清空电量</button> });
     }
   }

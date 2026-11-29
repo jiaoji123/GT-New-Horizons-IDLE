@@ -51,7 +51,7 @@ type CacheSide = "inputs" | "outputs";
 const hasCache = (state: MachineRecipeState | undefined, side: CacheSide) =>
   !!state && Object.values(state[side]).some((amount) => amount > 0);
 
-export function hasMachineSideCache(data: MachineNode["data"], side: CacheSide) {
+function hasMachineSideCache(data: MachineNode["data"], side: CacheSide) {
   return data.aePatterns?.mode !== "ae" && !data.nonRecipe &&
     (hasCache(data.machineRecipe, side) || !!data.sharedRecipes?.extra.some((state) => hasCache(state, side)) ||
       (side === "inputs" && !!(data.furnace?.autoInput || data.furnace?.fuel)));

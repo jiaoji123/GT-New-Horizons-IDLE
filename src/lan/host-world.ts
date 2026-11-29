@@ -501,19 +501,17 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "machine-clear-energy": {
       const node = find(command.id);
       if (node?.type !== "machine" || !isElectricMachine(node.data.machineItemId) || node.data.pendingConstruction ||
-        node.data.awaitingDevice || node.data.machineRecipe?.processing ||
-        node.data.sharedRecipes?.extra.some(({ processing }) => !!processing)) break;
+        node.data.awaitingDevice) break;
       const energy = productionEnergy(node.data);
-      if (energy.stored > 0) return replace({ ...node, data: { ...node.data, energy: { ...energy, stored: 0 } } });
-      break;
+      return energy.stored > 0 ? replace({ ...node, data: { ...node.data, energy: { ...energy, stored: 0 } } })
+        : { ...board, inventory: bag };
     }
     case "machine-clear-cache": {
       const node = find(command.id);
       if (node?.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice ||
         (command.side !== "inputs" && command.side !== "outputs")) break;
       const data = clearMachineSideCache(node.data, command.side);
-      if (data) return replace({ ...node, data });
-      break;
+      return data ? replace({ ...node, data }) : { ...board, inventory: bag };
     }
     case "furnace-mode": {
       const node = find(command.id);
