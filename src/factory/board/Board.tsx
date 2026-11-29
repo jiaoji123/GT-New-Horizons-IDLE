@@ -101,6 +101,7 @@ import { PowerPicker, type PickedPowerSource } from "../power/PowerPicker";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../power/placement";
 import { getPowerStructureArt } from "../power/structure-art";
 import { drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey } from "../smeltery/ports";
+import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { SMELTERY, CASTING_BASIN, CASTING_TABLE, smelteryKind } from "../smeltery/model";
 import { RAILCRAFT_BOILER_ID } from "../power/railcraft-structure";
 import { useUiScale } from "../../original/ui-scale";
@@ -214,6 +215,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       { id: SMELTERY, itemId: SMELTERY, label: "冶炼炉控制器" },
       { id: CASTING_TABLE, itemId: CASTING_TABLE, label: "浇铸台" },
       { id: CASTING_BASIN, itemId: CASTING_BASIN, label: "浇铸盆" },
+      { id: CAULDRON_ITEM, itemId: CAULDRON_ITEM, label: "炼药锅" },
       { id: PART_BUILDER, itemId: PART_BUILDER, label: "部件加工台" },
       { id: STENCIL_TABLE, itemId: STENCIL_TABLE, label: "模具加工台" },
       { id: TOOL_STATION, itemId: TOOL_STATION, label: "工具组装台" },
@@ -234,7 +236,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         searchText: `箱子 chest ${chest.searchText} ${chest.slots}`,
       })),
       ...(machines.length
-        ? machines.filter((machine) => machine.itemId !== CRAFTING_STATION_ITEM && !tinkersStationLabel(machine.itemId) && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
+        ? machines.filter((machine) => machine.itemId !== CAULDRON_ITEM && machine.itemId !== CRAFTING_STATION_ITEM && !tinkersStationLabel(machine.itemId) && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
             id: machine.itemId,
             itemId: machine.itemId,
             label: machine.label,

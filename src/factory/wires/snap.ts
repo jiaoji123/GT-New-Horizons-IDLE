@@ -20,6 +20,7 @@ import {
 } from "../energy/power-devices";
 import type { InternalNode, Connection } from "@xyflow/react";
 import type { BoardNode } from "../board/node-types";
+import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { isCraftingStation, machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, CHEST_PORT, TRASH_INPUT, normalizeConnection, portId } from "./model";
 import { generatorSlotKey } from "../power/generator";
@@ -27,6 +28,7 @@ import { boilerFlowFor } from "../power/boiler";
 import { OIL_ID } from "../resource-cards/oil/oil-core";
 import { WATER_ID } from "../resource-cards/water/water-core";
 export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
+  if (node.type === "machine" && node.data.machineItemId === CAULDRON_ITEM) return [];
   if (node.type === "factoryLink") return [
     ...Object.keys(side === "input" ? node.data.inputs : node.data.outputs).map((key) => portId(side, key)),
     ...(side === "input" ? [portId(side, LINK_ADD)] : []),

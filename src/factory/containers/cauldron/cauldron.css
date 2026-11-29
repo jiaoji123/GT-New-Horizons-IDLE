@@ -1,0 +1,27 @@
+.cauldron-card .cauldron-fill {
+  width: 100%;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cauldron-card .cauldron-fluid {
+  background: #4357e6;
+}
+
+.cauldron-card .cauldron-fluid[data-fluid="lava"] { background: #e76f22; }
+
+.cauldron-card .cauldron-picture {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.cauldron-card .cauldron-picture img {
+  width: 100%;
+  max-width: 90px;
+  height: auto;
+  image-rendering: pixelated;
+}

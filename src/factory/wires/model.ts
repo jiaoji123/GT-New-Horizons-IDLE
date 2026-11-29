@@ -34,6 +34,7 @@ import {
   generatorReturnHandle,
 } from "../energy/power-devices";
 import type { BoardMembership, BoardNode } from "../board/node-types";
+import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { isCraftingStation, machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { OIL_ID } from "../resource-cards/oil/oil-core";
 import { WATER_ID } from "../resource-cards/water/water-core";
@@ -108,6 +109,7 @@ export function readPort(
   handle: string | null | undefined,
 ): ResourcePort | undefined {
   if (!node || !handle || !/^[io]:/.test(handle) ||
+    (node.type === "machine" && node.data.machineItemId === CAULDRON_ITEM) ||
     (node.type === "machine" && node.data.pendingConstruction && !node.data.machineRecipe)) return;
   let key: string;
   try {

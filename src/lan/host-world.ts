@@ -1,3 +1,4 @@
+import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
 import { acceptsPattern, linkedPartPatterns } from "../recipes/tinkers/pattern-chest";
 import { addMachinePayment } from "../factory/machines/machine-payments";
 import { refundRemovedCards } from "../factory/machines/machine-refund";
@@ -607,6 +608,16 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         throw new Error("该配方没有匹配的连线槽位");
       }
       return { ...next, edges };
+    }
+    case "cauldron": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || node.data.machineItemId !== CAULDRON_ITEM ||
+          node.data.pendingConstruction || node.data.awaitingDevice) break;
+      const result = interactCauldron(node.data.cauldron, bag, command.action);
+      if (!result) break;
+      const updated = replace({ ...node, data: { ...node.data, cauldron: result.fill } }, result.inventory);
+      return result.crafted ?
+        { ...updated, quests: addQuestCraft(updated.quests, result.crafted.id, result.crafted.count) } : updated;
     }
     case "tinkers-smeltery": {
       const node = find(command.id);
