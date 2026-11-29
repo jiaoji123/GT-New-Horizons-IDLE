@@ -327,7 +327,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         }
         const tapped = chunk[RUBBER_TAPS_KEY] ?? 0;
         const treeIndex = Math.floor(harvested / RUBBER_LOGS_PER_TREE);
-        const count = 1 + Math.floor(randomAt(current.seed, job.chunk.x, job.chunk.z, 15530 + treeIndex * 3 + tapped) * 3);
+        const roll = randomAt(current.seed, job.chunk.x, job.chunk.z, 15530 + treeIndex * 3 + tapped);
+        const count = roll < 0.6 ? 1 : roll < 0.9 ? 2 : 3;
         const added = putInto(bag.slots, { resource: job.resource, count });
         if (added.rest) {
           setMessage("背包空间不足，采集已暂停");
