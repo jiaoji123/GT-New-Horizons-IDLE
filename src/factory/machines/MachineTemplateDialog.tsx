@@ -1,5 +1,5 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
@@ -42,26 +42,54 @@ const groups: ReadonlyArray<{ title: string; controls: ReadonlyArray<readonly [K
 const parameterLimits = new Map(groups.flatMap(({ controls }) =>
   controls.map(([key, label, min, max]) => [key, { label, min, max }] as const)));
 
-const resizeTargets = [
+type ResizeTarget = { id: string; label: string; selector: string; width?: Key; height?: Key };
+const fixedTargets: readonly ResizeTarget[] = [
   { id: "frame", label: "卡片外框", selector: ".cc-card", width: "cardWidth", height: "minHeight" },
   { id: "header", label: "标题栏", selector: ".cc-head", height: "headerHeight" },
-  { id: "button", label: "菜单按钮", selector: ".cc-head .cc-key", width: "headerButton", height: "headerButtonHeight" },
+  { id: "button", label: "菜单按钮", selector: '.cc-head .cc-key[data-glyph="menu"]', width: "headerButton", height: "headerButtonHeight" },
+  { id: "gear", label: "设置按钮", selector: '.cc-head .cc-key[data-glyph="gear"]', width: "headerButton", height: "headerButtonHeight" },
+  { id: "title", label: "标题", selector: ".cc-head .cc-name" },
+  { id: "power", label: "电压与电流", selector: ".energy-controls" },
   { id: "input", label: "输入列", selector: '.cc-rail[data-side="input"]', width: "inputWidth" },
   { id: "center", label: "中间设备区", selector: ".cc-pic", width: "centerWidth" },
   { id: "output", label: "输出列", selector: '.cc-rail[data-side="output"]', width: "outputWidth" },
-  { id: "slot", label: "资源槽", selector: ".machine-buffer-rows .cc-row, .cc-rail .base-empty-port", height: "slotHeight" },
-  { id: "icon", label: "资源槽图标", selector: '.cc-rail[data-side="input"] .cc-icon', width: "slotIcon", height: "slotIconHeight" },
+
   { id: "art", label: "机器图", selector: ".cc-pic :is(.cc-art, .cc-machine, .base-machine-placeholder)", width: "machineArt", height: "machineArtHeight" },
+  { id: "count", label: "机器数量", selector: ".cc-pic .cc-count" },
+  { id: "status", label: "运行状态", selector: ".cc-pic .furnace-status" },
   { id: "progress", label: "进度条", selector: ".furnace-progress", height: "progressHeight" },
   { id: "energy", label: "电量条", selector: ".energy-bar", height: "energyHeight" },
-] as const satisfies ReadonlyArray<{ id: string; label: string; selector: string; width?: Key; height?: Key }>;
-type ResizeTarget = { id: typeof resizeTargets[number]["id"]; selector: string; width?: Key; height?: Key };
+];
+const slotTargets: ResizeTarget[] = (["input", "output"] as const).flatMap((side) =>
+  [1, 2, 3].flatMap((index) => {
+    const sideName = side === "input" ? "输入" : "输出";
+    const rail = '.cc-rail[data-side="' + side + '"]';
+    const row = rail + " .machine-buffer-rows > .cc-row:nth-child(" + index + ")";
+    const suffix = side + "-" + index;
+    const firstInput = side === "input" && index === 1;
+    return [
+      { id: firstInput ? "slot" : "slot-" + suffix, label: sideName + "槽 " + index,
+        selector: index === 1 ? row + ", " + rail + " > .machine-recipe-picker" : row, height: "slotHeight" },
+      { id: firstInput ? "icon" : "icon-" + suffix, label: sideName + "槽 " + index + " 图标",
+        selector: row + " .cc-icon", width: "slotIcon", height: "slotIconHeight" },
+    ] satisfies ResizeTarget[];
+  }),
+);
+const resizeTargets = [...fixedTargets, ...slotTargets];
+const slotPositions = slotTargets.map(({ selector, id }) =>
+  selector.split(", ").map((part) =>
+    ".machine-template-card " + part + " { translate: var(--machine-template-position-" + id + ", none); }").join("\n"),
+).join("\n");
 type Bounds = { left: number; top: number; width: number; height: number };
 type Point = { x: number; y: number };
 type Offsets = Partial<Record<ResizeTarget["id"], Point>>;
 type Axis = keyof Point;
 type Mark = 0 | 0.5 | 1;
 type Guides = Partial<Point>;
+type Values = { settings: Settings; offsets: Offsets };
+type History = { current: Values; past: Values[]; future: Values[]; start?: Values };
+const baseline: Values = { settings: defaults, offsets: defaultOffsets };
+const appendHistory = (past: Values[], entry: Values) => [...past.slice(-49), entry];
 const marks: readonly Mark[] = [0, 0.5, 1];
 const zero = { x: 0, y: 0 };
 const handleNames = ["左上", "顶部", "右上", "左侧", "", "右侧", "左下", "底部", "右下"];
@@ -102,10 +130,11 @@ function closestGuide(bounds: Bounds, others: Bounds[], axis: Axis) {
   return guide;
 }
 
-function ResizeControls({ preview, target, settings, change, offset, translate, guide }: {
+function ResizeControls({ preview, target, settings, change, offset, translate, guide, begin, finish }: {
   preview: RefObject<HTMLDivElement | null>; target: ResizeTarget;
   settings: Settings; change: (patch: Partial<Settings>) => void;
   offset: Point; translate: (value: Point) => void; guide: Guides;
+  begin: () => void; finish: () => void;
 }) {
   const [bounds, setBounds] = useState<Bounds>();
   const [nearby, setNearby] = useState<Guides>({});
@@ -177,6 +206,7 @@ function ResizeControls({ preview, target, settings, change, offset, translate, 
           onPointerDown={(event) => {
             if (event.button !== 0) return;
             event.currentTarget.setPointerCapture(event.pointerId);
+            begin();
             drag.current = { pointer: event.pointerId, index,
               origin: { x: event.clientX, y: event.clientY }, values: settings,
               anchor: { x: width && column === 0 ? edge(bounds, "x", 1) : undefined,
@@ -192,6 +222,7 @@ function ResizeControls({ preview, target, settings, change, offset, translate, 
             drag.current = undefined;
             anchorPending.current = false;
             setNearby({});
+            finish();
           }}
           onKeyDown={(event) => {
             const dx = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
@@ -289,11 +320,11 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
   const preview = useRef<HTMLDivElement>(null);
   const [resizeIndex, setResizeIndex] = useState(0);
   const [referenceIndex, setReferenceIndex] = useState(0);
-  const [offsetOverrides, setOffsets] = useState<Offsets>();
-  const offsets: Offsets = offsetOverrides ?? defaultOffsets;
+  const [history, setHistory] = useState<History>({ current: baseline, past: [], future: [] });
+  const { settings, offsets } = history.current;
   const [guide, setGuide] = useState<Guides>({});
-  const [overrides, setSettings] = useState<Settings>();
-  const settings = overrides ?? defaults;
+  const move = useRef<{ pointer: number; origin: Point; offset: Point; index: number; clickIndex: number;
+    bounds: Bounds; references: Bounds[]; moving: boolean }>();
   const [scenario, setScenario] = useState<Scenario>("waiting");
   const [selected, setSelected] = useState(false);
   const [glance, setGlance] = useState(false);
@@ -305,6 +336,40 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
   }, [open]);
   if (!open) return null;
 
+  const apply = (transform: (current: Values) => Values) => setHistory((history) => {
+    const next = transform(history.current);
+    if (next === history.current) return history;
+    return { ...history, current: next, past: history.start ? history.past : appendHistory(history.past, history.current),
+      future: history.start ? history.future : [] };
+  });
+  const begin = () => setHistory((history) => history.start ? history : { ...history, start: history.current });
+  const finish = () => setHistory((history) => {
+    const { start, ...rest } = history;
+    return start && start !== history.current
+      ? { ...rest, past: appendHistory(history.past, start), future: [] }
+      : rest;
+  });
+  const restore = (redo: boolean) => {
+    setGuide({});
+    setHistory((history) => {
+      const entries = redo ? history.future : history.past;
+      const next = entries.at(-1);
+      if (!next || history.start) return history;
+      return redo
+        ? { current: next, past: appendHistory(history.past, history.current), future: entries.slice(0, -1) }
+        : { current: next, past: entries.slice(0, -1), future: appendHistory(history.future, history.current) };
+    });
+  };
+  const dismiss = () => {
+    move.current = undefined;
+    finish();
+    close();
+  };
+  const selectTarget = (index: number) => {
+    setResizeIndex(index);
+    setReferenceIndex(0);
+    setGuide({});
+  };
   const importFile = async (file: File) => {
     try {
       if (file.size > 32_768) throw new Error("参数文件超过 32 KB");
@@ -318,8 +383,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
           throw new Error("控件位置必须为 −2000 到 2000 之间的整数");
         importedOffsets[id] = { x: point.x, y: point.y };
       }
-      setSettings(parameters);
-      setOffsets(importedOffsets);
+      apply(() => ({ settings: parameters, offsets: importedOffsets }));
       setGuide({});
       setMessage("已载入参数");
     } catch (error) {
@@ -338,12 +402,76 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
   const offset = offsets[target.id] ?? zero;
   const change = (patch: Partial<Settings>) => {
     setGuide({});
-    setSettings((current) => ({ ...(current ?? defaults), ...patch }));
+    apply((current) => Object.entries(patch).some(([key, value]) => current.settings[key as Key] !== value)
+      ? { ...current, settings: { ...current.settings, ...patch } } : current);
   };
-  const translate = (value: Point) => setOffsets((current) => ({
-    ...(current ?? defaultOffsets),
-    [target.id]: { x: Math.max(-2000, Math.min(2000, value.x)), y: Math.max(-2000, Math.min(2000, value.y)) },
-  }));
+  const position = (id: ResizeTarget["id"], value: Point) => apply((current) => {
+    const bounded = { x: Math.max(-2000, Math.min(2000, value.x)), y: Math.max(-2000, Math.min(2000, value.y)) };
+    const previous = current.offsets[id] ?? zero;
+    return bounded.x === previous.x && bounded.y === previous.y
+      ? current : { ...current, offsets: { ...current.offsets, [id]: bounded } };
+  });
+  const translate = (value: Point) => position(target.id, value);
+
+  const startMove = (event: PointerEvent<HTMLDivElement>) => {
+    const root = preview.current;
+    if (!root || glance || move.current || event.button !== 0 ||
+      (event.target as HTMLElement).closest(".machine-template-handle")) return;
+    const candidates = resizeTargets.flatMap((candidate, index) => {
+      const element = root.querySelector(candidate.selector);
+      const bounds = boundsOf(root, candidate.selector);
+      const box = element?.getBoundingClientRect();
+      return element && bounds && box && event.clientX >= box.left && event.clientX <= box.right &&
+        event.clientY >= box.top && event.clientY <= box.bottom ? [{ index, bounds, element }] : [];
+    });
+    if (!candidates.length) return;
+    const selected = candidates.find(({ index }) => index === resizeIndex);
+    const children = selected ? candidates.filter(({ element }) =>
+      element !== selected.element && selected.element.contains(element)) : [];
+    const direct = children.find(({ element }) => !children.some((parent) =>
+      parent.element !== element && parent.element.contains(element)));
+    const clicked = direct ?? candidates.at(-1)!;
+    const moving = selected && selected.index !== 0 ? selected : clicked;
+    const movingTarget = resizeTargets[moving.index];
+    const references = resizeTargets.flatMap((other) => {
+      const box = alignmentReference(root, movingTarget, other);
+      return box ? [box] : [];
+    });
+    event.currentTarget.setPointerCapture(event.pointerId);
+    move.current = { pointer: event.pointerId, origin: { x: event.clientX, y: event.clientY },
+      offset: offsets[movingTarget.id] ?? zero, index: moving.index, clickIndex: clicked.index,
+      bounds: moving.bounds, references, moving: false };
+  };
+
+  const updateMove = (event: PointerEvent<HTMLDivElement>) => {
+    const active = move.current;
+    if (active?.pointer !== event.pointerId || !active.index) return;
+    const dx = Math.round(event.clientX - active.origin.x), dy = Math.round(event.clientY - active.origin.y);
+    const x = Math.max(-2000 - active.offset.x, Math.min(2000 - active.offset.x, dx));
+    const y = Math.max(-2000 - active.offset.y, Math.min(2000 - active.offset.y, dy));
+    if (!active.moving) {
+      if (Math.hypot(x, y) < 4) return;
+      active.moving = true;
+      begin();
+      selectTarget(active.index);
+    }
+    const id = resizeTargets[active.index].id;
+    position(id, { x: active.offset.x + x, y: active.offset.y + y });
+    const moved = { ...active.bounds, left: active.bounds.left + x, top: active.bounds.top + y };
+    setGuide({ x: closestGuide(moved, active.references, "x"), y: closestGuide(moved, active.references, "y") });
+  };
+
+  const endMove = (event: PointerEvent<HTMLDivElement>) => {
+    const active = move.current;
+    if (active?.pointer !== event.pointerId) return;
+    move.current = undefined;
+    if (active.moving) {
+      finish();
+      setGuide({});
+    } else if (event.type === "pointerup") {
+      selectTarget(active.clickIndex);
+    }
+  };
   const align = (axis: Axis, mark: Mark) => {
     const root = preview.current;
     if (!root || target.id === "frame") return;
@@ -371,15 +499,18 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
     <dialog ref={dialog} className="machine-template-dialog" role="dialog" aria-labelledby="machine-template-title"
       onKeyDown={(event) => event.stopPropagation()}
       onKeyUp={(event) => event.stopPropagation()}
-      onCancel={(event) => { event.preventDefault(); close(); }}>
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}>
+      <style>{slotPositions}</style>
       <header>
         <strong id="machine-template-title">普通机器模板调试</strong>
-        <button type="button" aria-label="关闭" onClick={close}>×</button>
+        <button type="button" aria-label="关闭" onClick={dismiss}>×</button>
       </header>
       <div className="machine-template-layout">
         <div className="machine-template-controls">
           <div className="machine-template-actions">
-            <button type="button" onClick={() => { setSettings(undefined); setOffsets(undefined); setGuide({}); setMessage("已恢复默认值"); }}>恢复默认值</button>
+            <button type="button" disabled={!history.past.length || !!history.start} onClick={() => restore(false)}>撤销</button>
+            <button type="button" disabled={!history.future.length || !!history.start} onClick={() => restore(true)}>重做</button>
+            <button type="button" onClick={() => { apply(() => baseline); setGuide({}); setMessage("已恢复默认值"); }}>恢复默认值</button>
             <button type="button" onClick={() => fileInput.current?.click()}>导入 JSON</button>
             <button type="button" onClick={exportFile}>导出 JSON</button>
             <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(event) => {
@@ -416,7 +547,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
             </select></label>
             <label><input type="checkbox" checked={selected} onChange={(event) => setSelected(event.currentTarget.checked)} />选中</label>
             <label>拖拽调整 <select value={glance ? 0 : resizeIndex} disabled={glance}
-              onChange={(event) => { setResizeIndex(Number(event.currentTarget.value)); setReferenceIndex(0); setGuide({}); }}>
+              onChange={(event) => selectTarget(Number(event.currentTarget.value))}>
               {resizeTargets.map(({ label }, index) => <option value={index} key={label}>{label}</option>)}
             </select></label>
             <label><input type="checkbox" checked={glance} onChange={(event) => { setGlance(event.currentTarget.checked); setGuide({}); }} />缩略图</label>
@@ -437,7 +568,9 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
                 <button key={label} type="button" onClick={() => align("y", marks[index])}>{label}</button>)}
             </div>
           </div>}
-          <div className="machine-template-stage" data-template-glance={glance || undefined} style={style}>
+          <div className="machine-template-stage" data-template-glance={glance || undefined} style={style}
+            onPointerDown={startMove} onPointerMove={updateMove} onPointerUp={endMove}
+            onPointerCancel={endMove} onLostPointerCapture={endMove}>
             <div className="machine-template-card" ref={preview}>
               <div inert><ReactFlowProvider>
                 <MachineCard id="debug-template-preview" type="machine" data={previewData(scenario, display)} selected={selected}
@@ -445,7 +578,8 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
                   isConnectable={false} positionAbsoluteX={0} positionAbsoluteY={0} />
               </ReactFlowProvider></div>
               <ResizeControls key={target.id} preview={preview} target={target}
-                settings={settings} change={change} offset={offset} translate={translate} guide={guide} />
+                settings={settings} change={change} offset={offset} translate={translate} guide={guide}
+                begin={begin} finish={finish} />
             </div>
           </div>
         </section>

@@ -17,6 +17,7 @@
   padding: 8px 12px;
   border-bottom: 1px solid #41464f;
 }
+.machine-template-dialog button:disabled { opacity: .45; }
 .machine-template-dialog :is(button, select, input[type="number"]) {
   padding: 4px 7px;
   border: 1px solid #494e57;
@@ -50,7 +51,7 @@
   background: #17191d;
   overflow: auto;
 }
-.machine-template-card { position: relative; width: max-content; margin-inline: auto; }
+.machine-template-card { position: relative; width: max-content; margin-inline: auto; touch-action: none; cursor: move; }
 .machine-template-resize {
   position: absolute;
   z-index: 4;
@@ -59,12 +60,12 @@
 }
 .machine-template-dialog .machine-template-handle {
   position: absolute;
-  width: 13px;
-  height: 13px;
+  width: 9px;
+  height: 9px;
   padding: 0;
   border: 1px solid #10262e;
-  border-radius: 2px;
-  background: #58cbe4;
+  border-radius: 50%;
+  background: #fff;
   transform: translate(-50%, -50%);
   pointer-events: auto;
   touch-action: none;
@@ -78,14 +79,15 @@
 .machine-template-guide[data-axis="x"] { inset-block: -16px; border-left: 1px dashed #e3a862; }
 .machine-template-guide[data-axis="y"] { inset-inline: -16px; border-top: 1px dashed #e3a862; }
 .machine-template-card .cc-head { translate: var(--machine-template-position-header, none); }
-.machine-template-card .cc-head .cc-key:first-of-type { translate: var(--machine-template-position-button, none); }
+.machine-template-card .cc-head .cc-key[data-glyph="menu"] { translate: var(--machine-template-position-button, none); }
+.machine-template-card .cc-head .cc-key[data-glyph="gear"] { translate: var(--machine-template-position-gear, none); }
+.machine-template-card .cc-head .cc-name { translate: var(--machine-template-position-title, none); }
+.machine-template-card .energy-controls { translate: var(--machine-template-position-power, none); }
+.machine-template-card .cc-pic .cc-count { translate: var(--machine-template-position-count, none); }
+.machine-template-card .cc-pic .furnace-status { translate: var(--machine-template-position-status, none); }
 .machine-template-card .cc-rail[data-side="input"] { translate: var(--machine-template-position-input, none); }
 .machine-template-card .cc-pic { translate: var(--machine-template-position-center, none); }
 .machine-template-card .cc-rail[data-side="output"] { translate: var(--machine-template-position-output, none); }
-.machine-template-card :is(.machine-buffer-rows .cc-row, .cc-rail .base-empty-port) {
-  translate: var(--machine-template-position-slot, none);
-}
-.machine-template-card .cc-rail .cc-icon { translate: var(--machine-template-position-icon, none); }
 .machine-template-card .cc-pic :is(.cc-art, .cc-machine, .base-machine-placeholder) { translate: var(--machine-template-position-art, none); }
 .machine-template-card .furnace-progress { translate: var(--machine-template-position-progress, none); }
 .machine-template-card .energy-bar { translate: var(--machine-template-position-energy, none); }
