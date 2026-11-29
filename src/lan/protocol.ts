@@ -60,7 +60,7 @@ export type LanCommand =
   | { type: "recipe"; id: string; recipeId: string; pendingWire?: PendingRecipeWire }
   | { type: "craft"; recipeId: string; target?: number; station?: string }
   | { type: "tinkers-smeltery"; id: string; action: import("../factory/smeltery/actions").SmelteryAction }
-  | { type: "tinkers-part"; id: string; patternSlot: number; materialSlot: number }
+  | { type: "tinkers-part"; id: string; materialSlot: number } & ({ patternSlot: number; patternId?: never } | { patternId: string; patternSlot?: never })
   | { type: "tinkers-stencil"; id: string; output: string; slot: number }
   | { type: "tinkers-assemble"; id: string; tool: string; parts: import("../recipes/tinkers/assembly").AssemblySelection[] }
   | { type: "chest-routing"; id: string; routing: import("../factory/containers/chests/chest-routing").ChestRouting }

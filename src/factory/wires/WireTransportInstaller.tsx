@@ -4,7 +4,7 @@ import { useReactFlow } from "@xyflow/react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { getInventory, setInventory } from "../../inventory/store";
 import type { BoardNode } from "../board/node-types";
-import { isCraftingStationWire, readPort, type Wire } from "./model";
+import { isAccessWire, readPort, type Wire } from "./model";
 import { installWireTransport, transportDevice } from "./transport-devices";
 
 export function WireTransportInstaller({ notice }: { notice: (message: string) => void }) {
@@ -17,7 +17,7 @@ export function WireTransportInstaller({ notice }: { notice: (message: string) =
       const id = target.closest(".react-flow__edge")?.getAttribute("data-id") ??
         target.closest("[data-wire-install-id]")?.getAttribute("data-wire-install-id");
       const edge = id ? getEdge(id) : undefined;
-      return edge && !isCropFieldWire(edge) && !isCraftingStationWire(edge) ? edge : undefined;
+      return edge && !isCropFieldWire(edge) && !isAccessWire(edge) ? edge : undefined;
     };
     const install = (edge: Wire, fromBag?: number) => {
       const kind = readPort(getNode(edge.source), edge.sourceHandle)?.resource.kind;

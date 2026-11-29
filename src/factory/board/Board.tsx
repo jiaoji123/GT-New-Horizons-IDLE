@@ -43,7 +43,7 @@ import { WireVisibilityProvider } from "../wires/WireVisibility";
 import type { FactoryCanvasCache } from "../wires/factory-canvas-cache";
 import { WireRoutes, useRoutes } from "../wires/routes";
 import { ResourceWire, ResourceConnectionLine } from "../wires/ResourceWire";
-import { CHEST_PORT, CRAFTING_STATION_PORT, isCraftingStationWire, normalizeConnection, readPort, wireStillFits, portId, type Wire } from "../wires/model";
+import { CHEST_PORT, PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, isAccessWire, normalizeConnection, readPort, wireStillFits, portId, type Wire } from "../wires/model";
 import { TransportController } from "../wires/transport";
 import { WireMenu, type WireMenuTarget } from "../wires/WireMenu";
 import { BufferCard } from "../wires/BufferCard";
@@ -1572,12 +1572,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     return;
                   }
                   const overNode = dropElement?.closest(".react-flow__node");
-                  if (dragOrigin.handleId === CROP_FIELD_SOURCE || dragOrigin.handleId === CRAFTING_STATION_PORT) {
+                  if ([CROP_FIELD_SOURCE, CRAFTING_STATION_PORT, PATTERN_CHEST_PORT, PART_BUILDER_PORT].some((handle) => handle === dragOrigin.handleId)) {
                     const target = overNode?.getAttribute("data-id");
                     if (target) {
                       const sourceHandle = dragOrigin.handleId;
                       connect({ source: dragOrigin.nodeId, sourceHandle, target,
-                        targetHandle: sourceHandle === CRAFTING_STATION_PORT ? portId("output", CHEST_PORT) : CROP_FIELD_TARGET });
+                        targetHandle: sourceHandle === CRAFTING_STATION_PORT ? portId("output", CHEST_PORT) :
+                          sourceHandle === PATTERN_CHEST_PORT ? PART_BUILDER_PORT :
+                          sourceHandle === PART_BUILDER_PORT ? PATTERN_CHEST_PORT : CROP_FIELD_TARGET });
                     }
                     wireStart.current = null;
                     wireOrigin.current = null;
@@ -1817,7 +1819,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               }}
               onReconnect={(old, candidate) => {
                 const connection = normalizeConnection(candidate, getNode);
-                if (!connection || isCropFieldWire(old) || isCropFieldWire(connection) || isCraftingStationWire(old) || isCraftingStationWire(connection)) return;
+                if (!connection || isCropFieldWire(old) || isCropFieldWire(connection) || isAccessWire(old) || isAccessWire(connection)) return;
                 if (isSmelteryDrain(connection.sourceHandle) && edges.some((edge) => edge.id !== old.id &&
                   edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) {
                   setBoardNotice("该排液口已连接");

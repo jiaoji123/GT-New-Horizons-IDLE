@@ -24,7 +24,7 @@ import type { BoardNode } from "../board/node-types";
 import { chestOutputSlots, defaultChestRouting, takeChestOutput } from "../containers/chests/chest-routing";
 import { putInto } from "../containers/chests/chest-transfer";
 import { sameItem } from "../../inventory/model";
-import { isCraftingStationWire, matches, readPort, wireStillFits, type ResourcePort, type Wire } from "./model";
+import { isAccessWire, matches, readPort, wireStillFits, type ResourcePort, type Wire } from "./model";
 import { advanceVeinMining, type VeinState } from "../resource-cards/veins/vein-core";
 import { advancePlantHarvest } from "../agriculture/plant-core";
 import { advanceOil } from "../resource-cards/oil/oil-core";
@@ -239,7 +239,7 @@ export function createTransportStepper(request = fetch) {
           node.data.cropManager.fields.every((id) => linked.has(id)))
           for (const id of linked) lockedFields.add(id);
       }
-      const edges = world.edges.filter((edge) => !isCropFieldWire(edge) && !isCraftingStationWire(edge) && operationalIds.has(edge.source) && operationalIds.has(edge.target));
+      const edges = world.edges.filter((edge) => !isCropFieldWire(edge) && !isAccessWire(edge) && operationalIds.has(edge.source) && operationalIds.has(edge.target));
       const aeStart = startPerformance();
       const suppliedNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes);
       finishPerformance("ae", aeStart);

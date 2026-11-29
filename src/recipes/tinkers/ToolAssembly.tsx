@@ -1,3 +1,7 @@
+import { useEdges, useNodes } from "@xyflow/react";
+import type { BoardNode } from "../../factory/board/node-types";
+import type { Wire } from "../../factory/wires/model";
+import { linkedPartPatterns } from "./pattern-chest";
 import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { inventoryTipLines } from "../../inventory/stack-tip";
@@ -5,7 +9,7 @@ import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
 import { McFloatingTip } from "../../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../browser/browser-state";
 import { ResourceArt } from "../../items/ResourceArt";
-import { resourceLabel } from "../../items/types";
+import { resourceLabel, type IndexedResource } from "../../items/types";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -43,9 +47,21 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   const stencilTable = isStencilTable(stationId);
   const partTable = isPartBuilder(stationId);
   const [partSlots, setPartSlots] = useState<(number | undefined)[]>([]);
+  const [linkedSlots, setLinkedSlots] = useState<(string | undefined)[]>([]);
+  const edges = useEdges<Wire>();
+  const nodes = useNodes<BoardNode>();
+  const linked = partTable ? linkedPartPatterns(nodeId, edges, (id) => nodes.find((node) => node.id === id)) : new Map<string, Stack>();
+  const selectLinked = (id: string) => {
+    const row = active >> 1;
+    setLinkedSlots((current) => [0, 1].map((i) => i === row ? id : current[i]));
+    setPartSlots((current) => current.map((slot, i) => i === row * 2 ? undefined : slot));
+    setActive(row * 2 + 1);
+    setMessage("");
+  };
   const partInputs = Array.from({ length: 4 }, (_, index) => {
     const slot = partSlots[index];
-    return slot === undefined ? undefined : inventory.slots[slot];
+    const linkedId = index % 2 === 0 ? linkedSlots[index >> 1] : undefined;
+    return linkedId ? linked.get(linkedId) : slot === undefined ? undefined : inventory.slots[slot];
   });
   const partOutputs = [partPreview(partInputs[0], partInputs[1]), partPreview(partInputs[2], partInputs[3])];
   const [pattern, setPattern] = useState<IndexedResource>();
@@ -119,7 +135,10 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
       const updated = Array.from({ length: 4 }, (_, i) =>
         i === target ? slot : partSlots[i]);
       setPartSlots(updated);
-      if (!(target % 2)) setActive(target + 1);
+      if (!(target % 2)) {
+        setLinkedSlots((current) => current.map((id, i) => i === (target >> 1) ? undefined : id));
+        setActive(target + 1);
+      }
       setMessage("");
       return;
     }
@@ -175,16 +194,19 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   };
   const takePartRow = (row: number) => {
     const patternSlot = partSlots[row * 2], materialSlot = partSlots[row * 2 + 1];
-    if (pending || patternSlot === undefined || materialSlot === undefined) return;
+    const patternId = linkedSlots[row];
+    const pattern = patternId ? linked.get(patternId) : patternSlot;
+    if (pending || pattern === undefined || materialSlot === undefined) return;
     const bag = getInventory();
-    const next = takePart(bag, stationId, patternSlot, materialSlot);
+    const next = takePart(bag, stationId, pattern, materialSlot);
     if (!next?.held) {
       setMessage(bag.held ? "请先放下手持物品" : "请检查材料数量及背包的余料空间");
       return;
     }
     if (guest) {
       setPending(true);
-      guest({ type: "tinkers-part", id: nodeId, patternSlot, materialSlot }, (accepted) => {
+      guest({ type: "tinkers-part", id: nodeId, materialSlot,
+        ...(typeof pattern === "number" ? { patternSlot: pattern } : { patternId: pattern.resource.id }) }, (accepted) => {
         setPending(false);
         setMessage(accepted ? "已取出部件" : "材料已变动或背包空间不足");
       });
@@ -211,9 +233,20 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
         event.preventDefault();
         event.stopPropagation();
       }}>
-      <section data-part-table={partTable || undefined} data-stencil-table={stencilTable || undefined} className="tinkers-assembly-window" ref={windowRef} tabIndex={-1}
+      <section data-part-table={partTable || undefined} data-pattern-chests={linked.size > 0 || undefined} data-stencil-table={stencilTable || undefined} className="tinkers-assembly-window" ref={windowRef} tabIndex={-1}
         role="dialog" aria-modal="true" aria-label={tinkersStationLabel(stationId)}
         onKeyDown={(event) => event.stopPropagation()} onKeyUp={(event) => event.stopPropagation()}>
+        {linked.size > 0 && <div className="tinkers-assembly-tools tinkers-linked-patterns" aria-label="模具箱子">
+          {[...linked.values()].map((stack) => {
+            const resource = display(stack.resource);
+            return <button type="button" className="tinkers-item-slot" key={resource.id}
+              aria-label={resourceLabel(resource)} aria-pressed={linkedSlots[active >> 1] === resource.id}
+              onClick={() => selectLinked(stack.resource.id)}
+              onPointerMove={(event) => setItemHover(event, stack)} onPointerLeave={() => setHover(null)}>
+              <ResourceArt resource={resource} iconPixelSize={32} showBeforeFit />
+            </button>;
+          })}
+        </div>}
         {!partTable && <div className="tinkers-assembly-tools" aria-label="工具">
           {stencilTable ? stencilPatterns.map((entry) => (
             <button type="button" className="tinkers-item-slot tinkers-stencil-choice" key={entry.id}
@@ -245,6 +278,8 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                   onContextMenu={(event) => {
                     event.preventDefault(); setHover(null);
                     setPartSlots(partSlots.map((slot, i) => i === index ? undefined : slot));
+                    if (index % 2 === 0)
+                      setLinkedSlots((current) => current.map((id, i) => i === (index >> 1) ? undefined : id));
                   }}
                   onPointerMove={(event) => stack && setItemHover(event, stack)}
                   onPointerLeave={() => setHover(null)}

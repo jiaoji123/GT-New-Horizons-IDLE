@@ -1,3 +1,4 @@
+import { chestById } from "../../factory/containers/chests/chests";
 import { factoryOwners } from "./factory-links";
 import { advanceElectricAssembly } from "../crafting/machine-patterns";
 import { productionEnergy } from "../../factory/energy/production-power";
@@ -33,6 +34,7 @@ export function stepAE(nodes: BoardNode[], credits: Map<string, number>, dt: num
         !target ||
         target.type === "ae" ||
         target.type === "assembler" ||
+        (target.type === "chest" && chestById(target.data.chestId).patternOnly) ||
         (target.type === "machine" && isManualWorkbench(target.data.machineItemId)) ||
         claimed.has(target.id)
       )

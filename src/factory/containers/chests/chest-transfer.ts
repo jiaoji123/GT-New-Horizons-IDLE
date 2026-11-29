@@ -1,6 +1,7 @@
 import { clickSlot, distribute, gather, sameItem, type Inventory, type Stack } from "../../../inventory/model";
 
-export function gestureChestSlots(slots: Inventory["slots"], inventory: Inventory, indices: number[], right: boolean, collect: boolean) {
+export function gestureChestSlots(slots: Inventory["slots"], inventory: Inventory, indices: number[], right: boolean, collect: boolean, accepts?: (stack: Stack) => boolean) {
+  if (!collect && inventory.held && accepts && !accepts(inventory.held)) return { slots, inventory };
   if (!indices.length || indices.length > slots.length || new Set(indices).size !== indices.length ||
     indices.some((index) => !Number.isInteger(index) || index < 0 || index >= slots.length))
     return { slots, inventory };
@@ -29,19 +30,20 @@ export function putInto(slots: (Stack | null)[], stack: Stack) {
 }
 
 export function transferChestSlot(slots: (Stack | null)[], inventory: Inventory,
-  area: "chest" | "bag", index: number, right: boolean, shift: boolean) {
+  area: "chest" | "bag", index: number, right: boolean, shift: boolean, accepts?: (stack: Stack) => boolean) {
   const chest = area === "chest";
   const source = chest ? slots : inventory.slots;
   if (!Number.isInteger(index) || index < 0 || index >= source.length) return { slots, inventory };
   const stack = source[index];
   if (!shift) {
     const held = inventory.held;
+    if (chest && held && accepts && !accepts(held)) return { slots, inventory };
     if (held && stack && (sameItem(held, stack) ? stack.count >= 64 : right)) return { slots, inventory };
     if (!chest) return { slots, inventory: clickSlot(inventory, index, right) };
     const next = clickSlot({ ...inventory, slots }, index, right);
     return { slots: next.slots, inventory: { ...inventory, held: next.held } };
   }
-  if (!stack) return { slots, inventory };
+  if (!stack || (!chest && accepts && !accepts(stack))) return { slots, inventory };
   const target = putInto(chest ? inventory.slots : slots, stack);
   if (target.rest?.count === stack.count) return { slots, inventory };
   const remaining = source.slice();
@@ -49,9 +51,9 @@ export function transferChestSlot(slots: (Stack | null)[], inventory: Inventory,
   return { slots: chest ? remaining : target.slots, inventory: { ...inventory, slots: chest ? target.slots : remaining } };
 }
 
-export function settleChestHand(slots: (Stack | null)[], inventory: Inventory) {
+export function settleChestHand(slots: (Stack | null)[], inventory: Inventory, accepts?: (stack: Stack) => boolean) {
   if (!inventory.held) return { slots, inventory };
   const bag = putInto(inventory.slots, inventory.held);
-  const chest = bag.rest ? putInto(slots, bag.rest) : { slots, rest: null };
+  const chest = bag.rest && (!accepts || accepts(bag.rest)) ? putInto(slots, bag.rest) : { slots, rest: bag.rest };
   return { slots: chest.slots, inventory: { ...inventory, slots: bag.slots, held: chest.rest } };
 }

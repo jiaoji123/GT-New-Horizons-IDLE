@@ -1,3 +1,5 @@
+import { chestById } from "../containers/chests/chests";
+import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
 import { CASTING_INPUT, CASTING_ITEM_INPUT, drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
@@ -67,12 +69,16 @@ export const wireRateLimit = (wire: Pick<Wire, "sourceHandle" | "targetHandle">,
     ? MAX_WIRE_POWER * 20
     : kind === "item" ? MAX_ITEM_RATE : MAX_FLUID_RATE;
 export const CHEST_PORT = "special:chest-items";
+export const PATTERN_CHEST_PORT = portId("output", "special:pattern-chest");
+export const PART_BUILDER_PORT = portId("input", "special:part-builder");
+export const isPatternChestWire = (wire: Pick<Wire, "targetHandle">) => wire.targetHandle === PART_BUILDER_PORT;
 export const CRAFTING_STATION_PORT = portId("input", "special:crafting-station");
 export const isCraftingStationWire = (wire: Pick<Wire, "targetHandle">) =>
   wire.targetHandle === CRAFTING_STATION_PORT;
+export const isAccessWire = (wire: Pick<Wire, "targetHandle">) => isCraftingStationWire(wire) || isPatternChestWire(wire);
 export function wireMaterialKind(wire: Pick<Wire, "source" | "sourceHandle" | "target" | "targetHandle">,
   getNode: (id: string) => BoardNode | undefined) {
-  if (isCropFieldWire(wire) || isCraftingStationWire(wire)) return;
+  if (isCropFieldWire(wire) || isAccessWire(wire)) return;
   const kind = isSmelteryDrain(wire.sourceHandle) ? "fluid" :
     readPort(getNode(wire.source), wire.sourceHandle)?.resource.kind ??
     readPort(getNode(wire.target), wire.targetHandle)?.resource.kind;
@@ -110,6 +116,10 @@ export function readPort(
     return;
   }
   const side = handle[0] === "o" ? "outputs" : "inputs";
+  if ((handle === PATTERN_CHEST_PORT && node.type === "chest" && chestById(node.data.chestId).patternOnly) ||
+    (handle === PART_BUILDER_PORT && node.type === "machine" && isPartBuilder(node.data.machineItemId)))
+    return { key, side, resource: { id: "special:pattern-chest", kind: "item", amount: 1, recipeCount: 0 },
+      recipe: "pattern-chest:" + node.id };
   if (handle === CRAFTING_STATION_PORT && node.type === "machine" && isCraftingStation(node.data.machineItemId))
     return { key, side, resource: { id: key, kind: "item", amount: 1, recipeCount: 0 },
       recipe: `crafting-station:${node.id}` };
@@ -259,7 +269,7 @@ export function readPort(
       recipe: `water:${node.id}`,
     };
   }
-  if (node.type === "chest" && key === CHEST_PORT)
+  if (node.type === "chest" && key === CHEST_PORT && !chestById(node.data.chestId).patternOnly)
     return { key, side, resource: { id: CHEST_PORT, kind: "item", amount: 1, recipeCount: 0 },
       recipe: `chest:${node.id}` };
   if (node.type === "trash") {
@@ -339,10 +349,18 @@ export function normalizeConnection(
   let { source, target, sourceHandle, targetHandle } = connection;
   if (sourceHandle?.startsWith("i:"))
     [source, target, sourceHandle, targetHandle] = [target, source, targetHandle, sourceHandle];
+  if ([sourceHandle, targetHandle].some((handle) => handle === PATTERN_CHEST_PORT || handle === PART_BUILDER_PORT)) {
+    const chest = getNode(source), station = getNode(target);
+    return sourceHandle === PATTERN_CHEST_PORT && targetHandle === PART_BUILDER_PORT &&
+      chest?.type === "chest" && chestById(chest.data.chestId).patternOnly &&
+      station?.type === "machine" && !station.data.pendingConstruction && isPartBuilder(station.data.machineItemId) &&
+      (chest.board ?? "main") === (station.board ?? "main") ? { source, target, sourceHandle, targetHandle } : null;
+  }
   if (sourceHandle === CRAFTING_STATION_PORT || targetHandle === CRAFTING_STATION_PORT) {
     const chest = getNode(source), station = getNode(target);
     return sourceHandle === portId("output", CHEST_PORT) && targetHandle === CRAFTING_STATION_PORT &&
-      chest?.type === "chest" && station?.type === "machine" && isCraftingStation(station.data.machineItemId) &&
+      chest?.type === "chest" && !chestById(chest.data.chestId).patternOnly &&
+      station?.type === "machine" && isCraftingStation(station.data.machineItemId) &&
       (chest.board ?? "main") === (station.board ?? "main") ? { source, target, sourceHandle, targetHandle } : null;
   }
   if (sourceHandle === CROP_FIELD_SOURCE || targetHandle === CROP_FIELD_TARGET) {
@@ -415,7 +433,9 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
   if (wire.sourceHandle === CROP_FIELD_SOURCE || wire.targetHandle === CROP_FIELD_TARGET)
     return wire.data?.sourceRecipe === CROP_FIELD_LINK && wire.data.targetRecipe === CROP_FIELD_LINK &&
       !!normalizeConnection({ ...wire, sourceHandle: wire.sourceHandle ?? null, targetHandle: wire.targetHandle ?? null }, getNode);
-  if (isCraftingStationWire(wire) &&
+  if ((isPatternChestWire(wire) || wire.sourceHandle === PATTERN_CHEST_PORT) &&
+    (wire.sourceHandle !== PATTERN_CHEST_PORT || wire.targetHandle !== PART_BUILDER_PORT)) return false;
+  if (isAccessWire(wire) &&
     !normalizeConnection({ ...wire, sourceHandle: wire.sourceHandle ?? null, targetHandle: wire.targetHandle ?? null }, getNode))
     return false;
   if (wire.source === wire.target && blocksSelfLink(getNode(wire.source), wire.sourceHandle))

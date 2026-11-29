@@ -1,3 +1,5 @@
+import { chestById } from "../containers/chests/chests";
+import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { smelteryKind } from "../smeltery/model";
 import { drawerResourceKey, isSmelteryDrawerKey, smelteryPorts } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
@@ -19,7 +21,7 @@ import {
 import type { InternalNode, Connection } from "@xyflow/react";
 import type { BoardNode } from "../board/node-types";
 import { isCraftingStation, machinePorts, machineSlotKey } from "../machines/machine-recipes";
-import { CRAFTING_STATION_PORT, CHEST_PORT, TRASH_INPUT, normalizeConnection, portId } from "./model";
+import { PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, CHEST_PORT, TRASH_INPUT, normalizeConnection, portId } from "./model";
 import { generatorSlotKey } from "../power/generator";
 import { boilerFlowFor } from "../power/boiler";
 import { OIL_ID } from "../resource-cards/oil/oil-core";
@@ -56,7 +58,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (node.type === "buffer" || node.type === "tank")
     return side === "input" && isSmelteryDrawerKey(node.data.resource.id)
       ? [] : [portId(side, drawerResourceKey(node.data))];
-  if (node.type === "chest") return [portId(side, CHEST_PORT)];
+  if (node.type === "chest") return chestById(node.data.chestId).patternOnly ? (side === "output" ? [PATTERN_CHEST_PORT] : []) : [portId(side, CHEST_PORT)];
   if (node.type === "oil") return side === "input" ? [] : [portId(side, OIL_ID)];
   if (node.type === "water") return side === "input" ? [] : [portId(side, WATER_ID)];
   if (node.type === "trash") return side === "input" ? [TRASH_INPUT] : [];
@@ -90,6 +92,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
           .map((id) => portId(side, id));
   }
   if (node.type !== "machine") return [];
+  if (isPartBuilder(node.data.machineItemId)) return side === "input" ? [PART_BUILDER_PORT] : [];
   if (isCraftingStation(node.data.machineItemId)) return side === "input" ? [CRAFTING_STATION_PORT] : [];
   const runtime = node.data.aePatterns?.mode === "ae" ? undefined : node.data.machineRecipe;
   const furnace = isFurnace(node.data.machineItemId) && node.data.aePatterns?.mode !== "ae";

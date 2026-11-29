@@ -24,7 +24,7 @@ import {
 } from "../../original/wire-drawing";
 import { useWireVisible } from "./WireVisibility";
 import { useWireRoutes, clearWaypoint } from "./routes";
-import { CRAFTING_STATION_PORT, readPort, rateFactors, type Wire } from "./model";
+import { PART_BUILDER_PORT, CRAFTING_STATION_PORT, readPort, rateFactors, type Wire } from "./model";
 import { electricInput, electricOutput } from "../energy/power-devices";
 import { usePowerFlow } from "../energy/network-status";
 import { getPublishedNodeDetailLevel, NODE_DETAIL_FULL, subscribeNodeDetailLevel } from "../../original/node-detail";
@@ -75,7 +75,8 @@ export const ResourceWire = memo(function ResourceWire(props: EdgeProps<Wire>) {
 const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>) {
   const { id, data, source, sourceHandleId, selected } = props;
   const cropLink = sourceHandleId === CROP_FIELD_SOURCE;
-  const stationLink = props.targetHandleId === CRAFTING_STATION_PORT;
+  const patternLink = props.targetHandleId === PART_BUILDER_PORT;
+  const stationLink = patternLink || props.targetHandleId === CRAFTING_STATION_PORT;
   const dashed = cropLink || stationLink || data?.awaitingDevice ? "10 8" : undefined;
   const powerFlow = usePowerFlow(id);
   const { powerUnit } = useBoardDisplay();
@@ -304,7 +305,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
             data-wire-install-id={cropLink || stationLink ? undefined : id}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
-            title={cropLink ? "育种田连接" : stationLink ? "合成站箱子连接" : (transportName ? transportName + "\n" : "") + (
+            title={cropLink ? "育种田连接" : patternLink ? "模具箱子连接" : stationLink ? "合成站箱子连接" : (transportName ? transportName + "\n" : "") + (
               resource?.kind === "power"
                 ? `实际 ${powerText(powerFlow.eut, powerUnit, powerTier)} · 上限 ${powerText(data.rate / 20, powerUnit, powerTier)}${powerFlow.problem ? `\n${powerFlow.problem}` : ""}`
                 : "拖入对应管道设置传输速度")
@@ -330,7 +331,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
               );
             }}
           >
-            {cropLink ? "育种田" : stationLink ? "合成供料" : resource?.kind === "power" && data.powerLimit ? (
+            {cropLink ? "育种田" : patternLink ? "模具连接" : stationLink ? "合成供料" : resource?.kind === "power" && data.powerLimit ? (
               <>{data.powerLimit.amps.toLocaleString()} A × {data.powerLimit.voltage.toLocaleString()} EU/包</>
             ) : resource?.kind === "power" ? (
               powerTier !== undefined

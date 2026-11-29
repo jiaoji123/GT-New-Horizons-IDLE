@@ -23,12 +23,12 @@ function InlineChestTip({ stack, resource, point }: { stack: Stack; resource: In
   return !getInventory().held && <McFloatingTip x={pointer.x} y={pointer.y} lines={inventoryTipLines(stack, resource)} />;
 }
 
-type InlineChestProps = { id: string; slots: Array<Stack | null> } & (
+type InlineChestProps = { id: string; slots: Array<Stack | null>; accepts?: (stack: Stack) => boolean } & (
   { onSlots: (slots: Array<Stack | null>) => void; onTake?: never } |
   { onTake: (index: number) => void; onSlots?: never }
 );
 
-export function InlineChest({ id, slots, onSlots, onTake }: InlineChestProps) {
+export function InlineChest({ id, slots, onSlots, onTake, accepts }: InlineChestProps) {
   const guest = useContext(LanGuestActions);
   const browser = useRecipeBrowser();
   const displayResource = useStackDisplay(slots);
@@ -44,8 +44,8 @@ export function InlineChest({ id, slots, onSlots, onTake }: InlineChestProps) {
       return;
     }
     const current = getInventory();
-    const next = discrete ? transferChestSlot(slots, current, "chest", indices[0], right, shift) :
-      gestureChestSlots(slots, current, indices, right, collect);
+    const next = discrete ? transferChestSlot(slots, current, "chest", indices[0], right, shift, accepts) :
+      gestureChestSlots(slots, current, indices, right, collect, accepts);
     if (next.slots !== slots) onSlots?.(next.slots);
     if (next.inventory.held !== current.held || next.inventory.slots !== current.slots) {
       window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));

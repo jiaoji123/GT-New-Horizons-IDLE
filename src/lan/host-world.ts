@@ -1,3 +1,4 @@
+import { acceptsPattern, linkedPartPatterns } from "../recipes/tinkers/pattern-chest";
 import { addMachinePayment } from "../factory/machines/machine-payments";
 import { refundRemovedCards } from "../factory/machines/machine-refund";
 import { openHeldLootBag, takeAllLootPrizes, takeLootPrize, takeSelectedLoot, type LootNode } from "../factory/containers/loot/loot-card";
@@ -53,8 +54,8 @@ import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { type IndexedResource } from "../items/types";
 import type { Recipe } from "../recipes/types";
-import { CHEST_PORT, isCraftingStationWire, normalizeConnection, portId, rateFactors, readPort, wireMaterialKind, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
-import { CHESTS, chestForItem } from "../factory/containers/chests/chests";
+import { CHEST_PORT, isAccessWire, normalizeConnection, portId, rateFactors, readPort, wireMaterialKind, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
+import { CHESTS, chestById, chestForItem } from "../factory/containers/chests/chests";
 import { bufferCountAfterDeposit, bufferInputRoom, chestLevel } from "../factory/wires/buffer-upgrades";
 import { gestureChestSlots, settleChestHand, transferChestSlot } from "../factory/containers/chests/chest-transfer";
 import { craftedAmount, hasWorkbenchMaterialCost } from "../recipes/crafting/craft";
@@ -589,7 +590,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "tinkers-part": {
       const node = find(command.id);
       if (node?.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice) break;
-      const inventory = takePart(bag, node.data.machineItemId, command.patternSlot, command.materialSlot);
+      const pattern = typeof command.patternId === "string"
+        ? linkedPartPatterns(node.id, board.edges, find).get(command.patternId) : typeof command.patternSlot === "number" ? command.patternSlot : undefined;
+      if (pattern === undefined) break;
+      const inventory = takePart(bag, node.data.machineItemId, pattern, command.materialSlot);
       if (!inventory?.held) break;
       return { ...board, inventory, quests: addQuestCraft(board.quests, inventory.held.resource.id, 1) };
     }
@@ -709,7 +713,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "chest-routing": {
       const node = find(command.id);
-      if (node?.type !== "chest" || !validChestRouting(command.routing)) break;
+      if (node?.type !== "chest" || chestById(node.data.chestId).patternOnly || !validChestRouting(command.routing)) break;
       return replace({ ...node, data: { ...node.data, routing: {
         input: command.routing.input, output: command.routing.output, mode: command.routing.mode,
       } } });
@@ -727,9 +731,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node?.type !== "chest") break;
       if (command.type === "chest-slot" && command.area !== "bag" && command.area !== "chest") break;
       if (command.type === "chest-gesture" && !Array.isArray(command.slots)) break;
-      const next = command.type === "chest-close" ? settleChestHand(node.data.slots, bag)
-        : command.type === "chest-gesture" ? gestureChestSlots(node.data.slots, bag, command.slots, command.right === true, command.collect === true)
-        : transferChestSlot(node.data.slots, bag, command.area, command.slot, command.right === true, command.shift === true);
+      const accepts = chestById(node.data.chestId).patternOnly ? acceptsPattern : undefined;
+      const next = command.type === "chest-close" ? settleChestHand(node.data.slots, bag, accepts)
+        : command.type === "chest-gesture" ? gestureChestSlots(node.data.slots, bag, command.slots, command.right === true, command.collect === true, accepts)
+        : transferChestSlot(node.data.slots, bag, command.area, command.slot, command.right === true, command.shift === true, accepts);
       return next.slots === node.data.slots ? { ...board, inventory: next.inventory }
         : replace({ ...node, data: { ...node.data, slots: next.slots } }, next.inventory);
     }
@@ -757,6 +762,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const index = links.findIndex((link) => link.target === command.target);
       if (command.type === "ae-link-add") {
         if (!target || !["machine", "pack", "buffer", "chest", "power", "assembler"].includes(target.type) ||
+          (target.type === "chest" && chestById(target.data.chestId).patternOnly) ||
           (target.board ?? MAIN_BOARD) !== (node.board ?? MAIN_BOARD) ||
           (target.type === "machine" && (target.data.pendingConstruction || target.data.sharedRecipes || isManualWorkbench(target.data.machineItemId)))) break;
         if (board.nodes.some((core) => core.type === "ae" && core.data.ae.links.some((link) => link.target === target.id)))
@@ -930,7 +936,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "wire-install": {
       const edge = board.edges.find((wire) => wire.id === command.id);
-      if (!edge || isCropFieldWire(edge) || isCraftingStationWire(edge)) break;
+      if (!edge || isCropFieldWire(edge) || isAccessWire(edge)) break;
       const kind = readPort(find(edge.source), edge.sourceHandle)?.resource.kind;
       const result = installWireTransport(edge, bag, kind, command.fromBag);
       return { ...board, edges: board.edges.map((wire) => wire.id === edge.id ? result.wire : wire), inventory: result.inventory };
@@ -962,7 +968,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         updated = { ...wire.data, paused: command.paused };
       }
       if (command.type === "wire-rate") {
-        if (!isDebugMode() || isCropFieldWire(wire) || isCraftingStationWire(wire)) break;
+        if (!isDebugMode() || isCropFieldWire(wire) || isAccessWire(wire)) break;
         const kind = readPort(find(wire.source), wire.sourceHandle)?.resource.kind;
         if (kind === "power" && !validWirePower(command.powerLimit)) break;
         if (!Object.hasOwn(rateFactors, command.unit) || !Number.isFinite(command.rate) ||
@@ -1027,7 +1033,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (command.replaceId ? !old : board.edges.length >= 10000) break;
       if (isSmelteryDrain(connection.sourceHandle) && board.edges.some((edge) => edge.id !== old?.id &&
         edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) break;
-      if ((old && (isCropFieldWire(old) || isCraftingStationWire(old) || isCraftingStationWire(connection))) || (isCropFieldWire(connection) &&
+      if ((old && (isCropFieldWire(old) || isAccessWire(old) || isAccessWire(connection))) || (isCropFieldWire(connection) &&
         (old || !cropLinkAllowed(connection.source, connection.target, board.edges, find)))) break;
       const source = find(connection.source), target = find(connection.target);
       const from = readPort(source, connection.sourceHandle), to = readPort(target, connection.targetHandle);

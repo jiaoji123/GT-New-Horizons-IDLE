@@ -149,6 +149,18 @@ body:has(.tinkers-assembly-overlay:not([data-browser-open])) .inventory-held { z
   grid-template-columns: minmax(0, 446px) minmax(160px, 220px);
   width: min(674px, calc(100vw - 20px));
 }
+@media (min-width: 621px) {
+  .tinkers-assembly-window[data-pattern-chests] {
+    grid-template-columns: minmax(90px, 144px) minmax(0, 446px) minmax(160px, 220px);
+    width: min(826px, calc(100vw - 20px));
+  }
+}
+.tinkers-linked-patterns {
+  grid-template-columns: repeat(auto-fill, var(--tinkers-slot));
+  align-content: start;
+  max-height: 300px;
+  overflow: auto;
+}
 .tinkers-part-layout {
   display: grid;
   grid-template-columns: 74px 44px 74px;

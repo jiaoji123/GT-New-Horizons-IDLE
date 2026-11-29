@@ -1,3 +1,4 @@
+import { chestById } from "../../factory/containers/chests/chests";
 import { isManualWorkbench } from "../../factory/machines/machine-recipes";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { useContext, useEffect, useRef, useState } from "react";
@@ -73,6 +74,7 @@ export function AECableController() {
         !target ||
         target.id === core.id ||
         !AE_TARGET_TYPES.includes(target.type) ||
+        (target.type === "chest" && chestById(target.data.chestId).patternOnly) ||
         (target.type === "machine" && (target.data.pendingConstruction || target.data.sharedRecipes || isManualWorkbench(target.data.machineItemId))) ||
         (target.board ?? "main") !== (core.board ?? "main")
       ) {

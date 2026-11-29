@@ -40,11 +40,13 @@ export function partPreview(pattern?: Stack | null, material?: Stack | null) {
   }
 }
 
-export function takePart(bag: Inventory, station: string | undefined, patternSlot: number, materialSlot: number) {
-  if (!isPartBuilder(station) || bag.held || patternSlot === materialSlot ||
-      ![patternSlot, materialSlot].every((i) => Number.isInteger(i) && i >= 0 && i < bag.slots.length)) return;
+export function takePart(bag: Inventory, station: string | undefined, patternSource: number | Stack, materialSlot: number) {
+  const validSlot = (slot: number) => Number.isInteger(slot) && slot >= 0 && slot < bag.slots.length;
+  if (!isPartBuilder(station) || bag.held || !validSlot(materialSlot)) return;
+  if (typeof patternSource === "number" && (!validSlot(patternSource) || patternSource === materialSlot)) return;
   const material = bag.slots[materialSlot];
-  const result = partPreview(bag.slots[patternSlot], material);
+  const pattern = typeof patternSource === "number" ? bag.slots[patternSource] : patternSource;
+  const result = partPreview(pattern, material);
   if (!result || !material) return;
   const slots = bag.slots.slice();
   slots[materialSlot] = material.count === result.count ? null : { ...material, count: material.count - result.count };

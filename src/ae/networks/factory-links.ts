@@ -1,3 +1,4 @@
+import { chestById } from "../../factory/containers/chests/chests";
 import { isManualWorkbench } from "../../factory/machines/machine-recipes";
 import type { BoardNode } from "../../factory/board/node-types";
 
@@ -15,6 +16,7 @@ export function aeCanvasTarget(
   board: string,
   owners: ReadonlyMap<string, PackNode>,
 ): BoardNode | undefined {
+  if (target.type === "chest" && chestById(target.data.chestId).patternOnly) return;
   if (target.type === "machine" && isManualWorkbench(target.data.machineItemId)) return;
   const seen = new Set<string>();
   let current = target;

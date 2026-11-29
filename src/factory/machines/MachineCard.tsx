@@ -1,3 +1,4 @@
+import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
@@ -37,7 +38,7 @@ import { timedStatus } from "./timed";
 import { ENERGY_SLOT, isElectricMachine, type EnergyState, type DebugPower } from "../energy/model";
 import { isFurnace, FURNACE_FUEL_SLOT, coalPlaceholder, fuelSeconds, furnaceFuelIds } from "./furnace/furnace-fuels";
 import { PortHandle } from "../wires/PortHandle";
-import { CRAFTING_STATION_PORT, portId, wireStillFits } from "../wires/model";
+import { PART_BUILDER_PORT, CRAFTING_STATION_PORT, portId, wireStillFits } from "../wires/model";
 import {
   nonRecipeEnergy,
   nonRecipeGenerator,
@@ -148,6 +149,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
           open();
         }}>
         {station && <PortHandle id={CRAFTING_STATION_PORT} side="input" />}
+        {isPartBuilder(data.machineItemId) && <PortHandle id={PART_BUILDER_PORT} side="input" />}
         {tinkers && assemblyOpen && <ToolAssembly nodeId={id} stationId={data.machineItemId!}
           close={() => setAssemblyOpen(false)} />}
         {picture ? (

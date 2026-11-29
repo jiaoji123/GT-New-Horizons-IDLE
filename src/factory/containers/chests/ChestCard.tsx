@@ -1,3 +1,5 @@
+import { PATTERN_CHEST_PORT } from "../../wires/model";
+import { acceptsPattern } from "../../../recipes/tinkers/pattern-chest";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
@@ -56,7 +58,7 @@ function ChestWindow({
   const { inventory } = useInventory();
   const [pendingClicks, setPendingClicks] = useState<ChestClick[]>([]);
   const preview = useMemo(() => pendingClicks.reduce(
-    (state, click) => transferChestSlot(state.slots, state.inventory, click.area, click.slot, click.right, click.shift),
+    (state, click) => transferChestSlot(state.slots, state.inventory, click.area, click.slot, click.right, click.shift, chest.patternOnly ? acceptsPattern : undefined),
     { slots, inventory },
   ), [slots, inventory, pendingClicks]);
   const [localHeld, setHeld] = useState<Stack | null>(() => getInventory().held);
@@ -110,7 +112,7 @@ function ChestWindow({
       return;
     }
     const current = getInventory();
-    const next = transferChestSlot(slotsRef.current, { ...current, held }, area, index, right, shift);
+    const next = transferChestSlot(slotsRef.current, { ...current, held }, area, index, right, shift, chest.patternOnly ? acceptsPattern : undefined);
     if (next.slots !== slotsRef.current) {
       slotsRef.current = next.slots;
       onSlots(next.slots);
@@ -125,7 +127,7 @@ function ChestWindow({
       guest({ type: "chest-close", id });
     } else if (held) {
       const current = getInventory();
-      const next = settleChestHand(slotsRef.current, { ...current, held });
+      const next = settleChestHand(slotsRef.current, { ...current, held }, chest.patternOnly ? acceptsPattern : undefined);
       if (next.slots !== slotsRef.current) onSlots(next.slots);
       if (next.inventory.slots !== current.slots) setInventory({ ...current, slots: next.inventory.slots });
       setHeld(next.inventory.held);
@@ -334,7 +336,7 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
             aria-haspopup="menu"
             onClick={(event) => openCardActions(id, event.currentTarget)}
           />
-          <button
+          {!chest.patternOnly && <button
             type="button"
             className="cc-key nodrag"
             data-glyph="gear"
@@ -344,7 +346,7 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
               event.stopPropagation();
               setPanel((value) => !value);
             }}
-          />
+          />}
           <button type="button" className="cc-key nodrag" data-glyph="chest-inline"
             aria-pressed={inline} aria-label="在画布展开箱子" title={inline ? "收起箱子格子" : "在画布展开箱子"}
             onClick={() => setInline((value) => !value)} />
@@ -388,10 +390,10 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
           </div>
         )}
         <div className={inline ? "cc-pic chest-inline-content" : "cc-pic chest-picture"}>
-          <PortHandle side="input" id={portId("input", CHEST_PORT)} />
-          <PortHandle side="output" id={portId("output", CHEST_PORT)} />
+          {!chest.patternOnly && <PortHandle side="input" id={portId("input", CHEST_PORT)} />}
+          <PortHandle side="output" id={chest.patternOnly ? PATTERN_CHEST_PORT : portId("output", CHEST_PORT)} />
           {inline
-            ? <InlineChest id={id} slots={slots} onSlots={(next) => updateNodeData(id, { slots: next })} />
+            ? <InlineChest id={id} slots={slots} accepts={chest.patternOnly ? acceptsPattern : undefined} onSlots={(next) => updateNodeData(id, { slots: next })} />
             : <>
                 <img className="cc-art" src={chest.art} alt="" draggable={false} />
                 <div className="cc-count base-machine-count" data-run="×1" aria-label="箱子数量1" />

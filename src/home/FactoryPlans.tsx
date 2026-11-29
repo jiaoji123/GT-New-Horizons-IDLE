@@ -1,3 +1,5 @@
+import { acceptsPattern } from "../recipes/tinkers/pattern-chest";
+import { chestById } from "../factory/containers/chests/chests";
 import { performanceScene } from "../performance/PerformanceMonitor";
 import { startPerformance, finishPerformance } from "../performance/metrics";
 import { transferBetweenFactories } from "../saves/store";
@@ -222,7 +224,8 @@ export function FactoryPlans() {
       const nodes = board.nodes.map((node): BoardNode => {
         if (node.id !== nodeId) return node;
         if (node.type === "chest") {
-          const result = transferChestSlot(node.data.slots, nextBag, "chest", slot, right, shift);
+          const result = transferChestSlot(node.data.slots, nextBag, "chest", slot, right, shift,
+            chestById(node.data.chestId).patternOnly ? acceptsPattern : undefined);
           nextBag = result.inventory;
           return result.slots === node.data.slots ? node : { ...node, data: { ...node.data, slots: result.slots } };
         }

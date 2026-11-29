@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useReactFlow } from "@xyflow/react";
 import { BoardMenu, MenuLine, MenuRow } from "../../items/board-menu/BoardMenu";
 import type { BoardNode } from "../board/node-types";
-import { isCraftingStationWire, rateFactors, readPort, wireMaterialKind, wireRateLimit, type RateUnit, type Wire } from "./model";
+import { isAccessWire, rateFactors, readPort, wireMaterialKind, wireRateLimit, type RateUnit, type Wire } from "./model";
 import { useDebugMode } from "../board/debug-mode";
 import { MAX_WIRE_VOLTAGE, MAX_WIRE_AMPS, validWirePower } from "./transport-devices";
 export type WireMenuTarget = { id: string; x: number; y: number };
@@ -25,7 +25,7 @@ export function WireMenu({
   const edge = getEdge(target.id);
   if (!edge) return null;
   const kind = readPort(getNode(edge.source), edge.sourceHandle)?.resource.kind;
-  const accessLink = isCropFieldWire(edge) || isCraftingStationWire(edge);
+  const accessLink = isCropFieldWire(edge) || isAccessWire(edge);
   if (editing && debug) return kind === "power" ? <PowerDialog edge={edge} onClose={onClose} /> : <SpeedDialog edge={edge} onClose={onClose} />;
   return (
     <BoardMenu x={target.x} y={target.y} label="连线菜单" onClose={onClose}>
