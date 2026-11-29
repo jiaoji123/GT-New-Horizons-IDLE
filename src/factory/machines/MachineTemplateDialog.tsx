@@ -205,6 +205,8 @@ type CodeMode = "layout" | "css" | "source";
 type History = { current: Values; past: Values[]; future: Values[]; start?: Values };
 const baseline: Values = { settings: defaults, offsets: defaultOffsets, appearance: defaultAppearance };
 const defaultScale = 1;
+const defaultViewZoom = 1.5;
+const zoomPercent = { min: 35, max: 400 };
 const previewScale = (element: HTMLElement) => parseFloat(getComputedStyle(element).zoom) || defaultScale;
 const appendHistory = (past: Values[], entry: Values) => [...past.slice(-49), entry];
 const marks: readonly Mark[] = [0, 0.5, 1];
@@ -573,7 +575,7 @@ export function MachineTemplateEditor() {
   const [collapsed, setCollapsed] = useState({ layers: false, properties: false, code: false });
   const togglePanel = (key: keyof typeof collapsed) =>
     setCollapsed((current) => ({ ...current, [key]: !current[key] }));
-  const [zoom, setZoom] = useState(defaultScale);
+  const [zoom, setZoom] = useState(defaultViewZoom);
   const [codeMode, setCodeMode] = useState<CodeMode>("css");
   const [codeDraft, setCodeDraft] = useState<string>();
   const [codeError, setCodeError] = useState<string>();
@@ -608,13 +610,13 @@ export function MachineTemplateEditor() {
       event.preventDefault();
       if (move.current || !event.deltaY) return;
       const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
-      setZoom((current) => Math.max(0.35, Math.min(4, current * factor)));
+      setZoom((current) => Math.max(zoomPercent.min / 100, Math.min(zoomPercent.max / 100, current * factor)));
     };
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
   }, []);
   const resetView = () => {
-    setZoom(defaultScale);
+    setZoom(defaultViewZoom);
     stage.current?.scrollTo(0, 0);
   };
   const clearCodeDraft = () => { setCodeDraft(undefined); setCodeError(undefined); };
@@ -897,7 +899,10 @@ export function MachineTemplateEditor() {
             </select></label>
             <label><input type="checkbox" checked={selected} onChange={(event) => setSelected(event.currentTarget.checked)} />选中</label>
             <button type="button" onClick={resetView}>复位画面</button>
-            <output aria-label="预览缩放比例">{Math.round(zoom * 100)}%</output>
+            <label className="machine-template-zoom">缩放
+              <ParameterInput id="zoom" value={Math.round(zoom * 100)} min={zoomPercent.min} max={zoomPercent.max}
+                change={(value) => setZoom(value / 100)} />%
+            </label>
             <label><input type="checkbox" checked={glance} onChange={(event) => { setGlance(event.currentTarget.checked); setGuide({}); }} />缩略图</label>
 
             <button type="button" disabled={!history.past.length || !!history.start} onClick={() => restore(false)}>撤销</button>

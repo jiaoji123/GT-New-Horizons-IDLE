@@ -85,6 +85,7 @@
 }
 .machine-template-menu { border-bottom: 1px solid #41464f; }
 .machine-template-menu .machine-template-actions { padding: 4px 8px; }
+.machine-template-zoom input { width: 64px; }
 .machine-template-menu .machine-template-actions + .machine-template-actions { border-top: 1px solid #343940; }
 .machine-template-current-color { display: inline-block; margin-left: 4px; font-size: 11px; overflow-wrap: anywhere; }
 .machine-template-stage {
