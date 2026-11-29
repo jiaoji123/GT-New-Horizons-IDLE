@@ -116,8 +116,45 @@ const targetOptions = resizeTargets.map((target, index) => ({ ...target, index, 
     const firstDifference = a.path.findIndex((index, depth) => depth < b.path.length && b.path[depth] !== index);
     return firstDifference < 0 ? a.path.length - b.path.length : a.path[firstDifference] - b.path[firstDifference];
   });
+const layerChildren = new Map<string, typeof targetOptions>();
+for (const option of targetOptions) {
+  const parent = option.parent ?? "";
+  const children = layerChildren.get(parent) ?? [];
+  children.push(option);
+  layerChildren.set(parent, children);
+}
+
+const extraLayoutKeys: Partial<Record<string, readonly Key[]>> = {
+  frame: ["cardPadding", "borderWidth", "selectionWidth", "columnGap"],
+  header: ["headerGap"],
+  title: ["titleSize"],
+  count: ["machineCount"],
+  center: ["statusGap"],
+};
+const textLayers = new Set(["title", "count", "status", "work-power", "progress-text", "power-name",
+  "power-number", "energy-tier", "energy-amount", "energy-bolt", "energy-voltage", "energy-current", "energy-capacity"]);
+const surfaceLayers = new Set(["frame", "header", "input", "center", "output", "divider", "progress", "progress-fill", "energy"]);
 const optionLabel = ({ label, path }: typeof targetOptions[number]) =>
   path.length > 1 ? "\u3000".repeat(path.length - 2) + "└ " + label : label;
+function LayerList({ parent, expanded, current, select, toggle }: {
+  parent: string; expanded: ReadonlySet<string>; current: number; select: (index: number) => void; toggle: (id: string) => void;
+}) {
+  return <ul>{layerChildren.get(parent)?.map((layer) => {
+    const hasChildren = layerChildren.has(layer.id);
+    const open = expanded.has(layer.id);
+    return <li key={layer.id}>
+      <div className="machine-template-layer-row">
+        {hasChildren ? <button type="button" className="machine-template-layer-toggle"
+          aria-label={(open ? "折叠" : "展开") + layer.label} aria-expanded={open}
+          onClick={() => toggle(layer.id)}>{open ? "▾" : "▸"}</button> : <span />}
+        <button type="button" className="machine-template-layer-select" aria-current={current === layer.index}
+          onClick={() => select(layer.index)}>{layer.label}</button>
+      </div>
+      {hasChildren && open && <LayerList parent={layer.id} expanded={expanded} current={current} select={select} toggle={toggle} />}
+    </li>;
+  })}</ul>;
+}
+
 const controlPositions = resizeTargets.filter(({ id }) => id !== "frame").map(({ selector, id }) =>
   selector.split(", ").map((part) =>
     ".machine-template-card " + part + " { translate: var(--machine-template-position-" + id + ", none); }").join("\n"),
@@ -470,6 +507,7 @@ export function MachineTemplateEditor() {
   const fileInput = useRef<HTMLInputElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const [resizeIndex, setResizeIndex] = useState(0);
+  const [expanded, setExpanded] = useState(() => new Set(["frame"]));
   const [codeJump, setCodeJump] = useState(0);
   const [referenceIndex, setReferenceIndex] = useState(0);
   const [history, setHistory] = useState<History>({ current: baseline, past: [], future: [] });
@@ -530,6 +568,7 @@ export function MachineTemplateEditor() {
   const selectTarget = (index: number) => {
     setCodeJump((current) => current + 1);
     setResizeIndex(index);
+    setExpanded((current) => new Set([...current, ...targetPaths[index].slice(0, -1).map((ancestor) => resizeTargets[ancestor].id)]));
     setReferenceIndex(0);
     setGuide({});
   };
@@ -553,6 +592,25 @@ export function MachineTemplateEditor() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const target = resizeTargets[glance ? 0 : resizeIndex];
+  const isSlot = target.id === "slot" || target.id.startsWith("slot-");
+  const isName = target.id.startsWith("name-");
+  const isAmount = target.id.startsWith("amount-");
+  const isText = textLayers.has(target.id) || isName || isAmount;
+  const isArt = target.id === "art" || target.id === "icon" || target.id.startsWith("icon-");
+  const layoutKeys = [target.width, target.height, ...(extraLayoutKeys[target.id] ?? []),
+    ...(isSlot || target.id === "power-row" ? ["slotGap"] as const : []),
+    ...(isName ? ["slotName"] as const : []), ...(isAmount ? ["slotCount"] as const : []),
+    ...(glance ? ["glanceArt", "glanceName", "glanceCount"] as const : [])];
+  const editableAppearance = appearanceFields.filter(({ key }) => {
+    if (key === "width" && target.width || key === "height" && target.height) return false;
+    if (appearance[target.id]?.[key] !== undefined) return true;
+    if (key === "fontSize" && layoutKeys.some((name) =>
+      name === "titleSize" || name === "machineCount" || name === "slotName" || name === "slotCount")) return false;
+    if (isText) return key === "color" || key === "fontSize" || key === "fontWeight";
+    if (isArt && (key === "color" || key === "fontSize" || key === "fontWeight")) return false;
+    if (surfaceLayers.has(target.id) && (key === "fontSize" || key === "fontWeight")) return false;
+    return true;
+  });
   const offset = offsets[target.id] ?? zero;
   const change = (patch: Partial<Settings>) => {
     setGuide({});
@@ -697,10 +755,7 @@ export function MachineTemplateEditor() {
       <style>{controlPositions + "\n" + appearanceRules}</style>
       <header>
         <strong id="machine-template-title">FZGTNH 卡片编辑器 · 普通机器</strong>
-        <a href={import.meta.env.BASE_URL}>打开游戏</a>
-      </header>
-      <div className="machine-template-layout">
-        <div className="machine-template-controls">
+        <nav aria-label="编辑操作">
           <div className="machine-template-actions">
             <button type="button" disabled={!history.past.length || !!history.start} onClick={() => restore(false)}>撤销</button>
             <button type="button" disabled={!history.future.length || !!history.start} onClick={() => restore(true)}>重做</button>
@@ -713,11 +768,29 @@ export function MachineTemplateEditor() {
               if (file) void importFile(file);
             }} />
           </div>
-          {message && <output role="status">{message}</output>}
+        </nav>
+        <a href={import.meta.env.BASE_URL}>打开游戏</a>
+      </header>
+      {message && <output className="machine-template-notice" role="status">{message}</output>}
+      <div className="machine-template-layout">
+        <nav className="machine-template-layers" aria-label="图层树">
+          <strong>图层</strong>
+          {glance ? <button type="button" className="machine-template-layer-select" aria-current="true"
+            onClick={() => selectTarget(0)}>卡片缩略图</button> :
+            <LayerList parent="" current={resizeIndex} expanded={expanded} select={selectTarget} toggle={(id) => {
+              setExpanded((current) => {
+                const next = new Set(current);
+                if (next.has(id)) next.delete(id);
+                else next.add(id);
+                return next;
+              });
+            }} />}
+        </nav>
+        <div className="machine-template-controls">
           <table aria-label="当前控件属性">
             <tbody>
               <tr><th colSpan={2} scope="rowgroup">{target.label}的外观</th></tr>
-              {[target.width, target.height].map((key) => {
+              {layoutKeys.map((key) => {
                 if (!key) return null;
                 const { label, min, max } = parameterLimits.get(key)!;
                 return <tr key={key}>
@@ -726,7 +799,7 @@ export function MachineTemplateEditor() {
                     change={(value) => change({ [key]: value })} /></td>
                 </tr>;
               })}
-              {appearanceFields.filter(({ key }) => !(key === "width" && target.width || key === "height" && target.height)).map((field) => {
+              {editableAppearance.map((field) => {
                 const value = appearance[target.id]?.[field.key];
                 const id = "appearance-" + field.key;
                 return <tr key={field.key}>
@@ -749,17 +822,6 @@ export function MachineTemplateEditor() {
                 </tr>;
               })}
             </tbody>
-          </table>
-          <table>
-            <thead><tr><th scope="col">布局参数</th><th scope="col">数值</th></tr></thead>
-            {groups.map(({ title, controls }) => <tbody key={title}>
-              <tr><th colSpan={2} scope="rowgroup">{title}</th></tr>
-              {controls.map(([key, label, min, max]) => <tr key={key}>
-                <th scope="row"><label htmlFor={"template-" + key}>{label}</label></th>
-                <td><ParameterInput id={key} min={min} max={max} value={settings[key]}
-                  change={(value) => change({ [key]: value })} /></td>
-              </tr>)}
-            </tbody>)}
             {target.id !== "frame" && <tbody>
               <tr><th colSpan={2} scope="rowgroup">当前控件位置</th></tr>
               {(["x", "y"] as const).map((axis) => <tr key={axis}>
@@ -776,10 +838,6 @@ export function MachineTemplateEditor() {
               {scenarios.map(([id, name]) => <option value={id} key={id}>{name}</option>)}
             </select></label>
             <label><input type="checkbox" checked={selected} onChange={(event) => setSelected(event.currentTarget.checked)} />选中</label>
-            <label>拖拽调整 <select value={glance ? 0 : resizeIndex} disabled={glance}
-              onChange={(event) => selectTarget(Number(event.currentTarget.value))}>
-              {targetOptions.map((option) => <option value={option.index} key={option.id}>{optionLabel(option)}</option>)}
-            </select></label>
             <button type="button" onClick={resetView}>复位画面</button>
             <output aria-label="预览缩放比例">{Math.round(zoom * 100)}%</output>
             <label><input type="checkbox" checked={glance} onChange={(event) => { setGlance(event.currentTarget.checked); setGuide({}); }} />缩略图</label>
