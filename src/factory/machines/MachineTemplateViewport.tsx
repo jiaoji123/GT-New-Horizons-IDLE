@@ -1,9 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 
 type Axis = "x" | "y";
 type Horizontal = "top" | "bottom";
 type Vertical = "left" | "right";
 type AxisMeasure = { origin: number; size: number };
+type Guide = { id: number; axis: Axis; position: number };
+type Drag = { pointer: number; axis: Axis; origin: number; guide?: Guide; started: boolean };
+type Popup = { left: number; top: number } & ({ kind: "ruler"; axis: Axis } | { kind: "guide"; id: number; input: string });
 const hidden: AxisMeasure = { origin: 0, size: 0 };
 const sideNames = { top: "上边", bottom: "下边", left: "左边", right: "右边" };
 
@@ -21,13 +24,14 @@ function marks({ origin, size }: AxisMeasure, zoom: number) {
   });
 }
 
-function Ruler({ axis, side, measure, zoom, open }: {
-  axis: Axis; side: Horizontal | Vertical; measure: AxisMeasure; zoom: number; open: (event: MouseEvent) => void;
+function Ruler({ axis, side, measure, zoom, open, start }: {
+  axis: Axis; side: Horizontal | Vertical; measure: AxisMeasure; zoom: number; open: (event: MouseEvent) => void; start: (event: ReactPointerEvent) => void;
 }) {
   const label = axis === "x" ? "横向标尺" : "纵向标尺";
   return <button type="button" className="machine-template-ruler" data-axis={axis} data-side={side}
     aria-label={label + "，当前在" + sideNames[side] + "，打开位置菜单"}
-    title={label + "（像素），右键可换边"}
+    title={label + "（像素），左键拖出标线，右键换边"}
+    onPointerDown={start}
     onContextMenu={open}
     onKeyDown={(event) => {
       if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
@@ -48,11 +52,16 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
   zoom: number; camera: { x: number; y: number }; children: ReactNode; message?: { id: number; text: string };
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const menuRoot = useRef<HTMLDivElement>(null);
+  const menuRoot = useRef<HTMLElement>(null);
   const [horizontal, setHorizontal] = useState<Horizontal>("top");
   const [vertical, setVertical] = useState<Vertical>("left");
   const [measure, setMeasure] = useState({ x: hidden, y: hidden });
-  const [menu, setMenu] = useState<{ axis: Axis; left: number; top: number }>();
+  const [menu, setMenu] = useState<Popup>();
+  const [guides, setGuides] = useState<Guide[]>([]);
+  const [selectedGuide, setSelectedGuide] = useState<number>();
+  const [draft, setDraft] = useState<Guide>();
+  const drag = useRef<Drag>();
+  const nextId = useRef(0);
 
   useLayoutEffect(() => {
     const area = stage.current, wrapper = card.current;
@@ -84,33 +93,138 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
     };
   }, [card, stage, zoom, horizontal, vertical, camera.x, camera.y]);
 
+  const menuOpen = !!menu;
   useEffect(() => {
-    if (!menu) return;
+    if (!menuOpen) return;
     const close = (event: PointerEvent) => {
       if (event.target instanceof Node && !menuRoot.current?.contains(event.target)) setMenu(undefined);
     };
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
-  }, [menu]);
+  }, [menuOpen]);
 
-  const openMenu = (axis: Axis, event: MouseEvent) => {
+  const popupPosition = (event: MouseEvent, width: number, height: number) => {
     event.preventDefault();
     const area = host.current?.getBoundingClientRect();
     if (!area) return;
     const ruler = event.currentTarget.getBoundingClientRect();
     const x = event.detail === 0 && event.type === "click" ? ruler.left + ruler.width / 2 : event.clientX;
     const y = event.detail === 0 && event.type === "click" ? ruler.top + ruler.height / 2 : event.clientY;
-    setMenu({ axis, left: Math.max(2, Math.min(area.width - 124, x - area.left)),
-      top: Math.max(2, Math.min(area.height - 76, y - area.top)) });
+    return { left: Math.max(2, Math.min(area.width - width - 4, x - area.left)),
+      top: Math.max(2, Math.min(area.height - height - 4, y - area.top)) };
   };
-  const positions = menu?.axis === "x" ? (["top", "bottom"] as const) : (["left", "right"] as const);
+  const openMenu = (axis: Axis, event: MouseEvent) => {
+    const place = popupPosition(event, 124, 76);
+    if (place) setMenu({ ...place, kind: "ruler", axis });
+  };
+  const openGuide = (guide: Guide, event: MouseEvent) => {
+    const place = popupPosition(event, 175, 100);
+    if (!place) return;
+    setSelectedGuide(guide.id);
+    setMenu({ ...place, kind: "guide", id: guide.id, input: String(guide.position) });
+  };
+  const beginDrag = (axis: Axis, event: ReactPointerEvent, guide?: Guide) => {
+    if (event.button !== 0 || drag.current) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (guide) setSelectedGuide(guide.id);
+    setMenu(undefined);
+    drag.current = { pointer: event.pointerId, axis, origin: axis === "x" ? event.clientX : event.clientY,
+      guide, started: false };
+  };
+  const positionAt = (event: ReactPointerEvent, active: Drag) => {
+    const area = stage.current, wrapper = card.current;
+    if (!area || !wrapper) return;
+    const rect = area.getBoundingClientRect();
+    const { clientX, clientY } = event;
+    const left = rect.left + area.clientLeft, top = rect.top + area.clientTop;
+    if (clientX < left || clientX >= left + area.clientWidth || clientY < top || clientY >= top + area.clientHeight) return;
+    const client = active.axis === "x" ? clientX : clientY;
+    if (active.guide) return Math.round(active.guide.position + (client - active.origin) / zoom);
+    const cardRect = wrapper.getBoundingClientRect();
+    return Math.round((client - (active.axis === "x" ? cardRect.left : cardRect.top)) / zoom);
+  };
+  const updateDrag = (event: ReactPointerEvent) => {
+    const active = drag.current;
+    if (active?.pointer !== event.pointerId) return;
+    const coordinate = active.axis === "x" ? event.clientX : event.clientY;
+    active.started ||= Math.abs(coordinate - active.origin) >= 3;
+    if (!active.started) return;
+    const position = positionAt(event, active);
+    setDraft(position === undefined ? undefined : { id: active.guide?.id ?? -1, axis: active.axis, position });
+  };
+  const cancelDrag = (event: ReactPointerEvent) => {
+    if (drag.current?.pointer !== event.pointerId) return;
+    drag.current = undefined;
+    setDraft(undefined);
+  };
+  const moveGuide = (id: number, position: number) => {
+    setGuides((current) => current.map((guide) => guide.id === id ? { ...guide, position } : guide));
+  };
+  const removeGuide = (id: number) => {
+    setGuides((current) => current.filter((guide) => guide.id !== id));
+    setSelectedGuide((current) => current === id ? undefined : current);
+    setMenu(undefined);
+  };
+  const finishDrag = (event: ReactPointerEvent) => {
+    const active = drag.current;
+    if (active?.pointer !== event.pointerId) return;
+    const coordinate = active.axis === "x" ? event.clientX : event.clientY;
+    const position = active.started || Math.abs(coordinate - active.origin) >= 3 ? positionAt(event, active) : undefined;
+    if (position !== undefined) {
+      if (active.guide) {
+        moveGuide(active.guide.id, position);
+      } else {
+        const id = ++nextId.current;
+        setGuides((current) => [...current, { id, axis: active.axis, position }]);
+        setSelectedGuide(id);
+      }
+    }
+    cancelDrag(event);
+  };
+  const positions = menu?.kind === "ruler" && menu.axis === "x" ? (["top", "bottom"] as const) : (["left", "right"] as const);
+  const visibleGuides = !draft ? guides : draft.id < 0 ? [...guides, draft]
+    : guides.map((guide) => guide.id === draft.id ? draft : guide);
   return <div ref={host} className="machine-template-viewport" data-horizontal={horizontal} data-vertical={vertical}
+    onPointerMove={updateDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}
     onKeyDown={(event) => { if (event.key === "Escape" && menu) setMenu(undefined); }}>
-    <Ruler axis="x" side={horizontal} measure={measure.x} zoom={zoom} open={(event) => openMenu("x", event)} />
-    <Ruler axis="y" side={vertical} measure={measure.y} zoom={zoom} open={(event) => openMenu("y", event)} />
+    <Ruler axis="x" side={horizontal} measure={measure.x} zoom={zoom} open={(event) => openMenu("x", event)}
+      start={(event) => beginDrag("y", event)} />
+    <Ruler axis="y" side={vertical} measure={measure.y} zoom={zoom} open={(event) => openMenu("y", event)}
+      start={(event) => beginDrag("x", event)} />
     {children}
+    <div className="machine-template-manual-guides" style={{ width: measure.x.size, height: measure.y.size }}>
+      {visibleGuides.map((guide) => {
+        const { id, axis, position } = guide;
+        const pixel = measure[axis].origin + position * zoom;
+        if (!Number.isFinite(pixel) || drag.current?.guide?.id !== id && (pixel < 0 || pixel >= measure[axis].size)) return null;
+        const label = (axis === "x" ? "竖向标线 X " : "横向标线 Y ") + position;
+        return <button key={id} type="button" className="machine-template-manual-guide" data-axis={axis}
+          data-selected={selectedGuide === id || draft?.id === id || undefined}
+          data-draft={id < 0 || undefined}
+          aria-label={label} aria-pressed={selectedGuide === id} tabIndex={id < 0 ? -1 : 0} title={label + " px"}
+          style={axis === "x" ? { left: pixel } : { top: pixel }}
+          onPointerDown={(event) => beginDrag(axis, event, guide)}
+          onContextMenu={(event) => openGuide(guide, event)}
+          onClick={() => setSelectedGuide(id)}
+          onKeyDown={(event) => {
+            if (event.key === "Delete") {
+              event.preventDefault();
+              removeGuide(id);
+            } else if (event.key === "ContextMenu" || event.shiftKey && event.key === "F10") {
+              event.preventDefault();
+              const box = event.currentTarget.getBoundingClientRect();
+              const hostBox = host.current?.getBoundingClientRect();
+              if (!hostBox) return;
+              setSelectedGuide(id);
+              setMenu({ kind: "guide", id, input: String(position),
+                left: Math.max(2, Math.min(hostBox.width - 179, box.left - hostBox.left)),
+                top: Math.max(2, Math.min(hostBox.height - 104, box.top - hostBox.top)) });
+            }
+          }} />;
+      })}
+    </div>
     {message && <output key={message.id} className="machine-template-notice" role="status">{message.text}</output>}
-    {menu && <div ref={menuRoot} className="machine-template-ruler-menu" aria-label="标尺位置"
+    {menu?.kind === "ruler" && <div ref={(node) => { menuRoot.current = node; }} className="machine-template-ruler-menu" aria-label="标尺位置"
       style={{ left: menu.left, top: menu.top }}>
       {positions.map((side, index) => <button key={side} type="button" autoFocus={index === 0}
         aria-pressed={side === horizontal || side === vertical} onClick={() => {
@@ -119,5 +233,20 @@ export function MachineTemplateViewport({ stage, card, zoom, camera, children, m
           setMenu(undefined);
         }}>移到{sideNames[side]}</button>)}
     </div>}
+    {menu?.kind === "guide" && <form ref={(node) => { menuRoot.current = node; }}
+      className="machine-template-ruler-menu machine-template-guide-menu" aria-label="标线设置"
+      style={{ left: menu.left, top: menu.top }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const position = Number(menu.input);
+        if (!menu.input.trim() || !Number.isFinite(position)) return;
+        moveGuide(menu.id, position);
+        setMenu(undefined);
+      }}>
+      <label>位置（px）<input type="number" step="any" required autoFocus value={menu.input}
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) => setMenu({ ...menu, input: event.currentTarget.value })} /></label>
+      <div><button type="submit">应用</button><button type="button" onClick={() => removeGuide(menu.id)}>删除标线</button></div>
+    </form>}
   </div>;
 }

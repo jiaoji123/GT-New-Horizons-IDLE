@@ -427,3 +427,46 @@
 .machine-template-layer-empty { margin: 8px 5px; color: #aab7c8; }
 .machine-template-layer-toggle { display: grid; place-items: center; color: #abb8c8; }
 .machine-template-layer-select { border-radius: 3px; }
+
+.machine-template-ruler { touch-action: none; }
+.machine-template-dialog .machine-template-ruler[data-axis="x"] { cursor: ns-resize; }
+.machine-template-dialog .machine-template-ruler[data-axis="y"] { cursor: ew-resize; }
+.machine-template-manual-guides {
+  grid-area: 2 / 2;
+  position: relative;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.machine-template-dialog .machine-template-manual-guide {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #59c2db;
+}
+.machine-template-dialog .machine-template-manual-guide[data-axis="x"] {
+  width: 9px;
+  height: 100%;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+}
+.machine-template-dialog .machine-template-manual-guide[data-axis="y"] {
+  width: 100%;
+  height: 9px;
+  transform: translateY(-50%);
+  cursor: ns-resize;
+}
+.machine-template-manual-guide::after { content: ""; position: absolute; background: currentColor; }
+.machine-template-manual-guide[data-axis="x"]::after { inset: 0 auto 0 50%; width: 1px; }
+.machine-template-manual-guide[data-axis="y"]::after { inset: 50% 0 auto; height: 1px; }
+.machine-template-dialog .machine-template-manual-guide:is(:hover, [data-selected]) { color: #c1f4ff; }
+.machine-template-manual-guide[data-axis="x"][data-selected]::after { width: 2px; }
+.machine-template-manual-guide[data-axis="y"][data-selected]::after { height: 2px; }
+.machine-template-dialog .machine-template-manual-guide[data-draft] { pointer-events: none; }
+.machine-template-guide-menu { width: 175px; }
+.machine-template-guide-menu label { display: flex; align-items: center; gap: 4px; padding: 3px; white-space: nowrap; }
+.machine-template-guide-menu input { min-width: 0; width: 100%; }
+.machine-template-guide-menu > div { display: flex; justify-content: flex-end; gap: 4px; }
