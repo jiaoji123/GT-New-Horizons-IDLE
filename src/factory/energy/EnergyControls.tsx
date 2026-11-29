@@ -1,4 +1,5 @@
-import { carryRuleStructure } from "./machine-rules";
+import { MouseIcon } from "../../original/MouseIcon";
+import { carryRuleStructure, originalMachineRun } from "./machine-rules";
 import { nextMachineTier } from "./machine-tuning";
 import { useBoardDisplay } from "../board/display-settings";
 import { formatCompact as compact } from "../../original/format-compact";
@@ -31,6 +32,56 @@ import { PowerFactsPanel, PowerGuide, type PowerRun } from "./PowerFactsPanel";
 import "./power-panel.css";
 
 type Hover = { part: "amps" | "tier"; x: number; y: number };
+
+function VoltageTierInfo({ hover, energy, runtime, itemId, tunable }: {
+  hover: Hover; energy: EnergyState; runtime?: MachineRecipeState; itemId?: string; tunable: boolean;
+}) {
+  const bounds = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 225, height: 160 });
+  useLayoutEffect(() => {
+    const element = bounds.current;
+    if (!element) return;
+    const { offsetWidth: width, offsetHeight: height } = element;
+    setSize((current) => current.width === width && current.height === height ? current : { width, height });
+  }, [energy.tier, energy.amps, runtime?.recipe, itemId, tunable]);
+
+  const base = electricRecipeStats(runtime && { ...runtime, processing: undefined }, itemId);
+  const original = runtime && base.eut > 0 ? originalMachineRun(runtime.recipe, energy, itemId) : undefined;
+  const recipeTier = original?.report.minimumTier ?? runtime?.recipe.minimumTier;
+  const minimum = TIER_NAMES.findIndex((name) => name.toUpperCase() === recipeTier?.toUpperCase());
+  const fallback = !original && base.eut > 0 ? calculateElectricRound(base, energy, 1, itemId) : undefined;
+  const duration = original?.stats.durationTicks ?? fallback?.durationTicks;
+  const draw = original?.report.drawEuT ?? fallback?.eut;
+  const stalled = original ? original.report.state === "over-tier" : minimum > energy.tier || base.eut > VOLTAGES[energy.tier];
+  const rows = [
+    { label: "配置电压", value: TIER_NAMES[energy.tier] },
+    ...(recipeTier && recipeTier !== "NONE" ? [{ label: "配方等级", value: recipeTier }] : []),
+    ...(duration !== undefined ? [{ label: "单次加工时间", value: compact(duration / 20) + " 秒" }] : []),
+    ...(draw !== undefined ? [{ label: "每台机器耗电", value: compact(Math.abs(draw)) + " EU/t" }] : []),
+  ];
+  const scale = getUiScale();
+  const vw = window.innerWidth / scale, vh = window.innerHeight / scale;
+  return createPortal(
+    <div ref={bounds} className="pw-wrap ui-zoom energy-power-tip" role="tooltip" data-clean-tip="" data-tip-panel="power"
+      style={{ left: Math.max(4, Math.min(hover.x / scale + 12, vw - size.width - 4)),
+        top: Math.max(4, Math.min(hover.y / scale + 12, vh - size.height - 4)), maxWidth: vw - 8 }}>
+      <section className="pw pw-voltage-tier">
+        <div className="pw-title">电压等级</div>
+        {rows.map(({ label, value }) => <div className="pw-stat" key={label}><span>{label}</span><span>{value}</span></div>)}
+        {stalled && <div className="pw-tier-warning">电压低于配方要求，无法加工</div>}
+        {tunable && <>
+          <div className="pw-rule" />
+          <div className="pw-tier-actions">
+            <span><MouseIcon input="left" />升一级</span>
+            <span><MouseIcon input="right" />降一级</span>
+            <span><MouseIcon input="wheel" />切换等级</span>
+          </div>
+        </>}
+      </section>
+    </div>,
+    document.body,
+  );
+}
 function PowerInfo({
   hover,
   energy,
@@ -160,6 +211,8 @@ export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, o
   const callbacks = useRef({ onTune, tier: energy.tier, amps: inputAmps, stepTier });
   callbacks.current = { onTune, tier: energy.tier, amps: inputAmps, stepTier };
   const tunable = !!onTune;
+  const source = productionPowerSource(data);
+  const singleBlock = !tierOnly && source === "machine";
   useEffect(() => {
     if (!tunable) setDraft(undefined);
     const element = controls.current;
@@ -204,7 +257,7 @@ export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, o
   return (
     <div ref={controls} className={`energy-controls nodrag nopan${tunable ? " nowheel" : ""}`}
       onMouseLeave={() => setHover(undefined)}>
-      {!tierOnly && (editing ? (
+      {!tierOnly && !singleBlock && (editing ? (
         <span className="cc-chip energy-amp-editor" data-editing="" style={style}>
           <input autoFocus aria-label="输入电流" inputMode="numeric" value={draft}
             onFocus={(event) => event.currentTarget.select()} onChange={(e) => setDraft(e.target.value)}
@@ -240,9 +293,11 @@ export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, o
           aria-label={`电压等级 ${TIER_NAMES[energy.tier]}`}
           onMouseEnter={(e) => chipHover("tier", e)}>{TIER_NAMES[energy.tier]}</span>
       )}
-      {hover && shown && !editing && <PowerInfo hover={hover} energy={energy} runtime={runtime}
-        itemId={data.machineItemId} coilId={data.blastCoilId} copies={data.aePatterns?.copies}
-        inputAmps={inputAmps} activeDraw={activeDraw} source={productionPowerSource(data)} tunable={tunable} tierOnly={tierOnly} />}
+      {hover && shown && !editing && (singleBlock
+        ? <VoltageTierInfo hover={hover} energy={energy} runtime={runtime} itemId={data.machineItemId} tunable={tunable} />
+        : <PowerInfo hover={hover} energy={energy} runtime={runtime}
+            itemId={data.machineItemId} coilId={data.blastCoilId} copies={data.aePatterns?.copies}
+            inputAmps={inputAmps} activeDraw={activeDraw} source={source} tunable={tunable} tierOnly={tierOnly} />)}
     </div>
   );
 }

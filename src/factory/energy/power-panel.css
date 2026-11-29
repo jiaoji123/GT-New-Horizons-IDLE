@@ -167,3 +167,10 @@
 .pw-guide-row > :first-child {
   color: #a3a3a3;
 }
+
+.pw-voltage-tier { width: 225px; max-width: 100%; }
+.pw-voltage-tier .pw-title { margin-bottom: 5px; }
+.pw-voltage-tier .pw-stat { line-height: 21px; }
+.pw-tier-actions { display: flex; flex-wrap: wrap; gap: 5px 10px; }
+.pw-tier-actions > span { display: inline-flex; align-items: center; gap: 4px; }
+.pw-tier-warning { margin-top: 4px; color: #ff9292; }
