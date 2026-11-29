@@ -5,6 +5,7 @@ import { resourceLabel, type IndexedResource } from "../items/types";
 import type { Stack } from "./model";
 import { assembledTool } from "../recipes/tinkers/assembly";
 import { containedFluid } from "./fluid-containers";
+import { TREETAP, TREETAP_DURABILITY, treetapRemaining } from "../exploration/gathering/rubber";
 
 export function inventoryTipLines(stack: Stack, resource: IndexedResource = stack.resource) {
   const tooltip = resource.tooltip ?? stack.resource.tooltip;
@@ -18,6 +19,7 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
     extra: [
       stack.resource.id,
       stack.resource.kind === "fluid" ? `数量 ${stack.count.toLocaleString()} L` : `数量 ${stack.count}`,
+      ...(stack.resource.id === TREETAP ? [`耐久 ${treetapRemaining(stack)} / ${TREETAP_DURABILITY}`] : []),
       ...(fluid ? [`${fluid.name} ${fluid.amount.toLocaleString()} L`] : []),
       ...(tool ? [
         tool.parts.map((part) => part.name).join(" · "),

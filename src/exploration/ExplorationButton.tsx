@@ -8,7 +8,7 @@ import { loadItemResource } from "../factory/machines/useMachinePicture";
 import { putInto } from "../factory/containers/chests/chest-transfer";
 import { getInventory, setInventory, useInventory } from "../inventory/store";
 import { resourceLabel, type IndexedResource } from "../items/types";
-import { biomeHumidity, biomeTemperature, chunkBiome, chunkDistance, chunkKey, fitsEquipmentSlot, equippedGatheringTool, toolSlots, MAX_VISITED_CHUNKS, randomAt,
+import { biomeHumidity, biomeTemperature, chunkBiome, chunkDistance, chunkKey, fitsEquipmentSlot, equippedGatheringSlot, equippedGatheringTool, toolSlots, MAX_VISITED_CHUNKS, randomAt,
   isChunkRevealed, miningTool, newExpedition, origin, validChunk, type Chunk, type EquipmentSlot, type Expedition } from "./world/world";
 import { ExpeditionSearch } from "./map/ExpeditionSearch";
 import { CharacterEquipment } from "./character/CharacterEquipment";
@@ -27,6 +27,7 @@ import type { VeinState } from "../factory/resource-cards/veins/vein-core";
 import type { BoardNode } from "../factory/board/node-types";
 import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../saves/store";
 import { chunkOres } from "./world/overworld-ores";
+import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
 import "./exploration.css";
 
 const movementKeys: Readonly<Record<string, Chunk>> = {
@@ -58,6 +59,7 @@ type HarvestJob = {
   period: number;
   count: number;
   bucket?: boolean;
+  resin?: boolean;
   pool: IndexedResource[];
   extra?: IndexedResource;
   plantProduce?: IndexedResource;
@@ -260,8 +262,9 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     setMessage("");
   }
 
-  async function harvest(category: ResourceCategory, key: string, itemId: string, period: number, count = 1, rule?: Pick<ResourceRule, "pool" | "extra" | "bucket">, remove?: GatherablePlant) {
-    if (!world || chunkDistance(world.position, selected)) return;
+  async function harvest(category: ResourceCategory, key: string, itemId: string, period: number, count = 1, rule?: Pick<ResourceRule, "pool" | "extra" | "bucket">, remove?: GatherablePlant, resin = false) {
+    if (!world || chunkDistance(world.position, selected) ||
+        (resin && !equippedGatheringTool(world.gear, "treetap"))) return;
     const request = ++pending.current;
     setJob(undefined);
     const tools = toolSignature(world.gear);
@@ -287,7 +290,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         if (!check.slots) { setMessage(check.error); return; }
       }
       setMessage("");
-      setJob({ category, key, chunk: selected, seed: world.seed, tools, resource, period, count, bucket: rule?.bucket, pool, extra, plantProduce,
+      setJob({ category, key, chunk: selected, seed: world.seed, tools, resource, period, count, bucket: rule?.bucket, resin, pool, extra, plantProduce,
         tree: tree && sapling ? { sapling, apple, leaves, logs: tree.logs } : undefined });
     } catch {
       if (pending.current === request) setMessage("无法读取采集物品数据");
@@ -315,6 +318,34 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       }
       const chunk = current.chunks[key];
       const harvested = chunk[id] ?? 0;
+      if (job.resin) {
+        const slot = equippedGatheringSlot(current.gear, "treetap");
+        const tap = slot && current.gear[slot];
+        if (!slot || !tap || !("resinRemaining" in entry) || !entry.resinRemaining) {
+          setJob(undefined);
+          return;
+        }
+        const tapped = chunk[RUBBER_TAPS_KEY] ?? 0;
+        const treeIndex = Math.floor(harvested / RUBBER_LOGS_PER_TREE);
+        const count = 1 + Math.floor(randomAt(current.seed, job.chunk.x, job.chunk.z, 15530 + treeIndex * 3 + tapped) * 3);
+        const added = putInto(bag.slots, { resource: job.resource, count });
+        if (added.rest) {
+          setMessage("背包空间不足，采集已暂停");
+          setJob(undefined);
+          return;
+        }
+        const gear = { ...current.gear };
+        const durability = treetapRemaining(tap);
+        if (durability === 1) delete gear[slot];
+        else gear[slot] = { ...tap, wear: (tap.wear ?? 0) + 1 };
+        setInventory({ ...bag, slots: added.slots, expedition: spendEnergy({
+          ...current, gear, chunks: { ...current.chunks, [key]: { ...chunk, [RUBBER_TAPS_KEY]: tapped + 1 } },
+        }) });
+        if (durability === 1) setMessage("木龙头已损坏");
+        if (durability === 1 || entry.resinRemaining === 1) setJob(undefined);
+        else started.current = performance.now();
+        return;
+      }
       const stalk = "nextStalk" in entry ? entry.nextStalk : 0;
       const logs = job.tree ? (plant ? job.tree.logs : Math.min(entry.remaining, job.tree.logs)) : stalk || 1;
       const dropIndex = Math.floor(randomAt(job.seed, job.chunk.x, job.chunk.z, 11900 + harvested) * job.pool.length);
@@ -352,16 +383,19 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         slots = added.slots;
       }
       const consumed = { ...chunk };
+      const fellingRubber = id === "gather/" + RUBBER_LOG;
       if (plant) {
         consumed[plant.plantKey] = (chunk[plant.plantKey] ?? 0) + 1;
         if (plant.nextPlantProduce) consumed[id] = harvested + plant.nextPlantProduce;
       } else {
         consumed[id] = harvested + logs;
+        if (fellingRubber) delete consumed[RUBBER_TAPS_KEY];
       }
       setInventory({ ...bag, slots, expedition: spendEnergy({
         ...current, chunks: { ...current.chunks, [key]: consumed },
       }) });
-      started.current = performance.now();
+      if (fellingRubber) setJob(undefined);
+      else started.current = performance.now();
     }, 100);
     return () => window.clearInterval(timer);
   }, [job]);
@@ -382,6 +416,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const shears = equippedGatheringTool(world?.gear, "shears");
   const shovel = equippedGatheringTool(world?.gear, "shovel");
 
+  const treetap = equippedGatheringTool(world?.gear, "treetap");
   const gatheringRows = gatherables.map((entry) => {
     const category = detailTab === "surface" ? "surface" : "blocks";
     const tree = category === "surface" ? treeHarvest(entry.id, shears?.resource.id) : undefined;
@@ -397,7 +432,9 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         {entry.tool && ` · 需要${required[entry.tool]}${entry.tier ? `（采掘等级 ${entry.tier}）` : ""}`}
         {entry.bucket && " · 需要空桶"}
         {noDrop && " · 装备铲子可获得雪球"}
-        {tree && ` · 约 ${Math.ceil(entry.remaining / tree.logs)} 棵${tree.leaves ? " · 收集树叶" : ""}`}</small></div>
+        {tree && ` · 约 ${Math.ceil(entry.remaining / tree.logs)} 棵${tree.leaves ? " · 收集树叶" : ""}`}
+        {entry.id === RUBBER_LOG && entry.remaining > 0 &&
+          (treetap ? ` · 当前树可采脂 ${entry.resinRemaining} 次` : " · 采脂需在备用工具槽装备木龙头")}</small></div>
       <div className="expedition-gather-actions">
         {entry.plant && <button type="button" disabled={!here || !entry.plantsRemaining}
           onClick={() => void harvest(category, entry.key, entry.id, entry.plant?.wood ? (axe ? 1800 : 4500) : 1500, 1, undefined, entry.plant)}>
@@ -408,6 +445,11 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
             tree ? (faster ? 1800 : 4500) : (faster ? 750 : 1500), noDrop ? 0 : entry.count, entry)}>
           {tree ? "伐木" : entry.stalks ? "采集整根" : entry.action ?? "采集"}
         </button>
+        {entry.id === RUBBER_LOG && <button type="button"
+          disabled={!here || !treetap || !entry.resinRemaining}
+          onClick={() => void harvest("surface", entry.key, STICKY_RESIN, 1500, 1, undefined, undefined, true)}>
+          采集橡胶
+        </button>}
       </div>
     </div>;
   });

@@ -2,6 +2,7 @@ import { assembledTool } from "../../recipes/tinkers/assembly";
 import type { Survival } from "../survival/survival";
 import type { Stack } from "../../inventory/model";
 import biomeRegistry from "./gtnh-biomes.json";
+import { TREETAP, treetapRemaining } from "../gathering/rubber";
 
 export type Chunk = { x: number; z: number };
 export const toolSlots = ["pickaxe", "axe", "shovel", "shears", "spare1", "spare2"] as const;
@@ -267,6 +268,7 @@ export function miningTool(stack?: Stack) {
 }
 
 export function gatheringToolType(id: string) {
+  if (id === TREETAP) return "treetap";
   if (id === "minecraft:shears") return "shears";
   if (id === "tconstruct:pickaxe" || id === "tconstruct:hammer") return "pickaxe";
   if (id === "tconstruct:hatchet" || id === "tconstruct:lumberaxe") return "axe";
@@ -274,11 +276,17 @@ export function gatheringToolType(id: string) {
   return /^minecraft:(?:wooden|stone|iron|diamond|golden)_(pickaxe|axe|shovel|hoe)$/.exec(id)?.[1];
 }
 
-export function equippedGatheringTool(gear: Expedition["gear"] | undefined, type: string) {
-  for (const slot of toolSlots) {
+export function equippedGatheringSlot(gear: Expedition["gear"] | undefined, type: string) {
+  return toolSlots.find((slot) => {
     const stack = gear?.[slot];
-    if (stack && gatheringToolType(stack.resource.id) === type) return stack;
-  }
+    return stack && gatheringToolType(stack.resource.id) === type &&
+      (type !== "treetap" || treetapRemaining(stack) > 0);
+  });
+}
+
+export function equippedGatheringTool(gear: Expedition["gear"] | undefined, type: string) {
+  const slot = equippedGatheringSlot(gear, type);
+  return slot ? gear?.[slot] : undefined;
 }
 
 export function fitsEquipmentSlot(slot: string, stack: Stack) {
