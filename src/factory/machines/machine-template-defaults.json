@@ -28,5 +28,6 @@
   "glanceArt": 100,
   "glanceName": 11,
   "glanceCount": 20,
-  "offsets": {}
+  "offsets": {},
+  "appearance": {}
 }

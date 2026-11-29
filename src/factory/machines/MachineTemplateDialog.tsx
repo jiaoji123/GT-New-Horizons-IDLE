@@ -1,16 +1,16 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
-import { createPortal } from "react-dom";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
 import { defaultEnergy } from "../energy/model";
-import { MachineTemplateCode } from "./MachineTemplateCode";
+import { MachineTemplateLayoutCode } from "./MachineTemplateLayoutCode";
+import { appearanceCss, appearanceFields, readAppearance, type AppearanceMap } from "./template-appearance";
 import { MachineCard, type MachineNode } from "./MachineCard";
 import { createMachineRecipe, machineOutputCapacity, machineSlotKey } from "./machine-recipes";
 import templateDefaults from "./machine-template-defaults.json";
 import "./machine-template.css";
 
-const { offsets: defaultOffsets, ...defaults } = templateDefaults;
+const { offsets: defaultOffsets, appearance: defaultAppearance, ...defaults } = templateDefaults;
 type Settings = typeof defaults;
 type Key = keyof Settings;
 const groups: ReadonlyArray<{ title: string; controls: ReadonlyArray<readonly [Key, string, number, number]> }> = [
@@ -128,9 +128,12 @@ type Offsets = Partial<Record<ResizeTarget["id"], Point>>;
 type Axis = keyof Point;
 type Mark = 0 | 0.5 | 1;
 type Guides = Partial<Point>;
-type Values = { settings: Settings; offsets: Offsets };
+type Values = { settings: Settings; offsets: Offsets; appearance: AppearanceMap };
+type CodeMode = "layout" | "css" | "source";
 type History = { current: Values; past: Values[]; future: Values[]; start?: Values };
-const baseline: Values = { settings: defaults, offsets: defaultOffsets };
+const baseline: Values = { settings: defaults, offsets: defaultOffsets, appearance: defaultAppearance };
+const defaultScale = 1;
+const previewScale = (element: HTMLElement) => parseFloat(getComputedStyle(element).zoom) || defaultScale;
 const appendHistory = (past: Values[], entry: Values) => [...past.slice(-49), entry];
 const marks: readonly Mark[] = [0, 0.5, 1];
 const zero = { x: 0, y: 0 };
@@ -146,7 +149,9 @@ function boundsOf(root: HTMLElement, selector: string) {
   const box = element.getBoundingClientRect();
   if (!box.width || !box.height) return;
   const origin = root.getBoundingClientRect();
-  return { left: box.left - origin.left, top: box.top - origin.top, width: box.width, height: box.height };
+  const scale = previewScale(root);
+  return { left: (box.left - origin.left) / scale, top: (box.top - origin.top) / scale,
+    width: box.width / scale, height: box.height / scale };
 }
 
 function alignmentReference(root: HTMLElement, target: ResizeTarget, candidate: ResizeTarget) {
@@ -258,7 +263,9 @@ function ResizeControls({ preview, target, settings, change, offset, translate, 
             const active = drag.current;
             if (active?.pointer !== event.pointerId || active.index !== index) return;
             anchorPending.current = true;
-            resize(active.values, width, height, signX * (event.clientX - active.origin.x), signY * (event.clientY - active.origin.y));
+            const scale = preview.current ? previewScale(preview.current) : defaultScale;
+            resize(active.values, width, height, signX * (event.clientX - active.origin.x) / scale,
+              signY * (event.clientY - active.origin.y) / scale);
           }}
           onLostPointerCapture={() => {
             drag.current = undefined;
@@ -277,6 +284,20 @@ function ResizeControls({ preview, target, settings, change, offset, translate, 
       }))}
     </div>
   </>;
+}
+
+function AppearanceNumber({ id, value, min, max, change }: {
+  id: string; value?: number; min: number; max: number; change: (value?: number) => void;
+}) {
+  const [draft, setDraft] = useState<string>();
+  useEffect(() => setDraft(undefined), [value]);
+  return <input id={id} type="number" min={min} max={max} value={draft ?? value ?? ""} placeholder="默认"
+    onBlur={() => setDraft(undefined)} onChange={(event) => {
+      const { value: text, valueAsNumber: next } = event.currentTarget;
+      if (!text) { setDraft(undefined); change(); }
+      else if (Number.isInteger(next) && next >= min && next <= max) { setDraft(undefined); change(next); }
+      else setDraft(text);
+    }} />;
 }
 
 function ParameterInput({ id, value, min, max, change }: {
@@ -359,14 +380,100 @@ function readSettings(input: unknown): Settings {
   return result;
 }
 
-export function MachineTemplateDialog({ open, close }: { open: boolean; close: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+function decodeValues(input: unknown): Values {
+  const settings = readSettings(input);
+  const data = input as { offsets?: Record<string, Point>; appearance?: unknown };
+  const offsets: Offsets = {};
+  for (const { id } of resizeTargets) {
+    if (id === "frame" || data.offsets?.[id] === undefined) continue;
+    const point = data.offsets[id];
+    if (!point || ![point.x, point.y].every((value) => Number.isInteger(value) && Math.abs(value) <= 2000))
+      throw new Error(id + " 的控件位置必须为 −2000 到 2000 之间的整数");
+    offsets[id] = { x: point.x, y: point.y };
+  }
+  const appearance = readAppearance(data.appearance, new Set(targetIndices.keys()));
+  for (const { id, width, height } of resizeTargets) {
+    if (width && appearance[id]?.width !== undefined || height && appearance[id]?.height !== undefined)
+      throw new Error(id + " 的宽高使用现有布局参数 " + [width, height].filter(Boolean).join("、"));
+  }
+  return { settings, offsets, appearance };
+}
+
+function targetSelector(selector: string) {
+  return selector.split(", ").map((part) => ".machine-template-card " + part).join(", ");
+}
+
+function layoutCss({ settings, offsets, appearance }: Values) {
+  const variables = Object.entries(settings).map(([key, value]) =>
+    "  --machine-template-" + key + ": " + value + (key === "glanceArt" ? "%" : "px") + ";");
+  const rules = targetOptions.map(({ id, selector }) => {
+    const point = offsets[id];
+    const style = appearanceCss(appearance[id] ?? {});
+    const lines = style ? style.split(";").map((line) => "  " + line + ";") : [];
+    if (point) lines.unshift("  translate: " + point.x + "px " + point.y + "px;");
+    return ["/* " + id + " */", targetSelector(selector) + " {", ...lines, "}"].join("\n");
+  });
+  return [".machine-template-card {", ...variables, "}", "", ...rules].join("\n");
+}
+
+function decodeCss(code: string): Values {
+  const input: Record<string, unknown> = {};
+  const offsets: Offsets = {};
+  const appearance: AppearanceMap = {};
+  const selectors = new Map(resizeTargets.map(({ id, selector }) => [targetSelector(selector), id]));
+  const source = code.replace(/\/\*[\s\S]*?\*\//g, "");
+  if (!source.trimEnd().endsWith("}")) throw new Error("CSS 缺少右花括号");
+  for (const block of source.split("}")) {
+    if (!block.trim()) continue;
+    const [selector, body, extra] = block.split("{");
+    const name = selector.trim().replace(/\s+/g, " ");
+    const id = selectors.get(name);
+    if (body === undefined || extra !== undefined || (id === undefined && name !== ".machine-template-card"))
+      throw new Error("未知的控件选择器或缺少花括号");
+    for (const declaration of body.split(";")) {
+      if (!declaration.trim()) continue;
+      const [key, raw, extraValue] = declaration.trim().split(":");
+      if (!raw?.trim() || extraValue !== undefined) throw new Error("CSS 声明格式有误");
+      const property = key.trim();
+      const value = raw.replace(/\s*!important\s*$/, "").trim();
+      if (id === undefined) {
+        const setting = property.replace(/^--machine-template-/, "");
+        const unit = setting === "glanceArt" ? "%" : "px";
+        if (!property.startsWith("--machine-template-") || !Object.hasOwn(defaults, setting) ||
+          !value.endsWith(unit) || !value.slice(0, -unit.length).trim()) throw new Error("无效布局变量 " + property);
+        input[setting] = Number(value.slice(0, -unit.length));
+      } else if (property === "translate") {
+        const match = /^(-?\d+)px\s+(-?\d+)px$/.exec(value);
+        if (!match || id === "frame") throw new Error("translate 需要横向和纵向的像素值");
+        offsets[id] = { x: Number(match[1]), y: Number(match[2]) };
+      } else if (property === "border-style" && value === "solid" || property === "box-sizing" && value === "border-box") {
+        continue;
+      } else {
+        const field = appearanceFields.find(({ css, kind }) => css === property &&
+          (property !== "border-radius" || (kind === "shape") === (value === "50%" || value === "0")));
+        if (!field) throw new Error("不支持的样式属性 " + property);
+        const parsed = field.kind === "shape" ? value === "50%" ? "round" : "square" :
+          field.kind === "number" ? Number(field.key === "fontWeight" ? value : value.endsWith("px") ? value.slice(0, -2) : NaN) : value;
+        (appearance[id] ??= {})[field.key] = parsed;
+      }
+    }
+  }
+  return decodeValues({ ...input, offsets, appearance });
+}
+
+export function MachineTemplateEditor() {
+  const stage = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(defaultScale);
+  const [codeMode, setCodeMode] = useState<CodeMode>("css");
+  const [codeDraft, setCodeDraft] = useState<string>();
+  const [codeError, setCodeError] = useState<string>();
   const fileInput = useRef<HTMLInputElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const [resizeIndex, setResizeIndex] = useState(0);
+  const [codeJump, setCodeJump] = useState(0);
   const [referenceIndex, setReferenceIndex] = useState(0);
   const [history, setHistory] = useState<History>({ current: baseline, past: [], future: [] });
-  const { settings, offsets } = history.current;
+  const { settings, offsets, appearance } = history.current;
   const [guide, setGuide] = useState<Guides>({});
   const move = useRef<{ pointer: number; origin: Point; offset: Point; index: number; clickIndex: number;
     bounds: Bounds; references: Bounds[]; moving: boolean }>();
@@ -374,19 +481,33 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
   const [selected, setSelected] = useState(false);
   const [glance, setGlance] = useState(false);
   const [message, setMessage] = useState("");
-  const display = useStackDisplay(open ? sampleStacks : []);
+  const display = useStackDisplay(sampleStacks);
   useEffect(() => {
-    const element = dialog.current;
-    if (open && element && !element.open) element.showModal();
-  }, [open]);
-  if (!open) return null;
-
-  const apply = (transform: (current: Values) => Values) => setHistory((history) => {
-    const next = transform(history.current);
-    if (next === history.current) return history;
-    return { ...history, current: next, past: history.start ? history.past : appendHistory(history.past, history.current),
-      future: history.start ? history.future : [] };
-  });
+    const element = stage.current;
+    if (!element) return;
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      if (move.current || !event.deltaY) return;
+      const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
+      setZoom((current) => Math.max(0.35, Math.min(4, current * factor)));
+    };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  }, []);
+  const resetView = () => {
+    setZoom(defaultScale);
+    stage.current?.scrollTo(0, 0);
+  };
+  const clearCodeDraft = () => { setCodeDraft(undefined); setCodeError(undefined); };
+  const apply = (transform: (current: Values) => Values, fromCode = false) => {
+    if (!fromCode) clearCodeDraft();
+    setHistory((history) => {
+      const next = transform(history.current);
+      if (next === history.current) return history;
+      return { ...history, current: next, past: history.start ? history.past : appendHistory(history.past, history.current),
+        future: history.start ? history.future : [] };
+    });
+  };
   const begin = () => setHistory((history) => history.start ? history : { ...history, start: history.current });
   const finish = () => setHistory((history) => {
     const { start, ...rest } = history;
@@ -395,6 +516,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
       : rest;
   });
   const restore = (redo: boolean) => {
+    clearCodeDraft();
     setGuide({});
     setHistory((history) => {
       const entries = redo ? history.future : history.past;
@@ -405,12 +527,8 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
         : { current: next, past: entries.slice(0, -1), future: appendHistory(history.future, history.current) };
     });
   };
-  const dismiss = () => {
-    move.current = undefined;
-    finish();
-    close();
-  };
   const selectTarget = (index: number) => {
+    setCodeJump((current) => current + 1);
     setResizeIndex(index);
     setReferenceIndex(0);
     setGuide({});
@@ -418,17 +536,8 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
   const importFile = async (file: File) => {
     try {
       if (file.size > 32_768) throw new Error("参数文件超过 32 KB");
-      const input = JSON.parse(await file.text());
-      const parameters = readSettings(input);
-      const importedOffsets: Offsets = {};
-      for (const { id } of resizeTargets) {
-        if (id === "frame" || input.offsets?.[id] === undefined) continue;
-        const point = input.offsets[id];
-        if (!point || ![point.x, point.y].every((value) => Number.isInteger(value) && Math.abs(value) <= 2000))
-          throw new Error("控件位置必须为 −2000 到 2000 之间的整数");
-        importedOffsets[id] = { x: point.x, y: point.y };
-      }
-      apply(() => ({ settings: parameters, offsets: importedOffsets }));
+      const values = decodeValues(JSON.parse(await file.text()));
+      apply(() => values);
       setGuide({});
       setMessage("已载入参数");
     } catch (error) {
@@ -436,7 +545,7 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
     }
   };
   const exportFile = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...settings, offsets }, null, 2) + "\n"], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...settings, offsets, appearance }, null, 2) + "\n"], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "machine-template-defaults.json";
@@ -496,7 +605,8 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
   const updateMove = (event: PointerEvent<HTMLDivElement>) => {
     const active = move.current;
     if (active?.pointer !== event.pointerId || !active.index) return;
-    const dx = Math.round(event.clientX - active.origin.x), dy = Math.round(event.clientY - active.origin.y);
+    const scale = preview.current ? previewScale(preview.current) : defaultScale;
+    const dx = Math.round((event.clientX - active.origin.x) / scale), dy = Math.round((event.clientY - active.origin.y) / scale);
     const x = Math.max(-2000 - active.offset.x, Math.min(2000 - active.offset.x, dx));
     const y = Math.max(-2000 - active.offset.y, Math.min(2000 - active.offset.y, dy));
     if (!active.moving) {
@@ -545,22 +655,49 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
     }),
   ]) as CSSProperties;
 
-  return createPortal(
-    <dialog ref={dialog} className="machine-template-dialog" role="dialog" aria-labelledby="machine-template-title"
+  const appearanceRules = resizeTargets.flatMap(({ id, selector }) => {
+    const override = appearance[id];
+    if (!override) return [];
+    const css = appearanceCss(override);
+    return selector.split(", ").map((part) => ".machine-template-card " + part + "{" + css + "}");
+  }).join("\n");
+  const writeAppearance = (key: keyof AppearanceMap[string], value?: string | number) => apply((current) => {
+    const map = { ...current.appearance };
+    const next = { ...map[target.id] };
+    if (value === undefined) delete next[key];
+    else next[key] = value;
+    if (Object.keys(next).length) map[target.id] = next;
+    else delete map[target.id];
+    return { ...current, appearance: map };
+  });
+  const layoutCode = JSON.stringify({ ...settings, offsets,
+    appearance: Object.fromEntries(targetOptions.map(({ id }) => [id, appearance[id] ?? {}])) }, null, 2);
+  const updateCode = (source: string) => {
+    setCodeDraft(source);
+    try {
+      const values = codeMode === "css" ? decodeCss(source) : decodeValues(JSON.parse(source));
+      apply((current) => JSON.stringify(current) === JSON.stringify(values) ? current : values, true);
+      setCodeError(undefined);
+    } catch (error) {
+      setCodeError(error instanceof SyntaxError ? "JSON 语法有误" : error instanceof Error ? error.message : "读取失败");
+    }
+  };
+
+  return (
+    <main className="machine-template-dialog" aria-labelledby="machine-template-title"
       onKeyDown={(event) => {
         event.stopPropagation();
-        if (!event.ctrlKey || event.altKey || event.isComposing) return;
+        if (!event.ctrlKey || event.altKey || event.nativeEvent.isComposing) return;
         const key = event.key.toLowerCase();
         if (key !== "z" && key !== "y") return;
         event.preventDefault();
         restore(key === "y" || event.shiftKey);
       }}
-      onKeyUp={(event) => event.stopPropagation()}
-      onCancel={(event) => { event.preventDefault(); dismiss(); }}>
-      <style>{controlPositions}</style>
+      onKeyUp={(event) => event.stopPropagation()}>
+      <style>{controlPositions + "\n" + appearanceRules}</style>
       <header>
-        <strong id="machine-template-title">普通机器模板调试</strong>
-        <button type="button" aria-label="关闭" onClick={dismiss}>×</button>
+        <strong id="machine-template-title">FZGTNH 卡片编辑器 · 普通机器</strong>
+        <a href={import.meta.env.BASE_URL}>打开游戏</a>
       </header>
       <div className="machine-template-layout">
         <div className="machine-template-controls">
@@ -577,8 +714,44 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
             }} />
           </div>
           {message && <output role="status">{message}</output>}
+          <table aria-label="当前控件属性">
+            <tbody>
+              <tr><th colSpan={2} scope="rowgroup">{target.label}的外观</th></tr>
+              {[target.width, target.height].map((key) => {
+                if (!key) return null;
+                const { label, min, max } = parameterLimits.get(key)!;
+                return <tr key={key}>
+                  <th scope="row"><label htmlFor={"template-selected-" + key}>{label}</label></th>
+                  <td><ParameterInput key={target.id + key} id={"selected-" + key} min={min} max={max} value={settings[key]}
+                    change={(value) => change({ [key]: value })} /></td>
+                </tr>;
+              })}
+              {appearanceFields.filter(({ key }) => !(key === "width" && target.width || key === "height" && target.height)).map((field) => {
+                const value = appearance[target.id]?.[field.key];
+                const id = "appearance-" + field.key;
+                return <tr key={field.key}>
+                  <th scope="row"><label htmlFor={id}>{field.label}</label></th>
+                  <td>
+                    {field.kind === "color" ? <>
+                      <input id={id} type="color" value={typeof value === "string" && value.startsWith("#") ? value : "#ffffff"}
+                        onChange={(event) => writeAppearance(field.key, event.currentTarget.value)} />
+                      {(field.key === "background" || field.key === "borderColor") && <button type="button"
+                        onClick={() => writeAppearance(field.key, "transparent")}>透明</button>}
+                    </> : field.kind === "shape" ? <select id={id} value={value ?? ""} onChange={(event) =>
+                        writeAppearance(field.key, event.currentTarget.value || undefined)}>
+                      <option value="">按圆角半径</option><option value="square">直角</option><option value="round">圆形／椭圆</option>
+                    </select> :
+                      <AppearanceNumber key={target.id + id} id={id} min={field.min} max={field.max}
+                        value={typeof value === "number" ? value : undefined}
+                        change={(next) => writeAppearance(field.key, next)} />}
+                    {value !== undefined && <button type="button" aria-label={"恢复" + field.label} onClick={() => writeAppearance(field.key)}>↶</button>}
+                  </td>
+                </tr>;
+              })}
+            </tbody>
+          </table>
           <table>
-            <thead><tr><th scope="col">参数</th><th scope="col">数值</th></tr></thead>
+            <thead><tr><th scope="col">布局参数</th><th scope="col">数值</th></tr></thead>
             {groups.map(({ title, controls }) => <tbody key={title}>
               <tr><th colSpan={2} scope="rowgroup">{title}</th></tr>
               {controls.map(([key, label, min, max]) => <tr key={key}>
@@ -607,6 +780,8 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
               onChange={(event) => selectTarget(Number(event.currentTarget.value))}>
               {targetOptions.map((option) => <option value={option.index} key={option.id}>{optionLabel(option)}</option>)}
             </select></label>
+            <button type="button" onClick={resetView}>复位画面</button>
+            <output aria-label="预览缩放比例">{Math.round(zoom * 100)}%</output>
             <label><input type="checkbox" checked={glance} onChange={(event) => { setGlance(event.currentTarget.checked); setGuide({}); }} />缩略图</label>
           </div>
           {target.id !== "frame" && <div className="machine-template-actions">
@@ -625,10 +800,10 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
                 <button key={label} type="button" onClick={() => align("y", marks[index])}>{label}</button>)}
             </div>
           </div>}
-          <div className="machine-template-stage" data-template-glance={glance || undefined} style={style}
+          <div ref={stage} className="machine-template-stage" data-template-glance={glance || undefined} style={style}
             onPointerDown={startMove} onPointerMove={updateMove} onPointerUp={endMove}
             onPointerCancel={endMove} onLostPointerCapture={endMove}>
-            <div className="machine-template-card" ref={preview}>
+            <div className="machine-template-card" ref={preview} style={{ zoom }}>
               <div inert><ReactFlowProvider>
                 <MachineCard id="debug-template-preview" type="machine" data={previewData(scenario, display)} selected={selected}
                   dragging={false} zIndex={0} selectable={false} deletable={false} draggable={false}
@@ -641,7 +816,11 @@ export function MachineTemplateDialog({ open, close }: { open: boolean; close: (
           </div>
         </section>
       </div>
-      <MachineTemplateCode key={target.id} target={target.id} label={target.label} empty={scenario === "empty"} />
-    </dialog>, document.body,
+      <MachineTemplateLayoutCode target={target.id} label={target.label} empty={scenario === "empty"}
+        mode={codeMode} selector={targetSelector(target.selector)} jump={codeJump}
+        setMode={(mode) => { clearCodeDraft(); setCodeMode(mode); }}
+        code={codeDraft ?? (codeMode === "css" ? layoutCss(history.current) : layoutCode)}
+        update={updateCode} error={codeError} />
+    </main>
   );
 }

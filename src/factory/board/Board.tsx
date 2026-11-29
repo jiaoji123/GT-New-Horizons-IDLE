@@ -1,4 +1,3 @@
-import { MachineTemplateDialog } from "../machines/MachineTemplateDialog";
 import { GameMenu } from "../../app/shell/GameMenu";
 import { createBreedingField } from "../agriculture/breeding/core";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, cropLinkAllowed, cropManagerDevice, cropManagerDevices, createCropManager, isCropFieldWire } from "../agriculture/breeding/crop-manager";
@@ -202,7 +201,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   // A single owner prevents machine and vein pickers from remaining open together.
   const debugMode = useDebugMode();
   const [debugOpen, setDebugOpen] = useState(false);
-  const [machineTemplateOpen, setMachineTemplateOpen] = useState(false);
   const debugRef = useRef<HTMLDivElement>(null);
   const [addMenu, setAddMenu] = useState<{ kind: "machine" | "vein"; anchor: MenuAnchor }>();
   const changeAddMenu = (kind: "machine" | "vein", anchor?: MenuAnchor) =>
@@ -2063,7 +2061,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   {!guest && debugMode && <button type="button" onClick={submitBlueprints}>
                     一键提交画布设备
                   </button>}
-                  {!guest && debugMode && <button type="button" onClick={() => { closeDebug(); setMachineTemplateOpen(true); }}>
+                  {!guest && debugMode && <button type="button" onClick={() => { closeDebug(); window.open(import.meta.env.BASE_URL + "card-editor.html", "_blank", "noopener"); }}>
                     普通机器模板调试
                   </button>}
                   <AddCardMenu
@@ -2215,7 +2213,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         onPick={addPowerSourceCard}
       />
     </main>
-    <MachineTemplateDialog open={machineTemplateOpen} close={() => setMachineTemplateOpen(false)} />
     {canvasLocked && createPortal(
       <div className="save-backdrop save-factory-backdrop">
         <div className="save-manager save-factory-progress ui-zoom">

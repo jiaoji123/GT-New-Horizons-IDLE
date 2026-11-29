@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const files = {
   machine: { path: "src/factory/machines/MachineCard.tsx", load: () => import("./MachineCard.tsx?raw") },
@@ -62,7 +62,7 @@ function controlLocations(target: string, empty: boolean): readonly Location[] {
   return filledSlot;
 }
 
-export function MachineTemplateCode({ target, label, empty }: { target: string; label: string; empty: boolean }) {
+export function MachineTemplateCode({ target, label, empty, jump }: { target: string; label: string; empty: boolean; jump: number }) {
   const [choice, setChoice] = useState(0);
   const [loaded, setLoaded] = useState<{ file: keyof typeof files; lines?: string[] }>();
   const links = controlLocations(target, empty);
@@ -77,7 +77,10 @@ export function MachineTemplateCode({ target, label, empty }: { target: string; 
   }, [file, source]);
   const lines = loaded?.file === file ? loaded.lines : undefined;
   const index = lines?.findIndex((line) => line.includes(marker)) ?? -1;
-  const first = Math.max(0, index - 5);
+  const block = useRef<HTMLPreElement>(null);
+  useLayoutEffect(() => {
+    if (block.current && index >= 0) block.current.scrollTop = Math.max(0, (index - 2) * 17);
+  }, [file, index, jump]);
   return <section className="machine-template-code" aria-label="控件代码">
     <div className="machine-template-actions">
       <strong>控件代码 · {label}</strong>
@@ -85,10 +88,10 @@ export function MachineTemplateCode({ target, label, empty }: { target: string; 
         onClick={() => setChoice(index)}>{index === 0 ? "组件" : key === "preview" ? "预览样式" : "原样式"}</button>)}
       <span className="machine-template-source">{source.path}{index >= 0 ? " · 第 " + (index + 1) + " 行" : ""}</span>
     </div>
-    {lines && index >= 0 ? <pre key={file + marker} tabIndex={0}><code>
-      {lines.slice(first, index + 12).map((line, offset) => <span className="machine-template-code-line"
-        key={first + offset} data-current={first + offset === index || undefined}>
-        <span aria-hidden>{first + offset + 1}</span>{line || " "}
+    {lines && index >= 0 ? <pre key={file + marker} ref={block} tabIndex={0}><code>
+      {lines.map((line, offset) => <span className="machine-template-code-line"
+        key={offset} data-current={offset === index || undefined}>
+        <span aria-hidden>{offset + 1}</span>{line || " "}
       </span>)}
     </code></pre> : <p role="status">{loaded?.file !== file ? "正在读取代码…" : lines ? "未在文件中定位到对应代码" : "无法读取代码"}</p>}
   </section>;

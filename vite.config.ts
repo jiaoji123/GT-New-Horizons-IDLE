@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 const local = (name: string) => fileURLToPath(new URL(`./src/original/${name}`, import.meta.url));
 export default defineConfig({
   plugins: [resourcesPlugin()],
+  build: { rollupOptions: { input: {
+    game: fileURLToPath(new URL("./index.html", import.meta.url)),
+    cardEditor: fileURLToPath(new URL("./card-editor.html", import.meta.url)),
+  } } },
   esbuild: { jsx: "automatic" },
   resolve: {
     alias: {
