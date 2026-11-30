@@ -1,3 +1,4 @@
+import { validVendingWallet, type Wallet } from "../factory/machines/vending/vending";
 import { validSurvival } from "../exploration/survival/survival";
 import type { IndexedResource } from "../items/types";
 import { batteryCharge, SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "../factory/energy/battery-data";
@@ -9,7 +10,7 @@ export type ExplorationStorage = {
   equipment: Record<string, Stack>;
   receipts: Record<string, number>;
 };
-export type Inventory = { slots: (Stack | null)[]; held: Stack | null; trash: Stack | null; lootClaims?: Record<string, number>; exploration?: ExplorationStorage; expedition?: Expedition };
+export type Inventory = { slots: (Stack | null)[]; held: Stack | null; trash: Stack | null; lootClaims?: Record<string, number>; exploration?: ExplorationStorage; expedition?: Expedition; vendingWallet?: Wallet };
 const KEY = "fzgtnh-base.inventory.v1";
 export const sameItem = (a: Stack, b: Stack) =>
   a.resource.kind === b.resource.kind &&
@@ -70,7 +71,8 @@ export function parseInventory(value: unknown): Inventory | null {
       candidate.slots.length === 36 &&
       candidate.slots.every(valid) &&
       valid(candidate.held) &&
-      valid(candidate.trash ?? null)
+      valid(candidate.trash ?? null) &&
+      (candidate.vendingWallet === undefined || validVendingWallet(candidate.vendingWallet))
     )
       {
         if (candidate.lootClaims !== undefined &&

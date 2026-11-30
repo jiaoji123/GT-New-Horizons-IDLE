@@ -214,6 +214,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
       })),
     },
     inventory: {
+      ...(inventory.vendingWallet ? { vendingWallet: inventory.vendingWallet } : {}),
       ...(inventory.lootClaims ? { lootClaims: inventory.lootClaims } : {}),
       ...(inventory.exploration ? { exploration: inventory.exploration } : {}),
       ...(inventory.expedition ? { expedition: inventory.expedition } : {}),

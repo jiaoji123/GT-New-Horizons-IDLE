@@ -101,6 +101,7 @@ import { PowerPicker, type PickedPowerSource } from "../power/PowerPicker";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../power/placement";
 import { getPowerStructureArt } from "../power/structure-art";
 import { drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey } from "../smeltery/ports";
+import { VENDING_ITEM } from "../machines/vending/vending";
 import { isDryingRack } from "../machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { SMELTERY, CASTING_BASIN, CASTING_TABLE, smelteryKind } from "../smeltery/model";
@@ -1987,6 +1988,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 const chest = chestForItem(held.resource.id);
                 if (chest) {
                   placeMachine({ id: chest.id, itemId: held.resource.id, label: chest.label },
+                    { x: event.clientX, y: event.clientY });
+                  return;
+                }
+                if (held.resource.id === VENDING_ITEM) {
+                  placeMachine({ id: VENDING_ITEM, itemId: VENDING_ITEM, label: "自动售货机" },
                     { x: event.clientX, y: event.clientY });
                   return;
                 }

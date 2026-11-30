@@ -62,6 +62,9 @@ export type LanCommand =
   | { type: "slot"; id: string; side: "inputs" | "outputs" | "fuel"; key: string; right: boolean }
   | { type: "recipe"; id: string; recipeId: string; pendingWire?: PendingRecipeWire }
   | { type: "craft"; recipeId: string; target?: number; station?: string }
+  | { type: "vending-deposit"; id: string; slot: number }
+  | { type: "vending-withdraw"; id: string; currency: string }
+  | { type: "vending-buy"; id: string; trade: string }
   | { type: "drying-rack"; id: string; indices: number[]; shift: boolean; collect?: boolean }
   | { type: "cauldron"; id: string; action: import("../factory/containers/cauldron/cauldron").CauldronAction }
   | { type: "tinkers-smeltery"; id: string; action: import("../factory/smeltery/actions").SmelteryAction }

@@ -1,3 +1,4 @@
+import { VENDING_ITEM, vendingDeposit, vendingPurchase, vendingWithdraw } from "../factory/machines/vending/vending";
 import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
 import { acceptsPattern, linkedPartPatterns } from "../recipes/tinkers/pattern-chest";
@@ -602,6 +603,18 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         throw new Error("该配方没有匹配的连线槽位");
       }
       return { ...next, edges };
+    }
+    case "vending-deposit":
+    case "vending-withdraw":
+    case "vending-buy": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || node.data.machineItemId !== VENDING_ITEM ||
+          node.data.pendingConstruction || node.data.awaitingDevice) break;
+      const inventory = command.type === "vending-deposit" ? vendingDeposit(bag, command.slot) :
+        command.type === "vending-withdraw" ? vendingWithdraw(bag, command.currency) : vendingPurchase(bag, command.trade, board.quests.completed);
+      if (typeof inventory === "string") throw new Error(inventory);
+      if (inventory) return { ...board, inventory };
+      break;
     }
     case "drying-rack": {
       const node = find(command.id);

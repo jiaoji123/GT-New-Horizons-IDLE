@@ -1,0 +1,103 @@
+import type { Inventory, Stack } from "../../../inventory/model";
+import type { IndexedResource } from "../../../items/types";
+import { putInto } from "../../containers/chests/chest-transfer";
+import registry from "./trades.json";
+
+export const VENDING_ITEM = "gregtech:gt.blockmachines@2741";
+export const vendingCurrencies: Readonly<Record<string, IndexedResource>> = registry.currencies;
+export type Wallet = { balance: Record<string, number>; cooldowns: Record<string, number> };
+type Ingredient = Stack & { alternates?: string[] };
+type Trade = { id: string; group: string; category: string; quests: string[]; cooldown: number;
+  coins: Partial<Record<string, number>>; inputs: Ingredient[]; catalysts: Ingredient[]; outputs: Stack[] };
+export const vendingTrades: readonly Trade[] = registry.trades;
+const byId = new Map(vendingTrades.map((trade) => [trade.id, trade]));
+const groups = new Set(vendingTrades.map((trade) => trade.group));
+const EMPTY_WALLET: Wallet = { balance: {}, cooldowns: {} };
+
+export function validVendingWallet(value: unknown): value is Wallet {
+  if (!value || typeof value !== "object") return false;
+  const { balance, cooldowns } = value as Wallet;
+  return !!balance && !!cooldowns && !Array.isArray(balance) && !Array.isArray(cooldowns) &&
+    typeof balance === "object" && typeof cooldowns === "object" &&
+    Object.entries(balance).every(([id, n]) => Object.hasOwn(vendingCurrencies, id) && Number.isSafeInteger(n) && n >= 0) &&
+    Object.entries(cooldowns).every(([id, n]) => groups.has(id) && Number.isSafeInteger(n) && n >= 0);
+}
+
+const coinItems = new Map(Object.entries(vendingCurrencies).flatMap(([key, resource]) =>
+  ["", "i", "ii", "iii", "iv"].map((suffix, i) => [resource.id + suffix, { key, value: 10 ** i }] as const)));
+
+export function vendingDeposit(bag: Inventory, index: number) {
+  if (!Number.isInteger(index) || index < 0 || index >= bag.slots.length) return;
+  const stack = bag.slots[index];
+  const coin = stack && !stack.resource.nbt && coinItems.get(stack.resource.id.toLowerCase());
+  if (!stack || !coin) return;
+  const wallet = bag.vendingWallet ?? EMPTY_WALLET;
+  const value = (wallet.balance[coin.key] ?? 0) + coin.value * stack.count;
+  if (!Number.isSafeInteger(value)) return;
+  const slots = bag.slots.slice();
+  slots[index] = null;
+  return { ...bag, slots, vendingWallet: { ...wallet, balance: { ...wallet.balance, [coin.key]: value } } };
+}
+
+export function vendingWithdraw(bag: Inventory, key: string) {
+  const wallet = bag.vendingWallet;
+  if (!wallet || !Object.hasOwn(vendingCurrencies, key) || !wallet.balance[key]) return;
+  const coin = vendingCurrencies[key];
+  let remaining = wallet.balance[key];
+  let slots = bag.slots;
+  for (const [suffix, value] of [["iv", 10000], ["iii", 1000], ["ii", 100], ["i", 10], ["", 1]] as const) {
+    const count = Math.floor(remaining / value);
+    if (!count) continue;
+    const resource = suffix ? { kind: coin.kind, id: coin.id + suffix, recipeCount: 0 } : coin;
+    const result = putInto(slots, { resource, count });
+    slots = result.slots;
+    remaining -= (count - (result.rest?.count ?? 0)) * value;
+  }
+  if (slots === bag.slots) return;
+  return { ...bag, slots, vendingWallet: { ...wallet, balance: { ...wallet.balance, [key]: remaining } } };
+}
+
+export function vendingPurchase(bag: Inventory, id: string, completed: readonly string[], now = Date.now()) {
+  const trade = byId.get(id);
+  if (!trade) return "交易不存在";
+  if (!trade.quests.every((quest) => completed.includes(quest))) return "请先完成前置任务";
+  const wallet = bag.vendingWallet ?? EMPTY_WALLET;
+  if ((wallet.cooldowns[trade.group] ?? 0) > now) return "交易冷却中";
+  const balance = { ...wallet.balance };
+  for (const [key, value] of Object.entries(trade.coins)) {
+    if (value === undefined) continue;
+    if ((balance[key] ?? 0) < value) return "钱包余额不足";
+    balance[key] -= value;
+  }
+
+  let slots = bag.slots.slice();
+  const reserved = new Map<number, number>();
+  for (const [requirements, consume] of [[trade.catalysts, false], [trade.inputs, true]] as const) {
+    for (const need of requirements) {
+      let remaining = need.count;
+      for (let i = 0; i < slots.length && remaining > 0; i++) {
+        const item = slots[i];
+        if (!item || item.resource.kind !== "item") continue;
+        const key = item.resource.id.toLowerCase();
+        const wanted = need.resource.id;
+        const variant = (id: string) => id.endsWith("@32767")
+          ? key.split("@")[0] === id.slice(0, -6) : key === id;
+        if ((!variant(wanted) && !need.alternates?.some(variant)) ||
+            (need.resource.nbt && need.resource.nbt !== item.resource.nbt)) continue;
+        const amount = Math.min(remaining, item.count - (reserved.get(i) ?? 0));
+        if (!amount) continue;
+        if (consume) slots[i] = item.count === amount ? null : { ...item, count: item.count - amount };
+        else reserved.set(i, (reserved.get(i) ?? 0) + amount);
+        remaining -= amount;
+      }
+      if (remaining) return "背包材料不足";
+    }
+  }
+  for (const output of trade.outputs) {
+    const result = putInto(slots, output);
+    if (result.rest) return "背包空间不足";
+    slots = result.slots;
+  }
+  const cooldowns = trade.cooldown ? { ...wallet.cooldowns, [trade.group]: now + trade.cooldown * 1000 } : wallet.cooldowns;
+  return { ...bag, slots, vendingWallet: { balance, cooldowns } };
+}
