@@ -54,6 +54,12 @@ export function recordQuestCraft(id: string, count: number) {
   if (next !== progress) updateQuestProgress(next);
 }
 
+const LOOT_DUNGEON_QUEST = "AAAAAAAAAAAAAAAAAAALOw";
+export function recordLootDungeonDiscovery() {
+  if (!progress.completed.includes(LOOT_DUNGEON_QUEST))
+    updateQuestProgress({ ...progress, completed: [...progress.completed, LOOT_DUNGEON_QUEST] });
+}
+
 export function recordQuestKill(id: string) {
   const kills = progress.kills ?? {};
   updateQuestProgress({ ...progress, kills: { ...kills, [id]: Math.min(1_000_000_000, (kills[id] ?? 0) + 1) } });

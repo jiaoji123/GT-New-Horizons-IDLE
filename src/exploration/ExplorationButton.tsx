@@ -28,6 +28,9 @@ import type { BoardNode } from "../factory/board/node-types";
 import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../saves/store";
 import { chunkOres } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
+import { lootDungeonAt } from "./world/structures";
+import { LootGames, type LootGameKind } from "../loot-games/LootGamesButton";
+import { recordLootDungeonDiscovery } from "../quests/progress";
 import "./exploration.css";
 
 const movementKeys: Readonly<Record<string, Chunk>> = {
@@ -43,6 +46,7 @@ const detailTabs = [
   ["animals", "中立生物"],
   ["surface", "地表资源"],
   ["blocks", "方块"],
+  ["structures", "结构"],
 ] as const;
 type DetailTab = typeof detailTabs[number][0];
 
@@ -87,6 +91,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
 } = {}) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"world" | "search">();
+  const [lootGame, setLootGame] = useState<LootGameKind>();
   const [detailTab, setDetailTab] = useState<DetailTab>("character");
   const tabId = useId();
   const [seedInput, setSeedInput] = useState("");
@@ -405,6 +410,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const knowsSelected = world && (world.mapLit || isChunkRevealed(world, selected));
   const here = world && chunkDistance(world.position, selected) === 0;
   const biome = world && knowsSelected ? chunkBiome(world, selected) : undefined;
+  const dungeon = open && world && visited && detailTab === "structures" ? lootDungeonAt(world.seed, selected) : undefined;
   const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected) : [];
 
   const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks")
@@ -545,7 +551,17 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                   {taintedFeatures.length > 0 && <p>{taintedFeatures.join("、")}</p>}
                   {gatheringRows.length ? gatheringRows
                     : <p>暂无已适配的地表资源。</p>}
-                </> : <>
+                </> : detailTab === "structures" ? (
+                  dungeon ? <div className="expedition-ore">
+                    <div>{dungeon.name}</div>
+                    <button type="button" disabled={!here} onClick={() => {
+                      if (!here) return;
+                      stop();
+                      recordLootDungeonDiscovery();
+                      setLootGame(dungeon.game);
+                    }}>探索</button>
+                  </div> : <p>未发现结构。</p>
+                ) : <>
                   <h3>常见方块</h3>
                   {gatheringRows}
                   <div className="expedition-mining-header">
@@ -586,5 +602,6 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
           }} />}
         </div>
       </section>, document.body)}
+    {open && lootGame && <LootGames fixedGame={lootGame} close={() => setLootGame(undefined)} />}
   </>;
 }

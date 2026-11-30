@@ -5,9 +5,12 @@ import { LightGame } from "./LightGame";
 import { MinesGame } from "./MinesGame";
 import "./loot-games.css";
 
-function LootGames({ close }: { close: () => void }) {
+export type LootGameKind = "light" | "mines";
+
+export function LootGames({ close, fixedGame }: { close: () => void; fixedGame?: LootGameKind }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [game, setGame] = useState<"light" | "mines">("light");
+  const [selected, setGame] = useState<LootGameKind>("light");
+  const game = fixedGame ?? selected;
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
@@ -19,13 +22,13 @@ function LootGames({ close }: { close: () => void }) {
       onKeyDown={(event) => event.stopPropagation()}
       onCancel={(event) => { event.preventDefault(); close(); }}>
       <header>
-        <strong>LootGames 小游戏</strong>
+        <strong>{fixedGame === "light" ? "灯光游戏" : fixedGame === "mines" ? "扫雷游戏" : "LootGames 小游戏"}</strong>
         <button type="button" aria-label="关闭小游戏" onClick={close}>×</button>
       </header>
-      <nav aria-label="小游戏选择">
+      {!fixedGame && <nav aria-label="小游戏选择">
         <button type="button" aria-pressed={game === "light"} onClick={() => setGame("light")}>灯光记忆</button>
         <button type="button" aria-pressed={game === "mines"} onClick={() => setGame("mines")}>扫雷</button>
-      </nav>
+      </nav>}
       <section className="loot-content">
         {game === "light" ? <LightGame /> : <MinesGame />}
       </section>

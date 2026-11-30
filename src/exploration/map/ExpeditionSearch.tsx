@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { lootDungeonAt } from "../world/structures";
 import { chunkAnimals } from "../animals/animals";
 import { chunkMonsters } from "../combat/combat";
 import { chunkGatherables } from "../gathering/chunk-gathering";
@@ -12,10 +13,10 @@ const resultLimit = 24;
 
 const resourceTypes = [
   ["all", "全部"], ["ore", "矿物"], ["surface", "地表资源"],
-  ["animals", "中立生物"], ["combat", "怪物"], ["blocks", "常见方块"],
+  ["animals", "中立生物"], ["combat", "怪物"], ["blocks", "常见方块"], ["structures", "结构"],
 ] as const;
 type ResourceType = typeof resourceTypes[number][0];
-type ResourceMatch = { name: string; tab: "blocks" | "surface" | "animals" | "combat" };
+type ResourceMatch = { name: string; tab: "blocks" | "surface" | "animals" | "combat" | "structures" };
 type SearchQuery = { name: string; resource: string; resourceType: ResourceType; includeUnexplored: boolean; radius: number; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number };
 type Match = { chunk: Chunk; name: string; temperature: number; humidity: number; resources?: ResourceMatch[]; unexplored?: boolean };
 
@@ -36,6 +37,10 @@ function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, 
   record("animals", "animals", () => chunkAnimals(world, chunk));
   record("combat", "combat", () => chunkMonsters(world, chunk));
   record("blocks", "blocks", () => chunkGatherables(world, chunk, "blocks"));
+  record("structures", "structures", () => {
+    const dungeon = lootDungeonAt(world.seed, chunk);
+    return dungeon ? [dungeon] : [];
+  });
   return [...matches.values()];
 }
 
