@@ -141,12 +141,9 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   });
 
   function deposit() {
-    const bag = getInventory();
-    const next = vendingDeposit(bag, -1);
-    if (!next) { setMessage("背包没有可存入的硬币"); return; }
-    if (guest) guest({ type: "vending-deposit", id, slot: -1 },
-      (accepted) => setMessage(accepted ? "已存入钱包" : "存入失败"));
-    else { setInventory(next); setMessage("已存入钱包"); }
+    if (guest) { guest({ type: "vending-deposit", id, slot: -1 }); return; }
+    const next = vendingDeposit(getInventory(), -1);
+    if (next) setInventory(next);
   }
 
   function renderSlot(area: VendingArea, stack: Stack | null, index: number) {
@@ -214,20 +211,14 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   }
 
   function withdraw(key: string) {
-    if (guest) {
-      guest({ type: "vending-withdraw", id, currency: key },
-        (accepted) => setMessage(accepted ? "已取出硬币" : "无法取出硬币"));
-      return;
-    }
+    if (guest) { guest({ type: "vending-withdraw", id, currency: key }); return; }
     const next = vendingWithdraw(getInventory(), key);
-    if (!next) { setMessage("背包空间不足或没有硬币"); return; }
-    setInventory(next);
-    setMessage("已取出硬币");
+    if (next) setInventory(next);
   }
 
   function buy(trade: (typeof vendingTrades)[number]) {
     if (guest) {
-      guest({ type: "vending-buy", id, trade: trade.id }, (accepted) => setMessage(accepted ? "货物已放入输出槽" : "交易未完成"));
+      guest({ type: "vending-buy", id, trade: trade.id }, (accepted) => setMessage(accepted ? "" : "交易未完成"));
       return;
     }
     const node = getNode(id);
@@ -237,7 +228,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     updateNodeData(id, { vendingSlots: result.state });
     setInventory(result.inventory);
     setNow(Date.now());
-    setMessage("货物已放入输出槽");
+    setMessage("");
   }
 
   return createPortal(<dialog ref={ref} className="vending-dialog ui-zoom" aria-label="自动售货机"
@@ -272,24 +263,24 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
               }}>
               {favourites.includes(entry.id) && <img className="vending-favourite" src="/vending-icons/favourite_indicator.png" alt="" />}
               <span>{output.count.toLocaleString()}</span>
-              <ResourceArt resource={output.resource} iconPixelSize={34} />
+              <ResourceArt resource={output.resource} iconPixelSize={42} />
             </button>;
           })}
           {!goods.length && <p>没有匹配的商品。</p>}
         </section>
         {!hideCoins && <section className="vending-wallet" aria-label="钱包">
-          {currencyOrder.map((key) => <div className="vending-coin" key={key}
-            onPointerEnter={() => setTip([
-              { text: (balance?.[key] ?? 0).toLocaleString() + " " + resourceLabel(vendingCurrencies[key]).replace(/\$1$/, ""), tone: "name" },
-              { text: "按住 Shift 键点击从钱包中提取该硬币", tone: "hint" },
-            ])}
-            onPointerLeave={() => setTip(undefined)}>
-            <img className="vending-coin-icon" src={"/vending-icons/coin-" + key + ".png"} alt="" />
-            <button type="button" className="vending-withdraw" aria-disabled={!balance?.[key]}
+          {currencyOrder.map((key) => <div className="vending-coin" key={key}>
+            <button type="button" className="vending-coin-button"
               aria-label={"取出" + resourceLabel(vendingCurrencies[key])}
+              onPointerEnter={() => setTip([
+                { text: (balance?.[key] ?? 0).toLocaleString() + " " + resourceLabel(vendingCurrencies[key]).replace(/\$1$/, ""), tone: "name" },
+                { text: "按住 Shift 键点击从钱包中提取该硬币", tone: "hint" },
+              ])}
+              onPointerLeave={() => setTip(undefined)}
               onClick={(event) => { if (event.shiftKey && balance?.[key]) { withdraw(key); setTip(undefined); } }}>
-              {(balance?.[key] ?? 0).toLocaleString()}
+              <img className="vending-coin-icon" src={"/vending-icons/coin-" + key + ".png"} alt="" />
             </button>
+            <span className="vending-balance">{(balance?.[key] ?? 0).toLocaleString()}</span>
           </div>)}
           <div className="vending-wallet-actions">
             <button type="button" className="vending-icon-button" onClick={deposit} title="存入背包钱币">
@@ -316,7 +307,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
           <button type="button" className="vending-icon-button" aria-pressed={hideCoins}
             title={hideCoins ? "显示货币区" : "隐藏货币区"}
             onClick={() => setPreferences({ ...preferences, hideCoins: !hideCoins })}>
-            <img src={"/vending-icons/" + (hideCoins ? "show_coins" : "hide_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
+            <img src={"/vending-icons/" + (hideCoins ? "hide_coins" : "show_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
           </button>
         </div>
         <h3>输入</h3>
@@ -338,9 +329,9 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
           onClick={() => applySlot("output", [], "collect-output")}>
           {slots.output.some(Boolean) && <span>取货</span>}
         </button>
+        {message && <p className="vending-status" role="status">{message}</p>}
       </section>
     </div>
-    {message && <p className="vending-status" role="status">{message}</p>}
     {!!tip?.length && !inventory.held && <div className="mc-tip vending-pointer-tip"
       style={{ left: Math.max(4, Math.min(pointer.x / getUiScale() + 12, window.innerWidth / getUiScale() - 290)),
         top: Math.max(4, Math.min(pointer.y / getUiScale() + 12, window.innerHeight / getUiScale() - 160)) }}>

@@ -100,8 +100,9 @@
   align-items: center;
   gap: 3px;
   min-width: 0;
-  min-height: 47px;
+  min-height: 49px;
   padding: 3px 6px;
+  border-radius: 7px;
   background: #262e29;
   border-color: #537c52;
   text-align: left;
@@ -138,8 +139,15 @@
   margin-bottom: 2px;
   background: #14161a;
 }
-.vending-toolbar .vending-icon-button { background: #3d434d; border-color: #606774; }
-.vending-toolbar .vending-icon-button:hover { background: #515965; }
+.vending-toolbar .vending-icon-button {
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  justify-self: center;
+  background: #b7c0d8;
+  border-color: #d7dff0;
+}
+.vending-toolbar .vending-icon-button:hover { background: #d0d8ec; }
 .vending-trade h3 { text-align: center; }
 .vending-trade .chest-grid { grid-template-columns: repeat(2, 36px); }
 .vending-io-controls {
@@ -158,7 +166,7 @@
   background: #1a1c20;
 }
 .vending-trade .vending-dispenser:disabled { opacity: 1; }
-.vending-status { margin: 4px 0 0 42px; }
+.vending-status { margin: 4px 0 0; color: #e6b96e; }
 .vending-pointer-tip { position: fixed; z-index: 2; pointer-events: none; max-width: 280px; }
 .vending-held { width: 32px; height: 32px; }
 .vending-wallet {
@@ -167,6 +175,8 @@
   box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 27px;
+  align-content: start;
   gap: 3px 5px;
 }
 
@@ -186,14 +196,16 @@
   image-rendering: pixelated;
   background: url(/vending-icons/coin-background.png) center / contain no-repeat;
 }
-.vending-coin .vending-withdraw {
-  justify-self: stretch;
-  text-align: center;
+.vending-coin .vending-coin-button {
+  width: 27px;
+  height: 27px;
   padding: 0;
-  font-size: inherit;
   background: transparent;
   border: 0;
   box-shadow: none;
+}
+.vending-balance {
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .vending-wallet-actions {
