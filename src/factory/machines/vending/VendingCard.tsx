@@ -370,11 +370,12 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             if (!stack) return null;
             const resource = display(stack.resource);
             const label = resourceLabel(resource) + " ×" + stack.count;
-            const left = (index % 4) * 19 + (index < 4 ? 16 : 24);
+            const layer = Math.floor(index / 4) % 6;
+            const left = 16 + (index % 4) * 20 + (layer % 2) * 8;
             return <button key={index + ":" + (dropSequence[index] ?? 0)} type="button"
               className={dropSequence[index] ? "vending-output-item vending-output-drop" : "vending-output-item"}
               aria-label={label}
-              style={{ left: left + "%", bottom: index < 4 ? 34 : 12 }}
+              style={{ left: left + "%", bottom: layer * 12 }}
               onPointerEnter={() => setTip(inventoryTipLines(stack, resource))}
               onPointerLeave={() => setTip(undefined)}
               onClick={(event) => applySlot("output", [index], event.shiftKey ? "shift" : "click")}>

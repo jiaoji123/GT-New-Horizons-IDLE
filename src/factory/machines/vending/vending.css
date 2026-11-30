@@ -226,7 +226,17 @@
   height: 100%;
   pointer-events: none;
 }
-.vending-output-item:hover .vending-output-art { filter: brightness(1.18); }
+.vending-trade .vending-output-item {
+  appearance: none;
+  box-shadow: none;
+}
+.vending-trade .vending-output-item:hover,
+.vending-trade .vending-output-item:active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.vending-output-item:focus-visible { outline: 1px solid #80cfff; }
 .vending-output-count {
   position: absolute;
   right: 0;

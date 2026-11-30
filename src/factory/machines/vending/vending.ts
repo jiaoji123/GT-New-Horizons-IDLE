@@ -11,8 +11,8 @@ export type VendingArea = "bag" | keyof VendingSlots;
 export const EMPTY_VENDING_SLOTS: VendingSlots = { input: Array(8).fill(null), output: Array(8).fill(null) };
 export function validVendingSlots(value: unknown): value is VendingSlots {
   const state = value as VendingSlots | undefined;
-  return !!state && [state.input, state.output].every((slots) =>
-    Array.isArray(slots) && slots.length === 8 && slots.every((slot) => slot === null ||
+  return !!state && state.input?.length === 8 && [state.input, state.output].every((slots) =>
+    Array.isArray(slots) && slots.every((slot) => slot === null ||
       (slot?.resource?.kind === "item" && typeof slot.resource.id === "string" &&
         Number.isInteger(slot.count) && slot.count > 0 && slot.count <= 64)));
 }
@@ -153,16 +153,17 @@ export function vendingPurchase(state: VendingSlots, bag: Inventory, id: string,
       if (remaining) return "输入槽材料不足";
     }
   }
-  let outputSlots = state.output;
+  const outputSlots = state.output.slice();
+  let empty = outputSlots.indexOf(null);
   for (const output of trade.outputs) {
-    const empty = outputSlots.indexOf(null);
-    if (empty >= 0 && output.count <= 64) {
-      outputSlots = outputSlots.slice();
-      outputSlots[empty] = output;
-    } else {
-      const result = putInto(outputSlots, output);
-      if (result.rest) return "输出槽空间不足";
-      outputSlots = result.slots;
+    for (let remaining = output.count; remaining > 0; remaining -= 64) {
+      const stack = { ...output, count: Math.min(remaining, 64) };
+      if (empty < 0) {
+        outputSlots.push(stack);
+      } else {
+        outputSlots[empty] = stack;
+        empty = outputSlots.indexOf(null, empty + 1);
+      }
     }
   }
   const cooldowns = !debug && trade.cooldown ? { ...wallet.cooldowns, [trade.group]: now + trade.cooldown * 1000 } : wallet.cooldowns;
