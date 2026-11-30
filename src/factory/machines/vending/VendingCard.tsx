@@ -14,6 +14,7 @@ import { readBook } from "../../../quests/book-data";
 import type { QuestIndex } from "../../../quests/types";
 import { useQuestProgress } from "../../../quests/progress";
 import { LanGuestActions } from "../../../lan/guest-actions";
+import { useDebugMode } from "../../board/debug-mode";
 import { openCardActions } from "../../board/BoardContextMenu";
 import type { MachineNode } from "../MachineCard";
 import { EMPTY_VENDING_SLOTS, VENDING_ART, vendingCurrencies, vendingDeposit, vendingPurchase, vendingSlotAction, vendingTrades, vendingWithdraw, type VendingArea, type VendingSlots } from "./vending";
@@ -56,6 +57,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   const [tip, setTip] = useState<McTipLine[]>();
   const [hoveredTrade, setHoveredTrade] = useState<(typeof vendingTrades)[number]>();
   const guest = useContext(LanGuestActions);
+  const debugPurchase = useDebugMode() && !guest;
   const { inventory } = useInventory();
   const { completed } = useQuestProgress();
   const unlocked = useMemo(() => new Set(completed), [completed]);
@@ -78,11 +80,11 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
         [resourceLabel(resource), resource.id, resource.displayName].some((text) => text?.toLowerCase().includes(search)))));
     const unavailable = new Map<string, string>();
     const ranks = new Map(rows.map((trade) => {
-      const result = vendingPurchase(slots, inventory, trade.id, completed, now);
+      const result = vendingPurchase(slots, inventory, trade.id, completed, now, debugPurchase);
       if (typeof result === "string") unavailable.set(trade.id, result);
-      const locked = trade.quests.some((quest) => !unlocked.has(quest));
+      const locked = !debugPurchase && trade.quests.some((quest) => !unlocked.has(quest));
       const tradeable = typeof result !== "string";
-      return [trade.id, locked ? 5 : tradeable ? trade.cooldown ? 2 : 1 : trade.cooldown ? 3 : 4] as const;
+      return [trade.id, locked ? 5 : tradeable ? (!debugPurchase && trade.cooldown ? 2 : 1) : (!debugPurchase && trade.cooldown ? 3 : 4)] as const;
     }));
     rows.sort((a, b) => {
       const favourite = Number(saved.has(b.id)) - Number(saved.has(a.id));
@@ -92,13 +94,13 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
         const left = resourceLabel(first), right = resourceLabel(second);
         return left < right ? -1 : left > right ? 1 : 0;
       }
-      const cooldowns = inventory.vendingWallet?.cooldowns;
+      const cooldowns = debugPurchase ? undefined : inventory.vendingWallet?.cooldowns;
       return ranks.get(a.id)! - ranks.get(b.id)! ||
         Math.max(0, (cooldowns?.[b.group] ?? 0) - now) - Math.max(0, (cooldowns?.[a.group] ?? 0) - now) ||
         first.id.split("@")[0].localeCompare(second.id.split("@")[0], "en") || meta(first.id) - meta(second.id);
     });
     return { goods: rows, unavailable };
-  }, [tab, search, favourites, sort, unlocked, completed, slots, inventory, now]);
+  }, [tab, search, favourites, sort, unlocked, completed, slots, inventory, now, debugPurchase]);
   useEffect(() => {
     try { localStorage.setItem(preferencesKey, JSON.stringify(preferences)); } catch { /* Keep preferences for this window. */ }
   }, [preferences]);
@@ -201,21 +203,23 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
 
   function tradeTip(entry: (typeof vendingTrades)[number]): McTipLine[] {
     const seconds = Math.max(0, Math.ceil(((inventory.vendingWallet?.cooldowns[entry.group] ?? 0) - Date.now()) / 1000));
-    const locked = entry.quests.filter((quest) => !unlocked.has(quest));
+    const locked = debugPurchase ? [] : entry.quests.filter((quest) => !unlocked.has(quest));
     const label = (stack: Stack) => stack.count + " × " + resourceLabel(stack.resource);
     const reason = unavailable.get(entry.id);
     return [
       ...entry.outputs.map((stack) => ({ text: label(stack), tone: "name" as const })),
-      { text: "需要", tone: "hint" },
+      ...(debugPurchase ? [{ text: "DEBUG 免费购买", tone: "hint" as const }] : [
+      { text: "需要", tone: "hint" as const },
       ...Object.entries(entry.coins).flatMap(([key, count]) =>
         count === undefined ? [] : [{ text: count + " " + resourceLabel(vendingCurrencies[key]).replace(/\$1$/, "") }]),
       ...entry.inputs.map((stack) => ({ text: label(stack) })),
       ...entry.catalysts.map((stack) => ({ text: label(stack) + "（不消耗）" })),
+      ]),
       ...locked.map((quest) => ({ text: "未完成 · " + (questIndex?.[quest]?.title ?? "前置任务") })),
       ...(reason && !locked.length ? [{ text: reason, tone: "hint" as const }] : []),
       { text: "按住 Shift 键点击购买", tone: "hint" },
       { text: "Ctrl+点击以收藏/取消收藏", tone: "hint" },
-      ...(entry.cooldown ? [{ text: seconds ? "冷却剩余 " + seconds + " 秒" : "剩余交易次数 1 / 1" },
+      ...(!debugPurchase && entry.cooldown ? [{ text: seconds ? "冷却剩余 " + seconds + " 秒" : "剩余交易次数 1 / 1" },
         { text: "每组交易冷却 " + entry.cooldown + " 秒" }] : []),
     ];
   }
@@ -240,7 +244,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     }
     const node = getNode(id);
     if (!node) return;
-    const result = vendingPurchase(node.data.vendingSlots ?? EMPTY_VENDING_SLOTS, getInventory(), trade.id, completed);
+    const result = vendingPurchase(node.data.vendingSlots ?? EMPTY_VENDING_SLOTS, getInventory(), trade.id, completed, Date.now(), debugPurchase);
     if (typeof result === "string") { setMessage(result); return; }
     updateNodeData(id, { vendingSlots: result.state });
     setInventory(result.inventory);

@@ -117,22 +117,22 @@ export function vendingWithdraw(bag: Inventory, key: string) {
   return { ...bag, slots, vendingWallet: { ...wallet, balance: { ...wallet.balance, [key]: remaining } } };
 }
 
-export function vendingPurchase(state: VendingSlots, bag: Inventory, id: string, completed: readonly string[], now = Date.now()) {
+export function vendingPurchase(state: VendingSlots, bag: Inventory, id: string, completed: readonly string[], now = Date.now(), debug = false) {
   const trade = byId.get(id);
   if (!trade) return "交易不存在";
-  if (!trade.quests.every((quest) => completed.includes(quest))) return "请先完成前置任务";
+  if (!debug && !trade.quests.every((quest) => completed.includes(quest))) return "请先完成前置任务";
   const wallet = bag.vendingWallet ?? EMPTY_WALLET;
-  if ((wallet.cooldowns[trade.group] ?? 0) > now) return "交易冷却中";
+  if (!debug && (wallet.cooldowns[trade.group] ?? 0) > now) return "交易冷却中";
   const balance = { ...wallet.balance };
-  for (const [key, value] of Object.entries(trade.coins)) {
+  for (const [key, value] of Object.entries(debug ? {} : trade.coins)) {
     if (value === undefined) continue;
     if ((balance[key] ?? 0) < value) return "钱包余额不足";
     balance[key] -= value;
   }
 
-  const slots = state.input.slice();
+  const slots = debug ? state.input : state.input.slice();
   const reserved = new Map<number, number>();
-  for (const [requirements, consume] of [[trade.catalysts, false], [trade.inputs, true]] as const) {
+  for (const [requirements, consume] of (debug ? [] : [[trade.catalysts, false], [trade.inputs, true]] as const)) {
     for (const need of requirements) {
       let remaining = need.count;
       for (let i = 0; i < slots.length && remaining > 0; i++) {
@@ -159,6 +159,6 @@ export function vendingPurchase(state: VendingSlots, bag: Inventory, id: string,
     if (result.rest) return "输出槽空间不足";
     outputSlots = result.slots;
   }
-  const cooldowns = trade.cooldown ? { ...wallet.cooldowns, [trade.group]: now + trade.cooldown * 1000 } : wallet.cooldowns;
-  return { state: { input: slots, output: outputSlots }, inventory: { ...bag, vendingWallet: { balance, cooldowns } } };
+  const cooldowns = !debug && trade.cooldown ? { ...wallet.cooldowns, [trade.group]: now + trade.cooldown * 1000 } : wallet.cooldowns;
+  return { state: { input: slots, output: outputSlots }, inventory: debug ? bag : { ...bag, vendingWallet: { balance, cooldowns } } };
 }
