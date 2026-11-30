@@ -11,6 +11,8 @@ import type { IndexedResource } from "../../src/items/types";
 import { tinkersParts, tinkersPart } from "../../src/items/tconstruct-parts";
 import { supplementalItemIcon } from "../../src/items/supplemental-item-icons";
 import { buildTinkersRecipes } from "../recipes/tinkers-recipes";
+import { buildEtfBlastFurnaceRecipes } from "../recipes/etf-blast-furnace";
+import { BLAST_FURNACE_ITEM, BLAST_FURNACE_MAP } from "../../src/factory/machines/furnace/furnace-fuels";
 import { buildCropBreederRecipes } from "../recipes/crop-breeder-recipes";
 import { TIERS } from "../../src/recipes/types";
 import { handleLan } from "../lan/lan-rooms";
@@ -149,15 +151,18 @@ async function loadIndex() {
   }
   const machineMapIcons = recipeMapIcons.slice();
   const supplementalRecipes = new Map([...buildTinkersRecipes(resources), ...buildCropBreederRecipes(resources),
-    ...buildSmelteryRecipes([...resourceByKey.values(), ...resources])]
+    ...buildSmelteryRecipes([...resourceByKey.values(), ...resources]),
+    ...buildEtfBlastFurnaceRecipes(resources)]
     .map((recipe) => [recipe.id, recipe]));
   for (const recipe of supplementalRecipes.values()) {
     if (!lookup.recipeMaps.includes(recipe.machineType)) {
       lookup.recipeMaps.push(recipe.machineType);
-      const machine = smelteryRecipeMachineId(recipe.machineType);
+      const machine = recipe.machineType === BLAST_FURNACE_MAP ? BLAST_FURNACE_ITEM : smelteryRecipeMachineId(recipe.machineType);
       const index = machine ? byResourceKey.get("item:" + machine) : undefined;
       const resource = index === undefined ? recipe.inputs[0] : resources[index];
-      recipeMapIcons.push({ recipeMap: recipe.machineType, resource });
+      const entry = { recipeMap: recipe.machineType, resource };
+      recipeMapIcons.push(entry);
+      if (recipe.machineType === BLAST_FURNACE_MAP) machineMapIcons.push(entry);
     }
     const map = lookup.recipeMaps.indexOf(recipe.machineType);
     const index = lookup.recipeIds.length;
@@ -170,7 +175,8 @@ async function loadIndex() {
       ...recipe.inputs.flatMap((item) => [item, ...(item.alternatives ?? [])]
         .map((face) => `uses:${face.kind}:${face.id}`)),
     ]);
-    for (const key of keys) {
+    for (const itemKey of keys) {
+      const key = recipe.machineType === BLAST_FURNACE_MAP ? itemKey.replace(/@32767$/, "") : itemKey;
       let maps = mergedEntries.get(key);
       if (!maps) mergedEntries.set(key, (maps = new Map()));
       let indices = maps.get(map);

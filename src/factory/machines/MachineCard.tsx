@@ -913,7 +913,7 @@ const ProductionCard = memo(function ProductionCard({
                 ) : undefined}
                 amount={showCounts
                   ? { text: String(furnace.fuel?.count ?? 0) }
-                  : displayRate(runtime ? copies / (fuelSeconds(furnace.fuel?.resource ?? coalPicture) || 80) : 0, rateUnit)}
+                  : displayRate(runtime ? copies / (fuelSeconds(furnace.fuel?.resource ?? coalPicture, data.machineItemId) || 80) : 0, rateUnit)}
                 tip={showCounts ? "燃料槽 · 左键放整组，右键放一个；空手可取回" : "连续加工时的额定燃料速率"}
                 onSlotTransfer={showCounts ? transferFuel : undefined}
                 handleId={portId("input", FURNACE_FUEL_SLOT)}

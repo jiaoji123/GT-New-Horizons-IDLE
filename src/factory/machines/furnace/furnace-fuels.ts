@@ -3,10 +3,14 @@ import type { IndexedResource } from "../../../items/types";
 import type { ResourceAmount } from "../../../recipes/types";
 export const FURNACE_FUEL_SLOT = "special:furnace-fuel";
 export const FURNACE_FUEL_RESOURCE = "fzgtnh:solid-furnace-fuel";
-export const isFurnace = (itemId = "minecraft:furnace") => itemId === "minecraft:furnace";
-export function fuelSeconds(resource: IndexedResource | undefined) {
+export const BLAST_FURNACE_ITEM = "etfuturum:blast_furnace";
+export const BLAST_FURNACE_MAP = "Et Futurum Blast Furnace";
+export const furnaceRecipeMap = (itemId?: string) => itemId === BLAST_FURNACE_ITEM ? BLAST_FURNACE_MAP : "Furnace";
+export const isFurnace = (itemId = "minecraft:furnace") => itemId === "minecraft:furnace" || itemId === BLAST_FURNACE_ITEM;
+export function fuelSeconds(resource: IndexedResource | undefined, itemId?: string) {
   if (resource?.kind !== "item" || typeof resource.id !== "string") return 0;
-  return (solidFuelById(resource.id)?.burnTicks ?? 0) / 20;
+  const ticks = solidFuelById(resource.id)?.burnTicks ?? 0;
+  return (itemId === BLAST_FURNACE_ITEM ? Math.floor(ticks / 2) : ticks) / 20;
 }
 export const furnaceFuelIds = solidFuels.map((fuel) => fuel.resource.id.replace(/@0$/, ""));
 export const coalPlaceholder: ResourceAmount = {

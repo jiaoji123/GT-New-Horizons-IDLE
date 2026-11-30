@@ -1,7 +1,7 @@
 import type { Recipe } from "../../../recipes/types";
 import type { Stack } from "../../../inventory/model";
 import { transferMachineSlot } from "../machine-transfer";
-import { fuelSeconds } from "./furnace-fuels";
+import { BLAST_FURNACE_MAP, fuelSeconds } from "./furnace-fuels";
 import {
   finishMachineRound,
   machineRoundCapacity,
@@ -73,7 +73,7 @@ export function transferFurnaceFuel(value: FurnaceState, held: Stack | null, rig
 }
 export function supportsFurnaceRecipe(recipe: Recipe) {
   return (
-    (recipe.source?.recipeMap ?? recipe.machineType) === "Furnace" &&
+    ["Furnace", BLAST_FURNACE_MAP].includes(recipe.source?.recipeMap ?? recipe.machineType) &&
     recipe.durationTicks > 0 &&
     recipe.inputs.length > 0 &&
     recipe.outputs.length > 0 &&
@@ -118,6 +118,7 @@ export function advanceFurnace(
   furnace: FurnaceState,
   seconds: number,
   copies = 1,
+  itemId?: string,
 ) {
   if (!Number.isFinite(seconds) || seconds <= 0) return { state, furnace };
   let runtime = state,
@@ -142,7 +143,7 @@ export function advanceFurnace(
     }
     if (heat.burnRemaining <= 1e-9) {
       const fuel = heat.fuel,
-        burn = fuelSeconds(fuel?.resource);
+        burn = fuelSeconds(fuel?.resource, itemId);
       if (!fuel || !burn) {
         if (heat.burnRemaining) heat = { ...heat, burnRemaining: 0 };
         break;

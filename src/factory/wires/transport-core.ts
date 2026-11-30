@@ -15,7 +15,7 @@ import { stepAE } from "../../ae/networks/runtime";
 import { generatorFuelHandle, defaultPowerDevice } from "../energy/power-devices";
 import { emptyFurnace } from "../machines/furnace/furnace";
 import { advanceTimed } from "../machines/timed";
-import { isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
+import { BLAST_FURNACE_ITEM, isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
 import { isElectricMachine, suppliesGlobalPower } from "../energy/model";
 import { defaultBoilerState } from "../power/boiler";
 import { advanceSourceBuffers, sourceFlows } from "../power/source-buffers";
@@ -186,6 +186,7 @@ type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; boundMining?: (vein: 
 
 export function createTransportStepper(request = fetch) {
   const furnaceRecipes = createFurnaceRecipeLookup(request);
+  const blastRecipes = createFurnaceRecipeLookup(request, BLAST_FURNACE_ITEM);
   const credit = new Map<string, number>();
   const aeCredit = new Map<string, number>();
   let energyRemainder = 0;
@@ -277,7 +278,9 @@ export function createTransportStepper(request = fetch) {
           }
           if (node.type === "machine" && isFurnace(node.data.machineItemId)) {
             const currentHeat = node.data.furnace ?? emptyFurnace();
-            const advanced = advanceAutomaticFurnace(node.data.machineRecipe, currentHeat, furnaceRecipes, dt, node.data.aePatterns?.copies);
+            const itemId = node.data.machineItemId;
+            const lookup = itemId === BLAST_FURNACE_ITEM ? blastRecipes : furnaceRecipes;
+            const advanced = advanceAutomaticFurnace(node.data.machineRecipe, currentHeat, lookup, dt, node.data.aePatterns?.copies, itemId);
             if (advanced.state === node.data.machineRecipe && advanced.furnace === currentHeat)
               return node;
             mined = true;

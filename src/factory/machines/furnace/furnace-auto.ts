@@ -3,6 +3,7 @@ import { batteryCharge } from "../../energy/battery-data";
 import type { Recipe, RecipeAnswer, ResourceAmount } from "../../../recipes/types";
 import { createMachineRecipe, machineSlotKey, type MachineRecipeState } from "../machine-recipes";
 import { transferMachineSlot } from "../machine-transfer";
+import { furnaceRecipeMap } from "./furnace-fuels";
 import { advanceFurnace, supportsFurnaceRecipe, type FurnaceState } from "./furnace";
 
 export const FURNACE_OUTPUT = "special:furnace-output";
@@ -47,7 +48,8 @@ export const automaticFurnacePort: ResourceAmount = {
 };
 
 type RecipeLookup = (id: string) => Recipe | null | undefined;
-export function createFurnaceRecipeLookup(request = fetch): RecipeLookup {
+export function createFurnaceRecipeLookup(request = fetch, itemId?: string): RecipeLookup {
+  const map = furnaceRecipeMap(itemId);
   const entries = new Map<string, { recipe: Recipe | null | undefined; retryAt: number }>();
   let pending = 0;
   return (id) => {
@@ -59,13 +61,13 @@ export function createFurnaceRecipeLookup(request = fetch): RecipeLookup {
     entries.set(id, entry);
     if (entries.size > 512) entries.delete(entries.keys().next().value!);
     pending++;
-    const query = new URLSearchParams({ map: "Furnace", limit: "60",
+    const query = new URLSearchParams({ map, limit: "60",
       clauses: JSON.stringify([{ id, kind: "item", role: "takes" }]) });
     void request(`/api/recipes?${query}`).then(async (response) => {
       if (!response.ok) throw new Error("无法读取熔炉配方");
       const { recipes } = await response.json() as RecipeAnswer;
       const held = { resource: { id, kind: "item" as const, recipeCount: 0 }, count: 1 };
-      entry.recipe = recipes.find((recipe) => recipe.inputs.length === 1 && recipe.inputs[0].amount <= 64 &&
+      entry.recipe = recipes.find((recipe) => (recipe.source?.recipeMap ?? recipe.machineType) === map && recipe.inputs.length === 1 && recipe.inputs[0].amount <= 64 &&
         recipe.inputs[0].consumed !== false && supportsFurnaceRecipe(recipe) &&
         transferMachineSlot(createMachineRecipe(recipe), "inputs", machineSlotKey(recipe.inputs[0]), held, true)) ?? null;
     }).catch(() => { entry.retryAt = performance.now() + 5000; }).finally(() => { pending--; });
@@ -116,13 +118,13 @@ function prepareAutomaticRecipe(state: MachineRecipeState | undefined, furnace: 
 }
 
 export function advanceAutomaticFurnace(state: MachineRecipeState | undefined, furnace: FurnaceState, lookup: RecipeLookup,
-  seconds: number, copies?: number) {
-  if (!furnace.autoRecipe) return advanceFurnace(state, furnace, seconds, copies);
+  seconds: number, copies?: number, itemId?: string) {
+  if (!furnace.autoRecipe) return advanceFurnace(state, furnace, seconds, copies, itemId);
   const merged = mergeLegacyInput(state, furnace);
   // Old saves can contain two different stacks. Finish or withdraw the old recipe's stock first.
-  if (legacyAutomaticInput(merged.state)) return advanceFurnace(merged.state, merged.furnace, seconds, copies);
+  if (legacyAutomaticInput(merged.state)) return advanceFurnace(merged.state, merged.furnace, seconds, copies, itemId);
   const prepared = prepareAutomaticRecipe(merged.state, merged.furnace, lookup);
-  const next = advanceFurnace(prepared.state, prepared.furnace, seconds, copies);
+  const next = advanceFurnace(prepared.state, prepared.furnace, seconds, copies, itemId);
   const intake = merged.furnace.autoInput;
   // Lend the visible slot to the round engine for this step. Only unconsumed items go back.
   if (!intake || !next.state || prepared.furnace.autoInput === intake) return next;

@@ -208,7 +208,7 @@ function collect(nodes: readonly BoardNode[], totals: Totals, simulation: boolea
       addTotal(totals.produced, output.kind as "item" | "fluid", output.id, output.amount * work.rate * (output.chance ?? 1));
     if (isFurnace(itemId)) {
       const id = node.data.furnace?.fuelId ?? FURNACE_FUEL;
-      const seconds = fuelSeconds({ id, kind: "item", recipeCount: 0 }) || FURNACE_SECONDS_PER_FUEL;
+      const seconds = fuelSeconds({ id, kind: "item", recipeCount: 0 }, itemId) || FURNACE_SECONDS_PER_FUEL;
       addTotal(totals.consumed, "item", id, copies / seconds);
     }
   }
