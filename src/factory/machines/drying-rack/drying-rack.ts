@@ -1,5 +1,6 @@
 import type { Inventory, Stack } from "../../../inventory/model";
 import type { IndexedResource } from "../../../items/types";
+import { putInto } from "../../containers/chests/chest-transfer";
 import { addMachinePayment } from "../machine-payments";
 import type { MachineNode } from "../MachineCard";
 import registry from "./recipes.json";
@@ -51,27 +52,45 @@ export function advanceDryingRack(rack: DryingRack, seconds: number): DryingRack
   });
 }
 
-export function interactDryingRack(data: MachineNode["data"], inventory: Inventory, index?: number) {
+export function interactDryingRack(data: MachineNode["data"], inventory: Inventory, indices: readonly number[] = [], shift = false) {
   const rack = data.dryingRack ?? EMPTY_RACK;
+  if (!Array.isArray(indices) || indices.length > rack.length || new Set(indices).size !== indices.length ||
+      indices.some((index) => !Number.isInteger(index) || index < 0 || index >= rack.length)) return;
   const held = inventory.held;
   if (held && isDryingRack(held.resource.id) && held.resource.kind === "item") {
-    if (rack.length >= MAX_RACKS) return;
-    return { data: { dryingRack: [...rack, null],
-      paidDevices: addMachinePayment(data.paidDevices, held.resource.id) },
-      inventory: { ...inventory, held: held.count === 1 ? null : { ...held, count: held.count - 1 } } };
+    const count = Math.min(shift ? held.count : 1, MAX_RACKS - rack.length);
+    if (count <= 0) return;
+    const dryingRack = rack.concat(Array<null>(count).fill(null));
+    return { data: { dryingRack, paidDevices: addMachinePayment(data.paidDevices, held.resource.id, count) },
+      inventory: { ...inventory, held: held.count === count ? null : { ...held, count: held.count - count } } };
   }
-  if (index === undefined || !Number.isInteger(index) || index < 0 || index >= rack.length) return;
-  const slot = rack[index];
+  if (!indices.length) return;
   const next = rack.slice();
+  const slot = rack[indices[0]];
   if (held) {
-    if (slot || held.resource.kind !== "item") return;
-    next[index] = { item: { ...held, count: 1 },
+    if (held.resource.kind !== "item") return;
+    const empty = indices.filter((index) => !rack[index]).slice(0, held.count);
+    const input: RackSlot = { item: { ...held, count: 1 },
       ...(matchingRecipe(held.resource) ? { elapsed: 0 } : {}) };
-    return { data: { dryingRack: next },
-      inventory: { ...inventory, held: held.count === 1 ? null : { ...held, count: held.count - 1 } } };
+    if (!empty.length) {
+      if (!slot || indices.length !== 1 || held.count !== 1 || shift) return;
+      next[indices[0]] = input;
+      return { data: { dryingRack: next }, inventory: { ...inventory, held: slot.item },
+        crafted: slot.finished ? slot.item : undefined };
+    }
+    for (const index of empty) next[index] = input;
+    return { data: { dryingRack: next }, inventory: { ...inventory,
+      held: held.count === empty.length ? null : { ...held, count: held.count - empty.length } } };
   }
-  if (!slot) return;
-  next[index] = null;
+  if (!slot || indices.length !== 1) return;
+  if (shift) {
+    const added = putInto(inventory.slots, slot.item);
+    if (added.rest) return;
+    next[indices[0]] = null;
+    return { data: { dryingRack: next }, inventory: { ...inventory, slots: added.slots },
+      crafted: slot.finished ? slot.item : undefined };
+  }
+  next[indices[0]] = null;
   return { data: { dryingRack: next }, inventory: { ...inventory, held: slot.item },
     crafted: slot.finished ? slot.item : undefined };
 }

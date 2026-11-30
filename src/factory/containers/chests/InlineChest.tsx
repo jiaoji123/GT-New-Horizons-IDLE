@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { Stack } from "../../../inventory/model";
 import { getInventory, setInventory } from "../../../inventory/store";
@@ -23,12 +23,13 @@ function InlineChestTip({ stack, resource, point }: { stack: Stack; resource: In
   return !getInventory().held && <McFloatingTip x={pointer.x} y={pointer.y} lines={inventoryTipLines(stack, resource)} />;
 }
 
-type InlineChestProps = { id: string; slots: Array<Stack | null>; accepts?: (stack: Stack) => boolean } & (
-  { onSlots: (slots: Array<Stack | null>) => void; onTake?: never } |
-  { onTake: (index: number) => void; onSlots?: never }
+type InlineChestProps = { id: string; slots: Array<Stack | null>; accepts?: (stack: Stack) => boolean; slotOverlay?: (index: number) => ReactNode } & (
+  { onSlots: (slots: Array<Stack | null>) => void; onTake?: never; onInteract?: never } |
+  { onTake: (index: number) => void; onSlots?: never; onInteract?: never } |
+  { onInteract: (indices: number[], shift: boolean) => void; onSlots?: never; onTake?: never }
 );
 
-export function InlineChest({ id, slots, onSlots, onTake, accepts }: InlineChestProps) {
+export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, slotOverlay }: InlineChestProps) {
   const guest = useContext(LanGuestActions);
   const browser = useRecipeBrowser();
   const displayResource = useStackDisplay(slots);
@@ -37,6 +38,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts }: InlineChest
   const lastPickup = useRef<{ index: number; time: number } | undefined>(undefined);
   const stack = hover && slots[hover.index];
   const apply = (indices: number[], right: boolean, shift = false, collect = false) => {
+    if (onInteract) { onInteract(indices, shift); return; }
     const discrete = indices.length === 1 && !collect;
     if (guest) {
       if (discrete) guest({ type: "chest-slot", id, area: "chest", slot: indices[0], right, shift });
@@ -105,10 +107,10 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts }: InlineChest
         const previous = lastPickup.current;
         lastPickup.current = undefined;
         if (event.shiftKey) apply([index], right, true);
-        else if (!right && previous?.index === index && now - previous.time < 350) apply([index], false, false, true);
+        else if (!onInteract && !right && previous?.index === index && now - previous.time < 350) apply([index], false, false, true);
         else if (getInventory().held) gesture.current = { indices: [index], right, pointer: event.pointerId };
         else {
-          if (!right && item) lastPickup.current = { index, time: now };
+          if (!onInteract && !right && item) lastPickup.current = { index, time: now };
           apply([index], right);
         }
       }}
@@ -128,6 +130,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts }: InlineChest
       }}>
       {item && <><ResourceArt resource={displayResource(item.resource)} iconPixelSize={34} />
         <span className="inventory-count">{item.count}</span></>}
+      {slotOverlay?.(index)}
     </button>)}
     {stack && hover && !browser.open && <InlineChestTip key={hover.index} point={hover} stack={stack} resource={displayResource(stack.resource)} />}
   </div>;
