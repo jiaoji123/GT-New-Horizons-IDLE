@@ -257,6 +257,28 @@
   95.5% { transform: translateY(-2.6px); animation-timing-function: ease-in; }
   100% { transform: translateY(0); }
 }
+.vending-output-menu {
+  position: fixed;
+  z-index: 3;
+  width: 140px;
+  box-sizing: border-box;
+  display: grid;
+  padding: 4px;
+  border: 1px solid #474d55;
+  background: #23262b;
+  box-shadow: 0 3px 8px #0008;
+}
+.vending-output-menu button {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.vending-output-menu button:enabled:hover,
+.vending-output-menu button:focus-visible { background: #343a43; }
+.vending-output-menu button:disabled { opacity: .5; }
 .vending-status { margin: 4px 0 0; color: #e6b96e; }
 .vending-pointer-tip { position: fixed; z-index: 2; pointer-events: none; max-width: 280px; }
 .vending-held { width: 32px; height: 32px; }

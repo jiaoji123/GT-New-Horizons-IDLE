@@ -55,6 +55,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   const lastPickup = useRef<{ area: VendingArea; index: number; time: number } | undefined>(undefined);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [tip, setTip] = useState<McTipLine[]>();
+  const [outputMenu, setOutputMenu] = useState<{ x: number; y: number }>();
   const [hoveredTrade, setHoveredTrade] = useState<(typeof vendingTrades)[number]>();
   const guest = useContext(LanGuestActions);
   const debugPurchase = useDebugMode() && !guest;
@@ -259,11 +260,26 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     setMessage("");
   }
 
-  const visibleTip = hoveredTrade && goods.includes(hoveredTrade) ? tradeTip(hoveredTrade) : tip;
+  function clearOutput() {
+    setOutputMenu(undefined);
+    if (!debugPurchase) return;
+    const current = getNode(id)?.data.vendingSlots;
+    if (current?.output.some(Boolean)) updateNodeData(id, { vendingSlots: { ...current, output: [] } });
+  }
+
+  const visibleTip = outputMenu ? undefined : hoveredTrade && goods.includes(hoveredTrade) ? tradeTip(hoveredTrade) : tip;
   return createPortal(<dialog ref={ref} className="vending-dialog ui-zoom" aria-label="自动售货机"
     onPointerMove={(event) => setPointer({ x: event.clientX, y: event.clientY })}
     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
-    onKeyDown={(event) => event.stopPropagation()} onCancel={(event) => { event.preventDefault(); close(); }}>
+    onPointerDownCapture={(event) => {
+      if (outputMenu && !(event.target as Element).closest(".vending-output-menu")) setOutputMenu(undefined);
+    }}
+    onKeyDown={(event) => event.stopPropagation()}
+    onCancel={(event) => {
+      event.preventDefault();
+      if (outputMenu) setOutputMenu(undefined);
+      else close();
+    }}>
     <svg className="vending-icon-filters" width="0" height="0" aria-hidden="true">
       <filter id={goldFilter} colorInterpolationFilters="sRGB">
         <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 -2 0 0" />
@@ -365,7 +381,18 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             <img src="/vending-icons/slot_empty.png" alt="清空输入" />
           </button>
         </div>
-        <div className="cc-pic vending-dispenser" role="group" aria-label="出货口">
+        <div className="cc-pic vending-dispenser" role="group" aria-label="出货口"
+          onContextMenu={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setTip(undefined);
+            setHoveredTrade(undefined);
+            const scale = getUiScale();
+            setOutputMenu({
+              x: Math.max(4, Math.min(event.clientX / scale, window.innerWidth / scale - 144)),
+              y: Math.max(4, Math.min(event.clientY / scale, window.innerHeight / scale - 74)),
+            });
+          }}>
           {slots.output.map((stack, index) => {
             if (!stack) return null;
             const resource = display(stack.resource);
@@ -389,6 +416,15 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
         {message && <p className="vending-status" role="status">{message}</p>}
       </section>
     </div>
+    {outputMenu && <div className="vending-output-menu" role="group" aria-label="出货口操作"
+      style={{ left: outputMenu.x, top: outputMenu.y }}>
+      <button type="button" disabled={!slots.output.some(Boolean)} onClick={() => {
+        setOutputMenu(undefined);
+        applySlot("output", [], "collect-output");
+      }}>一键取出</button>
+      {debugPurchase && <button type="button" disabled={!slots.output.some(Boolean)}
+        onClick={clearOutput}>清空出货口</button>}
+    </div>}
     {!!visibleTip?.length && !inventory.held && <div className="mc-tip vending-pointer-tip"
       style={{ left: Math.max(4, Math.min(pointer.x / getUiScale() + 12, window.innerWidth / getUiScale() - 290)),
         top: Math.max(4, Math.min(pointer.y / getUiScale() + 12, window.innerHeight / getUiScale() - 160)) }}>
