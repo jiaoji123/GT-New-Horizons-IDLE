@@ -26,7 +26,7 @@ function InlineChestTip({ stack, resource, point }: { stack: Stack; resource: In
 type InlineChestProps = { id: string; slots: Array<Stack | null>; accepts?: (stack: Stack) => boolean; maxColumns?: number; slotOverlay?: (index: number) => ReactNode } & (
   { onSlots: (slots: Array<Stack | null>) => void; onTake?: never; onInteract?: never } |
   { onTake: (index: number) => void; onSlots?: never; onInteract?: never } |
-  { onInteract: (indices: number[], shift: boolean) => void; onSlots?: never; onTake?: never }
+  { onInteract: (indices: number[], shift: boolean, collect: boolean) => void; onSlots?: never; onTake?: never }
 );
 
 export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, maxColumns, slotOverlay }: InlineChestProps) {
@@ -38,7 +38,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
   const lastPickup = useRef<{ index: number; time: number } | undefined>(undefined);
   const stack = hover && slots[hover.index];
   const apply = (indices: number[], right: boolean, shift = false, collect = false) => {
-    if (onInteract) { onInteract(indices, shift); return; }
+    if (onInteract) { onInteract(indices, shift, collect); return; }
     const discrete = indices.length === 1 && !collect;
     if (guest) {
       if (discrete) guest({ type: "chest-slot", id, area: "chest", slot: indices[0], right, shift });
@@ -107,10 +107,10 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
         const previous = lastPickup.current;
         lastPickup.current = undefined;
         if (event.shiftKey) apply([index], right, true);
-        else if (!onInteract && !right && previous?.index === index && now - previous.time < 350) apply([index], false, false, true);
+        else if (!right && previous?.index === index && now - previous.time < 350) apply([index], false, false, true);
         else if (getInventory().held) gesture.current = { indices: [index], right, pointer: event.pointerId };
         else {
-          if (!onInteract && !right && item) lastPickup.current = { index, time: now };
+          if (!right && item) lastPickup.current = { index, time: now };
           apply([index], right);
         }
       }}

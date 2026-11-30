@@ -18,11 +18,11 @@ export function DryingRackCard({ id, data, selected }: NodeProps<MachineNode>) {
   const rack = data.dryingRack ?? EMPTY_RACK;
   const icon = useMachinePicture(DRYING_RACK_ITEM)?.iconPath;
 
-  const act = (indices: number[], shift: boolean) => {
-    if (guest) { guest({ type: "drying-rack", id, indices, shift }); return; }
+  const act = (indices: number[], shift: boolean, collect = false) => {
+    if (guest) { guest({ type: "drying-rack", id, indices, shift, collect }); return; }
     const node = getNode(id);
     if (!node) return;
-    const result = interactDryingRack(node.data, getInventory(), indices, shift);
+    const result = interactDryingRack(node.data, getInventory(), indices, shift, collect);
     if (!result) return;
     updateNodeData(id, result.data);
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));

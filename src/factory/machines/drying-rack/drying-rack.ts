@@ -1,4 +1,4 @@
-import type { Inventory, Stack } from "../../../inventory/model";
+import { sameItem, type Inventory, type Stack } from "../../../inventory/model";
 import type { IndexedResource } from "../../../items/types";
 import { putInto } from "../../containers/chests/chest-transfer";
 import { addMachinePayment } from "../machine-payments";
@@ -52,11 +52,25 @@ export function advanceDryingRack(rack: DryingRack, seconds: number): DryingRack
   });
 }
 
-export function interactDryingRack(data: MachineNode["data"], inventory: Inventory, indices: readonly number[] = [], shift = false) {
+export function interactDryingRack(data: MachineNode["data"], inventory: Inventory, indices: readonly number[] = [], shift = false, collect = false) {
   const rack = data.dryingRack ?? EMPTY_RACK;
   if (!Array.isArray(indices) || indices.length > rack.length || new Set(indices).size !== indices.length ||
       indices.some((index) => !Number.isInteger(index) || index < 0 || index >= rack.length)) return;
   const held = inventory.held;
+  if (collect) {
+    if (!held || indices.length !== 1 || held.count >= 64) return;
+    let count = held.count;
+    let crafted = 0;
+    const dryingRack = rack.map((slot) => {
+      if (!slot || count >= 64 || !sameItem(slot.item, held)) return slot;
+      count += slot.item.count;
+      if (slot.finished) crafted += slot.item.count;
+      return null;
+    });
+    if (count === held.count) return;
+    return { data: { dryingRack }, inventory: { ...inventory, held: { ...held, count } },
+      crafted: crafted ? { ...held, count: crafted } : undefined };
+  }
   if (held && isDryingRack(held.resource.id) && held.resource.kind === "item") {
     const count = Math.min(shift ? held.count : 1, MAX_RACKS - rack.length);
     if (count <= 0) return;

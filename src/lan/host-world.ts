@@ -608,7 +608,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node?.type !== "machine" || !isDryingRack(node.data.machineItemId) ||
           node.data.pendingConstruction || node.data.awaitingDevice) break;
       if (!Array.isArray(command.indices) || typeof command.shift !== "boolean") break;
-      const result = interactDryingRack(node.data, bag, command.indices, command.shift);
+      const result = interactDryingRack(node.data, bag, command.indices, command.shift, command.collect === true);
       if (!result) break;
       const updated = replace({ ...node, data: { ...node.data, ...result.data } }, result.inventory);
       return result.crafted
