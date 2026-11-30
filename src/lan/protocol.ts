@@ -62,7 +62,7 @@ export type LanCommand =
   | { type: "slot"; id: string; side: "inputs" | "outputs" | "fuel"; key: string; right: boolean }
   | { type: "recipe"; id: string; recipeId: string; pendingWire?: PendingRecipeWire }
   | { type: "craft"; recipeId: string; target?: number; station?: string }
-  | { type: "vending-slot"; id: string; area: import("../factory/machines/vending/vending").VendingArea; indices: number[]; mode: "click" | "shift" | "drag" | "gather"; right: boolean }
+  | { type: "vending-slot"; id: string; area: import("../factory/machines/vending/vending").VendingArea; indices: number[]; mode: "click" | "shift" | "drag" | "gather" | "collect-output"; right: boolean }
   | { type: "vending-deposit"; id: string; slot: number }
   | { type: "vending-withdraw"; id: string; currency: string }
   | { type: "vending-buy"; id: string; trade: string }

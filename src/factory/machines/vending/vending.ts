@@ -18,8 +18,20 @@ export function validVendingSlots(value: unknown): value is VendingSlots {
 }
 
 export function vendingSlotAction(state: VendingSlots, bag: Inventory, area: VendingArea, indices: number[],
-  mode: "click" | "shift" | "drag" | "gather", right: boolean) {
+  mode: "click" | "shift" | "drag" | "gather" | "collect-output", right: boolean) {
   if (area !== "bag" && area !== "input" && area !== "output") return;
+  if (mode === "collect-output") {
+    if (area !== "output") return;
+    let slots = bag.slots;
+    const output = state.output.map((stack) => {
+      if (!stack) return null;
+      const result = putInto(slots, stack);
+      slots = result.slots;
+      return result.rest;
+    });
+    if (slots === bag.slots) return;
+    return { state: { ...state, output }, inventory: { ...bag, slots } };
+  }
   const slots = area === "bag" ? bag.slots : state[area];
   if (!Array.isArray(indices) || !indices.length || indices.length > slots.length ||
       new Set(indices).size !== indices.length ||

@@ -24,7 +24,25 @@ const categories = [
   ["chemistry", "化学"], ["magic", "魔法"], ["bees", "养蜂"], ["misc", "杂项"],
 ] as const;
 
-type SlotMode = "click" | "shift" | "drag" | "gather";
+type SlotMode = "click" | "shift" | "drag" | "gather" | "collect-output";
+
+const preferencesKey = "fzgtnh.vending.preferences";
+function readPreferences(): { favourites: string[]; sort: "smart" | "alphabet"; hideCoins: boolean } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(preferencesKey) ?? "{}");
+    return {
+      favourites: Array.isArray(saved.favourites) ? saved.favourites.filter((id: unknown) => typeof id === "string") : [],
+      sort: saved.sort === "alphabet" ? "alphabet" : "smart",
+      hideCoins: saved.hideCoins === true,
+    };
+  } catch {
+    return { favourites: [], sort: "smart", hideCoins: false };
+  }
+}
+const currencyOrder = ["adventure", "cook", "forestry", "technician", "bees", "darkWizard", "smith", "witch",
+  "blood", "farmer", "space", "chemist", "flower", "survivor"];
+const firstItem = (trade: (typeof vendingTrades)[number]) => trade.outputs[0].resource;
+const meta = (id: string) => Number(id.split("@")[1] ?? 0);
 
 function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -40,20 +58,42 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   const unlocked = useMemo(() => new Set(completed), [completed]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
-  const [selected, setSelected] = useState<string>();
+  const [preferences, setPreferences] = useState(readPreferences);
+  const { favourites, sort, hideCoins } = preferences;
   const [questIndex, setQuestIndex] = useState<QuestIndex["quests"]>();
   const [message, setMessage] = useState("");
   const [now, setNow] = useState(Date.now);
   const search = query.trim().toLowerCase();
-  const goods = useMemo(() => vendingTrades.filter((trade) =>
-    (category === "all" || trade.category === category) &&
-    (!search || trade.outputs.some(({ resource }) =>
-      [resourceLabel(resource), resource.id, resource.displayName].some((text) => text?.toLowerCase().includes(search))))),
-    [category, search]);
-  const trade = goods.find((entry) => entry.id === selected) ?? goods[0];
   const balance = inventory.vendingWallet?.balance;
-  const cooldown = trade ? Math.max(0, Math.ceil(((inventory.vendingWallet?.cooldowns[trade.group] ?? 0) - now) / 1000)) : 0;
-  const required = trade?.quests.filter((quest) => !unlocked.has(quest)) ?? [];
+  const tab = category === "favourites" && !favourites.length ? "all" : category;
+  const goods = useMemo(() => {
+    const saved = new Set(favourites);
+    const rows = vendingTrades.filter((trade) =>
+      (tab === "all" || (tab === "favourites" ? saved.has(trade.id) : trade.category === tab)) &&
+      (!search || trade.outputs.some(({ resource }) =>
+        [resourceLabel(resource), resource.id, resource.displayName].some((text) => text?.toLowerCase().includes(search)))));
+    const ranks = new Map(rows.map((trade) => {
+      const locked = trade.quests.some((quest) => !unlocked.has(quest));
+      const tradeable = !locked && typeof vendingPurchase(slots, inventory, trade.id, completed, now) !== "string";
+      return [trade.id, locked ? 5 : tradeable ? trade.cooldown ? 2 : 1 : trade.cooldown ? 3 : 4] as const;
+    }));
+    return rows.sort((a, b) => {
+      const favourite = Number(saved.has(b.id)) - Number(saved.has(a.id));
+      if (favourite) return favourite;
+      const first = firstItem(a), second = firstItem(b);
+      if (sort === "alphabet") {
+        const left = resourceLabel(first), right = resourceLabel(second);
+        return left < right ? -1 : left > right ? 1 : 0;
+      }
+      const cooldowns = inventory.vendingWallet?.cooldowns;
+      return ranks.get(a.id)! - ranks.get(b.id)! ||
+        Math.max(0, (cooldowns?.[b.group] ?? 0) - now) - Math.max(0, (cooldowns?.[a.group] ?? 0) - now) ||
+        first.id.split("@")[0].localeCompare(second.id.split("@")[0], "en") || meta(first.id) - meta(second.id);
+    });
+  }, [tab, search, favourites, sort, unlocked, completed, slots, inventory, now]);
+  useEffect(() => {
+    try { localStorage.setItem(preferencesKey, JSON.stringify(preferences)); } catch { /* Keep preferences for this window. */ }
+  }, [preferences]);
   const display = useStackDisplay([...inventory.slots, ...slots.input, ...slots.output, inventory.held]);
   useEffect(() => {
     const dialog = ref.current;
@@ -166,6 +206,8 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
       ...entry.inputs.map((stack) => ({ text: label(stack) })),
       ...entry.catalysts.map((stack) => ({ text: label(stack) + "（不消耗）" })),
       ...locked.map((quest) => ({ text: "未完成 · " + (questIndex?.[quest]?.title ?? "前置任务") })),
+      { text: "按住 Shift 键点击购买", tone: "hint" },
+      { text: "Ctrl+点击以收藏/取消收藏", tone: "hint" },
       ...(entry.cooldown ? [{ text: seconds ? "冷却剩余 " + seconds + " 秒" : "剩余交易次数 1 / 1" },
         { text: "每组交易冷却 " + entry.cooldown + " 秒" }] : []),
     ];
@@ -183,8 +225,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     setMessage("已取出硬币");
   }
 
-  function buy() {
-    if (!trade) return;
+  function buy(trade: (typeof vendingTrades)[number]) {
     if (guest) {
       guest({ type: "vending-buy", id, trade: trade.id }, (accepted) => setMessage(accepted ? "货物已放入输出槽" : "交易未完成"));
       return;
@@ -205,64 +246,88 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     onKeyDown={(event) => event.stopPropagation()} onCancel={(event) => { event.preventDefault(); close(); }}>
     <header>
       <strong>自动售货机</strong>
-      <input type="search" aria-label="搜索商品" placeholder="搜索商品" value={query}
-        onChange={(event) => { setQuery(event.target.value); setMessage(""); }} />
+      <button type="button" className="vending-icon-button"
+        title={sort === "smart" ? "智能排序 · 点击切换字母顺序" : "字母顺序 · 点击切换智能排序"}
+        onClick={() => setPreferences({ ...preferences, sort: sort === "smart" ? "alphabet" : "smart" })}>
+        <img src={"/vending-icons/sort_" + sort + ".png"} alt="排序规则" />
+      </button>
+      <button type="button" className="vending-icon-button" aria-pressed={hideCoins}
+        title={hideCoins ? "显示货币区" : "隐藏货币区"}
+        onClick={() => setPreferences({ ...preferences, hideCoins: !hideCoins })}>
+        <img src={"/vending-icons/" + (hideCoins ? "show_coins" : "hide_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
+      </button>
       <button type="button" onClick={close} aria-label="关闭自动售货机">×</button>
     </header>
-    <div className="vending-layout">
+    <div className="vending-layout" data-hide-coins={hideCoins || undefined}>
       <nav aria-label="商品分类" className="vending-categories">
-        {categories.map(([key, label]) => <button key={key} type="button" title={label} aria-label={label}
-          aria-pressed={category === key} onClick={() => { setCategory(key); setMessage(""); }}>
+        {(favourites.length ? [["favourites", "收藏"], ...categories] : categories).map(([key, label]) => <button key={key} type="button" title={label} aria-label={label}
+          aria-pressed={tab === key} onClick={() => { setCategory(key); setMessage(""); }}>
           <img src={"/vending-icons/" + key + ".png"} alt="" />
         </button>)}
       </nav>
-      <div className="vending-main">
+      <input className="vending-search" type="search" aria-label="搜索商品" placeholder="搜索商品" value={query}
+        onChange={(event) => { setQuery(event.target.value); setMessage(""); }} />
         <section className="vending-goods" aria-label="商品">
           {goods.map((entry) => {
             const output = entry.outputs[0];
             const name = resourceLabel(output.resource);
             const locked = entry.quests.some((quest) => !unlocked.has(quest));
             return <button key={entry.id} type="button" className="vending-good"
-              aria-pressed={trade?.id === entry.id} data-locked={locked || undefined} aria-label={name + (locked ? " · 未解锁" : "")}
+              aria-pressed={favourites.includes(entry.id)} data-locked={locked || undefined} aria-label={name + (locked ? " · 未解锁" : "")}
               onPointerEnter={() => setTip(tradeTip(entry))} onPointerLeave={() => setTip(undefined)}
-              onClick={() => { setSelected(entry.id); setMessage(""); }}>
+              onClick={(event) => {
+                if (event.ctrlKey) setPreferences({ ...preferences, favourites: favourites.includes(entry.id)
+                  ? favourites.filter((id) => id !== entry.id) : [...favourites, entry.id] });
+                else if (event.shiftKey) buy(entry);
+              }}>
+              {favourites.includes(entry.id) && <img className="vending-favourite" src="/vending-icons/favourite_indicator.png" alt="" />}
               <span>{output.count.toLocaleString()}</span>
               <ResourceArt resource={output.resource} iconPixelSize={34} />
             </button>;
           })}
           {!goods.length && <p>没有匹配的商品。</p>}
         </section>
-        <section className="vending-wallet" aria-label="钱包">
-          <h3>钱包 <button type="button" onClick={deposit}>存入背包硬币</button></h3>
-          {Object.entries(vendingCurrencies).map(([key, resource]) => <div className="vending-coin" key={key}
-            title={resourceLabel(resource)}>
-            <ResourceArt resource={resource} iconPixelSize={19} />
-            <span>{resourceLabel(resource).replace(/\$1$/, "")}</span>
+        {!hideCoins && <section className="vending-wallet" aria-label="钱包">
+          {currencyOrder.map((key) => <div className="vending-coin" key={key}
+            title={resourceLabel(vendingCurrencies[key])}>
+            <img className="vending-coin-icon" src={"/vending-icons/coin-" + key + ".png"} alt="" />
             <button type="button" className="vending-withdraw" disabled={!balance?.[key]}
               title="取出此种硬币" onClick={() => withdraw(key)}>{(balance?.[key] ?? 0).toLocaleString()}</button>
           </div>)}
-        </section>
+          <button type="button" className="vending-icon-button vending-deposit" onClick={deposit} title="存入背包硬币">
+            <img src="/vending-icons/wallet_personal.png" alt="存入背包硬币" />
+          </button>
+        </section>}
       <section className="vending-backpack" aria-label="背包">
         <h3>背包</h3>
         <div className="vending-inventory chest-grid">
           {inventory.slots.map((stack, index) => renderSlot("bag", stack, index))}
         </div>
       </section>
-      </div>
       <section className="vending-trade" aria-label="交易详情">
         <h3>输入</h3>
         <div className="chest-grid vending-input-slots">{slots.input.map((stack, index) => renderSlot("input", stack, index))}</div>
-        <h3>输出</h3>
-        <div className="chest-grid vending-output-slots">{slots.output.map((stack, index) => renderSlot("output", stack, index))}</div>
-        {trade && <>
-          <button type="button" disabled={!!required.length || cooldown > 0} onClick={buy}>
-            {required.length ? "未解锁" : cooldown ? "冷却 " + cooldown + " 秒" : "交易"}
+        <div className="vending-io-controls">
+          <button type="button" className="vending-icon-button" disabled title="退币功能待接入">
+            <img src="/vending-icons/coin_return.png" alt="退币" />
           </button>
-        </>}
-        {message && <p role="status">{message}</p>}
+          <button type="button" className="vending-icon-button" disabled title="清空输入功能待接入">
+            <img src="/vending-icons/slot_empty.png" alt="清空输入" />
+          </button>
+        </div>
+        <button type="button" className="cc-pic vending-dispenser"
+          aria-label="出货口，点击收取货物" title={slots.output.some(Boolean) ? "点击收取货物" : "出货口"}
+          disabled={!slots.output.some(Boolean)}
+          onPointerEnter={() => setTip(slots.output.flatMap((stack) => stack
+            ? [{ text: resourceLabel(display(stack.resource)) + " ×" + stack.count }] : []))}
+          onPointerLeave={() => setTip(undefined)}
+          onClick={() => applySlot("output", [], "collect-output")}>
+          {slots.output.some(Boolean) && <span>取货</span>}
+        </button>
       </section>
     </div>
-    {tip && !inventory.held && <div className="mc-tip vending-pointer-tip"
+    {message && <p className="vending-status" role="status">{message}</p>}
+    {!!tip?.length && !inventory.held && <div className="mc-tip vending-pointer-tip"
       style={{ left: Math.max(4, Math.min(pointer.x / getUiScale() + 12, window.innerWidth / getUiScale() - 290)),
         top: Math.max(4, Math.min(pointer.y / getUiScale() + 12, window.innerHeight / getUiScale() - 160)) }}>
       <McTipLines lines={tip} />
