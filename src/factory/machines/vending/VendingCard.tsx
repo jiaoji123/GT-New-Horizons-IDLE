@@ -263,7 +263,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
               }}>
               {favourites.includes(entry.id) && <img className="vending-favourite" src="/vending-icons/favourite_indicator.png" alt="" />}
               <span>{output.count.toLocaleString()}</span>
-              <ResourceArt resource={output.resource} iconPixelSize={42} />
+              <ResourceArt resource={output.resource} iconPixelSize={46} />
             </button>;
           })}
           {!goods.length && <p>没有匹配的商品。</p>}
