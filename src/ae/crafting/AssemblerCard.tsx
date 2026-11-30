@@ -173,7 +173,7 @@ function AssemblerTerminal({
   const { groups } = data.assembler;
   return createPortal(
     <div
-      className="ae-overlay ui-zoom" data-machine-window
+      className="ae-overlay ui-zoom"
       data-ae-terminal=""
       onPointerDown={(event) => {
         event.stopPropagation();

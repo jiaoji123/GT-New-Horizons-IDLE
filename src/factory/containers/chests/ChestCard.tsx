@@ -219,7 +219,7 @@ function ChestWindow({
 
   return createPortal(
     <div
-      className="chest-overlay ui-zoom nokey" data-machine-window
+      className="chest-overlay ui-zoom nokey"
       onClick={(event) => event.stopPropagation()}
       onContextMenu={(event) => {
         event.preventDefault();

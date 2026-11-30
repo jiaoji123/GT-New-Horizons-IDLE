@@ -1,2 +1,0 @@
-[data-machine-window] { user-select: none; }
-[data-machine-window] :is(input, textarea, [contenteditable="true"]) { user-select: text; }

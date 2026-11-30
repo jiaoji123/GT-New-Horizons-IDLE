@@ -268,7 +268,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   }
 
   const visibleTip = outputMenu ? undefined : hoveredTrade && goods.includes(hoveredTrade) ? tradeTip(hoveredTrade) : tip;
-  return createPortal(<dialog ref={ref} className="vending-dialog ui-zoom" data-machine-window aria-label="自动售货机"
+  return createPortal(<dialog ref={ref} className="vending-dialog ui-zoom" aria-label="自动售货机"
     onPointerMove={(event) => setPointer({ x: event.clientX, y: event.clientY })}
     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
     onPointerDownCapture={(event) => {

@@ -311,7 +311,7 @@ function SmelteryWindow({ id, title, furnace, close }: {
   };
   const fluidName = (key: string) => chineseResourceName(fluidResource(key)) ??
     smelteryResources.find((resource) => resource.kind === "fluid" && resource.id === key)?.translatedName ?? key;
-  return createPortal(<div className="tinkers-assembly-overlay smeltery-overlay" data-machine-window data-browser-open={browser.open || undefined}
+  return createPortal(<div className="tinkers-assembly-overlay smeltery-overlay" data-browser-open={browser.open || undefined}
     onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}
     onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}
     onWheel={(event) => event.stopPropagation()}

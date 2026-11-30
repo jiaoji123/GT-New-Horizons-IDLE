@@ -10,6 +10,6 @@ export function isEditableKeyboardTarget(target: EventTarget | null) {
     return false;
   }
 
-  return Boolean(target.closest("input, textarea, select, [contenteditable='true']"));
+  return Boolean(target.closest("input, textarea, select, [contenteditable='true'], [contenteditable='plaintext-only']"));
 }
 

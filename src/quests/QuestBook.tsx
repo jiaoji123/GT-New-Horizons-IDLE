@@ -73,7 +73,7 @@ function QuestEntryDetails({ entry, count, confirmation, kills }: {
         onClick={confirmation.run}>{confirmation.confirmed ? "已确认" : confirmation.locked ? "前置任务未完成" : "确认已阅读"}</button>}
       {entry.items.map((item, i) => <QuestItemButton key={i} item={item} count={count?.(item)} />)}
       {entry.type !== "checkbox" && (!entry.items.length || entry.items.some((item) => item.nbt)) && (
-        <details><summary>原版数据</summary><pre>{JSON.stringify(entry.data, null, 2)}</pre></details>
+        <details><summary>原版数据</summary><pre data-copyable-text tabIndex={0}>{JSON.stringify(entry.data, null, 2)}</pre></details>
       )}
     </div>
   );

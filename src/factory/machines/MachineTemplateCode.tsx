@@ -88,7 +88,7 @@ export function MachineTemplateCode({ target, label, empty, jump }: { target: st
         onClick={() => setChoice(index)}>{index === 0 ? "组件" : key === "preview" ? "预览样式" : "原样式"}</button>)}
       <span className="machine-template-source">{source.path}{index >= 0 ? " · 第 " + (index + 1) + " 行" : ""}</span>
     </div>
-    {lines && index >= 0 ? <pre key={file + marker} ref={block} tabIndex={0}><code>
+    {lines && index >= 0 ? <pre key={file + marker} ref={block} data-copyable-text tabIndex={0}><code>
       {lines.map((line, offset) => <span className="machine-template-code-line"
         key={offset} data-current={offset === index || undefined}>
         <span aria-hidden>{offset + 1}</span>{line || " "}

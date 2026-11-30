@@ -218,7 +218,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
   };
 
   return createPortal(
-    <div className="tinkers-assembly-overlay" data-machine-window data-browser-open={browser.open || undefined}
+    <div className="tinkers-assembly-overlay" data-browser-open={browser.open || undefined}
       onPointerDown={(event) => {
         event.stopPropagation();
         if (event.target === event.currentTarget) event.preventDefault();

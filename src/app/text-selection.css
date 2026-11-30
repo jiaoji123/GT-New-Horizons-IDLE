@@ -1,0 +1,4 @@
+body { user-select: none; }
+:is(input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"], [data-copyable-text]) {
+  user-select: text;
+}
