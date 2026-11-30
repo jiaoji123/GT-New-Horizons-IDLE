@@ -1,0 +1,24 @@
+.drying-rack-slots {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(8, 32px);
+  gap: 4px;
+  padding: 6px;
+}
+.drying-rack-slots .inventory-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: #191c20;
+  border: 1px solid #101214;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #373b41;
+  overflow: hidden;
+}
+.drying-rack-slots .inventory-slot:hover {
+  background: #353a42;
+  box-shadow: inset 0 0 0 1px #8b929c;
+}

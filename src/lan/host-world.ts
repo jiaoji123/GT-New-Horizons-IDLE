@@ -1,3 +1,4 @@
+import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
 import { acceptsPattern, linkedPartPatterns } from "../recipes/tinkers/pattern-chest";
 import { addMachinePayment } from "../factory/machines/machine-payments";
@@ -601,6 +602,17 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         throw new Error("该配方没有匹配的连线槽位");
       }
       return { ...next, edges };
+    }
+    case "drying-rack": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !isDryingRack(node.data.machineItemId) ||
+          node.data.pendingConstruction || node.data.awaitingDevice) break;
+      const result = interactDryingRack(node.data, bag, command.index);
+      if (!result) break;
+      const updated = replace({ ...node, data: { ...node.data, ...result.data } }, result.inventory);
+      return result.crafted
+        ? { ...updated, quests: addQuestCraft(updated.quests, result.crafted.resource.id, result.crafted.count) }
+        : updated;
     }
     case "cauldron": {
       const node = find(command.id);

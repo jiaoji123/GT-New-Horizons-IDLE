@@ -1,5 +1,6 @@
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { BLAST_FURNACE_ITEM, BLAST_FURNACE_MAP } from "./furnace/furnace-fuels";
+import { isDryingRack } from "./drying-rack/drying-rack";
 import { smelteryKind } from "../smeltery/model";
 import { tinkersStationLabel, withTinkersPartTag } from "../../recipes/tinkers/assembly";
 import { recordProduction } from "../overview/production-meter";
@@ -31,6 +32,7 @@ export function machineProfile(
   if (itemId === BLAST_FURNACE_ITEM) return { itemId, label: "高炉", recipeMaps: [BLAST_FURNACE_MAP] };
   if (itemId === WORKBENCH_ITEM) return { itemId, label: "工作台", recipeMaps: [] };
   if (itemId === CAULDRON_ITEM) return { itemId, label: "炼药锅", recipeMaps: [] };
+  if (isDryingRack(itemId)) return { itemId, label: "晾干架", recipeMaps: [] };
   const smeltery = smelteryKind(itemId);
   if (smeltery) return { itemId, label: smeltery === "furnace" ? "冶炼炉控制器" : smeltery === "table" ? "浇铸台" : "浇铸盆", recipeMaps: [] };
   const tinkers = tinkersStationLabel(itemId);

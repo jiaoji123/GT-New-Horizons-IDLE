@@ -123,6 +123,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               furnace: node.data.furnace,
               smeltery: node.data.smeltery && { ...node.data.smeltery, drains: undefined },
               caster: node.data.caster,
+              dryingRack: node.data.dryingRack,
               cauldron: node.data.cauldron,
               energy: node.data.energy,
               debugTuning: node.data.debugTuning,

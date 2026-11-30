@@ -101,6 +101,7 @@ import { PowerPicker, type PickedPowerSource } from "../power/PowerPicker";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../power/placement";
 import { getPowerStructureArt } from "../power/structure-art";
 import { drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey } from "../smeltery/ports";
+import { isDryingRack } from "../machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { SMELTERY, CASTING_BASIN, CASTING_TABLE, smelteryKind } from "../smeltery/model";
 import { RAILCRAFT_BOILER_ID } from "../power/railcraft-structure";
@@ -1986,6 +1987,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 const chest = chestForItem(held.resource.id);
                 if (chest) {
                   placeMachine({ id: chest.id, itemId: held.resource.id, label: chest.label },
+                    { x: event.clientX, y: event.clientY });
+                  return;
+                }
+                if (isDryingRack(held.resource.id)) {
+                  placeMachine({ id: held.resource.id, itemId: held.resource.id, label: "晾干架" },
                     { x: event.clientX, y: event.clientY });
                   return;
                 }

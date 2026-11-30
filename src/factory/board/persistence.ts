@@ -12,6 +12,7 @@ import type { Viewport } from "@xyflow/react";
 import type { BoardNode } from "./node-types";
 import { validFurnace } from "../machines/furnace/furnace";
 import { CAULDRON_ITEM, validCauldronFill } from "../containers/cauldron/cauldron";
+import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-rack";
 import { DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
 import { isMachineRecipeState } from "../machines/machine-recipes";
@@ -231,6 +232,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&
+              (n.data.dryingRack === undefined || (isDryingRack(n.data.machineItemId) && validDryingRack(n.data.dryingRack))) &&
               (n.data.caster === undefined || (["table", "basin"].includes(smelteryKind(n.data.machineItemId) ?? "") && validCastingState(n.data.caster))) &&
               (n.data.blastCoilId === undefined || (n.data.machineItemId === EBF_ITEM &&
                 !n.data.pendingConstruction && typeof n.data.blastCoilId === "string" && isBlastCoil(n.data.blastCoilId))) &&

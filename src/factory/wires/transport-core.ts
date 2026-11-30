@@ -4,6 +4,7 @@ import { stepBreedingField } from "../agriculture/breeding/core";
 import { addFarmItem, advanceIndustrialFarm, farmCapacity, farmFluidCapacity, farmInputCount, farmItemPort } from "../agriculture/breeding/industrial-farm";
 import { advanceCropManager, cropSupply, cropSupplyCapacity, cropSupplyPotency, isCropFieldWire, toggleCropManager } from "../agriculture/breeding/crop-manager";
 import { startPerformance, finishPerformance } from "../../performance/metrics";
+import { advanceDryingRack } from "../machines/drying-rack/drying-rack";
 import { captureProduction } from "../overview/production-meter";
 import { linkCapacity } from "../links/model";
 import { machineInputCapacity } from "../machines/liquid-air-hatch";
@@ -262,6 +263,12 @@ export function createTransportStepper(request = fetch) {
       const nodes = poweredNodes.map((node) => captureProduction(node, () => {
           if (node.type === "machine" && node.data.aePatterns?.mode === "ae") return node;
           if (node.type === "machine" && !node.data.pendingConstruction && !node.data.awaitingDevice) {
+            if (node.data.dryingRack) {
+              const dryingRack = advanceDryingRack(node.data.dryingRack, dt);
+              if (dryingRack === node.data.dryingRack) return node;
+              mined = true;
+              return { ...node, data: { ...node.data, dryingRack } };
+            }
             const kind = smelteryKind(node.data.machineItemId);
             if (kind === "furnace" && node.data.smeltery) {
               const smeltery = advanceSmeltery(node.data.smeltery, dt);

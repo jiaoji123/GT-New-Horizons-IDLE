@@ -89,6 +89,8 @@ import { addMachinePayment, type MachinePayments } from "./machine-payments";
 import { smelteryKind, type Furnace as SmelteryState, type Caster } from "../smeltery/model";
 import { CAULDRON_ITEM, type CauldronFill } from "../containers/cauldron/cauldron";
 import { CauldronCard } from "../containers/cauldron/CauldronCard";
+import { DryingRackCard } from "./drying-rack/DryingRackCard";
+import { isDryingRack, type DryingRack } from "./drying-rack/drying-rack";
 import { SmelteryCard } from "../smeltery/SmelteryCard";
 
 export type MachineNode = Node<
@@ -96,6 +98,7 @@ export type MachineNode = Node<
     title: string;
     smeltery?: SmelteryState;
     caster?: Caster;
+    dryingRack?: DryingRack;
     cauldron?: CauldronFill;
     machineItemId?: string;
     paidDevices?: MachinePayments;
@@ -175,6 +178,7 @@ export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNod
   if (isManualWorkbench(props.data.machineItemId)) return <WorkbenchCard {...props} />;
   if (props.data.pendingConstruction) return <ConstructionCard {...props} />;
   if (props.data.machineItemId === CAULDRON_ITEM) return <CauldronCard {...props} />;
+  if (isDryingRack(props.data.machineItemId)) return <DryingRackCard {...props} />;
   if (smelteryKind(props.data.machineItemId)) return <SmelteryCard {...props} />;
   return props.data.debugPower ? (
     <DebugPowerCard {...props} />
