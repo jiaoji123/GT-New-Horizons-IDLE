@@ -230,9 +230,6 @@
   81% { transform: translateY(-9px); animation-timing-function: ease-in; }
   100% { transform: translateY(0); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .vending-dispensed-drop { animation: none; }
-}
 .vending-trade .vending-dispenser:disabled { opacity: 1; }
 .vending-status { margin: 4px 0 0; color: #e6b96e; }
 .vending-pointer-tip { position: fixed; z-index: 2; pointer-events: none; max-width: 280px; }
