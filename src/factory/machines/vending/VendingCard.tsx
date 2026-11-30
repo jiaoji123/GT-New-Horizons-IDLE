@@ -115,42 +115,58 @@ function VendingWindow({ id, close }: { id: string; close: () => void }) {
           <img src={"/vending-icons/" + key + ".png"} alt="" />
         </button>)}
       </nav>
-      <section className="vending-goods" aria-label="商品">
-        {goods.map((entry) => {
-          const output = entry.outputs[0];
-          const name = resourceLabel(output.resource);
-          const locked = entry.quests.some((quest) => !unlocked.has(quest));
-          return <button key={entry.id} type="button" className="vending-good"
-            aria-pressed={trade?.id === entry.id} title={name + (locked ? " · 未解锁" : "")}
-            onClick={() => { setSelected(entry.id); setMessage(""); }}>
-            <TradeStack stack={output} /><span>{name}</span>{locked && <small>未解锁</small>}
-          </button>;
-        })}
-        {!goods.length && <p>没有匹配的商品。</p>}
+      <div className="vending-main">
+        <section className="vending-goods" aria-label="商品">
+          {goods.map((entry) => {
+            const output = entry.outputs[0];
+            const name = resourceLabel(output.resource);
+            const locked = entry.quests.some((quest) => !unlocked.has(quest));
+            return <button key={entry.id} type="button" className="vending-good"
+              aria-pressed={trade?.id === entry.id} data-locked={locked || undefined} title={name + (locked ? " · 未解锁" : "")}
+              onClick={() => { setSelected(entry.id); setMessage(""); }}>
+              <span>{output.count.toLocaleString()}</span>
+              <ResourceArt resource={output.resource} iconPixelSize={34} />
+            </button>;
+          })}
+          {!goods.length && <p>没有匹配的商品。</p>}
+        </section>
+        <section className="vending-wallet" aria-label="钱包">
+          <h3>钱包</h3>
+          {Object.entries(vendingCurrencies).map(([key, resource]) => <div className="vending-coin" key={key}
+            title={resourceLabel(resource)}>
+            <ResourceArt resource={resource} iconPixelSize={19} />
+            <span>{resourceLabel(resource).replace(/\$1$/, "")}</span>
+            <button type="button" className="vending-withdraw" disabled={!balance?.[key]}
+              title="取出此种硬币" onClick={() => withdraw(key)}>{(balance?.[key] ?? 0).toLocaleString()}</button>
+          </div>)}
+        </section>
+      <section className="vending-backpack" aria-label="背包">
+        <h3>背包</h3>
+        <div className="vending-inventory chest-grid">
+          {inventory.slots.map((stack, index) => <button key={index} type="button" className="inventory-slot"
+            title={stack ? resourceLabel(display(stack.resource)) : "空格"}
+            onClick={() => { if (stack) deposit(index); }}>
+            {stack && <><ResourceArt resource={display(stack.resource)} iconPixelSize={32} />
+              <span className="inventory-count">{stack.count}</span></>}
+          </button>)}
+        </div>
       </section>
-      <section className="vending-wallet" aria-label="钱包">
-        <h3>钱包</h3>
-        {Object.entries(vendingCurrencies).map(([key, resource]) => <div className="vending-coin" key={key}
-          title={resourceLabel(resource)}>
-          <ResourceArt resource={resource} iconPixelSize={19} />
-          <span>{resourceLabel(resource).replace(/\$1$/, "")}</span>
-          <button type="button" className="vending-withdraw" disabled={!balance?.[key]}
-            title="取出此种硬币" onClick={() => withdraw(key)}>{(balance?.[key] ?? 0).toLocaleString()}</button>
-        </div>)}
-      </section>
+      </div>
       <section className="vending-trade" aria-label="交易详情">
         {trade && <>
           <h3>输入</h3>
-          <div className="vending-stacks">
+          <div className="vending-stacks vending-input-slots">
             {Object.entries(trade.coins).map(([key, value]) => value !== undefined && vendingCurrencies[key] &&
               <TradeStack key={key} stack={{ resource: vendingCurrencies[key], count: value }} />)}
             {trade.inputs.map((stack, i) => <TradeStack key={"input"+i} stack={stack} />)}
+            {Array.from({ length: Math.max(0, 8 - Object.keys(trade.coins).length - trade.inputs.length) }, (_, index) =>
+              <span key={"empty" + index} className="vending-stack" aria-hidden />)}
           </div>
           {trade.catalysts.length > 0 && <><h4>需持有</h4><div className="vending-stacks">
             {trade.catalysts.map((stack, i) => <TradeStack key={i} stack={stack} />)}
           </div></>}
           <h3>输出</h3>
-          <div className="vending-stacks">{trade.outputs.map((stack, i) => <TradeStack key={i} stack={stack} />)}</div>
+          <div className="vending-stacks vending-output-slots">{trade.outputs.map((stack, i) => <TradeStack key={i} stack={stack} />)}</div>
           {required.length > 0 && <ul>{required.map((quest) => <li key={quest}>{questIndex?.[quest]?.title ?? "前置任务未完成"}</li>)}</ul>}
           <button type="button" disabled={!!required.length || cooldown > 0} onClick={buy}>
             {required.length ? "未解锁" : cooldown ? "冷却 " + cooldown + " 秒" : "交易"}
@@ -159,17 +175,6 @@ function VendingWindow({ id, close }: { id: string; close: () => void }) {
         {message && <p role="status">{message}</p>}
       </section>
     </div>
-    <section className="vending-backpack" aria-label="背包">
-      <h3>背包</h3>
-      <div className="vending-inventory chest-grid">
-        {inventory.slots.map((stack, index) => <button key={index} type="button" className="inventory-slot"
-          title={stack ? resourceLabel(display(stack.resource)) : "空格"}
-          onClick={() => { if (stack) deposit(index); }}>
-          {stack && <><ResourceArt resource={display(stack.resource)} iconPixelSize={32} />
-            <span className="inventory-count">{stack.count}</span></>}
-        </button>)}
-      </div>
-    </section>
   </dialog>, document.body);
 }
 
