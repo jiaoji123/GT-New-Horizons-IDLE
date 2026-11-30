@@ -1,4 +1,19 @@
-.vending-card .cc-pic { cursor: pointer; }
+.vending-card {
+  width: 160px;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 40px auto;
+}
+.vending-card .cc-pic {
+  grid-column: 1;
+  min-height: 0;
+  cursor: pointer;
+}
+.vending-card .cc-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .vending-dialog {
   box-sizing: border-box;
   width: min(660px, 96vw);
