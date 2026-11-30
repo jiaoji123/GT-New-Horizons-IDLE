@@ -261,7 +261,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     <div className="vending-layout" data-hide-coins={hideCoins || undefined}>
       <nav aria-label="商品分类" className="vending-categories">
         {(favourites.length ? [["favourites", "收藏"], ...categories] : categories).map(([key, label]) => <button key={key} type="button" title={label} aria-label={label}
-          aria-pressed={tab === key} onClick={() => { setCategory(key); setMessage(""); }}>
+          data-favourite-tab={key === "favourites" || undefined} aria-pressed={tab === key} onClick={() => { setCategory(key); setMessage(""); }}>
           <img src={"/vending-icons/" + key + ".png"} alt="" />
         </button>)}
       </nav>
