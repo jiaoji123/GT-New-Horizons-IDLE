@@ -11,6 +11,7 @@ import type { IndexedResource } from "../../src/items/types";
 import { tinkersParts, tinkersPart } from "../../src/items/tconstruct-parts";
 import { supplementalItemIcon } from "../../src/items/supplemental-item-icons";
 import { buildTinkersRecipes } from "../recipes/tinkers-recipes";
+import { buildDryingRackRecipes, DRYING_RACK_ITEM, DRYING_RACK_MAP } from "../recipes/tinkers-drying-rack";
 import { buildEtfBlastFurnaceRecipes } from "../recipes/etf-blast-furnace";
 import { BLAST_FURNACE_ITEM, BLAST_FURNACE_MAP } from "../../src/factory/machines/furnace/furnace-fuels";
 import { buildCropBreederRecipes } from "../recipes/crop-breeder-recipes";
@@ -152,12 +153,14 @@ async function loadIndex() {
   const machineMapIcons = recipeMapIcons.slice();
   const supplementalRecipes = new Map([...buildTinkersRecipes(resources), ...buildCropBreederRecipes(resources),
     ...buildSmelteryRecipes([...resourceByKey.values(), ...resources]),
-    ...buildEtfBlastFurnaceRecipes(resources)]
+    ...buildEtfBlastFurnaceRecipes(resources), ...buildDryingRackRecipes(resources)]
     .map((recipe) => [recipe.id, recipe]));
   for (const recipe of supplementalRecipes.values()) {
     if (!lookup.recipeMaps.includes(recipe.machineType)) {
       lookup.recipeMaps.push(recipe.machineType);
-      const machine = recipe.machineType === BLAST_FURNACE_MAP ? BLAST_FURNACE_ITEM : smelteryRecipeMachineId(recipe.machineType);
+      const machine = recipe.machineType === BLAST_FURNACE_MAP ? BLAST_FURNACE_ITEM
+        : recipe.machineType === DRYING_RACK_MAP ? DRYING_RACK_ITEM
+        : smelteryRecipeMachineId(recipe.machineType);
       const index = machine ? byResourceKey.get("item:" + machine) : undefined;
       const resource = index === undefined ? recipe.inputs[0] : resources[index];
       const entry = { recipeMap: recipe.machineType, resource };

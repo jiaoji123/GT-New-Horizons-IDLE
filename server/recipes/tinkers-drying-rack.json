@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "tconstructVersion": "1.14.123-GTNH",
+  "recipes": [
+    {
+      "input": {
+        "id": "minecraft:beef",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "TConstruct:jerky",
+        "meta": 0,
+        "amount": 1
+      },
+      "durationTicks": 24000
+    },
+    {
+      "input": {
+        "id": "minecraft:chicken",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "TConstruct:jerky",
+        "meta": 1,
+        "amount": 1
+      },
+      "durationTicks": 24000
+    },
+    {
+      "input": {
+        "id": "minecraft:porkchop",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "TConstruct:jerky",
+        "meta": 2,
+        "amount": 1
+      },
+      "durationTicks": 24000
+    },
+    {
+      "input": {
+        "id": "minecraft:fish",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "TConstruct:jerky",
+        "meta": 4,
+        "amount": 1
+      },
+      "durationTicks": 24000
+    },
+    {
+      "input": {
+        "id": "minecraft:rotten_flesh",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "TConstruct:jerky",
+        "meta": 5,
+        "amount": 1
+      },
+      "durationTicks": 24000
+    },
+    {
+      "input": {
+        "id": "Thaumcraft:ItemZombieBrain",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "WitchingGadgets:item.WG_MagicFood",
+        "meta": 2,
+        "amount": 1
+      },
+      "durationTicks": 600
+    },
+    {
+      "input": {
+        "id": "Backpack:boundLeather",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "Backpack:tannedLeather",
+        "meta": 0,
+        "amount": 1
+      },
+      "durationTicks": 12000
+    },
+    {
+      "input": {
+        "id": "TConstruct:strangeFood",
+        "meta": 1,
+        "amount": 1
+      },
+      "output": {
+        "id": "TConstruct:jerky",
+        "meta": 7,
+        "amount": 1
+      },
+      "durationTicks": 6000
+    },
+    {
+      "input": {
+        "id": "TConstruct:strangeFood",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "TConstruct:jerky",
+        "meta": 6,
+        "amount": 1
+      },
+      "durationTicks": 6000
+    },
+    {
+      "input": {
+        "id": "harvestcraft:muttonrawItem",
+        "meta": 0,
+        "amount": 1
+      },
+      "output": {
+        "id": "TConstruct:jerky",
+        "meta": 3,
+        "amount": 1
+      },
+      "durationTicks": 12000
+    }
+  ]
+}

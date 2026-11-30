@@ -1,3 +1,5 @@
+晾干架加工分类已导入匠魂 1.14.123-GTNH 运行时导出的 10 条配方，透过原料用途或产物合成查询。当前支持配方浏览。游戏内待验。
+
 晾干架运行时导出器位于 tools/tinkers-drying-exporter。首次进入存档后从匠魂运行时注册表导出 dumps/fzgtnh-tinkers-drying-rack.json，保留输入、输出、NBT、耗时 tick 和注册顺序。JAR 已编译，游戏内导出待验。
 
 Et Futurum 单方块高炉沿用熔炉卡、槽位和 AUTO 进料。高炉加工分类由本地熔炉配方和 GTNH 2.9 矿典生成，配方耗时和燃料可燃时间均减半。更新数据使用 tools/import-etf-blast-furnace.py。游戏内待验。
