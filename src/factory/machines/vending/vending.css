@@ -203,6 +203,36 @@
   color: inherit;
   background: #1a1c20;
 }
+.vending-trade .vending-dispenser {
+  position: relative;
+  overflow: hidden;
+}
+.vending-dispensed-art {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 34px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.vending-dispensed-drop { animation: vending-dispense-drop 420ms ease-out both; }
+.vending-collect-label {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 12px;
+  pointer-events: none;
+}
+@keyframes vending-dispense-drop {
+  0% { transform: translateY(-105px); opacity: 0; }
+  16% { opacity: 1; }
+  65% { transform: translateY(0); animation-timing-function: ease-out; }
+  81% { transform: translateY(-9px); animation-timing-function: ease-in; }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vending-dispensed-drop { animation: none; }
+}
 .vending-trade .vending-dispenser:disabled { opacity: 1; }
 .vending-status { margin: 4px 0 0; color: #e6b96e; }
 .vending-pointer-tip { position: fixed; z-index: 2; pointer-events: none; max-width: 280px; }
