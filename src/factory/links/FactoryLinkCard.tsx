@@ -80,7 +80,7 @@ export const FactoryLinkCard = memo(function FactoryLinkCard({ id, data, selecte
         onDoubleClick={() => setChoose(true)} />
     </div>
     {choose && createPortal(<div className="save-backdrop" onPointerDown={() => setChoose(false)}>
-      <section className="save-manager ui-zoom factory-link-picker" role="dialog" aria-label="选择工厂"
+      <section className="save-manager ui-zoom factory-link-picker" data-machine-window role="dialog" aria-label="选择工厂"
         onPointerDown={(event) => event.stopPropagation()}>
         <header><strong>选择工厂</strong><button onClick={() => setChoose(false)}>×</button></header>
         <input autoFocus placeholder="搜索工厂名称" value={search} onChange={(event) => setSearch(event.target.value)} />

@@ -8,7 +8,9 @@ import { GAME_TITLE, ReturnToTitle } from "./shell/GameMenu";
 import { FactoryClock, FactoryPlans } from "../home/FactoryPlans";
 import { SaveManager } from "./title/SaveManager";
 import { lanCall, type HostRoom } from "../lan/protocol";
+import { isEditableKeyboardTarget } from "../original/keyboard";
 import "../lan/lan.css";
+import "./machine-window.css";
 function gameView(state: SaveState) {
   return {
     ready: state.ready, manager: state.manager, revision: state.revision, initial: state.initial,
@@ -23,6 +25,20 @@ function sameGameView(a: ReturnType<typeof gameView>, b: ReturnType<typeof gameV
   return sameSaveFields(previous, next) && before?.id === after?.id && before?.name === after?.name;
 }
 export function SaveGameApp() {
+  useEffect(() => {
+    const suppressWindowSelection = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "a" ||
+          isEditableKeyboardTarget(event.target)) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const dialog = target?.closest("dialog, [role='dialog']");
+      const inMachineWindow = target?.closest("[data-machine-window]");
+      if (inMachineWindow || (!dialog && document.querySelector("[data-machine-window]"))) {
+        event.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", suppressWindowSelection, true);
+    return () => window.removeEventListener("keydown", suppressWindowSelection, true);
+  }, []);
   const state = useSaveSelection(gameView, sameGameView);
   const factory = state.factory;
   const openedFactories = useSaveSelection((save) => save.openedFactories);

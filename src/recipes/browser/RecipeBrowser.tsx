@@ -669,7 +669,7 @@ function BrowserWindow() {
   };
   return createPortal(
     <div
-      className="recipe-browser-backdrop ui-zoom"
+      className="recipe-browser-backdrop ui-zoom" data-machine-window
       style={{ right: insets }}
       onPointerDown={closeRecipeBrowser}
     >

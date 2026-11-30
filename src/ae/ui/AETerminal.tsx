@@ -428,7 +428,7 @@ export function AETerminal({ node, onClose }: { node: AENode; onClose: () => voi
   };
   return createPortal(
     <div
-      className="ae-overlay ui-zoom"
+      className="ae-overlay ui-zoom" data-machine-window
       data-ae-terminal=""
       data-order-open={orderItem ? "" : undefined}
       onContextMenu={(event) => {

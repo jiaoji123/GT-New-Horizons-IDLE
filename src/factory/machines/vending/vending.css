@@ -23,8 +23,6 @@
   background: #23262b;
   border: 1px solid #474d55;
 }
-.vending-dialog { user-select: none; }
-.vending-dialog :is(input, textarea, [contenteditable="true"]) { user-select: text; }
 .vending-dialog::backdrop { background: #0008; }
 .vending-dialog header {
   display: grid;
