@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory, useInventory } from "../../../inventory/store";
@@ -7,6 +7,7 @@ import { useStackDisplay } from "../../../inventory/useStackDisplay";
 import { McTipLines, type McTipLine } from "../../../items/nei/McTip";
 import { inventoryTipLines } from "../../../inventory/stack-tip";
 import { getUiScale } from "../../../original/ui-scale";
+import { getSpriteFitScale } from "../../../items/nei/sprite-fit";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel } from "../../../items/types";
 import { readBook } from "../../../quests/book-data";
@@ -46,6 +47,7 @@ const meta = (id: string) => Number(id.split("@")[1] ?? 0);
 
 function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const goldFilter = useId();
   const { getNode, updateNodeData } = useReactFlow<MachineNode>();
   const drag = useRef<{ area: VendingArea; indices: number[]; pointer: number; right: boolean } | undefined>(undefined);
   const quickMove = useRef<{ pointer: number; visited: Set<string> } | undefined>(undefined);
@@ -235,6 +237,13 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     onPointerMove={(event) => setPointer({ x: event.clientX, y: event.clientY })}
     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
     onKeyDown={(event) => event.stopPropagation()} onCancel={(event) => { event.preventDefault(); close(); }}>
+    <svg className="vending-icon-filters" width="0" height="0" aria-hidden="true">
+      <filter id={goldFilter} colorInterpolationFilters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 -2 0 0" />
+        <feComponentTransfer result="gold"><feFuncA type="discrete" tableValues="0 0 1 1" /></feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="gold" operator="in" />
+      </filter>
+    </svg>
     <header>
       <strong>自动售货机</strong>
       <button type="button" onClick={close} aria-label="关闭自动售货机">×</button>
@@ -243,7 +252,11 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
       <nav aria-label="商品分类" className="vending-categories">
         {(favourites.length ? [["favourites", "收藏"], ...categories] : categories).map(([key, label]) => <button key={key} type="button" title={label} aria-label={label}
           data-favourite-tab={key === "favourites" || undefined} aria-pressed={tab === key} onClick={() => { setCategory(key); setMessage(""); }}>
-          <img src={"/vending-icons/" + key + ".png"} alt="" />
+          <img src={"/vending-icons/" + key + ".png"} alt="" onLoad={(event) => {
+            const image = event.currentTarget;
+            const fit = getSpriteFitScale(image);
+            if (fit && fit > 1) image.style.scale = String(2 / (1 + 1 / fit));
+          }} />
         </button>)}
       </nav>
       <input className="vending-search" type="search" aria-label="搜索商品" placeholder="搜索商品" value={query}
@@ -310,6 +323,8 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             title={hideCoins ? "显示货币区" : "隐藏货币区"}
             onClick={() => setPreferences({ ...preferences, hideCoins: !hideCoins })}>
             <img src={"/vending-icons/" + (hideCoins ? "hide_coins" : "show_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
+            {!hideCoins && <img className="vending-gold-eye" src="/vending-icons/show_coins.png" alt=""
+              style={{ filter: `url("#${goldFilter}")` }} />}
           </button>
         </div>
         <h3>输入</h3>
