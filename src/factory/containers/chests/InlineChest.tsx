@@ -23,13 +23,13 @@ function InlineChestTip({ stack, resource, point }: { stack: Stack; resource: In
   return !getInventory().held && <McFloatingTip x={pointer.x} y={pointer.y} lines={inventoryTipLines(stack, resource)} />;
 }
 
-type InlineChestProps = { id: string; slots: Array<Stack | null>; accepts?: (stack: Stack) => boolean; slotOverlay?: (index: number) => ReactNode } & (
+type InlineChestProps = { id: string; slots: Array<Stack | null>; accepts?: (stack: Stack) => boolean; maxColumns?: number; slotOverlay?: (index: number) => ReactNode } & (
   { onSlots: (slots: Array<Stack | null>) => void; onTake?: never; onInteract?: never } |
   { onTake: (index: number) => void; onSlots?: never; onInteract?: never } |
   { onInteract: (indices: number[], shift: boolean) => void; onSlots?: never; onTake?: never }
 );
 
-export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, slotOverlay }: InlineChestProps) {
+export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, maxColumns, slotOverlay }: InlineChestProps) {
   const guest = useContext(LanGuestActions);
   const browser = useRecipeBrowser();
   const displayResource = useStackDisplay(slots);
@@ -88,7 +88,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, s
   }, [browser.open, stack]);
 
   return <div className="chest-grid chest-inline-grid nodrag nopan"
-    style={{ gridTemplateColumns: "repeat(" + chestGridColumns(slots.length) + ", 36px)" }}
+    style={{ gridTemplateColumns: "repeat(" + Math.min(chestGridColumns(slots.length), maxColumns ?? Infinity) + ", 36px)" }}
     onDoubleClick={(event) => event.stopPropagation()} onContextMenu={onTake ? undefined : (event) => {
       event.preventDefault();
       event.stopPropagation();

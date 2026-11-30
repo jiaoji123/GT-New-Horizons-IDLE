@@ -1,10 +1,8 @@
 .drying-rack-card {
-  width: max-content;
-  min-width: 118px;
   grid-template-columns: minmax(0, 1fr);
 }
 .drying-rack-card .drying-rack-slots {
   grid-column: 1 / -1;
   min-height: 0;
-  padding: 5px 9px;
+  padding: 5px 0;
 }

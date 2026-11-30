@@ -39,7 +39,7 @@ export function DryingRackCard({ id, data, selected }: NodeProps<MachineNode>) {
       <div className="cc-name">{data.title} ×{rack.length}</div>
     </div>
     <div className="cc-pic drying-rack-slots">
-      <InlineChest id={id} slots={rack.map((slot) => slot?.item ?? null)} onInteract={act}
+      <InlineChest id={id} slots={rack.map((slot) => slot?.item ?? null)} onInteract={act} maxColumns={8}
         slotOverlay={(index) => {
           const slot = rack[index];
           const progress = slot ? dryingProgress(slot) : undefined;
