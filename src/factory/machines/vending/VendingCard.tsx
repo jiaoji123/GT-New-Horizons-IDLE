@@ -255,7 +255,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
           <img src={"/vending-icons/" + key + ".png"} alt="" onLoad={(event) => {
             const image = event.currentTarget;
             const fit = getSpriteFitScale(image);
-            if (fit && fit > 1) image.style.scale = String(2 / (1 + 1 / fit));
+            if (fit && fit > 1) image.style.scale = String(1 / (0.25 + 0.75 / fit));
           }} />
         </button>)}
       </nav>

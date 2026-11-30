@@ -116,7 +116,7 @@
   flex: 0 1 46px;
   min-width: 0;
   aspect-ratio: 1;
-  transform: scale(.8);
+  transform: scale(.64);
   overflow: hidden;
 }
 .vending-good-art .resource-missing {
