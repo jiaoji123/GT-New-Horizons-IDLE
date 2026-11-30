@@ -274,7 +274,13 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     onPointerDownCapture={(event) => {
       if (outputMenu && !(event.target as Element).closest(".vending-output-menu")) setOutputMenu(undefined);
     }}
-    onKeyDown={(event) => event.stopPropagation()}
+    onKeyDown={(event) => {
+      event.stopPropagation();
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a" &&
+          !(event.target as HTMLElement).closest("input, textarea, [contenteditable='true']")) {
+        event.preventDefault();
+      }
+    }}
     onCancel={(event) => {
       event.preventDefault();
       if (outputMenu) setOutputMenu(undefined);
