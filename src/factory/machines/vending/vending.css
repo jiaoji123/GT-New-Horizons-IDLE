@@ -211,7 +211,7 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  transform: translateX(-50%);
+  translate: -50% 0;
   overflow: visible;
   border: 0;
   background: transparent;
