@@ -7,12 +7,16 @@
 .vending-card .cc-pic {
   grid-column: 1;
   min-height: 0;
+  /* Reserve the display area using the dimensions of Vending_Machine.png. */
+  aspect-ratio: 304 / 501;
   cursor: pointer;
 }
 .vending-card .cc-art {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 .vending-dialog {
   box-sizing: border-box;
