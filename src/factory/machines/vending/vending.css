@@ -26,7 +26,7 @@
 .vending-dialog::backdrop { background: #0008; }
 .vending-dialog header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding-bottom: 8px;
@@ -71,7 +71,7 @@
   display: grid;
   gap: 4px;
 }
-.vending-categories:has([data-favourite-tab]) { align-self: end; }
+.vending-categories:has([data-favourite-tab]) { align-self: stretch; align-content: space-between; }
 .vending-categories button { display: grid; place-items: center; aspect-ratio: 1; padding: 3px; }
 .vending-categories img {
   display: block;
@@ -85,8 +85,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: start;
-  gap: 5px 8px;
-  padding-inline: 8px;
+  gap: 5px 10px;
+  padding-inline: 12px;
   align-self: stretch;
   box-sizing: border-box;
   min-height: 0;
@@ -130,6 +130,16 @@
   align-items: stretch;
   box-sizing: border-box;
 }
+.vending-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 2px;
+  background: #14161a;
+}
+.vending-toolbar .vending-icon-button { background: #3d434d; border-color: #606774; }
+.vending-toolbar .vending-icon-button:hover { background: #515965; }
 .vending-trade h3 { text-align: center; }
 .vending-trade .chest-grid { grid-template-columns: repeat(2, 36px); }
 .vending-io-controls {
@@ -177,19 +187,36 @@
   background: url(/vending-icons/coin-background.png) center / contain no-repeat;
 }
 .vending-coin .vending-withdraw {
-  justify-self: start;
-  padding: 0 2px;
+  justify-self: stretch;
+  text-align: center;
+  padding: 0;
   font-size: inherit;
   background: transparent;
   border: 0;
   box-shadow: none;
   font-variant-numeric: tabular-nums;
 }
+.vending-wallet-actions {
+  grid-column: 4;
+  grid-row: 3 / span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.vending-wallet-actions button {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  box-sizing: border-box;
+}
+.vending-wallet-actions img { width: 25px; height: 25px; }
 .vending-backpack { grid-area: backpack; min-width: 0; overflow: auto; }
 .vending-inventory.chest-grid { grid-template-columns: repeat(9, 36px); margin-inline: auto; }
 .vending-inventory > :nth-child(n+28) { margin-top: 4px; }
 @media (max-width: 440px) {
   .vending-layout { --vending-wallet-height: 250px; }
   .vending-wallet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vending-wallet-actions { grid-column: 2; grid-row: 8; }
   .vending-good > img { max-width: 22px !important; }
 }

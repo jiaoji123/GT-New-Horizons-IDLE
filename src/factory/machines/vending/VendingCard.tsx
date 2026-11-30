@@ -246,16 +246,6 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     onKeyDown={(event) => event.stopPropagation()} onCancel={(event) => { event.preventDefault(); close(); }}>
     <header>
       <strong>自动售货机</strong>
-      <button type="button" className="vending-icon-button"
-        title={sort === "smart" ? "智能排序 · 点击切换字母顺序" : "字母顺序 · 点击切换智能排序"}
-        onClick={() => setPreferences({ ...preferences, sort: sort === "smart" ? "alphabet" : "smart" })}>
-        <img src={"/vending-icons/sort_" + sort + ".png"} alt="排序规则" />
-      </button>
-      <button type="button" className="vending-icon-button" aria-pressed={hideCoins}
-        title={hideCoins ? "显示货币区" : "隐藏货币区"}
-        onClick={() => setPreferences({ ...preferences, hideCoins: !hideCoins })}>
-        <img src={"/vending-icons/" + (hideCoins ? "show_coins" : "hide_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
-      </button>
       <button type="button" onClick={close} aria-label="关闭自动售货机">×</button>
     </header>
     <div className="vending-layout" data-hide-coins={hideCoins || undefined}>
@@ -289,14 +279,26 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
         </section>
         {!hideCoins && <section className="vending-wallet" aria-label="钱包">
           {currencyOrder.map((key) => <div className="vending-coin" key={key}
-            title={resourceLabel(vendingCurrencies[key])}>
+            onPointerEnter={() => setTip([
+              { text: (balance?.[key] ?? 0).toLocaleString() + " " + resourceLabel(vendingCurrencies[key]).replace(/\$1$/, ""), tone: "name" },
+              { text: "按住 Shift 键点击从钱包中提取该硬币", tone: "hint" },
+            ])}
+            onPointerLeave={() => setTip(undefined)}>
             <img className="vending-coin-icon" src={"/vending-icons/coin-" + key + ".png"} alt="" />
-            <button type="button" className="vending-withdraw" disabled={!balance?.[key]}
-              title="取出此种硬币" onClick={() => withdraw(key)}>{(balance?.[key] ?? 0).toLocaleString()}</button>
+            <button type="button" className="vending-withdraw" aria-disabled={!balance?.[key]}
+              aria-label={"取出" + resourceLabel(vendingCurrencies[key])}
+              onClick={(event) => { if (event.shiftKey && balance?.[key]) { withdraw(key); setTip(undefined); } }}>
+              {(balance?.[key] ?? 0).toLocaleString()}
+            </button>
           </div>)}
-          <button type="button" className="vending-icon-button vending-deposit" onClick={deposit} title="存入背包硬币">
-            <img src="/vending-icons/wallet_personal.png" alt="存入背包硬币" />
-          </button>
+          <div className="vending-wallet-actions">
+            <button type="button" className="vending-icon-button" onClick={deposit} title="存入背包钱币">
+              <img src="/vending-icons/wallet_personal.png" alt="存入背包钱币" />
+            </button>
+            <button type="button" className="vending-icon-button" disabled title="团队钱包待接入">
+              <img src="/vending-icons/wallet_team.png" alt="团队钱包" />
+            </button>
+          </div>
         </section>}
       <section className="vending-backpack" aria-label="背包">
         <h3>背包</h3>
@@ -305,6 +307,18 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
         </div>
       </section>
       <section className="vending-trade" aria-label="交易详情">
+        <div className="vending-toolbar" role="group" aria-label="商品显示设置">
+          <button type="button" className="vending-icon-button"
+            title={sort === "smart" ? "智能排序 · 点击切换字母顺序" : "字母顺序 · 点击切换智能排序"}
+            onClick={() => setPreferences({ ...preferences, sort: sort === "smart" ? "alphabet" : "smart" })}>
+            <img src={"/vending-icons/sort_" + sort + ".png"} alt="排序规则" />
+          </button>
+          <button type="button" className="vending-icon-button" aria-pressed={hideCoins}
+            title={hideCoins ? "显示货币区" : "隐藏货币区"}
+            onClick={() => setPreferences({ ...preferences, hideCoins: !hideCoins })}>
+            <img src={"/vending-icons/" + (hideCoins ? "show_coins" : "hide_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
+          </button>
+        </div>
         <h3>输入</h3>
         <div className="chest-grid vending-input-slots">{slots.input.map((stack, index) => renderSlot("input", stack, index))}</div>
         <div className="vending-io-controls">
