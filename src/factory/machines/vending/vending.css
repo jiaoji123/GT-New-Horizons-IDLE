@@ -24,7 +24,6 @@
   border: 1px solid #474d55;
 }
 .vending-dialog::backdrop { background: #0008; }
-.vending-icon-filters { position: absolute; pointer-events: none; }
 .vending-dialog header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -112,10 +111,20 @@
 }
 .vending-good-art {
   position: relative;
+  display: grid;
+  place-items: center;
   flex: 0 1 46px;
   min-width: 0;
   aspect-ratio: 1;
+  transform: scale(.8);
   overflow: hidden;
+}
+.vending-good-art .resource-missing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 20px;
 }
 .vending-good-art img {
   position: absolute;

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory, useInventory } from "../../../inventory/store";
@@ -46,7 +46,6 @@ const meta = (id: string) => Number(id.split("@")[1] ?? 0);
 
 function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const eyeFilter = useId();
   const { getNode, updateNodeData } = useReactFlow<MachineNode>();
   const drag = useRef<{ area: VendingArea; indices: number[]; pointer: number; right: boolean } | undefined>(undefined);
   const quickMove = useRef<{ pointer: number; visited: Set<string> } | undefined>(undefined);
@@ -236,17 +235,6 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     onPointerMove={(event) => setPointer({ x: event.clientX, y: event.clientY })}
     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
     onKeyDown={(event) => event.stopPropagation()} onCancel={(event) => { event.preventDefault(); close(); }}>
-    <svg className="vending-icon-filters" aria-hidden="true" width="0" height="0">
-      <filter id={eyeFilter} colorInterpolationFilters="sRGB">
-        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.333 -.333 -.333 1 0" />
-        <feComponentTransfer result="darkPixels">
-          <feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 1" />
-        </feComponentTransfer>
-        <feFlood floodColor="#eee" />
-        <feComposite in2="darkPixels" operator="in" result="highlight" />
-        <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="highlight" /></feMerge>
-      </filter>
-    </svg>
     <header>
       <strong>自动售货机</strong>
       <button type="button" onClick={close} aria-label="关闭自动售货机">×</button>
@@ -321,7 +309,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
           <button type="button" className="vending-icon-button" aria-pressed={hideCoins}
             title={hideCoins ? "显示货币区" : "隐藏货币区"}
             onClick={() => setPreferences({ ...preferences, hideCoins: !hideCoins })}>
-            <img style={{ filter: `url("#${eyeFilter}")` }} src={"/vending-icons/" + (hideCoins ? "hide_coins" : "show_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
+            <img src={"/vending-icons/" + (hideCoins ? "hide_coins" : "show_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
           </button>
         </div>
         <h3>输入</h3>
