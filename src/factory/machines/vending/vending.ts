@@ -155,9 +155,15 @@ export function vendingPurchase(state: VendingSlots, bag: Inventory, id: string,
   }
   let outputSlots = state.output;
   for (const output of trade.outputs) {
-    const result = putInto(outputSlots, output);
-    if (result.rest) return "输出槽空间不足";
-    outputSlots = result.slots;
+    const empty = outputSlots.indexOf(null);
+    if (empty >= 0 && output.count <= 64) {
+      outputSlots = outputSlots.slice();
+      outputSlots[empty] = output;
+    } else {
+      const result = putInto(outputSlots, output);
+      if (result.rest) return "输出槽空间不足";
+      outputSlots = result.slots;
+    }
   }
   const cooldowns = !debug && trade.cooldown ? { ...wallet.cooldowns, [trade.group]: now + trade.cooldown * 1000 } : wallet.cooldowns;
   return { state: { input: slots, output: outputSlots }, inventory: debug ? bag : { ...bag, vendingWallet: { balance, cooldowns } } };

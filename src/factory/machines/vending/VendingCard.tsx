@@ -67,7 +67,19 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   const { favourites, sort, hideCoins } = preferences;
   const [questIndex, setQuestIndex] = useState<QuestIndex["quests"]>();
   const [message, setMessage] = useState("");
-  const [dispense, setDispense] = useState<{ sequence: number; item: Stack }>();
+  const previousOutput = useRef(slots.output);
+  const [dropSequence, setDropSequence] = useState<Record<number, number>>({});
+  useEffect(() => {
+    const previous = previousOutput.current;
+    previousOutput.current = slots.output;
+    const arrivals = slots.output.flatMap((stack, index) =>
+      stack && stack.count > (previous[index]?.count ?? 0) ? [index] : []);
+    if (arrivals.length) setDropSequence((current) => {
+      const next = { ...current };
+      for (const index of arrivals) next[index] = (next[index] ?? 0) + 1;
+      return next;
+    });
+  }, [slots.output]);
   const [now, setNow] = useState(Date.now);
   const search = query.trim().toLowerCase();
   const balance = inventory.vendingWallet?.balance;
@@ -231,14 +243,9 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   }
 
   function buy(trade: (typeof vendingTrades)[number]) {
-    const animateDispense = () => setDispense((previous) => ({
-      sequence: (previous?.sequence ?? 0) + 1,
-      item: trade.outputs[0],
-    }));
     if (guest) {
       guest({ type: "vending-buy", id, trade: trade.id }, (accepted) => {
         setMessage(accepted ? "" : "交易未完成");
-        if (accepted) animateDispense();
       });
       return;
     }
@@ -250,12 +257,8 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     setInventory(result.inventory);
     setNow(Date.now());
     setMessage("");
-    animateDispense();
   }
 
-  const displayedOutput = slots.output.find((stack) =>
-    stack && dispense && stack.resource.id === dispense.item.resource.id && stack.resource.nbt === dispense.item.resource.nbt
-  ) ?? slots.output.find(Boolean);
   const visibleTip = hoveredTrade && goods.includes(hoveredTrade) ? tradeTip(hoveredTrade) : tip;
   return createPortal(<dialog ref={ref} className="vending-dialog ui-zoom" aria-label="自动售货机"
     onPointerMove={(event) => setPointer({ x: event.clientX, y: event.clientY })}
@@ -362,22 +365,25 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             <img src="/vending-icons/slot_empty.png" alt="清空输入" />
           </button>
         </div>
-        <button type="button" className="cc-pic vending-dispenser"
-          aria-label="出货口，点击收取货物" title={slots.output.some(Boolean) ? "点击收取货物" : "出货口"}
-          disabled={!slots.output.some(Boolean)}
-          onPointerEnter={() => setTip(slots.output.flatMap((stack) => stack
-            ? [{ text: resourceLabel(display(stack.resource)) + " ×" + stack.count }] : []))}
-          onPointerLeave={() => setTip(undefined)}
-          onClick={() => applySlot("output", [], "collect-output")}>
-          {displayedOutput && <>
-            <span key={dispense?.sequence ?? 0}
-              className={dispense ? "vending-dispensed-art vending-dispensed-drop" : "vending-dispensed-art"}
-              aria-hidden="true">
-              <ResourceArt resource={display(displayedOutput.resource)} iconPixelSize={42} showBeforeFit />
-            </span>
-            <span className="vending-collect-label">取货</span>
-          </>}
-        </button>
+        <div className="cc-pic vending-dispenser" role="group" aria-label="出货口">
+          {slots.output.map((stack, index) => {
+            if (!stack) return null;
+            const resource = display(stack.resource);
+            const label = resourceLabel(resource) + " ×" + stack.count;
+            const left = (index % 4) * 19 + (index < 4 ? 16 : 24);
+            return <button key={index} type="button" className="vending-output-item" aria-label={label}
+              style={{ left: left + "%", bottom: index < 4 ? 34 : 12 }}
+              onPointerEnter={() => setTip(inventoryTipLines(stack, resource))}
+              onPointerLeave={() => setTip(undefined)}
+              onClick={(event) => applySlot("output", [index], event.shiftKey ? "shift" : "click")}>
+              <span key={dropSequence[index] ?? 0}
+                className={dropSequence[index] ? "vending-output-art vending-output-drop" : "vending-output-art"}>
+                <ResourceArt resource={resource} iconPixelSize={34} showBeforeFit />
+                <span className="vending-output-count">{stack.count}</span>
+              </span>
+            </button>;
+          })}
+        </div>
         {message && <p className="vending-status" role="status">{message}</p>}
       </section>
     </div>
