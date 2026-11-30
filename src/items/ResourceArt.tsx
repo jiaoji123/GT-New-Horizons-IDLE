@@ -9,10 +9,12 @@ export function ResourceArt({
   resource,
   iconPixelSize = 40,
   showBeforeFit = false,
+  fillSprite = false,
 }: {
   resource: IndexedResource;
   iconPixelSize?: number;
   showBeforeFit?: boolean;
+  fillSprite?: boolean;
 }) {
   const [toolArt, setToolArt] = useState<{ key: string; url: string }>();
   const artKey = resource.id + (resource.nbt ?? "");
@@ -80,6 +82,7 @@ export function ResourceArt({
           : { value: peekSpriteFit(path), measured: false },
         iconPixelSize,
         showBeforeFit,
+        fillSprite,
       )}
       onLoad={(e) => setFit({ path: path!, value: getSpriteFitScale(e.currentTarget) })}
       onError={() => {
@@ -98,8 +101,13 @@ function pictureSize(
   state: { value: number | undefined; measured: boolean },
   pixels: number,
   showBeforeFit: boolean,
+  fillSprite: boolean,
 ): CSSProperties {
   if (state.value === undefined && !state.measured)
     return showBeforeFit ? { width: "100%", height: "100%", objectFit: "contain" } : { width: pixels, height: pixels, visibility: "hidden" };
+  if (fillSprite) {
+    const size = (state.value ?? 1) * 100 + "%";
+    return { width: size, height: size, maxWidth: "none" };
+  }
   return spriteFitStyle(state.value, pixels) ?? { width: pixels, height: pixels };
 }
