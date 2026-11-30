@@ -1,3 +1,5 @@
+晾干架运行时导出器位于 tools/tinkers-drying-exporter。首次进入存档后从匠魂运行时注册表导出 dumps/fzgtnh-tinkers-drying-rack.json，保留输入、输出、NBT、耗时 tick 和注册顺序。JAR 已编译，游戏内导出待验。
+
 Et Futurum 单方块高炉沿用熔炉卡、槽位和 AUTO 进料。高炉加工分类由本地熔炉配方和 GTNH 2.9 矿典生成，配方耗时和燃料可燃时间均减半。更新数据使用 tools/import-etf-blast-furnace.py。游戏内待验。
 
 任务「青铜标枪」的持有物品条目复用已渲染的青铜标枪图标，两个收录章节的数据均已补齐。游戏内待验。
