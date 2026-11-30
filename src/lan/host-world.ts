@@ -1,4 +1,4 @@
-import { VENDING_ITEM, vendingDeposit, vendingPurchase, vendingWithdraw } from "../factory/machines/vending/vending";
+import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
 import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
 import { acceptsPattern, linkedPartPatterns } from "../recipes/tinkers/pattern-chest";
@@ -604,15 +604,22 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }
       return { ...next, edges };
     }
+    case "vending-slot":
     case "vending-deposit":
     case "vending-withdraw":
     case "vending-buy": {
       const node = find(command.id);
       if (node?.type !== "machine" || node.data.machineItemId !== VENDING_ITEM ||
           node.data.pendingConstruction || node.data.awaitingDevice) break;
-      const inventory = command.type === "vending-deposit" ? vendingDeposit(bag, command.slot) :
-        command.type === "vending-withdraw" ? vendingWithdraw(bag, command.currency) : vendingPurchase(bag, command.trade, board.quests.completed);
-      if (typeof inventory === "string") throw new Error(inventory);
+      const slots = node.data.vendingSlots ?? EMPTY_VENDING_SLOTS;
+      if (command.type === "vending-buy" || command.type === "vending-slot") {
+        const result = command.type === "vending-buy" ? vendingPurchase(slots, bag, command.trade, board.quests.completed)
+          : vendingSlotAction(slots, bag, command.area, command.indices, command.mode, command.right === true);
+        if (typeof result === "string") throw new Error(result);
+        if (result) return replace({ ...node, data: { ...node.data, vendingSlots: result.state } }, result.inventory);
+        break;
+      }
+      const inventory = command.type === "vending-deposit" ? vendingDeposit(bag, command.slot) : vendingWithdraw(bag, command.currency);
       if (inventory) return { ...board, inventory };
       break;
     }

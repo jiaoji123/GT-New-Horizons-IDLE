@@ -89,7 +89,7 @@ import { addMachinePayment, type MachinePayments } from "./machine-payments";
 import { smelteryKind, type Furnace as SmelteryState, type Caster } from "../smeltery/model";
 import { CAULDRON_ITEM, type CauldronFill } from "../containers/cauldron/cauldron";
 import { CauldronCard } from "../containers/cauldron/CauldronCard";
-import { VENDING_ITEM } from "./vending/vending";
+import { VENDING_ITEM, type VendingSlots } from "./vending/vending";
 import { VendingCard } from "./vending/VendingCard";
 import { DryingRackCard } from "./drying-rack/DryingRackCard";
 import { isDryingRack, type DryingRack } from "./drying-rack/drying-rack";
@@ -101,6 +101,7 @@ export type MachineNode = Node<
     smeltery?: SmelteryState;
     caster?: Caster;
     dryingRack?: DryingRack;
+    vendingSlots?: VendingSlots;
     cauldron?: CauldronFill;
     machineItemId?: string;
     paidDevices?: MachinePayments;

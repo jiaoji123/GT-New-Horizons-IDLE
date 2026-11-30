@@ -12,6 +12,7 @@ import type { Viewport } from "@xyflow/react";
 import type { BoardNode } from "./node-types";
 import { validFurnace } from "../machines/furnace/furnace";
 import { CAULDRON_ITEM, validCauldronFill } from "../containers/cauldron/cauldron";
+import { VENDING_ITEM, validVendingSlots } from "../machines/vending/vending";
 import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-rack";
 import { DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
@@ -232,6 +233,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&
+              (n.data.vendingSlots === undefined || (n.data.machineItemId === VENDING_ITEM && validVendingSlots(n.data.vendingSlots))) &&
               (n.data.dryingRack === undefined || (isDryingRack(n.data.machineItemId) && validDryingRack(n.data.dryingRack))) &&
               (n.data.caster === undefined || (["table", "basin"].includes(smelteryKind(n.data.machineItemId) ?? "") && validCastingState(n.data.caster))) &&
               (n.data.blastCoilId === undefined || (n.data.machineItemId === EBF_ITEM &&
@@ -360,6 +362,9 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
         } } };
       }) };
     }
+    value = { ...value, nodes: value.nodes.map((node) => node.type === "machine" &&
+      node.data.machineItemId === VENDING_ITEM && !node.data.installedStructure && !node.data.pendingConstruction
+      ? { ...node, data: { ...node.data, pendingConstruction: true as const } } : node) };
     // Legacy saves omitted the entire furnace state. Restore ports before callers validate wires.
     value = { ...value, nodes: value.nodes.map((node) => {
       if (node.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice ||

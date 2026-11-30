@@ -1,9 +1,52 @@
-import type { Inventory, Stack } from "../../../inventory/model";
+import { clickSlot, distribute, gather, sameItem, type Inventory, type Stack } from "../../../inventory/model";
 import type { IndexedResource } from "../../../items/types";
-import { putInto } from "../../containers/chests/chest-transfer";
+import { putInto, transferChestSlot } from "../../containers/chests/chest-transfer";
 import registry from "./trades.json";
 
 export const VENDING_ITEM = "gregtech:gt.blockmachines@2741";
+export const VENDING_CASING = "vendingmachine:casing";
+export const VENDING_ART = "/power-art/Vending_Machine.png";
+export type VendingSlots = { input: (Stack | null)[]; output: (Stack | null)[] };
+export type VendingArea = "bag" | keyof VendingSlots;
+export const EMPTY_VENDING_SLOTS: VendingSlots = { input: Array(8).fill(null), output: Array(8).fill(null) };
+export function validVendingSlots(value: unknown): value is VendingSlots {
+  const state = value as VendingSlots | undefined;
+  return !!state && [state.input, state.output].every((slots) =>
+    Array.isArray(slots) && slots.length === 8 && slots.every((slot) => slot === null ||
+      (slot?.resource?.kind === "item" && typeof slot.resource.id === "string" &&
+        Number.isInteger(slot.count) && slot.count > 0 && slot.count <= 64)));
+}
+
+export function vendingSlotAction(state: VendingSlots, bag: Inventory, area: VendingArea, indices: number[],
+  mode: "click" | "shift" | "drag" | "gather", right: boolean) {
+  if (area !== "bag" && area !== "input" && area !== "output") return;
+  const slots = area === "bag" ? bag.slots : state[area];
+  if (!Array.isArray(indices) || !indices.length || indices.length > slots.length ||
+      new Set(indices).size !== indices.length ||
+      indices.some((index) => !Number.isInteger(index) || index < 0 || index >= slots.length)) return;
+  if (mode === "shift") {
+    const result = transferChestSlot(area === "output" ? state.output : state.input,
+      bag, area === "bag" ? "bag" : "chest", indices[0], right, true);
+    return { state: { ...state, [area === "output" ? "output" : "input"]: result.slots }, inventory: result.inventory };
+  }
+
+  const working = area === "bag" ? bag : { ...bag, slots };
+  let next: Inventory;
+  if (mode === "gather") next = gather(working);
+  else if (mode === "drag" && area !== "output") next = distribute(working, indices, right);
+  else if (mode === "click") {
+    if (area === "output" && bag.held) {
+      const slot = slots[indices[0]];
+      if (!slot || !sameItem(slot, bag.held) || bag.held.count >= 64) return;
+      const count = Math.min(right ? Math.ceil(slot.count / 2) : slot.count, 64 - bag.held.count);
+      const remainder = slots.slice();
+      remainder[indices[0]] = count === slot.count ? null : { ...slot, count: slot.count - count };
+      next = { ...working, slots: remainder, held: { ...bag.held, count: bag.held.count + count } };
+    } else next = clickSlot(working, indices[0], right);
+  } else return;
+  return area === "bag" ? { state, inventory: next }
+    : { state: { ...state, [area]: next.slots }, inventory: { ...bag, held: next.held } };
+}
 export const vendingCurrencies: Readonly<Record<string, IndexedResource>> = registry.currencies;
 export type Wallet = { balance: Record<string, number>; cooldowns: Record<string, number> };
 type Ingredient = Stack & { alternates?: string[] };
@@ -26,7 +69,12 @@ export function validVendingWallet(value: unknown): value is Wallet {
 const coinItems = new Map(Object.entries(vendingCurrencies).flatMap(([key, resource]) =>
   ["", "i", "ii", "iii", "iv"].map((suffix, i) => [resource.id + suffix, { key, value: 10 ** i }] as const)));
 
-export function vendingDeposit(bag: Inventory, index: number) {
+export function vendingDeposit(bag: Inventory, index: number): Inventory | undefined {
+  if (index === -1) {
+    let next = bag;
+    for (let slot = 0; slot < bag.slots.length; slot++) next = vendingDeposit(next, slot) ?? next;
+    return next !== bag ? next : undefined;
+  }
   if (!Number.isInteger(index) || index < 0 || index >= bag.slots.length) return;
   const stack = bag.slots[index];
   const coin = stack && !stack.resource.nbt && coinItems.get(stack.resource.id.toLowerCase());
@@ -57,7 +105,7 @@ export function vendingWithdraw(bag: Inventory, key: string) {
   return { ...bag, slots, vendingWallet: { ...wallet, balance: { ...wallet.balance, [key]: remaining } } };
 }
 
-export function vendingPurchase(bag: Inventory, id: string, completed: readonly string[], now = Date.now()) {
+export function vendingPurchase(state: VendingSlots, bag: Inventory, id: string, completed: readonly string[], now = Date.now()) {
   const trade = byId.get(id);
   if (!trade) return "交易不存在";
   if (!trade.quests.every((quest) => completed.includes(quest))) return "请先完成前置任务";
@@ -70,7 +118,7 @@ export function vendingPurchase(bag: Inventory, id: string, completed: readonly 
     balance[key] -= value;
   }
 
-  let slots = bag.slots.slice();
+  const slots = state.input.slice();
   const reserved = new Map<number, number>();
   for (const [requirements, consume] of [[trade.catalysts, false], [trade.inputs, true]] as const) {
     for (const need of requirements) {
@@ -90,14 +138,15 @@ export function vendingPurchase(bag: Inventory, id: string, completed: readonly 
         else reserved.set(i, (reserved.get(i) ?? 0) + amount);
         remaining -= amount;
       }
-      if (remaining) return "背包材料不足";
+      if (remaining) return "输入槽材料不足";
     }
   }
+  let outputSlots = state.output;
   for (const output of trade.outputs) {
-    const result = putInto(slots, output);
-    if (result.rest) return "背包空间不足";
-    slots = result.slots;
+    const result = putInto(outputSlots, output);
+    if (result.rest) return "输出槽空间不足";
+    outputSlots = result.slots;
   }
   const cooldowns = trade.cooldown ? { ...wallet.cooldowns, [trade.group]: now + trade.cooldown * 1000 } : wallet.cooldowns;
-  return { ...bag, slots, vendingWallet: { balance, cooldowns } };
+  return { state: { input: slots, output: outputSlots }, inventory: { ...bag, vendingWallet: { balance, cooldowns } } };
 }
