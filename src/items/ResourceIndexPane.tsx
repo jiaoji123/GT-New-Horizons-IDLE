@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { NeiSearchField, NeiSlots, VirtualResourceResultList } from "./ResourceListParts";
 import { type IndexedResource } from "./types";
 import { loadHistory } from "./history";
+import { useStackDisplay } from "../inventory/useStackDisplay";
 import "./resources.css";
 import { getUiScale } from "../original/ui-scale";
 import { openRecipeBrowser } from "../recipes/browser/browser-state";
@@ -104,6 +105,7 @@ function ResourceIndexPaneInner({
   const [error, setError] = useState<string>();
   const [retry, setRetry] = useState(0);
   const [recent, setRecent] = useState(loadHistory);
+  const displayRecent = useStackDisplay(recent.map((resource) => ({ resource, count: 1 })));
   const recentRef = useRef<HTMLDivElement>(null);
   // Focus can scroll an overflow-hidden shelf; a new lookup must reveal its first entry again.
   useLayoutEffect(() => {
@@ -275,7 +277,7 @@ function ResourceIndexPaneInner({
         {recent.length > 0 && (
           <div ref={recentRef} className="nei-recent" role="listbox" aria-label="最近查看的物品">
             <NeiSlots
-              resources={resourceKind ? recent.filter((resource) => resource.kind === resourceKind) : recent}
+              resources={recent.filter((resource) => !resourceKind || resource.kind === resourceKind).map(displayRecent)}
               activeResource={selected}
               onBrowse={browse}
               hint="最近查看"

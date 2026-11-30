@@ -19,7 +19,15 @@ export function loadHistory(): IndexedResource[] {
   }
 }
 export function remember(history: IndexedResource[], resource: IndexedResource) {
-  const next = [resource, ...history.filter((r) => slotKey(r) !== slotKey(resource))].slice(0, 24);
+  const key = slotKey(resource);
+  const previous = history.find((r) => slotKey(r) === key && r.nbt === resource.nbt);
+  const entry = previous ? {
+    ...resource,
+    iconPath: resource.iconPath || previous.iconPath,
+    displayName: resource.displayName || previous.displayName,
+    translatedName: resource.translatedName || previous.translatedName,
+  } : resource;
+  const next = [entry, ...history.filter((r) => slotKey(r) !== key)].slice(0, 24);
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
