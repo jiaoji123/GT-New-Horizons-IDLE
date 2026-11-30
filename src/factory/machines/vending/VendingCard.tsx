@@ -54,6 +54,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   const lastPickup = useRef<{ area: VendingArea; index: number; time: number } | undefined>(undefined);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [tip, setTip] = useState<McTipLine[]>();
+  const [hoveredTrade, setHoveredTrade] = useState<(typeof vendingTrades)[number]>();
   const guest = useContext(LanGuestActions);
   const { inventory } = useInventory();
   const { completed } = useQuestProgress();
@@ -68,18 +69,21 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   const search = query.trim().toLowerCase();
   const balance = inventory.vendingWallet?.balance;
   const tab = category === "favourites" && !favourites.length ? "all" : category;
-  const goods = useMemo(() => {
+  const { goods, unavailable } = useMemo(() => {
     const saved = new Set(favourites);
     const rows = vendingTrades.filter((trade) =>
       (tab === "all" || (tab === "favourites" ? saved.has(trade.id) : trade.category === tab)) &&
       (!search || trade.outputs.some(({ resource }) =>
         [resourceLabel(resource), resource.id, resource.displayName].some((text) => text?.toLowerCase().includes(search)))));
+    const unavailable = new Map<string, string>();
     const ranks = new Map(rows.map((trade) => {
+      const result = vendingPurchase(slots, inventory, trade.id, completed, now);
+      if (typeof result === "string") unavailable.set(trade.id, result);
       const locked = trade.quests.some((quest) => !unlocked.has(quest));
-      const tradeable = !locked && typeof vendingPurchase(slots, inventory, trade.id, completed, now) !== "string";
+      const tradeable = typeof result !== "string";
       return [trade.id, locked ? 5 : tradeable ? trade.cooldown ? 2 : 1 : trade.cooldown ? 3 : 4] as const;
     }));
-    return rows.sort((a, b) => {
+    rows.sort((a, b) => {
       const favourite = Number(saved.has(b.id)) - Number(saved.has(a.id));
       if (favourite) return favourite;
       const first = firstItem(a), second = firstItem(b);
@@ -92,6 +96,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
         Math.max(0, (cooldowns?.[b.group] ?? 0) - now) - Math.max(0, (cooldowns?.[a.group] ?? 0) - now) ||
         first.id.split("@")[0].localeCompare(second.id.split("@")[0], "en") || meta(first.id) - meta(second.id);
     });
+    return { goods: rows, unavailable };
   }, [tab, search, favourites, sort, unlocked, completed, slots, inventory, now]);
   useEffect(() => {
     try { localStorage.setItem(preferencesKey, JSON.stringify(preferences)); } catch { /* Keep preferences for this window. */ }
@@ -197,6 +202,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     const seconds = Math.max(0, Math.ceil(((inventory.vendingWallet?.cooldowns[entry.group] ?? 0) - Date.now()) / 1000));
     const locked = entry.quests.filter((quest) => !unlocked.has(quest));
     const label = (stack: Stack) => stack.count + " × " + resourceLabel(stack.resource);
+    const reason = unavailable.get(entry.id);
     return [
       ...entry.outputs.map((stack) => ({ text: label(stack), tone: "name" as const })),
       { text: "需要", tone: "hint" },
@@ -205,6 +211,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
       ...entry.inputs.map((stack) => ({ text: label(stack) })),
       ...entry.catalysts.map((stack) => ({ text: label(stack) + "（不消耗）" })),
       ...locked.map((quest) => ({ text: "未完成 · " + (questIndex?.[quest]?.title ?? "前置任务") })),
+      ...(reason && !locked.length ? [{ text: reason, tone: "hint" as const }] : []),
       { text: "按住 Shift 键点击购买", tone: "hint" },
       { text: "Ctrl+点击以收藏/取消收藏", tone: "hint" },
       ...(entry.cooldown ? [{ text: seconds ? "冷却剩余 " + seconds + " 秒" : "剩余交易次数 1 / 1" },
@@ -233,6 +240,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     setMessage("");
   }
 
+  const visibleTip = hoveredTrade && goods.includes(hoveredTrade) ? tradeTip(hoveredTrade) : tip;
   return createPortal(<dialog ref={ref} className="vending-dialog ui-zoom" aria-label="自动售货机"
     onPointerMove={(event) => setPointer({ x: event.clientX, y: event.clientY })}
     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
@@ -265,10 +273,11 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
           {goods.map((entry) => {
             const output = entry.outputs[0];
             const name = resourceLabel(output.resource);
-            const locked = entry.quests.some((quest) => !unlocked.has(quest));
+            const reason = unavailable.get(entry.id);
             return <button key={entry.id} type="button" className="vending-good"
-              aria-pressed={favourites.includes(entry.id)} data-locked={locked || undefined} aria-label={name + (locked ? " · 未解锁" : "")}
-              onPointerEnter={() => setTip(tradeTip(entry))} onPointerLeave={() => setTip(undefined)}
+              aria-pressed={favourites.includes(entry.id)} data-unavailable={!!reason || undefined}
+              aria-label={reason ? name + " · " + reason : name + " · 可购买"}
+              onPointerEnter={() => setHoveredTrade(entry)} onPointerLeave={() => setHoveredTrade(undefined)}
               onClick={(event) => {
                 if (event.ctrlKey) setPreferences({ ...preferences, favourites: favourites.includes(entry.id)
                   ? favourites.filter((id) => id !== entry.id) : [...favourites, entry.id] });
@@ -349,10 +358,10 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
         {message && <p className="vending-status" role="status">{message}</p>}
       </section>
     </div>
-    {!!tip?.length && !inventory.held && <div className="mc-tip vending-pointer-tip"
+    {!!visibleTip?.length && !inventory.held && <div className="mc-tip vending-pointer-tip"
       style={{ left: Math.max(4, Math.min(pointer.x / getUiScale() + 12, window.innerWidth / getUiScale() - 290)),
         top: Math.max(4, Math.min(pointer.y / getUiScale() + 12, window.innerHeight / getUiScale() - 160)) }}>
-      <McTipLines lines={tip} />
+      <McTipLines lines={visibleTip} />
     </div>}
     {inventory.held && <div className="vending-pointer-tip vending-held" aria-hidden
       style={{ left: pointer.x / getUiScale() + 8, top: pointer.y / getUiScale() + 8 }}>

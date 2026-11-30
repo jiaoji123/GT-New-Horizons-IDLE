@@ -133,12 +133,12 @@
   transform: translate(-50%, -50%);
   image-rendering: pixelated;
 }
-.vending-good[data-locked] {
+.vending-good[data-unavailable] {
   background: #232428;
   border-color: #4a4c52;
   color: #a1a4ae;
 }
-.vending-good[data-locked] img { opacity: .55; }
+.vending-good[data-unavailable] img { opacity: .55; }
 .vending-dialog button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #22c1dc; }
 .vending-good .vending-favourite {
   position: absolute;
