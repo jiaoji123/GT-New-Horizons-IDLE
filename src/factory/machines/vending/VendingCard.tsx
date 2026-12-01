@@ -53,6 +53,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   const { getNode, updateNodeData } = useReactFlow<MachineNode>();
   const drag = useRef<{ area: VendingArea; indices: number[]; pointer: number; right: boolean } | undefined>(undefined);
   const quickMove = useRef<{ pointer: number; visited: Set<string> } | undefined>(undefined);
+  const lastOutputPickup = useRef<{ index: number; time: number; x: number; y: number }>();
   const lastPickup = useRef<{ area: VendingArea; index: number; time: number } | undefined>(undefined);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [tip, setTip] = useState<McTipLine[]>();
@@ -159,7 +160,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
       drag.current = undefined;
       applySlot(current.area, current.indices, current.indices.length > 1 ? "drag" : "click", current.right);
     };
-    const cancel = () => { drag.current = undefined; lastPickup.current = undefined; quickMove.current = undefined; };
+    const cancel = () => { drag.current = undefined; lastPickup.current = undefined; lastOutputPickup.current = undefined; quickMove.current = undefined; };
     window.addEventListener("pointerup", finish);
     window.addEventListener("pointercancel", cancel);
     window.addEventListener("blur", cancel);
@@ -183,6 +184,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
       onPointerDown={(event) => {
         if (!event.isPrimary || (event.button !== 0 && event.button !== 2)) return;
         event.preventDefault();
+        lastOutputPickup.current = undefined;
         const right = event.button === 2;
         const previous = lastPickup.current;
         lastPickup.current = undefined;
@@ -407,6 +409,32 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
           </button>
         </div>
         <div className="cc-pic vending-dispenser" role="group" aria-label="出货口"
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            const item = (event.target as Element).closest<HTMLElement>("[data-vending-output-index]");
+            const index = item ? Number(item.dataset.vendingOutputIndex) : undefined;
+            const previous = lastOutputPickup.current;
+            lastOutputPickup.current = undefined;
+            if (event.shiftKey) {
+              event.preventDefault();
+              quickMove.current = { pointer: event.pointerId, visited: new Set(index === undefined ? [] : ["output:" + index]) };
+              if (index !== undefined) applySlot("output", [index], "shift");
+              return;
+            }
+            const time = performance.now();
+            if (previous && time - previous.time < 350 &&
+                Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 8) {
+              event.preventDefault();
+              applySlot("output", [previous.index], "gather");
+              return;
+            }
+            if (index === undefined) return;
+            event.preventDefault();
+            if (!getInventory().held) {
+              lastOutputPickup.current = { index, time, x: event.clientX, y: event.clientY };
+            }
+            applySlot("output", [index], "click");
+          }}
           onContextMenu={(event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -427,10 +455,22 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             return <button key={index + ":" + (dropSequence[index]?.sequence ?? 0)} type="button"
               className={dropSequence[index] ? "vending-output-item vending-output-drop" : "vending-output-item"}
               aria-label={label}
+              data-vending-output-index={index}
               style={{ left: left + "%", animationDelay: dropSequence[index] ? dropSequence[index].delay + "ms" : undefined, bottom: `calc((100% - var(--vending-output-item-size)) * ${layer / (outputLayers - 1)})` }}
-              onPointerEnter={() => setTip(inventoryTipLines(stack, resource))}
+              onPointerEnter={(event) => {
+                const sweep = quickMove.current;
+                const key = "output:" + index;
+                if (sweep?.pointer === event.pointerId && event.shiftKey && (event.buttons & 1) && !sweep.visited.has(key)) {
+                  sweep.visited.add(key);
+                  applySlot("output", [index], "shift");
+                  return;
+                }
+                setTip(inventoryTipLines(stack, resource));
+              }}
               onPointerLeave={() => setTip(undefined)}
-              onClick={(event) => applySlot("output", [index], event.shiftKey ? "shift" : "click")}>
+              onClick={(event) => {
+                if (!event.detail) applySlot("output", [index], event.shiftKey ? "shift" : "click");
+              }}>
               <span className="vending-output-art">
                 <ResourceArt resource={resource} iconPixelSize={34} showBeforeFit />
                 <span className="vending-output-count">{stack.count}</span>
