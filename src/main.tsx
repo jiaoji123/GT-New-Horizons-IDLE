@@ -5,10 +5,10 @@ import { LanGuest } from "./lan/LanGuest";
 import { PerformanceMonitorRoot } from "./performance/PerformanceMonitor";
 import "@xyflow/react/dist/style.css";
 import "./style.css";
-import { handleTextSelectAll } from "./app/text-selection";
+import { installTextSelectionGuards } from "./app/text-selection";
 
-window.addEventListener("keydown", handleTextSelectAll, true);
-import.meta.hot?.dispose(() => window.removeEventListener("keydown", handleTextSelectAll, true));
+const removeTextSelectionGuards = installTextSelectionGuards();
+import.meta.hot?.dispose(removeTextSelectionGuards);
 import { restoreUiScale } from "./original/ui-scale";
 // React's development measurements enter Chrome's User Timing timeline on every render.
 if (import.meta.env.DEV) {
