@@ -42,6 +42,16 @@ function readPreferences(): { favourites: string[]; sort: "smart" | "alphabet"; 
   }
 }
 const outputLayers = 12;
+const walletSuffixes = ["", "K", "M", "B", "T", "Q"];
+
+function formatWalletBalance(balance: number) {
+  let tier = 0;
+  while (balance >= 1000 && tier < walletSuffixes.length - 1) {
+    balance /= 1000;
+    tier += 1;
+  }
+  return Math.trunc(balance) + walletSuffixes[tier];
+}
 const currencyOrder = ["adventure", "cook", "forestry", "technician", "bees", "darkWizard", "smith", "witch",
   "blood", "farmer", "space", "chemist", "flower", "survivor"];
 const firstItem = (trade: (typeof vendingTrades)[number]) => trade.outputs[0].resource;
@@ -366,7 +376,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
               onClick={(event) => { if (event.shiftKey && balance?.[key]) { eject("coins", key); } }}>
               <img className="vending-coin-icon" src={"/vending-icons/coin-" + key + ".png"} alt="" />
             </button>
-            <span className="vending-balance">{(balance?.[key] ?? 0).toLocaleString()}</span>
+            <span className="vending-balance">{formatWalletBalance(balance?.[key] ?? 0)}</span>
           </div>)}
           <div className="vending-wallet-actions">
             <button type="button" className="vending-icon-button" onClick={deposit} {...buttonTip("存入背包钱币")}>
