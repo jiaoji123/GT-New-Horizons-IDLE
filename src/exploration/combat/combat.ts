@@ -57,7 +57,7 @@ export function chunkMonsters(world: Expedition, chunk: Chunk) {
   });
 }
 
-export function strikeMonster(world: Expedition, target: ReturnType<typeof chunkMonsters>[number]) {
+export function strikeMonster(world: Expedition, target: ReturnType<typeof chunkMonsters>[number], debug = false) {
   const chunk = world.position;
   const key = chunkKey(chunk);
   const prefix = `mob/${target.index}/`;
@@ -80,7 +80,7 @@ export function strikeMonster(world: Expedition, target: ReturnType<typeof chunk
   const effects = retaliates ? Number(has("燃烧")) + Number(has("凋零")) + Number(has("窒息")) +
     Number(has("剧毒") && state.hp > 1) + Number(has("炼金") && round % 3 === 0) +
     2 * Number(has("雷暴") && round % 4 === 0) + Number(has("冲刺") && round % 2 === 0) : 0;
-  const damage = normalHit + effects + (has("复仇") ? hit * .5 : 0);
+  const damage = debug ? 0 : normalHit + effects + (has("复仇") ? hit * .5 : 0);
   const died = damage >= state.hp;
   const clear = killed || exploded;
   if (clear) {
@@ -99,9 +99,9 @@ export function strikeMonster(world: Expedition, target: ReturnType<typeof chunk
     return count ? [{ id, count }] : [];
   }) : [];
   const xp = killed ? target.xp + (target.rank ? 25 : 0) : 0;
-  let next = spendEnergy({ ...world, chunks: { ...world.chunks, [key]: data },
-    survival: { ...state, xp: Math.min(1_000_000_000, state.xp + xp) } },
-    1 + Number(retaliates && has("饥饿")) + Number(retaliates && has("蛛网") && round % 3 === 0));
+  let next: Expedition = { ...world, chunks: { ...world.chunks, [key]: data },
+    survival: { ...state, xp: Math.min(1_000_000_000, state.xp + xp) } };
+  if (!debug) next = spendEnergy(next, 1 + Number(retaliates && has("饥饿")) + Number(retaliates && has("蛛网") && round % 3 === 0));
   if (damage) next = hurtCharacter(next, damage);
   return { world: next, loot, killed, exploded, died, xp, hit, damage };
 }

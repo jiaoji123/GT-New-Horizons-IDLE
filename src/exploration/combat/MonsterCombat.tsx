@@ -1,3 +1,4 @@
+import { isDebugMode } from "../../factory/board/debug-mode";
 import { useEffect, useRef, useState } from "react";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import { putInto } from "../../factory/containers/chests/chest-transfer";
@@ -79,20 +80,22 @@ export function MonsterCombat({ world, chunk, onMessage, onStart, onDeath }: {
         return;
       }
       try {
-        let result = strikeMonster(current, mob);
+        const debug = isDebugMode();
+        let result = strikeMonster(current, mob, debug);
         const drops = await Promise.all(result.loot.map(async (loot) => ({
           count: loot.count, resource: await loadItemResource(loot.id),
         })));
         if (controller.signal.aborted) return;
         const latest = getInventory();
         const currentWorld = latest.expedition;
-        if (currentWorld !== current) {
+        const latestDebug = isDebugMode();
+        if (currentWorld !== current || latestDebug !== debug) {
           if (!currentWorld || currentWorld.seed !== current.seed || currentWorld.position !== current.position ||
             currentWorld.chunks !== current.chunks || currentWorld.gear !== current.gear) {
             stop();
             return;
           }
-          result = strikeMonster(currentWorld, mob);
+          result = strikeMonster(currentWorld, mob, latestDebug);
         }
         let slots = latest.slots;
         for (const drop of drops) {

@@ -1,3 +1,4 @@
+import { isDebugMode } from "../../factory/board/debug-mode";
 import { useEffect, useRef, useState } from "react";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import { putInto } from "../../factory/containers/chests/chest-transfer";
@@ -62,10 +63,12 @@ export function AnimalGathering({ world, chunk, onMessage, onStartHunt, onDeath 
         const damageKey = animalDamageKey(id, individual);
         const remaining = animal.health - hit;
         update[damageKey] = Math.round((animal.maxHealth - remaining) * 100);
-        const damage = armoredDamage(animal.attack, player.defense);
+        const debug = isDebugMode();
+        const damage = debug ? 0 : armoredDamage(animal.attack, player.defense);
         const died = damage >= survivalOf(current).hp;
         const bag = getInventory();
-        const spent = spendEnergy({ ...current, chunks: { ...current.chunks, [key]: update } });
+        const afterHit = { ...current, chunks: { ...current.chunks, [key]: update } };
+        const spent = debug ? afterHit : spendEnergy(afterHit);
         setInventory({ ...bag, expedition: damage ? hurtCharacter(spent, damage) : spent });
         if (died) {
           onDeath();
@@ -118,10 +121,12 @@ export function AnimalGathering({ world, chunk, onMessage, onStartHunt, onDeath 
       }
       const survival = survivalOf(latest);
       const xp = action === "kill" ? 1 + Math.floor(randomAt(latest.seed, chunk.x, chunk.z, 12700 + individual) * 3) : 0;
-      setInventory({ ...bag, slots, expedition: spendEnergy({ ...latest,
+      const afterAction = { ...latest,
         survival: { ...survival, xp: Math.min(1_000_000_000, survival.xp + xp) },
         chunks: { ...latest.chunks, [key]: update },
-      }) });
+      };
+      const expedition = action === "kill" && isDebugMode() ? afterAction : spendEnergy(afterAction);
+      setInventory({ ...bag, slots, expedition });
       if (action === "kill" && getInventory().expedition?.chunks[key] === update) {
         recordQuestKill(animalQuestIds[id]);
         onMessage(`击杀${group.name}，获得 ${xp} XP。${stacks.length ? "" : "没有掉落物。"}`);
