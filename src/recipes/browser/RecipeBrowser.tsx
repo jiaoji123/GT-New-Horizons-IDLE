@@ -768,7 +768,7 @@ function BrowserWindow() {
               &gt;
             </button>
           </div>
-          <div className="nrw-row">
+          <div className="nrw-row nrw-pagination">
             <button className="nei-btn" disabled={pageCount < 2} onClick={() => turn(-1)}>
               &lt;
             </button>
@@ -793,7 +793,7 @@ function BrowserWindow() {
                   value={query.query}
                   onChange={(e) => patchBrowserQuery({ query: e.target.value })}
                   aria-label="筛选配方名称"
-                  placeholder="中文、英文或拼音"
+                  placeholder="Filter by name..."
                 />
               </label>
             )}

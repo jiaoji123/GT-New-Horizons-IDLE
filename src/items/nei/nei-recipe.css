@@ -179,7 +179,22 @@
   color: var(--nrw-dim);
   text-shadow: none;
 }
-/* The recipe filter, NEI's magnifier and the field it opens in the page row. */
+/* The filter opens beside the magnifier while the page number stays centered on the row. */
+.nrw-pagination {
+  position: relative;
+}
+.nrw-pagination .nrw-band > .nrw-text {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.nrw-pagination .nrw-find {
+  position: absolute;
+  left: 46px;
+  width: clamp(0px, calc(50% - 104px), 170px);
+}
 .nrw-find {
   display: flex;
   align-items: center;
