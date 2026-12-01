@@ -12,6 +12,9 @@ function handleTextSelectAll(event: KeyboardEvent) {
 }
 
 function preventNativeSelection(event: Event) {
+  // Game drag sources declare draggable explicitly. Images and links can drag by browser default.
+  if (event.type === "dragstart" && event.target instanceof HTMLElement &&
+      event.target.getAttribute("draggable") === "true") return;
   if (isEditableKeyboardTarget(event.target)) return;
   if (event.target instanceof Element && event.target.closest("[data-copyable-text]")) return;
   event.preventDefault();
