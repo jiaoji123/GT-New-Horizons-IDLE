@@ -1,5 +1,8 @@
 import { tinkersPartName } from "../recipes/tinkers/assembly";
 import { fortuneLevel, fortuneName } from "./fortune";
+import supplementalNames from "./supplemental-item-names.json";
+
+const supplementalItemNames: Readonly<Record<string, string | undefined>> = supplementalNames;
 
 export interface IndexedResource {
   kind: string;
@@ -17,7 +20,8 @@ export interface IndexedResource {
 export const resourceLabel = (r: IndexedResource) => {
   const indexedName = r.translatedName || r.displayName;
   const name = indexedName && indexedName !== r.id && !/未知|\bunknown\b/i.test(indexedName)
-    ? indexedName : tinkersPartName(r) ?? indexedName ?? r.id;
+    ? indexedName : (r.kind === "item" ? supplementalItemNames[r.id.toLowerCase()] : undefined)
+      ?? tinkersPartName(r) ?? indexedName ?? r.id;
   const enchantment = fortuneName(fortuneLevel(r));
   return enchantment ? name + " (" + enchantment + ")" : name;
 };
