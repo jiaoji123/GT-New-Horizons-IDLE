@@ -793,7 +793,7 @@ function BrowserWindow() {
                   value={query.query}
                   onChange={(e) => patchBrowserQuery({ query: e.target.value })}
                   aria-label="筛选配方名称"
-                  placeholder="Filter by name..."
+                  placeholder="按名称筛选…"
                 />
               </label>
             )}
