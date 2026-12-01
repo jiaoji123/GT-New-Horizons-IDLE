@@ -65,6 +65,7 @@ type HarvestJob = {
   count: number;
   bucket?: boolean;
   resin?: boolean;
+  meteoriteAction?: "mine" | "break";
   pool: IndexedResource[];
   extra?: IndexedResource;
   plantProduce?: IndexedResource;
@@ -306,6 +307,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   useEffect(() => {
     if (!job) return;
     started.current = performance.now();
+    if (progress.current) progress.current.value = 0;
     const timer = window.setInterval(() => {
       const elapsed = performance.now() - started.current;
       if (progress.current) progress.current.value = Math.min(100, elapsed / job.period * 100);
@@ -313,6 +315,18 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       const bag = getInventory();
       const current = bag.expedition;
       const key = chunkKey(job.chunk);
+      if (job.meteoriteAction) {
+        setJob(undefined);
+        if (!current || current.seed !== job.seed || chunkKey(current.position) !== key ||
+            toolSignature(current.gear) !== job.tools) return;
+        const result = collectMeteorite(bag, job.chunk, job.meteoriteAction);
+        if (typeof result === "string") setMessage(result);
+        else {
+          setInventory(result.inventory);
+          setMessage(result.message);
+        }
+        return;
+      }
       const id = job.key;
       const entry = current && availableResources(current, job.chunk, job.category).find((entry) => entry.key === id);
       const plant = job.plantProduce && entry && "plantKey" in entry ? entry : undefined;
@@ -415,6 +429,19 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const meteorite = open && world && visited && detailTab === "structures" ? meteoriteAt(world.seed, selected) : undefined;
   const meteoriteStock = meteorite && meteoriteSupplies(meteorite.stoneCount, world?.chunks[chunkKey(selected)]);
   const takeMeteorite = (action: "claim" | "break" | "mine") => {
+    if (!world || !here) return;
+    if (action !== "claim") {
+      if (action === "mine" && !tool) return;
+      const resource = action === "mine" ? meteoriteStone : meteoriteChest;
+      stop();
+      setMessage("");
+      setJob({
+        category: "ore", key: resource.id, chunk: selected, seed: world.seed,
+        tools: toolSignature(world.gear), resource, period: action === "mine" && tool ? 12_000 / tool.speed : 1000,
+        count: 1, pool: [], meteoriteAction: action,
+      });
+      return;
+    }
     const result = collectMeteorite(getInventory(), selected, action);
     if (typeof result === "string") setMessage(result);
     else {
@@ -540,7 +567,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                 <CharacterVitals world={world}>
                   <dt>所在区块</dt><dd>{world.position.x}, {world.position.z}</dd>
                   <dt>已探索区块</dt><dd>{Object.keys(world.chunks).length.toLocaleString()}</dd>
-                  <dt>当前行动</dt><dd>{job ? job.category === "ore" ? "采矿中" : "采集中" : "空闲"}</dd>
+                  <dt>当前行动</dt><dd>{job ? job.meteoriteAction === "break" ? "破坏箱子中" : job.category === "ore" ? "采矿中" : "采集中" : "空闲"}</dd>
                   <dt>采掘等级</dt><dd>{tool?.tier ?? "未装备"}</dd>
                   <dt>采掘速度</dt><dd>{tool?.speed ?? "未装备"}</dd>
                 </CharacterVitals>
@@ -609,9 +636,9 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                 </>}
             </div>
             {job && <div className="expedition-job">
-              <span><Pickaxe size={15} /> {resourceLabel(job.resource)}</span>
+              <span><Pickaxe size={15} /> {job.meteoriteAction === "break" ? "破坏 " : ""}{resourceLabel(job.resource)}</span>
               <progress ref={progress} max={100} aria-label="采集进度" />
-              <button type="button" onClick={stop}>停止采集</button>
+              <button type="button" onClick={stop}>{job.meteoriteAction === "break" ? "取消破坏" : "停止采集"}</button>
             </div>}
             {message && <p role="status">{message}</p>}
           </aside>

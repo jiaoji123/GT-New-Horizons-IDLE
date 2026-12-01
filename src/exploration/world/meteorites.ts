@@ -92,7 +92,7 @@ export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "claim" |
   if (action === "mine") {
     if (!stone) return "这里的陨石已采完。";
     if (!miningTool(equippedGatheringTool(world.gear, "pickaxe"))) return "请先装备镐。";
-    drops = [{ resource: meteoriteStone, count: Math.min(stone, 64) }];
+    drops = [{ resource: meteoriteStone, count: 1 }];
   } else {
     if (destroyed || (action === "claim" && claimed)) return "此陨石箱的战利品已领取。";
     drops = claimed ? [] : meteoriteLoot(world.seed, chunk);
