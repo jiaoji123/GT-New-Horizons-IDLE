@@ -1,12 +1,36 @@
 import { putInto } from "../../factory/containers/chests/chest-transfer";
 import type { Inventory, Stack } from "../../inventory/model";
-import { chunkKey, randomAt, type Chunk } from "./world";
+import { chineseResourceName } from "../../localization/resource-names";
+import { resourceLabel, type IndexedResource } from "../../items/types";
+import { chunkKey, equippedGatheringTool, miningTool, randomAt, type Chunk } from "./world";
 import lootTables from "./meteorite-loot.json";
 
 const regionBlocks = 707;
 const margin = Math.floor(regionBlocks / 10);
 const candidateWidth = regionBlocks - 2 * margin;
-export const meteoriteChestKey = "appliedenergistics2:meteorite-chest";
+const meteoriteChestKey = "appliedenergistics2:meteorite-chest";
+const destroyedKey = "appliedenergistics2:meteorite-chest-destroyed";
+
+function withChineseName(resource: IndexedResource): IndexedResource {
+  return { ...resource, translatedName: chineseResourceName(resource) };
+}
+
+export const meteoriteStone = withChineseName(lootTables[0].find((entry) => entry.resource.id === "appliedenergistics2:tile.blockskystone")!.resource);
+export const meteoriteChest = withChineseName({
+  id: "appliedenergistics2:tile.blockskychest",
+  kind: "item",
+  displayName: "Sky Stone Chest",
+  iconPath: "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sky_stone_chest-79bf0cb22ec2.png",
+  recipeCount: 2,
+});
+
+export function meteoriteSupplies(stoneCount: number, state: Record<string, number> = {}) {
+  return {
+    stone: Math.max(0, stoneCount - (state[meteoriteStone.id] ?? 0)),
+    claimed: !!state[meteoriteChestKey],
+    destroyed: !!state[destroyedKey],
+  };
+}
 
 export function meteoriteAt(seed: number, chunk: Chunk) {
   const regionX = Math.floor(chunk.x * 16 / regionBlocks);
@@ -15,7 +39,9 @@ export function meteoriteAt(seed: number, chunk: Chunk) {
   const x = regionX * regionBlocks + margin + Math.floor(randomAt(seed, regionX, regionZ, 16201) * candidateWidth);
   const z = regionZ * regionBlocks + margin + Math.floor(randomAt(seed, regionX, regionZ, 16202) * candidateWidth);
   if (Math.floor(x / 16) !== chunk.x || Math.floor(z / 16) !== chunk.z) return;
-  return { id: "appliedenergistics2:meteorite", name: "AE2 陨石", x, z };
+  const radius = 2 + randomAt(seed, regionX, regionZ, 16203) * 6;
+  const stoneCount = Math.round(4 * Math.PI * radius ** 3 / 3) - 1;
+  return { id: "appliedenergistics2:meteorite", name: "AE2 陨石", x, z, diameter: radius * 2, stoneCount };
 }
 
 function weighted<T>(entries: readonly T[], weight: (entry: T) => number, random: () => number): T {
@@ -31,34 +57,64 @@ export function meteoriteLoot(seed: number, chunk: Chunk): Stack[] {
   const table = weighted(lootTables, (entries) => entries.reduce((sum, entry) => sum + entry.weight, 0), random);
   const groups = new Map<number, typeof table>();
   for (const entry of table) {
+    if (entry.group === 1) continue;
     const group = groups.get(entry.group) ?? [];
     group.push(entry);
     groups.set(entry.group, group);
   }
+  const templateRoll = randomAt(seed, chunk.x, chunk.z, 16230);
+  const templateCount = templateRoll < 0.1 ? 4 : templateRoll < 0.6 ? 3 : 2;
+  const templates = lootTables.flatMap((entries) => entries.filter((entry) => entry.group === 1));
   const drops: Stack[] = [];
+  for (let index = 0; index < templateCount; index++) {
+    const choice = Math.floor(randomAt(seed, chunk.x, chunk.z, 16231 + index) * templates.length);
+    const [template] = templates.splice(choice, 1);
+    drops.push({ resource: withChineseName(template.resource), count: 1 });
+  }
   for (const entries of groups.values()) {
     const { resource, min, max } = entries.length === 1 ? entries[0] : weighted(entries, (entry) => entry.weight, random);
     const count = min + Math.floor(random() * (max - min + 1));
-    if (count > 0) drops.push({ resource, count });
+    if (count > 0) drops.push({ resource: withChineseName(resource), count });
   }
   return drops;
 }
 
-export function claimMeteoriteChest(bag: Inventory, chunk: Chunk) {
+export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "claim" | "break" | "mine") {
   const world = bag.expedition;
   const key = chunkKey(chunk);
   const chunkState = world?.chunks[key];
-  if (!world || !chunkState || chunkKey(world.position) !== key || !meteoriteAt(world.seed, chunk)) return;
-  if (chunkState[meteoriteChestKey]) return;
-  let slots = bag.slots;
-  for (const drop of meteoriteLoot(world.seed, chunk)) {
-    const added = putInto(slots, drop);
-    if (added.rest) return;
-    slots = added.slots;
+  const meteorite = world && meteoriteAt(world.seed, chunk);
+  if (!world || !chunkState || !meteorite || chunkKey(world.position) !== key) return "请先前往陨石所在区块。";
+  const { stone, claimed, destroyed } = meteoriteSupplies(meteorite.stoneCount, chunkState);
+  const nextState = { ...chunkState };
+  let drops: Stack[];
+
+  if (action === "mine") {
+    if (!stone) return "这里的陨石已采完。";
+    if (!miningTool(equippedGatheringTool(world.gear, "pickaxe"))) return "请先装备镐。";
+    drops = [{ resource: meteoriteStone, count: Math.min(stone, 64) }];
+  } else {
+    if (destroyed || (action === "claim" && claimed)) return "此陨石箱的战利品已领取。";
+    drops = claimed ? [] : meteoriteLoot(world.seed, chunk);
+    if (action === "break") {
+      drops.push({ resource: meteoriteChest, count: 1 });
+      nextState[destroyedKey] = 1;
+    }
+    nextState[meteoriteChestKey] = 1;
   }
+
+  let slots = bag.slots;
+  const received: Stack[] = [];
+  for (const drop of drops) {
+    const added = putInto(slots, drop);
+    const moved = drop.count - (added.rest?.count ?? 0);
+    if (added.rest && (action !== "mine" || moved === 0)) return "背包空间不足。";
+    slots = added.slots;
+    received.push({ ...drop, count: moved });
+  }
+  if (action === "mine") nextState[meteoriteStone.id] = (chunkState[meteoriteStone.id] ?? 0) + received[0].count;
   return {
-    ...bag, slots, expedition: {
-      ...world, chunks: { ...world.chunks, [key]: { ...chunkState, [meteoriteChestKey]: 1 } },
-    },
+    inventory: { ...bag, slots, expedition: { ...world, chunks: { ...world.chunks, [key]: nextState } } },
+    message: "已获得 " + received.map((drop) => resourceLabel(drop.resource) + " ×" + drop.count).join("、") + "。",
   };
 }

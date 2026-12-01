@@ -29,7 +29,7 @@ import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../s
 import { chunkOres } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
 import { lootDungeonAt } from "./world/structures";
-import { claimMeteoriteChest, meteoriteAt, meteoriteChestKey } from "./world/meteorites";
+import { collectMeteorite, meteoriteAt, meteoriteChest, meteoriteStone, meteoriteSupplies } from "./world/meteorites";
 import { LootGames, type LootGameKind } from "../loot-games/LootGamesButton";
 import { recordLootDungeonDiscovery } from "../quests/progress";
 import "./exploration.css";
@@ -413,7 +413,15 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const biome = world && knowsSelected ? chunkBiome(world, selected) : undefined;
   const dungeon = open && world && visited && detailTab === "structures" ? lootDungeonAt(world.seed, selected) : undefined;
   const meteorite = open && world && visited && detailTab === "structures" ? meteoriteAt(world.seed, selected) : undefined;
-  const meteoriteClaimed = !!world?.chunks[chunkKey(selected)]?.[meteoriteChestKey];
+  const meteoriteStock = meteorite && meteoriteSupplies(meteorite.stoneCount, world?.chunks[chunkKey(selected)]);
+  const takeMeteorite = (action: "claim" | "break" | "mine") => {
+    const result = collectMeteorite(getInventory(), selected, action);
+    if (typeof result === "string") setMessage(result);
+    else {
+      setInventory(result.inventory);
+      setMessage(result.message);
+    }
+  };
   const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected) : [];
 
   const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks")
@@ -556,18 +564,22 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                     : <p>暂无已适配的地表资源。</p>}
                 </> : detailTab === "structures" ? (
                   <>
-                  {meteorite && <div className="expedition-ore">
-                    <div>{meteorite.name} · 陨石箱</div>
-                    <button type="button" disabled={!here || meteoriteClaimed} onClick={() => {
-                      const result = claimMeteoriteChest(getInventory(), selected);
-                      if (result) {
-                        setInventory(result);
-                        setMessage("已领取陨石箱战利品。");
-                      } else {
-                        setMessage("背包空间不足，陨石箱战利品仍可领取。");
-                      }
-                    }}>{meteoriteClaimed ? "已领取" : "领取战利品"}</button>
-                  </div>}
+                  {meteorite && meteoriteStock && <>
+                    <h3>{meteorite.name} · 直径 {meteorite.diameter.toFixed(1)} 格</h3>
+                    <div className="expedition-ore">
+                      <div>{resourceLabel(meteoriteStone)}（陨石块） ×{meteoriteStock.stone}</div>
+                      <button type="button" disabled={!here || !meteoriteStock.stone || !tool}
+                        title={tool ? undefined : "请先装备镐"} onClick={() => takeMeteorite("mine")}>采集</button>
+                    </div>
+                    <div className="expedition-ore">
+                      <div>{resourceLabel(meteoriteChest)} ×{meteoriteStock.destroyed ? 0 : 1}</div>
+                      {!meteoriteStock.destroyed && <div className="expedition-ore-actions">
+                        <button type="button" disabled={!here || meteoriteStock.claimed}
+                          onClick={() => takeMeteorite("claim")}>{meteoriteStock.claimed ? "已领取" : "领取战利品"}</button>
+                        <button type="button" disabled={!here} onClick={() => takeMeteorite("break")}>破坏</button>
+                      </div>}
+                    </div>
+                  </>}
                   {dungeon && <div className="expedition-ore">
                     <div>{dungeon.name}</div>
                     <button type="button" disabled={!here} onClick={() => {

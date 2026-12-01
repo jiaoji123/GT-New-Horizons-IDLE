@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { lootDungeonAt } from "../world/structures";
-import { meteoriteAt } from "../world/meteorites";
+import { meteoriteAt, meteoriteChest, meteoriteStone, meteoriteSupplies } from "../world/meteorites";
 import { chunkAnimals } from "../animals/animals";
 import { chunkMonsters } from "../combat/combat";
 import { chunkGatherables } from "../gathering/chunk-gathering";
@@ -41,7 +41,16 @@ function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, 
   record("structures", "structures", () => {
     const dungeon = lootDungeonAt(world.seed, chunk);
     const meteorite = meteoriteAt(world.seed, chunk);
-    return [dungeon, meteorite].filter((structure) => structure !== undefined);
+    const found = dungeon ? [{ id: dungeon.id, name: dungeon.name, remaining: 1 }] : [];
+    if (meteorite) {
+      const stock = meteoriteSupplies(meteorite.stoneCount, world.chunks[chunkKey(chunk)]);
+      found.push(
+        { id: meteorite.id, name: meteorite.name, remaining: 1 },
+        { id: meteoriteStone.id, name: "陨石块", remaining: stock.stone },
+        { id: meteoriteChest.id, name: "陨石箱子", remaining: stock.destroyed ? 0 : 1 },
+      );
+    }
+    return found;
   });
   return [...matches.values()];
 }
