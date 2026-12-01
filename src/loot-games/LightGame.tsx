@@ -20,7 +20,7 @@ type Round = {
 };
 const initial: Round = { stage: 0, round: 0, sequence: [], position: 0, phase: "ready", attempts: 3, best: 0 };
 
-export function LightGame() {
+export function LightGame({ onFinish }: { onFinish?: (stages: number) => void }) {
   const [game, setGame] = useState(initial);
   const [frame, setFrame] = useState(-1);
   const { phase, sequence, stage } = game;
@@ -50,6 +50,7 @@ export function LightGame() {
     if (index !== sequence[game.position]) {
       const attempts = game.attempts - 1;
       setGame({ ...game, attempts, phase: attempts ? "retry" : "lost" });
+      if (!attempts) onFinish?.(game.best);
       return;
     }
     if (game.position + 1 < sequence.length) {
@@ -61,6 +62,7 @@ export function LightGame() {
     const best = Math.max(game.best, stageDone ? nextStage : stage);
     if (nextStage === FLASH_MS.length) {
       setGame({ ...game, phase: "won", best });
+      onFinish?.(best);
       return;
     }
     const nextSequence = stageDone && nextStage === 3
@@ -92,7 +94,7 @@ export function LightGame() {
           : phase === "lost" ? `挑战结束，最高通过 ${game.best} 关。`
           : phase === "won" ? "四关全部通过" : "点击开始挑战"}
       </p>
-      {(phase === "ready" || phase === "retry" || phase === "lost" || phase === "won") &&
+      {(phase === "ready" || phase === "retry" || (!onFinish && (phase === "lost" || phase === "won"))) &&
         <button type="button" onClick={() => start(phase === "retry")}>
           {phase === "retry" ? "重试" : phase === "ready" ? "开始" : "重新开始"}
         </button>}

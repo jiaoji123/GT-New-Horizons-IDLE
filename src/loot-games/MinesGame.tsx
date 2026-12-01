@@ -5,7 +5,7 @@ function emptyBoard() {
   return { mines: null as Set<number> | null, opened: new Set<number>(), marks: new Map<number, number>(), hit: -1 };
 }
 
-export function MinesGame() {
+export function MinesGame({ onFinish }: { onFinish?: (stages: number) => void }) {
   const [stage, setStage] = useState(0);
   const [attempts, setAttempts] = useState(3);
   const [board, setBoard] = useState(emptyBoard);
@@ -22,9 +22,12 @@ export function MinesGame() {
     if (mines.has(index)) {
       setBoard({ ...board, hit: index });
       setAttempts(attempts - 1);
+      if (attempts === 1) onFinish?.(stage);
       return;
     }
-    setBoard({ ...board, mines, opened: revealSafe(index, size, mines, board.opened, board.marks) });
+    const opened = revealSafe(index, size, mines, board.opened, board.marks);
+    setBoard({ ...board, mines, opened });
+    if (stage === MINE_STAGES.length - 1 && opened.size === size * size - count) onFinish?.(stage + 1);
   };
   const mark = (index: number) => {
     if (stopped || board.opened.has(index)) return;
@@ -73,9 +76,9 @@ export function MinesGame() {
         <div className="loot-actions">
           <span role="status">{finished ? "四关全部通过" : cleared ? "已清除全部安全格"
             : attempts ? "踩到地雷，可以重试本关。" : "挑战结束，重试次数已用完。"}</span>
-          <button type="button" onClick={continueGame}>
+          {(!onFinish || (!finished && attempts > 0)) && <button type="button" onClick={continueGame}>
             {finished || !attempts ? "重新开始" : cleared ? "下一关" : "重试"}
-          </button>
+          </button>}
         </div>
       )}
     </>

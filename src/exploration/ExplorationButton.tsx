@@ -29,6 +29,8 @@ import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../s
 import { chunkOres } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
 import { lootDungeonAt } from "./world/structures";
+import { dungeonResultKey, dungeonReward, dungeonRewardsKey } from "./world/dungeon-rewards";
+import type { Stack } from "../inventory/model";
 import { collectMeteorite, meteoriteAt, meteoriteChest, meteoriteMiningPeriod, meteoriteMiningTier, meteoriteStone, meteoriteSupplies } from "./world/meteorites";
 import { LootGames, type LootGameKind } from "../loot-games/LootGamesButton";
 import { recordLootDungeonDiscovery } from "../quests/progress";
@@ -86,14 +88,15 @@ function availableResources(world: Expedition, chunk: Chunk, category: ResourceC
 }
 
 const emptyCanvas: readonly BoardNode[] = [];
-export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, onResetMining }: {
+export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, onPlaceDungeonChest, onResetMining }: {
   canvasNodes?: readonly BoardNode[];
   onPlaceMining?: (vein: VeinState, title: string) => boolean;
+  onPlaceDungeonChest?: (prizes: readonly Stack[], title: string) => boolean;
   onResetMining?: (worldId: string | undefined) => void;
 } = {}) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"world" | "search">();
-  const [lootGame, setLootGame] = useState<LootGameKind>();
+  const [lootGame, setLootGame] = useState<{ game: LootGameKind; chunk: Chunk; seed: number; worldId?: string }>();
   const [detailTab, setDetailTab] = useState<DetailTab>("character");
   const tabId = useId();
   const [seedInput, setSeedInput] = useState("");
@@ -438,6 +441,53 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const here = world && chunkDistance(world.position, selected) === 0;
   const biome = world && knowsSelected ? chunkBiome(world, selected) : undefined;
   const dungeon = open && world && visited && detailTab === "structures" ? lootDungeonAt(world.seed, selected) : undefined;
+  const dungeonState = world?.chunks[chunkKey(selected)];
+  const dungeonStages = dungeonState?.[dungeonResultKey];
+  const dungeonTaken = dungeonState?.[dungeonRewardsKey] ?? 0;
+  function settleDungeon(stages: number) {
+    if (!lootGame) return;
+    const { chunk, seed, worldId } = lootGame;
+    const key = chunkKey(chunk);
+    setInventory((bag) => {
+      const current = bag.expedition;
+      const entry = current?.chunks[key];
+      if (!current || current.seed !== seed || current.miningId !== worldId || !entry ||
+          entry[dungeonResultKey] || !lootDungeonAt(seed, chunk)) return bag;
+      return { ...bag, expedition: { ...current, chunks: {
+        ...current.chunks, [key]: { ...entry, [dungeonResultKey]: stages + 1 },
+      } } };
+    });
+    setMessage(stages ? "奖励箱已出现在结构列表。" : "挑战结束，本次没有奖励箱。");
+  }
+
+  function takeDungeonReward(stage: number, push: boolean) {
+    const bag = getInventory();
+    const current = bag.expedition;
+    const key = chunkKey(selected);
+    const entry = current?.chunks[key];
+    const bit = 1 << (stage - 1);
+    if (!current || chunkKey(current.position) !== key || !entry ||
+        stage >= (entry[dungeonResultKey] ?? 0) || ((entry[dungeonRewardsKey] ?? 0) & bit)) return;
+    const prizes = dungeonReward(current.seed, selected, stage);
+    let slots = bag.slots;
+    if (push) {
+      if (!onPlaceDungeonChest?.(prizes, "小游戏奖励箱 · 第 " + stage + " 关")) {
+        setMessage("无法推送奖励箱，请先打开有空位的工厂画布。");
+        return;
+      }
+    } else {
+      for (const prize of prizes) {
+        const added = putInto(slots, prize);
+        if (added.rest) { setMessage("背包空间不足，奖励箱仍可领取。"); return; }
+        slots = added.slots;
+      }
+    }
+    setInventory({ ...bag, slots, expedition: { ...current, chunks: {
+      ...current.chunks, [key]: { ...entry, [dungeonRewardsKey]: (entry[dungeonRewardsKey] ?? 0) | bit },
+    } } });
+    setMessage(push ? "奖励箱已推送到画布。" : "已领取奖励箱战利品。");
+  }
+
   const meteorite = open && world && visited && detailTab === "structures" ? meteoriteAt(world.seed, selected) : undefined;
   const meteoriteStock = meteorite && meteoriteSupplies(meteorite.stoneCount, world?.chunks[chunkKey(selected)]);
   const takeMeteorite = (action: "claim" | "break" | "mine") => {
@@ -624,13 +674,26 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                   </>}
                   {dungeon && <div className="expedition-ore">
                     <div>{dungeon.name}</div>
-                    <button type="button" disabled={!here} onClick={() => {
+                    <button type="button" disabled={!here || dungeonStages !== undefined} onClick={() => {
                       if (!here) return;
                       stop();
                       recordLootDungeonDiscovery();
-                      setLootGame(dungeon.game);
-                    }}>探索</button>
+                      setLootGame({ game: dungeon.game, chunk: selected, seed: world.seed, worldId: world.miningId });
+                    }}>{dungeonStages === undefined ? "探索" : "已结算"}</button>
                   </div>}
+                  {dungeon && Array.from({ length: Math.max(0, (dungeonStages ?? 1) - 1) }, (_, index) => {
+                    const stage = index + 1;
+                    if (dungeonTaken & (1 << index)) return null;
+                    return <div className="expedition-ore" key={stage}>
+                      <div>小游戏奖励箱 · 第 {stage} 关</div>
+                      <div className="expedition-ore-actions">
+                        <button type="button" disabled={!here} onClick={() => takeDungeonReward(stage, false)}>领取战利品</button>
+                        <button type="button" disabled={!here || !onPlaceDungeonChest}
+                          title={onPlaceDungeonChest ? undefined : "请先打开工厂画布"}
+                          onClick={() => takeDungeonReward(stage, true)}>推送</button>
+                      </div>
+                    </div>;
+                  })}
                   {!dungeon && !meteorite && <p>未发现结构。</p>}
                   </>
                 ) : <>
@@ -674,6 +737,6 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
           }} />}
         </div>
       </section>, document.body)}
-    {open && lootGame && <LootGames fixedGame={lootGame} close={() => setLootGame(undefined)} />}
+    {open && lootGame && <LootGames fixedGame={lootGame.game} onFinish={settleDungeon} close={() => setLootGame(undefined)} />}
   </>;
 }

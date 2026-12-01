@@ -7,7 +7,7 @@ import "./loot-games.css";
 
 export type LootGameKind = "light" | "mines";
 
-export function LootGames({ close, fixedGame }: { close: () => void; fixedGame?: LootGameKind }) {
+export function LootGames({ close, fixedGame, onFinish }: { close: () => void; fixedGame?: LootGameKind; onFinish?: (stages: number) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setGame] = useState<LootGameKind>("light");
   const game = fixedGame ?? selected;
@@ -30,7 +30,7 @@ export function LootGames({ close, fixedGame }: { close: () => void; fixedGame?:
         <button type="button" aria-pressed={game === "mines"} onClick={() => setGame("mines")}>扫雷</button>
       </nav>}
       <section className="loot-content">
-        {game === "light" ? <LightGame /> : <MinesGame />}
+        {game === "light" ? <LightGame onFinish={onFinish} /> : <MinesGame onFinish={onFinish} />}
       </section>
     </dialog>,
     document.body,
