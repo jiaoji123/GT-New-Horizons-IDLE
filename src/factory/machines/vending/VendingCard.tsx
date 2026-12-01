@@ -41,6 +41,7 @@ function readPreferences(): { favourites: string[]; sort: "smart" | "alphabet"; 
     return { favourites: [], sort: "smart", hideCoins: false };
   }
 }
+const outputLayers = 12;
 const currencyOrder = ["adventure", "cook", "forestry", "technician", "bees", "darkWizard", "smith", "witch",
   "blood", "farmer", "space", "chemist", "flower", "survivor"];
 const firstItem = (trade: (typeof vendingTrades)[number]) => trade.outputs[0].resource;
@@ -293,7 +294,9 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     </header>
     <div className="vending-layout" data-hide-coins={hideCoins || undefined}>
       <nav aria-label="商品分类" className="vending-categories">
-        {(favourites.length ? [["favourites", "收藏"], ...categories] : categories).map(([key, label]) => <button key={key} type="button" title={label} aria-label={label}
+        {(favourites.length ? [["favourites", "收藏"], ...categories] : categories).map(([key, label]) => <button key={key} type="button" aria-label={label}
+          onPointerEnter={() => setTip([{ text: label, tone: "name" }])}
+          onPointerLeave={() => setTip(undefined)}
           data-favourite-tab={key === "favourites" || undefined} aria-pressed={tab === key} onClick={() => { setCategory(key); setMessage(""); }}>
           <img src={"/vending-icons/" + key + ".png"} alt="" onLoad={(event) => {
             const image = event.currentTarget;
@@ -397,12 +400,12 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             if (!stack) return null;
             const resource = display(stack.resource);
             const label = resourceLabel(resource) + " ×" + stack.count;
-            const layer = Math.floor(index / 4) % 6;
+            const layer = Math.floor(index / 4) % outputLayers;
             const left = 16 + (index % 4) * 20 + (layer % 2) * 8;
             return <button key={index + ":" + (dropSequence[index] ?? 0)} type="button"
               className={dropSequence[index] ? "vending-output-item vending-output-drop" : "vending-output-item"}
               aria-label={label}
-              style={{ left: left + "%", bottom: layer * 12 }}
+              style={{ left: left + "%", bottom: `calc((100% - var(--vending-output-item-size)) * ${layer / (outputLayers - 1)})` }}
               onPointerEnter={() => setTip(inventoryTipLines(stack, resource))}
               onPointerLeave={() => setTip(undefined)}
               onClick={(event) => applySlot("output", [index], event.shiftKey ? "shift" : "click")}>

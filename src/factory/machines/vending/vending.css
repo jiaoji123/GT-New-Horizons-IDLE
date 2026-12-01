@@ -199,6 +199,7 @@
   box-sizing: border-box;
 }
 .vending-trade .vending-dispenser {
+  --vending-output-item-size: 36px;
   width: 100%;
   flex: 0 0 174px;
   min-height: 0;
@@ -212,8 +213,8 @@
 }
 .vending-output-item {
   position: absolute;
-  width: 36px;
-  height: 36px;
+  width: var(--vending-output-item-size);
+  height: var(--vending-output-item-size);
   padding: 0;
   translate: -50% 0;
   overflow: visible;
