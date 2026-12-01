@@ -102,6 +102,13 @@ export function parseInventory(value: unknown): Inventory | null {
           world.seed > 0xffffffff || (world.worldgenVersion !== undefined && world.worldgenVersion !== 1 && world.worldgenVersion !== 2 && world.worldgenVersion !== 3) ||
           !validSurvival(world.survival) || (world.mapLit !== undefined && typeof world.mapLit !== "boolean") ||
           !validChunk(world.position) || !world.chunks || Array.isArray(world.chunks) ||
+          (world.structureChests !== undefined && (!world.structureChests || typeof world.structureChests !== "object" ||
+            Array.isArray(world.structureChests) || !Object.entries(world.structureChests).every(([key, slots]) => {
+              const [chunk, type] = key.split(":");
+              return key === chunk + ":" + type && Object.hasOwn(world.chunks, chunk) &&
+                (type === "meteorite" || /^[1-4]$/.test(type)) &&
+                Array.isArray(slots) && slots.length === (type === "meteorite" ? 36 : 27) && slots.every(valid);
+            }))) ||
           !Object.hasOwn(world.chunks, chunkKey(world.position)) ||
           Object.keys(world.chunks).length > MAX_VISITED_CHUNKS ||
           !Object.entries(world.chunks).every(([key, ores]) => {

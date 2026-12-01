@@ -6,7 +6,7 @@ import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from 
 import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel } from "../../../items/types";
 import { getInventory, setInventory, useInventory } from "../../../inventory/store";
-import { sortBackpack, sortStorageSlots, type Stack } from "../../../inventory/model";
+import { sortBackpack, sortStorageSlots, type Inventory, type Stack } from "../../../inventory/model";
 import { StorageSortIcon } from "../../../inventory/StorageSortIcon";
 import { InlineChest } from "./InlineChest";
 import { settleChestHand, transferChestSlot } from "./chest-transfer";
@@ -36,12 +36,13 @@ export type ChestNode = Node<
 const emptySlots = (count: number): Array<Stack | null> => Array(count).fill(null);
 type ChestClick = { area: "chest" | "bag"; slot: number; right: boolean; shift: boolean };
 
-function ChestWindow({
+export function ChestWindow({
   id,
   title,
   chestId,
   slots,
   onSlots,
+  onTransfer,
   onSort,
   onClose,
 }: {
@@ -50,6 +51,7 @@ function ChestWindow({
   chestId: string;
   slots: Array<Stack | null>;
   onSlots: (next: Array<Stack | null>) => void;
+  onTransfer?: (slots: Array<Stack | null>, inventory: Inventory) => void;
   onSort: () => void;
   onClose: () => void;
 }) {
@@ -62,7 +64,7 @@ function ChestWindow({
     { slots, inventory },
   ), [slots, inventory, pendingClicks]);
   const [localHeld, setHeld] = useState<Stack | null>(() => getInventory().held);
-  const held = guest ? preview.inventory.held : localHeld;
+  const held = guest ? preview.inventory.held : onTransfer ? inventory.held : localHeld;
   const displayResource = useStackDisplay([...preview.slots, ...preview.inventory.slots, held]);
   const [message, setMessage] = useState("");
   const [hover, setHover] = useState<Stack | null>(null);
@@ -74,8 +76,8 @@ function ChestWindow({
 
   useEffect(() => {
     // The chest window owns the cursor while it is open, so a stack already in hand is not hidden behind it.
-    if (!guest && getInventory().held) setInventory({ ...getInventory(), held: null });
-  }, [guest]);
+    if (!guest && !onTransfer && getInventory().held) setInventory({ ...getInventory(), held: null });
+  }, [guest, onTransfer]);
 
   useEffect(() => {
     const move = (event: PointerEvent) => setPointer({ x: event.clientX, y: event.clientY });
@@ -112,7 +114,12 @@ function ChestWindow({
       return;
     }
     const current = getInventory();
-    const next = transferChestSlot(slotsRef.current, { ...current, held }, area, index, right, shift, chest.patternOnly ? acceptsPattern : undefined);
+    const next = transferChestSlot(slotsRef.current, { ...current, held: onTransfer ? current.held : held }, area, index, right, shift, chest.patternOnly ? acceptsPattern : undefined);
+    if (onTransfer) {
+      slotsRef.current = next.slots;
+      onTransfer(next.slots, next.inventory);
+      return;
+    }
     if (next.slots !== slotsRef.current) {
       slotsRef.current = next.slots;
       onSlots(next.slots);
@@ -128,9 +135,13 @@ function ChestWindow({
     } else if (held) {
       const current = getInventory();
       const next = settleChestHand(slotsRef.current, { ...current, held }, chest.patternOnly ? acceptsPattern : undefined);
-      if (next.slots !== slotsRef.current) onSlots(next.slots);
-      if (next.inventory.slots !== current.slots) setInventory({ ...current, slots: next.inventory.slots });
-      setHeld(next.inventory.held);
+      if (onTransfer) {
+        onTransfer(next.slots, next.inventory);
+      } else {
+        if (next.slots !== slotsRef.current) onSlots(next.slots);
+        if (next.inventory.slots !== current.slots) setInventory({ ...current, slots: next.inventory.slots });
+        setHeld(next.inventory.held);
+      }
       if (next.inventory.held) {
         setMessage("背包和箱子都满了，请先放下手中的物品");
         return;

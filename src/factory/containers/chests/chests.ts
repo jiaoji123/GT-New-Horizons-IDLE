@@ -21,6 +21,14 @@ export const CHESTS: readonly ChestDefinition[] = [
     searchText: "箱子 chest 原版 27",
   },
   {
+    id: "chest:appliedenergistics2:tile.blockskychest",
+    itemId: "appliedenergistics2:tile.blockskychest",
+    label: "陨石箱子",
+    art: art("sky_stone_chest-79bf0cb22ec2.png"),
+    slots: 36,
+    searchText: "陨石箱子 AE2 sky stone chest 36",
+  },
+  {
     id: "chest:minecraft:trapped_chest",
     itemId: "minecraft:trapped_chest",
     label: "陷阱箱",

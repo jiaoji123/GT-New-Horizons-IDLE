@@ -9,7 +9,7 @@ import { putInto } from "../factory/containers/chests/chest-transfer";
 import { getInventory, setInventory, useInventory } from "../inventory/store";
 import { resourceLabel, type IndexedResource } from "../items/types";
 import { biomeHumidity, biomeTemperature, chunkBiome, chunkDistance, chunkKey, fitsEquipmentSlot, equippedGatheringSlot, equippedGatheringTool, toolSlots, MAX_VISITED_CHUNKS, randomAt,
-  isChunkRevealed, miningTool, newExpedition, origin, validChunk, type Chunk, type EquipmentSlot, type Expedition } from "./world/world";
+  isChunkRevealed, miningTool, newExpedition, origin, structureChestKey, validChunk, type Chunk, type EquipmentSlot, type Expedition } from "./world/world";
 import { ExpeditionSearch } from "./map/ExpeditionSearch";
 import { CharacterEquipment } from "./character/CharacterEquipment";
 import { ExpeditionMap } from "./map/ExpeditionMap";
@@ -30,8 +30,10 @@ import { chunkOres } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
 import { lootDungeonAt } from "./world/structures";
 import { dungeonResultKey, dungeonReward, dungeonRewardsKey } from "./world/dungeon-rewards";
-import type { Stack } from "../inventory/model";
-import { collectMeteorite, meteoriteAt, meteoriteChest, meteoriteMiningPeriod, meteoriteMiningTier, meteoriteStone, meteoriteSupplies } from "./world/meteorites";
+import { sortStorageSlots, type Inventory, type Stack } from "../inventory/model";
+import { ChestWindow } from "../factory/containers/chests/ChestCard";
+import { chestForItem } from "../factory/containers/chests/chests";
+import { collectMeteorite, markMeteoriteChestMoved, meteoriteLoot, meteoriteAt, meteoriteChest, meteoriteMiningPeriod, meteoriteMiningTier, meteoriteStone, meteoriteSupplies } from "./world/meteorites";
 import { LootGames, type LootGameKind } from "../loot-games/LootGamesButton";
 import { recordLootDungeonDiscovery } from "../quests/progress";
 import "./exploration.css";
@@ -88,15 +90,18 @@ function availableResources(world: Expedition, chunk: Chunk, category: ResourceC
 }
 
 const emptyCanvas: readonly BoardNode[] = [];
-export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, onPlaceDungeonChest, onResetMining }: {
+export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, onPlaceStructureChest, onResetMining }: {
   canvasNodes?: readonly BoardNode[];
   onPlaceMining?: (vein: VeinState, title: string) => boolean;
-  onPlaceDungeonChest?: (prizes: readonly Stack[], title: string) => boolean;
+  onPlaceStructureChest?: (itemId: string, slots: Array<Stack | null>, title: string) => boolean;
   onResetMining?: (worldId: string | undefined) => void;
 } = {}) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"world" | "search">();
   const [lootGame, setLootGame] = useState<{ game: LootGameKind; chunk: Chunk; seed: number; worldId?: string }>();
+  const [rewardChest, setRewardChest] = useState<{
+    key: string; chestId: string; title: string; slots: Array<Stack | null>;
+  }>();
   const [detailTab, setDetailTab] = useState<DetailTab>("character");
   const tabId = useId();
   const [seedInput, setSeedInput] = useState("");
@@ -146,8 +151,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   }
 
   useEffect(() => {
-    if (open) page.current?.focus({ preventScroll: true });
-  }, [open]);
+    if (open && !rewardChest) page.current?.focus({ preventScroll: true });
+  }, [open, rewardChest]);
 
   useEffect(() => {
     if (!open) return;
@@ -460,57 +465,74 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     setMessage(stages ? "奖励箱已出现在结构列表。" : "挑战结束，本次没有奖励箱。");
   }
 
-  function takeDungeonReward(stage: number, push: boolean) {
+  function handleStructureChest(kind: "meteorite" | number, push = false) {
     const bag = getInventory();
     const current = bag.expedition;
     const key = chunkKey(selected);
     const entry = current?.chunks[key];
-    const bit = 1 << (stage - 1);
-    if (!current || chunkKey(current.position) !== key || !entry ||
-        stage >= (entry[dungeonResultKey] ?? 0) || ((entry[dungeonRewardsKey] ?? 0) & bit)) return;
-    const prizes = dungeonReward(current.seed, selected, stage);
-    let slots = bag.slots;
-    if (push) {
-      if (!onPlaceDungeonChest?.(prizes, "小游戏奖励箱 · 第 " + stage + " 关")) {
-        setMessage("无法推送奖励箱，请先打开有空位的工厂画布。");
-        return;
-      }
+    if (!current || !entry || chunkKey(current.position) !== key) return;
+    const chestKey = structureChestKey(selected, kind);
+    const isMeteorite = kind === "meteorite";
+    const itemId = isMeteorite ? meteoriteChest.id : "minecraft:chest";
+    const chest = chestForItem(itemId);
+    if (!chest) return;
+
+    let prizes: Stack[];
+    let nextEntry: Record<string, number>;
+    if (isMeteorite) {
+      const meteor = meteoriteAt(current.seed, selected);
+      if (!meteor) return;
+      const status = meteoriteSupplies(meteor.stoneCount, entry);
+      if (status.destroyed) return;
+      prizes = status.claimed ? [] : meteoriteLoot(current.seed, selected);
+      nextEntry = markMeteoriteChestMoved(entry);
     } else {
-      for (const prize of prizes) {
-        const added = putInto(slots, prize);
-        if (added.rest) { setMessage("背包空间不足，奖励箱仍可领取。"); return; }
-        slots = added.slots;
-      }
+      const bit = 1 << (kind - 1);
+      if (!lootDungeonAt(current.seed, selected) || kind >= (entry[dungeonResultKey] ?? 0) ||
+          ((entry[dungeonRewardsKey] ?? 0) & bit)) return;
+      prizes = dungeonReward(current.seed, selected, kind);
+      nextEntry = { ...entry, [dungeonRewardsKey]: (entry[dungeonRewardsKey] ?? 0) | bit };
     }
-    setInventory({ ...bag, slots, expedition: { ...current, chunks: {
-      ...current.chunks, [key]: { ...entry, [dungeonRewardsKey]: (entry[dungeonRewardsKey] ?? 0) | bit },
+    const title = isMeteorite ? chest.label : "小游戏奖励箱 · 第 " + kind + " 关";
+    const slots = current.structureChests?.[chestKey] ??
+      Array.from({ length: chest.slots }, (_, index) => prizes[index] ?? null);
+    if (!push) {
+      stop();
+      setRewardChest({ key: chestKey, chestId: chest.id, title, slots });
+      return;
+    }
+    if (!onPlaceStructureChest?.(itemId, slots, title)) {
+      setMessage("无法推送箱子，请先打开有空位的工厂画布。");
+      return;
+    }
+    const structureChests = { ...current.structureChests };
+    delete structureChests[chestKey];
+    setInventory({ ...bag, expedition: { ...current, structureChests, chunks: { ...current.chunks, [key]: nextEntry } } });
+    setMessage("箱子已推送到画布。");
+  }
+
+  function saveStructureChest(slots: Array<Stack | null>, bag: Inventory = getInventory()) {
+    const current = bag.expedition;
+    if (!current || !rewardChest) return;
+    setInventory({ ...bag, expedition: { ...current, structureChests: {
+      ...current.structureChests, [rewardChest.key]: slots,
     } } });
-    setMessage(push ? "奖励箱已推送到画布。" : "已领取奖励箱战利品。");
   }
 
   const meteorite = open && world && visited && detailTab === "structures" ? meteoriteAt(world.seed, selected) : undefined;
   const meteoriteStock = meteorite && meteoriteSupplies(meteorite.stoneCount, world?.chunks[chunkKey(selected)]);
-  const takeMeteorite = (action: "claim" | "break" | "mine") => {
+  const takeMeteorite = (action: "break" | "mine") => {
     if (!world || !here) return;
-    if (action !== "claim") {
-      const period = action === "mine" ? meteoriteMiningPeriod(tool) : 1000;
-      if (!period) return;
-      const resource = action === "mine" ? meteoriteStone : meteoriteChest;
-      stop();
-      setMessage("");
-      setJob({
-        category: "ore", key: resource.id, chunk: selected, seed: world.seed,
-        tools: toolSignature(world.gear), resource, period,
-        count: 1, pool: [], meteoriteAction: action,
-      });
-      return;
-    }
-    const result = collectMeteorite(getInventory(), selected, action);
-    if (typeof result === "string") setMessage(result);
-    else {
-      setInventory(result.inventory);
-      setMessage(result.message);
-    }
+    const period = action === "mine" ? meteoriteMiningPeriod(tool) : 1000;
+    if (!period) return;
+    const resource = action === "mine" ? meteoriteStone : meteoriteChest;
+    stop();
+    setMessage("");
+    setJob({
+      category: "ore", key: resource.id, chunk: selected, seed: world.seed,
+      tools: toolSignature(world.gear), resource, period,
+      count: 1, pool: [], meteoriteAction: action,
+    });
   };
   const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected) : [];
 
@@ -565,7 +587,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   return <>
     <ExploreMenuButton onClick={openMap} onWarmup={warmPreview} />
     {open && world && createPortal(
-      <section ref={page} className="expedition-page" role="dialog" tabIndex={-1} aria-label="MC 探索" onKeyDown={(event) => {
+      <section ref={page} className="expedition-page" inert={!!rewardChest} role="dialog" tabIndex={-1} aria-label="MC 探索" onKeyDown={(event) => {
         if (!event.currentTarget.contains(event.target as Node)) return;
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") return;
         if (event.code === "KeyE" && !(event.target instanceof Element && event.target.closest("input, textarea, select"))) return;
@@ -666,8 +688,10 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                     <div className="expedition-ore">
                       <div>{resourceLabel(meteoriteChest)} ×{meteoriteStock.destroyed ? 0 : 1}</div>
                       {!meteoriteStock.destroyed && <div className="expedition-ore-actions">
-                        <button type="button" disabled={!here || meteoriteStock.claimed}
-                          onClick={() => takeMeteorite("claim")}>{meteoriteStock.claimed ? "已领取" : "领取战利品"}</button>
+                        <button type="button" disabled={!here} onClick={() => handleStructureChest("meteorite")}>打开</button>
+                        <button type="button" disabled={!here || !onPlaceStructureChest}
+                          title={onPlaceStructureChest ? undefined : "请先打开工厂画布"}
+                          onClick={() => handleStructureChest("meteorite", true)}>推送</button>
                         <button type="button" disabled={!here} onClick={() => takeMeteorite("break")}>破坏</button>
                       </div>}
                     </div>
@@ -687,10 +711,10 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                     return <div className="expedition-ore" key={stage}>
                       <div>小游戏奖励箱 · 第 {stage} 关</div>
                       <div className="expedition-ore-actions">
-                        <button type="button" disabled={!here} onClick={() => takeDungeonReward(stage, false)}>领取战利品</button>
-                        <button type="button" disabled={!here || !onPlaceDungeonChest}
-                          title={onPlaceDungeonChest ? undefined : "请先打开工厂画布"}
-                          onClick={() => takeDungeonReward(stage, true)}>推送</button>
+                        <button type="button" disabled={!here} onClick={() => handleStructureChest(stage)}>打开</button>
+                        <button type="button" disabled={!here || !onPlaceStructureChest}
+                          title={onPlaceStructureChest ? undefined : "请先打开工厂画布"}
+                          onClick={() => handleStructureChest(stage, true)}>推送</button>
                       </div>
                     </div>;
                   })}
@@ -737,6 +761,12 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
           }} />}
         </div>
       </section>, document.body)}
+    {open && world && rewardChest && <ChestWindow
+      id={rewardChest.key} chestId={rewardChest.chestId} title={rewardChest.title}
+      slots={world.structureChests?.[rewardChest.key] ?? rewardChest.slots}
+      onSlots={saveStructureChest} onTransfer={saveStructureChest}
+      onSort={() => saveStructureChest(sortStorageSlots(world.structureChests?.[rewardChest.key] ?? rewardChest.slots))}
+      onClose={() => setRewardChest(undefined)} />}
     {open && lootGame && <LootGames fixedGame={lootGame.game} onFinish={settleDungeon} close={() => setLootGame(undefined)} />}
   </>;
 }

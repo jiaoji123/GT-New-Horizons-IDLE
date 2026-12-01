@@ -14,6 +14,7 @@ export type Expedition = {
   seed: number;
   miningId?: string;
   machineMined?: Record<string, Record<string, number>>;
+  structureChests?: Record<string, Array<Stack | null>>;
   worldgenVersion?: 1 | 2 | 3;
   mapLit?: boolean;
   survival?: Survival;
@@ -23,6 +24,7 @@ export type Expedition = {
 };
 export const origin: Chunk = { x: 0, z: 0 };
 export const chunkKey = ({ x, z }: Chunk) => `${x},${z}`;
+export const structureChestKey = (chunk: Chunk, kind: "meteorite" | number) => chunkKey(chunk) + ":" + kind;
 export const chunkDistance = (a: Chunk, b: Chunk) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
 const revealRadius = 8;
 const revealOffsets: Chunk[] = [];

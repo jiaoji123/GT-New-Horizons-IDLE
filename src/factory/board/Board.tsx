@@ -1456,10 +1456,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             const next = pruneBoundVeins(snapshot, worldId);
             if (next !== snapshot) { setNodes(next.nodes); setEdges(next.edges ?? []); }
           }}
-          onPlaceDungeonChest={(prizes, title) => {
-            const chest = chestForItem("minecraft:chest");
-            if (!chest || nodes.length >= 2000 || prizes.length > chest.slots) return false;
-            const slots = Array.from({ length: chest.slots }, (_, index) => prizes[index] ?? null);
+          onPlaceStructureChest={(itemId, slots, title) => {
+            const chest = chestForItem(itemId);
+            if (!chest || nodes.length >= 2000 || slots.length !== chest.slots) return false;
             addPlacedCard({ id: crypto.randomUUID(), type: "chest", position: { x: 0, y: 0 },
               data: { title, chestId: chest.id, slots }, ...boardField() });
             return true;

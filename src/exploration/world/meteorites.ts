@@ -2,7 +2,7 @@ import { putInto } from "../../factory/containers/chests/chest-transfer";
 import type { Inventory, Stack } from "../../inventory/model";
 import { chineseResourceName } from "../../localization/resource-names";
 import { resourceLabel, type IndexedResource } from "../../items/types";
-import { chunkKey, equippedGatheringTool, miningTool, randomAt, type Chunk } from "./world";
+import { chunkKey, equippedGatheringTool, miningTool, randomAt, structureChestKey, type Chunk } from "./world";
 import lootTables from "./meteorite-loot.json";
 
 const regionBlocks = 707;
@@ -58,6 +58,10 @@ function weighted<T>(entries: readonly T[], weight: (entry: T) => number, random
   return entries.find((entry) => roll <= (cumulative += weight(entry)))!;
 }
 
+export function markMeteoriteChestMoved(state: Record<string, number>) {
+  return { ...state, [destroyedKey]: 1, [meteoriteChestKey]: 1 };
+}
+
 export function meteoriteLoot(seed: number, chunk: Chunk): Stack[] {
   let salt = 16210;
   const random = () => randomAt(seed, chunk.x, chunk.z, salt++);
@@ -86,7 +90,7 @@ export function meteoriteLoot(seed: number, chunk: Chunk): Stack[] {
   return drops;
 }
 
-export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "claim" | "break" | "mine") {
+export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "break" | "mine") {
   const world = bag.expedition;
   const key = chunkKey(chunk);
   const chunkState = world?.chunks[key];
@@ -94,6 +98,7 @@ export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "claim" |
   if (!world || !chunkState || !meteorite || chunkKey(world.position) !== key) return "请先前往陨石所在区块。";
   const { stone, claimed, destroyed } = meteoriteSupplies(meteorite.stoneCount, chunkState);
   const nextState = { ...chunkState };
+  let structureChests = world.structureChests;
   let drops: Stack[];
 
   if (action === "mine") {
@@ -101,13 +106,16 @@ export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "claim" |
     if (!meteoriteMiningPeriod(miningTool(equippedGatheringTool(world.gear, "pickaxe")))) return "需要采掘等级 3 或更高的镐。";
     drops = [{ resource: meteoriteStone, count: 1 }];
   } else {
-    if (destroyed || (action === "claim" && claimed)) return "此陨石箱的战利品已领取。";
-    drops = claimed ? [] : meteoriteLoot(world.seed, chunk);
-    if (action === "break") {
-      drops.push({ resource: meteoriteChest, count: 1 });
-      nextState[destroyedKey] = 1;
+    if (destroyed) return "此陨石箱已移走。";
+    const chestKey = structureChestKey(chunk, "meteorite");
+    const contents = structureChests?.[chestKey];
+    drops = contents ? contents.filter((stack): stack is Stack => stack !== null) : claimed ? [] : meteoriteLoot(world.seed, chunk);
+    drops.push({ resource: meteoriteChest, count: 1 });
+    Object.assign(nextState, markMeteoriteChestMoved(chunkState));
+    if (contents) {
+      structureChests = { ...structureChests };
+      delete structureChests[chestKey];
     }
-    nextState[meteoriteChestKey] = 1;
   }
 
   let slots = bag.slots;
@@ -121,7 +129,7 @@ export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "claim" |
   }
   if (action === "mine") nextState[meteoriteStone.id] = (chunkState[meteoriteStone.id] ?? 0) + received[0].count;
   return {
-    inventory: { ...bag, slots, expedition: { ...world, chunks: { ...world.chunks, [key]: nextState } } },
+    inventory: { ...bag, slots, expedition: { ...world, structureChests, chunks: { ...world.chunks, [key]: nextState } } },
     message: "已获得 " + received.map((drop) => resourceLabel(drop.resource) + " ×" + drop.count).join("、") + "。",
   };
 }
