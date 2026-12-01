@@ -575,7 +575,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!recipeFitsMachine(data.recipe, node.data.machineItemId)) break;
       if (node.data.machineRecipe?.recipe.id === data.recipe.id) return { ...board, inventory: bag };
       if (hasMachineBuffers(node.data.machineRecipe)) throw new Error("请先完成加工并取出机器缓存");
-      const next = replace({ ...node, data: { ...node.data, machineRecipe: createMachineRecipe(data.recipe) } });
+      const machineRecipe = createMachineRecipe(data.recipe, node.data.machineItemId);
+      const next = replace({ ...node, data: { ...node.data, machineRecipe } });
       const lookup = (id: string) => next.nodes.find((item) => item.id === id);
       const edges = next.edges.filter((edge) => (edge.source !== node.id && edge.target !== node.id) || wireStillFits(edge, lookup));
       const pending = command.pendingWire;
@@ -586,7 +587,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
           node.data.machineRecipe || !from || from.resource.kind === "power" || from.recipe !== pending.recipe ||
           (pending.side !== "input" && pending.side !== "output") || edges.length >= 10000)
           throw new Error("连线起点或机器已改变，请重新拖动连线");
-        const ports = machinePorts(data.recipe[pending.side === "input" ? "inputs" : "outputs"]);
+        const ports = machinePorts(machineRecipe.recipe[pending.side === "input" ? "inputs" : "outputs"]);
         for (const port of ports) {
           const connection = normalizeConnection({
             source: origin.id, sourceHandle: pending.handleId, target: node.id,

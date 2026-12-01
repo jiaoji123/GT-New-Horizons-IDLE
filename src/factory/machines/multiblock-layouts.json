@@ -535,7 +535,7 @@
       "steamInput",
       "steamOutput"
     ],
-    "note": "采用青铜结构。高压钢结构和运行时蒸汽计量尚未接入。",
+    "note": "采用青铜结构。高压钢结构尚未接入。",
     "electric": false,
     "recipeMaps": [
       "Macerator"
@@ -554,7 +554,7 @@
       "steamInput",
       "steamOutput"
     ],
-    "note": "采用青铜结构。高压钢结构和运行时蒸汽计量尚未接入。",
+    "note": "采用青铜结构。高压钢结构尚未接入。",
     "electric": false,
     "recipeMaps": [
       "Compressor"
@@ -575,11 +575,56 @@
       "steamOutput",
       "outputHatch"
     ],
-    "note": "采用青铜结构。高压钢结构和运行时蒸汽计量尚未接入。",
+    "note": "采用青铜结构。高压钢结构尚未接入。",
     "electric": false,
     "recipeMaps": [
       "Centrifuge"
     ]
+  },
+  "gregtech:gt.blockmachines@31082": {
+    "name": "蒸汽洗矿机",
+    "source": "MTESteamWasher",
+    "parts": [
+      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 55],
+      ["glass", "硼硅玻璃", 24],
+      ["gregtech:gt.blockcasings2@12", "青铜管道方块", 12],
+      ["gregtech:gt.blockcasings2@2", "青铜齿轮箱方块", 8]
+    ],
+    "ports": ["steamHatch", "steamInput", "inputHatch", "steamOutput"],
+    "electric": false
+  },
+  "gregtech:gt.blockmachines@31083": {
+    "name": "蒸汽锻造锤",
+    "source": "MTESteamForgeHammer",
+    "parts": [
+      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 35],
+      ["gregtech:gt.blockcasings2@12", "青铜管道方块", 2],
+      ["minecraft:iron_block", "铁块", 2]
+    ],
+    "ports": ["steamHatch", "steamInput", "steamOutput"],
+    "electric": false
+  },
+  "gregtech:gt.blockmachines@31084": {
+    "name": "蒸汽搅拌机",
+    "source": "MTESteamMixer",
+    "parts": [
+      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 25],
+      ["gregtech:gt.blockframes@300", "青铜框架", 4],
+      ["gregtech:gt.blockcasings2@2", "青铜齿轮箱方块", 2],
+      ["gregtech:gt.blockcasings2@12", "青铜管道方块", 1]
+    ],
+    "ports": ["steamHatch", "steamInput", "steamOutput", "inputHatch", "outputHatch"],
+    "electric": false
+  },
+  "gregtech:gt.blockmachines@31085": {
+    "name": "蒸汽水泵",
+    "source": "MTESteamWaterPump",
+    "parts": [
+      ["gregtech:gt.blockframes@300", "青铜框架", 10],
+      ["gregtech:gt.blockcasings9@2", "原始木制机械方块", 9]
+    ],
+    "ports": ["steamHatch", "outputHatch"],
+    "electric": false
   },
   "gregtech:gt.blockmachines@31086": {
     "name": "蒸汽合金熔炼机",
@@ -594,7 +639,7 @@
       "steamInput",
       "steamOutput"
     ],
-    "note": "采用青铜结构。高压钢结构和运行时蒸汽计量尚未接入。",
+    "note": "采用青铜结构。高压钢结构尚未接入。",
     "electric": false,
     "recipeMaps": [
       "Alloy Smelter"
@@ -614,7 +659,7 @@
       "steamInput",
       "steamOutput"
     ],
-    "note": "采用青铜结构。高压钢结构和运行时蒸汽计量尚未接入。",
+    "note": "采用青铜结构。高压钢结构尚未接入。",
     "electric": false,
     "recipeMaps": [
       "Furnace"

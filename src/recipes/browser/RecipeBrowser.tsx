@@ -205,7 +205,7 @@ function BrowserWindow() {
       );
       return;
     }
-    const prepared = createMachineRecipe(recipe);
+    const prepared = createMachineRecipe(recipe, machineId);
     let pendingEdge: Wire | undefined;
     if (machineTarget.pendingWire) {
       const pending = machineTarget.pendingWire;
@@ -218,7 +218,7 @@ function BrowserWindow() {
       const configured: BoardNode = { ...owner, data: { ...owner.data, machineRecipe: prepared } };
       const lookup = (id: string) => (id === owner.id ? configured : getNode(id));
       for (const resource of machinePorts(
-        recipe[pending.side === "input" ? "inputs" : "outputs"],
+        prepared.recipe[pending.side === "input" ? "inputs" : "outputs"],
       )) {
         const connection = normalizeConnection(
           {

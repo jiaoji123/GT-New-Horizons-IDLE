@@ -1,3 +1,4 @@
+import { adaptSavedSteamRecipe } from "../machines/machine-recipes";
 import { validMachineSettingPins } from "../machines/machine-setting-pins";
 import { validBreedingField } from "../agriculture/breeding/core";
 import { validCropManager } from "../agriculture/breeding/crop-manager";
@@ -131,6 +132,14 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
         const chest = chestById(node.data.chestId);
         if (chest.patternOnly)
           return [{ ...node, data: { ...node.data, slots: [...node.data.slots, ...Array<null>(chest.slots - 30).fill(null)] } }];
+      }
+      if (node.type === "machine" && node.data?.machineRecipe) {
+        const machineRecipe = adaptSavedSteamRecipe(node.data.machineRecipe, node.data.machineItemId);
+        const shared = node.data.sharedRecipes;
+        const extra = Array.isArray(shared?.extra)
+          ? shared.extra.map((state) => adaptSavedSteamRecipe(state, node.data.machineItemId)) : undefined;
+        if (machineRecipe !== node.data.machineRecipe || extra?.some((state, index) => state !== shared!.extra[index]))
+          return [{ ...node, data: { ...node.data, machineRecipe, sharedRecipes: shared && extra ? { ...shared, extra } : shared } }];
       }
       if (node.type !== "loot") return [node];
       if (node.data?.expiresAt === undefined && node.data) {

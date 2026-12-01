@@ -1,3 +1,4 @@
+import { prepareSteamRecipe } from "../factory/machines/steam-machines";
 import { isSmelteryDrawerKey } from "../factory/smeltery/ports";
 import { startPerformance, finishPerformance } from "../performance/metrics";
 import { parseQuestProgress, type QuestProgress } from "../quests/progress";
@@ -238,7 +239,8 @@ export function packWorld(snapshot: WorldSnapshot): PackedWorld {
       Array.isArray(value.inputs) &&
       Array.isArray(value.outputs)
     )
-      return { $recipe: value.id };
+      return { $recipe: value.id, ...(object(value.metadata) && typeof value.metadata.steamMachineItem === "string"
+        ? { steamMachineItem: value.metadata.steamMachineItem } : {}) };
     if (
       typeof value.id === "string" &&
       typeof value.kind === "string" &&
@@ -331,7 +333,8 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
     if (!object(value)) return value;
     if (typeof value.$recipe === "string") {
       const recipe = recipeById.get(value.$recipe);
-      return recipe ? structuredClone(recipe) : removed;
+      return recipe ? prepareSteamRecipe(structuredClone(recipe),
+        typeof value.steamMachineItem === "string" ? value.steamMachineItem : undefined) : removed;
     }
     if (typeof value.$cropSeed === "string") {
       const { $cropSeed, ...extra } = value;

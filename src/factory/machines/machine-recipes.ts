@@ -8,6 +8,7 @@ import { recordProduction } from "../overview/production-meter";
 import type { IndexedResource } from "../../items/types";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
 import { validElectricRound, type ElectricRound } from "../energy/overclock";
+import { prepareSteamRecipe, STEAM_FUEL_ID, steamRecipeFits } from "./steam-machines";
 export const WORKBENCH_ITEM = "minecraft:crafting_table";
 export const CRAFTING_STATION_ITEM = "tconstruct:craftingstation";
 export const isCraftingStation = (itemId?: string) =>
@@ -48,10 +49,8 @@ export function machineProfile(
   );
 }
 export function recipeFitsMachine(recipe: Recipe, itemId = DEFAULT_MACHINE_ITEM) {
-  return (
-    machineProfile(itemId)?.recipeMaps.includes(recipe.source?.recipeMap ?? recipe.machineType) ??
-    false
-  );
+  return !!machineProfile(itemId)?.recipeMaps.includes(recipe.source?.recipeMap ?? recipe.machineType) &&
+    steamRecipeFits(recipe, itemId);
 }
 export const machineSlotKey = (resource: ResourceAmount) =>
   JSON.stringify([resource.kind, resource.id, resource.consumed !== false, resource.chance ?? 1]);
@@ -93,13 +92,18 @@ export interface MachineRecipeState {
     round?: ElectricRound;
   };
 }
+export const isSteamFuelSlot = (recipe: Recipe, slot: ResourceAmount) =>
+  !!recipe.metadata?.steamFuelPerTick && slot.kind === "fluid" && slot.id === STEAM_FUEL_ID;
+
 export function machineRoundCapacity(state: MachineRecipeState, limit: number) {
   let batches = limit;
-  for (const item of machinePorts(state.recipe.inputs))
+  for (const item of machinePorts(state.recipe.inputs)) {
+    if (isSteamFuelSlot(state.recipe, item)) continue;
     batches = Math.min(
       batches,
       Math.floor((state.inputs[machineSlotKey(item)] ?? 0) / item.amount),
     );
+  }
   return machineOutputBatchLimit(state, batches);
 }
 
@@ -118,7 +122,7 @@ export function startMachineRound(
 ) {
   const inputs = { ...state.inputs };
   for (const item of machinePorts(state.recipe.inputs))
-    if (item.consumed !== false) {
+    if (item.consumed !== false && !isSteamFuelSlot(state.recipe, item)) {
       inputs[machineSlotKey(item)] -= item.amount * batches;
       const actual = state.inputItems?.[machineSlotKey(item)] ?? item;
       recordProduction("input", actual.kind, actual.id, item.amount * batches);
@@ -142,13 +146,27 @@ export function finishMachineRound(
   }
   return { ...state, outputs, processing: undefined };
 }
-export function createMachineRecipe(recipe: Recipe): MachineRecipeState {
+export function createMachineRecipe(recipe: Recipe, itemId?: string): MachineRecipeState {
+  recipe = prepareSteamRecipe(recipe, itemId);
   return {
     recipe: structuredClone(recipe),
     inputs: Object.fromEntries(machinePorts(recipe.inputs).map((r) => [machineSlotKey(r), 0])),
     outputs: Object.fromEntries(machinePorts(recipe.outputs).map((r) => [machineSlotKey(r), 0])),
   };
 }
+export function adaptSavedSteamRecipe(state: MachineRecipeState, itemId?: string): MachineRecipeState {
+  if (!state?.recipe || !Array.isArray(state.recipe.inputs) || !Array.isArray(state.recipe.outputs)) return state;
+  const recipe = prepareSteamRecipe(state.recipe, itemId);
+  if (recipe === state.recipe) return state;
+  const fuel = recipe.inputs.find((slot) => isSteamFuelSlot(recipe, slot))!;
+  return {
+    ...state,
+    recipe,
+    inputs: { ...state.inputs, [machineSlotKey(fuel)]: 0 },
+    processing: state.processing && { ...state.processing, progressSeconds: 0, durationTicks: recipe.durationTicks },
+  };
+}
+
 export function hasMachineBuffers(state: MachineRecipeState | undefined) {
   return (
     !!state &&

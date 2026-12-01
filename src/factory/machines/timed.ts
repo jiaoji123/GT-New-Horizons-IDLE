@@ -1,6 +1,9 @@
+import { recordProduction } from "../overview/production-meter";
+import { STEAM_FUEL_ID } from "./steam-machines";
 import { machineInputCapacity } from "./liquid-air-hatch";
 import {
   finishMachineRound,
+  isSteamFuelSlot,
   machineRoundCapacity,
   startMachineRound,
   machineOutputCapacity,
@@ -30,7 +33,7 @@ function supported(runtime: MachineRecipeState) {
 
 const hasInputs = (runtime: MachineRecipeState) =>
   machinePorts(runtime.recipe.inputs).every(
-    (item) => (runtime.inputs[machineSlotKey(item)] ?? 0) >= item.amount,
+    (item) => isSteamFuelSlot(runtime.recipe, item) || (runtime.inputs[machineSlotKey(item)] ?? 0) >= item.amount,
   );
 
 const hasOutputRoom = (runtime: MachineRecipeState) =>
@@ -41,6 +44,15 @@ const hasOutputRoom = (runtime: MachineRecipeState) =>
       machineOutputCapacity(runtime, item),
   );
 
+function steamSupply(runtime: MachineRecipeState) {
+  const fuel = runtime.recipe.inputs.find((slot) => isSteamFuelSlot(runtime.recipe, slot));
+  if (!fuel) return undefined;
+  const key = machineSlotKey(fuel);
+  const rate = Number(runtime.recipe.metadata?.steamFuelPerTick) * (runtime.processing?.batches ?? 1);
+  if (!Number.isFinite(rate) || rate <= 0) return undefined;
+  return { key, rate, available: runtime.inputs[key] ?? 0 };
+}
+
 /**
  * What a machine with no power port and no furnace fuel is doing: a coke oven or a bricked blast furnace works
  * through the recipe's own duration, taking its inputs at the start of a batch and handing out its outputs at the end.
@@ -50,10 +62,12 @@ export function timedStatus(runtime: MachineRecipeState | undefined, liquidAirHa
   if (!supported(runtime)) return "配方暂不支持加工";
   const inputs = machinePorts(runtime.recipe.inputs),
     outputs = machinePorts(runtime.recipe.outputs);
-  if (inputs.some((item) => item.amount > machineInputCapacity(item, liquidAirHatch))) return "单批材料超过缓存容量";
+  if (inputs.some((item) => !isSteamFuelSlot(runtime.recipe, item) && item.amount > machineInputCapacity(item, liquidAirHatch))) return "单批材料超过缓存容量";
   if (outputs.some((item) => item.amount > machineOutputCapacity(runtime, item))) return "单批产出超过缓存容量";
   if (!hasOutputRoom(runtime)) return "输出缓存已满";
   if (!runtime.processing && !hasInputs(runtime)) return "等待材料";
+  const steam = steamSupply(runtime);
+  if (steam && (runtime.processing ? steam.available <= 1e-9 : steam.available < steam.rate)) return "等待蒸汽";
   return "正在加工";
 }
 
@@ -76,15 +90,23 @@ export function advanceTimed(
   for (let step = 0; time > 1e-9 && step < 100; step++) {
     if (!hasOutputRoom(next) || (!next.processing && !hasInputs(next))) break;
     if (!next.processing) {
-      const batches = machineRoundCapacity(next, copies);
+      const steam = steamSupply(next);
+      const limit = steam ? Math.min(copies * Number(next.recipe.metadata?.steamParallel ?? 1), Math.floor(steam.available / steam.rate)) : copies;
+      const batches = machineRoundCapacity(next, limit);
       if (!batches) break;
       next = startMachineRound(next, batches, { durationTicks: next.recipe.durationTicks });
     }
+    const steam = steamSupply(next);
     const duration = next.recipe.durationTicks / 20,
       progress = next.processing!.progressSeconds,
-      work = Math.min(time, Math.max(0, duration - progress));
+      work = Math.min(time, Math.max(0, duration - progress), steam ? steam.available / (steam.rate * 20) : Infinity);
     if (work <= 1e-9) break;
     time -= work;
+    if (steam) {
+      const used = Math.min(steam.available, steam.rate * 20 * work);
+      next = { ...next, inputs: { ...next.inputs, [steam.key]: steam.available - used } };
+      recordProduction("input", "fluid", STEAM_FUEL_ID, used);
+    }
     if (progress + work >= duration - 1e-9) {
       next = finishMachineRound(next, random);
       if (singleRound) break;

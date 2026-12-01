@@ -3,6 +3,7 @@ import { matchesPinyinSearch } from "../../src/localization/pinyin-search";
 import { smelteryRecipeMachineId } from "./smeltery-recipes";
 import { fortuneLevel, recipeFortuneResource } from "../../src/items/fortune";
 import blockedWorkbenchRecipes from "../../src/recipes/crafting/blocked-workbench-recipes.json";
+import { STEAM_FUEL_ID, steamMachine, steamRecipeFits } from "../../src/factory/machines/steam-machines";
 import { machineProfile } from "../../src/factory/machines/machine-recipes";
 import generatorFuels from "../../src/factory/energy/generator-fuels.json";
 import { GENERATORS_MAP } from "./generator-maps";
@@ -203,7 +204,9 @@ export async function handleRecipeRequest(
     return [base, ...variants];
   }
 
-  const clauses = normalized.map((clause): Clause => {
+  const steamTarget = machineItemId && steamMachine(machineItemId) ? machineItemId : undefined;
+  const clauses = normalized.filter((clause) => !(steamTarget && clause.role === "takes" &&
+    clause.kind === "fluid" && clause.id === STEAM_FUEL_ID)).map((clause): Clause => {
     const { alternatives: _unused, ...base } = clause;
     const members = expandClause(base);
     if (members.length === 1 && members[0].id === base.id) return base;
@@ -344,13 +347,14 @@ export async function handleRecipeRequest(
     };
   };
   const hasFortune = clauses.some((clause) => fortuneLevel(clause));
-  if (only || hasFortune) {
+  if (only || hasFortune || steamTarget) {
     for (const [map, ids] of buckets) {
       const kept: number[] = [];
       for (let start = 0; start < ids.length; start += 24) {
         const batch = ids.slice(start, start + 24);
         const recipes = await Promise.all(batch.map(fetchRecipe));
         recipes.forEach((r, n) => {
+          if (steamTarget && !steamRecipeFits(r, steamTarget)) return;
           const valid = (["takes", "makes"] as const).every((role) => {
             const side = clauses.filter((c) => c.role === role);
             if (!side.length) return true;

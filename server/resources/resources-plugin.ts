@@ -14,6 +14,7 @@ import { buildTinkersRecipes } from "../recipes/tinkers-recipes";
 import { buildDryingRackRecipes } from "../recipes/tinkers-drying-rack";
 import { DRYING_RACK_ITEM, DRYING_RACK_MAP } from "../../src/factory/machines/drying-rack/drying-rack";
 import { buildEtfBlastFurnaceRecipes } from "../recipes/etf-blast-furnace";
+import { buildSteamRecipes, steamRecipeMachineId } from "../recipes/steam-recipes";
 import { BLAST_FURNACE_ITEM, BLAST_FURNACE_MAP } from "../../src/factory/machines/furnace/furnace-fuels";
 import { buildCropBreederRecipes } from "../recipes/crop-breeder-recipes";
 import { TIERS } from "../../src/recipes/types";
@@ -154,14 +155,14 @@ async function loadIndex() {
   const machineMapIcons = recipeMapIcons.slice();
   const supplementalRecipes = new Map([...buildTinkersRecipes(resources), ...buildCropBreederRecipes(resources),
     ...buildSmelteryRecipes([...resourceByKey.values(), ...resources]),
-    ...buildEtfBlastFurnaceRecipes(resources), ...buildDryingRackRecipes(resources)]
+    ...buildEtfBlastFurnaceRecipes(resources), ...buildSteamRecipes(resources), ...buildDryingRackRecipes(resources)]
     .map((recipe) => [recipe.id, recipe]));
   for (const recipe of supplementalRecipes.values()) {
     if (!lookup.recipeMaps.includes(recipe.machineType)) {
       lookup.recipeMaps.push(recipe.machineType);
       const machine = recipe.machineType === BLAST_FURNACE_MAP ? BLAST_FURNACE_ITEM
         : recipe.machineType === DRYING_RACK_MAP ? DRYING_RACK_ITEM
-        : smelteryRecipeMachineId(recipe.machineType);
+        : steamRecipeMachineId(recipe.machineType) ?? smelteryRecipeMachineId(recipe.machineType);
       const index = machine ? byResourceKey.get("item:" + machine) : undefined;
       const resource = index === undefined ? recipe.inputs[0] : resources[index];
       const entry = { recipeMap: recipe.machineType, resource };
@@ -180,7 +181,7 @@ async function loadIndex() {
         .map((face) => `uses:${face.kind}:${face.id}`)),
     ]);
     for (const itemKey of keys) {
-      const key = recipe.machineType === BLAST_FURNACE_MAP ? itemKey.replace(/@32767$/, "") : itemKey;
+      const key = (recipe.machineType === BLAST_FURNACE_MAP || steamRecipeMachineId(recipe.machineType)) ? itemKey.replace(/@32767$/, "") : itemKey;
       let maps = mergedEntries.get(key);
       if (!maps) mergedEntries.set(key, (maps = new Map()));
       let indices = maps.get(map);

@@ -15,6 +15,7 @@ import { activeAssemblyDraws, productionEnergy } from "../energy/production-powe
 import { stepAE } from "../../ae/networks/runtime";
 import { generatorFuelHandle, defaultPowerDevice } from "../energy/power-devices";
 import { emptyFurnace } from "../machines/furnace/furnace";
+import { steamMachine } from "../machines/steam-machines";
 import { advanceTimed } from "../machines/timed";
 import { BLAST_FURNACE_ITEM, isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
 import { isElectricMachine, suppliesGlobalPower } from "../energy/model";
@@ -304,8 +305,10 @@ export function createTransportStepper(request = fetch) {
             !node.data.powerDevice &&
             !node.data.debugPower
           ) {
+            const steam = steamMachine(node.data.machineItemId);
             const { data } = advanceSharedRecipe(node.data, (runtime) => ({
-              runtime: advanceTimed(runtime, dt, Math.random, node.data.aePatterns?.copies, !!node.data.sharedRecipes, node.data.liquidAirHatch),
+              runtime: steam && steam.pressure !== "pump" && !runtime?.recipe.metadata?.steamFuelPerTick
+                ? runtime : advanceTimed(runtime, dt, Math.random, node.data.aePatterns?.copies, !!node.data.sharedRecipes, node.data.liquidAirHatch),
             }));
             if (data === node.data) return node;
             mined = true;

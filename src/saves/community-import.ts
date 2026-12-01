@@ -171,8 +171,8 @@ export async function previewCommunityPlan(source: File | string): Promise<Commu
           awaitingDevice: true,
           ...(copies > 1 ? { importedCopies: copies } : {}),
           importedTier: importedTier >= 0 ? importedTier : undefined,
-          machineRecipe: createMachineRecipe(recipe),
-          ...(extras.length ? { sharedRecipes: { extra: extras.map((section) => createMachineRecipe(section!)), next: 0 } } : {}),
+          machineRecipe: createMachineRecipe(recipe, machine.itemId),
+          ...(extras.length ? { sharedRecipes: { extra: extras.map((section) => createMachineRecipe(section!, machine.itemId)), next: 0 } } : {}),
           ...(requiresConstruction(machine.itemId, machine.structureArt) ? { pendingConstruction: true } : {}),
         },
       };

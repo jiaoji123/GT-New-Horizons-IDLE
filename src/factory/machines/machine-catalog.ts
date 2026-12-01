@@ -4,6 +4,7 @@ import { electricMachineDefinition } from "../energy/model";
 import { powerDeviceKind, POWER_DEVICE_ITEMS } from "../energy/power-devices";
 import type { IndexedResource } from "../../items/types";
 import type { MachineProfile } from "./machine-recipes";
+import { steamMachine } from "./steam-machines";
 export const STEAM_PURIFIER_ITEM = "gregtech:gt.blockmachines@31082";
 
 export interface MachineCatalogEntry extends MachineProfile {
@@ -24,7 +25,7 @@ export function buildMachineCatalog(
   const catalog = new Map<string, MachineCatalogEntry>();
   const add = (resource: IndexedResource, recipeMaps: string[], structureArt?: string) => {
     recipeMaps = [
-      ...new Set([...recipeMaps, ...(electricMachineDefinition(resource.id)?.recipeMaps ?? [])]),
+      ...new Set([...recipeMaps, ...(steamMachine(resource.id)?.maps ?? []), ...(electricMachineDefinition(resource.id)?.recipeMaps ?? [])]),
     ].filter((map) => supportedMaps.includes(map));
     if (resource.kind !== "item" || (!recipeMaps.length && !powerDeviceKind(resource.id))) return;
     const hydrated = { ...resource, ...byId.get(resource.id) };
@@ -62,8 +63,9 @@ export function buildMachineCatalog(
     const handler = handlers.find((entry) => entry.resource.id === id);
     if (resource) add(resource, layout.recipeMaps, getMachineStructureArt(handler?.familyId));
   }
-  const steamPurifier = byId.get(STEAM_PURIFIER_ITEM);
-  if (steamPurifier) add(steamPurifier, ["Ore Washer"]);
+  for (const resource of resources) {
+    if (steamMachine(resource.id) && !catalog.has(resource.id)) add(resource, []);
+  }
   for (const id of POWER_DEVICE_ITEMS) {
     const resource = byId.get(id);
     if (resource) add(resource, []);
