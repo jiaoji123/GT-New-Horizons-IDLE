@@ -19,7 +19,7 @@
   display: grid;
   place-items: center;
 }
-.chest-card .storage-sort-key::before { content: none; }
+.chest-card .cc-key.storage-sort-key::before { content: none; }
 .chest-card .storage-sort-key > svg { stroke-width: 2; }
 .chest-card[data-chest-inline] {
   width: max-content;
