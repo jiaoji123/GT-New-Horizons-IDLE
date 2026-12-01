@@ -1,6 +1,7 @@
 import { Compass } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { PerformanceMonitor, type performanceScene } from "../../performance/PerformanceMonitor";
+import { toggleDebugMode, useDebugMode } from "../../factory/board/debug-mode";
 import { QuestBookButton } from "../../quests/QuestBook";
 import { ModSettings } from "../../items/chrome/ModSettings";
 import { PixelIcon } from "../../items/chrome/pixel-icons";
@@ -34,6 +35,7 @@ export function GameMenu({ page, children, guest = false, exploration, onLeaveEx
   readScene: () => ReturnType<typeof performanceScene>;
 }) {
   const title = useContext(ReturnToTitle);
+  const debug = useDebugMode();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const canOpenPlans = useSaveSelection((state) => !state.busy && state.factories.length > 0);
   const inFactory = useSaveSelection((state) => state.factoryId !== null);
@@ -57,6 +59,9 @@ export function GameMenu({ page, children, guest = false, exploration, onLeaveEx
     <span className="factory-plans-top-spacer" />
     <div className="game-menu-group">
       {children}
+      {page === "exploration" && !guest && <button type="button" aria-pressed={debug} onClick={toggleDebugMode}>
+        DEBUG {debug ? "已开启" : "已关闭"}
+      </button>}
       <QuestBookButton />
       <PerformanceMonitor guest={guest} readScene={readScene} />
       {!guest && <SaveToolbar />}
