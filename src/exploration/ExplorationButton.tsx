@@ -29,7 +29,7 @@ import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../s
 import { chunkOres } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
 import { lootDungeonAt } from "./world/structures";
-import { collectMeteorite, meteoriteAt, meteoriteChest, meteoriteStone, meteoriteSupplies } from "./world/meteorites";
+import { collectMeteorite, meteoriteAt, meteoriteChest, meteoriteMiningPeriod, meteoriteMiningTier, meteoriteStone, meteoriteSupplies } from "./world/meteorites";
 import { LootGames, type LootGameKind } from "../loot-games/LootGamesButton";
 import { recordLootDungeonDiscovery } from "../quests/progress";
 import "./exploration.css";
@@ -316,14 +316,26 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       const current = bag.expedition;
       const key = chunkKey(job.chunk);
       if (job.meteoriteAction) {
-        setJob(undefined);
         if (!current || current.seed !== job.seed || chunkKey(current.position) !== key ||
-            toolSignature(current.gear) !== job.tools) return;
+            toolSignature(current.gear) !== job.tools) {
+          setJob(undefined);
+          return;
+        }
         const result = collectMeteorite(bag, job.chunk, job.meteoriteAction);
-        if (typeof result === "string") setMessage(result);
-        else {
-          setInventory(result.inventory);
-          setMessage(result.message);
+        if (typeof result === "string") {
+          setMessage(result);
+          setJob(undefined);
+          return;
+        }
+        setInventory(result.inventory);
+        setMessage(result.message);
+        const meteorite = meteoriteAt(current.seed, job.chunk);
+        const stock = meteorite && meteoriteSupplies(meteorite.stoneCount, result.inventory.expedition.chunks[key]);
+        if (job.meteoriteAction === "mine" && stock?.stone) {
+          started.current = performance.now();
+          if (progress.current) progress.current.value = 0;
+        } else {
+          setJob(undefined);
         }
         return;
       }
@@ -431,13 +443,14 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const takeMeteorite = (action: "claim" | "break" | "mine") => {
     if (!world || !here) return;
     if (action !== "claim") {
-      if (action === "mine" && !tool) return;
+      const period = action === "mine" ? meteoriteMiningPeriod(tool) : 1000;
+      if (!period) return;
       const resource = action === "mine" ? meteoriteStone : meteoriteChest;
       stop();
       setMessage("");
       setJob({
         category: "ore", key: resource.id, chunk: selected, seed: world.seed,
-        tools: toolSignature(world.gear), resource, period: action === "mine" && tool ? 12_000 / tool.speed : 1000,
+        tools: toolSignature(world.gear), resource, period,
         count: 1, pool: [], meteoriteAction: action,
       });
       return;
@@ -592,11 +605,13 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                 </> : detailTab === "structures" ? (
                   <>
                   {meteorite && meteoriteStock && <>
-                    <h3>{meteorite.name} · 直径 {meteorite.diameter.toFixed(1)} 格</h3>
+                    <h3>{meteorite.name}</h3>
                     <div className="expedition-ore">
-                      <div>{resourceLabel(meteoriteStone)}（陨石块） ×{meteoriteStock.stone}</div>
-                      <button type="button" disabled={!here || !meteoriteStock.stone || !tool}
-                        title={tool ? undefined : "请先装备镐"} onClick={() => takeMeteorite("mine")}>采集</button>
+                      <div>{resourceLabel(meteoriteStone)}（陨石块） ×{meteoriteStock.stone}
+                        <small>采掘等级 {meteoriteMiningTier}</small>
+                      </div>
+                      <button type="button" disabled={!here || !meteoriteStock.stone || !meteoriteMiningPeriod(tool) || job?.meteoriteAction === "mine"}
+                        onClick={() => takeMeteorite("mine")}>采集</button>
                     </div>
                     <div className="expedition-ore">
                       <div>{resourceLabel(meteoriteChest)} ×{meteoriteStock.destroyed ? 0 : 1}</div>

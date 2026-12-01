@@ -6,6 +6,13 @@ import { chunkKey, equippedGatheringTool, miningTool, randomAt, type Chunk } fro
 import lootTables from "./meteorite-loot.json";
 
 const regionBlocks = 707;
+export const meteoriteMiningTier = 3;
+
+export function meteoriteMiningPeriod(tool: ReturnType<typeof miningTool>) {
+  if (!tool || tool.tier < meteoriteMiningTier || !Number.isFinite(tool.speed) || tool.speed <= 0) return;
+  const tierBonus = 1 + (tool.tier - meteoriteMiningTier) * 0.25;
+  return Math.max(100, 12_000 / (tool.speed * tierBonus));
+}
 const margin = Math.floor(regionBlocks / 10);
 const candidateWidth = regionBlocks - 2 * margin;
 const meteoriteChestKey = "appliedenergistics2:meteorite-chest";
@@ -39,9 +46,9 @@ export function meteoriteAt(seed: number, chunk: Chunk) {
   const x = regionX * regionBlocks + margin + Math.floor(randomAt(seed, regionX, regionZ, 16201) * candidateWidth);
   const z = regionZ * regionBlocks + margin + Math.floor(randomAt(seed, regionX, regionZ, 16202) * candidateWidth);
   if (Math.floor(x / 16) !== chunk.x || Math.floor(z / 16) !== chunk.z) return;
-  const radius = 2 + randomAt(seed, regionX, regionZ, 16203) * 6;
-  const stoneCount = Math.round(4 * Math.PI * radius ** 3 / 3) - 1;
-  return { id: "appliedenergistics2:meteorite", name: "AE2 陨石", x, z, diameter: radius * 2, stoneCount };
+  const diameter = 8 + Math.floor(randomAt(seed, regionX, regionZ, 16203) * 9);
+  const stoneCount = Math.round(Math.PI * diameter ** 3 / 6) - 1;
+  return { id: "appliedenergistics2:meteorite", name: "AE2 陨石", x, z, stoneCount };
 }
 
 function weighted<T>(entries: readonly T[], weight: (entry: T) => number, random: () => number): T {
@@ -91,7 +98,7 @@ export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "claim" |
 
   if (action === "mine") {
     if (!stone) return "这里的陨石已采完。";
-    if (!miningTool(equippedGatheringTool(world.gear, "pickaxe"))) return "请先装备镐。";
+    if (!meteoriteMiningPeriod(miningTool(equippedGatheringTool(world.gear, "pickaxe")))) return "需要采掘等级 3 或更高的镐。";
     drops = [{ resource: meteoriteStone, count: 1 }];
   } else {
     if (destroyed || (action === "claim" && claimed)) return "此陨石箱的战利品已领取。";
