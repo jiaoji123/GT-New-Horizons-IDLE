@@ -11,6 +11,7 @@ import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-
 import { canCheckQuest, huntTarget, claimQuest, completeQuest, confirmQuestReading, questCraftCount, questItemCount, questResource, supportsQuestTask } from "./runtime";
 import { questUnlocked, useQuestProgress } from "./progress";
 import { resourceLabel } from "../items/types";
+import { ResourceArt } from "../items/ResourceArt";
 import { McFloatingTip } from "../items/nei/McTip";
 import { useInventory } from "../inventory/store";
 import type { Placement, QuestChapter, QuestEntry, QuestIndex, QuestItem } from "./types";
@@ -35,6 +36,16 @@ const labels: Record<string, string> = {
   questcompletion: "完成其他任务",
   xp: "经验奖励",
 };
+
+function QuestNodeIcon({ item, iconPath }: { item: QuestItem; iconPath?: string }) {
+  if (iconPath) return <img src={iconPath} alt="" draggable={false} />;
+  const tag = item.nbt as { "InfiTool:10"?: Record<string, unknown> } | undefined;
+  const tool = tag?.["InfiTool:10"];
+  if (!tool) return <>?</>;
+  const stats = Object.fromEntries(Object.entries(tool).map(([key, value]) => [key.split(":")[0], value]));
+  const resource = { ...questResource(item), id: item.id.toLowerCase(), nbt: JSON.stringify({ InfiTool: stats }) };
+  return <span className="qb-node-tool-icon"><ResourceArt resource={resource} iconPixelSize={40} /></span>;
+}
 
 function QuestItemButton({ item, count }: { item: QuestItem; count?: number }) {
   const resource = questResource(item);
@@ -193,7 +204,7 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, showIm
         className: `qb-node qb-${state} ${quest.main ? "qb-main" : "qb-side"} nopan`,
         data: { questId: quest.id, label: (
           <button type="button" className="qb-node-hit" data-quest-tip={quest.title} aria-label={quest.title}>
-            {iconPath ? <img src={iconPath} alt="" draggable={false} /> : "?"}
+            <QuestNodeIcon item={quest.icon} iconPath={iconPath} />
           </button>
         ) },
         selected: selected === quest.id,
