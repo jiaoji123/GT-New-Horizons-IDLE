@@ -357,7 +357,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             const seconds = cooldownSeconds(entry.group);
             const countdown = seconds >= 60 ? Math.ceil(seconds / 60) + "分" : seconds + "秒";
             return <button key={entry.id} type="button" className="vending-good"
-              aria-pressed={favourites.includes(entry.id)} data-unavailable={!!reason || undefined}
+              aria-pressed={favourites.includes(entry.id)} data-unavailable={!!reason || undefined} data-cooling={seconds > 0 || undefined}
               aria-label={name + (seconds ? " · 冷却剩余 " + countdown : " · " + (reason ?? "可购买"))}
               onPointerEnter={() => setHoveredTrade(entry)} onPointerLeave={() => setHoveredTrade(undefined)}
               onClick={(event) => {
@@ -366,9 +366,8 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
                 else if (event.shiftKey) buy(entry);
               }}>
               {favourites.includes(entry.id) && <img className="vending-favourite" src="/vending-icons/favourite_indicator.png" alt="" />}
-              {seconds > 0
-                ? <span className="vending-good-cooldown">{countdown}</span>
-                : <span>{output.count.toLocaleString()}</span>}
+              <span>{output.count.toLocaleString()}</span>
+              {seconds > 0 && <span className="vending-good-cooldown" aria-hidden="true">{countdown}</span>}
               <span className="vending-good-art">
                 <ResourceArt resource={output.resource} iconPixelSize={46} fillSprite showBeforeFit />
               </span>
