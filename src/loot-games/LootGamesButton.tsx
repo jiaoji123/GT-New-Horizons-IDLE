@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Gamepad2 } from "lucide-react";
+import { useDebugMode } from "../factory/board/debug-mode";
 import { LightGame } from "./LightGame";
 import { MinesGame } from "./MinesGame";
 import "./loot-games.css";
@@ -11,6 +12,12 @@ export function LootGames({ close, fixedGame, onFinish }: { close: () => void; f
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setGame] = useState<LootGameKind>("light");
   const game = fixedGame ?? selected;
+  const debug = useDebugMode();
+  const [settled, setSettled] = useState(false);
+  const finish = onFinish && ((stages: number) => {
+    setSettled(true);
+    onFinish(stages);
+  });
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
@@ -23,6 +30,10 @@ export function LootGames({ close, fixedGame, onFinish }: { close: () => void; f
       onCancel={(event) => { event.preventDefault(); close(); }}>
       <header>
         <strong>{fixedGame === "light" ? "灯光游戏" : fixedGame === "mines" ? "扫雷游戏" : "LootGames 小游戏"}</strong>
+        {fixedGame && finish && debug && !settled && <button type="button" onClick={() => {
+          finish(4);
+          close();
+        }}>一键通关</button>}
         <button type="button" aria-label="关闭小游戏" onClick={close}>×</button>
       </header>
       {!fixedGame && <nav aria-label="小游戏选择">
@@ -30,7 +41,7 @@ export function LootGames({ close, fixedGame, onFinish }: { close: () => void; f
         <button type="button" aria-pressed={game === "mines"} onClick={() => setGame("mines")}>扫雷</button>
       </nav>}
       <section className="loot-content">
-        {game === "light" ? <LightGame onFinish={onFinish} /> : <MinesGame onFinish={onFinish} />}
+        {game === "light" ? <LightGame onFinish={finish} /> : <MinesGame onFinish={finish} />}
       </section>
     </dialog>,
     document.body,
