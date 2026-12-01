@@ -1,3 +1,4 @@
+import { matchesPinyinSearch } from "../../localization/pinyin-search";
 import type { BrowserQuery } from "../types";
 import { resourceLabel, type IndexedResource } from "../../items/types";
 import type { LookupHandlers } from "./LookupRow";
@@ -56,7 +57,7 @@ export function findLootTabs(query: BrowserQuery) {
       const drops = pool.drops.map((entry) => entry.resource);
       return matchesSide(query, "takes", [pool.icon]) && matchesSide(query, "makes", drops) &&
         (!search || [id, pool.name, pool.key, ...drops.map(resourceLabel), ...drops.map((item) => item.id)]
-          .some((name) => name.toLowerCase().includes(search)));
+          .some((name) => matchesPinyinSearch(name, search)));
     });
     return { id, count: rows.length, rows, icon: id === BAG ? bagIcon : byMap[WORLD][0]?.icon };
   });

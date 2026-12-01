@@ -1,3 +1,4 @@
+import { matchesPinyinSearch } from "../../localization/pinyin-search";
 import data from "./tool-materials.json";
 import type { IndexedResource } from "../../items/types";
 import type { BrowserQuery } from "../types";
@@ -40,7 +41,7 @@ export function findToolMaterials(query: BrowserQuery) {
       .flatMap((item) => [...(byItem.get(item.id.toLowerCase()) ?? [])]))];
   if (query.clauses.length > 1) return [];
   const term = query.query.trim().toLowerCase();
-  return term ? list.filter((row) => `${row.name} ${row.id}`.toLowerCase().includes(term)) : list;
+  return term ? list.filter((row) => matchesPinyinSearch(`${row.name} ${row.id}`, term)) : list;
 }
 
 export type { ToolMaterial };

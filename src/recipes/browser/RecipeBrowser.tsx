@@ -36,6 +36,7 @@ import { getInventory } from "../../inventory/store";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import { ResourcePicker } from "./ResourcePicker";
 import { ResourceArt } from "../../items/ResourceArt";
+import { itemTipLines, McFloatingTip } from "../../items/nei/McTip";
 import { PixelBolt } from "../../items/chrome/pixel-icons";
 import { resourceLabel, slotKey, type IndexedResource } from "../../items/types";
 import { isEditableKeyboardTarget } from "../../original/keyboard";
@@ -295,6 +296,13 @@ function BrowserWindow() {
   const [insets, setInsets] = useState(26);
   const [menu, setMenu] = useState<{ anchor: ChromeAnchor; resource: ResourceAmount }>();
   const hover = useRef<ResourceAmount | undefined>(undefined);
+  const [machineTip, setMachineTip] = useState<{ resource: IndexedResource; x: number; y: number }>();
+  const machineHover = (resource: IndexedResource) => ({
+    onPointerEnter: () => { hover.current = { ...resource, amount: 1 }; },
+    onPointerMove: (event: { clientX: number; clientY: number }) =>
+      setMachineTip({ resource, x: event.clientX, y: event.clientY }),
+    onPointerLeave: () => { hover.current = undefined; setMachineTip(undefined); },
+  });
   const wheelRef = useRef(0);
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -778,22 +786,22 @@ function BrowserWindow() {
             >
               <Search size={12} aria-hidden />
             </button>
-            {findOpen || query.query ? (
+            {(findOpen || query.query) && (
               <label className="nrw-find">
                 <input
                   ref={findRef}
                   value={query.query}
                   onChange={(e) => patchBrowserQuery({ query: e.target.value })}
-                  placeholder="Filter by name..."
+                  aria-label="筛选配方名称"
+                  placeholder="中文、英文或拼音"
                 />
               </label>
-            ) : (
-              <div className="nrw-band">
-                <span className="nrw-text">
-                  Page {Math.min(visiblePage + 1, pageCount)}/{pageCount}
-                </span>
-              </div>
             )}
+            <div className="nrw-band">
+              <span className="nrw-text">
+                Page {Math.min(visiblePage + 1, pageCount)}/{pageCount}
+              </span>
+            </div>
             <button className="nei-btn" disabled={pageCount < 2} onClick={() => turn(1)}>
               &gt;
             </button>
@@ -801,14 +809,15 @@ function BrowserWindow() {
           <div className="nrw-body">
             <div className="nrw-machines" aria-label="适用机器">
               {(loot || toolMaterialView ? [] : cropMap ? [cropBreedingTab.icon] : answer.catalysts).map((r) => cropMap ? (
-                <span key={r.id} className="nrw-catalyst nrw-art" title={resourceLabel(r)}>
+                <span key={r.id} className="nrw-catalyst nrw-art" {...machineHover(r)}>
                   <ResourceArt resource={r} />
                 </span>
               ) : (
                 <button
                   className="nrw-catalyst"
                   key={slotKey(r)}
-                  title={resourceLabel(r)}
+                  aria-label={resourceLabel(r)}
+                  {...machineHover(r)}
                   onClick={() => browseWithinRecipeBrowser(r, "recipes")}
                   onContextMenu={(e) => {
                     e.preventDefault();
@@ -994,6 +1003,9 @@ function BrowserWindow() {
           ]}
         />
       )}
+      {machineTip && !picker && !menu && <McFloatingTip
+        lines={itemTipLines({ name: resourceLabel(machineTip.resource), id: machineTip.resource.id })}
+        x={machineTip.x} y={machineTip.y} />}
     </div>,
     document.body,
   );

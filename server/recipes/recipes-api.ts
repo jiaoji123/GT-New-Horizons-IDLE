@@ -1,3 +1,5 @@
+import mapHandlerData from "./recipe-map-handlers.json";
+import { matchesPinyinSearch } from "../../src/localization/pinyin-search";
 import { smelteryRecipeMachineId } from "./smeltery-recipes";
 import { fortuneLevel, recipeFortuneResource } from "../../src/items/fortune";
 import blockedWorkbenchRecipes from "../../src/recipes/crafting/blocked-workbench-recipes.json";
@@ -212,6 +214,15 @@ export async function handleRecipeRequest(
   const cropSeedIndex = clauses.some((clause) => [clause, ...(clause.alternatives ?? [])].some((face) => face.kind === "item" && cropIdForIndexedSeed(face.id)))
     ? await cropSeedRecipeLookup(data, index)
     : undefined;
+  const support = recipeMachineSupport(data);
+  let mapIndexes = mapCache.get(data);
+  if (!mapIndexes) {
+    mapIndexes = new Int16Array(lookup.recipeIds.length);
+    mapIndexes.fill(-1);
+    for (const [, groups] of lookup.entries)
+      for (const [map, ids] of groups) for (const i of ids) mapIndexes[i] = map;
+    mapCache.set(data, mapIndexes);
+  }
   let candidates: Set<number> | undefined;
   for (const role of ["takes", "makes"] as const) {
     const side = clauses.filter((c) => c.role === role);
@@ -224,6 +235,10 @@ export async function handleRecipeRequest(
         const key = `${role === "takes" ? "uses" : "recipes"}:${face.kind}:${face.id}`;
         for (const [, ids] of index.get(key) ?? []) for (const id of ids) hits.add(id);
         for (const id of cropSeedIndex?.get(key) ?? []) hits.add(id);
+        if (role === "takes" && op !== "only" && face.kind === "item") {
+          for (const map of support.mapsByItem.get(face.id.toLowerCase()) ?? [])
+            for (const id of recipesInMap(data, mapIndexes, map)) hits.add(id);
+        }
       }
       group = group
         ? op === "any"
@@ -246,16 +261,6 @@ export async function handleRecipeRequest(
           powerRecipeMatches(recipe, clauses, takesOp, makesOp, text, max),
         )
       : [];
-  // Recipe indices are contiguous by map in the exporter lookup; use its group memberships for exact map attribution.
-  // Build once rather than scan the full entry table for every request.
-  let mapIndexes = mapCache.get(data);
-  if (!mapIndexes) {
-    mapIndexes = new Int16Array(lookup.recipeIds.length);
-    mapIndexes.fill(-1);
-    for (const [, groups] of lookup.entries)
-      for (const [map, ids] of groups) for (const i of ids) mapIndexes[i] = map;
-    mapCache.set(data, mapIndexes);
-  }
   const restrictedMaps = workbench ? ["Shaped Crafting", "Shapeless Crafting"] :
     profile?.recipeMaps ?? (!clauses.length && requested ? [requested] : undefined);
   const allowedMaps = restrictedMaps && new Set(restrictedMaps.map((map) => lookup.recipeMaps.indexOf(map)).filter((id) => id >= 0));
@@ -278,24 +283,29 @@ export async function handleRecipeRequest(
     }
     candidates = allowed;
   }
-  const hanNames = han.map((term) =>
-    data.resources
-      .filter((r) => (r.translatedName || "").includes(term))
-      .map((r) => (r.displayName || "").toLowerCase())
-      .filter(Boolean),
-  );
+  const namesFor = (term: string) => data.resources.flatMap((resource) => {
+    const translated = resource.translatedName;
+    return translated && resource.displayName && matchesPinyinSearch(translated, term)
+      ? [resource.displayName.toLowerCase()] : [];
+  });
+  const hanNames = han.map(namesFor);
+  const terms = q.terms.map((term) => ({
+    query: { ...q, terms: [term] },
+    names: /^[a-z]+$/.test(term.raw) ? namesFor(term.raw) : [],
+  }));
+  const compactText = text.replace(/\s+/g, "");
+  const phraseNames = compactText !== text && /^[a-z]+$/i.test(compactText) ? namesFor(compactText) : [];
   const filtered = [...(candidates || [])]
     .filter((i) => {
-      if (allowedMaps && !allowedMaps.has(mapIndexes![i])) return false;
+      if (allowedMaps && !allowedMaps.has(mapIndexes[i])) return false;
       if (blockedWorkbenchIds.has(lookup.recipeIds[i])) return false;
       if (max >= 0 && lookup.tierIndexes[i] > max) return false;
-      const search = lookup.searchText[i] || "";
-      if (hanNames.some((names) => !names.some((name) => search.toLowerCase().includes(name))))
-        return false;
-      return (
-        q.terms.length === 0 ||
-        matchSearchEntry(q, { nameText: search, name: splitSearchTokens(search) }) !== undefined
-      );
+      const search = (lookup.searchText[i] || "").toLowerCase();
+      if (hanNames.some((names) => !names.some((name) => search.includes(name)))) return false;
+      if (phraseNames.some((name) => search.includes(name))) return true;
+      const entry = { nameText: search, name: splitSearchTokens(search) };
+      return terms.every(({ query, names }) =>
+        matchSearchEntry(query, entry) !== undefined || names.some((name) => search.includes(name)));
     })
     .sort((a, b) => a - b);
   const buckets = new Map<number, number[]>();
@@ -404,56 +414,10 @@ export async function handleRecipeRequest(
   const mapId = lookup.recipeMaps.indexOf(active.id);
   const matches = buckets.get(mapId) || [];
   const recipes = await Promise.all(matches.slice(offset, offset + limit).map(fetchRecipe));
-  const smelteryMachineId = smelteryRecipeMachineId(active.id);
-  if (smelteryMachineId) {
-    const machine = active.icon?.id === smelteryMachineId ? active.icon
-      : data.resources.find((resource) => resource.kind === "item" && resource.id === smelteryMachineId);
-    return { recipes, total: matches.length, map: active.id, maps, catalysts: machine ? [machine] : [] };
-  }
-  const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const entry = data.machineHandlerIcons.find((x) => norm(x.familyId) === norm(active.id));
-  // The column is every machine the recipes of this map name in their `machineHandlers`: that list includes the
-  // steam versions, steam presses and multiblocks that share the map, which no family-name match would find.
-  const handlers = handlersOfMap(active.id, recipes, data);
-  const seen = new Set<string>();
-  let catalysts = handlers.flatMap((handler) => {
-    const family = data.machineHandlerIcons.find(
-      (item) => norm(item.familyId) === norm(handler.id),
-    );
-    if (family) {
-      const list = family.tiers?.length
-        ? [family.resource, ...family.tiers.map((tier) => tier.resource)]
-        : [family.resource];
-      return list;
-    }
-    const byName = data.resources.find(
-      (resource) =>
-        resource.kind === "item" &&
-        resource.iconPath &&
-        (resource.displayName === handler.label || resource.translatedName === handler.label),
-    );
-    return byName ? [byName] : [];
-  });
-  catalysts = catalysts.filter((resource) => {
-    if (!resource || seen.has(`${resource.kind}:${resource.id}`)) return false;
-    seen.add(`${resource.kind}:${resource.id}`);
-    return true;
-  });
-  // Maps whose recipes carry no handler list fall back to the catalog, then to the old family match.
-  if (!catalysts.length)
-    catalysts = data.machineProfiles
-      .filter((profile) => profile.recipeMaps.includes(active.id))
-      .map((profile) => profile.resource);
-  if (!catalysts.length)
-    catalysts =
-      entry?.tiers?.map((x) => x.resource) ||
-      (entry ? [entry.resource] : active.icon ? [active.icon] : []);
-  if (/^(shaped|shapeless) crafting$/i.test(active.id)) {
-    const auto = data.resources.find((r) => r.displayName === "Auto Workbench (LV)");
-    if (auto) catalysts = [auto];
-  }
+  const catalysts = support.byMap.get(active.id) ?? (active.icon ? [active.icon] : []);
   return { recipes, total: matches.length, map: active.id, maps, catalysts };
 }
+
 const mapCache = new WeakMap<LocalDataset, Int16Array>();
 const powerRecipeCache = new WeakMap<LocalDataset, Recipe[]>();
 
@@ -479,29 +443,73 @@ const machineCandidates = new WeakMap<LocalDataset, Map<string, Set<number>>>();
 
 const saveRecipeIds = new WeakMap<LocalDataset, Map<string, number>>();
 
-/** The `machineHandlers` a map's recipes list, cached per dataset and map: the browser column's source. */
-const mapHandlers = new WeakMap<LocalDataset, Map<string, Array<{ id: string; label: string }>>>();
-function handlersOfMap(
-  mapId: string,
-  recipes: Recipe[],
-  data: LocalDataset,
-): Array<{ id: string; label: string }> {
-  let cache = mapHandlers.get(data);
-  if (!cache) mapHandlers.set(data, (cache = new Map()));
-  const cached = cache.get(mapId);
-  if (cached?.length) return cached;
-  const list: Array<{ id: string; label: string }> = [],
-    seen = new Set<string>();
-  for (const recipe of recipes as Array<
-    Recipe & { machineHandlers?: Array<{ id?: string; label?: string }> }
-  >)
-    for (const handler of recipe.machineHandlers ?? []) {
-      if (!handler.id || seen.has(handler.id)) continue;
-      seen.add(handler.id);
-      list.push({ id: handler.id, label: handler.label ?? handler.id });
+const handlerIds: Readonly<Record<string, readonly (readonly string[])[] | undefined>> = mapHandlerData;
+const machineSupportCache = new WeakMap<LocalDataset, {
+  byMap: Map<string, LocalDataset["resources"]>;
+  mapsByItem: Map<string, number[]>;
+}>();
+const recipeIdsByMap = new WeakMap<LocalDataset, Map<number, number[]>>();
+
+function recipesInMap(data: LocalDataset, mapIndexes: Int16Array, map: number) {
+  let cache = recipeIdsByMap.get(data);
+  if (!cache) {
+    cache = new Map();
+    mapIndexes.forEach((id, index) => {
+      if (id < 0) return;
+      const rows = cache!.get(id);
+      if (rows) rows.push(index);
+      else cache!.set(id, [index]);
+    });
+    recipeIdsByMap.set(data, cache);
+  }
+  return cache.get(map) ?? [];
+}
+
+function recipeMachineSupport(data: LocalDataset) {
+  const cached = machineSupportCache.get(data);
+  if (cached) return cached;
+  const norm = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const families = new Map(data.machineHandlerIcons.map((family) => [norm(family.familyId), family]));
+  const items = data.resources.filter((resource) => resource.kind === "item");
+  const byId = new Map(items.map((resource) => [resource.id, resource]));
+  const byName = new Map(items.filter((resource) => resource.iconPath)
+    .flatMap((resource) => [resource.displayName, resource.translatedName].flatMap((name) =>
+      name ? [[name, resource] as const] : [])));
+  const byMap = new Map<string, LocalDataset["resources"]>();
+  const mapsByItem = new Map<string, number[]>();
+
+  data.lookup.recipeMaps.forEach((map, index) => {
+    const familyResources = (id: string, label: string) => {
+      const family = families.get(norm(id));
+      return family ? [family.resource, ...(family.tiers ?? []).map((tier) => tier.resource)] : [byName.get(label)];
+    };
+    const machineId = smelteryRecipeMachineId(map);
+    const mapIcon = data.recipeMapIcons.find((entry) => entry.recipeMap === map)?.resource;
+    const handlers = (handlerIds[map] ?? []).flatMap(([id, label]) => familyResources(id, label));
+    const profiles = data.machineProfiles.filter((profile) => profile.recipeMaps.includes(map)).map((profile) => profile.resource);
+    const crafting = /^(shaped|shapeless) crafting$/i.test(map);
+    const available = machineId ? [byId.get(machineId) ?? mapIcon]
+      : crafting ? [byName.get("Auto Workbench (LV)") ?? mapIcon]
+      : [...handlers, ...profiles];
+    if (!available.some(Boolean)) available.push(...familyResources(map, map), mapIcon);
+    const machines = new Map(available.flatMap((resource) => {
+      if (!resource || resource.kind !== "item") return [];
+      const indexed = byId.get(resource.id);
+      return [[resource.id, { ...resource, ...indexed, translatedName: indexed?.translatedName ??
+        resource.translatedName ?? chineseResourceName(resource) }] as const];
+    }));
+    byMap.set(map, [...machines.values()]);
+    const ids = [...machines.keys(), ...profiles.map((resource) => resource.id)];
+    if (crafting) ids.push("minecraft:crafting_table", "tconstruct:craftingstation");
+    for (const id of new Set(ids.map((id) => id.toLowerCase()))) {
+      const maps = mapsByItem.get(id);
+      if (maps) maps.push(index);
+      else mapsByItem.set(id, [index]);
     }
-  if (list.length) cache.set(mapId, list);
-  return list;
+  });
+  const support = { byMap, mapsByItem };
+  machineSupportCache.set(data, support);
+  return support;
 }
 export async function resolveSaveData(body: unknown, data: LocalDataset) {
   const request = body as { allowMissingRecipes?: boolean; allowMissingResources?: boolean;

@@ -1,3 +1,5 @@
+import { matchesPinyinSearch } from "../../src/localization/pinyin-search";
+import { chineseResourceName } from "../../src/localization/resource-names";
 /**
  * The "Generators" tab's synthetic recipes: one card per power source from the original project's registry, at its
  * default settings. Flows carry the resource the dataset knows (steam, helium plasma, ...) so a stencil condition or a
@@ -141,20 +143,20 @@ export function powerRecipeMatches(
     const haystack = [
       recipe.name,
       recipe.minimumTier ?? "",
-      ...recipe.inputs.map((resource) => resource.displayName ?? resource.id),
-      ...recipe.outputs.map((resource) => resource.displayName ?? resource.id),
+      ...[...recipe.inputs, ...recipe.outputs].flatMap((resource) => [
+        resource.displayName ?? resource.id, resource.translatedName ?? chineseResourceName(resource) ?? "",
+      ]),
     ]
       .join(" ")
       .toLocaleLowerCase();
-    if (!haystack.includes(text.toLocaleLowerCase())) return false;
+    if (!matchesPinyinSearch(haystack, text)) return false;
   }
   const takes = clauses.filter((clause) => clause.role === "takes"),
     makes = clauses.filter((clause) => clause.role === "makes");
-  return (
-    sideMatches(
-      recipe.inputs.filter((resource) => resource.consumed !== false),
-      takes,
-      takesOp,
-    ) && sideMatches(recipe.outputs, makes, makesOp)
-  );
+  const inputs = recipe.inputs.filter((resource) => resource.consumed !== false);
+  const machineId = recipe.metadata?.itemId;
+  if (takesOp !== "only" && typeof machineId === "string") {
+    inputs.push({ kind: "item", id: machineId, recipeCount: 0, amount: 1 });
+  }
+  return sideMatches(inputs, takes, takesOp) && sideMatches(recipe.outputs, makes, makesOp);
 }

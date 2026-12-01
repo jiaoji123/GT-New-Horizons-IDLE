@@ -1,3 +1,4 @@
+import { matchesPinyinSearch } from "../../../localization/pinyin-search";
 import type { BrowserQuery, SideOp } from "../../../recipes/types";
 import type { IndexedResource } from "../../../items/types";
 import { geneticCropSeedIndexId } from "./core";
@@ -65,7 +66,7 @@ function cropQueryMatches(query: BrowserQuery, map: string, takes: IndexedResour
   return matches(inputs, query.takesOp, takes, new Set(takes.map(({ id }) => id)).size) &&
     matches(outputs, query.makesOp, makes, new Set(makes.map(({ id }) => id)).size) &&
     (!search || [name, ...[...takes, ...makes].flatMap(({ displayName, translatedName, id }) =>
-      [displayName, translatedName, id])].some((value) => value?.toLowerCase().includes(search)));
+      [displayName, translatedName, id])].some((value) => value && matchesPinyinSearch(value, search)));
 }
 export const findCropPools = (query: BrowserQuery) =>
   poolRows.filter(({ seeds, name }) => cropQueryMatches(query, CROP_POOL_MAP, seeds, seeds, name));
@@ -95,7 +96,7 @@ export function findCropBreedingRecipes(query: BrowserQuery) {
     const relevant = query.takesOp === "only" ? recipe.parents : [...recipe.parents, ...recipe.soils, ...recipe.subsoils];
     if (!matches(inputs, query.takesOp, relevant, new Set(recipe.parents.map((parent) => parent.id)).size)) return false;
     return !search || [recipe.target, ...recipe.parents].some((seed) =>
-      [seed.displayName, seed.translatedName, seed.id].some((value) => value?.toLowerCase().includes(search)));
+      [seed.displayName, seed.translatedName, seed.id].some((value) => value && matchesPinyinSearch(value, search)));
   });
 }
 
@@ -112,6 +113,6 @@ export function findAlternateSeedRecipes(query: BrowserQuery, includeUnfiltered 
     if (inputIds.size && (query.takesOp === "any" ? ![...inputIds].some(takesMatch) :
       ![...inputIds].every(takesMatch) || (query.takesOp === "only" && inputIds.size !== 1))) return false;
     return !search || [input, output].some((item) =>
-      [item.displayName, item.translatedName, item.id].some((name) => name?.toLowerCase().includes(search)));
+      [item.displayName, item.translatedName, item.id].some((name) => name && matchesPinyinSearch(name, search)));
   });
 }
