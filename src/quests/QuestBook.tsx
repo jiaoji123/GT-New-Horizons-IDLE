@@ -11,6 +11,7 @@ import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-
 import { canCheckQuest, huntTarget, claimQuest, completeQuest, confirmQuestReading, questCraftCount, questItemCount, questResource, supportsQuestTask } from "./runtime";
 import { questUnlocked, useQuestProgress } from "./progress";
 import { resourceLabel } from "../items/types";
+import { McFloatingTip } from "../items/nei/McTip";
 import { useInventory } from "../inventory/store";
 import type { Placement, QuestChapter, QuestEntry, QuestIndex, QuestItem } from "./types";
 import overrides from "./icon-overrides.json";
@@ -41,7 +42,7 @@ function QuestItemButton({ item, count }: { item: QuestItem; count?: number }) {
     if (item.id) openRecipeBrowser(resource, mode);
   };
   return (
-    <button type="button" className="qb-item" title={`${item.id} · R 配方 / U 用途`}
+    <button type="button" className="qb-item" data-quest-tip={`${item.id} · R 配方 / U 用途`}
       onClick={() => browse("recipes")}
       onContextMenu={(event) => { event.preventDefault(); browse("uses"); }}
       onKeyDown={(event) => {
@@ -191,7 +192,7 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, showIm
         height: placement.height,
         className: `qb-node qb-${state} ${quest.main ? "qb-main" : "qb-side"} nopan`,
         data: { questId: quest.id, label: (
-          <button type="button" className="qb-node-hit" title={quest.title} aria-label={quest.title}>
+          <button type="button" className="qb-node-hit" data-quest-tip={quest.title} aria-label={quest.title}>
             {iconPath ? <img src={iconPath} alt="" draggable={false} /> : "?"}
           </button>
         ) },
@@ -232,7 +233,7 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, showIm
       <Controls showInteractive={false} position="bottom-left">
         <ControlButton className="qb-implicit-lines" aria-pressed={showImplicit}
           aria-label={showImplicit ? "隐藏隐式前置连线" : "始终显示隐式前置连线"}
-          title={showImplicit ? "隐藏隐式前置连线" : "始终显示隐式前置连线"} onClick={toggleImplicit}>
+          data-quest-tip={showImplicit ? "隐藏隐式前置连线" : "始终显示隐式前置连线"} onClick={toggleImplicit}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M5 5Q12 1 19 5M2 13Q12 2 22 13Q12 24 2 13Z" />
             <circle cx="12" cy="13" r="3" />
@@ -241,7 +242,7 @@ function QuestGraph({ chapter, selected, focus, hideLocked, toggleLocked, showIm
         </ControlButton>
         <ControlButton className="qb-hide-locked" aria-pressed={hideLocked}
           aria-label={hideLocked ? "显示锁定任务" : "隐藏锁定任务"}
-          title={hideLocked ? "显示锁定任务" : "隐藏锁定任务"} onClick={toggleLocked}>
+          data-quest-tip={hideLocked ? "显示锁定任务" : "隐藏锁定任务"} onClick={toggleLocked}>
           {hideLocked ? <EyeOff /> : <Eye />}
         </ControlButton>
       </Controls>
@@ -301,6 +302,7 @@ export function QuestBook({ close, container = document.body }: { close: () => v
     return () => window.removeEventListener("keydown", key);
   }, [close, recipeOpen, selected]);
 
+  const [hoverTip, setHoverTip] = useState<{ text: string; x: number; y: number }>();
   const chapter = loaded?.id === chapterId ? loaded?.chapter : undefined;
   const completedIds = useMemo(() => new Set(progress.completed), [progress.completed]);
   const current = selected ? chapter?.quests[selected] : undefined;
@@ -339,7 +341,14 @@ export function QuestBook({ close, container = document.body }: { close: () => v
     });
   };
   return createPortal(
-    <div className="qb-overlay ui-zoom" onPointerDown={(event) => {
+    <div className="qb-overlay ui-zoom"
+      onPointerMove={(event) => {
+        const target = (event.target as Element).closest<HTMLElement>("[data-quest-tip]");
+        const text = target?.dataset.questTip;
+        setHoverTip(text ? { text, x: event.clientX, y: event.clientY } : undefined);
+      }}
+      onPointerLeave={() => setHoverTip(undefined)}
+      onPointerDown={(event) => {
       event.stopPropagation();
       if (event.target === event.currentTarget) close();
     }}>
@@ -425,6 +434,8 @@ export function QuestBook({ close, container = document.body }: { close: () => v
           </aside>}
         </div>
       </section>
+      {hoverTip && !recipeOpen && <McFloatingTip lines={[{ text: hoverTip.text, tone: "name" }]}
+        x={hoverTip.x} y={hoverTip.y} />}
     </div>, container,
   );
 }
