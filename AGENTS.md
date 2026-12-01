@@ -9,6 +9,8 @@ Every round keeps two records current. `HANDOFF.md` describes the code as it is 
 
 ## UI implementation rule
 
+- 普通界面快速连点或拖动时，应通过共用规则拦截浏览器原生选区与图标拖拽。保留输入区编辑、指定文本复制，以及游戏内的拖物品、拖卡片和框选。
+
 游戏界面默认禁止浏览器拖选和 Ctrl+A / Cmd+A 全页选中。所有页面、弹窗及独立工具入口沿用此规则。搜索、命名、导入和代码编辑等输入区保留原生文本编辑。供复制的只读文本用 `data-copyable-text` 标记并提供键盘焦点，焦点在该区域时全选仅作用于区域内容。此规则不能拦截游戏自身的物品、卡片等选择操作。
 
 Do not apply UI design/styling skills in this project, including ui-ux-pro-max, ui-styling, design and design-system. The user explicitly disabled them here. Extract the original project's components, styles and interactions; do not redesign them. Keep new button styles scoped to their owning component so they cannot leak into imported UI.
