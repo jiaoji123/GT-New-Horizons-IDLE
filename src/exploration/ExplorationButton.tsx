@@ -70,6 +70,7 @@ type HarvestJob = {
   bucket?: boolean;
   resin?: boolean;
   meteoriteAction?: "mine" | "break";
+  dungeonBreakStage?: number;
   pool: IndexedResource[];
   extra?: IndexedResource;
   plantProduce?: IndexedResource;
@@ -323,6 +324,12 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       const bag = getInventory();
       const current = bag.expedition;
       const key = chunkKey(job.chunk);
+      if (job.dungeonBreakStage !== undefined) {
+        setJob(undefined);
+        if (current?.seed === job.seed && chunkKey(current.position) === key)
+          handleStructureChest(job.dungeonBreakStage, "break", job.chunk);
+        return;
+      }
       if (job.meteoriteAction) {
         if (!current || current.seed !== job.seed || chunkKey(current.position) !== key ||
             toolSignature(current.gear) !== job.tools) {
@@ -465,13 +472,13 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     setMessage(stages ? "奖励箱已出现在结构列表。" : "挑战结束，本次没有奖励箱。");
   }
 
-  function handleStructureChest(kind: "meteorite" | number, push = false) {
+  function handleStructureChest(kind: "meteorite" | number, action: "open" | "push" | "break" = "open", chunk = selected) {
     const bag = getInventory();
     const current = bag.expedition;
-    const key = chunkKey(selected);
+    const key = chunkKey(chunk);
     const entry = current?.chunks[key];
     if (!current || !entry || chunkKey(current.position) !== key) return;
-    const chestKey = structureChestKey(selected, kind);
+    const chestKey = structureChestKey(chunk, kind);
     const isMeteorite = kind === "meteorite";
     const itemId = isMeteorite ? meteoriteChest.id : "minecraft:chest";
     const chest = chestForItem(itemId);
@@ -480,35 +487,45 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     let prizes: Stack[];
     let nextEntry: Record<string, number>;
     if (isMeteorite) {
-      const meteor = meteoriteAt(current.seed, selected);
+      const meteor = meteoriteAt(current.seed, chunk);
       if (!meteor) return;
       const status = meteoriteSupplies(meteor.stoneCount, entry);
       if (status.destroyed) return;
-      prizes = status.claimed ? [] : meteoriteLoot(current.seed, selected);
+      prizes = status.claimed ? [] : meteoriteLoot(current.seed, chunk);
       nextEntry = markMeteoriteChestMoved(entry);
     } else {
       const bit = 1 << (kind - 1);
-      if (!lootDungeonAt(current.seed, selected) || kind >= (entry[dungeonResultKey] ?? 0) ||
+      if (!lootDungeonAt(current.seed, chunk) || kind >= (entry[dungeonResultKey] ?? 0) ||
           ((entry[dungeonRewardsKey] ?? 0) & bit)) return;
-      prizes = dungeonReward(current.seed, selected, kind);
+      prizes = dungeonReward(current.seed, chunk, kind);
       nextEntry = { ...entry, [dungeonRewardsKey]: (entry[dungeonRewardsKey] ?? 0) | bit };
     }
     const title = isMeteorite ? chest.label : "小游戏奖励箱 · 第 " + kind + " 关";
     const slots = current.structureChests?.[chestKey] ??
       Array.from({ length: chest.slots }, (_, index) => prizes[index] ?? null);
-    if (!push) {
+    if (action === "open") {
       stop();
       setRewardChest({ key: chestKey, chestId: chest.id, title, slots });
       return;
     }
-    if (!onPlaceStructureChest?.(itemId, slots, title)) {
+    if (action === "push" && !onPlaceStructureChest?.(itemId, slots, title)) {
       setMessage("无法推送箱子，请先打开有空位的工厂画布。");
       return;
     }
+    let backpack = bag.slots;
+    if (action === "break") {
+      const drops = slots.filter((stack): stack is Stack => stack !== null);
+      drops.push({ resource: { id: itemId, kind: "item", translatedName: chest.label, iconPath: chest.art, recipeCount: 0 }, count: 1 });
+      for (const drop of drops) {
+        const added = putInto(backpack, drop);
+        if (added.rest) { setMessage("背包空间不足，箱子和物品仍留在原处。"); return; }
+        backpack = added.slots;
+      }
+    }
     const structureChests = { ...current.structureChests };
     delete structureChests[chestKey];
-    setInventory({ ...bag, expedition: { ...current, structureChests, chunks: { ...current.chunks, [key]: nextEntry } } });
-    setMessage("箱子已推送到画布。");
+    setInventory({ ...bag, slots: backpack, expedition: { ...current, structureChests, chunks: { ...current.chunks, [key]: nextEntry } } });
+    setMessage(action === "break" ? "已收取奖励箱和剩余战利品。" : "箱子已推送到画布。");
   }
 
   function saveStructureChest(slots: Array<Stack | null>, bag: Inventory = getInventory()) {
@@ -652,7 +669,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                 <CharacterVitals world={world}>
                   <dt>所在区块</dt><dd>{world.position.x}, {world.position.z}</dd>
                   <dt>已探索区块</dt><dd>{Object.keys(world.chunks).length.toLocaleString()}</dd>
-                  <dt>当前行动</dt><dd>{job ? job.meteoriteAction === "break" ? "破坏箱子中" : job.category === "ore" ? "采矿中" : "采集中" : "空闲"}</dd>
+                  <dt>当前行动</dt><dd>{job ? (job.meteoriteAction === "break" || job.dungeonBreakStage !== undefined) ? "破坏箱子中" : job.category === "ore" ? "采矿中" : "采集中" : "空闲"}</dd>
                   <dt>采掘等级</dt><dd>{tool?.tier ?? "未装备"}</dd>
                   <dt>采掘速度</dt><dd>{tool?.speed ?? "未装备"}</dd>
                 </CharacterVitals>
@@ -691,7 +708,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                         <button type="button" disabled={!here} onClick={() => handleStructureChest("meteorite")}>打开</button>
                         <button type="button" disabled={!here || !onPlaceStructureChest}
                           title={onPlaceStructureChest ? undefined : "请先打开工厂画布"}
-                          onClick={() => handleStructureChest("meteorite", true)}>推送</button>
+                          onClick={() => handleStructureChest("meteorite", "push")}>推送</button>
                         <button type="button" disabled={!here} onClick={() => takeMeteorite("break")}>破坏</button>
                       </div>}
                     </div>
@@ -714,7 +731,19 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                         <button type="button" disabled={!here} onClick={() => handleStructureChest(stage)}>打开</button>
                         <button type="button" disabled={!here || !onPlaceStructureChest}
                           title={onPlaceStructureChest ? undefined : "请先打开工厂画布"}
-                          onClick={() => handleStructureChest(stage, true)}>推送</button>
+                          onClick={() => handleStructureChest(stage, "push")}>推送</button>
+                        <button type="button" disabled={!here || job?.dungeonBreakStage === stage} onClick={() => {
+                          const chest = chestForItem("minecraft:chest");
+                          if (!chest) return;
+                          stop();
+                          setMessage("");
+                          setJob({
+                            category: "ore", key: chest.itemId, chunk: selected, seed: world.seed,
+                            tools: toolSignature(world.gear), period: 1000, count: 1, pool: [], dungeonBreakStage: stage,
+                            resource: { id: chest.itemId, kind: "item", displayName: "小游戏奖励箱 · 第 " + stage + " 关",
+                              iconPath: chest.art, recipeCount: 0 },
+                          });
+                        }}>破坏</button>
                       </div>
                     </div>;
                   })}
@@ -738,9 +767,9 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                 </>}
             </div>
             {job && <div className="expedition-job">
-              <span><Pickaxe size={15} /> {job.meteoriteAction === "break" ? "破坏 " : ""}{resourceLabel(job.resource)}</span>
+              <span><Pickaxe size={15} /> {(job.meteoriteAction === "break" || job.dungeonBreakStage !== undefined) ? "破坏 " : ""}{resourceLabel(job.resource)}</span>
               <progress ref={progress} max={100} aria-label="采集进度" />
-              <button type="button" onClick={stop}>{job.meteoriteAction === "break" ? "取消破坏" : "停止采集"}</button>
+              <button type="button" onClick={stop}>{(job.meteoriteAction === "break" || job.dungeonBreakStage !== undefined) ? "取消破坏" : "停止采集"}</button>
             </div>}
             {message && <p role="status">{message}</p>}
           </aside>
