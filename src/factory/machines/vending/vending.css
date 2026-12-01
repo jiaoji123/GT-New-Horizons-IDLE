@@ -113,6 +113,12 @@
   text-align: left;
   font-variant-numeric: tabular-nums;
 }
+.vending-good-cooldown {
+  color: #f5f5f5;
+  font-size: 12px;
+  white-space: nowrap;
+  text-shadow: 1px 1px 2px #000;
+}
 .vending-good-art {
   position: relative;
   display: grid;

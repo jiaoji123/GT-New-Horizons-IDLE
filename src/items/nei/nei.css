@@ -289,6 +289,14 @@
   color: #aaaaaa;
   text-shadow: 2px 2px 0 #2a2a2a;
 }
+.mc-tip-inline-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
 .mc-tip-line[data-tone="name"] {
   color: #ffffff;
   text-shadow: 2px 2px 0 #3f3f3f;

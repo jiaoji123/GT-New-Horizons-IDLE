@@ -233,8 +233,13 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     </button>;
   }
 
+  function cooldownSeconds(group: string) {
+    if (debugPurchase) return 0;
+    return Math.max(0, Math.ceil(((inventory.vendingWallet?.cooldowns[group] ?? 0) - now) / 1000));
+  }
+
   function tradeTip(entry: (typeof vendingTrades)[number]): McTipLine[] {
-    const seconds = Math.max(0, Math.ceil(((inventory.vendingWallet?.cooldowns[entry.group] ?? 0) - Date.now()) / 1000));
+    const seconds = cooldownSeconds(entry.group);
     const locked = debugPurchase ? [] : entry.quests.filter((quest) => !unlocked.has(quest));
     const label = (stack: Stack) => stack.count + " × " + resourceLabel(stack.resource);
     const reason = unavailable.get(entry.id);
@@ -243,7 +248,10 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
       ...(debugPurchase ? [{ text: "DEBUG 免费购买", tone: "hint" as const }] : [
       { text: "需要", tone: "hint" as const },
       ...Object.entries(entry.coins).flatMap(([key, count]) =>
-        count === undefined ? [] : [{ text: count + " " + resourceLabel(vendingCurrencies[key]).replace(/\$1$/, "") }]),
+        count === undefined ? [] : [{
+          text: resourceLabel(vendingCurrencies[key]).replace(/\$1$/, ""),
+          inlineIcon: { src: "/vending-icons/coin-" + key + ".png", prefix: count.toLocaleString() },
+        }]),
       ...entry.inputs.map((stack) => ({ text: label(stack) })),
       ...entry.catalysts.map((stack) => ({ text: label(stack) + "（不消耗）" })),
       ]),
@@ -346,9 +354,11 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             const output = entry.outputs[0];
             const name = resourceLabel(output.resource);
             const reason = unavailable.get(entry.id);
+            const seconds = cooldownSeconds(entry.group);
+            const countdown = seconds >= 60 ? Math.ceil(seconds / 60) + "分" : seconds + "秒";
             return <button key={entry.id} type="button" className="vending-good"
               aria-pressed={favourites.includes(entry.id)} data-unavailable={!!reason || undefined}
-              aria-label={reason ? name + " · " + reason : name + " · 可购买"}
+              aria-label={name + (seconds ? " · 冷却剩余 " + countdown : " · " + (reason ?? "可购买"))}
               onPointerEnter={() => setHoveredTrade(entry)} onPointerLeave={() => setHoveredTrade(undefined)}
               onClick={(event) => {
                 if (event.ctrlKey) setPreferences({ ...preferences, favourites: favourites.includes(entry.id)
@@ -356,7 +366,9 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
                 else if (event.shiftKey) buy(entry);
               }}>
               {favourites.includes(entry.id) && <img className="vending-favourite" src="/vending-icons/favourite_indicator.png" alt="" />}
-              <span>{output.count.toLocaleString()}</span>
+              {seconds > 0
+                ? <span className="vending-good-cooldown">{countdown}</span>
+                : <span>{output.count.toLocaleString()}</span>}
               <span className="vending-good-art">
                 <ResourceArt resource={output.resource} iconPixelSize={46} fillSprite showBeforeFit />
               </span>

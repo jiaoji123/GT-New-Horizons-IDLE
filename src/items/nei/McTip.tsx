@@ -12,6 +12,7 @@ import { getUiScale } from "@/lib/ui-scale";
  */
 export interface McTipLine {
   text: string;
+  inlineIcon?: { src: string; prefix: string };
   tone?: "name" | "grey" | "mod" | "hint";
 }
 
@@ -20,6 +21,11 @@ export function McTipLines({ lines }: { lines: readonly McTipLine[] }) {
     <>
       {lines.map((line, index) => (
         <div key={index} className="mc-tip-line" data-tone={line.tone && line.tone !== "grey" ? line.tone : undefined}>
+          {line.inlineIcon && <>
+            {line.inlineIcon.prefix}{" "}
+            <img className="mc-tip-inline-icon" src={line.inlineIcon.src} alt="" draggable={false} />
+            {" "}
+          </>}
           {line.text}
         </div>
       ))}
