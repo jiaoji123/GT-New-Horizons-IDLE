@@ -131,13 +131,20 @@
 }
 .qb-graph .qb-node-hit img { pointer-events: none; }
 .qb-node-tool-icon {
+  position: relative;
   width: 75%;
   height: 75%;
   display: grid;
   place-items: center;
   pointer-events: none;
 }
-.qb-node-tool-icon img { min-width: 100%; min-height: 100%; }
+.qb-graph .qb-node-tool-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
 .qb-graph .qb-node .react-flow__handle { visibility: hidden; }
 .qb-details h2, .qb-details p { margin: 2px 0; }
 .qb-description { white-space: pre-wrap; overflow-wrap: anywhere; }
