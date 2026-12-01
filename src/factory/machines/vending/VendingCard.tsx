@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory, useInventory } from "../../../inventory/store";
@@ -17,7 +17,7 @@ import { LanGuestActions } from "../../../lan/guest-actions";
 import { useDebugMode } from "../../board/debug-mode";
 import { openCardActions } from "../../board/BoardContextMenu";
 import type { MachineNode } from "../MachineCard";
-import { EMPTY_VENDING_SLOTS, VENDING_ART, vendingCurrencies, vendingDeposit, vendingPurchase, vendingSlotAction, vendingTrades, vendingWithdraw, type VendingArea, type VendingSlots } from "./vending";
+import { EMPTY_VENDING_SLOTS, VENDING_ART, vendingCurrencies, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingTrades, vendingWithdraw, type VendingArea, type VendingSlots } from "./vending";
 import "../../containers/chests/chest-card.css";
 import "./vending.css";
 
@@ -70,15 +70,21 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
   const [questIndex, setQuestIndex] = useState<QuestIndex["quests"]>();
   const [message, setMessage] = useState("");
   const previousOutput = useRef(slots.output);
-  const [dropSequence, setDropSequence] = useState<Record<number, number>>({});
-  useEffect(() => {
+  const [dropSequence, setDropSequence] = useState<Record<number, { sequence: number; delay: number }>>({});
+  useLayoutEffect(() => {
     const previous = previousOutput.current;
     previousOutput.current = slots.output;
     const arrivals = slots.output.flatMap((stack, index) =>
       stack && stack.count > (previous[index]?.count ?? 0) ? [index] : []);
     if (arrivals.length) setDropSequence((current) => {
       const next = { ...current };
-      for (const index of arrivals) next[index] = (next[index] ?? 0) + 1;
+      let delay = 0;
+      for (const [position, index] of arrivals.entries()) {
+        const queued = arrivals.length - position;
+        // GTNH uses ten ticks, divided by the natural logarithm of the queue size for longer queues.
+        delay += Math.max(1, Math.floor(10 / Math.max(1, Math.log(queued)))) * 50;
+        next[index] = { sequence: (next[index]?.sequence ?? 0) + 1, delay };
+      }
       return next;
     });
   }, [slots.output]);
@@ -238,11 +244,27 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
     ];
   }
 
-  function withdraw(key: string) {
-    if (guest) { guest({ type: "vending-withdraw", id, currency: key }); return; }
-    const next = vendingWithdraw(getInventory(), key);
-    if (next) setInventory(next);
+  function eject(action: "coins" | "items", currency?: string) {
+    setTip(undefined);
+    if (guest) {
+      guest(action === "coins" ? { type: "vending-withdraw", id, currency } : { type: "vending-eject-items", id });
+      return;
+    }
+    const node = getNode(id);
+    if (!node) return;
+    const current = node.data.vendingSlots ?? EMPTY_VENDING_SLOTS;
+    const result = action === "coins" ? vendingWithdraw(current, getInventory(), currency)
+      : vendingEjectItems(current, getInventory());
+    if (!result) return;
+    updateNodeData(id, { vendingSlots: result.state });
+    if (action === "coins") setInventory(result.inventory);
   }
+
+  const buttonTip = (label: string) => ({
+    "aria-label": label,
+    onPointerEnter: () => setTip([{ text: label, tone: "name" }]),
+    onPointerLeave: () => setTip(undefined),
+  } satisfies ButtonHTMLAttributes<HTMLButtonElement>);
 
   function buy(trade: (typeof vendingTrades)[number]) {
     if (guest) {
@@ -336,19 +358,19 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
               aria-label={"取出" + resourceLabel(vendingCurrencies[key])}
               onPointerEnter={() => setTip([
                 { text: (balance?.[key] ?? 0).toLocaleString() + " " + resourceLabel(vendingCurrencies[key]).replace(/\$1$/, ""), tone: "name" },
-                { text: "按住 Shift 键点击从钱包中提取该硬币", tone: "hint" },
+                { text: "按住 Shift 键点击，将该币种弹到出货口", tone: "hint" },
               ])}
               onPointerLeave={() => setTip(undefined)}
-              onClick={(event) => { if (event.shiftKey && balance?.[key]) { withdraw(key); setTip(undefined); } }}>
+              onClick={(event) => { if (event.shiftKey && balance?.[key]) { eject("coins", key); } }}>
               <img className="vending-coin-icon" src={"/vending-icons/coin-" + key + ".png"} alt="" />
             </button>
             <span className="vending-balance">{(balance?.[key] ?? 0).toLocaleString()}</span>
           </div>)}
           <div className="vending-wallet-actions">
-            <button type="button" className="vending-icon-button" onClick={deposit} title="存入背包钱币">
+            <button type="button" className="vending-icon-button" onClick={deposit} {...buttonTip("存入背包钱币")}>
               <img src="/vending-icons/wallet_personal.png" alt="存入背包钱币" />
             </button>
-            <button type="button" className="vending-icon-button" disabled title="团队钱包待接入">
+            <button type="button" className="vending-icon-button" aria-disabled="true" {...buttonTip("团队钱包待接入")}>
               <img src="/vending-icons/wallet_team.png" alt="团队钱包" />
             </button>
           </div>
@@ -362,12 +384,12 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
       <section className="vending-trade" aria-label="交易详情">
         <div className="vending-toolbar" role="group" aria-label="商品显示设置">
           <button type="button" className="vending-icon-button"
-            title={sort === "smart" ? "智能排序 · 点击切换字母顺序" : "字母顺序 · 点击切换智能排序"}
+            {...buttonTip(sort === "smart" ? "智能排序 · 点击切换字母顺序" : "字母顺序 · 点击切换智能排序")}
             onClick={() => setPreferences({ ...preferences, sort: sort === "smart" ? "alphabet" : "smart" })}>
             <img src={"/vending-icons/sort_" + sort + ".png"} alt="排序规则" />
           </button>
           <button type="button" className="vending-icon-button" aria-pressed={hideCoins}
-            title={hideCoins ? "显示货币区" : "隐藏货币区"}
+            {...buttonTip(hideCoins ? "显示货币区" : "隐藏货币区")}
             onClick={() => setPreferences({ ...preferences, hideCoins: !hideCoins })}>
             <img src={"/vending-icons/" + (hideCoins ? "hide_coins" : "show_coins") + ".png"} alt={hideCoins ? "显示货币区" : "隐藏货币区"} />
             {!hideCoins && <img className="vending-gold-eye" src="/vending-icons/show_coins.png" alt=""
@@ -377,10 +399,10 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
         <h3>输入</h3>
         <div className="chest-grid vending-input-slots">{slots.input.map((stack, index) => renderSlot("input", stack, index))}</div>
         <div className="vending-io-controls">
-          <button type="button" className="vending-icon-button" disabled title="退币功能待接入">
+          <button type="button" className="vending-icon-button" {...buttonTip("弹出所有钱包内的硬币")} onClick={() => eject("coins")}>
             <img src="/vending-icons/coin_return.png" alt="退币" />
           </button>
-          <button type="button" className="vending-icon-button" disabled title="清空输入功能待接入">
+          <button type="button" className="vending-icon-button" {...buttonTip("弹出物品")} onClick={() => eject("items")}>
             <img src="/vending-icons/slot_empty.png" alt="清空输入" />
           </button>
         </div>
@@ -402,10 +424,10 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
             const label = resourceLabel(resource) + " ×" + stack.count;
             const layer = Math.floor(index / 4) % outputLayers;
             const left = 16 + (index % 4) * 20 + (layer % 2) * 8;
-            return <button key={index + ":" + (dropSequence[index] ?? 0)} type="button"
+            return <button key={index + ":" + (dropSequence[index]?.sequence ?? 0)} type="button"
               className={dropSequence[index] ? "vending-output-item vending-output-drop" : "vending-output-item"}
               aria-label={label}
-              style={{ left: left + "%", bottom: `calc((100% - var(--vending-output-item-size)) * ${layer / (outputLayers - 1)})` }}
+              style={{ left: left + "%", animationDelay: dropSequence[index] ? dropSequence[index].delay + "ms" : undefined, bottom: `calc((100% - var(--vending-output-item-size)) * ${layer / (outputLayers - 1)})` }}
               onPointerEnter={() => setTip(inventoryTipLines(stack, resource))}
               onPointerLeave={() => setTip(undefined)}
               onClick={(event) => applySlot("output", [index], event.shiftKey ? "shift" : "click")}>

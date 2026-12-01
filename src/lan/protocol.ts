@@ -64,7 +64,8 @@ export type LanCommand =
   | { type: "craft"; recipeId: string; target?: number; station?: string }
   | { type: "vending-slot"; id: string; area: import("../factory/machines/vending/vending").VendingArea; indices: number[]; mode: "click" | "shift" | "drag" | "gather" | "collect-output"; right: boolean }
   | { type: "vending-deposit"; id: string; slot: number }
-  | { type: "vending-withdraw"; id: string; currency: string }
+  | { type: "vending-withdraw"; id: string; currency?: string }
+  | { type: "vending-eject-items"; id: string }
   | { type: "vending-buy"; id: string; trade: string }
   | { type: "drying-rack"; id: string; indices: number[]; shift: boolean; collect?: boolean }
   | { type: "cauldron"; id: string; action: import("../factory/containers/cauldron/cauldron").CauldronAction }

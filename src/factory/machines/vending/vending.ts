@@ -99,22 +99,55 @@ export function vendingDeposit(bag: Inventory, index: number): Inventory | undef
   return { ...bag, slots, vendingWallet: { ...wallet, balance: { ...wallet.balance, [coin.key]: value } } };
 }
 
-export function vendingWithdraw(bag: Inventory, key: string) {
-  const wallet = bag.vendingWallet;
-  if (!wallet || !Object.hasOwn(vendingCurrencies, key) || !wallet.balance[key]) return;
-  const coin = vendingCurrencies[key];
-  let remaining = wallet.balance[key];
-  let slots = bag.slots;
-  for (const [suffix, value] of [["iv", 10000], ["iii", 1000], ["ii", 100], ["i", 10], ["", 1]] as const) {
-    const count = Math.floor(remaining / value);
-    if (!count) continue;
-    const resource = suffix ? { kind: coin.kind, id: coin.id + suffix, recipeCount: 0 } : coin;
-    const result = putInto(slots, { resource, count });
-    slots = result.slots;
-    remaining -= (count - (result.rest?.count ?? 0)) * value;
+function appendVendingOutput(current: VendingSlots["output"], items: readonly Stack[]) {
+  const outputSlots = current.slice();
+  let empty = outputSlots.indexOf(null);
+  for (const output of items) {
+    for (let remaining = output.count; remaining > 0; remaining -= 64) {
+      const stack = { ...output, count: Math.min(remaining, 64) };
+      if (empty < 0) {
+        outputSlots.push(stack);
+      } else {
+        outputSlots[empty] = stack;
+        empty = outputSlots.indexOf(null, empty + 1);
+      }
+    }
   }
-  if (slots === bag.slots) return;
-  return { ...bag, slots, vendingWallet: { ...wallet, balance: { ...wallet.balance, [key]: remaining } } };
+  return outputSlots;
+}
+
+export function vendingEjectItems(state: VendingSlots, bag: Inventory) {
+  const items = state.input.filter((stack): stack is Stack => stack !== null);
+  if (!items.length) return;
+  return {
+    state: { input: Array<Stack | null>(state.input.length).fill(null), output: appendVendingOutput(state.output, items) },
+    inventory: bag,
+  };
+}
+
+export function vendingWithdraw(state: VendingSlots, bag: Inventory, key?: string) {
+  const wallet = bag.vendingWallet;
+  if (!wallet || (key !== undefined && !Object.hasOwn(vendingCurrencies, key))) return;
+  const balance = { ...wallet.balance };
+  const items: Stack[] = [];
+  for (const currency of key === undefined ? Object.keys(vendingCurrencies) : [key]) {
+    const coin = vendingCurrencies[currency];
+    let remaining = balance[currency] ?? 0;
+    if (!Number.isSafeInteger(remaining) || remaining <= 0) continue;
+    for (const [suffix, value] of [["iv", 10000], ["iii", 1000], ["ii", 100], ["i", 10], ["", 1]] as const) {
+      const count = Math.floor(remaining / value);
+      if (!count) continue;
+      const resource = suffix ? { kind: coin.kind, id: coin.id + suffix, recipeCount: 0 } : coin;
+      items.push({ resource, count });
+      remaining -= count * value;
+    }
+    balance[currency] = remaining;
+  }
+  if (!items.length) return;
+  return {
+    state: { ...state, output: appendVendingOutput(state.output, items) },
+    inventory: { ...bag, vendingWallet: { ...wallet, balance } },
+  };
 }
 
 export function vendingPurchase(state: VendingSlots, bag: Inventory, id: string, completed: readonly string[], now = Date.now(), debug = false) {
@@ -153,19 +186,7 @@ export function vendingPurchase(state: VendingSlots, bag: Inventory, id: string,
       if (remaining) return "输入槽材料不足";
     }
   }
-  const outputSlots = state.output.slice();
-  let empty = outputSlots.indexOf(null);
-  for (const output of trade.outputs) {
-    for (let remaining = output.count; remaining > 0; remaining -= 64) {
-      const stack = { ...output, count: Math.min(remaining, 64) };
-      if (empty < 0) {
-        outputSlots.push(stack);
-      } else {
-        outputSlots[empty] = stack;
-        empty = outputSlots.indexOf(null, empty + 1);
-      }
-    }
-  }
+  const outputSlots = appendVendingOutput(state.output, trade.outputs);
   const cooldowns = !debug && trade.cooldown ? { ...wallet.cooldowns, [trade.group]: now + trade.cooldown * 1000 } : wallet.cooldowns;
   return { state: { input: slots, output: outputSlots }, inventory: debug ? bag : { ...bag, vendingWallet: { balance, cooldowns } } };
 }

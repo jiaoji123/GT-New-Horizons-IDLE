@@ -1,4 +1,4 @@
-import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
+import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
 import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
 import { acceptsPattern, linkedPartPatterns } from "../recipes/tinkers/pattern-chest";
@@ -607,6 +607,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "vending-slot":
     case "vending-deposit":
     case "vending-withdraw":
+    case "vending-eject-items":
     case "vending-buy": {
       const node = find(command.id);
       if (node?.type !== "machine" || node.data.machineItemId !== VENDING_ITEM ||
@@ -619,8 +620,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         if (result) return replace({ ...node, data: { ...node.data, vendingSlots: result.state } }, result.inventory);
         break;
       }
-      const inventory = command.type === "vending-deposit" ? vendingDeposit(bag, command.slot) : vendingWithdraw(bag, command.currency);
-      if (inventory) return { ...board, inventory };
+      if (command.type === "vending-deposit") {
+        const inventory = vendingDeposit(bag, command.slot);
+        if (inventory) return { ...board, inventory };
+        break;
+      }
+      const result = command.type === "vending-eject-items" ? vendingEjectItems(slots, bag)
+        : vendingWithdraw(slots, bag, command.currency);
+      if (result) return replace({ ...node, data: { ...node.data, vendingSlots: result.state } }, result.inventory);
       break;
     }
     case "drying-rack": {

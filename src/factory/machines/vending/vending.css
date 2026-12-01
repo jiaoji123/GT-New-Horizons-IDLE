@@ -253,7 +253,8 @@
 }
 .vending-output-drop { animation: vending-dispense-drop 1s linear both; }
 @keyframes vending-dispense-drop {
-  0% { transform: translateY(-166px); animation-timing-function: cubic-bezier(.42, 0, 1, 1); }
+  0% { visibility: hidden; transform: translateY(-166px); animation-timing-function: cubic-bezier(.42, 0, 1, 1); }
+  0.1% { visibility: visible; }
   36.4% { transform: translateY(0); animation-timing-function: ease-out; }
   54.5% { transform: translateY(-41.5px); animation-timing-function: ease-in; }
   72.7% { transform: translateY(0); animation-timing-function: ease-out; }
