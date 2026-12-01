@@ -29,6 +29,7 @@ import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../s
 import { chunkOres } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
 import { lootDungeonAt } from "./world/structures";
+import { claimMeteoriteChest, meteoriteAt, meteoriteChestKey } from "./world/meteorites";
 import { LootGames, type LootGameKind } from "../loot-games/LootGamesButton";
 import { recordLootDungeonDiscovery } from "../quests/progress";
 import "./exploration.css";
@@ -411,6 +412,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const here = world && chunkDistance(world.position, selected) === 0;
   const biome = world && knowsSelected ? chunkBiome(world, selected) : undefined;
   const dungeon = open && world && visited && detailTab === "structures" ? lootDungeonAt(world.seed, selected) : undefined;
+  const meteorite = open && world && visited && detailTab === "structures" ? meteoriteAt(world.seed, selected) : undefined;
+  const meteoriteClaimed = !!world?.chunks[chunkKey(selected)]?.[meteoriteChestKey];
   const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected) : [];
 
   const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks")
@@ -552,7 +555,20 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                   {gatheringRows.length ? gatheringRows
                     : <p>暂无已适配的地表资源。</p>}
                 </> : detailTab === "structures" ? (
-                  dungeon ? <div className="expedition-ore">
+                  <>
+                  {meteorite && <div className="expedition-ore">
+                    <div>{meteorite.name} · 陨石箱</div>
+                    <button type="button" disabled={!here || meteoriteClaimed} onClick={() => {
+                      const result = claimMeteoriteChest(getInventory(), selected);
+                      if (result) {
+                        setInventory(result);
+                        setMessage("已领取陨石箱战利品。");
+                      } else {
+                        setMessage("背包空间不足，陨石箱战利品仍可领取。");
+                      }
+                    }}>{meteoriteClaimed ? "已领取" : "领取战利品"}</button>
+                  </div>}
+                  {dungeon && <div className="expedition-ore">
                     <div>{dungeon.name}</div>
                     <button type="button" disabled={!here} onClick={() => {
                       if (!here) return;
@@ -560,7 +576,9 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                       recordLootDungeonDiscovery();
                       setLootGame(dungeon.game);
                     }}>探索</button>
-                  </div> : <p>未发现结构。</p>
+                  </div>}
+                  {!dungeon && !meteorite && <p>未发现结构。</p>}
+                  </>
                 ) : <>
                   <h3>常见方块</h3>
                   {gatheringRows}

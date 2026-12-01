@@ -1,0 +1,34 @@
+[
+  [
+    {"resource": {"kind": "item", "id": "appliedenergistics2:item.itemmultimaterial@13", "displayName": "Inscriber Calculation Press", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/inscriber_calculation_press-a5b9c783915c.png", "recipeCount": 5}, "min": 1, "max": 1, "weight": 3, "group": 1},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9035", "displayName": "Copper Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/copper_nugget-840676794820.png", "recipeCount": 97}, "min": 1, "max": 12, "weight": 3, "group": 3},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9085", "displayName": "Platinum Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/platinum_nugget-2e216a1dac87.png", "recipeCount": 73}, "min": 1, "max": 12, "weight": 3, "group": 3},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9032", "displayName": "Iron Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/iron_nugget-bb8d731bc37e.png", "recipeCount": 238}, "min": 1, "max": 12, "weight": 3, "group": -1},
+    {"resource": {"kind": "item", "id": "minecraft:gold_nugget", "displayName": "Gold Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/gold_nugget-b2a90cdd0c70.png", "recipeCount": 156}, "min": 1, "max": 12, "weight": 3, "group": -1},
+    {"resource": {"kind": "item", "id": "appliedenergistics2:tile.blockskystone", "displayName": "Sky Stone", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sky_stone-3697c9cf6f8f.png", "recipeCount": 11}, "min": 0, "max": 12, "weight": 1, "group": -1}
+  ],
+  [
+    {"resource": {"kind": "item", "id": "appliedenergistics2:item.itemmultimaterial@14", "displayName": "Inscriber Engineering Press", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/inscriber_engineering_press-0f4865e766b9.png", "recipeCount": 4}, "min": 1, "max": 1, "weight": 3, "group": 1},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9057", "displayName": "Tin Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/tin_nugget-562cd60bb865.png", "recipeCount": 136}, "min": 1, "max": 12, "weight": 3, "group": 4},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9034", "displayName": "Nickel Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nickel_nugget-46f2ea34d665.png", "recipeCount": 47}, "min": 1, "max": 12, "weight": 3, "group": 4},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9032", "displayName": "Iron Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/iron_nugget-bb8d731bc37e.png", "recipeCount": 238}, "min": 1, "max": 12, "weight": 3, "group": -1},
+    {"resource": {"kind": "item", "id": "minecraft:gold_nugget", "displayName": "Gold Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/gold_nugget-b2a90cdd0c70.png", "recipeCount": 156}, "min": 1, "max": 12, "weight": 3, "group": -1},
+    {"resource": {"kind": "item", "id": "appliedenergistics2:tile.blockskystone", "displayName": "Sky Stone", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sky_stone-3697c9cf6f8f.png", "recipeCount": 11}, "min": 0, "max": 12, "weight": 1, "group": -1}
+  ],
+  [
+    {"resource": {"kind": "item", "id": "appliedenergistics2:item.itemmultimaterial@15", "displayName": "Inscriber Logic Press", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/inscriber_logic_press-fb551adfe5c2.png", "recipeCount": 4}, "min": 1, "max": 1, "weight": 3, "group": 1},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9054", "displayName": "Silver Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/silver_nugget-3a272ec79baf.png", "recipeCount": 49}, "min": 1, "max": 12, "weight": 3, "group": 5},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9019", "displayName": "Aluminium Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/aluminium_nugget-8011046e045e.png", "recipeCount": 77}, "min": 1, "max": 12, "weight": 3, "group": 5},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9032", "displayName": "Iron Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/iron_nugget-bb8d731bc37e.png", "recipeCount": 238}, "min": 1, "max": 12, "weight": 3, "group": -1},
+    {"resource": {"kind": "item", "id": "minecraft:gold_nugget", "displayName": "Gold Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/gold_nugget-b2a90cdd0c70.png", "recipeCount": 156}, "min": 1, "max": 12, "weight": 3, "group": -1},
+    {"resource": {"kind": "item", "id": "appliedenergistics2:tile.blockskystone", "displayName": "Sky Stone", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sky_stone-3697c9cf6f8f.png", "recipeCount": 11}, "min": 0, "max": 12, "weight": 1, "group": -1}
+  ],
+  [
+    {"resource": {"kind": "item", "id": "appliedenergistics2:item.itemmultimaterial@19", "displayName": "Inscriber Silicon Press", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/inscriber_silicon_press-b6b4f4505992.png", "recipeCount": 4}, "min": 1, "max": 1, "weight": 3, "group": 1},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9089", "displayName": "Lead Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/lead_nugget-a55c97f7d6d5.png", "recipeCount": 57}, "min": 1, "max": 12, "weight": 3, "group": 2},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9303", "displayName": "Electrum Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/electrum_nugget-4f45c7808544.png", "recipeCount": 67}, "min": 1, "max": 12, "weight": 3, "group": 2},
+    {"resource": {"kind": "item", "id": "gregtech:gt.metaitem.01@9032", "displayName": "Iron Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/iron_nugget-bb8d731bc37e.png", "recipeCount": 238}, "min": 1, "max": 12, "weight": 3, "group": -1},
+    {"resource": {"kind": "item", "id": "minecraft:gold_nugget", "displayName": "Gold Nugget", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/gold_nugget-b2a90cdd0c70.png", "recipeCount": 156}, "min": 1, "max": 12, "weight": 3, "group": -1},
+    {"resource": {"kind": "item", "id": "appliedenergistics2:tile.blockskystone", "displayName": "Sky Stone", "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sky_stone-3697c9cf6f8f.png", "recipeCount": 11}, "min": 0, "max": 12, "weight": 1, "group": -1}
+  ]
+]

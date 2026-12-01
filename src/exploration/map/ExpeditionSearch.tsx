@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { lootDungeonAt } from "../world/structures";
+import { meteoriteAt } from "../world/meteorites";
 import { chunkAnimals } from "../animals/animals";
 import { chunkMonsters } from "../combat/combat";
 import { chunkGatherables } from "../gathering/chunk-gathering";
@@ -39,7 +40,8 @@ function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, 
   record("blocks", "blocks", () => chunkGatherables(world, chunk, "blocks"));
   record("structures", "structures", () => {
     const dungeon = lootDungeonAt(world.seed, chunk);
-    return dungeon ? [dungeon] : [];
+    const meteorite = meteoriteAt(world.seed, chunk);
+    return [dungeon, meteorite].filter((structure) => structure !== undefined);
   });
   return [...matches.values()];
 }
