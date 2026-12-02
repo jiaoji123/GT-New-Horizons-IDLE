@@ -1,3 +1,4 @@
+import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
@@ -339,6 +340,9 @@ export function readPort(
     (resource) => machineSlotKey(resource) === section.key,
   );
   if (!resource || resource.kind === "power") return;
+  if (side === "inputs" && suppliesVirtualCircuit(
+    recipeVirtualCircuit(node.data.machineItemId ?? "", section.state.recipe, node.data.virtualCircuit), resource,
+  )) return;
   return { key, side, resource, recipe: section.state.recipe.id };
 }
 export function matches(input: ResourceAmount, output: ResourceAmount, depth = 0): boolean {

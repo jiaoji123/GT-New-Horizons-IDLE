@@ -1,7 +1,7 @@
 import { switchMachineRecipeMode } from "./switch-recipe-mode";
 import type { Wire } from "../wires/model";
 import { VirtualCircuitSlot } from "./VirtualCircuitSlot";
-import { suppliesVirtualCircuit } from "./virtual-circuit";
+import { recipeVirtualCircuit, suppliesVirtualCircuit } from "./virtual-circuit";
 import { autoOutputPort } from "./automatic-drawers";
 import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
@@ -611,13 +611,12 @@ const ProductionCard = memo(function ProductionCard({
       })}
     </div>
   );
-  const slots = (side: "inputs" | "outputs", state = runtime, section = 0) =>
-    state
-      ? machinePorts(state.recipe[side]).filter((resource) =>
-          side !== "inputs" || !suppliesVirtualCircuit(data.virtualCircuit, resource) ||
-          !!state.inputs[machineSlotKey(resource)] ||
-          getEdges().some((edge) => edge.target === id &&
-            edge.targetHandle === portId("input", sharedSlot(section, machineSlotKey(resource)))))
+  const requiredCircuit = runtime && !automatic && !aeMode
+    ? recipeVirtualCircuit(data.machineItemId ?? "", runtime.recipe, data.virtualCircuit) : undefined;
+  const slots = (side: "inputs" | "outputs", state = runtime, section = 0) => {
+    if (!state) return null;
+    const circuit = section ? recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, data.virtualCircuit) : requiredCircuit;
+    return machinePorts(state.recipe[side]).filter((resource) => side !== "inputs" || !suppliesVirtualCircuit(circuit, resource))
         .map((resource, index) => (
           <LookupRow
             key={machineSlotKey(resource)}
@@ -653,8 +652,8 @@ const ProductionCard = memo(function ProductionCard({
             keyboardBrowseOnly
             handlers={handlers}
           />
-        ))
-      : null;
+        ));
+  };
   const shared = runtime ? data.sharedRecipes : undefined;
   const deleteRecipe = (section: number) => {
     if (!window.confirm("移除此配方及其连线？")) return;
@@ -781,7 +780,7 @@ const ProductionCard = memo(function ProductionCard({
   const machinePicture = (
       <div className="cc-pic">
         {!aeMode && supportsVirtualCircuit(data.machineItemId, runtime?.recipe) && (
-          <VirtualCircuitSlot value={data.virtualCircuit} onChange={(value) => {
+          <VirtualCircuitSlot value={requiredCircuit ?? data.virtualCircuit} onChange={requiredCircuit ? undefined : (value) => {
             if (guest) guest({ type: "machine-virtual-circuit", id, value });
             else updateNodeData(id, { virtualCircuit: value });
           }} />

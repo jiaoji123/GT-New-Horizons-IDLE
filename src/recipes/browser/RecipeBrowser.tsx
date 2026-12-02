@@ -211,7 +211,7 @@ function BrowserWindow() {
       return;
     }
     const prepared = createMachineRecipe(recipe, machineId);
-    const virtualCircuit = recipeVirtualCircuit(machineId, recipe, owner.data.virtualCircuit);
+    const virtualCircuit = recipeVirtualCircuit(machineId, recipe, owner.data.virtualCircuit) ?? owner.data.virtualCircuit;
     let pendingEdge: Wire | undefined;
     if (machineTarget.pendingWire) {
       const pending = machineTarget.pendingWire;

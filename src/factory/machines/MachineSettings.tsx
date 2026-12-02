@@ -2,6 +2,7 @@ import { Pin } from "lucide-react";
 import type { ReactNode } from "react";
 import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { formatCompact } from "../../original/format-compact";
+import { resourceLabel } from "../../items/types";
 import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
 import { electricMachineDefinition, electricRecipeStats, TIER_NAMES, VOLTAGES, type EnergyState } from "../energy/model";
 import { electricRoundPreview } from "../energy/runtime";
@@ -22,15 +23,23 @@ export function PinnedMachineSettings({ controls, pins }: {
 
 const number = (value: number) => value.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
 
-type Formula = { label: string; math?: ReactNode; result: string };
+type Formula = { label: string; math?: ReactNode; result: ReactNode };
+function outputRates(runtime: MachineRecipeState, batchesPerSecond: number): Formula {
+  const outputs = runtime.recipe.outputs.filter((output) => output.kind === "item" || output.kind === "fluid");
+  return { label: "理论产物速率", result: outputs.length ? outputs.map((output, index) =>
+    <span key={index} style={{ display: "block" }}>
+      {resourceLabel(output)} {formatCompact(batchesPerSecond * output.amount * (output.chance ?? 1))}
+      {output.kind === "fluid" ? " L/s" : " 个/秒"}
+    </span>) : "—" };
+}
 function formulas(runtime: MachineRecipeState | undefined, energy: EnergyState | undefined,
   itemId: string | undefined, inputAmps: number, coilId?: string): Formula[] {
   if (!energy) {
     const ticks = runtime?.recipe.durationTicks;
-    return ticks && ticks > 0 ? [
+    return runtime && ticks && ticks > 0 ? [
       { label: "耗时", result: number(ticks) + " t" },
       { label: "耗电", result: "不耗电" },
-      { label: "配方速率", math: <>20 / {number(ticks)} t</>, result: formatCompact(20 / ticks) + " 次/秒" },
+      outputRates(runtime, 20 / ticks),
     ] : [];
   }
   const single = electricMachineDefinition(itemId)?.kind === "single";
@@ -70,8 +79,7 @@ function formulas(runtime: MachineRecipeState | undefined, energy: EnergyState |
             {normal > 0 && <> × 4<sup>{normal}</sup></>}
             {parallel > 1 && <> × {number(parallel)}</>}</> : undefined,
       result: number(round.eut) + " EU/t" },
-    { label: "配方速率", math: batches > 0 ? <>{number(batches)} × 20 / {number(round.durationTicks)} t</> : undefined,
-      result: formatCompact(batches * 20 / round.durationTicks) + " 次/秒" },
+    outputRates(runtime, round.durationTicks > 0 ? batches * 20 / round.durationTicks : 0),
   ];
 }
 

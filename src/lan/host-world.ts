@@ -510,6 +510,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node?.type !== "machine" || !validVirtualCircuit(command.value) || node.data.aePatterns?.mode === "ae" ||
           !supportsVirtualCircuit(node.data.machineItemId, node.data.machineRecipe?.recipe) ||
           node.data.pendingConstruction || node.data.awaitingDevice) break;
+      if (!node.data.automatic && node.data.machineRecipe &&
+          recipeVirtualCircuit(node.data.machineItemId ?? "", node.data.machineRecipe.recipe)) break;
       return replace({ ...node, data: { ...node.data, virtualCircuit: command.value } });
     }
     case "machine-unique-inputs": {
@@ -605,7 +607,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node.data.furnace?.autoRecipe) throw new Error("请先切换为手动配方");
       if (!recipeFitsMachine(data.recipe, node.data.machineItemId)) break;
       if (node.data.automatic) break;
-      const virtualCircuit = recipeVirtualCircuit(node.data.machineItemId, data.recipe, node.data.virtualCircuit);
+      const virtualCircuit = recipeVirtualCircuit(node.data.machineItemId, data.recipe, node.data.virtualCircuit) ?? node.data.virtualCircuit;
       if (node.data.machineRecipe?.recipe.id === data.recipe.id)
         return replace({ ...node, data: { ...node.data, virtualCircuit } });
       if (hasMachineBuffers(node.data.machineRecipe)) throw new Error("请先完成加工并取出机器缓存");

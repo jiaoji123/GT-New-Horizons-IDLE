@@ -18,11 +18,14 @@ export function suppliesVirtualCircuit(value: number | undefined, resource: Inde
 }
 
 export function recipeVirtualCircuit(itemId: string, recipe: Recipe, current?: number): number | undefined {
-  if (!itemId.startsWith("gregtech:")) return current;
-  const matches = (value: number) => recipe.inputs.some((input) => suppliesVirtualCircuit(value, input));
+  if (!itemId.startsWith("gregtech:")) return undefined;
+  const inputs = recipe.inputs.filter((input) => input.consumed === false &&
+    (isConfigurationCircuit(input) || input.alternatives?.length));
+  if (!inputs.length) return undefined;
+  const matches = (value: number) => inputs.some((input) => suppliesVirtualCircuit(value, input));
   if (current && matches(current)) return current;
   for (let value = 1; value <= MAX_CIRCUIT; value += 1) {
     if (matches(value)) return value;
   }
-  return current;
+  return undefined;
 }

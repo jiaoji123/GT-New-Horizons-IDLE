@@ -1,3 +1,4 @@
+import { recipeVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { repeatsMachineInput } from "../machines/machine-transfer";
 import { isSmelteryDrawerKey } from "../smeltery/ports";
@@ -255,9 +256,10 @@ export function createTransportStepper(request = fetch) {
         if (node.type !== "machine") return node;
         let data = resizeAutomatic(node.data);
         if (!data.automatic && data.aePatterns?.mode !== "ae" && data.machineRecipe) {
-          const virtualCircuit = data.virtualCircuit;
-          const attach = (state: NonNullable<typeof data.machineRecipe>) =>
-            state.virtualCircuit === virtualCircuit ? state : { ...state, virtualCircuit };
+          const attach = (state: NonNullable<typeof data.machineRecipe>) => {
+            const virtualCircuit = recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, data.virtualCircuit) ?? data.virtualCircuit;
+            return state.virtualCircuit === virtualCircuit ? state : { ...state, virtualCircuit };
+          };
           const machineRecipe = attach(data.machineRecipe);
           const shared = data.sharedRecipes;
           const extra = shared?.extra.map(attach);
