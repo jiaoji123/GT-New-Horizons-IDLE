@@ -1,3 +1,4 @@
+import { autoDrawerKind, autoOutputKind, isAutoOutputDrawer } from "../machines/automatic-drawers";
 import { FURNACE_INPUT_DRAWER, FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
@@ -91,6 +92,10 @@ export function wireMaterialKind(wire: Pick<Wire, "source" | "sourceHandle" | "t
 export const isDynamicOutput = (port: ResourcePort) =>
   port.recipe.startsWith("furnace-output:") || port.resource.id === CHEST_PORT;
 const canLink = (input: ResourcePort, output: ResourcePort) => {
+  if (isAutoOutputDrawer(input.resource.id))
+    return output.recipe.startsWith("machine-auto:") && input.resource.kind === output.resource.kind;
+  if (autoDrawerKind(output.resource.id)) return automaticInputKind(input.key) === output.resource.kind;
+  if (autoOutputKind(output.key)) return input.resource.kind === output.resource.kind;
   if (input.resource.id === FURNACE_OUTPUT_DRAWER) return output.recipe.startsWith("furnace-output:");
   if (output.resource.id === FURNACE_INPUT_DRAWER) return input.recipe.startsWith("furnace-auto:");
   if (isSmelteryDrawerKey(output.resource.id))
@@ -188,7 +193,7 @@ export function readPort(
     return;
   }
   if (node.type === "buffer") {
-    if (key !== drawerResourceKey(node.data) || (side === "inputs" && isSmelteryDrawerKey(node.data.resource.id) && node.data.resource.id !== FURNACE_OUTPUT_DRAWER)) return;
+    if (key !== drawerResourceKey(node.data) || (side === "inputs" && isSmelteryDrawerKey(node.data.resource.id) && node.data.resource.id !== FURNACE_OUTPUT_DRAWER && !isAutoOutputDrawer(node.data.resource.id))) return;
     return {
       key,
       side,
@@ -249,7 +254,7 @@ export function readPort(
     };
   }
   if (node.type === "tank") {
-    if (key !== drawerResourceKey(node.data) || (side === "inputs" && isSmelteryDrawerKey(node.data.resource.id))) return;
+    if (key !== drawerResourceKey(node.data) || (side === "inputs" && isSmelteryDrawerKey(node.data.resource.id) && !isAutoOutputDrawer(node.data.resource.id))) return;
     return {
       key,
       side,

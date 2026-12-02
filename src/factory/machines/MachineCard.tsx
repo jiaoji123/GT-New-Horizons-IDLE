@@ -1,3 +1,4 @@
+import { autoOutputPort } from "./automatic-drawers";
 import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
 import { automaticLayout, automaticInputKey, automaticOutputKey, automaticPort, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
@@ -528,19 +529,30 @@ const ProductionCard = memo(function ProductionCard({
       const [, , , itemSlots, fluidSlots] = automaticLayout(data);
       for (const [kind, limit] of [["item", itemSlots], ["fluid", fluidSlots]] as const) {
         const used = rows.filter((row) => row.kind === kind).length;
-        for (let i = used; i < limit; i++)
+        for (let i = used; i < Math.max(limit, used + Number(limit > 0)); i++)
           rows.push({ key: kind + ":empty:" + i, kind, stack: undefined, lock: undefined,
-            circuit: undefined, overflow: undefined, handle: undefined });
+            circuit: undefined, overflow: undefined, handle: i === used ? autoOutputPort(kind) : undefined });
       }
     }
     return <div className="machine-buffer-rows nodrag nopan">
       {rows.map(({ key, stack, lock, kind, circuit, overflow, handle }) => <div key={key}>
-        <LookupRow side={direction} resource={{ ...(stack?.resource ?? lock ??
+        {!stack && !lock ? <div className="cc-row machine-recipe-picker nodrag" data-side={direction}
+          data-port={handle ? "" : undefined}
+          title={circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽"}
+          onPointerDown={side === "inputs" ? (event) => {
+            if ((event.button !== 0 && event.button !== 2) || (event.target as HTMLElement).closest(".resource-slot-handle")) return;
+            event.stopPropagation();
+            transfer(side, key, event.button === 2);
+          } : undefined}
+          onContextMenu={side === "inputs" ? (event) => event.preventDefault() : undefined}>
+          <span className="machine-recipe-plus" aria-hidden>＋</span>
+          {handle && <PortHandle side={direction} id={portId(direction, handle)} />}
+        </div> : <LookupRow side={direction} resource={{ ...(stack?.resource ?? lock ??
           automaticPort(automatic, side, handle ?? "") ??
           { id: "special:empty-auto-slot", kind, recipeCount: 0, displayName: circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽" }), amount: 1 }}
           amount={{ text: stack?.count.toLocaleString() ?? "0" }} handlers={handlers} keyboardBrowseOnly
           handleId={handle ? portId(direction, handle) : undefined}
-          onSlotTransfer={side === "inputs" || stack ? (right) => transfer(side, key, right) : undefined} />
+          onSlotTransfer={side === "inputs" || stack ? (right) => transfer(side, key, right) : undefined} />}
         {overflow && <small>旧槽库存 · 仅取出</small>}
         {side === "inputs" && !overflow && <button type="button" className="machine-settings-action" aria-pressed={!!lock}
           onClick={() => {

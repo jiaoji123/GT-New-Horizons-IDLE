@@ -1,4 +1,4 @@
-import { automaticInputKind, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
+import { automaticDrawerResource, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
 import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
 import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
@@ -1097,14 +1097,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "wire-container": {
       const source = find(command.id);
       const port = typeof command.handle === "string" ? readPort(source, command.handle) : undefined;
-      if (port && (port.resource.id === CHEST_PORT || automaticInputKind(port.key))) break;
+      if (port?.resource.id === CHEST_PORT) break;
       if (!source || !port || !Number.isFinite(command.x) || !Number.isFinite(command.y) ||
         Math.abs(command.x) > 1_000_000 || Math.abs(command.y) > 1_000_000 ||
         board.nodes.length >= 2000 || board.edges.length >= 10000) break;
       if (isSmelteryDrain(command.handle) &&
           board.edges.some((edge) => edge.source === source.id && edge.sourceHandle === command.handle)) break;
       const resource = port.resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder
-        : furnaceDrawerResource(port, source.type === "machine" ? source.data : undefined);
+        : automaticDrawerResource({ ...port, resource: furnaceDrawerResource(port, source.type === "machine" ? source.data : undefined) });
       if (resource.kind !== "item" && resource.kind !== "fluid" && resource.kind !== "power") break;
       const fluid = resource.kind === "fluid";
       const id = crypto.randomUUID();

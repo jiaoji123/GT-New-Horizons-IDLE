@@ -1,3 +1,4 @@
+import { autoOutputKind } from "./automatic-drawers";
 import type { Stack, Inventory } from "../../inventory/model";
 import { sameItem } from "../../inventory/model";
 import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
@@ -27,9 +28,16 @@ export const automaticInputKind = (key: string): Kind | undefined =>
   key === AUTO_ITEM ? "item" : key === AUTO_FLUID ? "fluid" : undefined;
 export const automaticOutputKey = (resource: IndexedResource) => AUTO_OUT + JSON.stringify([resource.kind, resource.id, resource.nbt ?? ""]);
 export const automaticInputKey = (kind: Kind) => kind === "item" ? AUTO_ITEM : AUTO_FLUID;
+export function automaticDrawerResource(port: { key: string; resource: ResourceAmount }) {
+  const input = automaticInputKind(port.key);
+  const output = autoOutputKind(port.key);
+  return input || output ? { ...port.resource, id: input ? "auto-drawer-in-" + input : "auto-drawer-out-" + output } : port.resource;
+}
 export function automaticPort(state: AutomaticMachine, side: Side, key: string) {
   const kind = side === "inputs" ? automaticInputKind(key) : undefined;
   if (kind && state.inputs.some((slot) => !slot.overflow && slot.kind === kind)) return withAmount({ kind, id: key, recipeCount: 0, displayName: kind === "item" ? "物品进料" : "流体进料" });
+  const outputKind = side === "outputs" ? autoOutputKind(key) : undefined;
+  if (outputKind) return withAmount({ kind: outputKind, id: key, recipeCount: 0, displayName: "自动出料" });
   if (side === "outputs" && Object.hasOwn(state.outputs, key)) return withAmount(state.outputs[key].resource);
 }
 

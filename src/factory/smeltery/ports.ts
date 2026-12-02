@@ -1,3 +1,4 @@
+import { autoDrawerKind } from "../machines/automatic-drawers";
 import { FURNACE_INPUT_DRAWER, FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
 import { acceptsCastingItem, castingFluidInputRoom, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
 import type { IndexedResource } from "../../items/types";
@@ -10,9 +11,9 @@ export const CASTING_ITEM_INPUT = "smeltery-cast-item";
 export const CASTING_INPUT = "smeltery-casting";
 const isItemInput = (key?: string) => key === MELTING_INPUT || key === CASTING_ITEM_INPUT || key === FURNACE_INPUT_DRAWER || key === FURNACE_OUTPUT_DRAWER;
 const isFluidInput = (key?: string) => key === FUEL_INPUT || key === CASTING_INPUT;
-export const isSmelteryDrawerKey = (key?: string) => isItemInput(key) || isFluidInput(key);
+export const isSmelteryDrawerKey = (key?: string) => isItemInput(key) || isFluidInput(key) || (!!key && !!autoDrawerKind(key));
 export const smelteryDrawerAccepts = (key: string, resource: IndexedResource) =>
-  (resource.kind === "item" && isItemInput(key)) || (resource.kind === "fluid" && isFluidInput(key));
+  resource.kind === autoDrawerKind(key) || (resource.kind === "item" && isItemInput(key)) || (resource.kind === "fluid" && isFluidInput(key));
 export const drawerResourceKey = (data: { resource: IndexedResource; smelteryDrawerKey?: string }) =>
   data.smelteryDrawerKey ?? data.resource.id;
 export const CASTING_OUTPUT = "smeltery-product";

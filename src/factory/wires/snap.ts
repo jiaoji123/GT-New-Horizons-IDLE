@@ -1,3 +1,4 @@
+import { autoOutputPort, isAutoOutputDrawer } from "../machines/automatic-drawers";
 import { AUTO_FLUID, AUTO_ITEM } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
@@ -59,7 +60,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   }
   if (node.type === "power") return [portId(side, ENERGY_SLOT)];
   if (node.type === "buffer" || node.type === "tank")
-    return side === "input" && isSmelteryDrawerKey(node.data.resource.id) && node.data.resource.id !== FURNACE_OUTPUT_DRAWER
+    return side === "input" && isSmelteryDrawerKey(node.data.resource.id) && node.data.resource.id !== FURNACE_OUTPUT_DRAWER && !isAutoOutputDrawer(node.data.resource.id)
       ? [] : [portId(side, drawerResourceKey(node.data))];
   if (node.type === "chest") return chestById(node.data.chestId).patternOnly ? (side === "output" ? [PATTERN_CHEST_PORT] : []) : [portId(side, CHEST_PORT)];
   if (node.type === "oil") return side === "input" ? [] : [portId(side, OIL_ID)];
@@ -100,7 +101,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (node.data.automatic && node.data.aePatterns?.mode !== "ae") return side === "input"
     ? [...(node.data.automatic.inputs.some((slot) => !slot.overflow && slot.kind === "item") ? [AUTO_ITEM] : []),
       ...(node.data.automatic.inputs.some((slot) => !slot.overflow && slot.kind === "fluid") ? [AUTO_FLUID] : []), ...(isElectricMachine(node.data.machineItemId) ? [ENERGY_SLOT] : [])].map((key) => portId(side, key))
-    : Object.keys(node.data.automatic.outputs).map((key) => portId(side, key));
+    : [...Object.keys(node.data.automatic.outputs), autoOutputPort("item"), autoOutputPort("fluid")].map((key) => portId(side, key));
   const runtime = node.data.aePatterns?.mode === "ae" ? undefined : node.data.machineRecipe;
   const furnace = isFurnace(node.data.machineItemId) && node.data.aePatterns?.mode !== "ae";
   const ports = runtime

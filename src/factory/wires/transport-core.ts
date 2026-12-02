@@ -1,3 +1,4 @@
+import { autoOutputKind, isAutoOutputDrawer } from "../machines/automatic-drawers";
 import { FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
 import { automaticInputKind, automaticRoom, createAutomaticLookup, depositAutomatic, resizeAutomatic, settleAutomatic, stageAutomatic, takeAutomaticOutput } from "../machines/automatic";
 import { advanceCasting, advanceSmeltery, smelteryKind } from "../smeltery/model";
@@ -70,11 +71,19 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const itemPort = target && farmItemPort(target.key);
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
-    (to.type === "trash" || (target?.resource.id === FURNACE_OUTPUT_DRAWER && port.recipe.startsWith("furnace-output:")) || matches(target!.resource, resource)) &&
+    (to.type === "trash" || (target && isAutoOutputDrawer(target.resource.id) && port.recipe.startsWith("machine-auto:") && target.resource.kind === resource.kind) || (target?.resource.id === FURNACE_OUTPUT_DRAWER && port.recipe.startsWith("furnace-output:")) || matches(target!.resource, resource)) &&
     (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource) > 0) &&
     (to.type !== "machine" || !smelteryKind(to.data.machineItemId) || !!target && smelteryInputRoom(to, target.key, resource) > 0) &&
     (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
     (to.type !== "chest" || !to.data.routing?.input.length || to.data.routing.input.includes(resource.id));
+  if (from.type === "machine" && from.data.automatic && autoOutputKind(port.key)) {
+    const kind = autoOutputKind(port.key);
+    for (const [key, stack] of Object.entries(from.data.automatic.outputs)) {
+      const resource = { ...stack.resource, amount: 1 };
+      if (stack.count > 0 && resource.kind === kind && accepted(resource)) return { ...port, key, resource };
+    }
+    return;
+  }
   if (from.type !== "chest")
     return port.resource.id !== FURNACE_OUTPUT && accepted(port.resource) ? port : undefined;
   const section = to.type === "machine" && target ? machineSection(to.data, target.key) : undefined;
@@ -723,9 +732,15 @@ export function createTransportStepper(request = fetch) {
           changed = true;
           continue;
         }
-        if (latest.type === "buffer" && latest.data.resource.id === FURNACE_OUTPUT_DRAWER) {
+        if (latest.type === "tank" && isAutoOutputDrawer(latest.data.resource.id)) {
+          byId.set(latest.id, { ...latest, data: { ...latest.data, resource: source.resource,
+            smelteryDrawerKey: latest.data.resource.id, count } });
+          changed = true;
+          continue;
+        }
+        if (latest.type === "buffer" && (latest.data.resource.id === FURNACE_OUTPUT_DRAWER || isAutoOutputDrawer(latest.data.resource.id))) {
           byId.set(latest.id, { ...latest, data: {
-            ...latest.data, resource: source.resource, smelteryDrawerKey: FURNACE_OUTPUT_DRAWER, count,
+            ...latest.data, resource: source.resource, smelteryDrawerKey: latest.data.resource.id, count,
           } });
           changed = true;
           continue;

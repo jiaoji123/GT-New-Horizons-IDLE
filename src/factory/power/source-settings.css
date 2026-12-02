@@ -133,7 +133,30 @@
   background: transparent;
 }
 .machine-setting-pin[aria-pressed="true"] { color: #5aa7d9; }
-.machine-setting-control .machine-settings-action { flex: 1; text-align: left; }
+/* Standard machine actions share the fuel selector's control surface. */
+:is(.machine-settings-sheet .machine-setting-control, .machine-pinned-settings)
+  :is(.machine-settings-action, .pn-pick-key) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px #34363c;
+  color: inherit;
+  background: #1b1d21;
+  font: inherit;
+  text-align: left;
+}
+:is(.machine-settings-sheet .machine-setting-control, .machine-pinned-settings)
+  :is(.machine-settings-action, .pn-pick-key):hover:enabled {
+  background: #2e3036;
+}
 .machine-pinned-settings {
   grid-column: 1 / -1;
   grid-row: 4;
@@ -142,4 +165,9 @@
   gap: 3px;
   padding: 3px 4px;
 }
-.machine-pinned-settings .machine-settings-action { min-height: 19px; font: inherit; }
+.machine-pinned-settings > div { min-width: 0; }
+.machine-pinned-settings .pn-pick-arrow,
+.machine-settings-sheet .machine-setting-control .pn-pick-arrow {
+  flex: none;
+  border-top-color: #9a9ca4;
+}

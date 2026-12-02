@@ -1,3 +1,4 @@
+import { isAutoOutputDrawer } from "../machines/automatic-drawers";
 import { FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
 import { useContext, useState } from "react";
 import { createPortal } from "react-dom";
@@ -88,7 +89,7 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
             }
           }}
         ><span aria-hidden="true">＋</span></button>
-        {resource.id === FURNACE_OUTPUT_DRAWER && <PortHandle id={portId("input", resource.id)} side="input" />}
+        {(resource.id === FURNACE_OUTPUT_DRAWER || isAutoOutputDrawer(resource.id)) && <PortHandle id={portId("input", resource.id)} side="input" />}
         <PortHandle id={portId("output", resource.id)} side="output" />
       </div>
     </div>

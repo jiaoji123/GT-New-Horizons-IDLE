@@ -1,4 +1,4 @@
-import { automaticInputKind } from "../machines/automatic";
+import { automaticDrawerResource, automaticInputKind } from "../machines/automatic";
 import { GameMenu } from "../../app/shell/GameMenu";
 import { createBreedingField } from "../agriculture/breeding/core";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, cropLinkAllowed, cropManagerDevice, cropManagerDevices, createCropManager, isCropFieldWire } from "../agriculture/breeding/crop-manager";
@@ -1609,7 +1609,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     !dropElement.closest(".inventory-panel, .game-menu");
                   if (
                     !guest && dropOriginNode &&
-                    dropOriginPort && !automaticInputKind(dropOriginPort.key) && dropOriginPort.resource.id !== CHEST_PORT &&
+                    dropOriginPort && dropOriginPort.resource.id !== CHEST_PORT &&
                     ["item", "fluid", "power"].includes(dropOriginPort.resource.kind) &&
                     !overNode &&
                     onCanvas
@@ -1620,7 +1620,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                         x: Math.round(at.x / 20) * 20,
                         y: Math.round(at.y / 20) * 20,
                       },
-                      resource = furnaceDrawerResource(dropOriginPort, dropOriginNode.type === "machine" ? dropOriginNode.data : undefined),
+                      resource = automaticDrawerResource({ ...dropOriginPort, resource: furnaceDrawerResource(dropOriginPort, dropOriginNode.type === "machine" ? dropOriginNode.data : undefined) }),
                       kind = resource.kind,
                       containerResource =
                         resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : isSmelteryDrawerKey(resource.id)
@@ -1699,7 +1699,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                       : undefined;
                   if (
                     machine?.type === "machine" &&
-                    !machine.data.machineRecipe &&
+                    !machine.data.machineRecipe && !machine.data.automatic &&
                     profile &&
                     originPort &&
                     originPort.resource.kind !== "power" &&
@@ -1739,7 +1739,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     getInternalNode,
                   );
                   if (snap) connect(snap.connection);
-                  else if (guest && dropOriginNode && dropOriginPort && !automaticInputKind(dropOriginPort.key) && dropOriginPort.resource.id !== CHEST_PORT && !overNode && onCanvas &&
+                  else if (guest && dropOriginNode && dropOriginPort && dropOriginPort.resource.id !== CHEST_PORT && !overNode && onCanvas &&
                     ["item", "fluid", "power"].includes(dropOriginPort.resource.kind)) {
                     const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
                     guest({ type: "wire-container", id: dropOriginNode.id, handle: dragOrigin.handleId,
