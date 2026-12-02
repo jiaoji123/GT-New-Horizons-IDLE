@@ -1,5 +1,5 @@
 import { McTipLayer } from "../../items/nei/McTip";
-import { useContext, useLayoutEffect, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
 import { ResourcePicker } from "../../recipes/browser/ResourcePicker";
@@ -19,6 +19,7 @@ const resourceDragType = "application/x-fzgtnh-recipe-resource";
 export function UnassignedSmelteryDrawer({ id, resource, selected }: {
   id: string; resource: ResourceAmount; selected?: boolean;
 }) {
+  const pickerButton = useRef<HTMLButtonElement>(null);
   const [picker, setPicker] = useState(false);
   const [message, setMessage] = useState("");
   const guest = useContext(LanGuestActions);
@@ -43,8 +44,28 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
     <div className="cd smeltery-drawer-empty" data-kind={fluid ? "fluid" : "buffer"} data-selected={selected || undefined}>
       <div className="cd-edge" aria-hidden="true" />
       <div className="cd-fill" aria-hidden="true"><div className="cd-bar" /></div>
-      <div className="cd-body">
+      <div className="cd-body"
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes(resourceDragType)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.dataTransfer.dropEffect = "copy";
+        }}
+        onDrop={(event) => {
+          const payload = event.dataTransfer.getData(resourceDragType);
+          if (!payload) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setMessage("");
+          try {
+            selectResource(JSON.parse(payload));
+          } catch {
+            setMessage("无法识别拖入的资源");
+          }
+        }}
+      >
         <button
+          ref={pickerButton}
           type="button"
           className="nodrag nopan smeltery-drawer-pick"
           aria-label={fluid ? "选择流体" : "选择物品"}
@@ -71,27 +92,12 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
               setInventory(transfer.inventory);
             }
           }}
-          onDragOver={(event) => {
-            if (!event.dataTransfer.types.includes(resourceDragType)) return;
-            event.preventDefault();
-            event.stopPropagation();
-            event.dataTransfer.dropEffect = "copy";
-          }}
-          onDrop={(event) => {
-            const payload = event.dataTransfer.getData(resourceDragType);
-            if (!payload) return;
-            event.preventDefault();
-            event.stopPropagation();
-            setMessage("");
-            try {
-              selectResource(JSON.parse(payload));
-            } catch {
-              setMessage("无法识别拖入的资源");
-            }
-          }}
         ><span aria-hidden="true">＋</span></button>
-        <PortHandle id={portId("input", resource.id)} side="input" />
-        <PortHandle id={portId("output", resource.id)} side="output" />
+        <PortHandle id={portId("input", resource.id)} side="input" endOnly />
+        <PortHandle id={portId("output", resource.id)} side="output" onClick={(event) => {
+          event.stopPropagation();
+          if (!wasRecentWireDrop()) pickerButton.current?.click();
+        }} />
       </div>
     </div>
     {(picker || message) && createPortal(<>
