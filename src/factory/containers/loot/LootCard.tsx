@@ -59,7 +59,7 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
       </button>
     </div>
     <div className="cc-pic chest-inline-content">
-      <InlineChest id={id} slots={data.prizes} onTake={take} />
+      <InlineChest id={id} slots={data.prizes} onTake={take} compactCounts={data.title === "机器掉落物"} />
       {notice && <span role="status">{notice}</span>}
     </div>
   </div>;

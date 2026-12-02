@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { Stack } from "../../../inventory/model";
 import { getInventory, setInventory } from "../../../inventory/store";
+import { formatCompact } from "../../../original/format-compact";
 import { useStackDisplay } from "../../../inventory/useStackDisplay";
 import { inventoryTipLines } from "../../../inventory/stack-tip";
 import { isEditableKeyboardTarget } from "../../../original/keyboard";
@@ -23,13 +24,13 @@ function InlineChestTip({ stack, resource, point }: { stack: Stack; resource: In
   return !getInventory().held && <McFloatingTip x={pointer.x} y={pointer.y} lines={inventoryTipLines(stack, resource)} />;
 }
 
-type InlineChestProps = { id: string; slots: Array<Stack | null>; accepts?: (stack: Stack) => boolean; maxColumns?: number; slotOverlay?: (index: number) => ReactNode } & (
+type InlineChestProps = { id: string; slots: Array<Stack | null>; accepts?: (stack: Stack) => boolean; maxColumns?: number; compactCounts?: boolean; slotOverlay?: (index: number) => ReactNode } & (
   { onSlots: (slots: Array<Stack | null>) => void; onTake?: never; onInteract?: never } |
   { onTake: (index: number) => void; onSlots?: never; onInteract?: never } |
   { onInteract: (indices: number[], shift: boolean, collect: boolean) => void; onSlots?: never; onTake?: never }
 );
 
-export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, maxColumns, slotOverlay }: InlineChestProps) {
+export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, maxColumns, compactCounts, slotOverlay }: InlineChestProps) {
   const guest = useContext(LanGuestActions);
   const browser = useRecipeBrowser();
   const displayResource = useStackDisplay(slots);
@@ -129,7 +130,9 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
         }
       }}>
       {item && <><ResourceArt resource={displayResource(item.resource)} iconPixelSize={34} />
-        <span className="inventory-count">{item.resource.kind === "fluid" ? item.count.toLocaleString() + " L" : item.count}</span></>}
+        <span className="inventory-count">{compactCounts && item.count >= 1000
+          ? formatCompact(item.count).replace(/k$/, "K")
+          : item.resource.kind === "fluid" ? item.count.toLocaleString() : item.count}{item.resource.kind === "fluid" ? " L" : ""}</span></>}
       {slotOverlay?.(index)}
     </button>)}
     {stack && hover && !browser.open && <InlineChestTip key={hover.index} point={hover} stack={stack} resource={displayResource(stack.resource)} />}
