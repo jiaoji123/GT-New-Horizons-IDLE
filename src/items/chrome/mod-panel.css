@@ -255,7 +255,8 @@ textarea.pn-field {
 }
 
 /* The compact list menu (a select that is a menu): a key that opens the rows. */
-.pn-pick-key {
+.pn-pick-key,
+.machine-pinned-settings .machine-settings-action {
   font-family: var(--app-font);
   font-size: 12px;
   display: flex;
@@ -274,7 +275,8 @@ textarea.pn-field {
     inset -1px -1px var(--pn-key-lo);
 }
 .pn-pick-key:hover,
-.pn-pick-key[data-open] {
+.pn-pick-key[data-open],
+.machine-pinned-settings .machine-settings-action:hover:enabled {
   background: var(--pn-key-hover);
 }
 .pn-pick-arrow {
