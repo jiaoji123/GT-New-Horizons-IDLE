@@ -62,7 +62,7 @@ import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
 import { ResourceArt } from "../../items/ResourceArt";
 import { useMachineCatalog } from "./useMachineCatalog";
-import { clearMachineSideCache, transferMachineSlot } from "./machine-transfer";
+import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "./machine-transfer";
 import { useMachinePicture } from "./useMachinePicture";
 import { ToolAssembly } from "../../recipes/tinkers/ToolAssembly";
 import { tinkersStationLabel } from "../../recipes/tinkers/assembly";
@@ -112,6 +112,7 @@ export type MachineNode = Node<
     paidParts?: MachinePayments;
     machineRecipe?: MachineRecipeState;
     automatic?: AutomaticMachine;
+    uniqueItemInputs?: boolean;
     sharedRecipes?: SharedRecipes;
     awaitingDevice?: true;
     importedTier?: number;
@@ -390,7 +391,7 @@ const ProductionCard = memo(function ProductionCard({
     const current = getNode(id);
     if (current?.type !== "machine" || current.data.aePatterns?.mode === "ae") return;
     if (current.data.automatic) {
-      const result = transferAutomaticSlot(current.data.automatic, side, key, getInventory(), right);
+      const result = transferAutomaticSlot(current.data.automatic, side, key, getInventory(), right, current.data.uniqueItemInputs);
       if (result) {
         updateNodeData(id, { automatic: result.state });
         setInventory(result.inventory);
@@ -412,6 +413,7 @@ const ProductionCard = memo(function ProductionCard({
     }
     if (!current.data.machineRecipe) return;
     const held = heldInventoryItem();
+    if (side === "inputs" && held && repeatsMachineInput(current.data, key, held.resource)) return;
     const section = machineSection(current.data, key);
     if (!section.state) return;
     const result = transferMachineSlot(section.state, side, section.key, held, right);
@@ -746,6 +748,17 @@ const ProductionCard = memo(function ProductionCard({
           if (guest) guest({ type: "nonrecipe-toggle", id, paused: !paused });
           else updateNodeData(id, { nonRecipePaused: !paused, powerShutdown: undefined });
         }}>{paused ? "开启机器" : "关闭机器"}</button> });
+    }
+    if (!aeMode && !furnaceMachine && !nonRecipe && profile?.recipeMaps.length) {
+      controls.push({ id: "unique-inputs", label: "输入去重", control: <button type="button" className="machine-settings-action"
+        aria-pressed={!!data.uniqueItemInputs} title="相同物品只占一个进料槽"
+        onClick={() => {
+          const current = getNode(id);
+          if (!current) return;
+          const enabled = !current.data.uniqueItemInputs;
+          if (guest) guest({ type: "machine-unique-inputs", id, enabled });
+          else updateNodeData(id, { uniqueItemInputs: enabled });
+        }}>输入去重 · {data.uniqueItemInputs ? "开启" : "关闭"}</button> });
     }
     if (!aeMode) {
       for (const [side, label] of [["inputs", "清空输入"], ["outputs", "清空输出"]] as const) {

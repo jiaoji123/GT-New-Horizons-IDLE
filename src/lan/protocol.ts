@@ -56,6 +56,7 @@ export type LanCommand =
   | { type: "shared-recipe-move"; id: string; section: number; direction: -1 | 1 }
   | { type: "machine-pin-setting"; id: string; setting: import("../factory/machines/machine-setting-pins").MachineSettingId }
   | { type: "machine-clear-energy"; id: string }
+  | { type: "machine-unique-inputs"; id: string; enabled: boolean }
   | { type: "machine-clear-cache"; id: string; side: "inputs" | "outputs" }
   | { type: "machine-automatic"; id: string; enabled: boolean }
   | { type: "machine-auto-lock-slot"; id: string; index: number }

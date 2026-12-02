@@ -53,7 +53,7 @@ import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel } from "../factory
 import { coalPlaceholder, FURNACE_FUEL_RESOURCE, FURNACE_FUEL_SLOT, isFurnace } from "../factory/machines/furnace/furnace-fuels";
 import { validMachineSettingId } from "../factory/machines/machine-setting-pins";
 import { productionEnergy } from "../factory/energy/production-power";
-import { clearMachineSideCache, transferMachineSlot } from "../factory/machines/machine-transfer";
+import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "../factory/machines/machine-transfer";
 import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { type IndexedResource } from "../items/types";
@@ -503,6 +503,12 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       return energy.stored > 0 ? replace({ ...node, data: { ...node.data, energy: { ...energy, stored: 0 } } })
         : { ...board, inventory: bag };
     }
+    case "machine-unique-inputs": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || typeof command.enabled !== "boolean" || node.data.aePatterns?.mode === "ae" ||
+          node.data.pendingConstruction || node.data.awaitingDevice) break;
+      return replace({ ...node, data: { ...node.data, uniqueItemInputs: command.enabled } });
+    }
     case "machine-clear-cache": {
       const node = find(command.id);
       if (node?.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice ||
@@ -567,7 +573,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }
       if (command.side === "inputs" || command.side === "outputs") {
         if (node.data.automatic) {
-          const result = transferAutomaticSlot(node.data.automatic, command.side, command.key, bag, command.right === true);
+          const result = transferAutomaticSlot(node.data.automatic, command.side, command.key, bag, command.right === true, node.data.uniqueItemInputs);
           if (result) return replace({ ...node, data: { ...node.data, automatic: result.state } }, result.inventory);
           break;
         }
@@ -579,6 +585,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         if (result) return replace({ ...node, data: { ...node.data, boiler: result.state } }, { ...bag, held: result.held });
         break;
       }
+      if (command.side === "inputs" && bag.held && repeatsMachineInput(node.data, command.key, bag.held.resource)) break;
       const section = machineSection(node.data, command.key);
       if (section.state && (command.side === "inputs" || command.side === "outputs")) {
         const result = transferMachineSlot(section.state, command.side, section.key, bag.held, command.right === true);

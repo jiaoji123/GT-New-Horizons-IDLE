@@ -155,18 +155,21 @@ function accepts(slot: Slot, resource: IndexedResource) {
   return slot.kind === resource.kind && (slot.kind !== "item" || !!slot.circuit === circuit(resource)) && (!slot.lock || same(slot.lock, resource)) &&
     (!slot.stack || same(slot.stack.resource, resource));
 }
-function intakeOrder(state: AutomaticMachine, resource: IndexedResource) {
-  return state.inputs.flatMap((slot, index) => !slot.overflow && accepts(slot, resource) ? [{ slot, index }] : [])
+function intakeOrder(state: AutomaticMachine, resource: IndexedResource, unique = false) {
+  const ordered = state.inputs.flatMap((slot, index) => !slot.overflow && accepts(slot, resource) ? [{ slot, index }] : [])
     .sort((a, b) => Number(!!b.slot.lock) - Number(!!a.slot.lock) || Number(!!b.slot.stack) - Number(!!a.slot.stack));
+  if (!unique || resource.kind !== "item") return ordered;
+  const existing = state.inputs.findIndex((slot) => slot.stack && same(slot.stack.resource, resource));
+  return existing >= 0 ? ordered.filter(({ index }) => index === existing) : ordered.slice(0, 1);
 }
-export function automaticRoom(state: AutomaticMachine, resource: IndexedResource) {
+export function automaticRoom(state: AutomaticMachine, resource: IndexedResource, unique = false) {
   if (state.locked && !state.locked.inputs.some((slot) => matchesIngredient(slot, resource)) &&
       (resource.id !== "steam" || resource.kind !== "fluid")) return 0;
-  return intakeOrder(state, resource).reduce((room, { slot }) => room + capacity(slot.kind) - (slot.stack?.count ?? 0), 0);
+  return intakeOrder(state, resource, unique).reduce((room, { slot }) => room + capacity(slot.kind) - (slot.stack?.count ?? 0), 0);
 }
-export function depositAutomatic(state: AutomaticMachine, resource: IndexedResource, count: number): AutomaticMachine {
+export function depositAutomatic(state: AutomaticMachine, resource: IndexedResource, count: number, unique = false): AutomaticMachine {
   const inputs = [...state.inputs];
-  for (const { slot, index } of intakeOrder(state, resource)) {
+  for (const { slot, index } of intakeOrder(state, resource, unique)) {
     const moved = Math.min(count, capacity(slot.kind) - (slot.stack?.count ?? 0));
     if (moved > 0) inputs[index] = { ...slot, stack: { resource, count: (slot.stack?.count ?? 0) + moved } };
     count -= moved;
@@ -179,7 +182,7 @@ export function takeAutomaticOutput(state: AutomaticMachine, key: string, amount
   return { ...state, outputs: { ...state.outputs, [key]: { ...slot, count: slot.count - amount } } };
 }
 
-export function transferAutomaticSlot(state: AutomaticMachine, side: Side, key: string, bag: Inventory, right: boolean) {
+export function transferAutomaticSlot(state: AutomaticMachine, side: Side, key: string, bag: Inventory, right: boolean, unique = false) {
   const index = Number(key);
   const input = side === "inputs" && Number.isInteger(index) ? state.inputs[index] : undefined;
   const stack = side === "inputs" ? input?.stack : Object.hasOwn(state.outputs, key) ? state.outputs[key] : undefined;
@@ -201,6 +204,7 @@ export function transferAutomaticSlot(state: AutomaticMachine, side: Side, key: 
     return { state: replace(result.volume > 0 ? { resource, count: result.volume } : undefined), inventory: result.inventory };
   }
   if (input && held && !input.overflow) {
+    if (unique && !stack && state.inputs.some((slot) => slot.stack && same(slot.stack.resource, held.resource))) return;
     if (held.chargeEU || held.wear || !accepts(input, held.resource) || (stack && !sameItem(stack, held))) return;
     const moved = Math.min(right ? 1 : held.count, capacity(kind) - (stack?.count ?? 0));
     if (moved <= 0) return;

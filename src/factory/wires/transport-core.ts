@@ -1,5 +1,6 @@
-import { autoOutputKind, isAutoOutputDrawer } from "../machines/automatic-drawers";
-import { FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
+import { autoOutputKind } from "../machines/automatic-drawers";
+import { repeatsMachineInput } from "../machines/machine-transfer";
+import { isSmelteryDrawerKey } from "../smeltery/ports";
 import { automaticInputKind, automaticRoom, createAutomaticLookup, depositAutomatic, resizeAutomatic, settleAutomatic, stageAutomatic, takeAutomaticOutput } from "../machines/automatic";
 import { advanceCasting, advanceSmeltery, smelteryKind } from "../smeltery/model";
 import { depositSmeltery, drainSmeltery, smelteryFluidAvailable, smelteryInputRoom } from "../smeltery/ports";
@@ -65,14 +66,15 @@ function availableFrom(node: BoardNode, port: { key: string; resource: { kind: s
 }
 function transportSource(from: BoardNode, handle: string | null | undefined, to: BoardNode, target: ResourcePort | undefined) {
   const port = readPort(from, handle);
-  if (!port || (to.type !== "trash" && !target)) return;
+  if (!port || port.unassignedDrawer || (to.type !== "trash" && !target)) return;
   if (to.type === "machine" && target?.key === AUTO_FURNACE_INPUT &&
     (!to.data.furnace?.autoRecipe || legacyAutomaticInput(to.data.machineRecipe))) return;
   const itemPort = target && farmItemPort(target.key);
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
-    (to.type === "trash" || (target && isAutoOutputDrawer(target.resource.id) && port.recipe.startsWith("machine-auto:") && target.resource.kind === resource.kind) || (target?.resource.id === FURNACE_OUTPUT_DRAWER && port.recipe.startsWith("furnace-output:")) || matches(target!.resource, resource)) &&
-    (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource) > 0) &&
+    (to.type === "trash" || (target?.unassignedDrawer ? target.resource.kind === resource.kind : matches(target!.resource, resource))) &&
+    (to.type !== "machine" || !target || !repeatsMachineInput(to.data, target.key, resource)) &&
+    (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource, to.data.uniqueItemInputs) > 0) &&
     (to.type !== "machine" || !smelteryKind(to.data.machineItemId) || !!target && smelteryInputRoom(to, target.key, resource) > 0) &&
     (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
     (to.type !== "chest" || !to.data.routing?.input.length || to.data.routing.input.includes(resource.id));
@@ -94,7 +96,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
     : undefined;
   for (const index of chestOutputSlots(from.data.slots, from.data.routing)) {
     const stack = from.data.slots[index]!;
-    if (to.type === "machine" && to.data.automatic && (stack.chargeEU || stack.wear)) continue;
+    if ((target?.unassignedDrawer || (to.type === "machine" && to.data.automatic)) && (stack.chargeEU || stack.wear)) continue;
     const resource = { ...stack.resource, amount: 1 };
     if (accepted(resource) && (!queued || queued.id === resource.id) && (to.type !== "chest" || to.data.slots.some((slot) =>
       !slot || (slot.resource.id === resource.id && !slot.chargeEU && slot.count < 64))))
@@ -479,13 +481,13 @@ export function createTransportStepper(request = fetch) {
         if (to.type === "machine" && to.data.automatic && automaticInputKind(target.key)) {
           const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
           const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),
-            automaticRoom(to.data.automatic, source.resource)));
+            automaticRoom(to.data.automatic, source.resource, to.data.uniqueItemInputs)));
           credit.set(edge.id, Math.max(0, budget - Math.floor(budget)));
           if (count <= 0) continue;
           const debit = takeFrom(from, source, count);
           if (!debit) continue;
           byId.set(from.id, debit);
-          byId.set(to.id, { ...to, data: { ...to.data, automatic: depositAutomatic(to.data.automatic, source.resource, count) } });
+          byId.set(to.id, { ...to, data: { ...to.data, automatic: depositAutomatic(to.data.automatic, source.resource, count, to.data.uniqueItemInputs) } });
           changed = true;
           continue;
         }
@@ -732,13 +734,7 @@ export function createTransportStepper(request = fetch) {
           changed = true;
           continue;
         }
-        if (latest.type === "tank" && isAutoOutputDrawer(latest.data.resource.id)) {
-          byId.set(latest.id, { ...latest, data: { ...latest.data, resource: source.resource,
-            smelteryDrawerKey: latest.data.resource.id, count } });
-          changed = true;
-          continue;
-        }
-        if (latest.type === "buffer" && (latest.data.resource.id === FURNACE_OUTPUT_DRAWER || isAutoOutputDrawer(latest.data.resource.id))) {
+        if ((latest.type === "tank" || latest.type === "buffer") && isSmelteryDrawerKey(latest.data.resource.id)) {
           byId.set(latest.id, { ...latest, data: {
             ...latest.data, resource: source.resource, smelteryDrawerKey: latest.data.resource.id, count,
           } });

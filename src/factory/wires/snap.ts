@@ -1,9 +1,9 @@
-import { autoOutputPort, isAutoOutputDrawer } from "../machines/automatic-drawers";
+import { autoOutputPort } from "../machines/automatic-drawers";
 import { AUTO_FLUID, AUTO_ITEM } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { smelteryKind } from "../smeltery/model";
-import { drawerResourceKey, isSmelteryDrawerKey, smelteryPorts } from "../smeltery/ports";
+import { drawerResourceKey, smelteryPorts } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLIES, cropSupply } from "../agriculture/breeding/crop-manager";
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT } from "../agriculture/breeding/industrial-farm";
@@ -11,7 +11,7 @@ import { LINK_ADD } from "../links/model";
 import { sharedSlot } from "../machines/shared-recipes";
 import { packPowerSide } from "../packs/factory-energy";
 import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
-import { FURNACE_OUTPUT_DRAWER, isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
+import { isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
 import { ENERGY_SLOT, isElectricMachine } from "../energy/model";
 import {
   powerDeviceKind,
@@ -60,8 +60,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   }
   if (node.type === "power") return [portId(side, ENERGY_SLOT)];
   if (node.type === "buffer" || node.type === "tank")
-    return side === "input" && isSmelteryDrawerKey(node.data.resource.id) && node.data.resource.id !== FURNACE_OUTPUT_DRAWER && !isAutoOutputDrawer(node.data.resource.id)
-      ? [] : [portId(side, drawerResourceKey(node.data))];
+    return [portId(side, drawerResourceKey(node.data))];
   if (node.type === "chest") return chestById(node.data.chestId).patternOnly ? (side === "output" ? [PATTERN_CHEST_PORT] : []) : [portId(side, CHEST_PORT)];
   if (node.type === "oil") return side === "input" ? [] : [portId(side, OIL_ID)];
   if (node.type === "water") return side === "input" ? [] : [portId(side, WATER_ID)];

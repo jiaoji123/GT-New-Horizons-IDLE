@@ -4,4 +4,3 @@ export const autoOutputPort = (kind: string) => "special:machine-auto-output-" +
 export const autoDrawerKind = (key: string) =>
   key === "auto-drawer-in-item" || key === "auto-drawer-out-item" ? "item" :
   key === "auto-drawer-in-fluid" || key === "auto-drawer-out-fluid" ? "fluid" : undefined;
-export const isAutoOutputDrawer = (key: string) => !!autoDrawerKind(key) && key.startsWith("auto-drawer-out-");

@@ -1,3 +1,4 @@
+import { sharedSlot } from "./shared-recipes";
 import type { MachineNode } from "./MachineCard";
 import type { Stack } from "../../inventory/model";
 import { batteryCharge } from "../energy/battery-data";
@@ -45,6 +46,17 @@ export function transferMachineSlot(
     state: { ...state, [side]: { ...state[side], [key]: count - moved } },
     held: { resource: actual, count: (held?.count ?? 0) + moved } as Stack,
   };
+}
+
+export function repeatsMachineInput(data: MachineNode["data"], targetKey: string, resource: IndexedResource) {
+  if (!data.uniqueItemInputs || data.automatic || resource.kind !== "item") return false;
+  return [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])].some((state, section) =>
+    state && machinePorts(state.recipe.inputs).some((slot) => {
+      const key = machineSlotKey(slot);
+      const actual = state.inputItems?.[key] ?? slot;
+      return sharedSlot(section, key) !== targetKey && state.inputs[key] > 0 &&
+        same(actual, resource) && actual.nbt === resource.nbt;
+    }));
 }
 
 type CacheSide = "inputs" | "outputs";
