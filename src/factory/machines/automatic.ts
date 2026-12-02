@@ -11,13 +11,13 @@ import { steamMachine, STEAM_SMOKER_MAP, STEAM_WATER_PUMP_MAP } from "./steam-ma
 import { BLAST_FURNACE_MAP, isFurnace } from "./furnace/furnace-fuels";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
 import type { MachineNode } from "./MachineCard";
-import { createMachineRecipe, hasMachineBuffers, machineProfile, isSteamFuelSlot, machineOutputCapacity, machinePorts, machineSlotKey, recipeFitsMachine, type MachineRecipeState } from "./machine-recipes";
+import { createMachineRecipe, machineProfile, isSteamFuelSlot, machineOutputCapacity, machinePorts, machineSlotKey, recipeFitsMachine, type MachineRecipeState } from "./machine-recipes";
 
 type Kind = "item" | "fluid";
 type Data = MachineNode["data"];
 type Slot = { kind: Kind; circuit?: true; overflow?: true; lock?: IndexedResource; stack?: Stack };
 type Side = "inputs" | "outputs";
-export type AutomaticMachine = { inputs: Slot[]; outputs: Record<string, Stack>; locked?: Recipe };
+export type AutomaticMachine = { inputs: Slot[]; outputs: Record<string, Stack> };
 
 export const AUTO_ITEM = "special:machine-auto-item";
 export const AUTO_FLUID = "special:machine-auto-fluid";
@@ -105,22 +105,9 @@ export function changeAutomaticMode(data: Data, enabled: boolean) {
   if (!data.machineItemId || isFurnace(data.machineItemId) || !machineProfile(data.machineItemId)?.recipeMaps.length ||
       data.nonRecipe || data.debugPower || data.powerDevice || data.sharedRecipes || data.awaitingDevice ||
       data.pendingConstruction || data.aePatterns?.installed) return;
-  if (enabled === !!data.automatic || hasMachineBuffers(data.machineRecipe) || data.machineRecipe?.giantOutputs?.length ||
-      (data.automatic && automaticOccupied(data.automatic))) return;
-  const inputs = inputSlots(data);
-  return { ...data, automatic: enabled
-    ? lockAutomaticRecipe({ inputs, outputs: {} }, data.machineRecipe?.recipe) : undefined,
-    machineRecipe: !enabled && data.automatic?.locked ? createMachineRecipe(data.automatic.locked, data.machineItemId) : undefined };
-}
-
-export function lockAutomaticRecipe(state: AutomaticMachine, recipe?: Recipe): AutomaticMachine {
-  if (!recipe) return { ...state, locked: undefined };
-  const outputs = { ...state.outputs };
-  for (const resource of machinePorts(recipe.outputs)) {
-    const key = automaticOutputKey(resource);
-    if (!Object.hasOwn(outputs, key)) outputs[key] = { resource, count: 0 };
-  }
-  return { ...state, outputs, locked: recipe };
+  if (enabled === !!data.automatic) return;
+  return { ...data, automatic: enabled ? { inputs: inputSlots(data), outputs: {} } : undefined,
+    machineRecipe: undefined };
 }
 
 export function toggleAutomaticLock(state: AutomaticMachine, index: number, held: Stack | null) {
@@ -131,10 +118,6 @@ export function toggleAutomaticLock(state: AutomaticMachine, index: number, held
   if (!slot || (!slot.lock && (!resource || !accepts(slot, resource)))) return;
   return { ...state, inputs: state.inputs.map((current, i) => i === index
     ? { ...current, lock: slot.lock ? undefined : resource } : current) };
-}
-
-export function automaticOccupied(state: AutomaticMachine) {
-  return state.inputs.some((slot) => slot.stack) || Object.values(state.outputs).some((slot) => slot.count > 0);
 }
 
 export function validAutomaticMachine(state: AutomaticMachine) {
@@ -151,8 +134,7 @@ export function validAutomaticMachine(state: AutomaticMachine) {
       (!slot.stack || (validStack(slot.stack, slot.kind) && accepts(slot, slot.stack.resource)))) &&
     !!state.outputs && typeof state.outputs === "object" && !Array.isArray(state.outputs) &&
     Object.entries(state.outputs).every(([key, stack]) => validStack(stack, stack?.resource?.kind as Kind, true) &&
-      key === automaticOutputKey(stack.resource)) &&
-    (!state.locked || (typeof state.locked.id === "string" && Array.isArray(state.locked.inputs) && Array.isArray(state.locked.outputs)));
+      key === automaticOutputKey(stack.resource));
 }
 
 function accepts(slot: Slot, resource: IndexedResource) {
@@ -167,8 +149,6 @@ function intakeOrder(state: AutomaticMachine, resource: IndexedResource, unique 
   return existing >= 0 ? ordered.filter(({ index }) => index === existing) : ordered.slice(0, 1);
 }
 export function automaticRoom(state: AutomaticMachine, resource: IndexedResource, unique = false) {
-  if (state.locked && !state.locked.inputs.some((slot) => matchesIngredient(slot, resource)) &&
-      (resource.id !== "steam" || resource.kind !== "fluid")) return 0;
   return intakeOrder(state, resource, unique).reduce((room, { slot }) => room + capacity(slot.kind) - (slot.stack?.count ?? 0), 0);
 }
 export function depositAutomatic(state: AutomaticMachine, resource: IndexedResource, count: number, unique = false): AutomaticMachine {
@@ -302,7 +282,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
   const itemId = data.machineItemId;
   if (!state || !itemId || data.aePatterns?.mode === "ae" || data.nonRecipePaused || data.powerShutdown) return;
   const active = data.machineRecipe?.processing ? data.machineRecipe : undefined;
-  const recipes = active ? [active.recipe] : state.locked ? [state.locked] : lookup(itemId, state, data.virtualCircuit);
+  const recipes = active ? [active.recipe] : lookup(itemId, state, data.virtualCircuit);
   if (!recipes?.length) return;
   let chosen: { runtime: MachineRecipeState; allocations: Allocation[] } | undefined;
   for (const recipe of recipes) {
@@ -316,7 +296,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
     if (chosen && chosen.runtime.recipe.id !== recipe.id) return;
     chosen = { runtime, allocations: first };
   }
-  if (chosen && !active && !state.locked && recipes.some((recipe) =>
+  if (chosen && !active && recipes.some((recipe) =>
     recipe.id !== chosen!.runtime.recipe.id && extendsIngredients(chosen!.runtime.recipe, recipe) &&
     (recipe.metadata?.automaticIncomplete || !allocate(state, { ...createMachineRecipe(recipe, itemId), virtualCircuit: data.virtualCircuit }, false, 1)))) return;
   if (!chosen) return;

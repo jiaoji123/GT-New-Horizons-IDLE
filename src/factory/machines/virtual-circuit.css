@@ -26,8 +26,21 @@
   left: 5px;
   z-index: 3;
 }
+.virtual-circuit-trigger[data-empty] {
+  background: transparent;
+  box-shadow: none;
+  outline: 0;
+}
 .virtual-circuit-menu {
   padding: 8px;
+}
+.virtual-circuit-menu .virtual-circuit-slot {
+  background: #191b1e;
+  border: 1px solid #393d43;
+  box-shadow: inset 1px 1px #101215;
+}
+.virtual-circuit-menu .virtual-circuit-slot[aria-checked="true"] {
+  border-color: #859aaf;
 }
 .virtual-circuit-title, .virtual-circuit-current {
   display: flex;

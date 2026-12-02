@@ -100,7 +100,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
         event.preventDefault();
         event.stopPropagation();
         if (onTake) {
-          if (event.button === 0 && !getInventory().held) { setHover(undefined); onTake(index); }
+          if (event.button === 0 && (!getInventory().held || item?.resource.kind === "fluid")) { setHover(undefined); onTake(index); }
           return;
         }
         const right = event.button === 2, now = performance.now();
@@ -124,12 +124,12 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
         event.stopPropagation();
         if (!event.detail) {
           if (onTake) {
-            if (!getInventory().held) { setHover(undefined); onTake(index); }
+            if (!getInventory().held || item?.resource.kind === "fluid") { setHover(undefined); onTake(index); }
           } else apply([index], false, event.shiftKey);
         }
       }}>
       {item && <><ResourceArt resource={displayResource(item.resource)} iconPixelSize={34} />
-        <span className="inventory-count">{item.count}</span></>}
+        <span className="inventory-count">{item.resource.kind === "fluid" ? item.count.toLocaleString() + " L" : item.count}</span></>}
       {slotOverlay?.(index)}
     </button>)}
     {stack && hover && !browser.open && <InlineChestTip key={hover.index} point={hover} stack={stack} resource={displayResource(stack.resource)} />}

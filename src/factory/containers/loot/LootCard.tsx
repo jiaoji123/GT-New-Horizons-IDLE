@@ -22,7 +22,7 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
   const countdown = Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
   const take = (slot?: number) => {
     setNotice("");
-    if (getInventory().held) {
+    if (getInventory().held && (slot === undefined || data.prizes[slot]?.resource.kind !== "fluid")) {
       if (slot === undefined) setNotice("请先放下手上的物品");
       return;
     }
@@ -38,7 +38,8 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
     const inventory = getInventory();
     const result = slot === undefined ? takeAllLootPrizes(node, inventory) : takeLootPrize(node, inventory, slot);
     if (!result) {
-      if (slot === undefined) setNotice("背包空间不足");
+      if (slot === undefined) setNotice("没有可放入背包的物品");
+      else if (data.prizes[slot]?.resource.kind === "fluid") setNotice("请手持兼容的流体容器取出");
       return;
     }
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));

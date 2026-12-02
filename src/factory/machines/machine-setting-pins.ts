@@ -1,4 +1,4 @@
-const ids = ["power", "inputs", "outputs", "energy", "automatic", "automatic-recipe", "unique-inputs", "fuel"] as const;
+const ids = ["power", "inputs", "outputs", "energy", "automatic", "unique-inputs", "fuel"] as const;
 export type MachineSettingId = typeof ids[number];
 
 export const validMachineSettingId = (value: unknown): value is MachineSettingId =>

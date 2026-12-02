@@ -130,6 +130,15 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
     if (!migrated) return null;
     const now = Date.now();
     value = { ...migrated, nodes: migrated.nodes.flatMap<BoardNode>((node) => {
+      if (node.type === "machine" && node.data?.automatic) {
+        const { locked: _locked, ...automatic } = node.data.automatic as typeof node.data.automatic & { locked?: unknown };
+        node = { ...node, data: { ...node.data, automatic } };
+      }
+      if (node.type === "machine" && Array.isArray(node.data?.pinnedSettings) &&
+          node.data.pinnedSettings.some((key) => String(key) === "automatic-recipe")) {
+        node = { ...node, data: { ...node.data,
+          pinnedSettings: node.data.pinnedSettings.filter((key) => String(key) !== "automatic-recipe") } };
+      }
       if (node.type === "chest" && Array.isArray(node.data?.slots) && node.data.slots.length === 30) {
         const chest = chestById(node.data.chestId);
         if (chest.patternOnly)

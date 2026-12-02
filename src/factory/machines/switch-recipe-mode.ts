@@ -1,0 +1,64 @@
+import type { Stack } from "../../inventory/model";
+import type { Wire } from "../wires/model";
+import { LOOT_CARD_LIFETIME_MS, type LootNode } from "../containers/loot/loot-card";
+import { changeAutomaticMode } from "./automatic";
+import { isFurnace } from "./furnace/furnace-fuels";
+import { emptyFurnace } from "./furnace/furnace";
+import { GIANT_OUTPUT_HATCH } from "./giant-output-hatch";
+import { machinePorts, machineSlotKey } from "./machine-recipes";
+import type { BoardNode } from "../board/node-types";
+
+export function switchMachineRecipeMode(node: Extract<BoardNode, { type: "machine" }>, enabled: boolean,
+  edges: readonly Wire[], nodeCount: number) {
+  const previous = node.data;
+  const furnace = isFurnace(previous.machineItemId) ? previous.furnace ?? emptyFurnace() : undefined;
+  if (previous.pendingConstruction || previous.awaitingDevice || previous.aePatterns?.mode === "ae") return;
+  if (furnace && !!furnace.autoRecipe === enabled) return;
+  const data = furnace ? { ...previous, machineRecipe: undefined,
+    furnace: { ...furnace, autoRecipe: enabled, autoInput: undefined, autoMissing: undefined, fuel: null },
+  } : changeAutomaticMode(previous, enabled);
+  if (!data) return;
+
+  const prizes: Stack[] = [];
+  const collect = (stack?: Stack | null) => {
+    if (!stack || stack.count <= 0) return;
+    if (stack.resource.kind === "fluid") { prizes.push(stack); return; }
+    if (stack.resource.kind !== "item") return;
+    for (let count = stack.count; count > 0; count -= 64)
+      prizes.push({ ...stack, count: Math.min(count, 64) });
+  };
+  const runtime = previous.machineRecipe;
+  if (runtime) {
+    for (const side of ["inputs", "outputs"] as const) {
+      for (const port of machinePorts(runtime.recipe[side])) {
+        const key = machineSlotKey(port);
+        collect({ resource: (side === "inputs" ? runtime.inputItems?.[key] : undefined) ?? port,
+          count: runtime[side][key] ?? 0 });
+      }
+    }
+    if (runtime.giantOutputs?.length) collect({
+      resource: { id: GIANT_OUTPUT_HATCH, kind: "item", recipeCount: 0 },
+      count: runtime.giantOutputs.length,
+    });
+  }
+  collect(furnace?.autoInput);
+  collect(furnace?.fuel);
+  previous.automatic?.inputs.forEach(({ stack }) => collect(stack));
+  Object.values(previous.automatic?.outputs ?? {}).forEach(collect);
+  const remainingEdges = edges.filter((edge) => {
+    if (edge.source !== node.id && edge.target !== node.id) return true;
+    collect(edge.data?.transport);
+    return false;
+  });
+  const drops: LootNode[] = [];
+  for (let offset = 0; offset < prizes.length; offset += 36) {
+    drops.push({
+      id: crypto.randomUUID(), type: "loot", board: node.board, dragHandle: ".card-drag",
+      position: { x: node.position.x + 40 * (drops.length + 1), y: node.position.y + 40 },
+      data: { title: "机器掉落物", prizes: prizes.slice(offset, offset + 36),
+        expiresAt: Date.now() + LOOT_CARD_LIFETIME_MS },
+    });
+  }
+  if (nodeCount + drops.length > 2000) return;
+  return { node: { ...node, data }, edges: remainingEdges, drops };
+}

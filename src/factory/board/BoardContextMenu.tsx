@@ -60,7 +60,7 @@ export function BoardContextMenu({
     );
   };
   const profile =
-    node?.type === "machine" && !isManualWorkbench(node.data.machineItemId) && !node.data.pendingConstruction && node.data.aePatterns?.mode !== "ae" && !node.data.debugPower && !powerDeviceKind(node.data.machineItemId)
+    node?.type === "machine" && !node.data.automatic && !node.data.furnace?.autoRecipe && !isManualWorkbench(node.data.machineItemId) && !node.data.pendingConstruction && node.data.aePatterns?.mode !== "ae" && !node.data.debugPower && !powerDeviceKind(node.data.machineItemId)
       ? machineProfile(node.data.machineItemId)
       : undefined;
   const replaceRecipe = () => {

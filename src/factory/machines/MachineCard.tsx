@@ -1,9 +1,11 @@
+import { switchMachineRecipeMode } from "./switch-recipe-mode";
+import type { Wire } from "../wires/model";
 import { VirtualCircuitSlot } from "./VirtualCircuitSlot";
 import { suppliesVirtualCircuit } from "./virtual-circuit";
 import { autoOutputPort } from "./automatic-drawers";
 import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
-import { automaticLayout, automaticInputKey, automaticOutputKey, automaticPort, changeAutomaticMode, supportsVirtualCircuit, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
+import { automaticLayout, automaticInputKey, automaticPort, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
@@ -24,7 +26,7 @@ import { useDebugMode } from "../board/debug-mode";
 import { submitImportedDevice } from "../../saves/community-import";
 import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT, legacyAutomaticInput, transferFurnaceInput } from "./furnace/furnace-auto";
 import { chineseResourceName } from "../../localization/resource-names";
-import { displayPower, displayRate, powerText, useBoardDisplay } from "../board/display-settings";
+import { displayPower, displayRate, useBoardDisplay } from "../board/display-settings";
 import { packedMachineRate } from "../packs/pack-core";
 import type { BoardNode } from "../board/node-types";
 import { ConstructionCard } from "./ConstructionCard";
@@ -313,7 +315,8 @@ const ProductionCard = memo(function ProductionCard({
     data.boilerFuel?.key,
     updateInternals,
   ]);
-  const { getNode, getEdges, updateNodeData, setEdges } = useReactFlow<MachineNode>();
+  const { getNode, getNodes, getEdges, updateNodeData, setEdges } = useReactFlow<MachineNode, Wire>();
+  const { setNodes: setBoardNodes } = useReactFlow<BoardNode, Wire>();
   const guest = useContext(LanGuestActions);
   const install = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -436,19 +439,17 @@ const ProductionCard = memo(function ProductionCard({
     updateNodeData(id, { furnace: result.furnace, machineRecipe: result.state });
     setInventory((value) => ({ ...value, held: result.held }));
   };
-  const setAutomatic = (automatic: boolean) => {
+  const setRecipeMode = (enabled: boolean) => {
     if (guest) {
-      guest({ type: "furnace-mode", id, automatic });
+      if (furnaceMachine) guest({ type: "furnace-mode", id, automatic: enabled });
+      else guest({ type: "machine-automatic", id, enabled });
       return;
     }
     const current = getNode(id);
-    if (!current) return;
-    const previous = current.data.furnace ?? emptyFurnace();
-    if (!automatic && previous.autoInput) {
-      setInstallMessage("请先取出自动进料槽的物品");
-      return;
-    }
-    updateNodeData(id, { furnace: { ...previous, autoRecipe: automatic, autoMissing: undefined } });
+    const next = current && switchMachineRecipeMode(current, enabled, getEdges(), getNodes().length);
+    if (!next) { setInstallMessage("无法切换配方模式"); return; }
+    setBoardNodes((nodes) => [...nodes.map((node) => node.id === id ? next.node : node), ...next.drops]);
+    setEdges(next.edges);
     setInstallMessage("");
   };
   const changeFurnaceFuel = (fuelId: string) => {
@@ -508,19 +509,6 @@ const ProductionCard = memo(function ProductionCard({
   const [automaticSlotMenu, setAutomaticSlotMenu] = useState<{ index: number; anchor: MenuAnchor }>();
   const menuSlot = automaticSlotMenu && automatic?.inputs[automaticSlotMenu.index];
   const closeAutomaticSlotMenu = () => setAutomaticSlotMenu(undefined);
-  const switchAutomatic = () => {
-    const current = getNode(id);
-    if (!current) return;
-    const next = changeAutomaticMode(current.data, !automatic);
-    if (!next || getEdges().some((edge) => (edge.source === id && edge.sourceHandle !== portId("output", ENERGY_SLOT)) ||
-        (edge.target === id && edge.targetHandle !== portId("input", ENERGY_SLOT)))) {
-      setInstallMessage("请先完成当前批次、取出缓存并拆除物品或流体连线");
-      return;
-    }
-    if (guest) guest({ type: "machine-automatic", id, enabled: !automatic });
-    else updateNodeData(id, next);
-    setInstallMessage("");
-  };
   const automaticRows = (side: "inputs" | "outputs") => {
     if (!automatic) return null;
     const rows: { key: string; kind: string; stack?: Stack; lock?: IndexedResource; circuit?: true; overflow?: true; handle?: string }[] =
@@ -528,7 +516,7 @@ const ProductionCard = memo(function ProductionCard({
       key: String(i), stack: slot.stack, lock: slot.lock, kind: slot.kind, circuit: slot.circuit, overflow: slot.overflow,
       handle: !slot.overflow && automatic.inputs.findIndex((entry) => !entry.overflow && entry.kind === slot.kind) === i ? automaticInputKey(slot.kind) : undefined,
     })) : Object.entries(automatic.outputs)
-      .filter(([key, stack]) => stack.count > 0 || automatic.locked?.outputs.some((slot) => automaticOutputKey(slot) === key) ||
+      .filter(([key, stack]) => stack.count > 0 ||
         getEdges().some((edge) => edge.source === id && edge.sourceHandle === portId("output", key)))
       .map(([key, stack]) => ({
       key, stack, lock: undefined, kind: stack.resource.kind, circuit: undefined, overflow: undefined, handle: key,
@@ -592,7 +580,6 @@ const ProductionCard = memo(function ProductionCard({
         </MenuPortal>
       )}
       {side === "outputs" && !rows.length && <small>等待产出</small>}
-      {side === "inputs" && !runtime && automatic.locked && <small role="status">等待材料、供能或输出空间</small>}
     </div>;
   };
   const queuedInput = furnace.autoRecipe ? legacyAutomaticInput(runtime) ?? furnace.autoInput : undefined;
@@ -782,21 +769,13 @@ const ProductionCard = memo(function ProductionCard({
     if (!furnaceMachine && !aeMode && !nonRecipe && profile?.recipeMaps.length && !data.sharedRecipes && !data.aePatterns?.installed) {
       controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
         className="machine-settings-action" aria-pressed={!!automatic}
-        onClick={switchAutomatic}>自动配方 · {automatic ? "开启" : "关闭"}</button> });
-      if (automatic) controls.push({ id: "automatic-recipe", label: "配方模式", control: <div>
-        <button type="button" className="machine-settings-action"
-          onClick={() => openMachineRecipeBrowser({ nodeId: id, ...profile })}>{automatic.locked?.name ?? "选择锁定配方"}</button>
-        {automatic.locked && <button type="button" className="machine-settings-action" onClick={() => {
-          if (guest) { guest({ type: "machine-auto-unlock", id }); return; }
-          const current = getNode(id)?.data.automatic;
-          if (current) updateNodeData(id, { automatic: lockAutomaticRecipe(current) });
-        }}>恢复自由匹配</button>}
-      </div> });
+        onClick={() => setRecipeMode(!automatic)}>自动配方 · {automatic ? "开启" : "关闭"}</button> });
+
     }
     if (furnaceMachine) {
       if (!aeMode) controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
         className="machine-settings-action" aria-pressed={!!furnace.autoRecipe}
-        onClick={() => setAutomatic(!furnace.autoRecipe)}>自动配方 · {furnace.autoRecipe ? "开启" : "关闭"}</button> });
+        onClick={() => setRecipeMode(!furnace.autoRecipe)}>自动配方 · {furnace.autoRecipe ? "开启" : "关闭"}</button> });
       controls.push({ id: "fuel", label: "燃料", control: <ModPick nested searchable value={furnace.fuelId ?? ""} label="熔炉燃料"
         options={[{ value: "", label: "自动接受燃料" }, ...furnaceFuelIds.map((fuelId) => ({
           value: fuelId, label: chineseResourceName({ id: fuelId, kind: "item" }) ?? fuelId,
@@ -928,10 +907,6 @@ const ProductionCard = memo(function ProductionCard({
             </div>
             <span className="furnace-status">
               {data.powerShutdown ? "电量不足，已关机" : data.nonRecipePaused ? "已关闭" : electricStatus(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)}
-            </span>
-            <span className="furnace-burn">
-              {powerText(electricStats.eut, powerUnit, energy.tier)} · 超频 {electricStats.overclocks}
-              {!!electricStats.heatOverclocks && `（热超频 ${electricStats.heatOverclocks}）`}
             </span>
           </div>
         )}
