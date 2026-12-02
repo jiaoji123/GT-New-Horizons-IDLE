@@ -1,3 +1,4 @@
+import { automaticInputKind, automaticRoom, createAutomaticLookup, depositAutomatic, settleAutomatic, stageAutomatic, takeAutomaticOutput } from "../machines/automatic";
 import { advanceCasting, advanceSmeltery, smelteryKind } from "../smeltery/model";
 import { depositSmeltery, drainSmeltery, smelteryFluidAvailable, smelteryInputRoom } from "../smeltery/ports";
 import { stepBreedingField } from "../agriculture/breeding/core";
@@ -10,7 +11,7 @@ import { linkCapacity } from "../links/model";
 import { machineInputCapacity } from "../machines/liquid-air-hatch";
 import { advanceSharedRecipe, machineSection, patchMachineSection } from "../machines/shared-recipes";
 import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT, advanceAutomaticFurnace, createFurnaceRecipeLookup, legacyAutomaticInput } from "../machines/furnace/furnace-auto";
-import { stepEnergy } from "../energy/runtime";
+import { electricStatus, stepEnergy } from "../energy/runtime";
 import { activeAssemblyDraws, productionEnergy } from "../energy/production-power";
 import { stepAE } from "../../ae/networks/runtime";
 import { generatorFuelHandle, defaultPowerDevice } from "../energy/power-devices";
@@ -18,6 +19,7 @@ import { emptyFurnace } from "../machines/furnace/furnace";
 import { steamMachine } from "../machines/steam-machines";
 import { advanceTimed } from "../machines/timed";
 import { BLAST_FURNACE_ITEM, isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
+import { machineParallelLimit } from "../energy/machine-behavior";
 import { isElectricMachine, suppliesGlobalPower } from "../energy/model";
 import { defaultBoilerState } from "../power/boiler";
 import { advanceSourceBuffers, sourceFlows } from "../power/source-buffers";
@@ -49,9 +51,11 @@ function availableFrom(node: BoardNode, port: { key: string; resource: { kind: s
     return node.data.pack.outputs[flowKey(port.resource.kind, port.key)] ?? 0;
   if (node.type === "tank" || node.type === "buffer") return node.data.debugUnlimited ? Infinity : node.data.count;
   if (node.type === "machine") {
+    if (node.data.automatic && Object.hasOwn(node.data.automatic.outputs, port.key)) return node.data.automatic.outputs[port.key].count;
     if (node.data.smeltery) return smelteryFluidAvailable(node, port.resource.id);
     if (node.data.caster) return node.data.caster.output?.count ?? 0;
     if (node.data.boiler) return node.data.boiler.outputs[port.key] ?? 0;
+    if (node.data.powerDevice?.kind === "generator") return node.data.powerDevice.emptyCount;
     const section = machineSection(node.data, port.key);
     return section.state?.outputs[section.key] ?? 0;
   }
@@ -66,6 +70,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
     (to.type === "trash" || matches(target!.resource, resource)) &&
+    (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource) > 0) &&
     (to.type !== "machine" || !smelteryKind(to.data.machineItemId) || !!target && smelteryInputRoom(to, target.key, resource) > 0) &&
     (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
     (to.type !== "chest" || !to.data.routing?.input.length || to.data.routing.input.includes(resource.id));
@@ -79,6 +84,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
     : undefined;
   for (const index of chestOutputSlots(from.data.slots, from.data.routing)) {
     const stack = from.data.slots[index]!;
+    if (to.type === "machine" && to.data.automatic && (stack.chargeEU || stack.wear)) continue;
     const resource = { ...stack.resource, amount: 1 };
     if (accepted(resource) && (!queued || queued.id === resource.id) && (to.type !== "chest" || to.data.slots.some((slot) =>
       !slot || (slot.resource.id === resource.id && !slot.chargeEU && slot.count < 64))))
@@ -152,6 +158,10 @@ function takeFrom(
       },
     };
   if (node.type === "machine") {
+    if (node.data.automatic && Object.hasOwn(node.data.automatic.outputs, port.key))
+      return { ...node, data: { ...node.data, automatic: takeAutomaticOutput(node.data.automatic, port.key, amount) } };
+    if (node.data.powerDevice?.kind === "generator") return { ...node, data: { ...node.data,
+      powerDevice: { ...node.data.powerDevice, emptyCount: node.data.powerDevice.emptyCount - amount } } };
     if (node.data.smeltery) return drainSmeltery(node, port.resource.id, amount);
     if (node.data.caster) {
       const output = node.data.caster.output;
@@ -187,6 +197,7 @@ function takeFrom(
 type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; boundMining?: (vein: VeinState, dt: number) => VeinState };
 
 export function createTransportStepper(request = fetch) {
+  const automaticLookup = createAutomaticLookup(request);
   const furnaceRecipes = createFurnaceRecipeLookup(request);
   const blastRecipes = createFurnaceRecipeLookup(request, BLAST_FURNACE_ITEM);
   const credit = new Map<string, number>();
@@ -244,7 +255,26 @@ export function createTransportStepper(request = fetch) {
       }
       const edges = world.edges.filter((edge) => !isCropFieldWire(edge) && !isAccessWire(edge) && operationalIds.has(edge.source) && operationalIds.has(edge.target));
       const aeStart = startPerformance();
-      const suppliedNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes);
+      const staged = new Map<string, NonNullable<ReturnType<typeof stageAutomatic>>>();
+      const aeNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes);
+      const stagedNodes = aeNodes.map((node) => {
+        if (node.type !== "machine" || !node.data.automatic) return node;
+        const electricity = isElectricMachine(node.data.machineItemId);
+        const energy = electricity ? productionEnergy(node.data) : undefined;
+        const copies = node.data.aePatterns?.copies ?? 1;
+        const next = stageAutomatic(node.data, automaticLookup,
+          (runtime) => {
+            if (!energy) return runtime.recipe.durationTicks > 0 && runtime.recipe.outputs.length > 0;
+            const status = electricStatus(runtime, energy, node.data.machineItemId, node.data.blastCoilId, copies, node.data.liquidAirHatch);
+            return status === "正在加工" || status === "缺电暂停";
+          },
+          (runtime) => energy ? machineParallelLimit(node.data.machineItemId, energy.tier, copies,
+            runtime.recipe, energy, node.data.blastCoilId) : copies * Number(runtime.recipe.metadata?.steamParallel ?? 1));
+        if (!next) return node;
+        staged.set(node.id, next);
+        return { ...node, data: next.data };
+      });
+      const suppliedNodes = staged.size ? stagedNodes : aeNodes;
       finishPerformance("ae", aeStart);
       const energyStart = startPerformance();
       const globalSupply = world.nodes.some((node) => node.type === "machine" &&
@@ -303,7 +333,8 @@ export function createTransportStepper(request = fetch) {
             !isFurnace(node.data.machineItemId) &&
             !isElectricMachine(node.data.machineItemId) &&
             !node.data.powerDevice &&
-            !node.data.debugPower
+            !node.data.debugPower &&
+            (!node.data.automatic || (!node.data.nonRecipePaused && staged.has(node.id)))
           ) {
             const steam = steamMachine(node.data.machineItemId);
             const { data } = advanceSharedRecipe(node.data, (runtime) => ({
@@ -398,7 +429,11 @@ export function createTransportStepper(request = fetch) {
           mined = true;
           return { ...node, data: { ...node.data, vein } };
         })),
-        byId = new Map(nodes.map((node) => [node.id, node]));
+        byId = new Map(nodes.map((node) => {
+          const prepared = staged.get(node.id);
+          if (node.type === "machine" && prepared) return [node.id, { ...node, data: settleAutomatic(node.data, prepared) }] as const;
+          return [node.id, node] as const;
+        }));
       let changed = mined;
       for (const [id, node] of byId) {
         if (node.type !== "machine") continue;
@@ -424,6 +459,19 @@ export function createTransportStepper(request = fetch) {
           continue;
         }
         const target = targetPort ?? source;
+        if (to.type === "machine" && to.data.automatic && automaticInputKind(target.key)) {
+          const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
+          const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),
+            automaticRoom(to.data.automatic, source.resource)));
+          credit.set(edge.id, Math.max(0, budget - Math.floor(budget)));
+          if (count <= 0) continue;
+          const debit = takeFrom(from, source, count);
+          if (!debit) continue;
+          byId.set(from.id, debit);
+          byId.set(to.id, { ...to, data: { ...to.data, automatic: depositAutomatic(to.data.automatic, source.resource, count) } });
+          changed = true;
+          continue;
+        }
         if (to.type === "machine" && smelteryKind(to.data.machineItemId)) {
           const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
           const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),

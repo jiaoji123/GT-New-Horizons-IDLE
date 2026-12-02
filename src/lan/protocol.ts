@@ -57,6 +57,9 @@ export type LanCommand =
   | { type: "machine-pin-setting"; id: string; setting: import("../factory/machines/machine-setting-pins").MachineSettingId }
   | { type: "machine-clear-energy"; id: string }
   | { type: "machine-clear-cache"; id: string; side: "inputs" | "outputs" }
+  | { type: "machine-automatic"; id: string; enabled: boolean }
+  | { type: "machine-auto-lock-slot"; id: string; index: number }
+  | { type: "machine-auto-unlock"; id: string }
   | { type: "furnace-mode"; id: string; automatic: boolean }
   | { type: "furnace-fuel"; id: string; fuelId: string }
   | { type: "slot"; id: string; side: "inputs" | "outputs" | "fuel"; key: string; right: boolean }

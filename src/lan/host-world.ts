@@ -1,3 +1,4 @@
+import { changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
 import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
 import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
@@ -509,6 +510,24 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const data = clearMachineSideCache(node.data, command.side);
       return data ? replace({ ...node, data }) : { ...board, inventory: bag };
     }
+    case "machine-automatic": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || typeof command.enabled !== "boolean") break;
+      const next = changeAutomaticMode(node.data, command.enabled);
+      if (!next || board.edges.some((edge) => (edge.source === node.id && edge.sourceHandle !== portId("output", ENERGY_SLOT)) ||
+          (edge.target === node.id && edge.targetHandle !== portId("input", ENERGY_SLOT))))
+        throw new Error("请先完成当前批次、取出缓存并拆除物品或流体连线");
+      return replace({ ...node, data: next });
+    }
+    case "machine-auto-lock-slot":
+    case "machine-auto-unlock": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !node.data.automatic) break;
+      const automatic = command.type === "machine-auto-unlock" ? lockAutomaticRecipe(node.data.automatic)
+        : toggleAutomaticLock(node.data.automatic, command.index, bag.held);
+      if (automatic) return replace({ ...node, data: { ...node.data, automatic } });
+      break;
+    }
     case "furnace-mode": {
       const node = find(command.id);
       if (node?.type !== "machine" || !isFurnace(node.data.machineItemId) || typeof command.automatic !== "boolean" ||
@@ -547,6 +566,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         return replace({ ...node, data: { ...node.data, furnace: result.furnace, machineRecipe: result.state } }, { ...bag, held: result.held });
       }
       if (command.side === "inputs" || command.side === "outputs") {
+        if (node.data.automatic) {
+          const result = transferAutomaticSlot(node.data.automatic, command.side, command.key, bag, command.right === true);
+          if (result) return replace({ ...node, data: { ...node.data, automatic: result.state } }, result.inventory);
+          break;
+        }
         const fluid = transferCardFluid(node.data, command.side, command.key, bag);
         if (fluid) return replace({ ...node, data: { ...node.data, ...fluid.patch } }, fluid.inventory);
       }
@@ -573,6 +597,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }
       if (node.data.furnace?.autoRecipe) throw new Error("请先切换为手动配方");
       if (!recipeFitsMachine(data.recipe, node.data.machineItemId)) break;
+      if (node.data.automatic)
+        return replace({ ...node, data: { ...node.data, automatic: lockAutomaticRecipe(node.data.automatic, data.recipe) } });
       if (node.data.machineRecipe?.recipe.id === data.recipe.id) return { ...board, inventory: bag };
       if (hasMachineBuffers(node.data.machineRecipe)) throw new Error("请先完成加工并取出机器缓存");
       const machineRecipe = createMachineRecipe(data.recipe, node.data.machineItemId);
@@ -723,6 +749,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node?.type !== "machine" || !itemId || !profile || !isPatternMachine(node) || !bag.held) break;
       const settings = node.data.aePatterns ?? emptyMachinePatterns();
       if (bag.held.resource.id === ME_INTERFACE_ID) {
+        if (node.data.automatic) throw new Error("请退出自动配方后安装 ME 接口");
         if (node.data.sharedRecipes) throw new Error("共享多配方机器暂不支持安装 ME 接口");
         if (settings.installed) throw new Error("已经安装 ME 接口");
         return replace({ ...node, data: { ...node.data, aePatterns: { ...settings, installed: true } } }, consumeHeld());

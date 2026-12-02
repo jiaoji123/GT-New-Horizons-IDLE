@@ -1,3 +1,4 @@
+import { automaticInputKey, automaticPort, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
@@ -107,6 +108,7 @@ export type MachineNode = Node<
     paidDevices?: MachinePayments;
     paidParts?: MachinePayments;
     machineRecipe?: MachineRecipeState;
+    automatic?: AutomaticMachine;
     sharedRecipes?: SharedRecipes;
     awaitingDevice?: true;
     importedTier?: number;
@@ -294,6 +296,8 @@ const ProductionCard = memo(function ProductionCard({
     data.sharedRecipes?.order,
     furnaceMachine,
     furnace.autoRecipe,
+    !!data.automatic,
+    Object.keys(data.automatic?.outputs ?? {}).length,
     aeMode,
     electric,
     nonRecipe?.settings,
@@ -301,7 +305,7 @@ const ProductionCard = memo(function ProductionCard({
     data.boilerFuel?.key,
     updateInternals,
   ]);
-  const { getNode, updateNodeData, setEdges } = useReactFlow<MachineNode>();
+  const { getNode, getEdges, updateNodeData, setEdges } = useReactFlow<MachineNode>();
   const guest = useContext(LanGuestActions);
   const install = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -356,6 +360,10 @@ const ProductionCard = memo(function ProductionCard({
       return;
     }
     const settings = node.data.aePatterns ?? emptyMachinePatterns();
+    if (installingInterface && node.data.automatic) {
+      setInstallMessage("请退出自动配方后安装 ME 接口");
+      return;
+    }
     if (installingInterface && node.data.sharedRecipes) {
       setInstallMessage("共享多配方机器暂不支持安装 ME 接口");
       return;
@@ -378,6 +386,14 @@ const ProductionCard = memo(function ProductionCard({
     }
     const current = getNode(id);
     if (current?.type !== "machine" || current.data.aePatterns?.mode === "ae") return;
+    if (current.data.automatic) {
+      const result = transferAutomaticSlot(current.data.automatic, side, key, getInventory(), right);
+      if (result) {
+        updateNodeData(id, { automatic: result.state });
+        setInventory(result.inventory);
+      }
+      return;
+    }
     const fluid = transferCardFluid(current.data, side, key, getInventory());
     if (fluid) {
       updateNodeData(id, fluid.patch);
@@ -478,6 +494,50 @@ const ProductionCard = memo(function ProductionCard({
       event.preventDefault();
       event.stopPropagation();
     },
+  };
+  const automatic = data.automatic;
+  const switchAutomatic = () => {
+    const current = getNode(id);
+    if (!current) return;
+    const next = changeAutomaticMode(current.data, !automatic);
+    if (!next || getEdges().some((edge) => (edge.source === id && edge.sourceHandle !== portId("output", ENERGY_SLOT)) ||
+        (edge.target === id && edge.targetHandle !== portId("input", ENERGY_SLOT)))) {
+      setInstallMessage("请先完成当前批次、取出缓存并拆除物品或流体连线");
+      return;
+    }
+    if (guest) guest({ type: "machine-automatic", id, enabled: !automatic });
+    else updateNodeData(id, next);
+    setInstallMessage("");
+  };
+  const automaticRows = (side: "inputs" | "outputs") => {
+    if (!automatic) return null;
+    const rows = side === "inputs" ? automatic.inputs.map((slot, i) => ({
+      key: String(i), stack: slot.stack, lock: slot.lock, kind: slot.kind, circuit: slot.circuit,
+      handle: automatic.inputs.findIndex((entry) => entry.kind === slot.kind) === i ? automaticInputKey(slot.kind) : undefined,
+    })) : Object.entries(automatic.outputs).map(([key, stack]) => ({
+      key, stack, lock: undefined, kind: stack.resource.kind, circuit: undefined, handle: key,
+    }));
+    const direction = side === "inputs" ? "input" : "output";
+    return <div className="machine-buffer-rows nodrag nopan">
+      {rows.map(({ key, stack, lock, kind, circuit, handle }) => <div key={key}>
+        <LookupRow side={direction} resource={{ ...(stack?.resource ?? lock ??
+          automaticPort(automatic, side, handle ?? "") ??
+          { id: "special:empty-auto-slot", kind, recipeCount: 0, displayName: circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽" }), amount: 1 }}
+          amount={{ text: stack?.count.toLocaleString() ?? "0" }} handlers={handlers} keyboardBrowseOnly
+          handleId={handle ? portId(direction, handle) : undefined}
+          onSlotTransfer={(right) => transfer(side, key, right)} />
+        {side === "inputs" && <button type="button" className="machine-settings-action" aria-pressed={!!lock}
+          onClick={() => {
+            if (guest) { guest({ type: "machine-auto-lock-slot", id, index: Number(key) }); return; }
+            const current = getNode(id)?.data.automatic;
+            const next = current && toggleAutomaticLock(current, Number(key), heldInventoryItem());
+            if (next) updateNodeData(id, { automatic: next });
+          }}>{lock ? "解锁槽位" : "锁定槽位"}</button>}
+      </div>)}
+      {side === "outputs" && !rows.length && <small>等待产出</small>}
+      {side === "inputs" && !runtime && <small role="status">{automatic.locked
+        ? "等待材料、供能或输出空间" : "自动匹配中 · 若配方冲突可在设置中锁定"}</small>}
+    </div>;
   };
   const queuedInput = furnace.autoRecipe ? legacyAutomaticInput(runtime) ?? furnace.autoInput : undefined;
   const displayedInput = queuedInput?.resource;
@@ -646,6 +706,20 @@ const ProductionCard = memo(function ProductionCard({
             if (next) updateNodeData(id, next);
           }}>{label}</button> });
       }
+    }
+    if (!furnaceMachine && !aeMode && !nonRecipe && profile?.recipeMaps.length && !data.sharedRecipes && !data.aePatterns?.installed) {
+      controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
+        className="machine-settings-action" aria-pressed={!!automatic}
+        onClick={switchAutomatic}>自动配方 · {automatic ? "开启" : "关闭"}</button> });
+      if (automatic) controls.push({ id: "automatic-recipe", label: "配方模式", control: <div>
+        <button type="button" className="machine-settings-action"
+          onClick={() => openMachineRecipeBrowser({ nodeId: id, ...profile })}>{automatic.locked?.name ?? "选择锁定配方"}</button>
+        {automatic.locked && <button type="button" className="machine-settings-action" onClick={() => {
+          if (guest) { guest({ type: "machine-auto-unlock", id }); return; }
+          const current = getNode(id)?.data.automatic;
+          if (current) updateNodeData(id, { automatic: lockAutomaticRecipe(current) });
+        }}>恢复自由匹配</button>}
+      </div> });
     }
     if (furnaceMachine) {
       if (!aeMode) controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
@@ -888,8 +962,8 @@ const ProductionCard = memo(function ProductionCard({
         </div>
       ) : (<>
         <div className="cc-rail" data-side="input">
-          {electric && runtime && runtime.recipe.eut > 0 && renderPowerRow(electricReadout, "电力")}
-          {sourceModel ? sourceSlots("inputs") : runtime ? (
+          {electric && (automatic || (runtime && runtime.recipe.eut > 0)) && renderPowerRow(electricReadout, "电力")}
+          {automatic ? automaticRows("inputs") : sourceModel ? sourceSlots("inputs") : runtime ? (
             <div className="machine-buffer-rows nodrag">{!furnace.autoRecipe && slots("inputs")}</div>
           ) : nonRecipe || aeMode || furnace.autoRecipe ? null : (
             emptySlot("input")
@@ -944,7 +1018,7 @@ const ProductionCard = memo(function ProductionCard({
               <PortHandle side="output" id={portId("output", ENERGY_SLOT)} />
             </div>
           )}
-          {runtime ? (
+          {automatic ? automaticRows("outputs") : runtime ? (
             <div className="machine-buffer-rows nodrag">{slots("outputs")}</div>
           ) : furnaceMachine && !aeMode ? (
             furnace.autoRecipe ? (
@@ -1000,7 +1074,7 @@ const ProductionCard = memo(function ProductionCard({
       ) : panel && (
         <MachineSettings anchor={panel} onClose={() => setPanel(undefined)} energy={electric ? energy : undefined}
           inputAmps={inputAmps} itemId={data.machineItemId} coilId={data.blastCoilId} runtime={activeRuntime}
-          controls={controls} pins={pins} togglePin={togglePin} message={furnaceMachine ? installMessage : undefined} />
+          controls={controls} pins={pins} togglePin={togglePin} message={installMessage} />
       )}
     </div>
   );

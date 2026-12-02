@@ -135,7 +135,7 @@ export async function handleRecipeRequest(
   const rawClauses = JSON.parse(url.searchParams.get("clauses") || "[]") as Clause[];
   if (
     !Array.isArray(rawClauses) ||
-    rawClauses.length > 16 ||
+    rawClauses.length > (url.searchParams.get("automatic") === "1" ? 48 : 16) ||
     rawClauses.some(
       (c) =>
         !c ||
@@ -157,6 +157,7 @@ export async function handleRecipeRequest(
   const data = await load();
   const profile = machineItemId ? machineProfile(machineItemId, data.machineProfiles) : undefined;
   if (machineItemId && !profile) throw new Error("该机器尚未接入配方配置");
+  const automatic = !!profile && url.searchParams.get("automatic") === "1";
   const workbench = url.searchParams.get("workbench") === "1";
   const requested = url.searchParams.get("map");
   const preferWorkbench = url.searchParams.get("preferWorkbench") === "1";
@@ -237,6 +238,11 @@ export async function handleRecipeRequest(
       for (const face of [c, ...(c.alternatives ?? [])]) {
         const key = `${role === "takes" ? "uses" : "recipes"}:${face.kind}:${face.id}`;
         for (const [, ids] of index.get(key) ?? []) for (const id of ids) hits.add(id);
+        if (automatic && role === "takes" && face.kind === "item" && /@\d+$/.test(face.id)) {
+          const base = face.id.replace(/@\d+$/, "");
+          for (const variant of [base, base + "@32767"])
+            for (const [, ids] of index.get("uses:item:" + variant) ?? []) for (const id of ids) hits.add(id);
+        }
         for (const id of cropSeedIndex?.get(key) ?? []) hits.add(id);
         if (role === "takes" && op !== "only" && face.kind === "item") {
           for (const map of support.mapsByItem.get(face.id.toLowerCase()) ?? [])
@@ -259,7 +265,7 @@ export async function handleRecipeRequest(
   const powerRecipes = powerRecipeCache.get(data) ?? buildPowerRecipes(data.resources, GENERATORS_MAP);
   powerRecipeCache.set(data, powerRecipes);
   const powerMatches =
-    !workbench && (clauses.length || text || requested === GENERATORS_MAP)
+    !automatic && !workbench && (clauses.length || text || requested === GENERATORS_MAP)
       ? powerRecipes.filter((recipe) =>
           powerRecipeMatches(recipe, clauses, takesOp, makesOp, text, max),
         )
@@ -346,6 +352,35 @@ export async function handleRecipeRequest(
       outputs: (recipe.outputs || []).map((r) => hydrate(r, resourceCatalog)),
     };
   };
+  if (automatic && machineItemId) {
+    const inputs = normalized.filter((clause) => clause.role === "takes");
+    const matching = new Set(inputs.map(({ kind, id }) => `${kind}:${id}`));
+    const bases = new Set(inputs.map(({ kind, id }) => `${kind}:${id.split("@")[0]}`));
+    const present = (slot: ResourceAmount): boolean =>
+      matching.has(`${slot.kind}:${slot.id}`) ||
+      ((slot.wildcardMetadata || slot.id.endsWith("@32767")) && bases.has(`${slot.kind}:${slot.id.split("@")[0]}`)) ||
+      !!slot.alternatives?.some(present);
+    const recipes: Recipe[] = [];
+    const partial: Recipe[] = [];
+    for (const ids of buckets.values()) {
+      for (let start = 0; start < ids.length; start += 64) {
+        const batch = await Promise.all(ids.slice(start, start + 64).map(fetchRecipe));
+        for (const recipe of batch) {
+          if (!steamRecipeFits(recipe, machineItemId) || !profile?.recipeMaps.includes(recipe.source?.recipeMap ?? recipe.machineType) ||
+              !recipe.inputs.some(present)) continue;
+          if (recipe.inputs.every(present)) recipes.push(recipe);
+          else if (recipe.inputs.length > 1) partial.push(recipe);
+          if (recipes.length > 256) return { ...empty, overflow: true };
+        }
+      }
+    }
+    const extensions = partial.filter((other) => recipes.some((base) =>
+      other.inputs.length > base.inputs.length && base.inputs.every((slot) =>
+        other.inputs.some((entry) => entry.kind === slot.kind && entry.id === slot.id && entry.amount >= slot.amount))));
+    return { ...empty, recipes: [...recipes, ...extensions.map((recipe) => ({
+      ...recipe, metadata: { ...recipe.metadata, automaticIncomplete: true },
+    }))], total: recipes.length };
+  }
   const hasFortune = clauses.some((clause) => fortuneLevel(clause));
   if (only || hasFortune || steamTarget) {
     for (const [map, ids] of buckets) {

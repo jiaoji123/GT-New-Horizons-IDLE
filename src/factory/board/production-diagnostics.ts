@@ -88,7 +88,7 @@ export function diagnoseProduction(nodes: BoardNode[], edges: Wire[], world: Boa
       }
       if (furnace && !data.furnace?.fuel && !(data.furnace && data.furnace.burnRemaining > 0) &&
         !wired(portId("input", FURNACE_FUEL_SLOT))) issues.add("fuel");
-      if (!data.machineRecipe && !data.furnace?.autoRecipe) issues.add("setup");
+      if (!data.machineRecipe && !data.furnace?.autoRecipe && !data.automatic) issues.add("setup");
       if (data.furnace?.autoMissing) issues.add("unsupported");
       if (!data.machineRecipe && data.furnace?.autoRecipe && !data.furnace.autoInput &&
         !wired(portId("input", AUTO_FURNACE_INPUT))) issues.add("materials");

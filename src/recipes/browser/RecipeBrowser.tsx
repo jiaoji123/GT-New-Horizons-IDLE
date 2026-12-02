@@ -1,3 +1,4 @@
+import { lockAutomaticRecipe } from "../../factory/machines/automatic";
 import { useReactFlow } from "@xyflow/react";
 import type { BoardNode } from "../../factory/board/node-types";
 import {
@@ -192,6 +193,12 @@ function BrowserWindow() {
     }
     if (machineId !== machineTarget.itemId || !recipeFitsMachine(recipe, machineId)) {
       setSelectionError("该配方不能用于当前机器。");
+      return;
+    }
+    if (owner.data.automatic) {
+      setNodes((nodes) => nodes.map((node) => node.id === owner.id && node.type === "machine" && node.data.automatic
+        ? { ...node, data: { ...node.data, automatic: lockAutomaticRecipe(node.data.automatic, recipe) } } : node));
+      closeRecipeBrowser();
       return;
     }
     if (

@@ -1,3 +1,4 @@
+import { automaticInputKind, automaticPort } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
@@ -95,7 +96,7 @@ const canLink = (input: ResourcePort, output: ResourcePort) => {
   return isDynamicOutput(output) ? input.resource.kind === "item" : matches(input.resource, output.resource);
 };
 const blocksSelfLink = (node: BoardNode | undefined, handle: string | null | undefined) =>
-  (node?.type === "machine" && !!smelteryKind(node.data.machineItemId)) || node?.type === "buffer" || node?.type === "tank" || node?.type === "chest" ||
+  (node?.type === "machine" && (!!node.data.automatic || !!smelteryKind(node.data.machineItemId))) || node?.type === "buffer" || node?.type === "tank" || node?.type === "chest" ||
   (node?.type === "plant" && !!node.data.industrialFarm) || handle === portId("output", ENERGY_SLOT);
 
 export interface ResourcePort {
@@ -310,6 +311,10 @@ export function readPort(
   if (side === "inputs" && key === FURNACE_FUEL_SLOT && isFurnace(node.data.machineItemId))
     return { key, side, resource: fuelPortResource(node.data.furnace?.fuelId), recipe: `furnace-fuel:${node.id}` };
   if (node.type !== "machine" || node.data.aePatterns?.mode === "ae") return;
+  if (node.data.automatic) {
+    const resource = automaticPort(node.data.automatic, side, key);
+    return resource ? { key, side, resource, recipe: `machine-auto:${node.id}` } : undefined;
+  }
   const runtime = node.data.machineRecipe;
   if (side === "inputs" && key === AUTO_FURNACE_INPUT && isFurnace(node.data.machineItemId)) {
     const resource = !node.data.furnace?.autoRecipe && runtime
@@ -331,6 +336,8 @@ export function readPort(
   return { key, side, resource, recipe: section.state.recipe.id };
 }
 export function matches(input: ResourceAmount, output: ResourceAmount, depth = 0): boolean {
+  const autoKind = automaticInputKind(input.id);
+  if (autoKind) return output.kind === autoKind;
   if (input.id === MELTING_INPUT) return output.kind === "item" && !!meltingRecipe(output.id);
   if (input.id === FUEL_INPUT) return output.kind === "fluid" && fuels.has(output.id);
   if (input.id === CASTING_INPUT) return output.kind === "fluid";

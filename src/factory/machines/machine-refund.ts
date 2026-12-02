@@ -47,6 +47,8 @@ function machineRefunds(data: MachineNode["data"]): Stack[] {
   if (data.aePatterns?.installed) items.push(stackFor(ME_INTERFACE_ID));
   if (data.vendingSlots) for (const slot of [...data.vendingSlots.input, ...data.vendingSlots.output]) if (slot) items.push(slot);
   for (const slot of data.dryingRack ?? []) if (slot) items.push(slot.item);
+  for (const slot of data.automatic?.inputs ?? []) if (slot.stack) add(slot.stack.resource, slot.stack.count);
+  for (const slot of Object.values(data.automatic?.outputs ?? {})) add(slot.resource, slot.count);
   if (data.furnace?.fuel) items.push(data.furnace.fuel);
   if (data.furnace?.autoInput) items.push(data.furnace.autoInput);
   if (data.powerDevice) {

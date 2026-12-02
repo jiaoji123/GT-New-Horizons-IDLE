@@ -58,6 +58,9 @@ function hasMachineSideCache(data: MachineNode["data"], side: CacheSide) {
 }
 
 export function clearMachineSideCache(data: MachineNode["data"], side: CacheSide): MachineNode["data"] | undefined {
+  if (data.automatic) return { ...data, automatic: side === "inputs"
+    ? { ...data.automatic, inputs: data.automatic.inputs.map(({ stack: _stack, ...slot }) => slot) }
+    : { ...data.automatic, outputs: Object.fromEntries(Object.entries(data.automatic.outputs).map(([key, slot]) => [key, { ...slot, count: 0 }])) } };
   if (!hasMachineSideCache(data, side)) return;
   const clear = (state: MachineRecipeState): MachineRecipeState => hasCache(state, side) ? {
     ...state,

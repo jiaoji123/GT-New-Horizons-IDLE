@@ -1,3 +1,4 @@
+import { AUTO_FLUID, AUTO_ITEM } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { smelteryKind } from "../smeltery/model";
@@ -96,6 +97,10 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (node.type !== "machine") return [];
   if (isPartBuilder(node.data.machineItemId)) return side === "input" ? [PART_BUILDER_PORT] : [];
   if (isCraftingStation(node.data.machineItemId)) return side === "input" ? [CRAFTING_STATION_PORT] : [];
+  if (node.data.automatic && node.data.aePatterns?.mode !== "ae") return side === "input"
+    ? [...(node.data.automatic.inputs.some((slot) => slot.kind === "item") ? [AUTO_ITEM] : []),
+      ...(node.data.automatic.inputs.some((slot) => slot.kind === "fluid") ? [AUTO_FLUID] : []), ...(isElectricMachine(node.data.machineItemId) ? [ENERGY_SLOT] : [])].map((key) => portId(side, key))
+    : Object.keys(node.data.automatic.outputs).map((key) => portId(side, key));
   const runtime = node.data.aePatterns?.mode === "ae" ? undefined : node.data.machineRecipe;
   const furnace = isFurnace(node.data.machineItemId) && node.data.aePatterns?.mode !== "ae";
   const ports = runtime

@@ -42,6 +42,7 @@ export interface BrowserQuery {
   page: number;
 }
 export interface RecipeAnswer {
+  overflow?: boolean;
   recipes: Recipe[];
   total: number;
   map: string;
