@@ -1,4 +1,4 @@
-import { isConfigurationCircuit, suppliesVirtualCircuit, virtualCircuitResource } from "./virtual-circuit";
+import { isConfigurationCircuit, recipeVirtualCircuit, suppliesVirtualCircuit, virtualCircuitResource } from "./virtual-circuit";
 import { autoOutputKind } from "./automatic-drawers";
 import type { Stack, Inventory } from "../../inventory/model";
 import { sameItem } from "../../inventory/model";
@@ -45,7 +45,7 @@ export function automaticPort(state: AutomaticMachine, side: Side, key: string) 
 export function supportsVirtualCircuit(itemId?: string, recipe?: Recipe) {
   return itemId?.startsWith("gregtech:") === true &&
     (!!machineProfile(itemId)?.recipeMaps.some((map) => (inputLayouts as Record<string, readonly number[]>)[map]?.[2] === 1) ||
-      !!recipe?.inputs.some((slot) => isConfigurationCircuit(slot) && slot.consumed === false));
+      !!(recipe && recipeVirtualCircuit(itemId, recipe)));
 }
 const layouts: Record<string, readonly number[]> = {
   ...inputLayouts, [BLAST_FURNACE_MAP]: [1, 0, 0, 1, 0],

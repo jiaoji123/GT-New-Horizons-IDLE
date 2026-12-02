@@ -1,5 +1,5 @@
 import { switchMachineRecipeMode } from "../factory/machines/switch-recipe-mode";
-import { validVirtualCircuit } from "../factory/machines/virtual-circuit";
+import { recipeVirtualCircuit, suppliesVirtualCircuit, validVirtualCircuit } from "../factory/machines/virtual-circuit";
 import { automaticDrawerResource, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
 import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
 import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
@@ -605,10 +605,12 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node.data.furnace?.autoRecipe) throw new Error("请先切换为手动配方");
       if (!recipeFitsMachine(data.recipe, node.data.machineItemId)) break;
       if (node.data.automatic) break;
-      if (node.data.machineRecipe?.recipe.id === data.recipe.id) return { ...board, inventory: bag };
+      const virtualCircuit = recipeVirtualCircuit(node.data.machineItemId, data.recipe, node.data.virtualCircuit);
+      if (node.data.machineRecipe?.recipe.id === data.recipe.id)
+        return replace({ ...node, data: { ...node.data, virtualCircuit } });
       if (hasMachineBuffers(node.data.machineRecipe)) throw new Error("请先完成加工并取出机器缓存");
       const machineRecipe = createMachineRecipe(data.recipe, node.data.machineItemId);
-      const next = replace({ ...node, data: { ...node.data, machineRecipe } });
+      const next = replace({ ...node, data: { ...node.data, machineRecipe, virtualCircuit } });
       const lookup = (id: string) => next.nodes.find((item) => item.id === id);
       const edges = next.edges.filter((edge) => (edge.source !== node.id && edge.target !== node.id) || wireStillFits(edge, lookup));
       const pending = command.pendingWire;
@@ -621,6 +623,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
           throw new Error("连线起点或机器已改变，请重新拖动连线");
         const ports = machinePorts(machineRecipe.recipe[pending.side === "input" ? "inputs" : "outputs"]);
         for (const port of ports) {
+          if (pending.side === "input" && suppliesVirtualCircuit(virtualCircuit, port)) continue;
           const connection = normalizeConnection({
             source: origin.id, sourceHandle: pending.handleId, target: node.id,
             targetHandle: portId(pending.side, machineSlotKey(port)),

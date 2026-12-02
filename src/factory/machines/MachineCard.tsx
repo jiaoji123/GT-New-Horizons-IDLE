@@ -57,7 +57,7 @@ import {
 } from "../power/generator";
 import { boilerFlowFor, defaultBoilerState, type BoilerFuelSelection, type BoilerState } from "../power/boiler";
 import { ModPick } from "../../items/chrome/ModPick";
-import { memo, useContext, useMemo, useState, useLayoutEffect, type PointerEvent } from "react";
+import { memo, useContext, useState, useLayoutEffect, type PointerEvent } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { getInventory, heldInventoryItem, setInventory } from "../../inventory/store";
 import { transferCardFluid } from "./card-fluid-transfer";
@@ -286,7 +286,6 @@ const ProductionCard = memo(function ProductionCard({
   const electricStats = electric && activeRuntime
     ? electricRoundPreview(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies).round
     : { eut: 0, durationTicks: 0, overclocks: 0, heatOverclocks: 0 };
-  const electricReadout = displayPower(electricStats.eut, powerUnit, energy.tier);
   const generatorReadout = displayPower(generator?.euPerTick ?? 0, powerUnit, generatorEnergy.tier);
   const furnaceMachine = isFurnace(data.machineItemId),
     furnace = data.furnace ?? emptyFurnace();
@@ -657,18 +656,6 @@ const ProductionCard = memo(function ProductionCard({
         ))
       : null;
   const shared = runtime ? data.sharedRecipes : undefined;
-  const theoreticalSharedDraw = useMemo(() => {
-    if (!shared || !runtime || !electric) return 0;
-    let totalEU = 0;
-    let totalTicks = 0;
-    for (const state of [runtime, ...shared.extra]) {
-      const round = packedMachineRate({ ...data, machineRecipe: state });
-      if (!round?.durationTicks) continue;
-      totalEU += round.eut * round.durationTicks;
-      totalTicks += round.durationTicks;
-    }
-    return totalTicks ? totalEU / totalTicks : 0;
-  }, [shared, runtime, electric, data]);
   const deleteRecipe = (section: number) => {
     if (!window.confirm("移除此配方及其连线？")) return;
     if (guest) {
@@ -725,14 +712,6 @@ const ProductionCard = memo(function ProductionCard({
   const picture = useMachinePicture(visualItemId);
   const canTunePower = useDebugMode() && !guest;
   const [panel, setPanel] = useState<MenuAnchor>();
-  const renderPowerRow = (reading: typeof electricReadout, label: string) => (
-    <div className="cc-row nodrag" data-power="" data-side="input" data-port="">
-      <span className="cc-bolt" />
-      <span className="cc-num" data-unit={reading.unit}>{reading.text}</span>
-      <span className="cc-pname">{label}</span>
-      <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
-    </div>
-  );
   const pins = data.pinnedSettings ?? [];
   const controls: MachineSetting[] = [];
   if ((panel || pins.length > 0) && !nonRecipe) {
@@ -1003,9 +982,6 @@ const ProductionCard = memo(function ProductionCard({
                 </div>
                 <div className="cc-rail" data-side="input">
                   {slots("inputs", state, section)}
-                  {last && electric && renderPowerRow(displayPower(
-                    theoreticalSharedDraw, powerUnit, energy.tier,
-                  ), "理论耗电")}
                 </div>
                 {position === 0 && machinePicture}
                 <div className="cc-rail" data-side="output">{slots("outputs", state, section)}</div>
@@ -1015,7 +991,6 @@ const ProductionCard = memo(function ProductionCard({
         </div>
       ) : (<>
         <div className="cc-rail" data-side="input">
-          {electric && !automatic && runtime && runtime.recipe.eut > 0 && renderPowerRow(electricReadout, "电力")}
           {automatic ? automaticRows("inputs") : sourceModel ? sourceSlots("inputs") : runtime ? (
             <div className="machine-buffer-rows nodrag">{!furnace.autoRecipe && slots("inputs")}</div>
           ) : nonRecipe || aeMode || furnace.autoRecipe ? null : (
@@ -1096,8 +1071,8 @@ const ProductionCard = memo(function ProductionCard({
         }
       />
       {electric && <EnergyBar energy={energy} inputAmps={inputAmps}
-        recipeDraw={automatic ? (activeRuntime ? electricStats.eut : null) : undefined}>
-        {automatic && <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />}
+        recipeDraw={activeRuntime ? electricStats.eut : null}>
+        <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
       </EnergyBar>}
       {generator && <EnergyBar energy={generatorEnergy} />}
       {(electric || generator) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>

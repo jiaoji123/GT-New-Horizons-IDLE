@@ -8,6 +8,7 @@ import {
   machinePorts,
   machineSlotKey,
 } from "../../factory/machines/machine-recipes";
+import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../../factory/machines/virtual-circuit";
 import { normalizeConnection, readPort, portId, type Wire } from "../../factory/wires/model";
 import { defaultPowerDevice, fuelDefinition, powerDeviceKind } from "../../factory/energy/power-devices";
 import type { Recipe } from "../types";
@@ -210,6 +211,7 @@ function BrowserWindow() {
       return;
     }
     const prepared = createMachineRecipe(recipe, machineId);
+    const virtualCircuit = recipeVirtualCircuit(machineId, recipe, owner.data.virtualCircuit);
     let pendingEdge: Wire | undefined;
     if (machineTarget.pendingWire) {
       const pending = machineTarget.pendingWire;
@@ -219,11 +221,12 @@ function BrowserWindow() {
         return;
       }
       // Validate against the prospective recipe before changing either nodes or edges.
-      const configured: BoardNode = { ...owner, data: { ...owner.data, machineRecipe: prepared } };
+      const configured: BoardNode = { ...owner, data: { ...owner.data, machineRecipe: prepared, virtualCircuit } };
       const lookup = (id: string) => (id === owner.id ? configured : getNode(id));
       for (const resource of machinePorts(
         prepared.recipe[pending.side === "input" ? "inputs" : "outputs"],
       )) {
+        if (pending.side === "input" && suppliesVirtualCircuit(virtualCircuit, resource)) continue;
         const connection = normalizeConnection(
           {
             source: pending.nodeId,
@@ -264,9 +267,10 @@ function BrowserWindow() {
           (node.data.machineItemId ?? DEFAULT_MACHINE_ITEM) !== machineTarget.itemId
         )
           return node;
-        if (node.data.machineRecipe?.recipe.id === recipe.id) return node;
+        if (node.data.machineRecipe?.recipe.id === recipe.id)
+          return { ...node, data: { ...node.data, virtualCircuit } };
         if (hasMachineBuffers(node.data.machineRecipe)) return node;
-        return { ...node, data: { ...node.data, machineRecipe: prepared } };
+        return { ...node, data: { ...node.data, machineRecipe: prepared, virtualCircuit } };
       }),
     );
     if (pendingEdge) {

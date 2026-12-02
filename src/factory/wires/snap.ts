@@ -9,6 +9,7 @@ import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT } from "../agriculture/breeding/industrial-farm";
 import { LINK_ADD } from "../links/model";
 import { sharedSlot } from "../machines/shared-recipes";
+import { suppliesVirtualCircuit } from "../machines/virtual-circuit";
 import { packPowerSide } from "../packs/factory-energy";
 import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
 import { isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
@@ -105,11 +106,14 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   const furnace = isFurnace(node.data.machineItemId) && node.data.aePatterns?.mode !== "ae";
   const ports = runtime
     ? machinePorts(runtime.recipe[side === "input" ? "inputs" : "outputs"]).flatMap((resource, index) =>
-        furnace && index === 0 ? [] : [portId(side, machineSlotKey(resource))],
+        (furnace && index === 0) || (side === "input" && suppliesVirtualCircuit(node.data.virtualCircuit, resource) &&
+          !runtime.inputs[machineSlotKey(resource)]) ? [] : [portId(side, machineSlotKey(resource))],
       )
     : [];
   for (const [index, section] of (node.data.sharedRecipes?.extra ?? []).entries()) {
     for (const resource of machinePorts(section.recipe[side === "input" ? "inputs" : "outputs"])) {
+      if (side === "input" && suppliesVirtualCircuit(node.data.virtualCircuit, resource) &&
+          !section.inputs[machineSlotKey(resource)]) continue;
       ports.push(portId(side, sharedSlot(index + 1, machineSlotKey(resource))));
     }
   }

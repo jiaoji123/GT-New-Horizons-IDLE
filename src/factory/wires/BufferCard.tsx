@@ -100,10 +100,10 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
   }, [resource, open]);
   const pendingTransfer = useRef(false);
   const [transferError, setTransferError] = useState("");
-  const transfer = async (right: boolean) => {
-    if (pendingTransfer.current || wasRecentWireDrop() || (right && !heldInventoryItem())) return;
+  const transfer = async () => {
+    if (pendingTransfer.current || wasRecentWireDrop()) return;
     if (guest) {
-      guest({ type: "buffer-slot", id, right });
+      guest({ type: "buffer-slot", id, right: false });
       return;
     }
     pendingTransfer.current = true;
@@ -115,7 +115,6 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
       const node = getNode(id);
       if (!node || wasRecentWireDrop()) return;
       const held = heldInventoryItem();
-      if (right && !held) return;
       if (held && batteryCharge(held) > 0) {
         setTransferError("带电电池请放入电池箱，以保留电量");
         return;
@@ -127,7 +126,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
         return;
       const amount = held
         ? Math.min(
-            right ? 1 : held.count,
+            held.count,
             bufferInputRoom(node.data),
           )
         : node.data.debugUnlimited ? 64 : Math.min(node.data.count, 64);
@@ -217,12 +216,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
           onClick={(event) => {
             event.stopPropagation();
             if (Math.hypot(event.clientX - down.current.x, event.clientY - down.current.y) < 5)
-              transfer(false);
-          }}
-          onContextMenu={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            transfer(true);
+              transfer();
           }}
         >
           <span className="cd-num" data-small={data.count >= 10000 || undefined}>
