@@ -252,8 +252,18 @@ export function createTransportStepper(request = fetch) {
         (node.type !== "machine" || (!node.data.awaitingDevice && !node.data.pendingConstruction));
       let resized = false;
       const originalNodes = world.nodes.filter(operational).map((node) => {
-        if (node.type !== "machine" || !node.data.automatic) return node;
-        const data = resizeAutomatic(node.data);
+        if (node.type !== "machine") return node;
+        let data = resizeAutomatic(node.data);
+        if (!data.automatic && data.aePatterns?.mode !== "ae" && data.machineRecipe) {
+          const virtualCircuit = data.virtualCircuit;
+          const attach = (state: NonNullable<typeof data.machineRecipe>) =>
+            state.virtualCircuit === virtualCircuit ? state : { ...state, virtualCircuit };
+          const machineRecipe = attach(data.machineRecipe);
+          const shared = data.sharedRecipes;
+          const extra = shared?.extra.map(attach);
+          if (machineRecipe !== data.machineRecipe || extra?.some((state, i) => state !== shared!.extra[i]))
+            data = { ...data, machineRecipe, sharedRecipes: shared && extra ? { ...shared, extra } : shared };
+        }
         if (data === node.data) return node;
         resized = true;
         return { ...node, data };

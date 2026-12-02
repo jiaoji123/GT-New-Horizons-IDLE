@@ -1,3 +1,4 @@
+import { machineInputAmount } from "./machine-recipes";
 import { recordProduction } from "../overview/production-meter";
 import { STEAM_FUEL_ID } from "./steam-machines";
 import { machineInputCapacity } from "./liquid-air-hatch";
@@ -33,7 +34,7 @@ function supported(runtime: MachineRecipeState) {
 
 const hasInputs = (runtime: MachineRecipeState) =>
   machinePorts(runtime.recipe.inputs).every(
-    (item) => isSteamFuelSlot(runtime.recipe, item) || (runtime.inputs[machineSlotKey(item)] ?? 0) >= item.amount,
+    (item) => isSteamFuelSlot(runtime.recipe, item) || machineInputAmount(runtime, item) >= item.amount,
   );
 
 const hasOutputRoom = (runtime: MachineRecipeState) =>

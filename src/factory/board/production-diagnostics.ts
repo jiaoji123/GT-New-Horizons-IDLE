@@ -1,7 +1,7 @@
 import { isManualWorkbench } from "../machines/machine-recipes";
 import { sourceFlows, sourceOutputCapacity } from "../power/source-buffers";
 import type { BoardNode } from "./node-types";
-import { machineOutputCapacity, machinePorts, machineSlotKey } from "../machines/machine-recipes";
+import { machineOutputCapacity, machineInputAmount, machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { machineInputCapacity } from "../machines/liquid-air-hatch";
 import { sharedSlot } from "../machines/shared-recipes";
 import { FURNACE_FUEL_SLOT, isFurnace } from "../machines/furnace/furnace-fuels";
@@ -105,7 +105,7 @@ export function diagnoseProduction(nodes: BoardNode[], edges: Wire[], world: Boa
           const key = machineSlotKey(item);
           const hasAE = item.kind === "item" && aeSources.some((link) => link.target === node.id &&
             (!link.whitelist.length || link.whitelist.includes(item.id)));
-          return (state.inputs[key] ?? 0) < item.amount && !hasAE &&
+          return machineInputAmount(state, item) < item.amount && !hasAE &&
             !wired(portId("input", furnace && slot === 0 ? AUTO_FURNACE_INPUT : sharedSlot(index, key)));
         })) issues.add("materials");
         if (!energy && (furnace ? furnaceStatus(state, data.furnace ?? emptyFurnace()) :

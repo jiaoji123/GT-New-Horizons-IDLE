@@ -1,3 +1,4 @@
+import { validVirtualCircuit } from "../machines/virtual-circuit";
 import { validAutomaticMachine } from "../machines/automatic";
 import { adaptSavedSteamRecipe } from "../machines/machine-recipes";
 import { validMachineSettingPins } from "../machines/machine-setting-pins";
@@ -294,6 +295,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
                   n.data.powerDevice === undefined &&
                   n.data.furnace === undefined)) &&
               (n.data.machineRecipe === undefined || isMachineRecipeState(n.data.machineRecipe)) &&
+              (n.data.virtualCircuit === undefined || validVirtualCircuit(n.data.virtualCircuit)) &&
               (n.data.uniqueItemInputs === undefined || typeof n.data.uniqueItemInputs === "boolean") &&
               (n.data.automatic === undefined || (!n.data.sharedRecipes && validAutomaticMachine(n.data.automatic))) &&
               (n.data.sharedRecipes === undefined || (!!n.data.machineRecipe && validSharedRecipes(n.data.sharedRecipes) &&

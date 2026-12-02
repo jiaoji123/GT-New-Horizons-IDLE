@@ -1,3 +1,4 @@
+import { isConfigurationCircuit, suppliesVirtualCircuit, virtualCircuitResource } from "./virtual-circuit";
 import { autoOutputKind } from "./automatic-drawers";
 import type { Stack, Inventory } from "../../inventory/model";
 import { sameItem } from "../../inventory/model";
@@ -41,7 +42,11 @@ export function automaticPort(state: AutomaticMachine, side: Side, key: string) 
   if (side === "outputs" && Object.hasOwn(state.outputs, key)) return withAmount(state.outputs[key].resource);
 }
 
-const circuit = (resource: IndexedResource) => resource.id.split("@")[0] === "gregtech:gt.integrated_circuit";
+export function supportsVirtualCircuit(itemId?: string, recipe?: Recipe) {
+  return itemId?.startsWith("gregtech:") === true &&
+    (!!machineProfile(itemId)?.recipeMaps.some((map) => (inputLayouts as Record<string, readonly number[]>)[map]?.[2] === 1) ||
+      !!recipe?.inputs.some((slot) => isConfigurationCircuit(slot) && slot.consumed === false));
+}
 const layouts: Record<string, readonly number[]> = {
   ...inputLayouts, [BLAST_FURNACE_MAP]: [1, 0, 0, 1, 0],
   [STEAM_SMOKER_MAP]: [1, 0, 0, 1, 0], [STEAM_WATER_PUMP_MAP]: [0, 1, 0, 0, 1],
@@ -69,10 +74,9 @@ export function automaticLayout(data: Data) {
 }
 
 function inputSlots(data: Data): Slot[] {
-  const [items, fluids, circuits] = automaticLayout(data);
+  const [items, fluids] = automaticLayout(data);
   return [
-    ...Array.from({ length: items }, (): Slot => ({ kind: "item" })),
-    ...Array.from({ length: circuits }, (): Slot => ({ kind: "item", circuit: true })),
+    ...Array.from({ length: items || Number(supportsVirtualCircuit(data.machineItemId)) }, (): Slot => ({ kind: "item" })),
     ...Array.from({ length: fluids }, (): Slot => ({ kind: "fluid" })),
   ];
 }
@@ -85,7 +89,7 @@ export function resizeAutomatic(data: Data): Data {
   const sameType = (a: Slot, b: Slot) => a.kind === b.kind && !!a.circuit === !!b.circuit;
   if (expected.length === current.length && expected.every((slot, index) => sameType(slot, current[index])) &&
       state.inputs.every((slot) => !slot.overflow || slot.stack)) return data;
-  const previous = state.inputs.slice();
+  const previous = state.inputs.map(({ circuit: _circuit, ...slot }) => slot);
   const inputs = expected.map((slot) => {
     const index = previous.findIndex((old) => sameType(slot, old));
     if (index < 0) return slot;
@@ -152,7 +156,7 @@ export function validAutomaticMachine(state: AutomaticMachine) {
 }
 
 function accepts(slot: Slot, resource: IndexedResource) {
-  return slot.kind === resource.kind && (slot.kind !== "item" || !!slot.circuit === circuit(resource)) && (!slot.lock || same(slot.lock, resource)) &&
+  return slot.kind === resource.kind && (!slot.circuit || isConfigurationCircuit(resource)) && (!slot.lock || same(slot.lock, resource)) &&
     (!slot.stack || same(slot.stack.resource, resource));
 }
 function intakeOrder(state: AutomaticMachine, resource: IndexedResource, unique = false) {
@@ -228,7 +232,8 @@ function matchesIngredient(ingredient: IndexedResource, resource: IndexedResourc
 
 type Allocation = { key: string; source: number; amount: number };
 function allocate(state: AutomaticMachine, runtime: MachineRecipeState, ongoing: boolean, batches: number) {
-  const inputs = machinePorts(runtime.recipe.inputs).filter((slot) => !ongoing || isSteamFuelSlot(runtime.recipe, slot));
+  const inputs = machinePorts(runtime.recipe.inputs).filter((slot) =>
+    !suppliesVirtualCircuit(runtime.virtualCircuit, slot) && (!ongoing || isSteamFuelSlot(runtime.recipe, slot)));
   const groups = inputs.map((ingredient) => ({ ingredient,
     options: state.inputs.flatMap((slot, i) => !slot.overflow && slot.stack && matchesIngredient(ingredient, slot.stack.resource) ? [i] : []),
   })).sort((a, b) => a.options.length - b.options.length);
@@ -241,7 +246,8 @@ function allocate(state: AutomaticMachine, runtime: MachineRecipeState, ongoing:
     const { ingredient, options } = groups[index];
     const key = machineSlotKey(ingredient);
     const fuel = isSteamFuelSlot(runtime.recipe, ingredient);
-    const amount = fuel ? 1 : ingredient.amount * batches;
+    const reusableCircuit = ingredient.consumed === false && isConfigurationCircuit(ingredient);
+    const amount = fuel ? 1 : ingredient.amount * (reusableCircuit ? 1 : batches);
     for (const option of options) {
       const resource = state.inputs[option].stack!.resource;
       const sources = options.filter((i) => same(resource, state.inputs[i].stack!.resource));
@@ -266,10 +272,11 @@ function allocate(state: AutomaticMachine, runtime: MachineRecipeState, ongoing:
 export function createAutomaticLookup(request: typeof fetch) {
   const cache = new Map<string, { recipes?: Recipe[]; retryAt: number }>();
   let pending = 0;
-  return (itemId: string, state: AutomaticMachine) => {
-    const resources = [...new Map(state.inputs.flatMap((slot) => slot.stack
-      ? [[slot.kind + ":" + slot.stack.resource.id, slot.stack.resource] as const] : [])).values()];
-    if (!resources.length) return [];
+  return (itemId: string, state: AutomaticMachine, circuit?: number) => {
+    const materials = state.inputs.flatMap((slot) => slot.stack && !slot.overflow ? [slot.stack.resource] : []);
+    if (!materials.length) return [];
+    if (circuit) materials.push(virtualCircuitResource(circuit));
+    const resources = [...new Map(materials.map((resource) => [resource.kind + ":" + resource.id, resource])).values()];
     const key = JSON.stringify([itemId, resources.map(({ kind, id }) => kind + ":" + id).sort()]);
     const found = cache.get(key);
     if (found && (found.recipes || Date.now() < found.retryAt)) return found.recipes;
@@ -295,13 +302,13 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
   const itemId = data.machineItemId;
   if (!state || !itemId || data.aePatterns?.mode === "ae" || data.nonRecipePaused || data.powerShutdown) return;
   const active = data.machineRecipe?.processing ? data.machineRecipe : undefined;
-  const recipes = active ? [active.recipe] : state.locked ? [state.locked] : lookup(itemId, state);
+  const recipes = active ? [active.recipe] : state.locked ? [state.locked] : lookup(itemId, state, data.virtualCircuit);
   if (!recipes?.length) return;
   let chosen: { runtime: MachineRecipeState; allocations: Allocation[] } | undefined;
   for (const recipe of recipes) {
     if (recipe.metadata?.automaticIncomplete) continue;
     if (!active && (!recipeFitsMachine(recipe, itemId) || !recipe.inputs.some((slot) => slot.consumed !== false))) continue;
-    const runtime = active ?? createMachineRecipe(recipe, itemId);
+    const runtime = active ?? { ...createMachineRecipe(recipe, itemId), virtualCircuit: data.virtualCircuit };
     const first = allocate(state, runtime, !!active, 1);
     if (!first) continue;
     const candidate = loadAllocations(state, runtime, first);
@@ -311,7 +318,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
   }
   if (chosen && !active && !state.locked && recipes.some((recipe) =>
     recipe.id !== chosen!.runtime.recipe.id && extendsIngredients(chosen!.runtime.recipe, recipe) &&
-    (recipe.metadata?.automaticIncomplete || !allocate(state, createMachineRecipe(recipe, itemId), false, 1)))) return;
+    (recipe.metadata?.automaticIncomplete || !allocate(state, { ...createMachineRecipe(recipe, itemId), virtualCircuit: data.virtualCircuit }, false, 1)))) return;
   if (!chosen) return;
   const { runtime } = chosen;
   if (!active) {

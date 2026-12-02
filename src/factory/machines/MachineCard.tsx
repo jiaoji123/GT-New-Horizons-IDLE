@@ -1,7 +1,9 @@
+import { VirtualCircuitSlot } from "./VirtualCircuitSlot";
+import { suppliesVirtualCircuit } from "./virtual-circuit";
 import { autoOutputPort } from "./automatic-drawers";
 import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
-import { automaticLayout, automaticInputKey, automaticOutputKey, automaticPort, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
+import { automaticLayout, automaticInputKey, automaticOutputKey, automaticPort, changeAutomaticMode, supportsVirtualCircuit, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
@@ -113,6 +115,7 @@ export type MachineNode = Node<
     machineRecipe?: MachineRecipeState;
     automatic?: AutomaticMachine;
     uniqueItemInputs?: boolean;
+    virtualCircuit?: number;
     sharedRecipes?: SharedRecipes;
     awaitingDevice?: true;
     importedTier?: number;
@@ -301,6 +304,7 @@ const ProductionCard = memo(function ProductionCard({
     furnaceMachine,
     furnace.autoRecipe,
     !!data.automatic,
+    data.virtualCircuit,
     Object.keys(data.automatic?.outputs ?? {}).length,
     aeMode,
     electric,
@@ -623,7 +627,12 @@ const ProductionCard = memo(function ProductionCard({
   );
   const slots = (side: "inputs" | "outputs", state = runtime, section = 0) =>
     state
-      ? machinePorts(state.recipe[side]).map((resource, index) => (
+      ? machinePorts(state.recipe[side]).filter((resource) =>
+          side !== "inputs" || !suppliesVirtualCircuit(data.virtualCircuit, resource) ||
+          !!state.inputs[machineSlotKey(resource)] ||
+          getEdges().some((edge) => edge.target === id &&
+            edge.targetHandle === portId("input", sharedSlot(section, machineSlotKey(resource)))))
+        .map((resource, index) => (
           <LookupRow
             key={machineSlotKey(resource)}
             side={side === "inputs" ? "input" : "output"}
@@ -813,6 +822,12 @@ const ProductionCard = memo(function ProductionCard({
   };
   const machinePicture = (
       <div className="cc-pic">
+        {!aeMode && supportsVirtualCircuit(data.machineItemId, runtime?.recipe) && (
+          <VirtualCircuitSlot value={data.virtualCircuit} onChange={(value) => {
+            if (guest) guest({ type: "machine-virtual-circuit", id, value });
+            else updateNodeData(id, { virtualCircuit: value });
+          }} />
+        )}
         {art ? (
           <img
             className="cc-art"

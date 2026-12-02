@@ -1,3 +1,4 @@
+import { isConfigurationCircuit, suppliesVirtualCircuit, validVirtualCircuit } from "./virtual-circuit";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { BLAST_FURNACE_ITEM, BLAST_FURNACE_MAP } from "./furnace/furnace-fuels";
 import { isDryingRack } from "./drying-rack/drying-rack";
@@ -80,6 +81,7 @@ export function machineOutputCapacity(state: MachineRecipeState, resource: Resou
 
 export interface MachineRecipeState {
   giantOutputs?: string[];
+  virtualCircuit?: number;
   recipe: Recipe;
   inputs: Record<string, number>;
   outputs: Record<string, number>;
@@ -95,13 +97,21 @@ export interface MachineRecipeState {
 export const isSteamFuelSlot = (recipe: Recipe, slot: ResourceAmount) =>
   !!recipe.metadata?.steamFuelPerTick && slot.kind === "fluid" && slot.id === STEAM_FUEL_ID;
 
+export function machineInputAmount(state: MachineRecipeState, resource: ResourceAmount) {
+  return suppliesVirtualCircuit(state.virtualCircuit, resource) ? Infinity : state.inputs[machineSlotKey(resource)] ?? 0;
+}
+
 export function machineRoundCapacity(state: MachineRecipeState, limit: number) {
   let batches = limit;
   for (const item of machinePorts(state.recipe.inputs)) {
     if (isSteamFuelSlot(state.recipe, item)) continue;
+    if (item.consumed === false && isConfigurationCircuit(item)) {
+      if (machineInputAmount(state, item) < item.amount) return 0;
+      continue;
+    }
     batches = Math.min(
       batches,
-      Math.floor((state.inputs[machineSlotKey(item)] ?? 0) / item.amount),
+      Math.floor(machineInputAmount(state, item) / item.amount),
     );
   }
   return machineOutputBatchLimit(state, batches);
@@ -177,6 +187,7 @@ export function hasMachineBuffers(state: MachineRecipeState | undefined) {
 export function isMachineRecipeState(value: unknown): value is MachineRecipeState {
   if (!value || typeof value !== "object") return false;
   const state = value as MachineRecipeState;
+  if (state.virtualCircuit !== undefined && !validVirtualCircuit(state.virtualCircuit)) return false;
   const recipe = state.recipe;
   if (
     state.processing !== undefined &&

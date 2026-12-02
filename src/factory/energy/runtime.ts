@@ -1,3 +1,4 @@
+import { machineInputAmount } from "../machines/machine-recipes";
 import { captureProduction } from "../overview/production-meter";
 import { cropManagerPower } from "../agriculture/breeding/crop-manager";
 import { farmPower } from "../agriculture/breeding/industrial-farm";
@@ -65,7 +66,7 @@ function supported(runtime: MachineRecipeState, itemId?: string) {
   );
 }
 const hasInputs = (r: MachineRecipeState) =>
-  machinePorts(r.recipe.inputs).every((x) => (r.inputs[machineSlotKey(x)] ?? 0) >= x.amount);
+  machinePorts(r.recipe.inputs).every((x) => machineInputAmount(r, x) >= x.amount);
 const outputRoom = (r: MachineRecipeState) =>
   machinePorts(r.recipe.outputs).every(
     (x) =>

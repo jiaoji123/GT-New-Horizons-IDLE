@@ -113,6 +113,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               machineRecipe: node.data.machineRecipe,
               automatic: node.data.automatic,
               uniqueItemInputs: node.data.uniqueItemInputs,
+              virtualCircuit: node.data.virtualCircuit,
               sharedRecipes: node.data.sharedRecipes,
               awaitingDevice: node.data.awaitingDevice,
               importedTier: node.data.importedTier,

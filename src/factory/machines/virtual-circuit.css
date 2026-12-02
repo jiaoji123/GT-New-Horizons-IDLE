@@ -1,0 +1,50 @@
+.virtual-circuit-slot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: url("/machine-gui/circuit-slot.png") center / 100% 100%;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.virtual-circuit-slot img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.virtual-circuit-slot:hover,
+.virtual-circuit-slot[aria-checked="true"] {
+  outline: 1px solid #d7dbe4;
+  outline-offset: -1px;
+}
+.cc-pic > .virtual-circuit-trigger {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 3;
+}
+.virtual-circuit-menu {
+  padding: 8px;
+}
+.virtual-circuit-title, .virtual-circuit-current {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.virtual-circuit-title { justify-content: space-between; }
+.virtual-circuit-current { justify-content: center; }
+.virtual-circuit-close {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+}
+.virtual-circuit-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 28px);
+  justify-content: center;
+  gap: 2px;
+}

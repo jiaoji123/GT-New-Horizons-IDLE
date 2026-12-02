@@ -1,4 +1,5 @@
-import { automaticDrawerResource, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
+import { validVirtualCircuit } from "../factory/machines/virtual-circuit";
+import { automaticDrawerResource, supportsVirtualCircuit, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
 import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
 import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
@@ -502,6 +503,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const energy = productionEnergy(node.data);
       return energy.stored > 0 ? replace({ ...node, data: { ...node.data, energy: { ...energy, stored: 0 } } })
         : { ...board, inventory: bag };
+    }
+    case "machine-virtual-circuit": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !validVirtualCircuit(command.value) || node.data.aePatterns?.mode === "ae" ||
+          !supportsVirtualCircuit(node.data.machineItemId, node.data.machineRecipe?.recipe) ||
+          node.data.pendingConstruction || node.data.awaitingDevice) break;
+      return replace({ ...node, data: { ...node.data, virtualCircuit: command.value } });
     }
     case "machine-unique-inputs": {
       const node = find(command.id);
