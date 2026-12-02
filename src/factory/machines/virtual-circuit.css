@@ -31,6 +31,9 @@
   box-shadow: none;
   outline: 0;
 }
+.virtual-circuit-slot img[data-empty] {
+  filter: saturate(0.2) brightness(0.8);
+}
 .virtual-circuit-menu {
   padding: 8px;
 }

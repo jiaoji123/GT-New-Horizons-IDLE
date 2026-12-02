@@ -6,7 +6,8 @@ import { MAX_CIRCUIT } from "./virtual-circuit";
 import "./virtual-circuit.css";
 
 function CircuitArt({ value }: { value: number }) {
-  return <img src={value ? `/machine-gui/circuits/${value}.png` : "/machine-gui/virtual-circuit.png"} alt="" draggable={false} />;
+  return <img src={value ? `/machine-gui/circuits/${value}.png` : "/machine-gui/virtual-circuit.png"}
+    data-empty={!value || undefined} alt="" draggable={false} />;
 }
 
 export function VirtualCircuitSlot({ value = 0, onChange }: { value?: number; onChange: (value: number) => void }) {

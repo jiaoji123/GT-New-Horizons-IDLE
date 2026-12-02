@@ -89,53 +89,57 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
   }, [browser.open, stack]);
 
   return <div className="chest-grid chest-inline-grid nodrag nopan"
-    data-compact-counts={compactCounts || undefined}
     style={{ gridTemplateColumns: "repeat(" + Math.min(chestGridColumns(slots.length), maxColumns ?? Infinity) + ", 36px)" }}
     onDoubleClick={(event) => event.stopPropagation()} onContextMenu={onTake ? undefined : (event) => {
       event.preventDefault();
       event.stopPropagation();
     }}>
-    {slots.map((item, index) => <button key={index} type="button" className="inventory-slot chest-slot"
-      aria-label={item ? resourceLabel(displayResource(item.resource)) + " ×" + item.count : "空格 " + (index + 1)}
-      onPointerDown={(event) => {
-        if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || onTake))) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (onTake) {
-          if (event.button === 0 && (!getInventory().held || item?.resource.kind === "fluid")) { setHover(undefined); onTake(index); }
-          return;
-        }
-        const right = event.button === 2, now = performance.now();
-        const previous = lastPickup.current;
-        lastPickup.current = undefined;
-        if (event.shiftKey) apply([index], right, true);
-        else if (!right && previous?.index === index && now - previous.time < 350) apply([index], false, false, true);
-        else if (getInventory().held) gesture.current = { indices: [index], right, pointer: event.pointerId };
-        else {
-          if (!right && item) lastPickup.current = { index, time: now };
-          apply([index], right);
-        }
-      }}
-      onPointerEnter={(event) => {
-        setHover({ index, x: event.clientX, y: event.clientY });
-        const current = gesture.current;
-        if (current?.pointer === event.pointerId && !current.indices.includes(index)) current.indices.push(index);
-      }}
-      onPointerLeave={() => setHover(undefined)}
-      onClick={(event) => {
-        event.stopPropagation();
-        if (!event.detail) {
+    {slots.map((item, index) => {
+      const countLabel = item && (compactCounts
+        ? formatCompact(item.count, true).replace(/k$/, "K")
+        : item.resource.kind === "fluid" ? `${item.count.toLocaleString()} L` : String(item.count));
+      return <button key={index} type="button" className="inventory-slot chest-slot"
+        aria-label={item ? resourceLabel(displayResource(item.resource)) + " ×" + item.count : "空格 " + (index + 1)}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || onTake))) return;
+          event.preventDefault();
+          event.stopPropagation();
           if (onTake) {
-            if (!getInventory().held || item?.resource.kind === "fluid") { setHover(undefined); onTake(index); }
-          } else apply([index], false, event.shiftKey);
-        }
-      }}>
-      {item && <><ResourceArt resource={displayResource(item.resource)} iconPixelSize={34} />
-        <span className="inventory-count">{compactCounts && item.count >= 1000
-          ? formatCompact(item.count).replace(/k$/, "K")
-          : item.resource.kind === "fluid" ? item.count.toLocaleString() : item.count}{!compactCounts && item.resource.kind === "fluid" ? " L" : ""}</span></>}
-      {slotOverlay?.(index)}
-    </button>)}
+            if (event.button === 0 && (!getInventory().held || item?.resource.kind === "fluid")) { setHover(undefined); onTake(index); }
+            return;
+          }
+          const right = event.button === 2, now = performance.now();
+          const previous = lastPickup.current;
+          lastPickup.current = undefined;
+          if (event.shiftKey) apply([index], right, true);
+          else if (!right && previous?.index === index && now - previous.time < 350) apply([index], false, false, true);
+          else if (getInventory().held) gesture.current = { indices: [index], right, pointer: event.pointerId };
+          else {
+            if (!right && item) lastPickup.current = { index, time: now };
+            apply([index], right);
+          }
+        }}
+        onPointerEnter={(event) => {
+          setHover({ index, x: event.clientX, y: event.clientY });
+          const current = gesture.current;
+          if (current?.pointer === event.pointerId && !current.indices.includes(index)) current.indices.push(index);
+        }}
+        onPointerLeave={() => setHover(undefined)}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (!event.detail) {
+            if (onTake) {
+              if (!getInventory().held || item?.resource.kind === "fluid") { setHover(undefined); onTake(index); }
+            } else apply([index], false, event.shiftKey);
+          }
+        }}>
+        {item && <><ResourceArt resource={displayResource(item.resource)} iconPixelSize={34} />
+          <span className="inventory-count" style={compactCounts && countLabel
+            ? { fontSize: `min(14px, calc(14px / var(--board-zoom, 1)), ${46 / countLabel.length}px)` }
+            : undefined}>{countLabel}</span></>}
+        {slotOverlay?.(index)}
+      </button>;
+    })}
     {stack && hover && !browser.open && <InlineChestTip key={hover.index} point={hover} stack={stack} resource={displayResource(stack.resource)} />}
   </div>;
 }
