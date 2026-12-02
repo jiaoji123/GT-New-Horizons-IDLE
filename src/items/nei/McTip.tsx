@@ -2,7 +2,7 @@
 
 import "./nei.css";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getUiScale } from "@/lib/ui-scale";
 
@@ -37,7 +37,10 @@ export function McTipLines({ lines }: { lines: readonly McTipLine[] }) {
  * A Minecraft tooltip at the pointer, shown at once as the game shows an item's: 12 px right of and above the
  * pointer, kept on screen. `x` and `y` are real (unzoomed) pixels; the panel is a body portal wearing `.ui-zoom`.
  */
+export const McTipLayer = createContext<number | undefined>(undefined);
+
 export function McFloatingTip({ lines, x, y, targetDocument = document, zIndex }: { lines: readonly McTipLine[]; x: number; y: number; targetDocument?: Document; zIndex?: number }) {
+  const layer = useContext(McTipLayer);
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 200, h: 40 });
   useLayoutEffect(() => {
@@ -61,7 +64,7 @@ export function McFloatingTip({ lines, x, y, targetDocument = document, zIndex }
       ref={ref}
       className="mc-tip ui-zoom pointer-events-none fixed z-[9999] w-max max-w-[420px]"
       data-minecraft-tooltip="true"
-      style={{ left: Math.max(4, left), top, zIndex }}
+      style={{ left: Math.max(4, left), top, zIndex: zIndex ?? layer }}
     >
       <McTipLines lines={lines} />
     </div>,

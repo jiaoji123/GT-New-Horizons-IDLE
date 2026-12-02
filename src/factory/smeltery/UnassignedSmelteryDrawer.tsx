@@ -1,3 +1,4 @@
+import { McTipLayer } from "../../items/nei/McTip";
 import { isAutoOutputDrawer } from "../machines/automatic-drawers";
 import { FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
 import { useContext, useState } from "react";
@@ -94,12 +95,12 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
       </div>
     </div>
     {(picker || message) && createPortal(<>
-      {picker && <div className="smeltery-drawer-picker">
+      {picker && <McTipLayer.Provider value={10041}><div className="smeltery-drawer-picker">
         <ResourcePicker role="takes" resourceKind={kind} onClose={() => {
           setPicker(false);
           setMessage("");
         }} onPick={selectResource} />
-      </div>}
+      </div></McTipLayer.Provider>}
       {message && <div className="smeltery-drawer-message" role="status">{message}</div>}
     </>, document.body)}
   </div>;
