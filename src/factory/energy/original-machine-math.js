@@ -3811,11 +3811,16 @@ function getPowerState(effectiveRecipe, tier, minimumTier, isMultiblock, poolEuT
 }
 export {
   applyMachineHandlerToRecipe,
+  getEffectiveVoltageOrdinal,
+  getHeatDiscountMultiplier,
   getMachineBehaviour,
+  getMachineDurationMultiplier,
   getMachineEutMultiplier,
   getMachineStructuralParallels,
   getMachineTableControls,
   getNodePowerReport,
+  getNodeRunTier,
   getOverclockedRecipeStats,
+  getRecipeCoilTierControl,
   machineTableNames
 };

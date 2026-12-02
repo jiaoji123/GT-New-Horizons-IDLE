@@ -30,7 +30,7 @@ import { displayPower, displayRate, useBoardDisplay } from "../board/display-set
 import { packedMachineRate } from "../packs/pack-core";
 import type { BoardNode } from "../board/node-types";
 import { ConstructionCard } from "./ConstructionCard";
-import { requiresConstruction, type PendingConstruction, type InstalledStructure } from "./construction/construction";
+import { constructionParts, requiresConstruction, type PendingConstruction, type InstalledStructure } from "./construction/construction";
 import { MachineAEProgress, MachinePatternPanel } from "../../ae/crafting/MachinePatternPanel";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, type MachinePatterns } from "../../ae/crafting/machine-patterns";
 import { ME_INTERFACE_ID } from "../../ae/crafting/assembler";
@@ -41,7 +41,8 @@ import { EnergyBar } from "../energy/EnergyBar";
 import { DebugPowerCard } from "../energy/DebugPowerCard";
 import { PowerDeviceCard } from "../energy/PowerDeviceCard";
 import { powerDeviceKind, type PowerDeviceState } from "../energy/power-devices";
-import { blastHeatAvailable, blastHeatRequired } from "../energy/blast-heat";
+import { blastHeatAvailable, blastHeatRequired, isBlastCoil } from "../energy/blast-heat";
+import { originalMachineRun } from "../energy/machine-rules";
 import { EBF_ITEM } from "../energy/model";
 import { electricRoundPreview, electricStatus } from "../energy/runtime";
 import { timedStatus } from "./timed";
@@ -281,8 +282,11 @@ const ProductionCard = memo(function ProductionCard({
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
   const nominal = showCounts ? undefined : packedMachineRate(data);
   const inputAmps = productionInputAmps(data, activeDraw);
-  const availableHeat = blastHeatAvailable(data.machineItemId, data.blastCoilId, energy.tier);
-  const requiredHeat = blastHeatRequired(activeRuntime?.recipe);
+  const blast = data.machineItemId === EBF_ITEM && activeRuntime
+    ? originalMachineRun(activeRuntime.recipe, energy, data.machineItemId, data.blastCoilId)?.blast : undefined;
+  const availableHeat = blast ? blast.coilHeat + blast.voltageBonus
+    : blastHeatAvailable(data.machineItemId, data.blastCoilId, energy.tier);
+  const requiredHeat = blastHeatRequired(activeRuntime?.recipe, data.machineItemId);
   const electricStats = electric && activeRuntime
     ? electricRoundPreview(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies).round
     : { eut: 0, durationTicks: 0, overclocks: 0, heatOverclocks: 0 };
@@ -714,6 +718,24 @@ const ProductionCard = memo(function ProductionCard({
   const pins = data.pinnedSettings ?? [];
   const controls: MachineSetting[] = [];
   if ((panel || pins.length > 0) && !nonRecipe) {
+    if (data.machineItemId === EBF_ITEM) {
+      const part = constructionParts(EBF_ITEM)?.find((entry) => isBlastCoil(entry.id));
+      if (part?.options) {
+        const selected = data.blastCoilId ?? data.installedStructure?.[part.id] ?? "";
+        controls.push({ id: "heating-coil", label: "加热线圈", control: <ModPick nested label="加热线圈"
+          value={selected} disabled={!canTunePower} options={[
+            ...(selected ? [] : [{ value: "", label: "线圈未记录" }]),
+            ...part.options.filter((option) => isBlastCoil(option.id)).sort((a, b) =>
+              (blastHeatAvailable(EBF_ITEM, a.id, 2) ?? 0) - (blastHeatAvailable(EBF_ITEM, b.id, 2) ?? 0))
+              .map((option) => ({ value: option.id, label: option.label })),
+          ]} onChange={(value) => {
+            const current = getNode(id);
+            if (!canTunePower || !isBlastCoil(value) || !current || current.data.machineItemId !== EBF_ITEM || current.data.pendingConstruction) return;
+            updateNodeData(id, { blastCoilId: value,
+              installedStructure: { ...current.data.installedStructure, [part.id]: value } });
+          }} /> });
+      }
+    }
     if (electric) {
       const paused = !!data.nonRecipePaused;
       controls.push({ id: "power", label: "机器开关", control: <button type="button" className="machine-settings-action"

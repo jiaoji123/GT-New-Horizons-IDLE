@@ -7,4 +7,10 @@ export function getMachineStructuralParallels(recipe: object, node: object): num
 export function applyMachineHandlerToRecipe(recipe: object, node: object): { eut: number; durationTicks: number; machineType: string };
 export function getMachineBehaviour(name?: string): { amperage?: number; fullPowerPool?: boolean; heat?: { voltageBonus?: boolean; coilHeatMultiplier?: number; discount?: boolean }; note?: string; kind?: string } | undefined;
 export function getMachineTableControls(name?: string, recipe?: object): RuleControl[];
+export function getNodeRunTier(recipe: object, node: object): string;
+export function getEffectiveVoltageOrdinal(recipe: object, node: object, tier: string): number;
+export function getHeatDiscountMultiplier(recipe: object, node: object, tier: string, voltageOrdinal: number): number;
+export function getMachineDurationMultiplier(recipe: object, node: object): number;
+export function getMachineEutMultiplier(recipe: object, node: object): number;
+export function getRecipeCoilTierControl(recipe: object, node: object): { current: { heat?: number } } | undefined;
 export function machineTableNames(): string[];

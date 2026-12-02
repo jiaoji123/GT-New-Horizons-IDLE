@@ -4,6 +4,8 @@ import type { Recipe } from "../../recipes/types";
 import type { EnergyState } from "./model";
 import { applyMachineHandlerToRecipe, getMachineBehaviour, getMachineStructuralParallels,
   getMachineTableControls, getNodePowerReport, getOverclockedRecipeStats } from "./original-machine-math";
+import { getEffectiveVoltageOrdinal, getHeatDiscountMultiplier, getMachineDurationMultiplier,
+  getMachineEutMultiplier, getNodeRunTier, getRecipeCoilTierControl } from "./original-machine-math";
 
 interface Handler { id: string; label: string; machineType: string; kind: string; minimumTier?: string;
   machineConfigControls?: Array<{ id: string; minimumKey: string; defaultKey?: string; tiers: Array<{ key: string; heat?: number; resource: { id: string } }> }> }
@@ -91,8 +93,18 @@ export function originalMachineRun(recipe: Recipe, energy: EnergyState, itemId?:
 function uncachedRun(recipe: Recipe, energy: EnergyState, itemId?: string, coilId?: string, batches?: number) {
   const at = nodeFor(recipe, energy, itemId, coilId, batches);
   if (!at) return;
+  const { effective, node } = at;
+  const blast = effective.machineType === "Electric Blast Furnace" || effective.machineType === "Blast Furnace" ? (() => {
+    const tier = getNodeRunTier(effective, node);
+    const ordinal = getEffectiveVoltageOrdinal(effective, node, tier);
+    const coilHeat = getRecipeCoilTierControl(effective, node)?.current.heat ?? 0;
+    const voltageBonus = Math.max(0, ordinal - 2) * 100;
+    return { coilHeat, voltageBonus, heatDiscount: getHeatDiscountMultiplier(effective, node, tier, ordinal),
+      eutMultiplier: getMachineEutMultiplier(effective, node), durationMultiplier: getMachineDurationMultiplier(effective, node),
+      baseEut: Math.abs(effective.eut), baseTicks: effective.durationTicks };
+  })() : undefined;
   return { stats: getOverclockedRecipeStats(at.recipe, at.node), report: getNodePowerReport(at.recipe, at.node),
-    structural: getMachineStructuralParallels(at.effective, at.node) };
+    structural: getMachineStructuralParallels(effective, node), blast };
 }
 export function originalMachineLimit(recipe: Recipe, energy: EnergyState, itemId: string | undefined, coilId: string | undefined, copies = 1) {
   const at = originalMachineRun(recipe, energy, itemId, coilId);

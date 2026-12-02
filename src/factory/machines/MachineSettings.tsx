@@ -6,6 +6,7 @@ import { resourceLabel } from "../../items/types";
 import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
 import { electricMachineDefinition, electricRecipeStats, TIER_NAMES, VOLTAGES, type EnergyState } from "../energy/model";
 import { electricRoundPreview } from "../energy/runtime";
+import { blastHeatRequired } from "../energy/blast-heat";
 import type { MachineSettingId } from "./machine-setting-pins";
 import type { MachineRecipeState } from "./machine-recipes";
 import "../power/source-settings.css";
@@ -57,6 +58,39 @@ function formulas(runtime: MachineRecipeState | undefined, energy: EnergyState |
   // Report the configured capability of one machine even when its current buffer is empty.
   const supply = carryRuleStructure(energy, { ...energy, stored: Infinity });
   const { batches, round } = electricRoundPreview(idle, supply, itemId, coilId);
+  const initial = originalMachineRun(runtime.recipe, supply, itemId, coilId);
+  if (initial?.blast) {
+    const parallel = Math.min(Math.max(1, batches), Math.max(1, initial.structural));
+    const source = originalMachineRun(runtime.recipe, supply, itemId, coilId, parallel) ?? initial;
+    const { coilHeat, voltageBonus, heatDiscount, eutMultiplier, durationMultiplier, baseEut, baseTicks } = initial.blast;
+    const required = blastHeatRequired(runtime.recipe, itemId) ?? 0;
+    const heat = coilHeat + voltageBonus;
+    const excess = heat - required;
+    if (initial.report.poolEuT !== pool) rows[0] = { label: "供电", result: number(initial.report.poolEuT) + " EU/t" };
+    rows.push({ label: "炉温", math: <>{number(coilHeat)} + {number(voltageBonus)} − {number(required)}</>,
+      result: excess < 0 ? `不足 ${number(-excess)} K` : `富余 ${number(excess)} K` });
+    if (excess < 0 || !batches) return [...rows, outputRates(runtime, 0)];
+    const discount = eutMultiplier * heatDiscount;
+    if (discount !== 1) rows.push({ label: "耗电倍率", math: <>{eutMultiplier !== 1 && <>{number(eutMultiplier)} × </>}
+      0.95<sup>{Math.floor(excess / 900)}</sup></>, result: number(discount * 100) + "%" });
+    const perfect = source.stats.perfectOverclockSteps;
+    const normal = source.stats.overclockSteps - perfect;
+    const drawFloor = Math.max(32, Math.ceil(baseEut * discount * parallel));
+    return [...rows,
+      { label: "超频", math: Math.floor(Math.log(initial.report.poolEuT / drawFloor) / Math.log(4)) === source.stats.overclockSteps
+        ? <>向下取整（log<sub>4</sub>（{number(initial.report.poolEuT)} / {number(drawFloor)}））</> : undefined,
+        result: number(source.stats.overclockSteps) + (perfect ? `（${perfect} 次完美超频）` : "") },
+      { label: "耗时", math: <>{number(baseTicks)}{perfect > 0 && <> / {source.stats.perfectSpeedFactor}<sup>{perfect}</sup></>}
+        {normal > 0 && <> / 2<sup>{normal}</sup></>}{durationMultiplier !== 1 && <> × {number(durationMultiplier)}</>}</>,
+        result: number(round.durationTicks) + " t" },
+      { label: "耗电", math: <>{number(baseEut)}{discount !== 1 && <> × {number(discount)}</>}
+        {perfect > 0 && <> × {source.stats.perfectEuFactor}<sup>{perfect}</sup></>}
+        {normal > 0 && <> × 4<sup>{normal}</sup></>}{batches > 1 && <> × {number(batches)}</>}
+        {source.stats.durationTicks < 1 && <> × {number(source.stats.durationTicks)}</>}</>,
+        result: number(round.eut) + " EU/t" },
+      outputRates(runtime, batches * 20 / round.durationTicks),
+    ];
+  }
   const parallel = Math.max(1, batches);
   const source = originalMachineRun(runtime.recipe, supply, itemId, coilId, parallel);
   const perfect = round.heatOverclocks, normal = Math.max(0, round.overclocks - perfect);

@@ -1,4 +1,4 @@
-import { carryRuleStructure } from "../energy/machine-rules";
+import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
 import { machineInputCapacity } from "../machines/liquid-air-hatch";
 import { energyCapacity, electricRecipeStats, isElectricMachine, VOLTAGES } from "../energy/model";
 import { productionEnergy } from "../energy/production-power";
@@ -119,7 +119,8 @@ export function packedMachineRate(
   const supplied = productionEnergy(data);
   const energy = carryRuleStructure(supplied, { ...supplied, stored: Infinity });
   const required = blastHeatRequired(recipe, machineItemId);
-  const available = blastHeatAvailable(machineItemId, blastCoilId, energy.tier);
+  const blast = originalMachineRun(recipe, energy, machineItemId, blastCoilId)?.blast;
+  const available = blast ? blast.coilHeat + blast.voltageBonus : blastHeatAvailable(machineItemId, blastCoilId, energy.tier);
   if (blastHeatShortage(required, available)) return;
   const processing = useRunningRound ? machineRecipe.processing : undefined;
   if (processing) {

@@ -91,9 +91,10 @@ export function electricRoundPreview(
       },
     };
   const required = blastHeatRequired(runtime.recipe, itemId);
-  const available = blastHeatAvailable(itemId, coilId, energy.tier);
+  const blast = originalMachineRun(runtime.recipe, energy, itemId, coilId)?.blast;
+  const available = blast ? blast.coilHeat + blast.voltageBonus : blastHeatAvailable(itemId, coilId, energy.tier);
   const batches =
-    base.eut > 0
+    base.eut > 0 && !blastHeatShortage(required, available)
       ? machineRoundCapacity(
           runtime,
           Math.min(
@@ -120,10 +121,11 @@ export function electricStatus(
   const stats = electricRecipeStats(runtime, itemId);
   if (!(stats.eut > 0)) return "缺少电力加工参数";
   if (!supported(runtime, itemId)) return "此配方暂不支持加工";
+  const blast = originalMachineRun(runtime.recipe, energy, itemId, coilId)?.blast;
   if (
     blastHeatShortage(
       blastHeatRequired(runtime.recipe, itemId),
-      blastHeatAvailable(itemId, coilId, energy.tier),
+      blast ? blast.coilHeat + blast.voltageBonus : blastHeatAvailable(itemId, coilId, energy.tier),
     )
   )
     return "炉温不足";
