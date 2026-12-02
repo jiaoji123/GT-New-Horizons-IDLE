@@ -101,7 +101,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
   const pendingTransfer = useRef(false);
   const [transferError, setTransferError] = useState("");
   const transfer = async (right: boolean) => {
-    if (pendingTransfer.current || wasRecentWireDrop()) return;
+    if (pendingTransfer.current || wasRecentWireDrop() || (right && !heldInventoryItem())) return;
     if (guest) {
       guest({ type: "buffer-slot", id, right });
       return;
@@ -115,6 +115,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
       const node = getNode(id);
       if (!node || wasRecentWireDrop()) return;
       const held = heldInventoryItem();
+      if (right && !held) return;
       if (held && batteryCharge(held) > 0) {
         setTransferError("带电电池请放入电池箱，以保留电量");
         return;
@@ -129,7 +130,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
             right ? 1 : held.count,
             bufferInputRoom(node.data),
           )
-        : node.data.debugUnlimited ? (right ? 1 : 64) : Math.min(right ? Math.ceil(node.data.count / 2) : node.data.count, 64);
+        : node.data.debugUnlimited ? 64 : Math.min(node.data.count, 64);
       if (amount <= 0) return;
       const fullResource = { ...node.data.resource, ...face };
       updateNodeData(id, {

@@ -207,8 +207,8 @@ export function transferAutomaticSlot(state: AutomaticMachine, side: Side, key: 
     return { state: replace({ resource: held.resource, count: (stack?.count ?? 0) + moved }),
       inventory: { ...bag, held: moved === held.count ? null : { ...held, count: held.count - moved } } };
   }
-  if (!stack?.count || (held && !sameItem(stack, held))) return;
-  const moved = Math.min(right ? Math.ceil(stack.count / 2) : stack.count, 64 - (held?.count ?? 0));
+  if (right || !stack?.count || (held && !sameItem(stack, held))) return;
+  const moved = Math.min(stack.count, 64 - (held?.count ?? 0));
   if (moved <= 0) return;
   return { state: replace(moved === stack.count ? undefined : { ...stack, count: stack.count - moved }),
     inventory: { ...bag, held: { ...stack, count: (held?.count ?? 0) + moved } } };

@@ -107,8 +107,9 @@ export function transferSourceSlot(data: MachineNode["data"], side: "inputs" | "
     return { state: { ...state, inputs: { ...state.inputs, [key]: count + moved } },
       held: moved === held.count ? null : { ...held, count: held.count - moved } };
   }
+  if (right) return;
   const whole = Math.floor(count + 1e-9);
-  const moved = Math.min(right ? Math.ceil(whole / 2) : whole, 64 - (held?.count ?? 0));
+  const moved = Math.min(whole, 64 - (held?.count ?? 0));
   if (moved <= 0) return;
   return { state: { ...state, [side]: { ...state[side], [key]: Math.max(0, count - moved) } },
     held: { resource, count: (held?.count ?? 0) + moved } };

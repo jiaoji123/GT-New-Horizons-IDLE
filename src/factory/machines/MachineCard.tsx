@@ -6,7 +6,7 @@ import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
-import { anchorOf, type MenuAnchor } from "../../items/board-menu/MenuPortal";
+import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { MachineSettings, PinnedMachineSettings, type MachineSetting } from "./MachineSettings";
 import type { MachineSettingId } from "./machine-setting-pins";
 import { SourceSettings } from "../power/SourceSettings";
@@ -499,6 +499,9 @@ const ProductionCard = memo(function ProductionCard({
     },
   };
   const automatic = data.automatic;
+  const [automaticSlotMenu, setAutomaticSlotMenu] = useState<{ index: number; anchor: MenuAnchor }>();
+  const menuSlot = automaticSlotMenu && automatic?.inputs[automaticSlotMenu.index];
+  const closeAutomaticSlotMenu = () => setAutomaticSlotMenu(undefined);
   const switchAutomatic = () => {
     const current = getNode(id);
     if (!current) return;
@@ -535,14 +538,21 @@ const ProductionCard = memo(function ProductionCard({
       }
     }
     return <div className="machine-buffer-rows nodrag nopan">
-      {rows.map(({ key, stack, lock, kind, circuit, overflow, handle }) => <div key={key}>
+      {rows.map(({ key, stack, lock, kind, circuit, overflow, handle }) => <div key={key}
+        onContextMenuCapture={side === "inputs" && !overflow ? (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setAutomaticSlotMenu({ index: Number(key), anchor: {
+            left: event.clientX, top: event.clientY, bottom: event.clientY,
+          } });
+        } : undefined}>
         {!stack && !lock ? <div className="cc-row machine-recipe-picker nodrag" data-side={direction}
           data-port={handle ? "" : undefined}
           title={circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽"}
           onPointerDown={side === "inputs" ? (event) => {
-            if ((event.button !== 0 && event.button !== 2) || (event.target as HTMLElement).closest(".resource-slot-handle")) return;
+            if (event.button !== 0 || (event.target as HTMLElement).closest(".resource-slot-handle")) return;
             event.stopPropagation();
-            transfer(side, key, event.button === 2);
+            transfer(side, key, false);
           } : undefined}
           onContextMenu={side === "inputs" ? (event) => event.preventDefault() : undefined}>
           <span className="machine-recipe-plus" aria-hidden>＋</span>
@@ -554,14 +564,27 @@ const ProductionCard = memo(function ProductionCard({
           handleId={handle ? portId(direction, handle) : undefined}
           onSlotTransfer={side === "inputs" || stack ? (right) => transfer(side, key, right) : undefined} />}
         {overflow && <small>旧槽库存 · 仅取出</small>}
-        {side === "inputs" && !overflow && <button type="button" className="machine-settings-action" aria-pressed={!!lock}
-          onClick={() => {
-            if (guest) { guest({ type: "machine-auto-lock-slot", id, index: Number(key) }); return; }
-            const current = getNode(id)?.data.automatic;
-            const next = current && toggleAutomaticLock(current, Number(key), heldInventoryItem());
-            if (next) updateNodeData(id, { automatic: next });
-          }}>{lock ? "解锁槽位" : "锁定槽位"}</button>}
       </div>)}
+      {side === "inputs" && automaticSlotMenu && menuSlot && !menuSlot.overflow && (
+        <MenuPortal anchor={automaticSlotMenu.anchor} width={155} maxHeight={110} label="AUTO 槽位" onClose={closeAutomaticSlotMenu}>
+          <button type="button" className="cm-row" role="menuitem"
+            disabled={!menuSlot.lock && !menuSlot.stack && !heldInventoryItem()}
+            onClick={() => {
+              const index = automaticSlotMenu.index;
+              if (guest) guest({ type: "machine-auto-lock-slot", id, index });
+              else {
+                const current = getNode(id)?.data.automatic;
+                const next = current && toggleAutomaticLock(current, index, heldInventoryItem());
+                if (next) updateNodeData(id, { automatic: next });
+              }
+              closeAutomaticSlotMenu();
+            }}>{menuSlot.lock ? "解锁槽位" : "锁定槽位"}</button>
+          {heldInventoryItem() && <button type="button" className="cm-row" role="menuitem" onClick={() => {
+            transfer("inputs", String(automaticSlotMenu.index), true);
+            closeAutomaticSlotMenu();
+          }}>{menuSlot.kind === "fluid" ? "转移流体" : "放入一个"}</button>}
+        </MenuPortal>
+      )}
       {side === "outputs" && !rows.length && <small>等待产出</small>}
       {side === "inputs" && !runtime && <small role="status">{automatic.locked
         ? "等待材料、供能或输出空间" : "自动匹配中 · 若配方冲突可在设置中锁定"}</small>}

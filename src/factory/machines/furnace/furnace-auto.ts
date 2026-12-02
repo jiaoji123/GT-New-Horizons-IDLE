@@ -98,11 +98,8 @@ export function transferAutomaticInput(furnace: FurnaceState, held: Stack | null
       autoInput: { ...held, count: (slot?.count ?? 0) + count } },
       held: held.count > count ? { ...held, count: held.count - count } : null };
   }
-  if (!slot) return;
-  const count = right ? Math.ceil(slot.count / 2) : slot.count;
-  return { furnace: { ...furnace, autoMissing: undefined,
-    autoInput: slot.count > count ? { ...slot, count: slot.count - count } : undefined },
-    held: { ...slot, count } };
+  if (right || !slot) return;
+  return { furnace: { ...furnace, autoMissing: undefined, autoInput: undefined }, held: slot };
 }
 
 function prepareAutomaticRecipe(state: MachineRecipeState | undefined, furnace: FurnaceState, lookup: RecipeLookup) {

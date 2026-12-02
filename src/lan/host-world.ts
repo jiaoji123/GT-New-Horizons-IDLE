@@ -1002,10 +1002,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node?.type !== "buffer") break;
       const { resource, count } = node.data;
       const held = bag.held;
+      if (command.right && !held) break;
       if (held && (held.resource.id !== resource.id || held.resource.kind !== resource.kind || batteryCharge(held) > 0)) break;
       const amount = held
         ? Math.min(command.right === true ? 1 : held.count, bufferInputRoom(node.data))
-        : node.data.debugUnlimited ? (command.right === true ? 1 : 64) : Math.min(command.right === true ? Math.ceil(count / 2) : count, 64);
+        : node.data.debugUnlimited ? 64 : Math.min(count, 64);
       if (amount <= 0) break;
       return replace({ ...node, data: { ...node.data, count: held ? bufferCountAfterDeposit(node.data, amount) : node.data.debugUnlimited ? count : count - amount } },
         { ...bag, held: held ? held.count > amount ? { ...held, count: held.count - amount } : null : { resource, count: amount } });

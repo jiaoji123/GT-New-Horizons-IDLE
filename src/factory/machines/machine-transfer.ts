@@ -38,8 +38,8 @@ export function transferMachineSlot(
       held: moved < held.count ? { ...held, count: held.count - moved } : null,
     };
   }
-  if (!count || (held && !same(actual, held.resource))) return null;
-  const moved = Math.min(right ? Math.ceil(count / 2) : count, 64 - (held?.count ?? 0));
+  if (right || !count || (held && !same(actual, held.resource))) return null;
+  const moved = Math.min(count, 64 - (held?.count ?? 0));
   if (!moved || !Number.isInteger(moved)) return null;
   return {
     state: { ...state, [side]: { ...state[side], [key]: count - moved } },

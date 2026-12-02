@@ -64,11 +64,10 @@ export function transferFurnaceFuel(value: FurnaceState, held: Stack | null, rig
       held: count < held.count ? { ...held, count: held.count - count } : null,
     };
   }
-  if (!slot) return null;
-  const count = right ? Math.ceil(slot.count / 2) : slot.count;
+  if (right || !slot) return null;
   return {
-    furnace: { ...value, fuel: count < slot.count ? { ...slot, count: slot.count - count } : null },
-    held: { ...slot, count },
+    furnace: { ...value, fuel: null },
+    held: slot,
   };
 }
 export function supportsFurnaceRecipe(recipe: Recipe) {
