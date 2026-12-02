@@ -1,4 +1,5 @@
-import { automaticInputKind, automaticRoom, createAutomaticLookup, depositAutomatic, settleAutomatic, stageAutomatic, takeAutomaticOutput } from "../machines/automatic";
+import { FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
+import { automaticInputKind, automaticRoom, createAutomaticLookup, depositAutomatic, resizeAutomatic, settleAutomatic, stageAutomatic, takeAutomaticOutput } from "../machines/automatic";
 import { advanceCasting, advanceSmeltery, smelteryKind } from "../smeltery/model";
 import { depositSmeltery, drainSmeltery, smelteryFluidAvailable, smelteryInputRoom } from "../smeltery/ports";
 import { stepBreedingField } from "../agriculture/breeding/core";
@@ -69,7 +70,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const itemPort = target && farmItemPort(target.key);
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
-    (to.type === "trash" || matches(target!.resource, resource)) &&
+    (to.type === "trash" || (target?.resource.id === FURNACE_OUTPUT_DRAWER && port.recipe.startsWith("furnace-output:")) || matches(target!.resource, resource)) &&
     (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource) > 0) &&
     (to.type !== "machine" || !smelteryKind(to.data.machineItemId) || !!target && smelteryInputRoom(to, target.key, resource) > 0) &&
     (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
@@ -238,7 +239,14 @@ export function createTransportStepper(request = fetch) {
       for (const node of world.nodes) if (live.has(node.id)) addOwners(node.board);
       const operational = (node: BoardNode) => live.has(node.id) &&
         (node.type !== "machine" || (!node.data.awaitingDevice && !node.data.pendingConstruction));
-      const originalNodes = world.nodes.filter(operational);
+      let resized = false;
+      const originalNodes = world.nodes.filter(operational).map((node) => {
+        if (node.type !== "machine" || !node.data.automatic) return node;
+        const data = resizeAutomatic(node.data);
+        if (data === node.data) return node;
+        resized = true;
+        return { ...node, data };
+      });
       const operationalIds = new Set(originalNodes.map((node) => node.id));
       const cropLinks = new Map<string, Set<string>>();
       for (const edge of world.edges) if (isCropFieldWire(edge)) {
@@ -282,7 +290,7 @@ export function createTransportStepper(request = fetch) {
       const poweredNodes = stepEnergy(suppliedNodes, edges, energyTicks, turn,
         activeAssemblyDraws(suppliedNodes), !background, globalSupply);
       finishPerformance("energy", energyStart);
-      mined = poweredNodes !== originalNodes;
+      mined = resized || poweredNodes !== originalNodes;
       const localChanges = new Map<string, BoardNode>();
       const byBoard = new Map<string, BoardNode[]>();
       for (const node of world.nodes) {
@@ -712,6 +720,13 @@ export function createTransportStepper(request = fetch) {
         }
         if (latest.type === "chest" && delivery) {
           byId.set(to.id, { ...latest, data: { ...latest.data, slots: delivery.slots } });
+          changed = true;
+          continue;
+        }
+        if (latest.type === "buffer" && latest.data.resource.id === FURNACE_OUTPUT_DRAWER) {
+          byId.set(latest.id, { ...latest, data: {
+            ...latest.data, resource: source.resource, smelteryDrawerKey: FURNACE_OUTPUT_DRAWER, count,
+          } });
           changed = true;
           continue;
         }

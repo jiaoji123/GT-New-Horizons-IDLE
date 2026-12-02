@@ -1,4 +1,6 @@
-import { automaticInputKey, automaticPort, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
+import type { Stack } from "../../inventory/model";
+import type { IndexedResource } from "../../items/types";
+import { automaticLayout, automaticInputKey, automaticOutputKey, automaticPort, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
@@ -511,22 +513,36 @@ const ProductionCard = memo(function ProductionCard({
   };
   const automaticRows = (side: "inputs" | "outputs") => {
     if (!automatic) return null;
-    const rows = side === "inputs" ? automatic.inputs.map((slot, i) => ({
-      key: String(i), stack: slot.stack, lock: slot.lock, kind: slot.kind, circuit: slot.circuit,
-      handle: automatic.inputs.findIndex((entry) => entry.kind === slot.kind) === i ? automaticInputKey(slot.kind) : undefined,
-    })) : Object.entries(automatic.outputs).map(([key, stack]) => ({
-      key, stack, lock: undefined, kind: stack.resource.kind, circuit: undefined, handle: key,
+    const rows: { key: string; kind: string; stack?: Stack; lock?: IndexedResource; circuit?: true; overflow?: true; handle?: string }[] =
+      side === "inputs" ? automatic.inputs.map((slot, i) => ({
+      key: String(i), stack: slot.stack, lock: slot.lock, kind: slot.kind, circuit: slot.circuit, overflow: slot.overflow,
+      handle: !slot.overflow && automatic.inputs.findIndex((entry) => !entry.overflow && entry.kind === slot.kind) === i ? automaticInputKey(slot.kind) : undefined,
+    })) : Object.entries(automatic.outputs)
+      .filter(([key, stack]) => stack.count > 0 || automatic.locked?.outputs.some((slot) => automaticOutputKey(slot) === key) ||
+        getEdges().some((edge) => edge.source === id && edge.sourceHandle === portId("output", key)))
+      .map(([key, stack]) => ({
+      key, stack, lock: undefined, kind: stack.resource.kind, circuit: undefined, overflow: undefined, handle: key,
     }));
     const direction = side === "inputs" ? "input" : "output";
+    if (side === "outputs") {
+      const [, , , itemSlots, fluidSlots] = automaticLayout(data);
+      for (const [kind, limit] of [["item", itemSlots], ["fluid", fluidSlots]] as const) {
+        const used = rows.filter((row) => row.kind === kind).length;
+        for (let i = used; i < limit; i++)
+          rows.push({ key: kind + ":empty:" + i, kind, stack: undefined, lock: undefined,
+            circuit: undefined, overflow: undefined, handle: undefined });
+      }
+    }
     return <div className="machine-buffer-rows nodrag nopan">
-      {rows.map(({ key, stack, lock, kind, circuit, handle }) => <div key={key}>
+      {rows.map(({ key, stack, lock, kind, circuit, overflow, handle }) => <div key={key}>
         <LookupRow side={direction} resource={{ ...(stack?.resource ?? lock ??
           automaticPort(automatic, side, handle ?? "") ??
           { id: "special:empty-auto-slot", kind, recipeCount: 0, displayName: circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽" }), amount: 1 }}
           amount={{ text: stack?.count.toLocaleString() ?? "0" }} handlers={handlers} keyboardBrowseOnly
           handleId={handle ? portId(direction, handle) : undefined}
-          onSlotTransfer={(right) => transfer(side, key, right)} />
-        {side === "inputs" && <button type="button" className="machine-settings-action" aria-pressed={!!lock}
+          onSlotTransfer={side === "inputs" || stack ? (right) => transfer(side, key, right) : undefined} />
+        {overflow && <small>旧槽库存 · 仅取出</small>}
+        {side === "inputs" && !overflow && <button type="button" className="machine-settings-action" aria-pressed={!!lock}
           onClick={() => {
             if (guest) { guest({ type: "machine-auto-lock-slot", id, index: Number(key) }); return; }
             const current = getNode(id)?.data.automatic;

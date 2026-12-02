@@ -3,7 +3,7 @@ import { batteryCharge } from "../../energy/battery-data";
 import type { Recipe, RecipeAnswer, ResourceAmount } from "../../../recipes/types";
 import { createMachineRecipe, machineSlotKey, type MachineRecipeState } from "../machine-recipes";
 import { transferMachineSlot } from "../machine-transfer";
-import { furnaceRecipeMap } from "./furnace-fuels";
+import { FURNACE_INPUT_DRAWER, FURNACE_OUTPUT_DRAWER, furnaceRecipeMap, isFurnace } from "./furnace-fuels";
 import { advanceFurnace, supportsFurnaceRecipe, type FurnaceState } from "./furnace";
 
 export const FURNACE_OUTPUT = "special:furnace-output";
@@ -46,6 +46,18 @@ export const AUTO_FURNACE_INPUT = "special:furnace-auto-input";
 export const automaticFurnacePort: ResourceAmount = {
   id: AUTO_FURNACE_INPUT, kind: "item", amount: 1, recipeCount: 0, displayName: "自动烧制进料",
 };
+
+export function furnaceDrawerResource(port: { key: string; resource: ResourceAmount },
+  data?: { machineItemId?: string; furnace?: FurnaceState }) {
+  if (!data || !isFurnace(data.machineItemId)) return port.resource;
+  if (port.key === AUTO_FURNACE_INPUT) {
+    const queued = data.furnace?.autoInput?.resource;
+    return queued ? { ...queued, amount: 1 } : { ...port.resource, id: FURNACE_INPUT_DRAWER };
+  }
+  if (port.resource.id === FURNACE_OUTPUT)
+    return { ...port.resource, id: FURNACE_OUTPUT_DRAWER };
+  return port.resource;
+}
 
 type RecipeLookup = (id: string) => Recipe | null | undefined;
 export function createFurnaceRecipeLookup(request = fetch, itemId?: string): RecipeLookup {

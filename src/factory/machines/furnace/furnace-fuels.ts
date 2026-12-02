@@ -1,3 +1,5 @@
+export const FURNACE_INPUT_DRAWER = "furnace-drawer-input";
+export const FURNACE_OUTPUT_DRAWER = "furnace-drawer-output";
 import { solidFuelById, solidFuels } from "../../power/solid-fuels";
 import type { IndexedResource } from "../../../items/types";
 import type { ResourceAmount } from "../../../recipes/types";

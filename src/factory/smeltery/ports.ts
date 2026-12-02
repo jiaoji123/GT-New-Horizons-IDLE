@@ -1,3 +1,4 @@
+import { FURNACE_INPUT_DRAWER, FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
 import { acceptsCastingItem, castingFluidInputRoom, fluidResource, fuels, meltingRecipe, smelteryKind } from "./model";
 import type { IndexedResource } from "../../items/types";
 import type { MachineNode } from "../machines/MachineCard";
@@ -7,7 +8,7 @@ export const MELTING_INPUT = "smeltery-ore";
 export const FUEL_INPUT = "smeltery-fuel";
 export const CASTING_ITEM_INPUT = "smeltery-cast-item";
 export const CASTING_INPUT = "smeltery-casting";
-const isItemInput = (key?: string) => key === MELTING_INPUT || key === CASTING_ITEM_INPUT;
+const isItemInput = (key?: string) => key === MELTING_INPUT || key === CASTING_ITEM_INPUT || key === FURNACE_INPUT_DRAWER || key === FURNACE_OUTPUT_DRAWER;
 const isFluidInput = (key?: string) => key === FUEL_INPUT || key === CASTING_INPUT;
 export const isSmelteryDrawerKey = (key?: string) => isItemInput(key) || isFluidInput(key);
 export const smelteryDrawerAccepts = (key: string, resource: IndexedResource) =>

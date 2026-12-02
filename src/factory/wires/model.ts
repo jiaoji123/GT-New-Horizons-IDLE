@@ -1,3 +1,4 @@
+import { FURNACE_INPUT_DRAWER, FURNACE_OUTPUT_DRAWER } from "../machines/furnace/furnace-fuels";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
@@ -90,6 +91,8 @@ export function wireMaterialKind(wire: Pick<Wire, "source" | "sourceHandle" | "t
 export const isDynamicOutput = (port: ResourcePort) =>
   port.recipe.startsWith("furnace-output:") || port.resource.id === CHEST_PORT;
 const canLink = (input: ResourcePort, output: ResourcePort) => {
+  if (input.resource.id === FURNACE_OUTPUT_DRAWER) return output.recipe.startsWith("furnace-output:");
+  if (output.resource.id === FURNACE_INPUT_DRAWER) return input.recipe.startsWith("furnace-auto:");
   if (isSmelteryDrawerKey(output.resource.id))
     return input.recipe.startsWith("smeltery:") && input.resource.id === output.resource.id &&
       input.resource.kind === output.resource.kind;
@@ -185,7 +188,7 @@ export function readPort(
     return;
   }
   if (node.type === "buffer") {
-    if (key !== drawerResourceKey(node.data) || (side === "inputs" && isSmelteryDrawerKey(node.data.resource.id))) return;
+    if (key !== drawerResourceKey(node.data) || (side === "inputs" && isSmelteryDrawerKey(node.data.resource.id) && node.data.resource.id !== FURNACE_OUTPUT_DRAWER)) return;
     return {
       key,
       side,

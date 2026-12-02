@@ -1,3 +1,4 @@
+import { automaticInputKind } from "../machines/automatic";
 import { GameMenu } from "../../app/shell/GameMenu";
 import { createBreedingField } from "../agriculture/breeding/core";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, cropLinkAllowed, cropManagerDevice, cropManagerDevices, createCropManager, isCropFieldWire } from "../agriculture/breeding/crop-manager";
@@ -76,7 +77,7 @@ import { TOOL_FORGE, TOOL_STATION, tinkersStationLabel } from "../../recipes/tin
 import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, machineProfile } from "../machines/machine-recipes";
 import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
 import { MachineCard, type MachineNode } from "../machines/MachineCard";
-import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
+import { AUTO_FURNACE_INPUT, furnaceDrawerResource, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
 import { coalPlaceholder, FURNACE_FUEL_RESOURCE } from "../machines/furnace/furnace-fuels";
 import type { BoardSave } from "./persistence";
 import { registerWorldReader } from "../../saves/store";
@@ -1608,7 +1609,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     !dropElement.closest(".inventory-panel, .game-menu");
                   if (
                     !guest && dropOriginNode &&
-                    dropOriginPort && dropOriginPort.key !== AUTO_FURNACE_INPUT && ![CHEST_PORT, FURNACE_OUTPUT].includes(dropOriginPort.resource.id) &&
+                    dropOriginPort && !automaticInputKind(dropOriginPort.key) && dropOriginPort.resource.id !== CHEST_PORT &&
                     ["item", "fluid", "power"].includes(dropOriginPort.resource.kind) &&
                     !overNode &&
                     onCanvas
@@ -1619,7 +1620,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                         x: Math.round(at.x / 20) * 20,
                         y: Math.round(at.y / 20) * 20,
                       },
-                      resource = dropOriginPort.resource,
+                      resource = furnaceDrawerResource(dropOriginPort, dropOriginNode.type === "machine" ? dropOriginNode.data : undefined),
                       kind = resource.kind,
                       containerResource =
                         resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : isSmelteryDrawerKey(resource.id)
@@ -1738,7 +1739,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     getInternalNode,
                   );
                   if (snap) connect(snap.connection);
-                  else if (guest && dropOriginNode && dropOriginPort && dropOriginPort.key !== AUTO_FURNACE_INPUT && ![CHEST_PORT, FURNACE_OUTPUT].includes(dropOriginPort.resource.id) && !overNode && onCanvas &&
+                  else if (guest && dropOriginNode && dropOriginPort && !automaticInputKind(dropOriginPort.key) && dropOriginPort.resource.id !== CHEST_PORT && !overNode && onCanvas &&
                     ["item", "fluid", "power"].includes(dropOriginPort.resource.kind)) {
                     const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
                     guest({ type: "wire-container", id: dropOriginNode.id, handle: dragOrigin.handleId,
@@ -1748,7 +1749,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
                     const port = readPort(getNode(dragOrigin.nodeId), dragOrigin.handleId);
                     if (
-                      port && port.key !== AUTO_FURNACE_INPUT && ![CHEST_PORT, FURNACE_OUTPUT].includes(port.resource.id) &&
+                      port && port.key !== AUTO_FURNACE_INPUT && !automaticInputKind(port.key) && ![CHEST_PORT, FURNACE_OUTPUT].includes(port.resource.id) &&
                       (port?.resource.kind === "item" || port?.resource.kind === "fluid") &&
                       !isPointOverCard(at, getNodes(), getInternalNode)
                     ) {

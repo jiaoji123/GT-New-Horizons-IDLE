@@ -1,4 +1,4 @@
-import { changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
+import { automaticInputKind, changeAutomaticMode, lockAutomaticRecipe, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
 import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
 import { isDryingRack, interactDryingRack } from "../factory/machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/cauldron";
@@ -22,7 +22,7 @@ import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
 import { removeSharedRecipe } from "../factory/machines/remove-shared-recipe";
 import { machineSection, moveSharedRecipe, patchMachineSection } from "../factory/machines/shared-recipes";
 import { validChestRouting } from "../factory/containers/chests/chest-routing";
-import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT, transferFurnaceInput } from "../factory/machines/furnace/furnace-auto";
+import { furnaceDrawerResource, AUTO_FURNACE_INPUT, transferFurnaceInput } from "../factory/machines/furnace/furnace-auto";
 import { withdrawHarvest } from "../factory/wires/harvest-output";
 import { boilerFlowFor, boilerFuelOptions } from "../factory/power/boiler";
 import { packBoard, unpackBoard } from "../factory/packs/board-actions";
@@ -1097,13 +1097,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "wire-container": {
       const source = find(command.id);
       const port = typeof command.handle === "string" ? readPort(source, command.handle) : undefined;
-      if (port && [CHEST_PORT, FURNACE_OUTPUT].includes(port.resource.id)) break;
+      if (port && (port.resource.id === CHEST_PORT || automaticInputKind(port.key))) break;
       if (!source || !port || !Number.isFinite(command.x) || !Number.isFinite(command.y) ||
         Math.abs(command.x) > 1_000_000 || Math.abs(command.y) > 1_000_000 ||
         board.nodes.length >= 2000 || board.edges.length >= 10000) break;
-      if (port.key === AUTO_FURNACE_INPUT || (isSmelteryDrain(command.handle) &&
-          board.edges.some((edge) => edge.source === source.id && edge.sourceHandle === command.handle))) break;
-      const resource = port.resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : port.resource;
+      if (isSmelteryDrain(command.handle) &&
+          board.edges.some((edge) => edge.source === source.id && edge.sourceHandle === command.handle)) break;
+      const resource = port.resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder
+        : furnaceDrawerResource(port, source.type === "machine" ? source.data : undefined);
       if (resource.kind !== "item" && resource.kind !== "fluid" && resource.kind !== "power") break;
       const fluid = resource.kind === "fluid";
       const id = crypto.randomUUID();

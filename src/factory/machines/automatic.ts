@@ -2,6 +2,8 @@ import type { Stack, Inventory } from "../../inventory/model";
 import { sameItem } from "../../inventory/model";
 import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
 import type { IndexedResource } from "../../items/types";
+import basicLayouts from "./basic-slot-layouts.json";
+import { constructionMaterialSlots } from "./construction/construction";
 import inputLayouts from "./automatic-slot-layouts.json";
 import { steamMachine, STEAM_SMOKER_MAP, STEAM_WATER_PUMP_MAP } from "./steam-machines";
 import { BLAST_FURNACE_MAP, isFurnace } from "./furnace/furnace-fuels";
@@ -11,7 +13,7 @@ import { createMachineRecipe, hasMachineBuffers, machineProfile, isSteamFuelSlot
 
 type Kind = "item" | "fluid";
 type Data = MachineNode["data"];
-type Slot = { kind: Kind; circuit?: true; lock?: IndexedResource; stack?: Stack };
+type Slot = { kind: Kind; circuit?: true; overflow?: true; lock?: IndexedResource; stack?: Stack };
 type Side = "inputs" | "outputs";
 export type AutomaticMachine = { inputs: Slot[]; outputs: Record<string, Stack>; locked?: Recipe };
 
@@ -27,41 +29,75 @@ export const automaticOutputKey = (resource: IndexedResource) => AUTO_OUT + JSON
 export const automaticInputKey = (kind: Kind) => kind === "item" ? AUTO_ITEM : AUTO_FLUID;
 export function automaticPort(state: AutomaticMachine, side: Side, key: string) {
   const kind = side === "inputs" ? automaticInputKind(key) : undefined;
-  if (kind && state.inputs.some((slot) => slot.kind === kind)) return withAmount({ kind, id: key, recipeCount: 0, displayName: kind === "item" ? "物品进料" : "流体进料" });
+  if (kind && state.inputs.some((slot) => !slot.overflow && slot.kind === kind)) return withAmount({ kind, id: key, recipeCount: 0, displayName: kind === "item" ? "物品进料" : "流体进料" });
   if (side === "outputs" && Object.hasOwn(state.outputs, key)) return withAmount(state.outputs[key].resource);
 }
 
 const circuit = (resource: IndexedResource) => resource.id.split("@")[0] === "gregtech:gt.integrated_circuit";
 const layouts: Record<string, readonly number[]> = {
-  ...inputLayouts, [BLAST_FURNACE_MAP]: [1, 0, 0],
-  [STEAM_SMOKER_MAP]: [1, 0, 0], [STEAM_WATER_PUMP_MAP]: [0, 1, 0],
+  ...inputLayouts, [BLAST_FURNACE_MAP]: [1, 0, 0, 1, 0],
+  [STEAM_SMOKER_MAP]: [1, 0, 0, 1, 0], [STEAM_WATER_PUMP_MAP]: [0, 1, 0, 0, 1],
 };
-function layoutForMachine(itemId: string) {
-  const counts = [0, 0, 0];
+const basic: Record<string, readonly number[]> = basicLayouts;
+
+export function automaticLayout(data: Data) {
+  const itemId = data.machineItemId ?? "";
+  const meta = (itemId.match(/^gregtech:gt\.blockmachines@(\d+)$/)?.[1] ?? "");
+  const single = basic[meta];
   const steam = steamMachine(itemId);
+  const counts = [0, 0, 0, 0, 0];
   for (const map of machineProfile(itemId)?.recipeMaps ?? []) {
-    const layout = layouts[map] ?? [1, 1, 0];
+    const layout = layouts[map] ?? [1, 1, 0, 1, 1];
     counts.forEach((count, i) => { counts[i] = Math.max(count, layout[i] ?? 0); });
   }
-  if (steam && steam.pressure !== "pump") counts[1] = steam.pressure === "multi" ? counts[1] + 1 : 1;
-  return counts;
+  if (single) return [single[0], single[1], counts[2], single[2], single[3]];
+  if (steam && steam.pressure !== "multi" && steam.pressure !== "pump")
+    return [meta === "118" || meta === "119" ? 2 : 1, 1, 0, 1, 0];
+  if (steam?.pressure === "multi") counts[1]++;
+  const fitted = constructionMaterialSlots(itemId, data.installedStructure);
+  if (!fitted) return counts;
+  return [Math.min(counts[0], fitted[0]), Math.min(counts[1], fitted[1]),
+    counts[2] && fitted[0] ? 1 : 0, Math.min(counts[3], fitted[2]), Math.min(counts[4], fitted[3])];
 }
-function emptyAutomaticMachine(itemSlots: number, fluidSlots: number, circuitSlots: number): AutomaticMachine {
-  return { inputs: [
-    ...Array.from({ length: itemSlots }, (): Slot => ({ kind: "item" })),
-    ...Array.from({ length: circuitSlots }, (): Slot => ({ kind: "item", circuit: true })),
-    ...Array.from({ length: fluidSlots }, (): Slot => ({ kind: "fluid" })),
-  ], outputs: {} };
+
+function inputSlots(data: Data): Slot[] {
+  const [items, fluids, circuits] = automaticLayout(data);
+  return [
+    ...Array.from({ length: items }, (): Slot => ({ kind: "item" })),
+    ...Array.from({ length: circuits }, (): Slot => ({ kind: "item", circuit: true })),
+    ...Array.from({ length: fluids }, (): Slot => ({ kind: "fluid" })),
+  ];
 }
+
+export function resizeAutomatic(data: Data): Data {
+  const state = data.automatic;
+  if (!state || data.machineRecipe?.processing || !machineProfile(data.machineItemId)?.recipeMaps.length) return data;
+  const expected = inputSlots(data);
+  const current = state.inputs.filter((slot) => !slot.overflow);
+  const sameType = (a: Slot, b: Slot) => a.kind === b.kind && !!a.circuit === !!b.circuit;
+  if (expected.length === current.length && expected.every((slot, index) => sameType(slot, current[index])) &&
+      state.inputs.every((slot) => !slot.overflow || slot.stack)) return data;
+  const previous = state.inputs.slice();
+  const inputs = expected.map((slot) => {
+    const index = previous.findIndex((old) => sameType(slot, old));
+    if (index < 0) return slot;
+    const [{ overflow: _overflow, ...kept }] = previous.splice(index, 1);
+    return kept;
+  });
+  return { ...data, automatic: {
+    ...state, inputs: [...inputs, ...previous.filter((slot) => slot.stack).map((slot): Slot => ({ ...slot, overflow: true }))],
+  } };
+}
+
 export function changeAutomaticMode(data: Data, enabled: boolean) {
   if (!data.machineItemId || isFurnace(data.machineItemId) || !machineProfile(data.machineItemId)?.recipeMaps.length ||
       data.nonRecipe || data.debugPower || data.powerDevice || data.sharedRecipes || data.awaitingDevice ||
       data.pendingConstruction || data.aePatterns?.installed) return;
   if (enabled === !!data.automatic || hasMachineBuffers(data.machineRecipe) || data.machineRecipe?.giantOutputs?.length ||
       (data.automatic && automaticOccupied(data.automatic))) return;
-  const [items, fluids, circuits] = layoutForMachine(data.machineItemId);
+  const inputs = inputSlots(data);
   return { ...data, automatic: enabled
-    ? lockAutomaticRecipe(emptyAutomaticMachine(items, fluids, circuits), data.machineRecipe?.recipe) : undefined,
+    ? lockAutomaticRecipe({ inputs, outputs: {} }, data.machineRecipe?.recipe) : undefined,
     machineRecipe: !enabled && data.automatic?.locked ? createMachineRecipe(data.automatic.locked, data.machineItemId) : undefined };
 }
 
@@ -95,9 +131,10 @@ export function validAutomaticMachine(state: AutomaticMachine) {
   const validStack = (stack: Stack, kind: Kind, empty = false) => validResource(stack?.resource) &&
     stack.resource.kind === kind && Number.isFinite(stack.count) && stack.count <= capacity(kind) &&
     (kind === "fluid" || Number.isInteger(stack.count)) && (empty ? stack.count >= 0 : stack.count > 0);
-  return !!state && Array.isArray(state.inputs) && state.inputs.length > 0 && state.inputs.length <= 48 &&
+  return !!state && Array.isArray(state.inputs) && state.inputs.length <= 96 &&
     state.inputs.every((slot) => !!slot && (slot.kind === "item" || slot.kind === "fluid") &&
       (slot.circuit === undefined || (slot.circuit === true && slot.kind === "item")) &&
+      (slot.overflow === undefined || slot.overflow === true) &&
       (!slot.lock || (validResource(slot.lock) && accepts(slot, slot.lock))) &&
       (!slot.stack || (validStack(slot.stack, slot.kind) && accepts(slot, slot.stack.resource)))) &&
     !!state.outputs && typeof state.outputs === "object" && !Array.isArray(state.outputs) &&
@@ -111,7 +148,7 @@ function accepts(slot: Slot, resource: IndexedResource) {
     (!slot.stack || same(slot.stack.resource, resource));
 }
 function intakeOrder(state: AutomaticMachine, resource: IndexedResource) {
-  return state.inputs.flatMap((slot, index) => accepts(slot, resource) ? [{ slot, index }] : [])
+  return state.inputs.flatMap((slot, index) => !slot.overflow && accepts(slot, resource) ? [{ slot, index }] : [])
     .sort((a, b) => Number(!!b.slot.lock) - Number(!!a.slot.lock) || Number(!!b.slot.stack) - Number(!!a.slot.stack));
 }
 export function automaticRoom(state: AutomaticMachine, resource: IndexedResource) {
@@ -149,12 +186,13 @@ export function transferAutomaticSlot(state: AutomaticMachine, side: Side, key: 
     const resource = stack?.resource ?? input?.lock ?? fluidInContainer(held.resource);
     if (!resource || (input && !accepts(input, resource))) return;
     const incoming = input && fluidInContainer(held.resource);
+    if (input?.overflow && incoming) return;
     const direction = input && incoming ? "inputs" : "outputs";
     const result = transferFluidContainer(bag, direction, resource, stack?.count ?? 0, capacity(kind));
     if (!result) return;
     return { state: replace(result.volume > 0 ? { resource, count: result.volume } : undefined), inventory: result.inventory };
   }
-  if (input && held) {
+  if (input && held && !input.overflow) {
     if (held.chargeEU || held.wear || !accepts(input, held.resource) || (stack && !sameItem(stack, held))) return;
     const moved = Math.min(right ? 1 : held.count, capacity(kind) - (stack?.count ?? 0));
     if (moved <= 0) return;
@@ -180,7 +218,7 @@ type Allocation = { key: string; source: number; amount: number };
 function allocate(state: AutomaticMachine, runtime: MachineRecipeState, ongoing: boolean, batches: number) {
   const inputs = machinePorts(runtime.recipe.inputs).filter((slot) => !ongoing || isSteamFuelSlot(runtime.recipe, slot));
   const groups = inputs.map((ingredient) => ({ ingredient,
-    options: state.inputs.flatMap((slot, i) => slot.stack && matchesIngredient(ingredient, slot.stack.resource) ? [i] : []),
+    options: state.inputs.flatMap((slot, i) => !slot.overflow && slot.stack && matchesIngredient(ingredient, slot.stack.resource) ? [i] : []),
   })).sort((a, b) => a.options.length - b.options.length);
   const left = state.inputs.map((slot) => slot.stack?.count ?? 0);
   const allocations: Allocation[] = [];
@@ -264,6 +302,13 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
     (recipe.metadata?.automaticIncomplete || !allocate(state, createMachineRecipe(recipe, itemId), false, 1)))) return;
   if (!chosen) return;
   const { runtime } = chosen;
+  if (!active) {
+    const [, , , itemSlots, fluidSlots] = automaticLayout(data);
+    const outputs = [...Object.values(state.outputs).filter((slot) => slot.count > 0).map((slot) => slot.resource),
+      ...machinePorts(runtime.recipe.outputs)];
+    const occupied = (kind: Kind) => new Set(outputs.filter((slot) => slot.kind === kind).map(automaticOutputKey)).size;
+    if (occupied("item") > itemSlots || occupied("fluid") > fluidSlots) return;
+  }
   const worstCaseOutputs = new Map<string, { amount: number; capacity: number }>();
   for (const slot of machinePorts(runtime.recipe.outputs)) {
     const key = automaticOutputKey(slot);

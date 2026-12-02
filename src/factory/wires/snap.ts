@@ -10,7 +10,7 @@ import { LINK_ADD } from "../links/model";
 import { sharedSlot } from "../machines/shared-recipes";
 import { packPowerSide } from "../packs/factory-energy";
 import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
-import { isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
+import { FURNACE_OUTPUT_DRAWER, isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
 import { ENERGY_SLOT, isElectricMachine } from "../energy/model";
 import {
   powerDeviceKind,
@@ -59,7 +59,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   }
   if (node.type === "power") return [portId(side, ENERGY_SLOT)];
   if (node.type === "buffer" || node.type === "tank")
-    return side === "input" && isSmelteryDrawerKey(node.data.resource.id)
+    return side === "input" && isSmelteryDrawerKey(node.data.resource.id) && node.data.resource.id !== FURNACE_OUTPUT_DRAWER
       ? [] : [portId(side, drawerResourceKey(node.data))];
   if (node.type === "chest") return chestById(node.data.chestId).patternOnly ? (side === "output" ? [PATTERN_CHEST_PORT] : []) : [portId(side, CHEST_PORT)];
   if (node.type === "oil") return side === "input" ? [] : [portId(side, OIL_ID)];
@@ -98,8 +98,8 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (isPartBuilder(node.data.machineItemId)) return side === "input" ? [PART_BUILDER_PORT] : [];
   if (isCraftingStation(node.data.machineItemId)) return side === "input" ? [CRAFTING_STATION_PORT] : [];
   if (node.data.automatic && node.data.aePatterns?.mode !== "ae") return side === "input"
-    ? [...(node.data.automatic.inputs.some((slot) => slot.kind === "item") ? [AUTO_ITEM] : []),
-      ...(node.data.automatic.inputs.some((slot) => slot.kind === "fluid") ? [AUTO_FLUID] : []), ...(isElectricMachine(node.data.machineItemId) ? [ENERGY_SLOT] : [])].map((key) => portId(side, key))
+    ? [...(node.data.automatic.inputs.some((slot) => !slot.overflow && slot.kind === "item") ? [AUTO_ITEM] : []),
+      ...(node.data.automatic.inputs.some((slot) => !slot.overflow && slot.kind === "fluid") ? [AUTO_FLUID] : []), ...(isElectricMachine(node.data.machineItemId) ? [ENERGY_SLOT] : [])].map((key) => portId(side, key))
     : Object.keys(node.data.automatic.outputs).map((key) => portId(side, key));
   const runtime = node.data.aePatterns?.mode === "ae" ? undefined : node.data.machineRecipe;
   const furnace = isFurnace(node.data.machineItemId) && node.data.aePatterns?.mode !== "ae";

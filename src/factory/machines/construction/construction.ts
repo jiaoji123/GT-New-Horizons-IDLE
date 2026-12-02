@@ -194,6 +194,25 @@ export const constructionParts = (itemId?: string, copies = 1, settings?: Readon
   return copies === 1 ? parts : parts?.map((part) => ({ ...part, count: part.count * copies }));
 };
 
+export function constructionMaterialSlots(itemId: string, structure?: InstalledStructure) {
+  const slots = [0, 0, 0, 0];
+  let known = false;
+  for (const part of constructionParts(itemId) ?? []) {
+    const meta = Number((structure?.[part.id] ?? part.id).match(/^gregtech:gt\.blockmachines@(\d+)$/)?.[1]);
+    if (meta >= 70 && meta < 80) slots[0] += (meta - 69) ** 2 * part.count;
+    else if (meta >= 80 && meta < 90) slots[2] += (meta - 79) ** 2 * part.count;
+    else if ((meta >= 50 && meta < 60) || [12097, 12098, 12099, 12100, 12102, 31040].includes(meta))
+      slots[1] += part.count;
+    else if ((meta >= 60 && meta < 70) || [12103, 12104, 12105, 12106, 12108].includes(meta))
+      slots[3] += part.count;
+    else if (meta === 31046) slots[0] += 4 * part.count;
+    else if (meta === 31047) slots[2] += 4 * part.count;
+    else continue;
+    known = true;
+  }
+  return known ? slots : undefined;
+}
+
 export function installedVariant(
   part: BuildPart,
   structure?: InstalledStructure,
