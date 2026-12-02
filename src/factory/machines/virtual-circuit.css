@@ -27,8 +27,6 @@
   width: 24px;
   height: 24px;
   z-index: 3;
-}
-.virtual-circuit-trigger[data-empty] {
   background: transparent;
   box-shadow: none;
   outline: 0;

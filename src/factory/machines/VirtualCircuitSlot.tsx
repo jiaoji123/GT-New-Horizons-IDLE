@@ -16,7 +16,6 @@ export function VirtualCircuitSlot({ value = 0, onChange }: { value?: number; on
   const current = value || "无";
   return <>
     <button type="button" className="virtual-circuit-slot virtual-circuit-trigger nodrag nopan nowheel"
-      data-empty={!value || undefined}
       aria-label={`虚拟电路板槽，配置 ${current}`}
       onPointerMove={(event) => setHover({ x: event.clientX, y: event.clientY })}
       onPointerLeave={() => setHover(undefined)}

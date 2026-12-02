@@ -1,6 +1,9 @@
 .loot-card .chest-inline-content {
   align-items: flex-start;
 }
+.loot-card .chest-grid[data-compact-counts] .inventory-count {
+  font-size: min(14px, calc(14px / var(--board-zoom, 1)));
+}
 .loot-card .loot-take-all {
   margin-left: auto;
   display: grid;

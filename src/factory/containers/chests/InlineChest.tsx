@@ -89,6 +89,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
   }, [browser.open, stack]);
 
   return <div className="chest-grid chest-inline-grid nodrag nopan"
+    data-compact-counts={compactCounts || undefined}
     style={{ gridTemplateColumns: "repeat(" + Math.min(chestGridColumns(slots.length), maxColumns ?? Infinity) + ", 36px)" }}
     onDoubleClick={(event) => event.stopPropagation()} onContextMenu={onTake ? undefined : (event) => {
       event.preventDefault();
@@ -132,7 +133,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
       {item && <><ResourceArt resource={displayResource(item.resource)} iconPixelSize={34} />
         <span className="inventory-count">{compactCounts && item.count >= 1000
           ? formatCompact(item.count).replace(/k$/, "K")
-          : item.resource.kind === "fluid" ? item.count.toLocaleString() : item.count}{item.resource.kind === "fluid" ? " L" : ""}</span></>}
+          : item.resource.kind === "fluid" ? item.count.toLocaleString() : item.count}{!compactCounts && item.resource.kind === "fluid" ? " L" : ""}</span></>}
       {slotOverlay?.(index)}
     </button>)}
     {stack && hover && !browser.open && <InlineChestTip key={hover.index} point={hover} stack={stack} resource={displayResource(stack.resource)} />}
