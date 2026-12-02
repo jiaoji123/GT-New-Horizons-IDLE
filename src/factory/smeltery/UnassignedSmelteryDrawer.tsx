@@ -1,7 +1,7 @@
 import { McTipLayer } from "../../items/nei/McTip";
-import { useContext, useState } from "react";
+import { useContext, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useReactFlow } from "@xyflow/react";
+import { useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
 import { ResourcePicker } from "../../recipes/browser/ResourcePicker";
 import type { IndexedResource } from "../../items/types";
 import { getInventory, setInventory } from "../../inventory/store";
@@ -23,6 +23,8 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
   const [message, setMessage] = useState("");
   const guest = useContext(LanGuestActions);
   const { getNode, updateNodeData } = useReactFlow<BoardNode>();
+  const updateInternals = useUpdateNodeInternals();
+  useLayoutEffect(() => updateInternals(id), [id, resource.id, updateInternals]);
   const fluid = resource.kind === "fluid";
   const kind = fluid ? "fluid" : "item";
   const selectResource = (chosen: IndexedResource) => {

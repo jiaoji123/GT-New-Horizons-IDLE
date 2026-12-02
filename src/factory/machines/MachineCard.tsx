@@ -588,8 +588,7 @@ const ProductionCard = memo(function ProductionCard({
         </MenuPortal>
       )}
       {side === "outputs" && !rows.length && <small>等待产出</small>}
-      {side === "inputs" && !runtime && <small role="status">{automatic.locked
-        ? "等待材料、供能或输出空间" : "自动匹配中 · 若配方冲突可在设置中锁定"}</small>}
+      {side === "inputs" && !runtime && automatic.locked && <small role="status">等待材料、供能或输出空间</small>}
     </div>;
   };
   const queuedInput = furnace.autoRecipe ? legacyAutomaticInput(runtime) ?? furnace.autoInput : undefined;
@@ -1026,7 +1025,7 @@ const ProductionCard = memo(function ProductionCard({
         </div>
       ) : (<>
         <div className="cc-rail" data-side="input">
-          {electric && (automatic || (runtime && runtime.recipe.eut > 0)) && renderPowerRow(electricReadout, "电力")}
+          {electric && !automatic && runtime && runtime.recipe.eut > 0 && renderPowerRow(electricReadout, "电力")}
           {automatic ? automaticRows("inputs") : sourceModel ? sourceSlots("inputs") : runtime ? (
             <div className="machine-buffer-rows nodrag">{!furnace.autoRecipe && slots("inputs")}</div>
           ) : nonRecipe || aeMode || furnace.autoRecipe ? null : (
@@ -1106,7 +1105,10 @@ const ProductionCard = memo(function ProductionCard({
             : undefined
         }
       />
-      {electric && <EnergyBar energy={energy} inputAmps={inputAmps} />}
+      {electric && <EnergyBar energy={energy} inputAmps={inputAmps}
+        recipeDraw={automatic ? (activeRuntime ? electricStats.eut : null) : undefined}>
+        {automatic && <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />}
+      </EnergyBar>}
       {generator && <EnergyBar energy={generatorEnergy} />}
       {(electric || generator) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}

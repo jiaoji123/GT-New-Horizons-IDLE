@@ -36,7 +36,7 @@ import { aeItemKey, deposit, moveAEStockIntoBag, withdraw } from "../ae/storage/
 import type { BoardNode } from "../factory/board/node-types";
 import type { MachineNode } from "../factory/machines/MachineCard";
 import { isSmelteryDrain, isSmelteryDrawerKey, smelteryDrawerAccepts } from "../factory/smeltery/ports";
-import { fillEmptySmelteryDrawer } from "../factory/smeltery/drawer-deposit";
+import { fillEmptySmelteryDrawer, switchEmptyDrawer } from "../factory/smeltery/drawer-deposit";
 import { interactSmeltery } from "../factory/smeltery/actions";
 import { takePart } from "../recipes/tinkers/part-builder";
 import { takeStencil } from "../recipes/tinkers/tinkers-stations";
@@ -998,6 +998,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!moved) break;
       return replace({ ...node, data: { ...node.data, ae: withdraw(state, index, moved) } },
         { ...bag, held: { ...item, count: held + moved } });
+    }
+    case "drawer-switch-kind": {
+      const next = switchEmptyDrawer(find(command.id), board.edges);
+      if (!next) break;
+      return replace(next);
     }
     case "buffer-overflow": {
       const node = find(command.id);

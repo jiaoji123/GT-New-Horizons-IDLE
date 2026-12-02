@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { McFloatingTip, type McTipLine } from "../../items/nei/McTip";
 import {
   energyCapacity,
   energyAmps,
@@ -7,9 +8,14 @@ import {
   type EnergyState,
 } from "./model";
 import "./energy.css";
-export function EnergyBar({ energy, inputAmps = energyAmps(energy), capacity = energyCapacity(energy), children }: {
-  energy: EnergyState; inputAmps?: number; capacity?: number; children?: ReactNode;
+export function EnergyBar({ energy, inputAmps = energyAmps(energy), capacity = energyCapacity(energy), recipeDraw, children }: {
+  energy: EnergyState; inputAmps?: number; capacity?: number; recipeDraw?: number | null; children?: ReactNode;
 }) {
+  const [hover, setHover] = useState<{ x: number; y: number }>();
+  const info = `${TIER_NAMES[energy.tier]} ${VOLTAGES[energy.tier]} V · 最大输入 ${inputAmps} A`;
+  const stored = `${Math.floor(energy.stored).toLocaleString()} / ${capacity.toLocaleString()} EU`;
+  const lines: McTipLine[] = [{ text: "电量缓存", tone: "name" }, { text: info }, { text: stored },
+    { text: recipeDraw == null ? "当前配方耗电 · 等待加工" : `当前配方耗电 · ${recipeDraw.toLocaleString()} EU/t` }];
   const percent = Math.min(100, (energy.stored / capacity) * 100);
   return (
     <div
@@ -22,7 +28,12 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), capacity = e
       aria-valuemin={0}
       aria-valuemax={capacity}
       aria-valuenow={energy.stored}
-      title={`${TIER_NAMES[energy.tier]} ${VOLTAGES[energy.tier]} V · 最大输入${inputAmps} A\n${Math.floor(energy.stored).toLocaleString()} / ${capacity.toLocaleString()} EU\n拖动整条缓存条连接电源，电源须为同电压等级`}
+      title={recipeDraw === undefined ? `${info}\n${stored}\n拖动整条缓存条连接电源，电源须为同电压等级` : undefined}
+      onPointerMove={recipeDraw === undefined ? undefined : (event) => {
+        if (event.buttons === 0) setHover({ x: event.clientX, y: event.clientY });
+      }}
+      onPointerLeave={() => setHover(undefined)}
+      onPointerDown={() => setHover(undefined)}
       style={{ "--fill": `calc((100% - 4px) * ${percent / 100})` } as CSSProperties}
     >
       <span data-energy-label="tier">
@@ -33,6 +44,7 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), capacity = e
         <span data-energy-label="capacity">{capacity.toLocaleString()} EU</span>
       </span>
       {children}
+      {recipeDraw !== undefined && hover && <McFloatingTip lines={lines} x={hover.x} y={hover.y} />}
     </div>
   );
 }

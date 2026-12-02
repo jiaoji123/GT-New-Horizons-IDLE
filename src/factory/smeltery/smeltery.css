@@ -68,7 +68,7 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
 }
 .smeltery-drawer-pick {
   position: absolute;
-  inset: 1px;
+  inset: 1px 25%;
   z-index: 31;
   display: grid;
   place-items: center;
@@ -79,6 +79,13 @@ body:has(.smeltery-overlay:not([data-browser-open])) .inventory-held { z-index: 
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+/* Keep the center for material selection and expose both drag handles at the edges. */
+.factory-flow-board :is(.wire-buffer, .wire-tank) .smeltery-drawer-empty .resource-slot-handle {
+  width: 25%;
+}
+.factory-flow-board :is(.wire-buffer, .wire-tank) .smeltery-drawer-empty .resource-slot-handle[data-handlepos="right"] {
+  left: 75%;
 }
 .smeltery-drawer-picker {
   position: fixed;

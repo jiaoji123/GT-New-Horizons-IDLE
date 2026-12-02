@@ -1,3 +1,4 @@
+import { emptyDrawerData } from "../factory/smeltery/drawer-deposit";
 import { createBreedingField } from "../factory/agriculture/breeding/core";
 import type { BoardNode } from "../factory/board/node-types";
 import type { Stack } from "../inventory/model";
@@ -38,6 +39,8 @@ export function placeSpecial(command: Place, board: string, source?: PickedPower
   const base = { id: crypto.randomUUID(), position: { x: command.x, y: command.y },
     ...(board !== MAIN_BOARD ? { board } : {}) };
   switch (command.card) {
+    case "empty-drawer":
+      return { ...base, type: "buffer", data: emptyDrawerData("item") };
     case "vein":
       if (board === MAIN_BOARD && command.choice && hasVeinDefinition(command.choice))
         return { ...base, type: "vein", data: { title: veinDefinition(command.choice).label, vein: createVein(command.choice) } };

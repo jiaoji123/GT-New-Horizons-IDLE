@@ -1,3 +1,4 @@
+import type { Wire } from "../wires/model";
 import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
 import type { Inventory } from "../../inventory/model";
 import type { BoardNode } from "../board/node-types";
@@ -5,6 +6,23 @@ import { tankCapacity } from "../containers/fluids/tank-upgrades";
 import { batteryCharge } from "../energy/battery-data";
 import { bufferCapacity } from "../wires/buffer-upgrades";
 import { isSmelteryDrawerKey, smelteryDrawerAccepts } from "./ports";
+
+export function emptyDrawerData(kind: "item" | "fluid") {
+  return {
+    title: kind === "item" ? "空物品抽屉" : "空流体抽屉",
+    resource: { kind, id: "auto-drawer-in-" + kind, amount: 1, recipeCount: 0 },
+    count: 0,
+  };
+}
+
+export function switchEmptyDrawer(node: BoardNode | undefined, edges: readonly Wire[]): BoardNode | undefined {
+  if ((node?.type !== "buffer" && node?.type !== "tank") ||
+      !isSmelteryDrawerKey(node.data.resource.id) || node.data.count || node.data.upgrade ||
+      edges.some((edge) => edge.source === node.id || edge.target === node.id)) return;
+  return node.type === "buffer"
+    ? { ...node, type: "tank", data: { ...node.data, ...emptyDrawerData("fluid"), smelteryDrawerKey: undefined } }
+    : { ...node, type: "buffer", data: { ...node.data, ...emptyDrawerData("item"), smelteryDrawerKey: undefined } };
+}
 
 export function fillEmptySmelteryDrawer(node: BoardNode | undefined, inventory: Inventory) {
   if ((node?.type !== "buffer" && node?.type !== "tank") || node.data.count) return;

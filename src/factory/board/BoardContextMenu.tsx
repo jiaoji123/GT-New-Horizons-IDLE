@@ -1,3 +1,5 @@
+import { switchEmptyDrawer } from "../smeltery/drawer-deposit";
+import { isSmelteryDrawerKey } from "../smeltery/ports";
 import { toggleCropManager } from "../agriculture/breeding/crop-manager";
 import type { Wire } from "../wires/model";
 import { defaultPowerDevice } from "../energy/power-devices";
@@ -21,19 +23,23 @@ export function BoardContextMenu({
   background,
   onBackgroundChange,
   onAdjustStructure,
+  onCreateEmptyDrawer,
 }: {
   target: ContextTarget;
   onClose: () => void;
   background: BoardBackground;
   onBackgroundChange: (value: BoardBackground) => void;
   onAdjustStructure: (id: string) => void;
+  onCreateEmptyDrawer: () => void;
 }) {
   const [choosingBackground, setChoosingBackground] = useState(false);
   const debugMode = useDebugMode();
   const guest = useContext(LanGuestActions);
-  const { getNode, getNodes, getEdges, deleteElements, updateNodeData } = useReactFlow<BoardNode, Wire>();
+  const { getNode, getNodes, getEdges, deleteElements, setNodes, updateNodeData } = useReactFlow<BoardNode, Wire>();
   const [cropError, setCropError] = useState("");
   const node = target.id ? getNode(target.id) : undefined;
+  const emptyDrawer = (node?.type === "buffer" || node?.type === "tank") && isSmelteryDrawerKey(node.data.resource.id);
+  const switchedDrawer = emptyDrawer ? switchEmptyDrawer(node, getEdges()) : undefined;
   const selectedCount = getNodes().filter((item) => item.selected).length;
   const packSelection = () => {
     onClose();
@@ -104,7 +110,7 @@ export function BoardContextMenu({
           <MenuRow label="添加方框" onClick={onClose} />
           <MenuRow label="添加箭头" onClick={onClose} />
           <MenuLine />
-          <MenuRow label="新建产物容器" onClick={onClose} />
+          <MenuRow label="新建空容器" onClick={() => { onCreateEmptyDrawer(); onClose(); }} />
           <MenuRow label="打包所选" disabled={!selectedCount} onClick={packSelection} />
           {!guest && <MenuRow label="背景" onClick={() => setChoosingBackground(true)} />}
         </>
@@ -171,6 +177,16 @@ export function BoardContextMenu({
               onClose();
             }}
           />}
+          {emptyDrawer && <MenuRow
+            label={node.type === "buffer" ? "切换为流体抽屉" : "切换为物品抽屉"}
+            disabled={!switchedDrawer}
+            detail={!switchedDrawer ? "需移除连线或升级" : undefined}
+            onClick={() => {
+              if (guest) guest({ type: "drawer-switch-kind", id: node.id });
+              else setNodes((nodes) => nodes.map((entry) => entry.id === node.id
+                ? switchEmptyDrawer(entry, getEdges()) ?? entry : entry));
+              onClose();
+            }} />}
           {(node?.type === "buffer" || node?.type === "tank") && <MenuRow
             label={node.data.voidOverflow ? "溢出销毁：开启" : "溢出销毁：关闭"}
             onClick={() => {

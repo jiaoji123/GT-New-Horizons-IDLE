@@ -1,3 +1,4 @@
+import { emptyDrawerData } from "../smeltery/drawer-deposit";
 import { automaticDrawerResource, automaticInputKind } from "../machines/automatic";
 import { GameMenu } from "../../app/shell/GameMenu";
 import { createBreedingField } from "../agriculture/breeding/core";
@@ -2216,6 +2217,16 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           background={background}
           onBackgroundChange={setBackground}
           onAdjustStructure={setStructureId}
+          onCreateEmptyDrawer={() => {
+            if (nodes.length >= 2000) { setBoardNotice("画布卡片已达存档上限"); return; }
+            const point = screenToFlowPosition({ x: boardMenu.x, y: boardMenu.y });
+            const position = { x: Math.round(point.x / BOARD_GRID) * BOARD_GRID,
+              y: Math.round(point.y / BOARD_GRID) * BOARD_GRID };
+            if (guest) guest({ type: "special-place", card: "empty-drawer", ...boardField(), ...position });
+            else setNodes((current) => [...current, {
+              id: crypto.randomUUID(), type: "buffer", position, data: emptyDrawerData("item"), ...boardField(),
+            }]);
+          }}
         />
       )}
       {structureNode?.type === "machine" && (

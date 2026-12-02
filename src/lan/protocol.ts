@@ -22,7 +22,7 @@ export type LanCommand =
   | { type: "bag-distribute"; slots: number[]; right: boolean }
   | { type: "bag-sort" }
   | { type: "bag-trash"; right: boolean; heldOnly?: boolean }
-  | { type: "special-place"; card: "vein" | "oil" | "plant" | "trash" | "ae" | "assembler" | "debug-power" | "non-recipe"; choice?: string; tier?: string; board?: string; x: number; y: number }
+  | { type: "special-place"; card: "empty-drawer" | "vein" | "oil" | "plant" | "trash" | "ae" | "assembler" | "debug-power" | "non-recipe"; choice?: string; tier?: string; board?: string; x: number; y: number }
   | { type: "breeding-plot"; id: string; index: number; remove?: boolean; layer?: BreedingLayer }
   | { type: "breeding-fill" | "breeding-reclaim"; id: string; indexes: number[]; layer: BreedingLayer; itemId: string }
   | { type: "breeding-resize"; id: string; width: number; height: number }
@@ -92,6 +92,7 @@ export type LanCommand =
   | { type: "ae-order"; id: string; offer: AssemblyOfferId; quantity: number; preview: string }
   | { type: "ae-deposit"; id: string; right: boolean; fromBag?: number }
   | { type: "ae-withdraw"; id: string; itemKey: string; right: boolean; shift: boolean }
+  | { type: "drawer-switch-kind"; id: string }
   | { type: "buffer-overflow"; id: string; enabled: boolean }
   | { type: "buffer-slot"; id: string; right: boolean }
   | { type: "construction"; id: string; choices: Record<string, string> }
