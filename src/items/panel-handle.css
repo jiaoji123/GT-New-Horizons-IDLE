@@ -24,6 +24,12 @@
 .panel-handle[data-edge="left"] {
   left: calc(-1 * var(--panel-handle-outside));
 }
+.panel-handle[data-edge="top"] {
+  inset: 0 0 auto;
+  width: auto;
+  height: 6px;
+  cursor: row-resize;
+}
 .panel-handle::after {
   content: "";
   position: absolute;
@@ -38,6 +44,11 @@
 }
 .panel-handle[data-edge="left"]::after {
   right: 0;
+}
+.panel-handle[data-edge="top"]::after {
+  inset: 0 0 auto;
+  width: auto;
+  height: 2px;
 }
 .panel-handle:hover::after,
 .panel-handle:focus-visible:where(:root:not([data-game-pointer]) *)::after {

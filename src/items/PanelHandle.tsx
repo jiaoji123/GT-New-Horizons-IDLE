@@ -14,7 +14,7 @@ export interface PanelHandleProps {
   /** What it resizes, for the name a screen reader reads and the tip. */
   label: string;
   /** The column's edge it sits on: the right edge of a column left of the board, the left edge of one right of it. */
-  edge: "left" | "right";
+  edge: "left" | "right" | "top";
   /** The column's width now (shell px). */
   getWidth: () => number;
   /** What the column can be dragged to now (shell px). */
@@ -38,10 +38,11 @@ export interface PanelHandleProps {
  * grid and saves the last, so nothing re-renders while the pointer moves and the board is not rebuilt.
  */
 export function PanelHandle({ label, edge, getWidth, getLimits, onStart, onDrag, onCommit, onReset, onEnd }: PanelHandleProps) {
-  const drag = useRef<{ startX: number; startWidth: number; width: number; min: number; max: number } | null>(null);
+  const drag = useRef<{ start: number; startWidth: number; width: number; min: number; max: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   // Dragging toward the board makes its column narrower.
   const sign = edge === "right" ? 1 : -1;
+  const horizontal = edge === "top";
 
   const finish = (save: boolean) => {
     const current = drag.current;
@@ -58,9 +59,9 @@ export function PanelHandle({ label, edge, getWidth, getLimits, onStart, onDrag,
     event.preventDefault();
     const { min, max } = getLimits();
     const startWidth = getWidth();
-    drag.current = { startX: event.clientX, startWidth, width: startWidth, min, max };
+    drag.current = { start: horizontal ? event.clientY : event.clientX, startWidth, width: startWidth, min, max };
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    document.body.style.cursor = "col-resize";
+    document.body.style.cursor = horizontal ? "row-resize" : "col-resize";
     document.body.style.userSelect = "none";
     setDragging(true);
     onStart?.();
@@ -69,7 +70,7 @@ export function PanelHandle({ label, edge, getWidth, getLimits, onStart, onDrag,
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const current = drag.current;
     if (!current) return;
-    const moved = (event.clientX - current.startX) / getUiScale();
+    const moved = ((horizontal ? event.clientY : event.clientX) - current.start) / getUiScale();
     const width = Math.round(Math.min(current.max, Math.max(current.min, current.startWidth + sign * moved)));
     if (width === current.width) return;
     current.width = width;
@@ -81,7 +82,8 @@ export function PanelHandle({ label, edge, getWidth, getLimits, onStart, onDrag,
     const { min, max } = getLimits();
     const now = getWidth();
     // Arrow keys point the way the edge moves: right on a column's right edge widens it.
-    const toward = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const toward = event.key === (horizontal ? "ArrowDown" : "ArrowRight") ? 1
+      : event.key === (horizontal ? "ArrowUp" : "ArrowLeft") ? -1 : 0;
     let next: number | undefined;
     if (toward !== 0) next = now + toward * sign * step;
     else if (event.key === "Home") next = min;
@@ -104,7 +106,7 @@ export function PanelHandle({ label, edge, getWidth, getLimits, onStart, onDrag,
       data-edge={edge}
       data-dragging={dragging ? "" : undefined}
       role="separator"
-      aria-orientation="vertical"
+      aria-orientation={horizontal ? "horizontal" : "vertical"}
       aria-label={label}
       aria-valuemin={min}
       aria-valuemax={max}

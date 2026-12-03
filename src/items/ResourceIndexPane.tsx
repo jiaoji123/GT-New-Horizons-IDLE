@@ -22,6 +22,8 @@ import {
 } from "../original/workspace-columns";
 type Result = { resources: IndexedResource[]; total: number; phase?: string };
 const cache = new Map<string, Result>();
+const RECENT_HEIGHT_KEY = "fzgtnh-base.resources.recent-height";
+const RECENT_DEFAULT_HEIGHT = 39;
 registerPerformanceGauge("资源索引缓存页（上限16）", () => cache.size);
 /**
  * Warms the page after the one on screen, once it has painted, so paging forward never waits on the server. A page
@@ -107,9 +109,28 @@ function ResourceIndexPaneInner({
   const [recent, setRecent] = useState(loadHistory);
   const displayRecent = useStackDisplay(recent.map((resource) => ({ resource, count: 1 })));
   const recentRef = useRef<HTMLDivElement>(null);
-  // Focus can scroll an overflow-hidden shelf; a new lookup must reveal its first entry again.
+  const recentShelfRef = useRef<HTMLDivElement>(null);
+  const [recentHeight, setRecentHeight] = useState(() => {
+    try {
+      const stored = Number(localStorage.getItem(RECENT_HEIGHT_KEY));
+      return Number.isFinite(stored) ? Math.max(RECENT_DEFAULT_HEIGHT, stored) : RECENT_DEFAULT_HEIGHT;
+    }
+    catch { return RECENT_DEFAULT_HEIGHT; }
+  });
+  const resizeRecent = (height: number) => {
+    if (recentShelfRef.current) recentShelfRef.current.style.height = `${height}px`;
+  };
+  const saveRecentHeight = (height: number) => {
+    resizeRecent(height);
+    setRecentHeight(height);
+    try { localStorage.setItem(RECENT_HEIGHT_KEY, String(height)); } catch {}
+  };
+  const recentLimits = () => {
+    const max = Math.floor((recentShelfRef.current?.parentElement?.clientHeight ?? RECENT_DEFAULT_HEIGHT * 2) / 2);
+    return { min: Math.min(RECENT_DEFAULT_HEIGHT, max), max };
+  };
   useLayoutEffect(() => {
-    if (recentRef.current) recentRef.current.scrollLeft = 0;
+    recentRef.current?.scrollTo(0, 0);
   }, [recent, open]);
   const [selected, setSelected] = useState<IndexedResource>();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -274,14 +295,21 @@ function ResourceIndexPaneInner({
         {error && <button onClick={() => setRetry((r) => r + 1)}>重新加载</button>}
         {result.phase === "corrected" && <p className="nei-note">包含拼写修正的匹配结果</p>}
         {result.phase === "partial" && <p className="nei-note">没有完全匹配，显示部分匹配结果</p>}
-        {recent.length > 0 && (
-          <div ref={recentRef} className="nei-recent" role="listbox" aria-label="最近查看的物品">
-            <NeiSlots
-              resources={recent.filter((resource) => !resourceKind || resource.kind === resourceKind).map(displayRecent)}
-              activeResource={selected}
-              onBrowse={browse}
-              hint="最近查看"
-            />
+        {recent.some((resource) => !resourceKind || resource.kind === resourceKind) && (
+          <div ref={recentShelfRef} className={pickerMode ? undefined : "resource-recent-shelf"}
+            style={pickerMode ? { display: "contents" } : { height: recentHeight }}>
+            {!pickerMode && <PanelHandle edge="top" label="最近查看区域高度"
+              getWidth={() => recentShelfRef.current?.offsetHeight ?? recentHeight}
+              getLimits={recentLimits} onDrag={resizeRecent} onCommit={saveRecentHeight}
+              onReset={() => saveRecentHeight(RECENT_DEFAULT_HEIGHT)} />}
+            <div ref={recentRef} className="nei-recent" role="listbox" aria-label="最近查看的物品">
+              <NeiSlots
+                resources={recent.filter((resource) => !resourceKind || resource.kind === resourceKind).map(displayRecent)}
+                activeResource={selected}
+                onBrowse={browse}
+                hint="最近查看"
+              />
+            </div>
           </div>
         )}
         {!pickerMode &&
