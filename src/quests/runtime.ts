@@ -5,23 +5,49 @@ import { sameItem, type Inventory, type Stack } from "../inventory/model";
 import type { IndexedResource } from "../items/types";
 import { tinkersPart } from "../items/tconstruct-parts";
 import { supplementalItemIcon } from "../items/supplemental-item-icons";
+import { assembledTool } from "../recipes/tinkers/assembly";
+import displayOverrides from "./item-display-overrides.json";
 import { getQuestProgress, questUnlocked, updateQuestProgress, type QuestProgress } from "./progress";
 import type { Quest, QuestEntry, QuestItem } from "./types";
+
+const itemDisplayOverrides: Readonly<Record<string, { name: string; icon?: string } | undefined>> = displayOverrides;
+const princessSpecies: Readonly<Record<string, string | undefined>> = {
+  "forestry.speciesForest": "森林", "forestry.speciesModest": "温和", "forestry.speciesTropical": "热带",
+  "forestry.speciesWintry": "凛冬", "forestry.speciesMarshy": "沼泽", "magicbees.speciesUnusual": "非凡",
+  "magicbees.speciesSorcerous": "巫术", "magicbees.speciesMystical": "神秘",
+};
 
 export const questResource = (item: QuestItem): IndexedResource => {
   const part = tinkersPart(item.id);
   const id = part?.id ?? item.id;
+  const display = itemDisplayOverrides[id.toLowerCase()];
+  const genome = (item.nbt as { "Genome:10"?: { "Chromosomes:9"?: Record<string, { "UID0:8"?: string }> } } | undefined)
+    ?.["Genome:10"]?.["Chromosomes:9"]?.["0:10"]?.["UID0:8"];
+  const species = id === "forestry:beeprincessge" && genome ? princessSpecies[genome] : undefined;
+  const oak = id === "forestry:sapling" && genome === "forestry.treeOak";
   const fortune = questFortuneLevel(id, item.nbt);
   return {
     id,
     kind: "item",
     displayName: part?.displayName ?? item.name,
-    translatedName: part?.translatedName ?? chineseResourceName({ kind: "item", id }),
-    iconPath: item.icon ?? part?.iconPath ?? supplementalItemIcon(id),
+    translatedName: species ? `${species}公主蜂` : oak ? "橡树树苗" :
+      part?.translatedName ?? display?.name ?? chineseResourceName({ kind: "item", id }),
+    iconPath: oak ? "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/oak_sapling-7c49c7bbde39.png" :
+      display?.icon ?? item.icon ?? part?.iconPath ?? supplementalItemIcon(id),
     recipeCount: 0,
     ...(fortune ? { nbt: fortuneTag(id, fortune) } : {}),
   };
 };
+
+export function questDisplayResource(item: QuestItem): IndexedResource {
+  const resource = questResource(item);
+  const tool = (item.nbt as { "InfiTool:10"?: Record<string, unknown> } | undefined)?.["InfiTool:10"];
+  if (!tool) return resource;
+  const stats = Object.fromEntries(Object.entries(tool).map(([key, value]) => [key.split(":")[0], value]));
+  const renderResource = { ...resource, id: item.id.toLowerCase(), nbt: JSON.stringify({ InfiTool: stats }) };
+  const assembly = assembledTool(renderResource);
+  return assembly ? { ...renderResource, translatedName: `${assembly.parts[0]?.name ?? ""}${assembly.tool.name}` } : resource;
+}
 
 // RC-2's first delivery accepts vanilla log variants. Keep this compatibility scoped to logWood.
 function matches(stack: Stack, item: QuestItem, ignoreNbt = false) {

@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { BookOpen, Eye, EyeOff } from "lucide-react";
 import { Background, BaseEdge, ControlButton, Controls, Handle, Position, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
 import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
-import { canCheckQuest, huntTarget, claimQuest, completeQuest, confirmQuestReading, questCraftCount, questItemCount, questResource, supportsQuestTask } from "./runtime";
+import { canCheckQuest, huntTarget, claimQuest, completeQuest, confirmQuestReading, questCraftCount, questDisplayResource, questItemCount, questResource, supportsQuestTask } from "./runtime";
 import { questUnlocked, useQuestProgress } from "./progress";
 import { resourceLabel } from "../items/types";
 import { ResourceArt } from "../items/ResourceArt";
@@ -39,21 +39,18 @@ const labels: Record<string, string> = {
 
 function QuestNodeIcon({ item, iconPath }: { item: QuestItem; iconPath?: string }) {
   if (iconPath) return <img src={iconPath} alt="" draggable={false} />;
-  const tag = item.nbt as { "InfiTool:10"?: Record<string, unknown> } | undefined;
-  const tool = tag?.["InfiTool:10"];
-  if (!tool) return <>?</>;
-  const stats = Object.fromEntries(Object.entries(tool).map(([key, value]) => [key.split(":")[0], value]));
-  const resource = { ...questResource(item), id: item.id.toLowerCase(), nbt: JSON.stringify({ InfiTool: stats }) };
+  const resource = questDisplayResource(item);
+  if (!resource.nbt?.includes("InfiTool")) return <>?</>;
   return <span className="qb-node-tool-icon"><ResourceArt resource={resource} iconPixelSize={40} /></span>;
 }
 
 function QuestItemButton({ item, count }: { item: QuestItem; count?: number }) {
-  const resource = questResource(item);
+  const resource = questDisplayResource(item);
   const browse = (mode: "recipes" | "uses") => {
     if (item.id) openRecipeBrowser(resource, mode);
   };
   return (
-    <button type="button" className="qb-item" data-quest-tip={`${item.id} · R 配方 / U 用途`}
+    <button type="button" className="qb-item" data-quest-tip={`${resourceLabel(resource)} · R 配方 / U 用途`}
       onClick={() => browse("recipes")}
       onContextMenu={(event) => { event.preventDefault(); browse("uses"); }}
       onKeyDown={(event) => {
@@ -62,7 +59,9 @@ function QuestItemButton({ item, count }: { item: QuestItem; count?: number }) {
         event.preventDefault();
         browse(key === "r" ? "recipes" : "uses");
       }}>
-      {resource.iconPath && <img src={resource.iconPath} alt="" />}
+      {resource.nbt?.includes("InfiTool")
+        ? <ResourceArt resource={resource} iconPixelSize={22} />
+        : resource.iconPath && <img src={resource.iconPath} alt="" />}
       <span>{resourceLabel(resource)} {count === undefined ? `×${item.count}` : `${Math.min(count, item.count)} / ${item.count}`}{item.ore && <small> · {item.ore}</small>}</span>
     </button>
   );
@@ -425,7 +424,7 @@ export function QuestBook({ close, container = document.body }: { close: () => v
                       }}>
                       <option value="">选择一项奖励</option>
                       {entry.items.map((item, index) => <option key={index} value={index}>
-                        {resourceLabel(questResource(item))} ×{item.count}
+                        {resourceLabel(questDisplayResource(item))} ×{item.count}
                       </option>)}
                     </select>
                   )}

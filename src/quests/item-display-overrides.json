@@ -1,0 +1,23 @@
+{
+  "chisel:chisel@32767": { "name": "凿子", "icon": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/chisel-b91c897aebd8.png" },
+  "dreamcraft:coinchunkloadertieri": { "name": "区块加载器硬币Tier I" },
+  "forestry:beeprincessge": { "name": "公主蜂" },
+  "forestry:honeyedslice": { "name": "蜂蜜面包", "icon": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/honeyed_slice-cce424f8f3a4.png" },
+  "forestry:sapling": { "name": "林业树苗" },
+  "gregtech:gt.gregtech_fluiddisplay@89": { "name": "蒸汽" },
+  "ic2:itemarmorhazmatchestplate@64": { "name": "防化服" },
+  "ic2:itemtoolbronzepickaxe": { "name": "青铜镐", "icon": "/nei/quests/bronze-pickaxe.png" },
+  "ifu:ifu_buildingkit@32767": { "name": "寻矿魔杖", "icon": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ore_finder_wand-b032daa7c2b2.png" },
+  "lootgames:lootgamesmasterblock": { "name": "谜题大师" },
+  "minecraft:bow": { "name": "弓", "icon": "/nei/quests/bow.png" },
+  "minecraft:command_block": { "name": "命令方块" },
+  "minecraft:spawn_egg@50": { "name": "生成 苦力怕", "icon": "/nei/quests/spawn-egg-50.png" },
+  "minecraft:spawn_egg@54": { "name": "生成 僵尸", "icon": "/nei/quests/spawn-egg-54.png" },
+  "minecraft:spawn_egg@97": { "name": "生成 雪傀儡", "icon": "/nei/quests/spawn-egg-97.png" },
+  "minecraft:spawn_egg@99": { "name": "生成 铁傀儡", "icon": "/nei/quests/spawn-egg-99.png" },
+  "minecraft:spawn_egg@100": { "name": "生成 马", "icon": "/nei/quests/spawn-egg-100.png" },
+  "miscutils:itemhattinfoil": { "name": "锡箔帽", "icon": "/nei/quests/tin-foil-hat.png" },
+  "natura:berrybush@12": { "name": "树莓灌木" },
+  "openglasses:openglasses@7734": { "name": "全息眼镜" },
+  "tconstruct:creativemodifier": { "name": "创造工具强化槽" }
+}
