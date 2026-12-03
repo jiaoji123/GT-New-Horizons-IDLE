@@ -35,6 +35,7 @@ import {
 } from "../../src/original/search/text-search";
 import { chineseResourceName } from "../../src/localization/resource-names";
 import { pinyinAliases } from "../../src/localization/pinyin-search";
+import { matchesModSearch } from "../../src/localization/mod-names";
 import { buildMachineCatalog } from "../../src/factory/machines/machine-catalog";
 import { sortResourceMatches, getResourceModId } from "./resource-sort";
 import { createIconPack, ICON_PACK_DIR } from "./icon-pack";
@@ -441,8 +442,10 @@ export const localDataHandler: Connect.NextHandleFunction = (req, res, next) => 
           1,
           Math.min(2000, Math.floor(Number(url.searchParams.get("limit")) || 120)),
         );
-        const mod = input.match(/@([\w.-]+)/)?.[1]?.toLowerCase();
-        const text = input.replace(/@[\w.-]+/g, "").trim();
+        const modToken = /@([\p{L}\p{N}_.+-]+)/gu;
+        const mod = input.matchAll(modToken).next().value?.[1]?.toLowerCase();
+        const text = input.replace(modToken, "").trim();
+        const modMatches = new Map<string, boolean>();
         const chineseTerms = text.match(/\p{Script=Han}+/gu) ?? [];
         const query = parseSearchQuery(text.replace(/\p{Script=Han}+/gu, " ").trim());
         const requestedSort = url.searchParams.get("sort") || "popular";
@@ -474,7 +477,15 @@ export const localDataHandler: Connect.NextHandleFunction = (req, res, next) => 
               !data.sources[filter].has(`${r.kind}:${r.id}`)
             )
               continue;
-            if (mod && !getResourceModId(r).toLowerCase().includes(mod)) continue;
+            if (mod) {
+              const id = getResourceModId(r).toLowerCase();
+              let matchesMod = modMatches.get(id);
+              if (matchesMod === undefined) {
+                matchesMod = matchesModSearch(id, mod);
+                modMatches.set(id, matchesMod);
+              }
+              if (!matchesMod) continue;
+            }
             const score = matchSearchEntry(q, data.fields[i], options);
             if (score !== undefined)
               matches.push({

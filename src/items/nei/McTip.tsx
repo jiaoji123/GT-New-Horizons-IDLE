@@ -5,6 +5,7 @@ import "./nei.css";
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getUiScale } from "@/lib/ui-scale";
+import { modDisplayName } from "../../localization/mod-names";
 
 /**
  * Minecraft's tooltip text: the name first in white, then grey lines, the mod's name last in blue italics, the
@@ -70,52 +71,6 @@ export function McFloatingTip({ lines, x, y, targetDocument = document, zIndex }
     </div>,
     targetDocument.body,
   );
-}
-
-/** What NEI names a mod by, from the id's prefix; an unknown prefix keeps its own spelling, capitalised. */
-const MOD_NAMES: Record<string, string> = {
-  minecraft: "Minecraft",
-  gregtech: "GregTech",
-  gt: "GregTech",
-  ic2: "IndustrialCraft 2",
-  bartworks: "BartWorks",
-  miscutils: "GT++",
-  gtplusplus: "GT++",
-  dreamcraft: "GT: New Horizons",
-  newhorizonscoremod: "GT: New Horizons",
-  gtnhlanth: "GTNH: Lanthanides",
-  tectech: "TecTech",
-  goodgenerator: "Good Generator",
-  kekztech: "KekzTech",
-  ggfab: "GigaGramFab",
-  thaumcraft: "Thaumcraft",
-  forestry: "Forestry",
-  appliedenergistics2: "Applied Energistics 2",
-  biomesoplenty: "Biomes O' Plenty",
-  harvestcraft: "Pam's HarvestCraft",
-  enderio: "Ender IO",
-  thermalfoundation: "Thermal Foundation",
-  thermalexpansion: "Thermal Expansion",
-  galacticraftcore: "Galacticraft",
-  galacticraftmars: "Galacticraft Planets",
-  galaxyspace: "GalaxySpace",
-  extrautilities: "Extra Utilities",
-  botania: "Botania",
-  bloodmagic: "Blood Magic",
-  avaritia: "Avaritia",
-  tconstruct: "Tinkers' Construct",
-  lootgames: "LootGames",
-  railcraft: "Railcraft",
-  witchery: "Witchery",
-  cropsnh: "CropsNH",
-  ae2fc: "AE2 Fluid Crafting",
-  structurelib: "StructureLib",
-};
-
-export function modDisplayName(prefix: string): string {
-  const known = MOD_NAMES[prefix.toLowerCase()];
-  if (known) return known;
-  return prefix ? prefix.charAt(0).toUpperCase() + prefix.slice(1) : prefix;
 }
 
 /**
