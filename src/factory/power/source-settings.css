@@ -182,7 +182,6 @@
   pointer-events: none;
 }
 .cc-card.base-empty-card:has(> .machine-pinned-settings) > :is(.energy-bar, .machine-glance-count) { grid-row: 4; }
-.machine-pinned-settings > div { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .machine-pinned-settings .machine-settings-action { min-height: 0; }
 .machine-settings-sheet .machine-setting-control .pn-pick-arrow {
   flex: none;
@@ -205,15 +204,23 @@
   min-width: 0;
   white-space: nowrap;
 }
-.machine-coil-value img { flex: none; }
+.machine-coil-art {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
 .machine-coil-value > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .machine-settings-sheet .machine-coil-well:disabled,
 .machine-pinned-settings .machine-coil-chip:disabled { opacity: 1; cursor: default; }
-.cc-card .machine-pinned-settings :is(.pn-pick-key, .machine-settings-action) {
+.cc-card .machine-pinned-settings > :is(.pn-pick-key, .machine-settings-action) {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   width: auto;
+  flex: 0 0 auto;
   height: 18px;
   min-height: 0;
   gap: 4px;
@@ -228,12 +235,11 @@
   line-height: 16px;
   white-space: nowrap;
 }
-.cc-card .machine-pinned-settings :is(.pn-pick-key, .machine-settings-action):hover:enabled {
+.cc-card .machine-pinned-settings > :is(.pn-pick-key, .machine-settings-action):hover:enabled {
   background: #33363c;
   border-color: #4a4d55;
 }
-.cc-card .machine-pinned-settings .machine-coil-chip {
-  width: max-content;
+.cc-card .machine-pinned-settings > .machine-coil-chip {
   max-width: 100%;
   justify-content: flex-start;
   padding-left: 2px;

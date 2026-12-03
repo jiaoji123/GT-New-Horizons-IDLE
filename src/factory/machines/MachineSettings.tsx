@@ -1,5 +1,5 @@
 import { Pin } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { formatCompact } from "../../original/format-compact";
 import { resourceLabel } from "../../items/types";
@@ -30,7 +30,9 @@ export function HeatingCoilPick({ value, options, onChange, pinned }: {
     disabled={!onChange} onChange={(next) => onChange?.(next)} onStep={onChange && step} hideArrow={pinned}
     className={pinned ? "machine-coil-chip nodrag nopan" : "machine-coil-well"}
     content={<span className="machine-coil-value">
-      {art && <ResourceArt resource={art} iconPixelSize={16} showBeforeFit />}
+      <span className="machine-coil-art" aria-hidden="true">
+        {art && <ResourceArt resource={art} iconPixelSize={16} showBeforeFit />}
+      </span>
       {pinned && <span className="machine-coil-caption">加热线圈</span>}<span>{current}</span>
     </span>} />;
 }
@@ -40,7 +42,7 @@ export function PinnedMachineSettings({ controls, pins }: {
 }) {
   const pinned = controls.filter(({ id }) => pins.includes(id));
   return pinned.length ? <div className="machine-pinned-settings nodrag nopan" aria-label="已固定的机器设置">
-    {pinned.map(({ id, control, pinnedControl }) => <div key={id}>{pinnedControl ?? control}</div>)}
+    {pinned.map(({ id, control, pinnedControl }) => <Fragment key={id}>{pinnedControl ?? control}</Fragment>)}
   </div> : null;
 }
 
