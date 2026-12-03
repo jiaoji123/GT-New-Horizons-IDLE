@@ -23,9 +23,9 @@ export function neiGridFit(width: number): { columns: number; slot: number } {
   const columns = Math.max(1, Math.floor(room / NEI_SLOT_MIN));
   return { columns, slot: Math.max(NEI_SLOT_MIN, room / columns) };
 }
-function useResourcePageSize(
+export function useResourcePageSize(
   containerRef: RefObject<HTMLDivElement | null>,
-  onPageSizeChange: (pageSize: number) => void,
+  onPageSizeChange?: (pageSize: number) => void,
 ) {
   const [pageSize, setPageSize] = useState(RESOURCE_DEFAULT_PAGE_SIZE);
   const [gridColumns, setGridColumns] = useState(2);
@@ -45,7 +45,7 @@ function useResourcePageSize(
 
       setPageSize((current) => (current === nextPageSize ? current : nextPageSize));
       setGridColumns((current) => (current === nextColumns ? current : nextColumns));
-      onPageSizeChange(nextPageSize);
+      onPageSizeChange?.(nextPageSize);
     };
 
     updatePageSize();

@@ -1,7 +1,7 @@
 import { registerPerformanceGauge } from "../performance/metrics";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { NeiSearchField, NeiSlots, VirtualResourceResultList } from "./ResourceListParts";
+import { NeiSearchField, NeiSlots, useResourcePageSize, VirtualResourceResultList } from "./ResourceListParts";
 import { type IndexedResource } from "./types";
 import { loadHistory } from "./history";
 import { useStackDisplay } from "../inventory/useStackDisplay";
@@ -25,6 +25,38 @@ const cache = new Map<string, Result>();
 const RECENT_HEIGHT_KEY = "fzgtnh-base.resources.recent-height";
 const RECENT_DEFAULT_HEIGHT = 39;
 registerPerformanceGauge("资源索引缓存页（上限16）", () => cache.size);
+
+function RecentPages({ resources, activeResource, onBrowse }: Parameters<typeof NeiSlots>[0]) {
+  const grid = useRef<HTMLDivElement>(null);
+  const wheel = useRef(0);
+  const [page, setPage] = useState(0);
+  const { pageSize, gridColumns } = useResourcePageSize(grid);
+  const last = Math.max(0, Math.ceil(resources.length / pageSize) - 1);
+  const visiblePage = Math.min(page, last);
+  const newest = resources[0];
+  const newestKey = newest && `${newest.kind}:${newest.id}:${newest.nbt ?? ""}`;
+  useLayoutEffect(() => {
+    wheel.current = 0;
+    setPage(0);
+  }, [newestKey]);
+  useEffect(() => { setPage((current) => Math.min(current, last)); }, [last]);
+  return <div ref={grid} className="nei-recent nei-grid resource-recent-grid"
+    style={{ gridTemplateColumns: `repeat(${gridColumns}, var(--nei-cell, var(--nei-slot)))` }}
+    role="listbox" aria-label={`最近查看的物品，第 ${visiblePage + 1} / ${last + 1} 页`}
+    onWheel={(event) => {
+      event.stopPropagation();
+      if (!event.deltaY || !last) return;
+      if (Math.sign(event.deltaY) !== Math.sign(wheel.current)) wheel.current = 0;
+      wheel.current += event.deltaMode ? Math.sign(event.deltaY) * 80 : event.deltaY;
+      const steps = Math.trunc(wheel.current / 80);
+      if (!steps) return;
+      wheel.current -= steps * 80;
+      setPage((current) => Math.max(0, Math.min(last, current + steps)));
+    }}>
+    <NeiSlots resources={resources.slice(visiblePage * pageSize, (visiblePage + 1) * pageSize)}
+      activeResource={activeResource} onBrowse={onBrowse} hint="最近查看" />
+  </div>;
+}
 /**
  * Warms the page after the one on screen, once it has painted, so paging forward never waits on the server. A page
  * already cached is never requested twice, and a failed prefetch is silent: the page itself fetches on demand.
@@ -108,6 +140,7 @@ function ResourceIndexPaneInner({
   const [retry, setRetry] = useState(0);
   const [recent, setRecent] = useState(loadHistory);
   const displayRecent = useStackDisplay(recent.map((resource) => ({ resource, count: 1 })));
+  const recentResources = recent.filter((resource) => !resourceKind || resource.kind === resourceKind).map(displayRecent);
   const recentRef = useRef<HTMLDivElement>(null);
   const recentShelfRef = useRef<HTMLDivElement>(null);
   const [recentHeight, setRecentHeight] = useState(() => {
@@ -295,21 +328,21 @@ function ResourceIndexPaneInner({
         {error && <button onClick={() => setRetry((r) => r + 1)}>重新加载</button>}
         {result.phase === "corrected" && <p className="nei-note">包含拼写修正的匹配结果</p>}
         {result.phase === "partial" && <p className="nei-note">没有完全匹配，显示部分匹配结果</p>}
-        {recent.some((resource) => !resourceKind || resource.kind === resourceKind) && (
+        {recentResources.length > 0 && (
           <div ref={recentShelfRef} className={pickerMode ? undefined : "resource-recent-shelf"}
             style={pickerMode ? { display: "contents" } : { height: recentHeight }}>
             {!pickerMode && <PanelHandle edge="top" label="最近查看区域高度"
               getWidth={() => recentShelfRef.current?.offsetHeight ?? recentHeight}
               getLimits={recentLimits} onDrag={resizeRecent} onCommit={saveRecentHeight}
               onReset={() => saveRecentHeight(RECENT_DEFAULT_HEIGHT)} />}
-            <div ref={recentRef} className="nei-recent" role="listbox" aria-label="最近查看的物品">
+            {pickerMode ? <div ref={recentRef} className="nei-recent" role="listbox" aria-label="最近查看的物品">
               <NeiSlots
-                resources={recent.filter((resource) => !resourceKind || resource.kind === resourceKind).map(displayRecent)}
+                resources={recentResources}
                 activeResource={selected}
                 onBrowse={browse}
                 hint="最近查看"
               />
-            </div>
+            </div> : <RecentPages resources={recentResources} activeResource={selected} onBrowse={browse} />}
           </div>
         )}
         {!pickerMode &&

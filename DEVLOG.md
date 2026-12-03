@@ -1,5 +1,7 @@
 # DEVLOG
 
+- ResourceIndexPane 的最近查看区复用 ResourceListParts 的网格测量并按实际行列切页，resources.css 对齐上方网格且隐藏滚动条。区内滚轮独立翻页，新记录回到首页。无存档变化。Git 差异检查通过，缩放、改宽、翻页待手验。提交见本条所在版本。
+
 - ResourceIndexPane 和 resources.css 支持最近查看区域多行滚动、最高半面板及浏览器高度记忆。PanelHandle 和配套样式复用现有分隔线交互，新增顶部拖动方向。仅新增本地界面偏好，无存档变化。Git 差异检查通过，拖动、重载与滚动待手验。提交见本条所在版本。
 
 - 核对前四章 1,834 个物品引用并列出显示清单。runtime 与 item-display-overrides 补名称、五种刷怪蛋及其他缺图；QuestBook 复用匠魂 NBT 渲染。核对图标包与本地 JAR，确认目标匠魂工具图层齐全。无任务 ID 或存档格式变化。Git 差异检查通过，游戏内待手验。提交见本条所在版本。
