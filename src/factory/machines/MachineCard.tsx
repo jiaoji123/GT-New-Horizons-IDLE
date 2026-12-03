@@ -742,7 +742,8 @@ const ProductionCard = memo(function ProductionCard({
         onClick={() => {
           if (guest) guest({ type: "nonrecipe-toggle", id, paused: !paused });
           else updateNodeData(id, { nonRecipePaused: !paused, powerShutdown: undefined });
-        }}>{paused ? "开启机器" : "关闭机器"}</button> });
+        }}><span className="machine-action-full">{paused ? "开启机器" : "关闭机器"}</span>
+        <span className="machine-action-value">{paused ? "开启" : "关闭"}</span></button> });
     }
     if (!aeMode && !furnaceMachine && !nonRecipe && profile?.recipeMaps.length) {
       controls.push({ id: "unique-inputs", label: "输入去重", control: <button type="button" className="machine-settings-action"
@@ -753,7 +754,8 @@ const ProductionCard = memo(function ProductionCard({
           const enabled = !current.data.uniqueItemInputs;
           if (guest) guest({ type: "machine-unique-inputs", id, enabled });
           else updateNodeData(id, { uniqueItemInputs: enabled });
-        }}>输入去重 · {data.uniqueItemInputs ? "开启" : "关闭"}</button> });
+        }}><span className="machine-action-full">输入去重 · {data.uniqueItemInputs ? "开启" : "关闭"}</span>
+        <span className="machine-action-value">{data.uniqueItemInputs ? "开启" : "关闭"}</span></button> });
     }
     if (!aeMode) {
       for (const [side, label] of [["inputs", "清空输入"], ["outputs", "清空输出"]] as const) {
@@ -763,19 +765,21 @@ const ProductionCard = memo(function ProductionCard({
             const current = getNode(id);
             const next = current && clearMachineSideCache(current.data, side);
             if (next) updateNodeData(id, next);
-          }}>{label}</button> });
+          }}><span className="machine-action-full">{label}</span><span className="machine-action-value">清空</span></button> });
       }
     }
     if (!furnaceMachine && !aeMode && !nonRecipe && profile?.recipeMaps.length && !data.sharedRecipes && !data.aePatterns?.installed) {
       controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
         className="machine-settings-action" aria-pressed={!!automatic}
-        onClick={() => setRecipeMode(!automatic)}>自动配方 · {automatic ? "开启" : "关闭"}</button> });
+        onClick={() => setRecipeMode(!automatic)}><span className="machine-action-full">自动配方 · {automatic ? "开启" : "关闭"}</span>
+        <span className="machine-action-value">{automatic ? "开启" : "关闭"}</span></button> });
 
     }
     if (furnaceMachine) {
       if (!aeMode) controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
         className="machine-settings-action" aria-pressed={!!furnace.autoRecipe}
-        onClick={() => setRecipeMode(!furnace.autoRecipe)}>自动配方 · {furnace.autoRecipe ? "开启" : "关闭"}</button> });
+        onClick={() => setRecipeMode(!furnace.autoRecipe)}><span className="machine-action-full">自动配方 · {furnace.autoRecipe ? "开启" : "关闭"}</span>
+        <span className="machine-action-value">{furnace.autoRecipe ? "开启" : "关闭"}</span></button> });
       controls.push({ id: "fuel", label: "燃料", control: <ModPick nested searchable value={furnace.fuelId ?? ""} label="熔炉燃料"
         options={[{ value: "", label: "自动接受燃料" }, ...furnaceFuelIds.map((fuelId) => ({
           value: fuelId, label: chineseResourceName({ id: fuelId, kind: "item" }) ?? fuelId,
@@ -788,7 +792,7 @@ const ProductionCard = memo(function ProductionCard({
           if (!current) return;
           const stored = productionEnergy(current.data);
           if (stored.stored > 0) updateNodeData(id, { energy: { ...stored, stored: 0 } });
-        }}>清空电量</button> });
+        }}><span className="machine-action-full">清空电量</span><span className="machine-action-value">清空</span></button> });
     }
   }
   const togglePin = (setting: MachineSettingId) => {

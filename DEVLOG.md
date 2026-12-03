@@ -1,5 +1,7 @@
 # DEVLOG
 
+- MachineSettings 和 source-settings.css 将置顶线圈放回电量条下方的独立行，修整图标尺寸与按钮边框；MachineCard 让普通设置沿用线圈的图钉、名称、控件布局，置顶操作保留完整名称。无存档变化。Git 差异检查通过，画布和菜单效果待手验。提交见本条所在版本。
+
 - MachineSettings 按原项目补齐工业高炉公式及理论耗电小数，配方速率和物品产率分别显示。MachineCard、ModPick 与 source-settings.css 接入线圈图标、独立名称、置顶小标签及 DEBUG 快捷切换。无存档迁移。已核对截图算式及 Git 差异，菜单和卡面待游戏内手验。提交见本条所在版本。
 
 - 工业高炉公式对照原项目 working-lines.ts 和 heat.ts，复用现有求解器显示温差、耗电倍率、超频和产物速率。runtime 同步炉温判定；MachineCard 加入当前线圈只读显示及 DEBUG 下拉，线圈选项复用搭建资料。沿用存档字段，无迁移。Git 差异检查通过，炉温不足、折扣、线圈更换及存档重载待游戏内手验。提交见本条所在版本。

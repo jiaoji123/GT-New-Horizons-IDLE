@@ -30,7 +30,7 @@ export function HeatingCoilPick({ value, options, onChange, pinned }: {
     disabled={!onChange} onChange={(next) => onChange?.(next)} onStep={onChange && step} hideArrow={pinned}
     className={pinned ? "machine-coil-chip nodrag nopan" : "machine-coil-well"}
     content={<span className="machine-coil-value">
-      {art && <ResourceArt resource={art} iconPixelSize={pinned ? 18 : 16} showBeforeFit />}
+      {art && <ResourceArt resource={art} iconPixelSize={16} showBeforeFit />}
       {pinned && <span className="machine-coil-caption">加热线圈</span>}<span>{current}</span>
     </span>} />;
 }
@@ -163,7 +163,7 @@ export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, co
             title={(pins.includes(id) ? "取消固定" : "固定到卡片")} onClick={() => togglePin(id)}>
             <Pin size={13} aria-hidden />
           </button>
-          {id === "heating-coil" && <span className="machine-coil-label">{label}</span>}
+          <span className="machine-setting-label">{label}</span>
           {control}
         </div>)}
         {!controls.length && <p className="machine-settings-empty">此机器没有可调整的设置。</p>}

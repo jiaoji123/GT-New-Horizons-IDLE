@@ -116,7 +116,8 @@
 .machine-settings-action:disabled { opacity: .5; }
 
 .machine-setting-control {
-  display: flex;
+  display: grid;
+  grid-template-columns: 21px minmax(0, 1fr) minmax(0, 122px);
   align-items: center;
   gap: 6px;
   padding: 2px 9px;
@@ -171,7 +172,16 @@
   flex: none;
   border-top-color: #9a9ca4;
 }
-.machine-coil-label { flex: none; }
+.machine-setting-label { min-width: 0; }
+.machine-settings-sheet .machine-setting-pin { grid-column: 1; }
+.machine-settings-sheet .machine-setting-control .machine-action-full,
+.machine-pinned-settings .machine-action-value { display: none; }
+.machine-settings-sheet .machine-setting-control .pn-pick-key > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .machine-coil-value {
   display: inline-flex;
   align-items: center;
@@ -181,24 +191,23 @@
 }
 .machine-coil-value img { flex: none; }
 .machine-coil-value > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.machine-settings-sheet .machine-setting-control .machine-coil-well { width: 122px; }
 .machine-settings-sheet .machine-coil-well:disabled,
 .machine-pinned-settings .machine-coil-chip:disabled { opacity: 1; cursor: default; }
 .machine-pinned-settings:has(.machine-coil-chip) {
-  grid-row: 3;
-  border-top: 1px solid var(--cc-hair);
+  padding-top: 4px;
 }
-.cc:has(> .machine-pinned-settings .machine-coil-chip) > .energy-bar { grid-row: 4; }
 .machine-pinned-settings .machine-coil-chip {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  height: 18px;
+  width: auto;
+  height: 20px;
   min-height: 0;
   padding: 0 5px 0 2px;
   border: 1px solid var(--cc-edge);
   border-radius: 0;
   background: #2a2c31;
+  box-shadow: none;
   color: var(--cc-ink);
   font-size: 8px;
   font-weight: normal;
