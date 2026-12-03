@@ -364,7 +364,7 @@ function BrowserWindow() {
   );
   const requestKey = JSON.stringify([
     clausesKey,
-    debounced,
+    query.recipeId ? "" : debounced,
     query.maxTier,
     recipeMap,
     ordinaryPage,
@@ -388,7 +388,7 @@ function BrowserWindow() {
     setError("");
     const params = new URLSearchParams({
       clauses: clausesKey,
-      query: debounced,
+      query: query.recipeId ? "" : debounced,
       maxTier: query.maxTier,
       map: recipeMap || "",
       offset: String(ordinaryPage * PAGE_SIZE),
@@ -419,7 +419,7 @@ function BrowserWindow() {
             `/api/recipes?${next}`,
             JSON.stringify([
               clausesKey,
-              debounced,
+              query.recipeId ? "" : debounced,
               query.maxTier,
               recipeMap,
               ordinaryPage + 1,
@@ -523,7 +523,7 @@ function BrowserWindow() {
         }
         if (!event.ctrlKey && (key === "r" || key === "u")) {
           event.preventDefault();
-          if (bookmark.recipe && key === "r") openBookmarkedRecipe(bookmark.recipe.id, bookmark.recipe.map);
+          if (bookmark.recipe && key === "r") openBookmarkedRecipe(bookmark.recipe.id, bookmark.recipe.map, bookmark.resource);
           else browse({ ...bookmark.resource, amount: 1 }, key === "r" ? "recipes" : "uses");
           return;
         }
@@ -532,7 +532,8 @@ function BrowserWindow() {
         event.preventDefault();
         const target = hover.current;
         const recipe = event.shiftKey ? hoveredRecipe.current : undefined;
-        const output = recipe?.outputs.find((item) => slotKey(item) === slotKey(target)) ?? recipe?.outputs[0];
+        const output = recipe?.outputs.find((item) => slotKey(item) === slotKey(target) && item.nbt === target.nbt) ?? recipe?.outputs[0];
+        if (event.shiftKey && !output) return;
         const resource = output ?? target;
         setBookmark(resource, recipe, recipe && withCount ? resource.amount : undefined);
         return;

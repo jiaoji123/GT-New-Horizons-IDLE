@@ -261,7 +261,9 @@ export async function handleRecipeRequest(
   }
   const exactIndex = exactRecipe ? lookup.recipeIds.indexOf(exactRecipe) : -1;
   let candidates = exactRecipe ? new Set<number>(exactIndex < 0 ? [] : [exactIndex]) : undefined;
-  for (const role of ["takes", "makes"] as const) {
+  // A bookmark's output clause is displayed in the stencil. The recipe ID performs the lookup.
+  const lookupRoles = exactRecipe ? [] : (["takes", "makes"] as const);
+  for (const role of lookupRoles) {
     const side = clauses.filter((c) => c.role === role);
     if (!side.length) continue;
     const op = role === "takes" ? takesOp : makesOp;
@@ -310,7 +312,7 @@ export async function handleRecipeRequest(
   const powerMatches =
     !automatic && !workbench && (clauses.length || text || requested === GENERATORS_MAP)
       ? powerRecipes.filter((recipe) =>
-          (!exactRecipe || recipe.id === exactRecipe) && powerRecipeMatches(recipe, clauses, takesOp, makesOp, text, max),
+          exactRecipe ? recipe.id === exactRecipe : powerRecipeMatches(recipe, clauses, takesOp, makesOp, text, max),
         )
       : [];
   const restrictedMaps = workbench ? ["Shaped Crafting", "Shapeless Crafting"] :

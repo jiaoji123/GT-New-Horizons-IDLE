@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 分组右键删除直接生效，最后一组仍保留。BookmarkPane 和 RecipeBrowser 的配方书签通过 browser-state 恢复精确配方与产出标记，recipes-api 按 ID 查找，LookupRow 在悬停时持续同步配方上下文。Shift+A 缺少配方时不会新增物品书签。无存档迁移，旧物品书签需重新收藏以绑定配方。Git 差异检查通过，游戏内待手验。提交见本条所在版本。
+
 - 调整配方书签。RecipeBrowser 将开关移至关闭按钮左侧，BookmarkPane 和 recipes.css 提供编号分组、悬停名称、滚轮翻页、右键管理及九列可调宽度。bookmarks.ts 继续读取原书签记录并补充默认分组和宽度，设为默认会在下次打开配方选择器时选中。游戏存档格式未变。Git 差异检查通过，界面和交互待手验。提交见本条所在版本。
 
 - 新增配方选择器左侧书签栏。BookmarkPane 与 bookmarks.ts 管理物品、配方、数量、分组和拖动；RecipeBrowser 与资源索引接入 NEI 快捷键，recipes-api 支持按 ID 定位。复用浏览器本地设置，无存档迁移。补写书签合成树、按存档保存和提取材料待办。Git 差异检查通过，界面、快捷键和定位待手验。提交见本条所在版本。

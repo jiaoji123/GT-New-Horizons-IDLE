@@ -57,7 +57,7 @@ export function BookmarkPane({ onBrowse, onHover }: {
   const leave = () => { setTip(undefined); onHover(undefined); };
   const preview = (entry: Bookmark) => {
     leave();
-    if (entry.recipe) openBookmarkedRecipe(entry.recipe.id, entry.recipe.map);
+    if (entry.recipe) openBookmarkedRecipe(entry.recipe.id, entry.recipe.map, entry.resource);
     else onBrowse(entry.resource, "recipes");
   };
 
@@ -115,9 +115,7 @@ export function BookmarkPane({ onBrowse, onHover }: {
           if (window.confirm(`清空「${menuGroup.name}」内的全部书签？`)) clearBookmarkGroup(menuGroup.id);
         } },
         { label: "替换为默认分组", disabled: menuGroup.id === defaultGroup, onSelect: () => setDefaultBookmarkGroup(menuGroup.id) },
-        { label: "删除分组", tone: "red", disabled: groups.length === 1, onSelect: () => {
-          if (window.confirm(`删除「${menuGroup.name}」及其中的全部书签？`)) deleteBookmarkGroup(menuGroup.id);
-        } },
+        { label: "删除分组", tone: "red", disabled: groups.length === 1, onSelect: () => deleteBookmarkGroup(menuGroup.id) },
       ]} />}
     {draft !== undefined && <form className="recipe-bookmark-new" onSubmit={(event) => {
       event.preventDefault();

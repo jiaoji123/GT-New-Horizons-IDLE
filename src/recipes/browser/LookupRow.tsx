@@ -201,13 +201,14 @@ export function LookupRow({
         hoveredRef.current = true;
         onHoverSlot(resource);
       }}
-      onMouseMove={(event) =>
+      onMouseMove={(event) => {
+        onHoverSlot(resource);
         setHover(
           event.buttons === 0 && !isWiringConnection()
             ? { x: event.clientX, y: event.clientY }
             : undefined,
-        )
-      }
+        );
+      }}
       onMouseLeave={() => {
         hoveredRef.current = false;
         setHover(undefined);

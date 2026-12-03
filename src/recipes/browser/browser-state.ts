@@ -45,8 +45,9 @@ export function useRecipeBrowser() {
 }
 export const isRecipeBrowserOpen = () => state.open;
 
-export function openBookmarkedRecipe(recipeId: string, map: string) {
-  state = { ...state, query: { ...empty, recipeId, map, preferWorkbench: state.query.preferWorkbench },
+export function openBookmarkedRecipe(recipeId: string, map: string, resource: IndexedResource) {
+  state = { ...state, query: { ...empty, recipeId, map, clauses: [{ ...resource, role: "makes" }],
+    preferWorkbench: state.query.preferWorkbench },
     back: [...state.back, state.query].slice(-60), forward: [] };
   publish();
 }
