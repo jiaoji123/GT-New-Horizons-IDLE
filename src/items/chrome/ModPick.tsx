@@ -2,7 +2,8 @@
 
 import "./mod-panel.css";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import { wheelChangesValues } from "../../original/device-settings";
 import { ChromeMenu, chromeAnchorOf, MENU_ANCHOR_ATTR, type ChromeAnchor } from "./ChromeMenu";
 
 /**
@@ -18,6 +19,10 @@ export function ModPick<T extends string>({
   searchable = false,
   nested = false,
   disabled = false,
+  className,
+  content,
+  hideArrow = false,
+  onStep,
 }: {
   value: T;
   options: ReadonlyArray<{ value: T; label: string }>;
@@ -29,6 +34,10 @@ export function ModPick<T extends string>({
   searchable?: boolean;
   nested?: boolean;
   disabled?: boolean;
+  className?: string;
+  content?: ReactNode;
+  hideArrow?: boolean;
+  onStep?: (direction: -1 | 1) => void;
 }) {
   const [anchor, setAnchor] = useState<ChromeAnchor>();
   const close = useCallback(() => setAnchor(undefined), []);
@@ -38,7 +47,8 @@ export function ModPick<T extends string>({
       <button
         type="button"
         disabled={disabled}
-        className="pn-pick-key"
+        className={["pn-pick-key", className, onStep && "nowheel"].filter(Boolean).join(" ")}
+        data-wheel-value={onStep ? "" : undefined}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={anchor !== undefined}
@@ -49,9 +59,15 @@ export function ModPick<T extends string>({
           const next = chromeAnchorOf(event.currentTarget);
           setAnchor((open) => (open ? undefined : next));
         }}
+        onContextMenu={onStep && ((event) => { event.preventDefault(); event.stopPropagation(); onStep(-1); })}
+        onWheel={onStep && ((event) => {
+          if (!event.deltaY || !wheelChangesValues()) return;
+          event.stopPropagation();
+          onStep(event.deltaY < 0 ? 1 : -1);
+        })}
       >
-        <span>{current?.label ?? value}</span>
-        <span className="pn-pick-arrow" aria-hidden />
+        {content ?? <span>{current?.label ?? value}</span>}
+        {!hideArrow && <span className="pn-pick-arrow" aria-hidden />}
       </button>
       {anchor && !disabled ? (
         <ChromeMenu

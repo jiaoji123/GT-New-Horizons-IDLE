@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { formatCompact } from "../../original/format-compact";
 import { resourceLabel } from "../../items/types";
+import { ResourceArt } from "../../items/ResourceArt";
+import { ModPick } from "../../items/chrome/ModPick";
+import { useMachinePicture } from "./useMachinePicture";
 import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
 import { electricMachineDefinition, electricRecipeStats, TIER_NAMES, VOLTAGES, type EnergyState } from "../energy/model";
 import { electricRoundPreview } from "../energy/runtime";
@@ -11,20 +14,39 @@ import type { MachineSettingId } from "./machine-setting-pins";
 import type { MachineRecipeState } from "./machine-recipes";
 import "../power/source-settings.css";
 
-export type MachineSetting = { id: MachineSettingId; label: string; control: ReactNode };
+export type MachineSetting = { id: MachineSettingId; label: string; control: ReactNode; pinnedControl?: ReactNode };
+
+export function HeatingCoilPick({ value, options, onChange, pinned }: {
+  value: string; options: { value: string; label: string }[]; onChange?: (value: string) => void; pinned?: boolean;
+}) {
+  const art = useMachinePicture(value || null);
+  const current = options.find((option) => option.value === value)?.label ?? "线圈未记录";
+  const step = (direction: -1 | 1) => {
+    const index = options.findIndex((option) => option.value === value);
+    const next = options[index + direction];
+    if (next) onChange?.(next.value);
+  };
+  return <ModPick nested={!pinned} label="加热线圈" title={`加热线圈 · ${current}`} value={value} options={options}
+    disabled={!onChange} onChange={(next) => onChange?.(next)} onStep={onChange && step} hideArrow={pinned}
+    className={pinned ? "machine-coil-chip nodrag nopan" : "machine-coil-well"}
+    content={<span className="machine-coil-value">
+      {art && <ResourceArt resource={art} iconPixelSize={pinned ? 18 : 16} showBeforeFit />}
+      {pinned && <span className="machine-coil-caption">加热线圈</span>}<span>{current}</span>
+    </span>} />;
+}
 
 export function PinnedMachineSettings({ controls, pins }: {
   controls: MachineSetting[]; pins: MachineSettingId[];
 }) {
   const pinned = controls.filter(({ id }) => pins.includes(id));
   return pinned.length ? <div className="machine-pinned-settings nodrag nopan" aria-label="已固定的机器设置">
-    {pinned.map(({ id, control }) => <div key={id}>{control}</div>)}
+    {pinned.map(({ id, control, pinnedControl }) => <div key={id}>{pinnedControl ?? control}</div>)}
   </div> : null;
 }
 
 const number = (value: number) => value.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
 
-type Formula = { label: string; math?: ReactNode; result: ReactNode };
+type Formula = { label: string; math?: ReactNode; result: ReactNode; tone?: "good" | "bad" };
 function outputRates(runtime: MachineRecipeState, batchesPerSecond: number): Formula {
   const outputs = runtime.recipe.outputs.filter((output) => output.kind === "item" || output.kind === "fluid");
   return { label: "理论产物速率", result: outputs.length ? outputs.map((output, index) =>
@@ -57,40 +79,46 @@ function formulas(runtime: MachineRecipeState | undefined, energy: EnergyState |
   if (!(base.eut > 0 && base.durationTicks > 0)) return rows;
   // Report the configured capability of one machine even when its current buffer is empty.
   const supply = carryRuleStructure(energy, { ...energy, stored: Infinity });
-  const { batches, round } = electricRoundPreview(idle, supply, itemId, coilId);
   const initial = originalMachineRun(runtime.recipe, supply, itemId, coilId);
   if (initial?.blast) {
-    const parallel = Math.min(Math.max(1, batches), Math.max(1, initial.structural));
-    const source = originalMachineRun(runtime.recipe, supply, itemId, coilId, parallel) ?? initial;
+    const { report, stats } = initial;
+    const parallel = Math.max(1, report.parallels);
     const { coilHeat, voltageBonus, heatDiscount, eutMultiplier, durationMultiplier, baseEut, baseTicks } = initial.blast;
     const required = blastHeatRequired(runtime.recipe, itemId) ?? 0;
     const heat = coilHeat + voltageBonus;
     const excess = heat - required;
     if (initial.report.poolEuT !== pool) rows[0] = { label: "供电", result: number(initial.report.poolEuT) + " EU/t" };
-    rows.push({ label: "炉温", math: <>{number(coilHeat)} + {number(voltageBonus)} − {number(required)}</>,
+    rows.push({ label: "炉温", math: <><em className="machine-formula-coil">{number(coilHeat)}</em> + 100 × {number(voltageBonus / 100)} − {number(required)}</>,
+      tone: excess < 0 ? "bad" : "good",
       result: excess < 0 ? `不足 ${number(-excess)} K` : `富余 ${number(excess)} K` });
-    if (excess < 0 || !batches) return [...rows, outputRates(runtime, 0)];
     const discount = eutMultiplier * heatDiscount;
     if (discount !== 1) rows.push({ label: "耗电倍率", math: <>{eutMultiplier !== 1 && <>{number(eutMultiplier)} × </>}
       0.95<sup>{Math.floor(excess / 900)}</sup></>, result: number(discount * 100) + "%" });
-    const perfect = source.stats.perfectOverclockSteps;
-    const normal = source.stats.overclockSteps - perfect;
+    if (initial.structural > 1 || parallel > 1) rows.push({ label: "并行",
+      math: <>min（{number(initial.structural)}，向下取整（{number(report.poolEuT)} / {number(report.singleDrawEuT)}））</>,
+      result: number(parallel) });
+    const perfect = stats.perfectOverclockSteps;
+    const normal = stats.overclockSteps - perfect;
     const drawFloor = Math.max(32, Math.ceil(baseEut * discount * parallel));
+    const ticks = stats.durationTicks >= 1 ? `${number(stats.durationTicks)} t` : `1/${Math.round(1 / stats.durationTicks)} t`;
+    const capable = excess >= 0 && report.state === "ok";
+    const recipeRate = capable ? parallel * 20 / stats.durationTicks : 0;
     return [...rows,
-      { label: "超频", math: Math.floor(Math.log(initial.report.poolEuT / drawFloor) / Math.log(4)) === source.stats.overclockSteps
-        ? <>向下取整（log<sub>4</sub>（{number(initial.report.poolEuT)} / {number(drawFloor)}））</> : undefined,
-        result: number(source.stats.overclockSteps) + (perfect ? `（${perfect} 次完美超频）` : "") },
-      { label: "耗时", math: <>{number(baseTicks)}{perfect > 0 && <> / {source.stats.perfectSpeedFactor}<sup>{perfect}</sup></>}
-        {normal > 0 && <> / 2<sup>{normal}</sup></>}{durationMultiplier !== 1 && <> × {number(durationMultiplier)}</>}</>,
-        result: number(round.durationTicks) + " t" },
-      { label: "耗电", math: <>{number(baseEut)}{discount !== 1 && <> × {number(discount)}</>}
-        {perfect > 0 && <> × {source.stats.perfectEuFactor}<sup>{perfect}</sup></>}
-        {normal > 0 && <> × 4<sup>{normal}</sup></>}{batches > 1 && <> × {number(batches)}</>}
-        {source.stats.durationTicks < 1 && <> × {number(source.stats.durationTicks)}</>}</>,
-        result: number(round.eut) + " EU/t" },
-      outputRates(runtime, batches * 20 / round.durationTicks),
+      { label: "超频", math: <>向下取整（log<sub>4</sub>（{number(report.poolEuT)} / {number(drawFloor)}））</>,
+        result: stats.overclockSteps ? number(stats.overclockSteps) + (perfect ? `（${perfect} 次完美超频）` : "") : "无" },
+      { label: "耗时", math: stats.overclockSteps > 0 || durationMultiplier !== 1 ? <>{number(baseTicks)}
+        {perfect > 0 && <> / {stats.perfectSpeedFactor}<sup>{perfect}</sup></>}
+        {normal > 0 && <> / 2<sup>{normal}</sup></>}{durationMultiplier !== 1 && <> × {number(durationMultiplier)}</>}</> : undefined,
+        result: ticks },
+      { label: "耗电", math: <>{number(baseEut)}{discount !== 1 && <> × {discount.toLocaleString("zh-CN", { maximumFractionDigits: 3 })}</>}
+        {perfect > 0 && <> × {stats.perfectEuFactor}<sup>{perfect}</sup></>}
+        {normal > 0 && <> × 4<sup>{normal}</sup></>}{parallel > 1 && <> × {number(parallel)}</>}</>,
+        result: number(report.drawEuT) + " EU/t", tone: capable ? undefined : "bad" },
+      { label: "配方速率", math: capable ? <>{number(parallel)} × 20 / {ticks}</> : undefined, result: formatCompact(recipeRate) + " 次/秒" },
+      outputRates(runtime, recipeRate),
     ];
   }
+  const { batches, round } = electricRoundPreview(idle, supply, itemId, coilId);
   const parallel = Math.max(1, batches);
   const source = originalMachineRun(runtime.recipe, supply, itemId, coilId, parallel);
   const perfect = round.heatOverclocks, normal = Math.max(0, round.overclocks - perfect);
@@ -123,17 +151,19 @@ export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, co
   controls: MachineSetting[]; pins: MachineSettingId[]; togglePin: (id: MachineSettingId) => void; message?: string;
 }) {
   const rows = formulas(runtime, energy, itemId, inputAmps, coilId);
-  return <MenuPortal anchor={anchor} width={600} maxHeight={360} label="机器设置" onClose={onClose}
+  const hasCoil = controls.some(({ id }) => id === "heating-coil");
+  return <MenuPortal anchor={anchor} width={hasCoil ? 813 : 600} maxHeight={360} label="机器设置" onClose={onClose}
     className="source-settings machine-settings-sheet" keepOpenOn="[data-cm-child]">
     <div className="source-setting-columns">
       <section className="source-setting-column">
         <h3>设置</h3>
-        {controls.map(({ id, label, control }) => <div className="machine-setting-control" key={id}>
+        {controls.map(({ id, label, control }) => <div className="machine-setting-control" data-setting={id} key={id}>
           <button className="machine-setting-pin" type="button" aria-pressed={pins.includes(id)}
             aria-label={(pins.includes(id) ? "取消固定" : "固定") + label}
             title={(pins.includes(id) ? "取消固定" : "固定到卡片")} onClick={() => togglePin(id)}>
             <Pin size={13} aria-hidden />
           </button>
+          {id === "heating-coil" && <span className="machine-coil-label">{label}</span>}
           {control}
         </div>)}
         {!controls.length && <p className="machine-settings-empty">此机器没有可调整的设置。</p>}
@@ -141,11 +171,12 @@ export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, co
       </section>
       <section className="source-setting-column">
         <h3>计算公式</h3>
-        {rows.map(({ label, math, result }) => <div className="source-setting-fact" key={label}>
-          <span>{label}</span><span>{math && <>{math} <strong>= </strong></>}<strong>{result}</strong></span>
+        {rows.map(({ label, math, result, tone }) => <div className="source-setting-fact" key={label}>
+          <span>{label}</span><span>{math && <>{math} <strong data-tone={tone}>= </strong></>}<strong data-tone={tone}>{result}</strong></span>
         </div>)}
         {!runtime && <p className="machine-settings-empty">选择配方后显示加工公式。</p>}
       </section>
     </div>
+    {hasCoil && <div className="machine-coil-footer">固定的设置会显示在卡片上。DEBUG 模式下可点击展开选项，右击或滚轮切换。</div>}
   </MenuPortal>;
 }

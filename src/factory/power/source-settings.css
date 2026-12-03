@@ -171,3 +171,42 @@
   flex: none;
   border-top-color: #9a9ca4;
 }
+.machine-coil-label { flex: none; }
+.machine-coil-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.machine-coil-value img { flex: none; }
+.machine-coil-value > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.machine-settings-sheet .machine-setting-control .machine-coil-well { width: 122px; }
+.machine-settings-sheet .machine-coil-well:disabled,
+.machine-pinned-settings .machine-coil-chip:disabled { opacity: 1; cursor: default; }
+.machine-pinned-settings:has(.machine-coil-chip) {
+  grid-row: 3;
+  border-top: 1px solid var(--cc-hair);
+}
+.cc:has(> .machine-pinned-settings .machine-coil-chip) > .energy-bar { grid-row: 4; }
+.machine-pinned-settings .machine-coil-chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 18px;
+  min-height: 0;
+  padding: 0 5px 0 2px;
+  border: 1px solid var(--cc-edge);
+  border-radius: 0;
+  background: #2a2c31;
+  color: var(--cc-ink);
+  font-size: 8px;
+  font-weight: normal;
+  line-height: 16px;
+}
+.machine-pinned-settings .machine-coil-chip:hover:enabled { background: #33363c; border-color: #4a4d55; }
+.machine-coil-caption { color: var(--cc-muted); }
+.machine-settings-sheet .source-setting-fact .machine-formula-coil { color: #e0904a; }
+.machine-settings-sheet .source-setting-fact [data-tone="good"] { color: #7fd94a; }
+.machine-settings-sheet .source-setting-fact [data-tone="bad"] { color: #e06060; }
+.machine-coil-footer { padding: 5px 13px; border-top: 1px solid #2c2e34; color: #8a8d96; }

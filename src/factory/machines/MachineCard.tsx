@@ -11,7 +11,7 @@ import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo,
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
 import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
-import { MachineSettings, PinnedMachineSettings, type MachineSetting } from "./MachineSettings";
+import { HeatingCoilPick, MachineSettings, PinnedMachineSettings, type MachineSetting } from "./MachineSettings";
 import type { MachineSettingId } from "./machine-setting-pins";
 import { SourceSettings } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
@@ -722,18 +722,18 @@ const ProductionCard = memo(function ProductionCard({
       const part = constructionParts(EBF_ITEM)?.find((entry) => isBlastCoil(entry.id));
       if (part?.options) {
         const selected = data.blastCoilId ?? data.installedStructure?.[part.id] ?? "";
-        controls.push({ id: "heating-coil", label: "加热线圈", control: <ModPick nested label="加热线圈"
-          value={selected} disabled={!canTunePower} options={[
-            ...(selected ? [] : [{ value: "", label: "线圈未记录" }]),
-            ...part.options.filter((option) => isBlastCoil(option.id)).sort((a, b) =>
+        const options = part.options.filter((option) => isBlastCoil(option.id)).sort((a, b) =>
               (blastHeatAvailable(EBF_ITEM, a.id, 2) ?? 0) - (blastHeatAvailable(EBF_ITEM, b.id, 2) ?? 0))
-              .map((option) => ({ value: option.id, label: option.label })),
-          ]} onChange={(value) => {
+              .map((option) => ({ value: option.id, label: option.label.replace(/线圈方块$/, "") }));
+        const change = canTunePower ? (value: string) => {
             const current = getNode(id);
             if (!canTunePower || !isBlastCoil(value) || !current || current.data.machineItemId !== EBF_ITEM || current.data.pendingConstruction) return;
             updateNodeData(id, { blastCoilId: value,
               installedStructure: { ...current.data.installedStructure, [part.id]: value } });
-          }} /> });
+        } : undefined;
+        controls.push({ id: "heating-coil", label: "加热线圈",
+          control: <HeatingCoilPick value={selected} options={options} onChange={change} />,
+          pinnedControl: <HeatingCoilPick value={selected} options={options} onChange={change} pinned /> });
       }
     }
     if (electric) {
