@@ -43,6 +43,13 @@ export function useRecipeBrowser() {
     () => state,
   );
 }
+export const isRecipeBrowserOpen = () => state.open;
+
+export function openBookmarkedRecipe(recipeId: string, map: string) {
+  state = { ...state, query: { ...empty, recipeId, map, preferWorkbench: state.query.preferWorkbench },
+    back: [...state.back, state.query].slice(-60), forward: [] };
+  publish();
+}
 export function isRecipeResourceGroup(resource: IndexedResource) {
   return resource.wildcardMetadata || resource.id.endsWith("@32767") ||
     resource.id.startsWith("choice:") || resource.id.startsWith("oredict:");
@@ -121,7 +128,7 @@ export function openWorkbenchRecipeBrowser(craftingStation?: string) {
   publish();
 }
 export function patchBrowserQuery(patch: Partial<BrowserQuery>) {
-  state = { ...state, query: { ...state.query, page: 0, ...patch } };
+  state = { ...state, query: { ...state.query, recipeId: undefined, page: 0, ...patch } };
   publish();
 }
 export function browseAllInRecipeMap(map: string) {

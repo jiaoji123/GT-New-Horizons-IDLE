@@ -13,7 +13,9 @@ import { normalizeConnection, readPort, portId, type Wire } from "../../factory/
 import { defaultPowerDevice, fuelDefinition, powerDeviceKind } from "../../factory/energy/power-devices";
 import type { Recipe } from "../types";
 import { useUiScale } from "../../original/ui-scale";
-import { ChevronLeft, ChevronRight, Search, X, Plus, ArrowLeftRight } from "lucide-react";
+import { Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, Search, X, Plus, ArrowLeftRight } from "lucide-react";
+import { BookmarkPane } from "./BookmarkPane";
+import { deleteBookmark, setBookmark, toggleBookmarkPane, useBookmarks, type Bookmark } from "./bookmarks";
 import { ModPick } from "../../items/chrome/ModPick";
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -26,6 +28,7 @@ import {
   patchBrowserQuery,
   closeRecipeBrowser,
   navigateBrowser,
+  openBookmarkedRecipe,
 } from "./browser-state";
 import { TIERS, type RateView, type Role, type RecipeAnswer, type ResourceAmount } from "../types";
 import { RecipeCard } from "./RecipeCard";
@@ -92,6 +95,7 @@ function RecipeBrowserInner() {
 function BrowserWindow() {
   const guest = useContext(LanGuestActions);
   const { query, back, forward, machineTarget, patternTarget, workbench: restrictedWorkbench, craftingStation } = useRecipeBrowser();
+  const { visible: bookmarksVisible } = useBookmarks();
   const preferWorkbench = query.preferWorkbench === true;
   const workbench = restrictedWorkbench || (preferWorkbench && query.clauses.length === 0 &&
     (query.map === "Shaped Crafting" || query.map === "Shapeless Crafting"));
@@ -287,7 +291,7 @@ function BrowserWindow() {
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
-  const noOrdinaryMap = !query.map && !loading && !error && answer.maps.length === 0;
+  const noOrdinaryMap = !query.recipeId && !query.map && !loading && !error && answer.maps.length === 0;
   const breedingPreview = showBreedingTab && (query.map === CROP_BREEDING_MAP || noOrdinaryMap);
   const alternateSeedView = showAlternateSeedTab && (query.map === ALTERNATE_SEED_MAP || (noOrdinaryMap && !showBreedingTab));
   const poolView = query.map === CROP_POOL_MAP || (noOrdinaryMap && !breedingPreview && !alternateSeedView && pools.length > 0);
@@ -307,6 +311,9 @@ function BrowserWindow() {
   const [insets, setInsets] = useState(26);
   const [menu, setMenu] = useState<{ anchor: ChromeAnchor; resource: ResourceAmount }>();
   const hover = useRef<ResourceAmount | undefined>(undefined);
+  const hoveredRecipe = useRef<Recipe | undefined>(undefined);
+  const hoveredBookmark = useRef<Bookmark | undefined>(undefined);
+  const hoverBookmark = useCallback((bookmark: Bookmark | undefined) => { hoveredBookmark.current = bookmark; }, []);
   const [machineTip, setMachineTip] = useState<{ resource: IndexedResource; x: number; y: number }>();
   const machineHover = (resource: IndexedResource) => ({
     onPointerEnter: () => { hover.current = { ...resource, amount: 1 }; },
@@ -365,6 +372,7 @@ function BrowserWindow() {
     machineTarget?.itemId || "",
     workbench,
     preferWorkbench,
+    query.recipeId ?? "",
   ]);
   useEffect(() => {
     const hit = cache.get(requestKey);
@@ -389,6 +397,7 @@ function BrowserWindow() {
       machineItemId: machineTarget?.itemId || "",
       workbench: workbench ? "1" : "",
       preferWorkbench: preferWorkbench ? "1" : "",
+      recipeId: query.recipeId ?? "",
     });
     fetch(`/api/recipes?${params}`, { signal: controller.signal })
       .then(async (r) => {
@@ -418,6 +427,7 @@ function BrowserWindow() {
               machineTarget?.itemId || "",
               workbench,
               preferWorkbench,
+              query.recipeId ?? "",
             ]),
             controller.signal,
           );
@@ -456,8 +466,9 @@ function BrowserWindow() {
   const handlers = useMemo<LookupHandlers>(
     () => ({
       onBrowseResource: browse,
-      onHoverSlot: (r) => {
+      onHoverSlot: (r, recipe) => {
         hover.current = r;
+        hoveredRecipe.current = r ? recipe : undefined;
       },
       onChipMenu: (e, r) => {
         e.preventDefault();
@@ -478,7 +489,8 @@ function BrowserWindow() {
   }, [requestKey]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
+      const withCount = event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "a";
+      if ((event.defaultPrevented && !withCount) || event.isComposing) return;
       const text = isEditableKeyboardTarget(event.target);
       if (event.key === "Escape") {
         event.preventDefault();
@@ -494,6 +506,36 @@ function BrowserWindow() {
         return;
       }
       if (text) return;
+      const key = event.key.toLowerCase();
+      if (!event.repeat && !event.altKey && !event.metaKey && key === "b" && !event.ctrlKey && !event.shiftKey) {
+        event.preventDefault();
+        toggleBookmarkPane();
+        return;
+      }
+      const bookmark = hoveredBookmark.current;
+      if (bookmark && !event.altKey && !event.metaKey) {
+        if (key === "a" && !event.repeat) {
+          event.preventDefault();
+          deleteBookmark(bookmark.key);
+          hoverBookmark(undefined);
+          return;
+        }
+        if (!event.ctrlKey && (key === "r" || key === "u")) {
+          event.preventDefault();
+          if (bookmark.recipe && key === "r") openBookmarkedRecipe(bookmark.recipe.id, bookmark.recipe.map);
+          else browse({ ...bookmark.resource, amount: 1 }, key === "r" ? "recipes" : "uses");
+          return;
+        }
+      }
+      if (!event.repeat && !event.altKey && !event.metaKey && (!event.ctrlKey || withCount) && key === "a" && hover.current) {
+        event.preventDefault();
+        const target = hover.current;
+        const recipe = event.shiftKey ? hoveredRecipe.current : undefined;
+        const output = recipe?.outputs.find((item) => slotKey(item) === slotKey(target)) ?? recipe?.outputs[0];
+        const resource = output ?? target;
+        setBookmark(resource, recipe, recipe && withCount ? resource.amount : undefined);
+        return;
+      }
       if ((event.altKey && event.key === "ArrowLeft") || event.key === "Backspace") {
         event.preventDefault();
         navigateBrowser("back");
@@ -522,7 +564,7 @@ function BrowserWindow() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [picker, query.query, turn, browse]);
+  }, [picker, query.query, turn, browse, hoverBookmark]);
   const addClause = (r: IndexedResource, role: Role) => {
     if (r.id === "fzgtnh:solid-furnace-fuel" || query.clauses.length >= 16) return;
     if (query.clauses.some((c) => c.role === role && slotKey(c) === slotKey(r))) return;
@@ -541,6 +583,7 @@ function BrowserWindow() {
   });
   // The synthetic "Generators" tab is appended by the server; the original browser shows it first, with a bolt.
   const maps = useMemo(() => {
+    if (query.recipeId) return answer.maps;
     const found = answer.maps.findIndex((entry) => entry.id === "Generators");
     const sorted = preferWorkbench || found <= 0 ? answer.maps :
       [answer.maps[found], ...answer.maps.slice(0, found), ...answer.maps.slice(found + 1)];
@@ -557,7 +600,7 @@ function BrowserWindow() {
       entry.id === "Shaped Crafting" || entry.id === "Shapeless Crafting";
     return [...all.filter(isWorkbenchTab), ...all.filter((entry) => !isWorkbenchTab(entry))];
   }, [answer.maps, preferWorkbench, alternateSeedResults.length, breedingResults.length, harvests.length, harvestView,
-    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, query.map, query.clauses.length, showToolMaterials, toolMaterials.length]);
+    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, query.map, query.recipeId, query.clauses.length, showToolMaterials, toolMaterials.length]);
   const activeMap = specialMap ?? answer.map;
   const mapIndex = maps.findIndex((m) => m.id === activeMap);
   const tabPageCount = Math.max(1, Math.ceil(maps.length / tabsPerPage));
@@ -630,6 +673,8 @@ function BrowserWindow() {
               className="nrw-cond"
               key={`${role}-${slotKey(c)}`}
               draggable
+              onPointerEnter={() => { hover.current = { ...display, amount: 1 }; hoveredRecipe.current = undefined; }}
+              onPointerLeave={() => { hover.current = undefined; }}
               onDragStart={(e) =>
                 e.dataTransfer.setData("application/x-fzgtnh-recipe-clause", String(i))
               }
@@ -692,6 +737,8 @@ function BrowserWindow() {
       style={{ right: insets }}
       onPointerDown={closeRecipeBrowser}
     >
+      <div className="recipe-browser-layout" data-bookmarks={bookmarksVisible || undefined} onPointerDown={(e) => e.stopPropagation()}>
+      {bookmarksVisible && <BookmarkPane onBrowse={(resource, mode) => browse({ ...resource, amount: 1 }, mode)} onHover={hoverBookmark} />}
       <section
         ref={panelRef}
         tabIndex={-1}
@@ -701,6 +748,8 @@ function BrowserWindow() {
         onPointerDown={(e) => e.stopPropagation()}
       >
         <div className="nrw-tabs">
+          <button type="button" className="nei-btn recipe-bookmark-toggle" aria-label="显示或隐藏书签栏"
+            aria-pressed={bookmarksVisible} title="书签（B）" onClick={toggleBookmarkPane}><BookmarkIcon size={15} /></button>
           {tabPageCount > 1 && (
             <button
               className="nei-btn nrw-tab-step"
@@ -1002,6 +1051,7 @@ function BrowserWindow() {
           )}
         </div>
       </section>
+      </div>
       {menu && (
         <ChromeMenu
           label="物品操作"
@@ -1010,6 +1060,7 @@ function BrowserWindow() {
           entries={[
             { label: "查看配方", onSelect: () => browse(menu.resource, "recipes") },
             { label: "查看用途", onSelect: () => browse(menu.resource, "uses") },
+            { label: "收藏物品", onSelect: () => setBookmark(menu.resource, undefined, undefined, false) },
             { label: "加入输入条件", onSelect: () => addClause(menu.resource, "takes") },
             { label: "加入输出条件", onSelect: () => addClause(menu.resource, "makes") },
           ]}

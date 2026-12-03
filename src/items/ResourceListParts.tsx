@@ -12,6 +12,8 @@ import { isEditableKeyboardTarget } from "../original/keyboard";
 import { McFloatingTip, itemTipLines, type McTipLine } from "./nei/McTip";
 import { ResourceArt } from "./ResourceArt";
 import { resourceLabel, slotKey, type IndexedResource } from "./types";
+import { isRecipeBrowserOpen } from "../recipes/browser/browser-state";
+import { setBookmark } from "../recipes/browser/bookmarks";
 import "./nei/nei.css";
 const RESOURCE_DEFAULT_PAGE_SIZE = 6;
 const NEI_SLOT = 32;
@@ -310,6 +312,13 @@ export function NeiSlots({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const resource = hoverRef.current;
+      if (resource && !event.defaultPrevented && !event.repeat && !event.isComposing &&
+          !event.metaKey && !event.altKey && !event.shiftKey && !event.ctrlKey && event.key.toLowerCase() === "a" &&
+          isRecipeBrowserOpen() && !isEditableKeyboardTarget(event.target)) {
+        event.preventDefault();
+        setBookmark(resource);
+        return;
+      }
       if (!resource || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       if (isEditableKeyboardTarget(event.target)) return;
       const key = event.key.toLowerCase();

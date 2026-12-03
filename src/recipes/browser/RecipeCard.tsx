@@ -181,7 +181,7 @@ export function RecipeCard({
         amount={amount}
         chance={side === "output" ? r.chance : undefined}
         kept={kept}
-        handlers={handlers}
+        handlers={{ ...handlers, onHoverSlot: (resource) => handlers.onHoverSlot(resource, sourceRecipe) }}
       />
     );
   };

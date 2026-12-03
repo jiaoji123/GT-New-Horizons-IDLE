@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import type { ResourceAmount } from "../types";
+import type { Recipe, ResourceAmount } from "../types";
 import { isRecipeResourceGroup, openRecipeBrowser, useRecipeBrowser } from "./browser-state";
 import { isEditableKeyboardTarget } from "../../original/keyboard";
 import { resourceLabel } from "../../items/types";
@@ -31,7 +31,7 @@ export interface LookupHandlers {
   onBrowseResource: (resource: ResourceAmount, mode: "recipes" | "uses") => void;
   onChipMenu: (event: ReactMouseEvent, resource: ResourceAmount, picker?: ChipMenuPicker) => void;
   onChipDragStart?: (resource: ResourceAmount, event: ReactPointerEvent<HTMLElement>) => void;
-  onHoverSlot: (resource: ResourceAmount | undefined) => void;
+  onHoverSlot: (resource: ResourceAmount | undefined, recipe?: Recipe) => void;
 }
 import { fluidSwatchStyle } from "../../original/clean/fluid-swatch";
 const WORDS = 70;

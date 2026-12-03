@@ -191,8 +191,9 @@ export async function handleRecipeRequest(
   const automatic = !!profile && url.searchParams.get("automatic") === "1";
   const workbench = url.searchParams.get("workbench") === "1";
   const requested = url.searchParams.get("map");
+  const exactRecipe = url.searchParams.get("recipeId")?.slice(0, 2000);
   const preferWorkbench = url.searchParams.get("preferWorkbench") === "1";
-  if (!normalized.length && !profile && !workbench && !requested) return empty;
+  if (!normalized.length && !profile && !workbench && !requested && !exactRecipe) return empty;
   let resources = resourceCache.get(data);
   if (!resources) {
     resources = new Map(
@@ -258,7 +259,8 @@ export async function handleRecipeRequest(
       for (const [map, ids] of groups) for (const i of ids) mapIndexes[i] = map;
     mapCache.set(data, mapIndexes);
   }
-  let candidates: Set<number> | undefined;
+  const exactIndex = exactRecipe ? lookup.recipeIds.indexOf(exactRecipe) : -1;
+  let candidates = exactRecipe ? new Set<number>(exactIndex < 0 ? [] : [exactIndex]) : undefined;
   for (const role of ["takes", "makes"] as const) {
     const side = clauses.filter((c) => c.role === role);
     if (!side.length) continue;
@@ -308,7 +310,7 @@ export async function handleRecipeRequest(
   const powerMatches =
     !automatic && !workbench && (clauses.length || text || requested === GENERATORS_MAP)
       ? powerRecipes.filter((recipe) =>
-          powerRecipeMatches(recipe, clauses, takesOp, makesOp, text, max),
+          (!exactRecipe || recipe.id === exactRecipe) && powerRecipeMatches(recipe, clauses, takesOp, makesOp, text, max),
         )
       : [];
   const restrictedMaps = workbench ? ["Shaped Crafting", "Shapeless Crafting"] :
