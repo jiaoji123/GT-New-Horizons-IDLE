@@ -31,7 +31,7 @@ export function HeatingCoilPick({ value, options, onChange, pinned }: {
     className={pinned ? "machine-coil-chip nodrag nopan" : "machine-coil-well"}
     content={<span className="machine-coil-value">
       {art && <ResourceArt resource={art} iconPixelSize={16} showBeforeFit />}
-      {pinned && <span className="machine-coil-caption">线圈</span>}<span>{current}</span>
+      {pinned && <span className="machine-coil-caption">加热线圈</span>}<span>{current}</span>
     </span>} />;
 }
 
@@ -154,7 +154,7 @@ export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, co
   const hasCoil = controls.some(({ id }) => id === "heating-coil");
   return <MenuPortal anchor={anchor} width={hasCoil ? 813 : 600} maxHeight={360} label="机器设置" onClose={onClose}
     className="source-settings machine-settings-sheet" keepOpenOn="[data-cm-child]">
-    <div className="source-setting-columns">
+    <div className="source-setting-columns" data-heating-coil={hasCoil || undefined}>
       <section className="source-setting-column">
         <h3>设置</h3>
         {controls.map(({ id, label, control }) => <div className="machine-setting-control" data-setting={id} key={id}>

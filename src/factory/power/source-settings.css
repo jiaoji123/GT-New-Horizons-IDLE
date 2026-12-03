@@ -115,9 +115,15 @@
 }
 .machine-settings-action:disabled { opacity: .5; }
 
+.machine-settings-sheet .source-setting-columns {
+  grid-template-columns: min(232px, 46%) minmax(0, 1fr);
+}
+.machine-settings-sheet .source-setting-columns[data-heating-coil] {
+  grid-template-columns: min(270px, 46%) minmax(0, 1fr);
+}
 .machine-setting-control {
   display: grid;
-  grid-template-columns: 21px 4em minmax(0, 122px);
+  grid-template-columns: 21px minmax(0, 1fr) minmax(0, 122px);
   align-items: center;
   gap: 3px;
   padding: 2px 9px;
@@ -176,7 +182,7 @@
   pointer-events: none;
 }
 .cc-card.base-empty-card:has(> .machine-pinned-settings) > :is(.energy-bar, .machine-glance-count) { grid-row: 4; }
-.machine-pinned-settings > div { min-width: 0; }
+.machine-pinned-settings > div { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .machine-pinned-settings .machine-settings-action { min-height: 0; }
 .machine-settings-sheet .machine-setting-control .pn-pick-arrow {
   flex: none;
@@ -226,7 +232,12 @@
   background: #33363c;
   border-color: #4a4d55;
 }
-.cc-card .machine-pinned-settings .machine-coil-chip { padding-left: 2px; }
+.cc-card .machine-pinned-settings .machine-coil-chip {
+  width: max-content;
+  max-width: 100%;
+  justify-content: flex-start;
+  padding-left: 2px;
+}
 .machine-pinned-settings .pn-pick-arrow { display: none; }
 .machine-coil-chip .machine-coil-value { gap: 3px; }
 .machine-coil-caption { color: var(--cc-muted); }
