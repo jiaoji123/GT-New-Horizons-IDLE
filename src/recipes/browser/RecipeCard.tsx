@@ -4,11 +4,17 @@ import { useState, type CSSProperties } from "react";
 import type { ResourceAmount, Recipe, RateView } from "../types";
 import { LookupRow, type LookupHandlers, type ChipAmount } from "./LookupRow";
 import { blastHeatRequired } from "../../factory/energy/blast-heat";
-import { isWorkbench } from "../crafting/craft";
+import { isWorkbench, matchesIngredient } from "../crafting/craft";
+import type { IndexedResource } from "../../items/types";
 import { CraftButton } from "../crafting/CraftButton";
 import { isTinkersCraft } from "../tinkers/tinkers-stations";
 import "../../original/clean/clean.css";
 import "../../items/nei/nei-recipe.css";
+
+function matchesInputVariant(variant: IndexedResource, input: IndexedResource): boolean {
+  return matchesIngredient(variant, input) ||
+    !!input.alternatives?.some((member) => matchesInputVariant(variant, member));
+}
 const RATE_VIEW_UNITS = {
   tick: { multiplier: 1 / 20, per: "t" },
   second: { multiplier: 1, per: "s" },
@@ -95,6 +101,7 @@ export function RecipeCard({
   chooseLabel,
   hideCraft,
   craftingStation,
+  inputVariants,
 }: {
   recipe: Recipe;
   rateView: RateView;
@@ -103,6 +110,7 @@ export function RecipeCard({
   chooseLabel?: string;
   hideCraft?: boolean;
   craftingStation?: string;
+  inputVariants?: readonly IndexedResource[];
 }) {
   const sourceRecipe = recipe;
   recipe = workbenchPreview(recipe);
@@ -145,6 +153,10 @@ export function RecipeCard({
     .filter((n) => Number.isInteger(n) && n > 0);
   const divisor = amounts.reduce(gcd, 0) || 1;
   const row = (r: ResourceAmount, side: "input" | "output", i: number) => {
+    const variant = side === "input" && (r.wildcardMetadata || r.id.endsWith("@32767") || r.alternatives?.length)
+      ? inputVariants?.find((candidate) => matchesInputVariant(candidate, r)) : undefined;
+    const display = variant ? { ...variant, amount: r.amount, consumed: r.consumed,
+      consumeChance: r.consumeChance, alternatives: undefined } : r;
     const kept = r.consumed === false;
     const average =
       side === "output" && r.chance !== undefined ? { ...r, amount: r.amount * r.chance } : r;
@@ -165,7 +177,7 @@ export function RecipeCard({
       <LookupRow
         key={`${side}-${i}`}
         side={side}
-        resource={r}
+        resource={display}
         amount={amount}
         chance={side === "output" ? r.chance : undefined}
         kept={kept}

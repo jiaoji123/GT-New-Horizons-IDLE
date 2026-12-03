@@ -96,6 +96,9 @@ function BrowserWindow() {
   const workbench = restrictedWorkbench || (preferWorkbench && query.clauses.length === 0 &&
     (query.map === "Shaped Crafting" || query.map === "Shapeless Crafting"));
   const displayResource = useStackDisplay(query.clauses.map((resource) => ({ resource, count: 1 })));
+  const inputVariants = query.clauses
+    .filter((clause) => clause.role === "takes" && !isRecipeResourceGroup(clause))
+    .map(displayResource);
   const cropQuery = useMemo(() => {
     const [clause] = query.clauses;
     if (query.clauses.length !== 1 || !clause?.alternatives?.length || !isRecipeResourceGroup(clause)) return query;
@@ -893,6 +896,7 @@ function BrowserWindow() {
                       recipe={r}
                       rateView={rateView}
                       handlers={handlers}
+                      inputVariants={inputVariants}
                       chooseLabel={patternTarget ? "登记此合成样板" : undefined}
                       hideCraft={!!patternTarget}
                       craftingStation={craftingStation}

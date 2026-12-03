@@ -31,7 +31,7 @@ const isRemainder = (resource: ResourceAmount) =>
 
 const metadataBase = (id: string) => id.replace(/@\d+$/, "");
 
-function matchesIngredient(item: IndexedResource, ingredient: IndexedResource) {
+export function matchesIngredient(item: IndexedResource, ingredient: IndexedResource) {
   if (item.kind !== ingredient.kind) return false;
   const fortune = fortuneLevel(recipeFortuneResource(ingredient));
   if (fortune && fortuneLevel(item) !== fortune) return false;
