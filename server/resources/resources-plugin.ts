@@ -141,15 +141,16 @@ async function loadIndex() {
   for (const [key, groups] of lookup.entries) {
     const parts = key.split(":");
     if (parts.length < 3) continue;
-    let id = parts.slice(2).join(":");
-    if (id.endsWith("@32767")) id = id.slice(0, -"@32767".length);
-    const nextKey = `${parts[0]}:${parts[1]}:${id}`;
-    let maps = mergedEntries.get(nextKey);
-    if (!maps) mergedEntries.set(nextKey, (maps = new Map()));
-    for (const [map, ids] of groups) {
-      let set = maps.get(map);
-      if (!set) maps.set(map, (set = new Set()));
-      for (const recipe of ids) set.add(recipe);
+    // Keep the explicit wildcard separate so exact variants can find it without inheriting base-only uses.
+    const keys = key.endsWith("@32767") ? [key, key.slice(0, -"@32767".length)] : [key];
+    for (const nextKey of keys) {
+      let maps = mergedEntries.get(nextKey);
+      if (!maps) mergedEntries.set(nextKey, (maps = new Map()));
+      for (const [map, ids] of groups) {
+        let set = maps.get(map);
+        if (!set) maps.set(map, (set = new Set()));
+        for (const recipe of ids) set.add(recipe);
+      }
     }
   }
   const machineMapIcons = recipeMapIcons.slice();
@@ -182,11 +183,13 @@ async function loadIndex() {
     ]);
     for (const itemKey of keys) {
       const key = (recipe.machineType === BLAST_FURNACE_MAP || steamRecipeMachineId(recipe.machineType)) ? itemKey.replace(/@32767$/, "") : itemKey;
-      let maps = mergedEntries.get(key);
-      if (!maps) mergedEntries.set(key, (maps = new Map()));
-      let indices = maps.get(map);
-      if (!indices) maps.set(map, (indices = new Set()));
-      indices.add(index);
+      for (const lookupKey of key === itemKey ? [key] : [key, itemKey]) {
+        let maps = mergedEntries.get(lookupKey);
+        if (!maps) mergedEntries.set(lookupKey, (maps = new Map()));
+        let indices = maps.get(map);
+        if (!indices) maps.set(map, (indices = new Set()));
+        indices.add(index);
+      }
     }
   }
   lookup.entries = [...mergedEntries].map(([key, maps]) => [

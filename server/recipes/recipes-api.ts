@@ -30,7 +30,38 @@ const root = resolve(datasetRoot, "recipes-shards");
 const shardCache = new Map<string, Promise<Recipe[]>>();
 const lookupCache = new WeakMap<LocalDataset, Map<string, Array<[number, number[]]>>>();
 const resourceCache = new WeakMap<LocalDataset, Map<string, ResourceAmount>>();
+const alternativeUsageCache = new WeakMap<LocalDataset, Map<string, Set<string>>>();
 const cropSeedLookupCache = new WeakMap<LocalDataset, Promise<Map<string, number[]>>>();
+const isResourceGroup = (id: string) => id.startsWith("oredict:") || id.startsWith("choice:");
+const isWildcard = (resource: { id: string; wildcardMetadata?: boolean }) =>
+  resource.wildcardMetadata || resource.id.endsWith("@32767");
+const wildcardKey = (kind: string, id: string) => `${kind}:${id.replace(/@\d+$/, "")}@32767`;
+
+function alternativeUsageKeys(data: LocalDataset, catalog: Map<string, ResourceAmount>, index: Map<string, Array<[number, number[]]>>) {
+  const cached = alternativeUsageCache.get(data);
+  if (cached) return cached;
+  const reverse = new Map<string, Set<string>>();
+  for (const [groupKey, group] of catalog) {
+    const usageKey = `uses:${groupKey}`;
+    if (!isResourceGroup(group.id) || !index.has(usageKey)) continue;
+    const visited = new Set<string>();
+    const visit = (member: ResourceAmount) => {
+      const key = isWildcard(member) ? wildcardKey(member.kind, member.id) : `${member.kind}:${member.id}`;
+      if (visited.has(key)) return;
+      visited.add(key);
+      if (isResourceGroup(member.id)) {
+        for (const face of catalog.get(key)?.alternatives ?? member.alternatives ?? []) visit(face);
+        return;
+      }
+      let groups = reverse.get(key);
+      if (!groups) reverse.set(key, (groups = new Set()));
+      groups.add(usageKey);
+    };
+    visit(group);
+  }
+  alternativeUsageCache.set(data, reverse);
+  return reverse;
+}
 function hydrate(
   resource: ResourceAmount,
   catalog: Map<string, ResourceAmount>,
@@ -123,9 +154,9 @@ function intersection(a: Set<number>, b: Set<number>) {
 }
 function resourceMatches(r: ResourceAmount, c: Clause): boolean {
   return (
-    r.kind === c.kind &&
-    ([r, ...(r.alternatives ?? [])].some((face) => face.kind === c.kind && face.id === c.id) ||
-      (c.alternatives ?? []).some((face) => resourceMatches(r, { ...face, role: c.role })))
+    (r.kind === c.kind && (r.id === c.id || (isWildcard(r) && wildcardKey(r.kind, r.id) === wildcardKey(c.kind, c.id)))) ||
+    !!r.alternatives?.some((face) => resourceMatches(face, c)) ||
+    !!c.alternatives?.some((face) => resourceMatches(r, { ...face, role: c.role }))
   );
 }
 export async function handleRecipeRequest(
@@ -187,7 +218,7 @@ export async function handleRecipeRequest(
     if (seen.has(identity)) return [];
     seen.add(identity);
     const catalogEntry = resourceCatalog.get(key);
-    if (id.startsWith("oredict:") || id.startsWith("choice:")) {
+    if (isResourceGroup(id)) {
       return (catalogEntry?.alternatives ?? []).flatMap((entry) =>
         expandClause({ ...entry, role: clause.role }, seen));
     }
@@ -237,7 +268,17 @@ export async function handleRecipeRequest(
       const hits = new Set<number>();
       for (const face of [c, ...(c.alternatives ?? [])]) {
         const key = `${role === "takes" ? "uses" : "recipes"}:${face.kind}:${face.id}`;
-        for (const [, ids] of index.get(key) ?? []) for (const id of ids) hits.add(id);
+        const keys = new Set([key]);
+        if (!automatic && role === "takes" && !isResourceGroup(face.id)) {
+          const exact = `${face.kind}:${face.id}`;
+          const wildcard = wildcardKey(face.kind, face.id);
+          const reverse = alternativeUsageKeys(data, resourceCatalog, index);
+          keys.add(`uses:${wildcard}`);
+          for (const group of reverse.get(exact) ?? []) keys.add(group);
+          for (const group of reverse.get(wildcard) ?? []) keys.add(group);
+        }
+        for (const lookupKey of keys)
+          for (const [, ids] of index.get(lookupKey) ?? []) for (const id of ids) hits.add(id);
         if (automatic && role === "takes" && face.kind === "item" && /@\d+$/.test(face.id)) {
           const base = face.id.replace(/@\d+$/, "");
           for (const variant of [base, base + "@32767"])
