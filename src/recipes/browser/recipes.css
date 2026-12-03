@@ -18,14 +18,19 @@
   width: min(900px, 100%);
   min-width: 0;
 }
-.recipe-browser-layout[data-bookmarks] { width: min(1090px, 100%); }
+.recipe-browser-layout[data-bookmarks] { width: min(1446px, 100%); justify-content: flex-end; }
+.recipe-browser-layout[data-bookmarks] > .recipe-browser { flex: 0 0 min(900px, 62%); }
 .recipe-browser-layout .recipe-bookmark-pane {
-  flex: 0 0 clamp(145px, 19%, 184px);
+  --bookmark-limit: min(540px, calc(38% - 6px));
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
   min-width: 0;
   display: flex;
   flex-direction: column;
   padding: 4px;
 }
+.recipe-bookmark-pane > .panel-handle[data-edge="left"] { top: 0; left: -4px; width: 8px; }
 .recipe-bookmark-pane .nrw-band { flex: none; justify-content: center; }
 .recipe-bookmark-groups, .recipe-bookmark-new, .recipe-bookmark-pages {
   display: flex;
@@ -33,7 +38,9 @@
   gap: 3px;
   padding: 3px;
 }
-.recipe-bookmark-groups { flex-wrap: wrap; max-height: 28%; overflow: auto; }
+.recipe-bookmark-groups { flex: none; overflow: hidden; }
+.recipe-bookmark-groups > .nei-btn { box-sizing: border-box; flex: 0 0 24px; width: 24px; padding-inline: 0; }
+.recipe-bookmark-new { position: absolute; z-index: 38; inset: 65px 4px auto; flex-wrap: wrap; background: var(--nrw-surface); border: 1px solid var(--nrw-edge); }
 .recipe-bookmark-new input { min-width: 0; width: 100%; }
 .recipe-bookmark-pages { justify-content: space-between; }
 .recipe-bookmark-pane .recipe-bookmark-grid { min-height: 0; }
@@ -41,7 +48,6 @@
 .recipe-bookmark-slot { position: relative; }
 .recipe-bookmark-slot[data-recipe-bookmark] { box-shadow: inset 0 -2px #b59a5b; }
 .recipe-bookmark-count { position: absolute; right: 2px; bottom: 1px; font-size: 10px; text-shadow: 1px 1px #000; }
-.recipe-browser .recipe-bookmark-toggle { flex: none; }
 .recipe-browser {
   position: relative;
   display: flex;
@@ -283,13 +289,14 @@
   justify-content: center;
 }
 @container (max-width: 650px) {
+  .recipe-browser-layout[data-bookmarks] > .recipe-browser { flex-basis: 100%; }
   .recipe-browser-layout .recipe-bookmark-pane {
+    --bookmark-limit: 60%;
     position: absolute;
     z-index: 21;
     top: calc(var(--nrw-tab) + 2px);
     bottom: 0;
-    left: 0;
-    width: min(184px, 60%);
+    right: 40%;
   }
 }
 @media (max-width: 650px) {

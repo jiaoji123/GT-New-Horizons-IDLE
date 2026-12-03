@@ -8,8 +8,10 @@ export type Bookmark = {
   recipe?: Pick<Recipe, "id" | "name"> & { map: string; quantities?: { inputs: ResourceAmount[]; outputs: ResourceAmount[] } };
 };
 type Group = { id: string; name: string };
-type Bookmarks = { visible: boolean; active: string; groups: Group[]; entries: Bookmark[] };
-const initial: Bookmarks = { visible: true, active: "default", groups: [{ id: "default", name: "默认" }], entries: [] };
+export const defaultBookmarkWidth = 298;
+type Bookmarks = { visible: boolean; active: string; defaultGroup: string; width: number; groups: Group[]; entries: Bookmark[] };
+const initial: Bookmarks = { visible: true, active: "default", defaultGroup: "default", width: defaultBookmarkWidth,
+  groups: [{ id: "default", name: "默认" }], entries: [] };
 
 function load(): Bookmarks {
   try {
@@ -18,7 +20,9 @@ function load(): Bookmarks {
     const groups = saved.groups.filter((group) => typeof group?.id === "string" && typeof group.name === "string");
     if (!groups.length) return initial;
     const ids = new Set(groups.map((group) => group.id));
-    return { groups, visible: saved.visible !== false, active: ids.has(saved.active) ? saved.active : groups[0].id,
+    const defaultGroup = ids.has(saved.defaultGroup) ? saved.defaultGroup : groups[0].id;
+    return { groups, defaultGroup, visible: saved.visible !== false, active: defaultGroup,
+      width: Number.isFinite(saved.width) ? Math.max(94, Math.min(540, saved.width)) : defaultBookmarkWidth,
       entries: saved.entries.filter((entry) => typeof entry?.key === "string" && ids.has(entry.group) &&
         typeof entry.resource?.id === "string" && typeof entry.resource.kind === "string" &&
         (!entry.recipe || (typeof entry.recipe.id === "string" && typeof entry.recipe.map === "string"))) };
@@ -39,6 +43,28 @@ function subscribe(listener: () => void) {
 export const useBookmarks = () => useSyncExternalStore(subscribe, () => current);
 export const toggleBookmarkPane = () => update({ visible: !current.visible });
 export const selectBookmarkGroup = (active: string) => update({ active });
+export const activateDefaultBookmarkGroup = () => {
+  if (current.active !== current.defaultGroup) selectBookmarkGroup(current.defaultGroup);
+};
+export const setDefaultBookmarkGroup = (defaultGroup: string) => update({ defaultGroup, active: defaultGroup });
+export const setBookmarkWidth = (width: number) => update({ width });
+
+export function renameBookmarkGroup(id: string, name: string) {
+  const title = name.trim();
+  if (title) update({ groups: current.groups.map((group) => group.id === id ? { ...group, name: title } : group) });
+}
+
+export function clearBookmarkGroup(id: string) {
+  update({ entries: current.entries.filter((entry) => entry.group !== id) });
+}
+
+export function deleteBookmarkGroup(id: string) {
+  const groups = current.groups.filter((group) => group.id !== id);
+  if (!groups.length) return;
+  const defaultGroup = current.defaultGroup === id ? groups[0].id : current.defaultGroup;
+  update({ groups, defaultGroup, active: current.active === id ? defaultGroup : current.active,
+    entries: current.entries.filter((entry) => entry.group !== id) });
+}
 
 const bookmarkKey = (group: string, resource: IndexedResource, recipeId?: string) => JSON.stringify(recipeId
   ? [group, "recipe", recipeId] : [group, resource.kind, resource.id, resource.nbt ?? ""]);

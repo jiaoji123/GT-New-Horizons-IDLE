@@ -15,7 +15,7 @@ import type { Recipe } from "../types";
 import { useUiScale } from "../../original/ui-scale";
 import { Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, Search, X, Plus, ArrowLeftRight } from "lucide-react";
 import { BookmarkPane } from "./BookmarkPane";
-import { deleteBookmark, setBookmark, toggleBookmarkPane, useBookmarks, type Bookmark } from "./bookmarks";
+import { activateDefaultBookmarkGroup, deleteBookmark, setBookmark, toggleBookmarkPane, useBookmarks, type Bookmark } from "./bookmarks";
 import { ModPick } from "../../items/chrome/ModPick";
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -96,6 +96,7 @@ function BrowserWindow() {
   const guest = useContext(LanGuestActions);
   const { query, back, forward, machineTarget, patternTarget, workbench: restrictedWorkbench, craftingStation } = useRecipeBrowser();
   const { visible: bookmarksVisible } = useBookmarks();
+  useEffect(activateDefaultBookmarkGroup, []);
   const preferWorkbench = query.preferWorkbench === true;
   const workbench = restrictedWorkbench || (preferWorkbench && query.clauses.length === 0 &&
     (query.map === "Shaped Crafting" || query.map === "Shapeless Crafting"));
@@ -748,8 +749,6 @@ function BrowserWindow() {
         onPointerDown={(e) => e.stopPropagation()}
       >
         <div className="nrw-tabs">
-          <button type="button" className="nei-btn recipe-bookmark-toggle" aria-label="显示或隐藏书签栏"
-            aria-pressed={bookmarksVisible} title="书签（B）" onClick={toggleBookmarkPane}><BookmarkIcon size={15} /></button>
           {tabPageCount > 1 && (
             <button
               className="nei-btn nrw-tab-step"
@@ -791,6 +790,8 @@ function BrowserWindow() {
               &gt;
             </button>
           )}
+          <button type="button" className="nei-btn nrw-close" aria-label="显示或隐藏书签栏"
+            aria-pressed={bookmarksVisible} title="书签（B）" onClick={toggleBookmarkPane}><BookmarkIcon size={16} /></button>
           <button
             className="nei-btn nrw-close"
             aria-label="关闭配方浏览器"

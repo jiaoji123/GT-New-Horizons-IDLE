@@ -4,8 +4,13 @@ import { ResourceArt } from "../../items/ResourceArt";
 import { resourceLabel } from "../../items/types";
 import { itemTipLines, McFloatingTip } from "../../items/nei/McTip";
 import { useResourcePageSize } from "../../items/ResourceListParts";
+import { PanelHandle } from "../../items/PanelHandle";
+import { ChromeMenu, chromeAnchorOf } from "../../items/chrome/ChromeMenu";
 import { openBookmarkedRecipe } from "./browser-state";
-import { addBookmarkGroup, moveBookmark, selectBookmarkGroup, useBookmarks, type Bookmark } from "./bookmarks";
+import {
+  addBookmarkGroup, clearBookmarkGroup, defaultBookmarkWidth, deleteBookmarkGroup, moveBookmark,
+  renameBookmarkGroup, selectBookmarkGroup, setBookmarkWidth, setDefaultBookmarkGroup, useBookmarks, type Bookmark,
+} from "./bookmarks";
 
 const bookmarkDrag = "application/x-fzgtnh-bookmark";
 const resourceDrag = "application/x-fzgtnh-recipe-resource";
@@ -14,9 +19,16 @@ export function BookmarkPane({ onBrowse, onHover }: {
   onBrowse: (resource: Bookmark["resource"], mode: "recipes" | "uses") => void;
   onHover: (bookmark: Bookmark | undefined) => void;
 }) {
-  const { groups, entries, active } = useBookmarks();
+  const { groups, entries, active, defaultGroup, width } = useBookmarks();
   const [page, setPage] = useState(0);
-  const [draft, setDraft] = useState<string>();
+  const [draft, setDraft] = useState<{ name: string; id?: string }>();
+  const [menu, setMenu] = useState<{ id: string; anchor: ReturnType<typeof chromeAnchorOf> }>();
+  const [groupTip, setGroupTip] = useState<{ name: string; x: number; y: number }>();
+  const [groupPage, setGroupPage] = useState(0);
+  const [groupCapacity, setGroupCapacity] = useState(1);
+  const pane = useRef<HTMLElement>(null);
+  const groupRow = useRef<HTMLDivElement>(null);
+  const groupWheel = useRef(0);
   const [tip, setTip] = useState<{ key: string; x: number; y: number }>();
   const wheel = useRef(0);
   const grid = useRef<HTMLDivElement>(null);
@@ -25,9 +37,23 @@ export function BookmarkPane({ onBrowse, onHover }: {
   const pages = Math.max(1, Math.ceil(items.length / pageSize));
   const visiblePage = Math.min(page, pages - 1);
   const hovered = items.find((entry) => entry.key === tip?.key);
+  const groupPages = Math.max(1, Math.ceil(groups.length / groupCapacity));
+  const firstGroup = Math.min(groupPage, groupPages - 1) * groupCapacity;
+  const menuGroup = groups.find((group) => group.id === menu?.id);
   const turn = (step: number) => setPage((current) => (Math.min(current, pages - 1) + step + pages) % pages);
   useEffect(() => () => onHover(undefined), [onHover]);
   useEffect(() => { setPage((current) => Math.min(current, pages - 1)); }, [pages]);
+  useEffect(() => {
+    const row = groupRow.current;
+    if (!row) return;
+    const measure = () => setGroupCapacity(Math.max(1, Math.floor(row.clientWidth / 27) - 1));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
+  const activeGroupIndex = groups.findIndex((group) => group.id === active);
+  useEffect(() => { setGroupPage(Math.floor(activeGroupIndex / groupCapacity)); }, [activeGroupIndex, groupCapacity]);
   const leave = () => { setTip(undefined); onHover(undefined); };
   const preview = (entry: Bookmark) => {
     leave();
@@ -35,10 +61,41 @@ export function BookmarkPane({ onBrowse, onHover }: {
     else onBrowse(entry.resource, "recipes");
   };
 
-  return <aside className="nrw nrw-panel recipe-bookmark-pane nei" aria-label="书签区" onPointerLeave={leave}>
+  const previewWidth = (value: number) => pane.current?.style.setProperty("--bookmark-width", `${value}px`);
+  const commitWidth = (value: number) => { previewWidth(value); setBookmarkWidth(value); };
+
+  return <aside ref={pane} className="nrw nrw-panel recipe-bookmark-pane nei" aria-label="书签区"
+    style={{ width: `min(var(--bookmark-width, ${width}px), var(--bookmark-limit))` }} onPointerLeave={leave}>
+    <PanelHandle edge="left" label="调整书签栏宽度" getWidth={() => pane.current?.offsetWidth ?? width}
+      getLimits={() => {
+        const available = pane.current?.parentElement?.clientWidth ?? 900;
+        return { min: 94, max: Math.max(94, Math.min(540, Math.floor(available <= 650 ? available * 0.60 : available * 0.38 - 6))) };
+      }}
+      onDrag={previewWidth} onCommit={commitWidth} onReset={() => commitWidth(defaultBookmarkWidth)}
+      onEnd={() => pane.current?.style.removeProperty("--bookmark-width")} />
     <div className="nrw-band"><span className="nrw-text">书签</span></div>
-    <div className="recipe-bookmark-groups" aria-label="书签分组">
-      {groups.map((group) => <button type="button" key={group.id} className="nei-btn" aria-pressed={group.id === active}
+    <div ref={groupRow} className="recipe-bookmark-groups" aria-label="书签分组" onWheel={(event) => {
+      event.stopPropagation();
+      if (!event.deltaY || groupPages < 2) return;
+      const delta = event.deltaMode ? Math.sign(event.deltaY) * 80 : event.deltaY;
+      if (Math.sign(delta) !== Math.sign(groupWheel.current)) groupWheel.current = 0;
+      groupWheel.current += delta;
+      if (Math.abs(groupWheel.current) < 80) return;
+      const step = Math.sign(groupWheel.current);
+      groupWheel.current = 0;
+      setGroupTip(undefined);
+      setGroupPage((current) => (Math.min(current, groupPages - 1) + step + groupPages) % groupPages);
+    }}>
+      {groups.slice(firstGroup, firstGroup + groupCapacity).map((group, index) => <button type="button" key={group.id}
+        className="nei-btn" aria-pressed={group.id === active} aria-label={group.name}
+        onPointerMove={(event) => { if (!event.buttons && !menu && !draft) setGroupTip({ name: group.name, x: event.clientX, y: event.clientY }); }}
+        onPointerLeave={() => setGroupTip(undefined)}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setGroupTip(undefined);
+          setMenu({ id: group.id, anchor: chromeAnchorOf(event.currentTarget) });
+        }}
         onClick={() => { selectBookmarkGroup(group.id); setPage(0); leave(); }}
         onDragOver={(event) => { if (event.dataTransfer.types.includes(bookmarkDrag)) event.preventDefault(); }}
         onDrop={(event) => {
@@ -46,19 +103,32 @@ export function BookmarkPane({ onBrowse, onHover }: {
           if (!key) return;
           event.preventDefault();
           moveBookmark(key, group.id);
-        }}>{group.name}</button>)}
+        }}>{firstGroup + index + 1}</button>)}
       <button type="button" className="nei-btn" aria-label="新建书签分组" title="新建书签分组"
-        onClick={() => setDraft("")}><Plus size={13} /></button>
+        onClick={() => setDraft({ name: "" })}><Plus size={13} /></button>
     </div>
+    {groupTip && <McFloatingTip x={groupTip.x} y={groupTip.y} lines={[{ text: groupTip.name, tone: "name" }]} />}
+    {menu && menuGroup && <ChromeMenu anchor={menu.anchor} label="书签分组菜单" zIndex={92}
+      onClose={() => setMenu(undefined)} entries={[
+        { label: "重命名分组", onSelect: () => setDraft({ id: menuGroup.id, name: menuGroup.name }) },
+        { label: "清空分组内收藏", onSelect: () => {
+          if (window.confirm(`清空「${menuGroup.name}」内的全部书签？`)) clearBookmarkGroup(menuGroup.id);
+        } },
+        { label: "替换为默认分组", disabled: menuGroup.id === defaultGroup, onSelect: () => setDefaultBookmarkGroup(menuGroup.id) },
+        { label: "删除分组", tone: "red", disabled: groups.length === 1, onSelect: () => {
+          if (window.confirm(`删除「${menuGroup.name}」及其中的全部书签？`)) deleteBookmarkGroup(menuGroup.id);
+        } },
+      ]} />}
     {draft !== undefined && <form className="recipe-bookmark-new" onSubmit={(event) => {
       event.preventDefault();
-      if (!draft.trim()) return;
-      addBookmarkGroup(draft);
-      setPage(0);
+      if (!draft.name.trim()) return;
+      if (draft.id) renameBookmarkGroup(draft.id, draft.name);
+      else { addBookmarkGroup(draft.name); setPage(0); }
       setDraft(undefined);
-    }}><input aria-label="分组名称" value={draft} maxLength={32} autoFocus onChange={(event) => setDraft(event.target.value)}
+    }}><input aria-label="分组名称" value={draft.name} maxLength={32} autoFocus onChange={(event) => setDraft({ ...draft, name: event.target.value })}
       onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setDraft(undefined); } }} />
-      <button type="submit" className="nei-btn">创建</button></form>}
+      <button type="submit" className="nei-btn">{draft.id ? "保存" : "创建"}</button>
+      <button type="button" className="nei-btn" onClick={() => setDraft(undefined)}>取消</button></form>}
     <div ref={grid} className="nei-grid recipe-bookmark-grid"
       style={{ gridTemplateColumns: `repeat(${gridColumns}, var(--nei-cell, var(--nei-slot)))` }}
       onDragOver={(event) => { if (event.dataTransfer.types.includes(bookmarkDrag)) event.preventDefault(); }}
