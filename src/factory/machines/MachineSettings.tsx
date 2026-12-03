@@ -31,7 +31,7 @@ export function HeatingCoilPick({ value, options, onChange, pinned }: {
     className={pinned ? "machine-coil-chip nodrag nopan" : "machine-coil-well"}
     content={<span className="machine-coil-value">
       {art && <ResourceArt resource={art} iconPixelSize={16} showBeforeFit />}
-      {pinned && <span className="machine-coil-caption">加热线圈</span>}<span>{current}</span>
+      {pinned && <span className="machine-coil-caption">线圈</span>}<span>{current}</span>
     </span>} />;
 }
 

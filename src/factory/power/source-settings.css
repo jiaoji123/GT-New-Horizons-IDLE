@@ -117,9 +117,9 @@
 
 .machine-setting-control {
   display: grid;
-  grid-template-columns: 21px minmax(0, 1fr) minmax(0, 122px);
+  grid-template-columns: 21px 4em minmax(0, 122px);
   align-items: center;
-  gap: 6px;
+  gap: 3px;
   padding: 2px 9px;
 }
 .machine-setting-pin {
@@ -160,12 +160,22 @@
 }
 .machine-pinned-settings {
   grid-column: 1 / -1;
-  grid-row: 4;
+  grid-row: 3;
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
-  padding: 3px 4px;
+  padding: 10px 4px 3px;
 }
+.machine-pinned-settings::before {
+  content: "";
+  position: absolute;
+  inset: 6px 1px auto;
+  height: 1px;
+  background: var(--cc-hair);
+  pointer-events: none;
+}
+.cc-card.base-empty-card:has(> .machine-pinned-settings) > :is(.energy-bar, .machine-glance-count) { grid-row: 4; }
 .machine-pinned-settings > div { min-width: 0; }
 .machine-pinned-settings .machine-settings-action { min-height: 0; }
 .machine-settings-sheet .machine-setting-control .pn-pick-arrow {
@@ -193,17 +203,15 @@
 .machine-coil-value > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .machine-settings-sheet .machine-coil-well:disabled,
 .machine-pinned-settings .machine-coil-chip:disabled { opacity: 1; cursor: default; }
-.machine-pinned-settings:has(.machine-coil-chip) {
-  padding-top: 4px;
-}
-.machine-pinned-settings .machine-coil-chip {
+.cc-card .machine-pinned-settings :is(.pn-pick-key, .machine-settings-action) {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   width: auto;
-  height: 20px;
+  height: 18px;
   min-height: 0;
-  padding: 0 5px 0 2px;
+  gap: 4px;
+  padding: 0 5px;
   border: 1px solid var(--cc-edge);
   border-radius: 0;
   background: #2a2c31;
@@ -212,8 +220,15 @@
   font-size: 8px;
   font-weight: normal;
   line-height: 16px;
+  white-space: nowrap;
 }
-.machine-pinned-settings .machine-coil-chip:hover:enabled { background: #33363c; border-color: #4a4d55; }
+.cc-card .machine-pinned-settings :is(.pn-pick-key, .machine-settings-action):hover:enabled {
+  background: #33363c;
+  border-color: #4a4d55;
+}
+.cc-card .machine-pinned-settings .machine-coil-chip { padding-left: 2px; }
+.machine-pinned-settings .pn-pick-arrow { display: none; }
+.machine-coil-chip .machine-coil-value { gap: 3px; }
 .machine-coil-caption { color: var(--cc-muted); }
 .machine-settings-sheet .source-setting-fact .machine-formula-coil { color: #e0904a; }
 .machine-settings-sheet .source-setting-fact [data-tone="good"] { color: #7fd94a; }
