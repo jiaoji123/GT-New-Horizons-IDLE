@@ -203,9 +203,11 @@ export function craftedAmount(recipe: Recipe, target: number) {
   return Math.ceil(target / perCraft) * perCraft;
 }
 
-export function craftSuccessMessage(recipe: Recipe, count: number) {
-  const output = recipe.outputs[0];
-  return `已合成：${resourceLabel(recipeFortuneResource(output))} ×${count}`;
+export function craftSuccessMessage(recipe: Recipe, count: number, slots: Inventory["slots"]) {
+  const resource = recipeFortuneResource(recipe.outputs[0]);
+  const product = { resource, count: 1 };
+  const total = slots.reduce((sum, stack) => sum + (stack && sameItem(stack, product) ? stack.count : 0), 0);
+  return `已合成：${resourceLabel(resource)} ×${count}（背包共 ${total} 个）`;
 }
 
 export function craftTarget(recipe: Recipe, inventory: Inventory, target = 1, outputSlots = inventory.slots.length): CraftOutcome {
@@ -222,5 +224,5 @@ export function craftTarget(recipe: Recipe, inventory: Inventory, target = 1, ou
     result = craftOnce(recipe, result.inventory, outputSlots);
     if (!result.ok) return { ...result, inventory };
   }
-  return { ...result, message: craftSuccessMessage(recipe, count) };
+  return { ...result, message: craftSuccessMessage(recipe, count, result.inventory.slots.slice(0, outputSlots)) };
 }

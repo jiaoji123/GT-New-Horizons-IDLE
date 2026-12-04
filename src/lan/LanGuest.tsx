@@ -6,7 +6,7 @@ import { Board } from "../factory/board/Board";
 import { clickSlot, clickTrash, distribute, gather, shiftSlot, sortBackpack, emptyInventory, type Inventory } from "../inventory/model";
 import { replaceInventory, setInventoryReadOnly } from "../inventory/store";
 import { EMPTY_QUEST_PROGRESS, RemoteQuestProgress } from "../quests/progress";
-import { LanGuestActions, type SendGuestAction } from "./guest-actions";
+import { LanGuestActions, type GuestActionSettled, type SendGuestAction } from "./guest-actions";
 import { lanCall, LanHttpError, type LanCommand, type LanState, type LanWorld } from "./protocol";
 import "./lan.css";
 
@@ -64,7 +64,7 @@ export function LanGuest({ code, host }: { code: string; host?: string }) {
     let seenBag: number | undefined;
     let confirmedWorld: LanWorld | undefined;
     let sending = false;
-    let pending: { id: string; command: LanCommand; posted: boolean; queuedAt: number; onSettled?: (accepted: boolean) => void }[] = [];
+    let pending: { id: string; command: LanCommand; posted: boolean; queuedAt: number; onSettled?: GuestActionSettled }[] = [];
 
     const updateBag = () => {
       let display = inventory;
@@ -123,7 +123,7 @@ export function LanGuest({ code, host }: { code: string; host?: string }) {
             for (const { id, queuedAt, onSettled } of completed) {
               metrics.acknowledge(performance.now() - queuedAt);
               const message = receipts.get(id)?.message;
-              onSettled?.(!message);
+              onSettled?.(!message, inventory);
               if (message) messages.push(message);
             }
             if (messages.length) setError(messages.join(" · "));

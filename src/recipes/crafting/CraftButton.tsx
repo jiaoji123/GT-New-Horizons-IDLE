@@ -60,8 +60,8 @@ export function CraftButton({ recipe, station }: { recipe: Recipe; station?: str
             return;
           }
           if (guest) {
-            guest({ type: "craft", recipeId: recipe.id, target, station }, (accepted) => {
-              if (accepted) setMessage(craftSuccessMessage(recipe, craftedAmount(recipe, target)));
+            guest({ type: "craft", recipeId: recipe.id, target, station }, (accepted, inventory) => {
+              if (accepted && inventory) setMessage(craftSuccessMessage(recipe, craftedAmount(recipe, target), inventory.slots));
             });
             return;
           }
