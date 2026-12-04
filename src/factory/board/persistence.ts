@@ -1,3 +1,5 @@
+import { validAnnotation, validColorTag } from "./annotations/annotation-save";
+import { boardId, groupMinimum, groupParents, isGroup } from "./groups/group-model";
 import { validVirtualCircuit } from "../machines/virtual-circuit";
 import { validAutomaticMachine } from "../machines/automatic";
 import { adaptSavedSteamRecipe } from "../machines/machine-recipes";
@@ -244,12 +246,17 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             n.type === "chest" ||
             n.type === "loot" ||
             n.type === "assembler" ||
-            n.type === "ae") &&
+            n.type === "ae" || n.type === "annotation" || n.type === "group-frame") &&
           (n.board === undefined || typeof n.board === "string") &&
+          (n.groupId === undefined || typeof n.groupId === "string") &&
           typeof n.data?.title === "string" && validProductionMeter(n.productionMeter) &&
           ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest") || validMachinePayments(n.data.paidDevices)) &&
           (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
-          (n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
+          (n.type === "annotation" ? validAnnotation(n.data.annotation, n.id)
+            : n.type === "group-frame" ? validColorTag(n.data.color) && typeof n.data.collapsed === "boolean" &&
+              Number.isFinite(n.data.width) && n.data.width >= groupMinimum.width &&
+              Number.isFinite(n.data.height) && n.data.height >= groupMinimum.height
+            : n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&
@@ -385,6 +392,14 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
         } } };
       }) };
     }
+    const groupLookup = new Map(value.nodes.map((node) => [node.id, node]));
+    value = { ...value, nodes: value.nodes.map((node) => {
+      if (!node.groupId) return node;
+      const parent = groupLookup.get(node.groupId);
+      const ancestors = groupParents(node, groupLookup);
+      if (parent && isGroup(parent) && boardId(parent) === boardId(node) && ancestors.length && !ancestors.at(-1)?.groupId) return node;
+      return { ...node, groupId: undefined };
+    }) };
     value = { ...value, nodes: value.nodes.map((node) => node.type === "machine" &&
       node.data.machineItemId === VENDING_ITEM && !node.data.installedStructure && !node.data.pendingConstruction
       ? { ...node, data: { ...node.data, pendingConstruction: true as const } } : node) };

@@ -12,12 +12,17 @@ import type { Inventory } from "../inventory/model";
 import type { Recipe, ResourceAmount } from "../recipes/types";
 import { normalizeConnection, portId, readPort, wireStillFits, type Wire } from "../factory/wires/model";
 import type { FactoryPlan } from "./codec";
+import { validAnnotation, validColorTag } from "../factory/board/annotations/annotation-save";
+import type { FactoryAnnotation, FactoryNodeColorTag } from "../factory/board/annotations/annotation-types";
+import { fitGroups, groupMinimum, type GroupNode } from "../factory/board/groups/group-model";
 
 type Entry = {
   id: string; recipeId: string; machineCount: number; overclockTier?: string; hatchVoltageTier?: string;
-  machineHandlerId?: string; enabled?: boolean; position: { x: number; y: number }; extraRecipes?: Array<{ recipeId: string }>;
+  machineHandlerId?: string; enabled?: boolean; position: { x: number; y: number }; pocketId?: string; extraRecipes?: Array<{ recipeId: string }>;
 };
-type Drawer = { id: string; kind: string; resourceId: string; displayName?: string; position: Entry["position"] };
+type Drawer = { id: string; kind: string; resourceId: string; displayName?: string; position: Entry["position"]; pocketId?: string };
+type Pocket = { id: string; name: string; position: Entry["position"]; parentPocketId?: string; expanded?: boolean;
+  size?: { width: number; height: number }; colorTag?: FactoryNodeColorTag };
 type Link = { source: string; target: string; resourceKind: string; resourceId: string; ratePerSecond?: number; sourceHandle?: string; targetHandle?: string };
 export type CommunityPreview = { plan: FactoryPlan; unsupported: string[]; skippedWires: number };
 
@@ -88,6 +93,7 @@ async function readCommunityPlan(source: File | string): Promise<unknown> {
 export async function previewCommunityPlan(source: File | string): Promise<CommunityPreview> {
   const raw = await readCommunityPlan(source) as {
     name?: string; nodes?: unknown[]; recipes?: unknown[]; edges?: unknown[]; storages?: unknown[];
+    pockets?: Pocket[]; annotations?: Array<FactoryAnnotation & { pocketId?: string }>;
   } | null;
   if (!raw || typeof raw.name !== "string" || !Array.isArray(raw.nodes) ||
     !Array.isArray(raw.recipes) || !Array.isArray(raw.edges) || raw.nodes.length > 2000)
@@ -118,6 +124,32 @@ export async function previewCommunityPlan(source: File | string): Promise<Commu
   const nodes: BoardNode[] = [];
   const members = new Map<string, BoardNode[]>();
   const unsupported: string[] = [];
+  const groups = new Map<string, GroupNode>();
+  const pockets = Array.isArray(raw.pockets) ? raw.pockets : [];
+  if (pockets.length + (raw.annotations?.length ?? 0) > 2000) throw new Error("方案分组和标记数量过多");
+  const pending = new Map(pockets.filter((pocket) => pocket && typeof pocket.id === "string" &&
+    typeof pocket.name === "string" && Number.isFinite(pocket.position?.x) && Number.isFinite(pocket.position?.y))
+    .map((pocket) => [pocket.id, pocket]));
+  function absolute(position: Entry["position"], parent?: GroupNode) {
+    return { x: position.x + (parent?.position.x ?? 0), y: position.y + (parent?.position.y ?? 0) };
+  }
+  while (pending.size) {
+    const count = pending.size;
+    for (const [id, pocket] of pending) {
+      if (pocket.parentPocketId && pending.has(pocket.parentPocketId)) continue;
+      const parent = pocket.parentPocketId ? groups.get(pocket.parentPocketId) : undefined;
+      const group: GroupNode & Pick<BoardNode, "groupId"> = { id: crypto.randomUUID(), type: "group-frame",
+        position: absolute(pocket.position, parent), groupId: parent?.id,
+        data: { title: pocket.name.slice(0, 40), color: validColorTag(pocket.colorTag) ? pocket.colorTag! : "light_blue",
+          collapsed: pocket.expanded !== true,
+          width: Math.max(groupMinimum.width, Number.isFinite(pocket.size?.width) ? pocket.size!.width : 160),
+          height: Math.max(groupMinimum.height, Number.isFinite(pocket.size?.height) ? pocket.size!.height : 80) } };
+      nodes.push(group);
+      groups.set(id, group);
+      pending.delete(id);
+    }
+    if (pending.size === count) throw new Error("原版方案的分组存在循环嵌套");
+  }
   for (const entry of entries) {
     const recipe = recipes.get(entry.recipeId);
     const count = Number.isFinite(entry.machineCount) && entry.machineCount >= 0
@@ -165,7 +197,8 @@ export async function previewCommunityPlan(source: File | string): Promise<Commu
       const copies = Math.min(MAX_MACHINE_COPIES, count - i * MAX_MACHINE_COPIES);
       const node: BoardNode = {
         id: crypto.randomUUID(), type: "machine",
-        position: { x: entry.position.x, y: entry.position.y + i * 300 },
+        position: absolute({ x: entry.position.x, y: entry.position.y + i * 300 }, groups.get(entry.pocketId ?? "")),
+        groupId: groups.get(entry.pocketId ?? "")?.id,
         data: {
           title: machine.label, machineItemId: machine.itemId,
           awaitingDevice: true,
@@ -185,8 +218,6 @@ export async function previewCommunityPlan(source: File | string): Promise<Commu
     members.set(entry.id, cards);
     nodes.push(...cards);
   }
-  if (!nodes.length) throw new Error("这个方案没有可匹配的本地机器");
-
   const resources = new Map<string, ResourceAmount>();
   for (const recipe of recipes.values())
     for (const resource of [...recipe.inputs, ...recipe.outputs]) resources.set(`${resource.kind}:${resource.id}`, resource);
@@ -197,11 +228,23 @@ export async function previewCommunityPlan(source: File | string): Promise<Commu
     if (!resource || (resource.kind !== "item" && resource.kind !== "fluid")) continue;
     if (nodes.length >= 2000) throw new Error("机器和容器超过单工厂 2000 张卡片上限");
     const node: BoardNode = { id: crypto.randomUUID(), type: resource.kind === "item" ? "buffer" : "tank",
-      position: { x: drawer.position.x, y: drawer.position.y },
+      position: absolute(drawer.position, groups.get(drawer.pocketId ?? "")), groupId: groups.get(drawer.pocketId ?? "")?.id,
       data: { title: resource.translatedName || resource.displayName || resource.id, resource, count: 0 } };
     nodes.push(node);
     members.set(drawer.id, [node]);
   }
+  const annotations = Array.isArray(raw.annotations) ? raw.annotations : [];
+  for (const annotation of annotations) {
+    if (!annotation || !validAnnotation(annotation, annotation.id)) continue;
+    const id = crypto.randomUUID();
+    const parent = groups.get(annotation.pocketId ?? "");
+    const position = absolute(annotation.position, parent);
+    const title = { text: "便签", box: "方框", arrow: "箭头", zone: "区域", image: "图片" }[annotation.kind];
+    nodes.push({ id, type: "annotation", position, groupId: parent?.id,
+      data: { title, annotation: { ...annotation, id, position } } });
+  }
+  if (!nodes.length) throw new Error("这个方案没有可导入的卡片或标记");
+  if (nodes.length > 2000) throw new Error("方案超过单工厂 2000 个画布元素上限");
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const edges: Wire[] = [];
   let skippedWires = 0;
@@ -249,7 +292,7 @@ export async function previewCommunityPlan(source: File | string): Promise<Commu
     }
     if (edges.length === previous) skippedWires++;
   }
-  const board = parseBoardSave({ version: 1, nodes, edges, viewport: { x: 0, y: 0, zoom: 1 } });
+  const board = parseBoardSave({ version: 1, nodes: fitGroups(nodes), edges, viewport: { x: 0, y: 0, zoom: 1 } });
   if (!board) throw new Error("导入方案的画布或连线格式不符合工厂存档规则");
   return { unsupported, skippedWires, plan: {
     id: crypto.randomUUID(), name: raw.name.trim().slice(0, 60) || "社区方案", board,

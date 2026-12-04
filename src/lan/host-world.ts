@@ -1,3 +1,4 @@
+import { fitGroups, groupMembers, groupUnder, isGroup } from "../factory/board/groups/group-model";
 import { switchMachineRecipeMode } from "../factory/machines/switch-recipe-mode";
 import { recipeVirtualCircuit, suppliesVirtualCircuit, validVirtualCircuit } from "../factory/machines/virtual-circuit";
 import { automaticDrawerResource, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
@@ -315,14 +316,15 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "delete-nodes": {
       if (!Array.isArray(command.ids) || !command.ids.length || command.ids.length > board.nodes.length ||
         command.ids.some((id) => typeof id !== "string")) break;
-      const ids = new Set(command.ids);
+      const ids = groupMembers(board.nodes, command.ids);
       const pending = board.nodes.filter((node) => ids.has(node.id));
       if (pending.length !== ids.size) break;
       for (let i = 0; i < pending.length; i++) {
         const node = pending[i];
         if (node.type !== "pack") continue;
+        const innerIds = groupMembers(board.nodes, board.nodes.filter((entry) => entry.board === node.data.pack.boardId).map((entry) => entry.id));
         for (const inner of board.nodes) {
-          if (inner.board !== node.data.pack.boardId || ids.has(inner.id)) continue;
+          if (!innerIds.has(inner.id) || ids.has(inner.id)) continue;
           ids.add(inner.id);
           pending.push(inner);
         }
@@ -381,7 +383,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const position = { x: command.x, y: command.y };
       if (command.type === "move") {
         const node = find(command.id);
-        if (node) return replace({ ...node, position });
+        if (node && !isGroup(node) && node.type !== "annotation") {
+          const groupId = groupUnder(node, position, board.nodes);
+          return { ...board, nodes: fitGroups(board.nodes.map((entry) =>
+            entry.id === node.id ? { ...node, position, groupId } : entry)) };
+        }
         break;
       }
       const boardId = command.board ?? MAIN_BOARD;

@@ -5,6 +5,7 @@ import { nodePorts } from "../wires/snap";
 import { portId, readPort, wireStillFits, type RateUnit, type Wire } from "../wires/model";
 import { createPack, MAIN_BOARD, type PackWire } from "./pack-core";
 import { packPowerSide } from "./factory-energy";
+import { groupMembers } from "../board/groups/group-model";
 
 const boardOf = (node: { board?: string }) => node.board ?? MAIN_BOARD;
 
@@ -32,7 +33,7 @@ const findInnerPort = (
 };
 
 export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly string[]) {
-  const selection = new Set(ids);
+  const selection = groupMembers(nodes, ids);
   const selected = nodes.filter((node) => selection.has(node.id));
   if (selected.length !== selection.size) throw new Error("部分卡片已不存在");
   const activeBoard = selected.length ? boardOf(selected[0]) : MAIN_BOARD;
@@ -156,7 +157,7 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
   const nextNodes = [
     ...nodes.map((node) =>
       innerIds.has(node.id)
-        ? moveToBoard(node, boardId, false)
+        ? moveToBoard({ ...node, groupId: node.groupId && innerIds.has(node.groupId) ? node.groupId : undefined }, boardId, false)
         : { ...node, selected: false },
     ),
     {

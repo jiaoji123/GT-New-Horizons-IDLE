@@ -1,3 +1,4 @@
+import { isRoutingObstacle } from "../board/groups/group-model";
 import { autoOutputPort } from "../machines/automatic-drawers";
 import { AUTO_FLUID, AUTO_ITEM } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
@@ -175,6 +176,7 @@ export function isPointOverCard(
   internal: (id: string) => InternalNode<BoardNode> | undefined,
 ) {
   return nodes.some((node) => {
+    if (!isRoutingObstacle(node)) return false;
     const geometry = internal(node.id);
     if (!geometry) return false;
     const at = geometry.internals.positionAbsolute;

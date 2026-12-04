@@ -7,11 +7,14 @@ import { createRouteClient } from "./route-client";
 import type { Route, RouteEdge, RouteInput } from "./route-layout";
 
 import type { SettledRoutes } from "./factory-canvas-cache";
+import type { BoardNode } from "../board/node-types";
+import { isRoutingObstacle } from "../board/groups/group-model";
 type GeometryField = string | number;
 // Camera transforms do not change node geometry or request a route solve.
 const geometryFields = (state: ReactFlowState) => {
   const fields: GeometryField[] = [];
   for (const node of state.nodeLookup.values()) {
+    if (!isRoutingObstacle(node as BoardNode)) continue;
     const { x, y } = node.internals.positionAbsolute;
     fields.push(node.id, x, y, x + (node.measured?.width || 320), y + (node.measured?.height || 200));
   }

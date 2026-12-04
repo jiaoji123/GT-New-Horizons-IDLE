@@ -103,7 +103,9 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
           type: node.type,
           position: { ...node.position },
           ...(node.board ? { board: node.board } : {}),
+          ...(node.groupId ? { groupId: node.groupId } : {}),
         };
+        if (node.type === "annotation" || node.type === "group-frame") return { ...base, data: node.data };
         if (node.type === "machine")
           return {
             ...base,

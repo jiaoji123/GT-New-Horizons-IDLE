@@ -38,7 +38,9 @@ function sameOverlayNodes(previous: BoardNode[], next: BoardNode[]) {
   });
 }
 
-export const AEOverlay = memo(function AEOverlay({ nodes, board }: { nodes: BoardNode[]; board: string }) {
+export const AEOverlay = memo(function AEOverlay({ nodes, board, folded }: {
+  nodes: BoardNode[]; board: string; folded: ReadonlyMap<string, string>;
+}) {
   const owners = factoryOwners(nodes);
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const visible = useVisibleWires();
@@ -56,8 +58,11 @@ export const AEOverlay = memo(function AEOverlay({ nodes, board }: { nodes: Boar
               const coreVisible = (core.board ?? "main") === board;
               const target = coreVisible ? aeCanvasTarget(real, board, owners)
                 : (real.board ?? "main") === board ? real : undefined;
-              if (!target || drawn.has(target.id)) return null;
-              drawn.add(target.id);
+              if (!target) return null;
+              const display = byId.get(folded.get(target.id) ?? target.id);
+              const from = folded.get(core.id) ?? core.id;
+              if (!display || display.id === from || drawn.has(display.id)) return null;
+              drawn.add(display.id);
               const cableId = aeCableId(core.id, target.id);
               const route = coreVisible && (!visible || visible.has(cableId)) ? routes.get(cableId) : undefined;
               return (
@@ -94,7 +99,7 @@ export const AEOverlay = memo(function AEOverlay({ nodes, board }: { nodes: Boar
                       )}
                     </svg>
                   )}
-                  <NetworkBadge core={core} target={target} link={link} />
+                  <NetworkBadge core={core} target={display} link={link} />
                 </div>
               );
             });
@@ -102,4 +107,4 @@ export const AEOverlay = memo(function AEOverlay({ nodes, board }: { nodes: Boar
       </div>
     </ViewportPortal>
   );
-}, (previous, next) => previous.board === next.board && sameOverlayNodes(previous.nodes, next.nodes));
+}, (previous, next) => previous.board === next.board && previous.folded === next.folded && sameOverlayNodes(previous.nodes, next.nodes));

@@ -110,6 +110,12 @@ import { SMELTERY, CASTING_BASIN, CASTING_TABLE, smelteryKind } from "../smelter
 import { RAILCRAFT_BOILER_ID } from "../power/railcraft-structure";
 import { useUiScale } from "../../original/ui-scale";
 import { BoardContextMenu, BOARD_CONTEXT_EVENT, type ContextTarget } from "./BoardContextMenu";
+import { AnnotationCard, annotationPresentation, createAnnotation } from "./annotations/annotation-node";
+import { requestNoteEdit } from "./annotations/note-model";
+import { GroupCard, GroupCanvas } from "./groups/GroupCard";
+import { useDecorationHistory } from "./groups/useDecorationHistory";
+import { collapsedOwners, createGroup, fitGroups, groupInput, groupMembers, groupOutput, groupParents, groupUnder, groupSwatch, isGroup,
+  keepGroupMembersTogether, nodeSize, projectGroupWires } from "./groups/group-model";
 import { SelectionHandoffController } from "../../original/SelectionHandoffController";
 import { NodeDetailController } from "../../original/NodeDetailController";
 import { VeinCard } from "../resource-cards/veins/VeinCard";
@@ -170,6 +176,8 @@ const nodeTypes = {
   loot: LootCard,
   ae: AECard,
   assembler: AssemblerCard,
+  annotation: AnnotationCard,
+  "group-frame": GroupCard,
 };
 const edgeTypes = { resource: ResourceWire };
 const GRID: [number, number] = [BOARD_GRID, BOARD_GRID];
@@ -346,16 +354,31 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   // rendered while it is open. AE-connected devices retain their live simulation across factory boundaries.
   const [activeBoard, setActiveBoard] = useState<string>(MAIN_BOARD);
   const boardOf = useCallback((item: { board?: string }) => item.board ?? MAIN_BOARD, []);
-  const visibleNodes = useMemo(
+  const boardNodes = useMemo(
     () => nodes.filter((node) => boardOf(node) === activeBoard),
     [nodes, activeBoard, boardOf],
   );
-  const visibleEdges = useMemo(() => {
-    const visibleIds = new Set(visibleNodes.map((node) => node.id));
+  const hiddenByGroup = useMemo(() => collapsedOwners(boardNodes), [boardNodes]);
+  const visibleNodes = useMemo(() => boardNodes.filter((node) => !hiddenByGroup.has(node.id)), [boardNodes, hiddenByGroup]);
+  const presentedNodes = useMemo(() => boardNodes.map((node): BoardNode => {
+    const hidden = hiddenByGroup.has(node.id);
+    if (node.type === "annotation") return { ...node, ...annotationPresentation(node), hidden, draggable: !guest,
+      selected: hidden ? false : node.selected };
+    if (node.type === "group-frame") return { ...node, hidden, draggable: !guest, selected: hidden ? false : node.selected,
+      dragHandle: node.data.collapsed ? ".cg-sum" : ".cg-strip",
+      zIndex: node.data.collapsed ? 0 : node.selected ? -1006 : -6,
+      style: { pointerEvents: node.data.collapsed ? "auto" : "none" } };
+    return hidden || node.hidden ? { ...node, hidden, selected: hidden ? false : node.selected } : node;
+  }), [boardNodes, hiddenByGroup, guest]);
+  const boardEdges = useMemo(() => {
+    const visibleIds = new Set(boardNodes.map((node) => node.id));
     return edges.filter((edge) =>
       boardOf(edge) === activeBoard && visibleIds.has(edge.source) && visibleIds.has(edge.target),
     );
-  }, [edges, visibleNodes, activeBoard, boardOf]);
+  }, [edges, boardNodes, activeBoard, boardOf]);
+  const visibleEdges = useMemo(() => hiddenByGroup.size ? projectGroupWires(boardEdges, hiddenByGroup) : boardEdges,
+    [boardEdges, hiddenByGroup]);
+  const groupCanvas = useMemo(() => ({ nodes: boardNodes, edges: boardEdges }), [boardNodes, boardEdges]);
   /** Cards and wires made while a sub-canvas is open belong to that board. */
   const boardField = useCallback(
     () => (activeBoard === MAIN_BOARD ? {} : { board: activeBoard }),
@@ -369,7 +392,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         return;
       }
       setNodes((current) => {
-        const next = measurePerformance("nodeChanges", () => applyNodeChanges(changes, current));
+        const changedPositions = new Set(changes.flatMap((change) =>
+          change.type === "position" && change.position ? [change.id] : []));
+        const next = measurePerformance("nodeChanges", () =>
+          keepGroupMembersTogether(current, applyNodeChanges(changes, current), changedPositions));
         if (!changes.some((change) => change.type === "remove")) return next;
         // Deleting a pack card takes its sub-canvas with it, so no orphan cards are kept in the save forever.
         const removedBoards = new Set(
@@ -400,11 +426,22 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     [guest, setNodes, writeNodes],
   );
   const onEdgesChange = useCallback(
-    (changes: EdgeChange<Wire>[]) => setEdges((current) => measurePerformance("edgeChanges", () => applyEdgeChanges(changes, current))),
+    (changes: EdgeChange<Wire>[]) => setEdges((current) => measurePerformance("edgeChanges", () => {
+      const edits = changes.map((change): EdgeChange<Wire> => {
+        if (change.type !== "replace" || (change.item.sourceHandle !== groupOutput && change.item.targetHandle !== groupInput))
+          return change;
+        const original = current.find((edge) => edge.id === change.id);
+        return original ? { ...change, item: { ...original, data: change.item.data, selected: change.item.selected } } : change;
+      });
+      return applyEdgeChanges(edits, current);
+    })),
     [setEdges],
   );
   // Keep the settled routes while cards are moving and re-route once they are dropped.
   const [dragging, setDragging] = useState(false);
+  useEffect(() => {
+    if (!guest && !dragging && nodes.some(isGroup)) setNodes(fitGroups);
+  }, [guest, dragging, nodes, setNodes]);
   const guestDragging = useRef(false);
   const dragStartPositions = useRef<Map<string, BoardNode["position"]> | undefined>(undefined);
   const pendingGuestMoves = useRef(new Map<string, BoardNode["position"]>());
@@ -450,12 +487,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     previousPreviewEdges.current = next;
     return next;
   }, [visibleEdges, visibleNodes]);
-  const allRouteEdges = useMemo(() => [...previewEdges, ...aeRouteWires(nodes, activeBoard)], [previewEdges, nodes, activeBoard]);
+  const allRouteEdges = useMemo(() => [
+    ...previewEdges, ...projectGroupWires(aeRouteWires(nodes, activeBoard), hiddenByGroup),
+  ], [previewEdges, nodes, activeBoard, hiddenByGroup]);
   const [viewport] = useState<Viewport>(saved?.viewport ?? { x: 0, y: 0, zoom: 1 });
   const cameraViewport = useRef(viewport);
   const [warmCanvas] = useState(() => !!factoryId && !!canvasCache?.has(factoryId));
   const [cachedRoutes] = useState(() => factoryId ? canvasCache?.routes(factoryId) : undefined);
-  const loading = useFactoryCanvasLoad(!!factoryId && !guest && !warmCanvas, visibleNodes, allRouteEdges.length, boardRef, viewport);
+  const loading = useFactoryCanvasLoad(!!factoryId && !guest && !warmCanvas, presentedNodes, allRouteEdges.length, boardRef, viewport);
   const [arrangeStage, setArrangeStage] = useState<"collecting" | "layout" | "drawing">();
   const [arrangePhase, setArrangePhase] = useState<ArrangePhase>("columns");
   const arrangeJob = useRef<Worker | null>(null);
@@ -463,6 +502,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const arrangeMeter = useRef<HTMLDivElement>(null);
   const arrangeScoreCount = useRef<HTMLSpanElement>(null);
   const canvasLocked = loading.running || !!arrangeStage;
+  useDecorationHistory(boardNodes, activeBoard, !!guest || canvasLocked, dragging, setNodes);
   useCanvasKeyboardLock(canvasLocked);
   useEffect(() => () => {
     arrangeJob.current?.terminate();
@@ -600,13 +640,19 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   /** Walks the camera to a card and selects it, which is what an overview row does. */
   const locateNode = useCallback(
     (nodeId: string) => {
-      const node = nodes.find((item) => item.id === nodeId);
+      const lookup = new Map(nodes.map((item) => [item.id, item]));
+      const target = lookup.get(nodeId);
+      if (!target) return;
+      const collapsed = groupParents(target, lookup).filter((group) => group.data.collapsed);
+      const node = guest && collapsed.length ? collapsed.at(-1) : target;
       if (!node) return;
       const width = node.measured?.width ?? 200,
         height = node.measured?.height ?? 140;
-      writeNodes((current) =>
-        current.map((item) => ({ ...item, selected: item.id === nodeId })),
-      );
+      const open = new Set(collapsed.map((group) => group.id));
+      writeNodes((current) => current.map((item) => ({
+        ...item, selected: item.id === node.id,
+        ...(item.type === "group-frame" && !guest && open.has(item.id) ? { data: { ...item.data, collapsed: false } } : {}),
+      }) as BoardNode));
       const center = () => void setCenter(node.position.x + width / 2, node.position.y + height / 2, {
         zoom: 1,
         duration: 300,
@@ -617,7 +663,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         requestAnimationFrame(center);
       }
     },
-    [nodes, writeNodes, setCenter, activeBoard, boardOf],
+    [nodes, writeNodes, setCenter, activeBoard, boardOf, guest],
   );
   const [diagnosticFocus, setDiagnosticFocus] = useState<{ id: string }>();
   useEffect(() => {
@@ -970,6 +1016,58 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     setDragging(false);
     bumpWorldRevision();
   };
+  const groupSelection = useCallback(() => {
+    if (guest || canvasLocked) return;
+    const selected = new Set(visibleNodes.filter((node) => node.selected).map((node) => node.id));
+    if (!selected.size || nodes.length >= 2000) return;
+    const id = crypto.randomUUID();
+    setNodes((current) => createGroup(current, selected, id));
+  }, [guest, canvasLocked, visibleNodes, nodes.length, setNodes]);
+  useEffect(() => {
+    if (guest) return;
+    const handle = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.altKey || event.shiftKey ||
+          !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "g" ||
+          isEditableKeyboardTarget(event.target) || document.querySelector('[role="dialog"]')) return;
+      if (!visibleNodes.some((node) => node.selected)) return;
+      event.preventDefault();
+      groupSelection();
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [guest, visibleNodes, groupSelection]);
+  const clearGroupAim = () => {
+    for (const element of boardRef.current?.querySelectorAll("[data-factory-group][data-drop], [data-factory-group][data-leaving]") ?? []) {
+      element.removeAttribute("data-drop");
+      element.removeAttribute("data-leaving");
+    }
+  };
+  const aimGroup = (node: BoardNode) => {
+    if (guest || isGroup(node) || !boardNodes.some(isGroup)) return;
+    clearGroupAim();
+    const target = groupUnder(node, node.position, boardNodes);
+    for (const [id, attr] of [[target, "data-drop"], [target !== node.groupId ? node.groupId : undefined, "data-leaving"]]) {
+      if (id) boardRef.current?.querySelector(`[data-factory-group="${CSS.escape(id)}"]`)?.setAttribute(attr!, "");
+    }
+  };
+  const finishGroupDrop = (dropped: readonly BoardNode[]) => {
+    clearGroupAim();
+    if (guest || !boardNodes.some(isGroup)) return;
+    const positions = new Map(dropped.map((node) => [node.id, node.position]));
+    const before = dragStartPositions.current;
+    if (!before) return;
+    setNodes((current) => {
+      const lookup = new Map(current.map((node) => [node.id, node]));
+      return fitGroups(current.map((node) => {
+        const position = positions.get(node.id);
+        const was = before.get(node.id);
+        if (isGroup(node) || !position || (was && was.x === position.x && was.y === position.y) ||
+            groupParents(node, lookup).some((parent) => positions.has(parent.id))) return node;
+        const groupId = groupUnder(node, position, current);
+        return groupId === node.groupId ? node : { ...node, groupId };
+      }));
+    });
+  };
   const aeTargetKey = JSON.stringify([...aeTargetIds(nodes)].sort());
   const previousAETargetKey = useRef(aeTargetKey);
   useEffect(() => {
@@ -1093,10 +1191,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   };
   const addPlacedCard = useCallback((card: BoardNode, explicitPosition = false) => {
     if (!explicitPosition) focusNewCard.current = card.id;
-    setNodes((current) => [
-      ...current.map((node) => node.selected ? { ...node, selected: false } : node),
-      { ...card, selected: true, position: explicitPosition ? card.position : emptyCardPosition(current) },
-    ]);
+    setNodes((current) => {
+      const position = explicitPosition ? card.position : emptyCardPosition(current);
+      const groupId = explicitPosition ? groupUnder(card, position, current) : undefined;
+      return [...current.map((node) => node.selected ? { ...node, selected: false } : node),
+        { ...card, selected: true, position, groupId }];
+    });
   }, [emptyCardPosition, setNodes]);
   useEffect(() => {
     const id = focusNewCard.current;
@@ -1342,7 +1442,19 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     closeDebug();
   };
   const arrangeVisible = () => {
-    if (canvasLocked || arrangeJob.current || !window.confirm("重新整理当前画布？卡片位置和连线转折点将重新计算。")) return;
+    const layoutNodes = visibleNodes.filter((node) => !node.groupId && node.type !== "annotation");
+    if (canvasLocked || arrangeJob.current || layoutNodes.length < 2 ||
+        !window.confirm("重新整理当前画布？分组作为整体移动，卡片位置和连线转折点将重新计算。")) return;
+    const layoutIds = new Set(layoutNodes.map((node) => node.id));
+    const lookup = new Map(boardNodes.map((node) => [node.id, node]));
+    const root = (id: string) => {
+      const node = lookup.get(id);
+      return (node && groupParents(node, lookup).at(-1)?.id) ?? id;
+    };
+    const layoutEdges = visibleEdges.flatMap((edge) => {
+      const source = root(edge.source), target = root(edge.target);
+      return source !== target && layoutIds.has(source) && layoutIds.has(target) ? [{ ...edge, source, target }] : [];
+    });
     const fail = (reason: string) => {
       cancelAnimationFrame(arrangeFrame.current);
       arrangeJob.current?.terminate();
@@ -1389,7 +1501,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               });
             });
           };
-          const total = visibleNodes.length + visibleEdges.length;
+          const total = layoutNodes.length + layoutEdges.length;
           const batchSize = 128;
           let collected = 0;
           const collect = () => {
@@ -1398,15 +1510,16 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               const wires: ArrangeInput["wires"][number][] = [];
               const end = Math.min(collected + batchSize, total);
               for (; collected < end; collected++) {
-                if (collected < visibleNodes.length) {
-                  const node = visibleNodes[collected];
+                if (collected < layoutNodes.length) {
+                  const node = layoutNodes[collected];
+                  const { width, height } = nodeSize(node);
                   cards.push({
                     id: node.id, x: node.position.x, y: node.position.y,
-                    width: node.measured?.width ?? 300, height: node.measured?.height ?? 180,
+                    width, height,
                     role: ["buffer", "tank", "trash", "chest"].includes(node.type) ? "storage" : "machine",
                   });
                 } else {
-                  const edge = visibleEdges[collected - visibleNodes.length];
+                  const edge = layoutEdges[collected - layoutNodes.length];
                   wires.push({ id: edge.id, source: edge.source, target: edge.target });
                 }
               }
@@ -1432,12 +1545,13 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const applyArrangement = (layout: ArrangeResult) => {
     const positions = new Map(layout.moves.map((move) => [move.id, move.position]));
     const routes = new Map(layout.wireRoutes.map((route) => [route.id, route.waypoints]));
-    const arranged = new Set(visibleEdges.map((edge) => edge.id));
-    setNodes((current) => current.map((node) => {
+    const arranged = new Set(edges.filter((edge) => positions.has(edge.source) && positions.has(edge.target) &&
+      !boardNodes.some((node) => isGroup(node) && (node.id === edge.source || node.id === edge.target))).map((edge) => edge.id));
+    setNodes((current) => keepGroupMembersTogether(current, current.map((node) => {
       const position = positions.get(node.id);
       return position && (position.x !== node.position.x || position.y !== node.position.y)
         ? { ...node, position } : node;
-    }));
+    }), new Set(positions.keys())));
     setEdges((current) => current.map((edge) => {
       if (!edge.data || !arranged.has(edge.id)) return edge;
       const previous = edge.data.waypoints;
@@ -1484,9 +1598,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         <OverviewRail
           open={overviewOpen}
           onToggle={() => setOverviewOpen((open) => !open)}
-          nodes={visibleNodes}
+          nodes={boardNodes}
           worldNodes={nodes}
-          edges={previewEdges}
+          edges={boardEdges}
           onLocate={locateNode}
           onTuneMachine={debugMode && !guest ? (id, part, value) => {
             setNodes((current) => current.map((node) => {
@@ -1530,6 +1644,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           <WireRoutes.Provider value={routed}>
             <WireVisibilityProvider edges={routedEdges}>
             <RenderBoundary section="reactFlow">
+            <GroupCanvas.Provider value={groupCanvas}>
             <ReactFlow<BoardNode, Wire>
               nodes={loading.renderedNodes}
               edges={renderedEdges}
@@ -1886,7 +2001,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 guestDragging.current = !!guest;
                 startCardDrag();
               }}
-              onNodeDragStop={(_, node) => {
+              onNodeDrag={(_, node) => aimGroup(node)}
+              onNodeDragStop={(_, node, moved) => {
+                finishGroupDrop(moved.length ? moved : [node]);
                 stopCardDrag();
                 guestDragging.current = false;
                 if (guest) {
@@ -1905,7 +2022,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 }
               }}
               onSelectionDragStart={startCardDrag}
-              onSelectionDragStop={stopCardDrag}
+              onSelectionDragStop={(_, moved) => { finishGroupDrop(moved); stopCardDrag(); }}
               defaultViewport={viewport}
               onMove={rememberViewport}
               onMoveEnd={endCameraMove}
@@ -1933,7 +2050,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   else if (wireIds.length) guest({ type: "wire-delete-many", ids: wireIds });
                   return false;
                 }
-                const ids = new Set(deleting.map((node) => node.id));
+                const ids = groupMembers(nodes, deleting.map((node) => node.id));
                 const boards = new Set<string>();
                 for (const node of nodes) if (node.type === "pack" && ids.has(node.id)) boards.add(node.data.pack.boardId);
                 let grew = true;
@@ -1965,7 +2082,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 }
                 try { archiveCores(factoryScope, cores); }
                 catch (error) { setBoardNotice(`核心找回存档写入失败，已取消删除：${String(error)}`); return false; }
-                if (refund !== inventory) {
+                if (refund !== inventory || affected.size > deleting.length || removedWires.length > deletingEdges.length) {
                   const removedEdges = new Set(removedWires.map((edge) => edge.id));
                   flushSync(() => {
                     if (affected.size) setNodes((current) => current.filter((node) => !affected.has(node.id)));
@@ -2033,7 +2150,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               onSelectionContextMenu={(event) => showMenu(event, "pane")}
               proOptions={FLOW_PRO_OPTIONS}
             >
-              {(!loading.running || loading.wireLimit > previewEdges.length) && <AEOverlay nodes={nodes} board={activeBoard} />}
+              {(!loading.running || loading.wireLimit > previewEdges.length) && <AEOverlay nodes={nodes} board={activeBoard} folded={hiddenByGroup} />}
               <AECableController />
               <NodeDetailController boardRef={boardRef} />
               <SelectionHandoffController signal={selectionEpoch} />
@@ -2049,8 +2166,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   color={theme.patternColor}
                 />
               )}
-              {minimapOpen && <MiniMap pannable zoomable nodeColor="#454850" maskColor="rgba(0,0,0,.55)" />}
+              {minimapOpen && <MiniMap pannable zoomable nodeColor={(node) => node.type === "group-frame"
+                ? groupSwatch((node as Extract<BoardNode, { type?: "group-frame" }>).data.color) + "60" : "#454850"}
+                maskColor="rgba(0,0,0,.55)" />}
             </ReactFlow>
+            </GroupCanvas.Provider>
             </RenderBoundary>
             </WireVisibilityProvider>
           </WireRoutes.Provider>
@@ -2166,13 +2286,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 </div>}
               </div>
             </div>
-            {selectedMachines && (
+            {(selectedMachines || (!guest && visibleNodes.some((node) => node.selected))) && (
               <div className="canvas-combine-actions nodrag nopan">
-                <button type="button" onClick={combineSelection}
+                {!guest && <button type="button" onClick={groupSelection} title="将选择包入分组（Ctrl+G）">创建分组</button>}
+                {selectedMachines && <button type="button" onClick={combineSelection}
                   title="保留一台机器轮流执行所选配方，退回多余设备">
                   <Combine size={15} aria-hidden />
                   合并 {selectedMachines.length} 张卡片到一台机器
-                </button>
+                </button>}
               </div>
             )}
             <div className="canvas-action-group canvas-action-group-right">
@@ -2187,9 +2308,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   删除所选
                 </button>
               )}
-              {!guest && <button type="button" className="mb-key" disabled={visibleNodes.length < 2}
+              {!guest && <button type="button" className="mb-key" disabled={visibleNodes.filter((node) => !node.groupId && node.type !== "annotation").length < 2}
                 onClick={arrangeVisible}>整理</button>}
-              {!loading.running && <ProductionDiagnosticsMenu nodes={visibleNodes} edges={visibleEdges} world={nodes} onLocate={locateDiagnosticNode} />}
+              {!loading.running && <ProductionDiagnosticsMenu nodes={boardNodes} edges={boardEdges} world={nodes} onLocate={locateDiagnosticNode} />}
               <WireDisplayMenu />
               <BoardDisplayTools />
               <button type="button" className="mb-key" aria-pressed={minimapOpen}
@@ -2217,6 +2338,16 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           background={background}
           onBackgroundChange={setBackground}
           onAdjustStructure={setStructureId}
+          onGroupSelection={groupSelection}
+          onAddAnnotation={(kind) => {
+            if (guest || nodes.length >= 2000) return;
+            const at = screenToFlowPosition({ x: boardMenu.x, y: boardMenu.y }, { snapToGrid: true });
+            const node: BoardNode = { ...createAnnotation(kind, at), ...boardField() };
+            const groupId = groupUnder(node, at, boardNodes);
+            if (kind === "text") requestNoteEdit(node.id);
+            setNodes((current) => fitGroups([...current.map((entry) => entry.selected
+              ? { ...entry, selected: false } : entry), { ...node, groupId }]));
+          }}
           onCreateEmptyDrawer={() => {
             if (nodes.length >= 2000) { setBoardNotice("画布卡片已达存档上限"); return; }
             const point = screenToFlowPosition({ x: boardMenu.x, y: boardMenu.y });
@@ -2235,6 +2366,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       {wireMenu && (
         <WireMenu
           target={wireMenu}
+          actualEdge={edges.find((edge) => edge.id === wireMenu.id)}
           onClose={() => setWireMenu(undefined)}
           onInsert={insertBuffer}
         />

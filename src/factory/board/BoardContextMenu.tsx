@@ -16,6 +16,9 @@ import { constructionParts } from "../machines/construction/construction";
 import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
 import { BoardMenu, MenuRow, MenuLine } from "../../items/board-menu/BoardMenu";
 import { editCardTitle } from "./CardTitle";
+import { GroupMenu } from "./groups/GroupMenu";
+import { AnnotationMenu } from "./annotations/AnnotationMenu";
+import type { AnnotationKind } from "./annotations/annotation-node";
 export type ContextTarget = { kind: "pane" | "node"; x: number; y: number; id?: string };
 // Keep original menu order; recipe replacement targets the existing machine.
 export function BoardContextMenu({
@@ -25,6 +28,8 @@ export function BoardContextMenu({
   onBackgroundChange,
   onAdjustStructure,
   onCreateEmptyDrawer,
+  onAddAnnotation,
+  onGroupSelection,
 }: {
   target: ContextTarget;
   onClose: () => void;
@@ -32,6 +37,8 @@ export function BoardContextMenu({
   onBackgroundChange: (value: BoardBackground) => void;
   onAdjustStructure: (id: string) => void;
   onCreateEmptyDrawer: () => void;
+  onAddAnnotation: (kind: AnnotationKind) => void;
+  onGroupSelection: () => void;
 }) {
   const [choosingBackground, setChoosingBackground] = useState(false);
   const debugMode = useDebugMode();
@@ -39,6 +46,7 @@ export function BoardContextMenu({
   const { getNode, getNodes, getEdges, deleteElements, setNodes, updateNodeData } = useReactFlow<BoardNode, Wire>();
   const [cropError, setCropError] = useState("");
   const node = target.id ? getNode(target.id) : undefined;
+  const annotation = node?.type === "annotation" ? node.data.annotation : undefined;
   const emptyDrawer = (node?.type === "buffer" || node?.type === "tank") && isSmelteryDrawerKey(node.data.resource.id);
   const switchedDrawer = emptyDrawer ? switchEmptyDrawer(node, getEdges()) : undefined;
   const selectedCount = getNodes().filter((item) => item.selected).length;
@@ -69,6 +77,10 @@ export function BoardContextMenu({
     onClose();
     openMachineRecipeBrowser({ nodeId: node.id, ...profile });
   };
+  if (node?.type === "group-frame")
+    return guest ? null : <GroupMenu group={node} x={target.x} y={target.y} onClose={onClose} />;
+  if (annotation)
+    return guest || annotation.kind === "text" ? null : <AnnotationMenu annotation={annotation} x={target.x} y={target.y} onClose={onClose} />;
   if (choosingBackground)
     return (
       <BoardMenu x={target.x} y={target.y} label="背景菜单" title="背景" onClose={onClose}>
@@ -107,9 +119,12 @@ export function BoardContextMenu({
     >
       {target.kind === "pane" ? (
         <>
-          <MenuRow label="添加便签" onClick={onClose} />
-          <MenuRow label="添加方框" onClick={onClose} />
-          <MenuRow label="添加箭头" onClick={onClose} />
+          {!guest && <>
+            <MenuRow label="添加便签" onClick={() => { onAddAnnotation("text"); onClose(); }} />
+            <MenuRow label="添加方框" onClick={() => { onAddAnnotation("box"); onClose(); }} />
+            <MenuRow label="添加箭头" onClick={() => { onAddAnnotation("arrow"); onClose(); }} />
+            <MenuRow label="创建分组" detail="Ctrl+G" disabled={!selectedCount} onClick={() => { onGroupSelection(); onClose(); }} />
+          </>}
           <MenuLine />
           <MenuRow label="新建空容器" onClick={() => { onCreateEmptyDrawer(); onClose(); }} />
           <MenuRow label="打包所选" disabled={!selectedCount} onClick={packSelection} />

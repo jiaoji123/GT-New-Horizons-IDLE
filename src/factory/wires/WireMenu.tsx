@@ -11,10 +11,12 @@ import { MAX_WIRE_VOLTAGE, MAX_WIRE_AMPS, validWirePower } from "./transport-dev
 export type WireMenuTarget = { id: string; x: number; y: number };
 export function WireMenu({
   target,
+  actualEdge,
   onClose,
   onInsert,
 }: {
   target: WireMenuTarget;
+  actualEdge?: Wire;
   onClose: () => void;
   onInsert: (edge: Wire, point: { x: number; y: number }) => void;
 }) {
@@ -22,7 +24,7 @@ export function WireMenu({
   const guest = useContext(LanGuestActions);
   const [editing, setEditing] = useState(false);
   const debug = useDebugMode();
-  const edge = getEdge(target.id);
+  const edge = actualEdge ?? getEdge(target.id);
   if (!edge) return null;
   const kind = readPort(getNode(edge.source), edge.sourceHandle)?.resource.kind;
   const accessLink = isCropFieldWire(edge) || isAccessWire(edge);

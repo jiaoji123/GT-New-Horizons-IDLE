@@ -8,6 +8,7 @@ import { findConnectionSnap, isPointOverCard } from "./snap";
 import { memo, useContext, useMemo, useRef, useState, useEffect, useSyncExternalStore } from "react";
 import {
   getSmoothStepPath,
+  BaseEdge,
   useReactFlow,
   type EdgeProps,
   type ConnectionLineComponentProps,
@@ -29,6 +30,7 @@ import { electricInput, electricOutput } from "../energy/power-devices";
 import { usePowerFlow } from "../energy/network-status";
 import { getPublishedNodeDetailLevel, NODE_DETAIL_FULL, subscribeNodeDetailLevel } from "../../original/node-detail";
 import type { BoardNode } from "../board/node-types";
+import { groupInput, groupOutput } from "../board/groups/group-model";
 let lastRemoval = 0;
 /** A straight route drawn as a yellow zigzag for power: the wave is what makes an EU line read as electricity. */
 function wavyPath(points: Array<{ x: number; y: number }>, amplitude = 3.2, step = 9): string {
@@ -64,6 +66,11 @@ export const ResourceWire = memo(function ResourceWire(props: EdgeProps<Wire>) {
   const visible = useWireVisible(props.id);
   const { hiddenWires } = useBoardDisplay();
   const { getNode } = useReactFlow<BoardNode, Wire>();
+  if (props.sourceHandleId === groupOutput || props.targetHandleId === groupInput) {
+    if (!visible && !props.selected) return null;
+    const [path] = getSmoothStepPath(props);
+    return <BaseEdge id={props.id} path={path} style={{ stroke: props.data?.paused ? "#d65c5c" : "#8797ae", strokeWidth: 2 }} />;
+  }
   if (hiddenWires.length) {
     const source = readPort(getNode(props.source), props.sourceHandleId);
     const target = readPort(getNode(props.target), props.targetHandleId);

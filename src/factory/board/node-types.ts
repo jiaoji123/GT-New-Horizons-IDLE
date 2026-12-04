@@ -14,11 +14,14 @@ import type { LootNode } from "../containers/loot/loot-card";
 import type { ChestNode } from "../containers/chests/ChestCard";
 import type { AssemblerNode } from "../../ae/crafting/assembler";
 import type { AENode } from "../../ae/storage/model";
+import type { AnnotationFlowNode } from "./annotations/annotation-types";
+import type { GroupNode } from "./groups/group-model";
 
 /** Every board but the main one belongs to a pack card's sub-canvas. */
 export interface BoardMembership {
   productionMeter?: ProductionMeter;
   board?: string;
+  groupId?: string;
 }
 
 export type BoardNode = (
@@ -37,5 +40,7 @@ export type BoardNode = (
   | LootNode
   | AENode
   | AssemblerNode
+  | AnnotationFlowNode
+  | GroupNode
 ) &
   BoardMembership;
