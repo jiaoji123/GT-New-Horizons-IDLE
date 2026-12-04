@@ -7,7 +7,7 @@ import { loadHistory } from "./history";
 import { useStackDisplay } from "../inventory/useStackDisplay";
 import "./resources.css";
 import { getUiScale } from "../original/ui-scale";
-import { openRecipeBrowser } from "../recipes/browser/browser-state";
+import { browseFromResourceIndex } from "../recipes/browser/browser-state";
 import { PanelHandle } from "./PanelHandle";
 import { FoldGlyph } from "./fold/FoldKey";
 import { ColumnStrip } from "./ColumnStrip";
@@ -243,7 +243,7 @@ function ResourceIndexPaneInner({
         return;
       }
       setSelected(resource);
-      openRecipeBrowser(resource, mode);
+      browseFromResourceIndex(resource, mode);
     },
     [pickerMode, onPick],
   );

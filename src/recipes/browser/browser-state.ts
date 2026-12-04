@@ -94,6 +94,9 @@ export function openRecipeBrowser(
 export function browseWithinRecipeBrowser(resource: IndexedResource, mode: BrowseMode) {
   openRecipeBrowser(resource, mode, true);
 }
+export function browseFromResourceIndex(resource: IndexedResource, mode: BrowseMode) {
+  openRecipeBrowser(resource, mode, state.open && state.craftingStation !== undefined);
+}
 export function openMachineRecipeBrowser(target: MachineTarget, clause?: Clause) {
   state = {
     open: true,
