@@ -7,6 +7,7 @@ import { memo, useContext, useEffect, useLayoutEffect, useMemo, useState, useRef
 import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import { loadItemResource } from "../../machines/useMachinePicture";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
@@ -170,9 +171,9 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
           aria-expanded={vein.expanded}
           onClick={toggle}
         />
-        <div className="cc-name" title={definition.label}>
+        <CardTitle id={id} title={definition.label}>
           {data.title}
-        </div>
+        </CardTitle>
       </div>
       <div className="cc-pic">
         <button

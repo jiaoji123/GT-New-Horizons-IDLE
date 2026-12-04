@@ -1,6 +1,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { Handle, Position, useReactFlow, useStore, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import type { BoardNode } from "../../board/node-types";
 import type { Wire } from "../../wires/model";
 import { CROP_FIELD_TARGET, cropFieldLocked } from "./crop-manager";
@@ -226,7 +227,7 @@ export function BreedingCard({ id, data, selected }: NodeProps<PlantNode>) {
       <button type="button" className="cc-key nodrag" data-glyph="seed-trash" aria-label="删除种子"
         title="删除种子：在作物层单击或按住左键拖动" aria-pressed={discarding} disabled={locked || !expanded || layer !== "crop"}
         onClick={() => setTrashEnabled((enabled) => !enabled)} />
-      <span className="cc-name">{data.title}{locked ? " · 管理中" : ""}</span>
+      <CardTitle id={id}>{data.title}{locked ? " · 管理中" : ""}</CardTitle>
       {expanded && <button type="button" className="cc-key nodrag breeding-toggle"
         aria-label={`${layerNames[layer]}，左键下一层，右键上一层`} title={`${layerNames[layer]}，左键下一层，右键上一层`}
         onClick={() => {

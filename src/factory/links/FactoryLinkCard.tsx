@@ -4,6 +4,7 @@ import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/re
 import { createPortal } from "react-dom";
 import { useSaveSelection } from "../../saves/store";
 import { openCardActions } from "../board/BoardContextMenu";
+import { CardTitle } from "../board/CardTitle";
 import { LookupRow, type LookupHandlers } from "../../recipes/browser/LookupRow";
 import { PortHandle } from "../wires/PortHandle";
 import { wasRecentWireDrop } from "../../original/connection-drag";
@@ -64,7 +65,7 @@ export const FactoryLinkCard = memo(function FactoryLinkCard({ id, data, selecte
       <div className="cc-head card-drag">
         <button className="cc-key nodrag" data-glyph="menu" aria-label="工厂互联卡操作"
           onClick={(event) => openCardActions(id, event.currentTarget)} />
-        <div className="cc-name">{data.title}</div>
+        <CardTitle id={id}>{data.title}</CardTitle>
       </div>
       {rail("input")}
       <div className="cc-pic" onDoubleClick={() => setChoose(true)}>

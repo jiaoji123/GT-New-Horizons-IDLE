@@ -11,6 +11,7 @@ import { memo, useContext, useEffect, useLayoutEffect, useRef, useState, type Po
 import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../board/node-types";
 import { openCardActions } from "../board/BoardContextMenu";
+import { CardTitle } from "../board/CardTitle";
 import { loadItemResource } from "../machines/useMachinePicture";
 import { getInventory, heldInventoryItem, setInventory, useInventory } from "../../inventory/store";
 import { ResourceArt } from "../../items/ResourceArt";
@@ -194,9 +195,9 @@ const HarvestPlantCard = memo(function HarvestPlantCard({ id, data, selected }: 
           aria-label={dimension ? "维度资源卡操作" : "植物操作"}
           onClick={(e) => openCardActions(id, e.currentTarget)}
         />
-        <div className="cc-name" title={dimension ? dimensionLabels[dimension] : definition.label}>
+        <CardTitle id={id} title={dimension ? dimensionLabels[dimension] : definition.label}>
           {data.title}
-        </div>
+        </CardTitle>
       </div>
       <div className="cc-pic">
         <button

@@ -5,6 +5,7 @@ import "../energy/energy.css";
 import { memo, useContext, useEffect, useState, type CSSProperties } from "react";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../board/BoardContextMenu";
+import { CardTitle } from "../board/CardTitle";
 import { loadResource, useMachinePicture } from "../machines/useMachinePicture";
 import { ENERGY_SLOT } from "../energy/model";
 import { ResourceArt } from "../../items/ResourceArt";
@@ -100,7 +101,7 @@ export const PackCard = memo(function PackCard({ id, data, selected }: NodeProps
           aria-expanded={panel}
           onClick={() => setPanel((open) => !open)}
         />
-        <div className="cc-name">{data.title}</div>
+        <CardTitle id={id}>{data.title}</CardTitle>
       </div>
       <div className="cc-rail" data-side="input">
         {inputs.map((flow) => (

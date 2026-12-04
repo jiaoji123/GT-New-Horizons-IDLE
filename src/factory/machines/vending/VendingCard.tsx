@@ -16,6 +16,7 @@ import { useQuestProgress } from "../../../quests/progress";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { useDebugMode } from "../../board/debug-mode";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import type { MachineNode } from "../MachineCard";
 import { EMPTY_VENDING_SLOTS, VENDING_ART, vendingCurrencies, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingTrades, vendingWithdraw, type VendingArea, type VendingSlots } from "./vending";
 import "../../containers/chests/chest-card.css";
@@ -533,7 +534,7 @@ export function VendingCard({ id, data, selected }: NodeProps<MachineNode>) {
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)} />
-      <div className="cc-name">{data.title}</div>
+      <CardTitle id={id}>{data.title}</CardTitle>
     </div>
     <div className="cc-pic" title="双击打开自动售货机">
       <img className="cc-art" src={VENDING_ART} alt="" draggable={false} />

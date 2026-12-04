@@ -6,6 +6,7 @@ import { recordQuestCraft } from "../../../quests/progress";
 import { InlineChest } from "../../containers/chests/InlineChest";
 import "../../containers/chests/chest-card.css";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import type { MachineNode } from "../MachineCard";
 import { DRYING_RACK_ITEM, EMPTY_RACK, dryingProgress, interactDryingRack } from "./drying-rack";
 import { useMachinePicture } from "../useMachinePicture";
@@ -36,7 +37,7 @@ export function DryingRackCard({ id, data, selected }: NodeProps<MachineNode>) {
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)} />
-      <div className="cc-name">{data.title} ×{rack.length}</div>
+      <CardTitle id={id}>{data.title} ×{rack.length}</CardTitle>
     </div>
     <div className="cc-pic drying-rack-slots">
       <InlineChest id={id} slots={rack.map((slot) => slot?.item ?? null)} onInteract={act} maxColumns={8}

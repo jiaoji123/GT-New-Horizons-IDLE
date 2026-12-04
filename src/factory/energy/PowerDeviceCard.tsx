@@ -12,6 +12,7 @@ import { ResourceArt } from "../../items/ResourceArt";
 import { LookupRow, type LookupHandlers } from "../../recipes/browser/LookupRow";
 import { ModPick } from "../../items/chrome/ModPick";
 import { openCardActions } from "../board/BoardContextMenu";
+import { CardTitle } from "../board/CardTitle";
 import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
 import { ENERGY_SLOT, TIER_NAMES, VOLTAGES } from "./model";
@@ -98,7 +99,7 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
         />
         {state.kind !== "battery" && <button type="button" className="cc-key nodrag" data-glyph="gear"
           aria-label="机器设置" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((value) => !value)} />}
-        <div className="cc-name">{data.title}</div>
+        <CardTitle id={id}>{data.title}</CardTitle>
         <span className="power-device-grade">
           {TIER_NAMES[outputTier]} · {output?.amps ?? 0} A
         </span>

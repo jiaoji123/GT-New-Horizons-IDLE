@@ -3,6 +3,7 @@ import { useReactFlow, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../../factory/board/node-types";
 import { Cable } from "lucide-react";
 import { openCardActions } from "../../factory/board/BoardContextMenu";
+import { CardTitle } from "../../factory/board/CardTitle";
 import { getInventory } from "../../inventory/store";
 import { AETerminal } from "../ui/AETerminal";
 import { startAECable } from "./cables";
@@ -35,7 +36,7 @@ export function AECard({ id, data, selected }: NodeProps<AENode>) {
             aria-label="核心操作"
             onClick={(event) => openCardActions(id, event.currentTarget)}
           />
-          <div className="cc-name">{data.title}</div>
+          <CardTitle id={id}>{data.title}</CardTitle>
           <button
             className="ae-cable-port nodrag nopan"
             aria-label="拖线连接AE设备"

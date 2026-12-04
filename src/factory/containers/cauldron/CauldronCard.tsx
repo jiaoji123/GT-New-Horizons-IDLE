@@ -4,6 +4,7 @@ import { getInventory, setInventory } from "../../../inventory/store";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { recordQuestCraft } from "../../../quests/progress";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import type { MachineNode } from "../../machines/MachineCard";
 import { cauldronVolume, interactCauldron, type CauldronAction } from "./cauldron";
 import "./cauldron.css";
@@ -35,7 +36,7 @@ export function CauldronCard({ id, data, selected }: NodeProps<MachineNode>) {
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)} />
-      <div className="cc-name">{data.title}</div>
+      <CardTitle id={id}>{data.title}</CardTitle>
     </div>
     <div className="cc-rail" data-side="input">
       <button type="button" className="cc-row cauldron-fill nodrag" data-side="input"

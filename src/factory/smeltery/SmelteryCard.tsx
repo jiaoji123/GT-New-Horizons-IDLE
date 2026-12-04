@@ -16,6 +16,7 @@ import { openRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/brows
 import { recordQuestCraft } from "../../quests/progress";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { openCardActions } from "../board/BoardContextMenu";
+import { CardTitle } from "../board/CardTitle";
 import type { MachineNode } from "../machines/MachineCard";
 import { useMachinePicture } from "../machines/useMachinePicture";
 import { portId } from "../wires/model";
@@ -93,7 +94,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
         onClick={(event) => openCardActions(id, event.currentTarget)} />
       {furnace && <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="燃料设置" title="燃料设置"
         aria-expanded={fuelSettingsOpen} onClick={() => setFuelSettingsOpen(!fuelSettingsOpen)} />}
-      <div className="cc-name">{data.title}</div>
+      <CardTitle id={id}>{data.title}</CardTitle>
     </div>
     {fuelSettingsOpen && furnace && <label className="nodrag smeltery-inline-picker smeltery-fuel-picker">输入燃料
       <select value={furnace.fuelId ?? ""} onChange={(event) => {

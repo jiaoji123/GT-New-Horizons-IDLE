@@ -6,6 +6,7 @@ import { useDebugMode } from "../board/debug-mode";
 import { useContext, useEffect, useRef, useState } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../board/BoardContextMenu";
+import { CardTitle } from "../board/CardTitle";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
 import { ResourceArt } from "../../items/ResourceArt";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -181,7 +182,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
           aria-label="卡片操作"
           onClick={(event) => openCardActions(id, event.currentTarget)}
         />
-        <div className="cc-name">{data.title} · 待搭建{copies > 1 ? ` ×${copies}` : ""}</div>
+        <CardTitle id={id}>{data.title} · 待搭建{copies > 1 ? ` ×${copies}` : ""}</CardTitle>
       </div>
       <div className="construction-body nodrag">
         {structure && <div className="railcraft-construction-options">

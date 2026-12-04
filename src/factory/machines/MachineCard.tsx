@@ -65,6 +65,7 @@ import { transferCardFluid } from "./card-fluid-transfer";
 import { useReactFlow, useStore, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
+import { CardTitle } from "../board/CardTitle";
 import { ResourceArt } from "../../items/ResourceArt";
 import { useMachineCatalog } from "./useMachineCatalog";
 import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "./machine-transfer";
@@ -163,7 +164,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
       <div className="cc-head card-drag">
         <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
           aria-haspopup="menu" onClick={(event) => openCardActions(id, event.currentTarget)} />
-        <div className="cc-name">{data.title}</div>
+        <CardTitle id={id}>{data.title}</CardTitle>
       </div>
       <div className="cc-pic" role="button" tabIndex={0} aria-label={tinkers ? "打开" + tinkers : station ? "打开合成站配方" : "打开工作台配方"}
         onKeyDown={(event) => {
@@ -231,7 +232,7 @@ function AwaitingDeviceCard({ id, data, selected }: NodeProps<MachineNode>) {
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)} />
-      <div className="cc-name">{data.title} · 待放置 ×{copies}</div>
+      <CardTitle id={id}>{data.title} · 待放置 ×{copies}</CardTitle>
     </div>
     <div className="cc-pic">
       <div>{data.machineRecipe?.recipe.name}</div>
@@ -974,7 +975,7 @@ const ProductionCard = memo(function ProductionCard({
           data-menu-anchor=""
           onClick={(event) => setPanel(panel ? undefined : anchorOf(event.currentTarget))}
         ><span className="cc-key-glyph" aria-hidden /></button>
-        <div className="cc-name">{title}{data.sharedRecipes ? ` · ${1 + data.sharedRecipes.extra.length} 个配方` : ""}</div>
+        <CardTitle id={id}>{title}{data.sharedRecipes ? ` · ${1 + data.sharedRecipes.extra.length} 个配方` : ""}</CardTitle>
         {data.aePatterns?.installed && <button className="cc-chip nodrag nopan" type="button"
           onClick={() => setPatternsOpen(true)} title="打开机器样板">样板</button>}
         {electric && <EnergyControls data={data} energy={energy} runtime={activeRuntime} inputAmps={inputAmps}

@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import { useMachinePicture } from "../../machines/useMachinePicture";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { TRASH_INPUT } from "../../wires/model";
@@ -41,7 +42,7 @@ export const TrashCard = memo(function TrashCard({ id, data, selected }: NodePro
           aria-label="垃圾桶操作"
           onClick={(e) => openCardActions(id, e.currentTarget)}
         />
-        <div className="cc-name">{data.title}</div>
+        <CardTitle id={id}>{data.title}</CardTitle>
       </div>
       <div className="cc-pic trash-pic">
         {picture ? (

@@ -2,6 +2,7 @@ import { Handle, Position, useReactFlow, useStore, useUpdateNodeInternals, type 
 import { useContext, useLayoutEffect, useState } from "react";
 import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import { displayPower, displayRate, useBoardDisplay } from "../../board/display-settings";
 import { useDebugMode } from "../../board/debug-mode";
 import { EnergyControls } from "../../energy/EnergyControls";
@@ -86,7 +87,7 @@ export function CropManagerCard({ id, data, selected }: NodeProps<PlantNode>) {
           onClick={(event) => event.stopPropagation()}
           className="resource-slot-handle" aria-label="拖动连接育种田" />
       </span>
-      <span className="cc-name">{data.title}</span>
+      <CardTitle id={id}>{data.title}</CardTitle>
       <EnergyControls data={{ title: data.title, machineItemId: manager.itemId }}
         energy={energy} inputAmps={power.amps}
         activeDraw={{ eut: draw, batches: manager.running ? 1 : 0 }} tierOnly tierRange={[1, cropManagerDevices.length]}

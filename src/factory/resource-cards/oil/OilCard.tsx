@@ -3,6 +3,7 @@ import { memo, useContext, useEffect, useLayoutEffect, useRef, useState, type Po
 import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import { loadResource } from "../../machines/useMachinePicture";
 import { heldInventoryItem, setInventory, useInventory } from "../../../inventory/store";
 import { getFallbackFluidColor } from "../../../original/clean/fluid-colors";
@@ -135,7 +136,7 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
           aria-label="油田操作"
           onClick={(e) => openCardActions(id, e.currentTarget)}
         />
-        <div className="cc-name">{data.title}</div>
+        <CardTitle id={id}>{data.title}</CardTitle>
       </div>
       <div className="cc-pic">
         <span className="cc-machine base-machine-art">

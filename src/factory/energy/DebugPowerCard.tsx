@@ -4,6 +4,7 @@ import { powerText, useBoardDisplay } from "../board/display-settings";
 import { type NodeProps, useReactFlow } from "@xyflow/react";
 import type { MachineNode } from "../machines/MachineCard";
 import { openCardActions } from "../board/BoardContextMenu";
+import { CardTitle } from "../board/CardTitle";
 import { PortHandle } from "../wires/PortHandle";
 import { portId } from "../wires/model";
 import { ENERGY_SLOT, TIER_NAMES, VOLTAGES } from "./model";
@@ -24,7 +25,7 @@ export function DebugPowerCard({ id, data, selected }: NodeProps<MachineNode>) {
           aria-label="电源操作"
           onClick={(e) => openCardActions(id, e.currentTarget)}
         />
-        <span className="cc-name">{data.title}</span>
+        <CardTitle id={id}>{data.title}</CardTitle>
       </div>
       <div className="debug-power-settings nodrag nopan nowheel">
         <label>

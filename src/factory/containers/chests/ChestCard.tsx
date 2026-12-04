@@ -12,6 +12,7 @@ import { InlineChest } from "./InlineChest";
 import { settleChestHand, transferChestSlot } from "./chest-transfer";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import { openRecipeBrowser } from "../../../recipes/browser/browser-state";
 import { inventoryTipLines } from "../../../inventory/stack-tip";
 import { useStackDisplay } from "../../../inventory/useStackDisplay";
@@ -363,7 +364,7 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
             onClick={() => setInline((value) => !value)} />
           <button type="button" className="cc-key nodrag storage-sort-key"
             aria-label="整理箱子" title="整理箱子" onClick={sort}><StorageSortIcon /></button>
-          <div className="cc-name">{data.title}</div>
+          <CardTitle id={id}>{data.title}</CardTitle>
         </div>
         {panel && (
           <div className="cc-settings nodrag nopan nowheel">

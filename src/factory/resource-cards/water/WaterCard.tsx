@@ -2,6 +2,7 @@ import type { MachinePayments } from "../../machines/machine-payments";
 import { memo, useEffect, useState } from "react";
 import type { Node, NodeProps } from "@xyflow/react";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import { loadResource } from "../../machines/useMachinePicture";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { getFallbackFluidColor } from "../../../original/clean/fluid-colors";
@@ -69,7 +70,7 @@ export const WaterCard = memo(function WaterCard({ id, data, selected }: NodePro
           aria-label="集水器操作"
           onClick={(e) => openCardActions(id, e.currentTarget)}
         />
-        <div className="cc-name">{data.title}</div>
+        <CardTitle id={id}>{data.title}</CardTitle>
       </div>
       <div className="cc-pic">
         {artFailed ? (

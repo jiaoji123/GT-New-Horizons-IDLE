@@ -18,7 +18,7 @@ const locations: Record<string, readonly Location[]> = {
   divider: [["machine", 'className="cc-head-divider"'], ["shared", ".cc-head > .cc-head-divider {"]],
   button: [["machine", 'onClick={(event) => openCardActions(id, event.currentTarget)}'], ["shared", ".cc-key {"], ["preview", ".cc-head .cc-key {"]],
   gear: [["machine", 'aria-label="机器设置"'], ["shared", '.cc-key[data-glyph="gear"]'], ["preview", ".cc-head .cc-key {"]],
-  title: [["machine", 'className="cc-name">{title}'], ["shared", ".cc-name {"], ["preview", ".machine-template-card .cc-name {"]],
+  title: [["machine", '<CardTitle id={id}>{title}'], ["shared", ".cc-name {"], ["preview", ".machine-template-card .cc-name {"]],
   power: [["controls", "ref={controls}"], ["energy", ".energy-controls"]],
   amps: [["controls", 'data-energy-chip="amps"'], ["energy", ".energy-controls"]],
   tier: [["controls", 'data-energy-chip="tier"'], ["energy", ".energy-controls"]],

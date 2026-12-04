@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 卡片重命名改为标题原位输入。BoardContextMenu 通知 CardTitle 进入编辑，卡面复用其标题组件。回车或失焦保存，Esc 取消，空名保留原名；沿用原存档与联机命令。Git 差异检查通过，游戏内编辑与键盘操作待手验。提交见本条所在版本。
+
 - 画布三横菜单统一重命名并复用房主命令与现有 title；配方 R/U 优先工作台。探索世界生成新增六类数量倍率，resource-multipliers 供怪物、生物、地表、方块、矿物和结构复用。ExplorationButton 与 buckets 即时装水，批量限 64 桶并使用单一桶型。inventory.expedition 增加可选倍率，结构箱支持同区块多个实例键，旧档按 ×1 且无需迁移。Git 差异检查通过，游戏内重点手验混合桶型、同区块多结构与保存重载。提交见本条所在版本。
 
 - 分组右键删除直接生效，最后一组仍保留。BookmarkPane 和 RecipeBrowser 的配方书签通过 browser-state 恢复精确配方与产出标记，recipes-api 按 ID 查找，LookupRow 在悬停时持续同步配方上下文。Shift+A 缺少配方时不会新增物品书签。无存档迁移，旧物品书签需重新收藏以绑定配方。Git 差异检查通过，游戏内待手验。提交见本条所在版本。

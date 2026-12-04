@@ -1,6 +1,7 @@
 import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { useContext, useLayoutEffect, useState } from "react";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { CardTitle } from "../../board/CardTitle";
 import { displayPower, displayRate, useBoardDisplay } from "../../board/display-settings";
 import type { BoardNode } from "../../board/node-types";
 import { EnergyBar } from "../../energy/EnergyBar";
@@ -109,7 +110,7 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
         onClick={(event) => openCardActions(id, event.currentTarget)} />
       <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="工业农场设置"
         onClick={(event) => { const anchor = anchorOf(event.currentTarget); setSettings((open) => open ? undefined : anchor); }} />
-      <span className="cc-name">{data.title}</span>
+      <CardTitle id={id}>{data.title}</CardTitle>
       {farm.built && <EnergyControls data={{ title: data.title, machineItemId: INDUSTRIAL_FARM_ITEM }}
         energy={energy} inputAmps={power.amps} activeDraw={{ eut: power.draw, batches: 1 }} />}
     </div>

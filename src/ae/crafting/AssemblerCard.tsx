@@ -6,6 +6,7 @@ import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { HardDrive, LayoutGrid, X } from "lucide-react";
 import type { BoardNode } from "../../factory/board/node-types";
 import { openCardActions } from "../../factory/board/BoardContextMenu";
+import { CardTitle } from "../../factory/board/CardTitle";
 import { clickSlot, type Stack } from "../../inventory/model";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
 import { openPatternRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/browser-state";
@@ -47,7 +48,7 @@ export function AssemblerCard({ id, data, selected }: NodeProps<AssemblerNode>) 
             aria-label="装配室操作"
             onClick={(event) => openCardActions(id, event.currentTarget)}
           />
-          <div className="cc-name">{data.title}</div>
+          <CardTitle id={id}>{data.title}</CardTitle>
         </div>
         <div className="cc-pic">
           <img className="cc-art" src={ASSEMBLER_ART} alt="" draggable={false} />
