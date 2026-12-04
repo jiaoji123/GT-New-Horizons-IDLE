@@ -2286,7 +2286,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 </div>}
               </div>
             </div>
-            {(selectedMachines || (!guest && visibleNodes.some((node) => node.selected))) && (
+            {(selectedMachines || (!guest && visibleNodes.filter((node) => node.selected).length >= 2)) && (
               <div className="canvas-combine-actions nodrag nopan">
                 {!guest && <button type="button" onClick={groupSelection} title="将选择包入分组（Ctrl+G）">创建分组</button>}
                 {selectedMachines && <button type="button" onClick={combineSelection}
