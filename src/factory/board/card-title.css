@@ -16,3 +16,13 @@
   font: inherit;
   user-select: text;
 }
+
+.cc-name > .card-title-input:focus {
+  outline: none;
+  border-color: #777b84;
+}
+
+.cc-name > .card-title-input::selection {
+  background: #555963;
+  color: #fff;
+}
