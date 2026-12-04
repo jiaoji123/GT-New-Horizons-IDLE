@@ -3,7 +3,7 @@ import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { BLAST_FURNACE_ITEM, BLAST_FURNACE_MAP } from "./furnace/furnace-fuels";
 import { isDryingRack } from "./drying-rack/drying-rack";
 import { VENDING_ITEM } from "./vending/vending";
-import { smelteryKind } from "../smeltery/model";
+import { CASTING_BASIN_NAME, smelteryKind } from "../smeltery/model";
 import { tinkersStationLabel, withTinkersPartTag } from "../../recipes/tinkers/assembly";
 import { recordProduction } from "../overview/production-meter";
 import type { IndexedResource } from "../../items/types";
@@ -38,7 +38,7 @@ export function machineProfile(
   if (isDryingRack(itemId)) return { itemId, label: "晾干架", recipeMaps: [] };
   if (itemId === VENDING_ITEM) return { itemId, label: "自动售货机", recipeMaps: [] };
   const smeltery = smelteryKind(itemId);
-  if (smeltery) return { itemId, label: smeltery === "furnace" ? "冶炼炉控制器" : smeltery === "table" ? "浇铸台" : "浇铸盆", recipeMaps: [] };
+  if (smeltery) return { itemId, label: smeltery === "furnace" ? "冶炼炉控制器" : smeltery === "table" ? "浇铸台" : CASTING_BASIN_NAME, recipeMaps: [] };
   const tinkers = tinkersStationLabel(itemId);
   if (tinkers) return { itemId, label: tinkers, recipeMaps: [] };
   if (catalog) return catalog.find((machine) => machine.itemId === itemId);

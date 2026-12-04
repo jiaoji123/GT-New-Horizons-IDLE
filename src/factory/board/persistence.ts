@@ -19,7 +19,7 @@ import { validFurnace } from "../machines/furnace/furnace";
 import { CAULDRON_ITEM, validCauldronFill } from "../containers/cauldron/cauldron";
 import { VENDING_ITEM, validVendingSlots } from "../machines/vending/vending";
 import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-rack";
-import { DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
+import { CASTING_BASIN_NAME, DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
 import { isMachineRecipeState } from "../machines/machine-recipes";
 import { portId, validWire, type Wire } from "../wires/model";
@@ -392,6 +392,10 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
         } } };
       }) };
     }
+    value = { ...value, nodes: value.nodes.map((node) =>
+      node.type === "machine" && smelteryKind(node.data.machineItemId) === "basin" &&
+        (node.data.title === "浇铸盆" || node.data.title === "浇筑盆")
+        ? { ...node, data: { ...node.data, title: CASTING_BASIN_NAME } } : node) };
     const groupLookup = new Map(value.nodes.map((node) => [node.id, node]));
     value = { ...value, nodes: value.nodes.map((node) => {
       if (!node.groupId) return node;

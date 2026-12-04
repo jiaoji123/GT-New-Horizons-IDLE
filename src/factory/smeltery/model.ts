@@ -5,6 +5,7 @@ import registry from "../../recipes/tinkers/smeltery-registry.json";
 export const SMELTERY = "tconstruct:smeltery";
 export const CASTING_TABLE = "tconstruct:searedblock";
 export const CASTING_BASIN = "tconstruct:searedblock@2";
+export const CASTING_BASIN_NAME = "铸造盆";
 export const FAUCET = "tconstruct:searedblock@1";
 export const DRAIN = "tconstruct:smeltery@1";
 export const TANK = "tconstruct:lavatank";

@@ -106,7 +106,7 @@ import { drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey } from "../smel
 import { VENDING_ITEM } from "../machines/vending/vending";
 import { isDryingRack } from "../machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
-import { SMELTERY, CASTING_BASIN, CASTING_TABLE, smelteryKind } from "../smeltery/model";
+import { SMELTERY, CASTING_BASIN, CASTING_BASIN_NAME, CASTING_TABLE, smelteryKind } from "../smeltery/model";
 import { RAILCRAFT_BOILER_ID } from "../power/railcraft-structure";
 import { useUiScale } from "../../original/ui-scale";
 import { BoardContextMenu, BOARD_CONTEXT_EVENT, type ContextTarget } from "./BoardContextMenu";
@@ -226,7 +226,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       { id: CRAFTING_STATION_ITEM, itemId: CRAFTING_STATION_ITEM, label: "合成站" },
       { id: SMELTERY, itemId: SMELTERY, label: "冶炼炉控制器" },
       { id: CASTING_TABLE, itemId: CASTING_TABLE, label: "浇铸台" },
-      { id: CASTING_BASIN, itemId: CASTING_BASIN, label: "浇铸盆" },
+      { id: CASTING_BASIN, itemId: CASTING_BASIN, label: CASTING_BASIN_NAME },
       { id: CAULDRON_ITEM, itemId: CAULDRON_ITEM, label: "炼药锅" },
       { id: PART_BUILDER, itemId: PART_BUILDER, label: "部件加工台" },
       { id: STENCIL_TABLE, itemId: STENCIL_TABLE, label: "模具加工台" },
@@ -2129,7 +2129,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 }
                 const smeltery = smelteryKind(held.resource.id);
                 if (smeltery) {
-                  const label = smeltery === "furnace" ? "冶炼炉控制器" : smeltery === "table" ? "浇铸台" : "浇铸盆";
+                  const label = smeltery === "furnace" ? "冶炼炉控制器" : smeltery === "table" ? "浇铸台" : CASTING_BASIN_NAME;
                   placeMachine({ id: held.resource.id, itemId: held.resource.id, label },
                     { x: event.clientX, y: event.clientY });
                   return;
