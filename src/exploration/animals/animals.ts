@@ -1,4 +1,5 @@
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
+import { scaledResourceCount } from "../world/resource-multipliers";
 
 const species = {
   sheep: { name: "羊", weight: 12, min: 4, max: 4 },
@@ -78,8 +79,9 @@ export function chunkAnimals(world: Expedition, chunk: Chunk) {
   const used = world.chunks[chunkKey(chunk)];
   return groups.map((group) => {
     const killed = used?.[animalKey(group.id)] ?? 0;
-    return { ...group, killed, remaining: Math.max(0, group.amount - killed) };
-  });
+    const amount = scaledResourceCount(world, "animals", group.amount);
+    return { ...group, amount, killed, remaining: Math.max(0, amount - killed) };
+  }).filter((group) => group.amount > 0);
 }
 
 export const animalCollection = {

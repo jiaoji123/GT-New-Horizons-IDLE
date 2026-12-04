@@ -1,5 +1,6 @@
 import { armoredDamage, hurtCharacter, playerCombat, spendEnergy, survivalOf } from "../survival/survival";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
+import { scaledResourceCount } from "../world/resource-multipliers";
 
 type Loot = readonly [id: string, max: number];
 const monsters = [
@@ -32,9 +33,9 @@ export function chunkMonsters(world: Expedition, chunk: Chunk) {
   const water = tags.includes("OCEAN") || tags.includes("RIVER");
   const chance = water ? .10 : tags.includes("FOREST") || tags.includes("JUNGLE") ? .55 : .40;
   const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
-  return [0, 1, 2].flatMap((index) => {
+  const spawned = [0, 1, 2].flatMap((index) => {
     const salt = 13000 + index * 128;
-    if (roll(salt) >= chance / (index + 1) || state?.[`mob/${index}/dead`]) return [];
+    if (roll(salt) >= chance / (index + 1)) return [];
     let weight = roll(salt + 1) * pool.reduce((total, mob) => total + mob.weight, 0);
     const mob = pool.find((entry) => (weight -= entry.weight) < 0)!;
     let rank = "";
@@ -51,10 +52,14 @@ export function chunkMonsters(world: Expedition, chunk: Chunk) {
       }
     }
     const maxHealth = Math.round((rank ? mob.infernalHp * traits.length * 1.8 : mob.hp) * 100);
-    const damage = state?.[`mob/${index}/damage`] ?? 0;
-    return [{ ...mob, index, traits, rank, maxHealth, health: Math.max(1, maxHealth - damage),
-      round: state?.[`mob/${index}/round`] ?? 0, revived: !!state?.[`mob/${index}/revived`] }];
+    return [{ ...mob, index, traits, rank, maxHealth }];
   });
+  return Array.from({ length: scaledResourceCount(world, "combat", spawned.length) }, (_, position) => {
+    const mob = spawned[position % spawned.length];
+    const index = mob.index + 3 * Math.floor(position / spawned.length);
+    return { ...mob, index, health: Math.max(1, mob.maxHealth - (state?.[`mob/${index}/damage`] ?? 0)),
+      round: state?.[`mob/${index}/round`] ?? 0, revived: !!state?.[`mob/${index}/revived`] };
+  }).filter(({ index }) => !state?.[`mob/${index}/dead`]);
 }
 
 export function strikeMonster(world: Expedition, target: ReturnType<typeof chunkMonsters>[number], debug = false) {

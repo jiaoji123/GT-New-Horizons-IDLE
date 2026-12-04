@@ -266,7 +266,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!isDebugMode() || node?.type !== "plant") break;
       const manager = retierCropManager(node, command.tier, board.edges, find);
       if (!manager) break;
-      return replace({ ...node, data: { ...node.data, cropManager: manager, title: cropManagerDevice(manager.itemId)!.label } });
+      const title = node.data.title === cropManagerDevice(node.data.cropManager?.itemId ?? "")?.label
+        ? cropManagerDevice(manager.itemId)!.label : node.data.title;
+      return replace({ ...node, data: { ...node.data, cropManager: manager, title } });
     }
     case "crop-manager-supply": {
       const node = find(command.id);
@@ -434,8 +436,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "machine-rename": {
       const node = find(command.id);
       const title = typeof command.title === "string" ? command.title.trim().slice(0, 40) : "";
-      if ((node?.type !== "machine" && node?.type !== "water") || !title) break;
-      return replace({ ...node, data: { ...node.data, title } } as BoardNode);
+      if (!node || !title || ["buffer", "tank", "power", "loot"].includes(node.type ?? "")) break;
+      return replace({ ...node, data: { ...node.data, title,
+        ...(node.type === "pack" ? { pack: { ...node.data.pack, title } } : {}),
+      } } as BoardNode);
     }
     case "nonrecipe-toggle": {
       const node = find(command.id);

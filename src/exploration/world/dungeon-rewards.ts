@@ -10,7 +10,8 @@ const limits = [[2, 4], [3, 6], [4, 8], [5, 10]] as const;
 const tables = limits.map((_, index) => loot.pools.find((pool) => pool.kind === "world" && pool.key === "chest" + (index + 1))!);
 const resources: Readonly<Record<string, Partial<IndexedResource> | undefined>> = loot.resources;
 
-export function dungeonReward(seed: number, chunk: Chunk, stage: number): Stack[] {
+export function dungeonReward(seed: number, chunk: Chunk, stage: number, instance = 0): Stack[] {
+  seed ^= Math.imul(instance, 0x9e3779b9);
   const table = tables[stage - 1];
   if (!table) return [];
   const [min, max] = limits[stage - 1];

@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 画布三横菜单统一重命名并复用房主命令与现有 title；配方 R/U 优先工作台。探索世界生成新增六类数量倍率，resource-multipliers 供怪物、生物、地表、方块、矿物和结构复用。ExplorationButton 与 buckets 即时装水，批量限 64 桶并使用单一桶型。inventory.expedition 增加可选倍率，结构箱支持同区块多个实例键，旧档按 ×1 且无需迁移。Git 差异检查通过，游戏内重点手验混合桶型、同区块多结构与保存重载。提交见本条所在版本。
+
 - 分组右键删除直接生效，最后一组仍保留。BookmarkPane 和 RecipeBrowser 的配方书签通过 browser-state 恢复精确配方与产出标记，recipes-api 按 ID 查找，LookupRow 在悬停时持续同步配方上下文。Shift+A 缺少配方时不会新增物品书签。无存档迁移，旧物品书签需重新收藏以绑定配方。Git 差异检查通过，游戏内待手验。提交见本条所在版本。
 
 - 调整配方书签。RecipeBrowser 将开关移至关闭按钮左侧，BookmarkPane 和 recipes.css 提供编号分组、悬停名称、滚轮翻页、右键管理及九列可调宽度。bookmarks.ts 继续读取原书签记录并补充默认分组和宽度，设为默认会在下次打开配方选择器时选中。游戏存档格式未变。Git 差异检查通过，界面和交互待手验。提交见本条所在版本。

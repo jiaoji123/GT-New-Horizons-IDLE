@@ -39,15 +39,16 @@ function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, 
   record("combat", "combat", () => chunkMonsters(world, chunk));
   record("blocks", "blocks", () => chunkGatherables(world, chunk, "blocks"));
   record("structures", "structures", () => {
-    const dungeon = lootDungeonAt(world.seed, chunk);
-    const meteorite = meteoriteAt(world.seed, chunk);
-    const found = dungeon ? [{ id: dungeon.id, name: dungeon.name, remaining: 1 }] : [];
+    const dungeon = lootDungeonAt(world, chunk);
+    const meteorite = meteoriteAt(world, chunk);
+    const found = dungeon ? [{ id: dungeon.id, name: dungeon.name, remaining: dungeon.instances }] : [];
     if (meteorite) {
-      const stock = meteoriteSupplies(meteorite.stoneCount, world.chunks[chunkKey(chunk)]);
+      const stocks = Array.from({ length: meteorite.instances }, (_, instance) =>
+        meteoriteSupplies(meteorite.stoneCount, world.chunks[chunkKey(chunk)], instance));
       found.push(
-        { id: meteorite.id, name: meteorite.name, remaining: 1 },
-        { id: meteoriteStone.id, name: "陨石块", remaining: stock.stone },
-        { id: meteoriteChest.id, name: "陨石箱子", remaining: stock.destroyed ? 0 : 1 },
+        { id: meteorite.id, name: meteorite.name, remaining: meteorite.instances },
+        { id: meteoriteStone.id, name: "陨石块", remaining: stocks.reduce((sum, stock) => sum + stock.stone, 0) },
+        { id: meteoriteChest.id, name: "陨石箱子", remaining: stocks.filter((stock) => !stock.destroyed).length },
       );
     }
     return found;
@@ -172,7 +173,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     }
     timer = window.setTimeout(scan, 0);
     return () => window.clearTimeout(timer);
-  }, [query, seed, worldgenVersion, position]);
+  }, [query, seed, worldgenVersion, world.miningId, position]);
 
   return <section className="expedition-menu" aria-label="区块搜索">
     <header><strong>区块搜索</strong><button type="button" onClick={onClose}>关闭</button></header>

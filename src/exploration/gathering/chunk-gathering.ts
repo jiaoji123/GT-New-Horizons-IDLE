@@ -1,4 +1,5 @@
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
+import { scaledResourceCount } from "../world/resource-multipliers";
 
 import { thaumcraftPlants, thaumcraftTrees } from "./thaumcraft-plants";
 import { modPlants, naturaTrees } from "./mod-plant-gathering";
@@ -148,7 +149,7 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
   return rules.map((rule, index) => {
     const key = `gather/${rule.id}`;
     const roll = randomAt(world.seed, chunk.x, chunk.z, (category === "surface" ? 3400 : 3500) + index);
-    const amount = rule.min + Math.floor(roll * (rule.max - rule.min + 1));
+    const amount = scaledResourceCount(world, category, rule.min + Math.floor(roll * (rule.max - rule.min + 1)));
     const remaining = Math.max(0, amount - (used?.[key] ?? 0));
     const plantKey = `plant/${key}`;
     const perPlant = rule.plant?.producePerPlant ?? 1;
@@ -158,12 +159,15 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
     let stalksRemaining = 0;
     let nextStalk = 0;
     // Previously harvested individual segments still count against the same seeded stalks.
-    for (const size of rule.stalks ?? []) {
+    const stalks = rule.stalks ?? [];
+    for (let index = 0, left = amount; left > 0 && stalks.length; index++) {
+      const size = Math.min(left, stalks[index % stalks.length]);
       if (consumed < size) {
         stalksRemaining++;
         if (!nextStalk) nextStalk = size - consumed;
       }
       consumed = Math.max(0, consumed - size);
+      left -= size;
     }
     const treeIndex = Math.floor((amount - remaining) / RUBBER_LOGS_PER_TREE);
     const resinUsed = used?.[RUBBER_TAPS_KEY] ?? 0;

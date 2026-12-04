@@ -1,5 +1,6 @@
 import { validVendingWallet, type Wallet } from "../factory/machines/vending/vending";
 import { validSurvival } from "../exploration/survival/survival";
+import { resourceMultiplierFields, validResourceMultiplier } from "../exploration/world/resource-multipliers";
 import type { IndexedResource } from "../items/types";
 import { batteryCharge, SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "../factory/energy/battery-data";
 import { chunkKey, fitsEquipmentSlot, toolSlots, MAX_VISITED_CHUNKS, validChunk, type Expedition } from "../exploration/world/world";
@@ -100,21 +101,23 @@ export function parseInventory(value: unknown): Inventory | null {
             }))) ||
           !Number.isInteger(world.seed) || world.seed < 0 ||
           world.seed > 0xffffffff || (world.worldgenVersion !== undefined && world.worldgenVersion !== 1 && world.worldgenVersion !== 2 && world.worldgenVersion !== 3) ||
+          (world.resourceMultipliers !== undefined && (!world.resourceMultipliers ||
+            !resourceMultiplierFields.every(([key]) => validResourceMultiplier(world.resourceMultipliers?.[key])))) ||
           !validSurvival(world.survival) || (world.mapLit !== undefined && typeof world.mapLit !== "boolean") ||
           !validChunk(world.position) || !world.chunks || Array.isArray(world.chunks) ||
           (world.structureChests !== undefined && (!world.structureChests || typeof world.structureChests !== "object" ||
             Array.isArray(world.structureChests) || !Object.entries(world.structureChests).every(([key, slots]) => {
               const [chunk, type] = key.split(":");
               return key === chunk + ":" + type && Object.hasOwn(world.chunks, chunk) &&
-                (type === "meteorite" || /^[1-4]$/.test(type)) &&
-                Array.isArray(slots) && slots.length === (type === "meteorite" ? 36 : 27) && slots.every(valid);
+                /^(meteorite|[1-4])(?:\/[1-9])?$/.test(type) &&
+                Array.isArray(slots) && slots.length === (type.startsWith("meteorite") ? 36 : 27) && slots.every(valid);
             }))) ||
           !Object.hasOwn(world.chunks, chunkKey(world.position)) ||
           Object.keys(world.chunks).length > MAX_VISITED_CHUNKS ||
           !Object.entries(world.chunks).every(([key, ores]) => {
             const [x, z] = key.split(",").map(Number);
             return validChunk({ x, z }) && key === chunkKey({ x, z }) && ores && typeof ores === "object" &&
-              !Array.isArray(ores) && Object.keys(ores).length <= 128 &&
+              !Array.isArray(ores) && Object.keys(ores).length <= (world.resourceMultipliers ? 512 : 128) &&
               Object.values(ores).every((count) => Number.isSafeInteger(count) && count > 0);
           }) || !world.gear || Array.isArray(world.gear) ||
           !Object.entries(world.gear).every(([slot, stack]) => !!stack && valid(stack) &&

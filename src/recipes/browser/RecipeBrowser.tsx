@@ -97,7 +97,8 @@ function BrowserWindow() {
   const { query, back, forward, machineTarget, patternTarget, workbench: restrictedWorkbench, craftingStation } = useRecipeBrowser();
   const { visible: bookmarksVisible } = useBookmarks();
   useEffect(activateDefaultBookmarkGroup, []);
-  const preferWorkbench = query.preferWorkbench === true;
+  const preferWorkbench = query.preferWorkbench === true ||
+    (!query.map && query.clauses.length > 0 && !machineTarget && !patternTarget);
   const workbench = restrictedWorkbench || (preferWorkbench && query.clauses.length === 0 &&
     (query.map === "Shaped Crafting" || query.map === "Shapeless Crafting"));
   const displayResource = useStackDisplay(query.clauses.map((resource) => ({ resource, count: 1 })));

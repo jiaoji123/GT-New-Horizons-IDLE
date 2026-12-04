@@ -3,6 +3,7 @@ import type { Survival } from "../survival/survival";
 import type { Stack } from "../../inventory/model";
 import biomeRegistry from "./gtnh-biomes.json";
 import { TREETAP, treetapRemaining } from "../gathering/rubber";
+import type { ResourceMultipliers } from "./resource-multipliers";
 
 export type Chunk = { x: number; z: number };
 export const toolSlots = ["pickaxe", "axe", "shovel", "shears", "spare1", "spare2"] as const;
@@ -10,12 +11,14 @@ export type ToolSlot = typeof toolSlots[number];
 export type GearSlot = ToolSlot | "offhand" | "tool" | "weapon" | "helm" | "body" | "legs" | "boots";
 export type AccessorySlot = "amulet" | "ringLeft" | "ringRight" | "belt";
 export type EquipmentSlot = GearSlot | AccessorySlot;
+
 export type Expedition = {
   seed: number;
   miningId?: string;
   machineMined?: Record<string, Record<string, number>>;
   structureChests?: Record<string, Array<Stack | null>>;
   worldgenVersion?: 1 | 2 | 3;
+  resourceMultipliers?: ResourceMultipliers;
   mapLit?: boolean;
   survival?: Survival;
   position: Chunk;
@@ -24,7 +27,8 @@ export type Expedition = {
 };
 export const origin: Chunk = { x: 0, z: 0 };
 export const chunkKey = ({ x, z }: Chunk) => `${x},${z}`;
-export const structureChestKey = (chunk: Chunk, kind: "meteorite" | number) => chunkKey(chunk) + ":" + kind;
+export const structureChestKey = (chunk: Chunk, kind: "meteorite" | number, instance = 0) =>
+  chunkKey(chunk) + ":" + kind + (instance ? "/" + instance : "");
 export const chunkDistance = (a: Chunk, b: Chunk) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
 const revealRadius = 8;
 const revealOffsets: Chunk[] = [];
@@ -72,8 +76,8 @@ export const validChunk = (chunk: Chunk) => !!chunk &&
   [chunk.x, chunk.z].every((v) => Number.isInteger(v) && Math.abs(v) <= 1_875_000);
 export const MAX_VISITED_CHUNKS = 10_000;
 
-export function newExpedition(seed: number): Expedition {
-  return { seed, miningId: crypto.randomUUID(), worldgenVersion: 3, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
+export function newExpedition(seed: number, resourceMultipliers?: ResourceMultipliers): Expedition {
+  return { seed, resourceMultipliers, miningId: crypto.randomUUID(), worldgenVersion: 3, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
 }
 
 export function randomAt(seed: number, x: number, z: number, salt: number) {

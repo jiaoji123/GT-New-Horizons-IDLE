@@ -120,7 +120,8 @@ export function actOnSpecial(node: BoardNode, { action, choice }: Action, held: 
       if (!upgrade || (current && upgrade.tier <= current.tier)) return;
       plant = { ...plant, harvester: { resource: held.resource, progress: 0, enabled: harvester?.enabled ?? true } };
     } else return;
-    const title = plant.plantId === node.data.plant.plantId || plantDefinition(plant.plantId).dimension ? node.data.title : plantDefinition(plant.plantId).label;
+    const title = plant.plantId === node.data.plant.plantId || plantDefinition(plant.plantId).dimension ||
+      node.data.title !== plantDefinition(node.data.plant.plantId).label ? node.data.title : plantDefinition(plant.plantId).label;
     return { ...node, data: { ...node.data, plant, title } };
   }
   if (node.type === "tank" && action === "upgrade" && held) {

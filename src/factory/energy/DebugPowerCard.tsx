@@ -24,7 +24,7 @@ export function DebugPowerCard({ id, data, selected }: NodeProps<MachineNode>) {
           aria-label="电源操作"
           onClick={(e) => openCardActions(id, e.currentTarget)}
         />
-        <span className="cc-name">DEBUG 电源</span>
+        <span className="cc-name">{data.title}</span>
       </div>
       <div className="debug-power-settings nodrag nopan nowheel">
         <label>

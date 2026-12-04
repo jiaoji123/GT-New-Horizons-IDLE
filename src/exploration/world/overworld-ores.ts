@@ -1,4 +1,5 @@
 import data from "./overworld-ores.json";
+import { scaledResourceCount } from "./resource-multipliers";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "./world";
 
 const weightTotal = data.veins.reduce((sum, vein) => sum + vein.weight, 0);
@@ -103,7 +104,8 @@ export function chunkOres(world: Expedition, chunk: Chunk) {
     }
     add(ore, placed, true);
   });
-  return Array.from(deposits.values(), (ore) => ({
-    ...ore, remaining: Math.max(0, ore.amount - (mined?.[ore.key] ?? 0) - (machineMined?.[ore.key] ?? 0)),
-  }));
+  return Array.from(deposits.values(), (ore) => {
+    const amount = scaledResourceCount(world, "ore", ore.amount);
+    return { ...ore, amount, remaining: Math.max(0, amount - (mined?.[ore.key] ?? 0) - (machineMined?.[ore.key] ?? 0)) };
+  }).filter((ore) => ore.amount > 0);
 }

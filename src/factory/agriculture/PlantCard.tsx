@@ -105,9 +105,10 @@ const HarvestPlantCard = memo(function HarvestPlantCard({ id, data, selected }: 
             plant,
             // The title names the crop, so it follows a crop change and leaves a player's rename alone otherwise.
             title:
-              plant.plantId === node.data.plant.plantId
+              plant.plantId === node.data.plant.plantId || dimension ||
+              node.data.title !== plantDefinition(node.data.plant.plantId).label
                 ? node.data.title
-                : dimension ? node.data.title : plantDefinition(plant.plantId).label,
+                : plantDefinition(plant.plantId).label,
           },
         };
       }),

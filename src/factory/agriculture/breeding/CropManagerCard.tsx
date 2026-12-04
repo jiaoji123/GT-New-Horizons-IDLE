@@ -60,7 +60,8 @@ export function CropManagerCard({ id, data, selected }: NodeProps<PlantNode>) {
     const next = retierCropManager(getNode(id), tier, getEdges(), getNode);
     if (next) {
       setTierError("");
-      updateNodeData(id, { cropManager: next, title: cropManagerDevice(next.itemId)!.label });
+      updateNodeData(id, { cropManager: next,
+        title: data.title === device.label ? cropManagerDevice(next.itemId)!.label : data.title });
     } else if (tier !== power.tier) setTierError(error);
   }
   function changeSupply(key: CropSupply, enabled: boolean) {

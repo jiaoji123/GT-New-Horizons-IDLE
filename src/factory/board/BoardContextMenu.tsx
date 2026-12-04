@@ -123,12 +123,12 @@ export function BoardContextMenu({
         <>
           <MenuRow label="复制节点" onClick={onClose} />
           <MenuRow label="添加另一个配方" onClick={onClose} />
-          {(node?.type === "machine" || node?.type === "water") && <MenuRow label="重命名" onClick={() => {
+          {node && !["buffer", "tank", "power", "loot"].includes(node.type ?? "") && <MenuRow label="重命名" onClick={() => {
             onClose();
-            const title = window.prompt("输入机器名称", node.data.title)?.trim().slice(0, 40);
+            const title = window.prompt("输入卡片名称", node.data.title)?.trim().slice(0, 40);
             if (!title || title === node.data.title) return;
             if (guest) guest({ type: "machine-rename", id: node.id, title });
-            else updateNodeData(node.id, { title });
+            else updateNodeData(node.id, node.type === "pack" ? { title, pack: { ...node.data.pack, title } } : { title });
           }} />}
           {node?.type === "machine" && (node.data.nonRecipe || powerDeviceKind(node.data.machineItemId)) && (() => {
             const device = powerDeviceKind(node.data.machineItemId) ? node.data.powerDevice ?? defaultPowerDevice(node.data.machineItemId!) : undefined;

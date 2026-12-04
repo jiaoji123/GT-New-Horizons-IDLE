@@ -2,7 +2,8 @@ import { putInto } from "../../factory/containers/chests/chest-transfer";
 import type { Inventory, Stack } from "../../inventory/model";
 import { chineseResourceName } from "../../localization/resource-names";
 import { resourceLabel, type IndexedResource } from "../../items/types";
-import { chunkKey, equippedGatheringTool, miningTool, randomAt, structureChestKey, type Chunk } from "./world";
+import { chunkKey, equippedGatheringTool, miningTool, randomAt, structureChestKey, type Chunk, type Expedition } from "./world";
+import { structureInstanceCount, structureInstanceKey } from "./resource-multipliers";
 import lootTables from "./meteorite-loot.json";
 
 const regionBlocks = 707;
@@ -31,15 +32,16 @@ export const meteoriteChest = withChineseName({
   recipeCount: 2,
 });
 
-export function meteoriteSupplies(stoneCount: number, state: Record<string, number> = {}) {
+export function meteoriteSupplies(stoneCount: number, state: Record<string, number> = {}, instance = 0) {
   return {
-    stone: Math.max(0, stoneCount - (state[meteoriteStone.id] ?? 0)),
-    claimed: !!state[meteoriteChestKey],
-    destroyed: !!state[destroyedKey],
+    stone: Math.max(0, stoneCount - (state[structureInstanceKey(meteoriteStone.id, instance)] ?? 0)),
+    claimed: !!state[structureInstanceKey(meteoriteChestKey, instance)],
+    destroyed: !!state[structureInstanceKey(destroyedKey, instance)],
   };
 }
 
-export function meteoriteAt(seed: number, chunk: Chunk) {
+export function meteoriteAt(world: Expedition, chunk: Chunk) {
+  const { seed } = world;
   const regionX = Math.floor(chunk.x * 16 / regionBlocks);
   const regionZ = Math.floor(chunk.z * 16 / regionBlocks);
   if (randomAt(seed, regionX, regionZ, 16200) >= 0.3) return;
@@ -48,7 +50,8 @@ export function meteoriteAt(seed: number, chunk: Chunk) {
   if (Math.floor(x / 16) !== chunk.x || Math.floor(z / 16) !== chunk.z) return;
   const diameter = 8 + Math.floor(randomAt(seed, regionX, regionZ, 16203) * 9);
   const stoneCount = Math.round(Math.PI * diameter ** 3 / 6) - 1;
-  return { id: "appliedenergistics2:meteorite", name: "AE2 陨石", x, z, stoneCount };
+  const instances = structureInstanceCount(world, randomAt(seed, chunk.x, chunk.z, 16204));
+  if (instances) return { id: "appliedenergistics2:meteorite", name: "AE2 陨石", x, z, stoneCount, instances };
 }
 
 function weighted<T>(entries: readonly T[], weight: (entry: T) => number, random: () => number): T {
@@ -58,11 +61,12 @@ function weighted<T>(entries: readonly T[], weight: (entry: T) => number, random
   return entries.find((entry) => roll <= (cumulative += weight(entry)))!;
 }
 
-export function markMeteoriteChestMoved(state: Record<string, number>) {
-  return { ...state, [destroyedKey]: 1, [meteoriteChestKey]: 1 };
+export function markMeteoriteChestMoved(state: Record<string, number>, instance = 0) {
+  return { ...state, [structureInstanceKey(destroyedKey, instance)]: 1, [structureInstanceKey(meteoriteChestKey, instance)]: 1 };
 }
 
-export function meteoriteLoot(seed: number, chunk: Chunk): Stack[] {
+export function meteoriteLoot(seed: number, chunk: Chunk, instance = 0): Stack[] {
+  seed ^= Math.imul(instance, 0x9e3779b9);
   let salt = 16210;
   const random = () => randomAt(seed, chunk.x, chunk.z, salt++);
   const table = weighted(lootTables, (entries) => entries.reduce((sum, entry) => sum + entry.weight, 0), random);
@@ -90,13 +94,13 @@ export function meteoriteLoot(seed: number, chunk: Chunk): Stack[] {
   return drops;
 }
 
-export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "break" | "mine") {
+export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "break" | "mine", instance = 0) {
   const world = bag.expedition;
   const key = chunkKey(chunk);
   const chunkState = world?.chunks[key];
-  const meteorite = world && meteoriteAt(world.seed, chunk);
-  if (!world || !chunkState || !meteorite || chunkKey(world.position) !== key) return "请先前往陨石所在区块。";
-  const { stone, claimed, destroyed } = meteoriteSupplies(meteorite.stoneCount, chunkState);
+  const meteorite = world && meteoriteAt(world, chunk);
+  if (!world || !chunkState || !meteorite || instance >= meteorite.instances || chunkKey(world.position) !== key) return "请先前往陨石所在区块。";
+  const { stone, claimed, destroyed } = meteoriteSupplies(meteorite.stoneCount, chunkState, instance);
   const nextState = { ...chunkState };
   let structureChests = world.structureChests;
   let drops: Stack[];
@@ -107,11 +111,11 @@ export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "break" |
     drops = [{ resource: meteoriteStone, count: 1 }];
   } else {
     if (destroyed) return "此陨石箱已移走。";
-    const chestKey = structureChestKey(chunk, "meteorite");
+    const chestKey = structureChestKey(chunk, "meteorite", instance);
     const contents = structureChests?.[chestKey];
-    drops = contents ? contents.filter((stack): stack is Stack => stack !== null) : claimed ? [] : meteoriteLoot(world.seed, chunk);
+    drops = contents ? contents.filter((stack): stack is Stack => stack !== null) : claimed ? [] : meteoriteLoot(world.seed, chunk, instance);
     drops.push({ resource: meteoriteChest, count: 1 });
-    Object.assign(nextState, markMeteoriteChestMoved(chunkState));
+    Object.assign(nextState, markMeteoriteChestMoved(chunkState, instance));
     if (contents) {
       structureChests = { ...structureChests };
       delete structureChests[chestKey];
@@ -127,7 +131,8 @@ export function collectMeteorite(bag: Inventory, chunk: Chunk, action: "break" |
     slots = added.slots;
     received.push({ ...drop, count: moved });
   }
-  if (action === "mine") nextState[meteoriteStone.id] = (chunkState[meteoriteStone.id] ?? 0) + received[0].count;
+  const stoneKey = structureInstanceKey(meteoriteStone.id, instance);
+  if (action === "mine") nextState[stoneKey] = (chunkState[stoneKey] ?? 0) + received[0].count;
   return {
     inventory: { ...bag, slots, expedition: { ...world, structureChests, chunks: { ...world.chunks, [key]: nextState } } },
     message: "已获得 " + received.map((drop) => resourceLabel(drop.resource) + " ×" + drop.count).join("、") + "。",
