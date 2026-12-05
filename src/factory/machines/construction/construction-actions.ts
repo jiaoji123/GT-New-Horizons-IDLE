@@ -70,9 +70,13 @@ export function debugSubmitBlueprint(node: MachineNode, inventory: Inventory): B
 
 export function swapMachinePart(node: MachineNode, inventory: Inventory, world: readonly BoardNode[],
   key: string, replacementId: string, old: IndexedResource) {
-  const part = constructionParts(node.data.machineItemId, node.data.aePatterns?.copies)?.find((entry) => entry.id === key);
+  const parts = constructionParts(node.data.machineItemId, node.data.aePatterns?.copies);
+  const index = parts?.findIndex((entry) => entry.id === key) ?? -1;
+  const currentPart = parts?.[index];
+  const part = currentPart && node.data.spatialBuild ? { ...currentPart,
+    count: structureCells(node.data.machineItemId, node.data.spatialBuild).filter((cell) => cell.part === index).length } : currentPart;
   const replacement = part?.options?.find((entry) => entry.id === replacementId);
-  if (node.data.pendingConstruction || !part || !replacement || old.id === replacementId ||
+  if (node.data.pendingConstruction || !part?.count || !replacement || old.id === replacementId ||
     installedVariant(part, node.data.installedStructure, node.data.blastCoilId)?.id !== old.id)
     return "当前部件已改变或无法替换";
   if (node.data.machineRecipe?.processing || world.some((entry) =>

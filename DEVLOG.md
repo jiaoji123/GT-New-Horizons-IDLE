@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 三维搭建增加等级与层数滑杆、仓室增减、逐类提交、左右键选格及成型后编辑。SpatialConstructionPanel、StructureViewport 和样式负责交互，Board 保持窗口，spatial 校验部件数量和退料，ConstructionCard 同步清单，construction-actions 与 automatic 按实际安装量计算换件和自动槽位。沿用原存档字段，persistence 改按空间记录验证部分提交。炉体尺寸固定，同类仓室使用同型号，旧结构需有完整付料记录。Git 差异检查通过。待手验级别、最低数量、交换、补料成型和重读存档。提交号见本条所在 Git 版本。
+
 - 调整三维搭建的初始与复位镜头，机器正面朝左下。SpatialConstructionPanel 按仓室角色和能源仓等级选择 GT5U 贴图，StructureViewport 将贴图叠在朝外的方块面。核对 20 张仓室贴图尺寸与可见像素，Git 差异检查通过。无存档变化，游戏内待手验。提交见本条所在版本。
 
 - 接入砖高炉及工业高炉三维搭建。spatial 负责坐标校验、材料提交、仓室空位互换、砖高炉共壁；窗口和 Three.js 视图负责选择、分层和拖动共壁预览；refund 与 LAN 复用同一炉组坐标规则；codec 保存可选 spatialBuild，旧档无需迁移。贴图取自本地 GT5U。修正砖高炉炉腔可为空气或岩浆的记录。核对源码方块形状与材料表，Git 差异检查通过，游戏内待手验。受限于预设工业高炉仓室组合和砖高炉左右整墙。提交见本条所在版本。

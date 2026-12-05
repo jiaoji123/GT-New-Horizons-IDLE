@@ -9,7 +9,7 @@ import { TIER_NAMES } from "../../energy/model";
 import { energyHatchTier } from "../../energy/production-power";
 import { constructionParts, constructionStock, installedVariant } from "./construction";
 import { swapMachinePart } from "./construction-actions";
-import { applySpatialAction, BRICKED_FURNACE, sharingPreview, spatialSnapshot, structureCells,
+import { applySpatialAction, BRICKED_FURNACE, replaceableRoles, sharingPreview, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import "./spatial.css";
@@ -21,6 +21,15 @@ const hatchArt: Record<number, string> = {
   2: "hatch-fluid-in", 3: "hatch-fluid-out", 4: "hatch-item-in", 5: "hatch-item-out",
   6: "hatch-maintenance", 8: "hatch-muffler",
 };
+type BuildPart = NonNullable<ReturnType<typeof constructionParts>>[number];
+function tierChoice(part: BuildPart, level: number) {
+  const options = (part.options ?? []).flatMap((option) => {
+    const tier = TIER_NAMES.findIndex((name) => option.label.endsWith(`（${name}）`));
+    return tier >= 0 ? [{ id: option.id, tier }] : [];
+  });
+  const base = options.find(({ id }) => id === part.id)?.tier ?? 0;
+  return (options.find(({ tier }) => tier >= Math.max(base, level)) ?? options.at(-1))?.id ?? part.id;
+}
 function overlayFor(cell: StructureCell, brick: boolean, itemId?: string): ViewBlock["overlay"] {
   if (cell.part === -1) return { art: brick ? "brick-controller" : "electric-controller", face: 5 };
   if (brick || cell.part < 2) return;
@@ -42,6 +51,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const { getNodes, getNode, setNodes } = useReactFlow<BoardNode>();
   const { inventory } = useInventory();
   const [layer, setLayer] = useState(-1);
+  const [level, setLevel] = useState(0);
   const [selected, setSelected] = useState("");
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [peerId, setPeerId] = useState("");
@@ -63,13 +73,15 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const visible = preview?.state ?? state;
   const placedByRole = new Map(layout.flatMap((cell) => visible.cells[cell.key]
     ? [[cell.part, visible.cells[cell.key]] as const] : []));
+  const plannedItem = (part: BuildPart, role: number) => placedByRole.get(role) ??
+    choices[part.id] ?? (pending ? tierChoice(part, level) : node.data.installedStructure?.[part.id] ?? tierChoice(part, level));
+  const fillChoices = Object.fromEntries(parts.map((part, role) => [part.id, plannedItem(part, role)]));
   const neighbors = preview && peer ? [peer] : all.filter((entry): entry is StructureMachine => entry.type === "machine" &&
     entry.id !== node.id && !!state.group && entry.data.spatialBuild?.group === state.group &&
     Math.abs(entry.data.spatialBuild.column! - state.column!) === 2);
   const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === layer).map((cell) => {
     const part = parts[cell.part];
-    const selectedItem = part && (placedByRole.get(cell.part)
-      ?? (pending ? choices[part.id] : node.data.installedStructure?.[part.id]) ?? part.id);
+    const selectedItem = part && plannedItem(part, cell.part);
     const block = piece(cell, brick, visible, 0, false, selectedItem);
     if (!pending) block.installed = true;
     return { ...block, shared: preview ? !!preview.state.cells[cell.key] :
@@ -94,7 +106,15 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const installed = part && installedVariant(part, node.data.installedStructure, node.data.blastCoilId);
   const savedChoice = cell && layout.find((entry) => entry.part === cell.part && state.cells[entry.key]);
   const choice = part && (pending && savedChoice ? state.cells[savedChoice.key]
-    : choices[part.id] ?? installed?.id ?? part.id);
+    : choices[part.id] ?? (pending || level ? tierChoice(part, level) : installed?.id ?? part.id));
+  const alternatives = cell ? replaceableRoles(layout, cell) : [];
+  const targetFor = (role: number, add: boolean) => {
+    const fits = (entry: StructureCell) => replaceableRoles(layout, entry).includes(add ? role : 0) &&
+      (add ? entry.part === 0 : entry.part === role);
+    return cell && fits(cell) ? cell : layout.find(fits);
+  };
+  const changeRole = (entry: StructureCell, role: number) =>
+    apply({ kind: "change-site", key: entry.key, part: role, itemId: plannedItem(parts[role], role) });
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -126,7 +146,9 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     setMessage("");
     if (action.kind === "share") setPeerId("");
   }
-  function chooseCell(key: string) {
+  function chooseCell(key: string, right: boolean) {
+    if (!key) { setSelected(""); setSwapTo(""); return; }
+    if (right) { setSwapTo(selected && key !== selected ? key : ""); return; }
     setSelected(key);
     setSwapTo("");
     const held = getInventory().held;
@@ -160,17 +182,10 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     <section className="ae-window spatial-construction" role="dialog" aria-label="三维搭建"
       onClick={(event) => event.stopPropagation()} onContextMenu={(event) => event.preventDefault()}>
       <header><strong>{node.data.title} · 三维搭建</strong><button type="button" onClick={onClose}>关闭</button></header>
-      <div className="spatial-controls">
-        <label>层数 <select value={layer} onChange={(event) => setLayer(Number(event.target.value))}>
-          <option value={-1}>全部</option>
-          {[0, 1, 2, 3].map((y) => <option value={y} key={y}>第 {y + 1} 层</option>)}
-        </select></label>
-        <span>{pending ? `已就位 ${Object.keys(visible.cells).length} / ${layout.length - 1}` : "结构已成型"}</span>
-      </div>
       <div className="spatial-layout">
         <div className="spatial-preview">
           <Suspense fallback={<p>加载三维视图…</p>}>
-            <Viewport blocks={view} selected={selected} onBlock={chooseCell} />
+            <Viewport blocks={view} selected={selected} secondary={swapTo} onBlock={chooseCell} />
           </Suspense>
           {peer && <button type="button" className="spatial-drag-preview" aria-label="拖动蓝图切换共壁侧"
             onPointerDown={(event) => {
@@ -187,8 +202,40 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             onLostPointerCapture={() => { dragStart.current = undefined; }}>
             拖动蓝图
           </button>}
+          <div className="spatial-sliders">
+            <label><span>等级 · {level ? TIER_NAMES[level] : "1（默认）"}</span>
+              <input type="range" aria-label="结构等级" min={0} max={brick ? 0 : 13} value={level} disabled={brick}
+                onChange={(event) => { setLevel(Number(event.target.value)); setChoices({}); }} /></label>
+            <label><span>层数 · {layer < 0 ? "全部" : `第 ${layer + 1} 层`}</span>
+              <input type="range" aria-label="显示层数" min={-1} max={3} value={layer}
+                onChange={(event) => { setLayer(Number(event.target.value)); setSelected(""); setSwapTo(""); }} /></label>
+          </div>
         </div>
         <aside>
+          <strong>{pending ? `已就位 ${Object.keys(visible.cells).length} / ${layout.length - 1}` : "结构已成型"}</strong>
+          <div className="spatial-parts" aria-label="所需部件">
+            <div className="spatial-part"><strong>部件</strong><span>背包／需求</span></div>
+            {parts.map((item, role) => {
+              const matching = layout.filter((entry) => entry.part === role);
+              const required = matching.filter((entry) => !visible.cells[entry.key]).length;
+              const id = fillChoices[item.id];
+              const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
+              const add = role >= 2 && role <= 7 && targetFor(role, true);
+              const remove = role >= 2 && role <= 7 && targetFor(role, false);
+              return <div className="spatial-part" key={item.id}>
+                <span title={label}>{label} ×{matching.length}</span>
+                <span>{constructionStock(inventory, id)}／{pending ? required : 0}</span>
+                <span className="spatial-quantity">
+                  {role >= 2 && role <= 7 && <>
+                    <button type="button" aria-label={`减少${item.label}`} disabled={!remove || busy} onClick={() => remove && changeRole(remove, 0)}>−</button>
+                    <button type="button" aria-label={`增加${item.label}`} disabled={!add || busy} onClick={() => add && changeRole(add, role)}>＋</button>
+                  </>}
+                </span>
+                <button type="button" disabled={!pending || !required || !!preview || busy || !constructionStock(inventory, id)}
+                  onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
+              </div>;
+            })}
+          </div>
           {brick && pending && <>
             <label>共用炉墙 <select value={peerId} onChange={(event) => setPeerId(event.target.value)}>
               <option value="">选择已完成的砖高炉</option>
@@ -203,39 +250,28 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             </>}
             {state.group && <button type="button" disabled={busy} onClick={() => apply({ kind: "detach" })}>解除共壁</button>}
           </>}
-          <label>方块位置 <select value={selected} onChange={(event) => { setSelected(event.target.value); setSwapTo(""); }}>
-            <option value="">选择方块</option>
-            {layout.filter((entry) => layer < 0 || entry.y === layer || entry.key === selected).map((entry) =>
-              <option key={entry.key} value={entry.key}>{entry.key} · {parts[entry.part]?.label ?? "控制器"}</option>)}
-          </select></label>
+          {cell && !part && <p>控制器 · {cell.key}</p>}
           {cell && part && options && <>
-            <label>部件 <select value={choice} onChange={(event) => setChoices({ ...choices, [part.id]: event.target.value })}
-              disabled={options.length === 1 || (pending && !!savedChoice)}>
+            <label>部件 · {cell.key}
+              <select value={cell.part} disabled={!alternatives.length || busy || !!preview}
+                onChange={(event) => changeRole(cell, Number(event.target.value))}>
+                {[cell.part, ...alternatives].map((index) => <option key={index} value={index}>{parts[index].label}</option>)}
+              </select>
+            </label>
+            {options.length > 1 && <label>型号 <select value={choice} onChange={(event) => setChoices({ ...choices, [part.id]: event.target.value })}
+              disabled={pending && !!savedChoice}>
               {options.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-            </select></label>
+            </select></label>}
             {pending ? <button type="button" disabled={!!current || !choice || !!preview || busy}
               onClick={() => choice && apply({ kind: "place", key: cell.key, itemId: choice })}>{current ? "已安装" : "提交 1 个"}</button>
               : <button type="button" disabled={!installed || installed.id === choice || busy} onClick={replacePart}>更换部件</button>}
-            {pending && cell.zone && !current && <>
-              <label>交换空位 <select value={swapTo} onChange={(event) => setSwapTo(event.target.value)}>
-                <option value="">选择同层位置</option>
-                {layout.filter((entry) => entry.key !== cell.key && entry.zone === cell.zone && !state.cells[entry.key])
-                  .map((entry) => <option key={entry.key} value={entry.key}>{entry.key} · {parts[entry.part].label}</option>)}
-              </select></label>
-              <button type="button" disabled={!swapTo || busy} onClick={() => apply({ kind: "swap-sites", first: cell.key, second: swapTo })}>交换位置</button>
-            </>}
+            {cell.zone && <button type="button" disabled={!swapTo || busy}
+              onClick={() => apply({ kind: "swap-sites", first: cell.key, second: swapTo })}>交换位置</button>}
           </>}
         </aside>
       </div>
-      {pending && <footer>
-        <div>{parts.map((part, index) => {
-          const assigned = layout.find((entry) => entry.part === index && visible.cells[entry.key]);
-          const material = assigned ? visible.cells[assigned.key] : choices[part.id] ?? part.id;
-          const missing = layout.filter((entry) => entry.part === index && !visible.cells[entry.key]).length;
-          return missing > 0 && <span key={part.id}>{part.label} {constructionStock(inventory, material)} / {missing}</span>;
-        })}</div>
-        <button type="button" disabled={!!preview || busy} onClick={() => apply({ kind: "fill", choices })}>按库存填充</button>
-      </footer>}
+      <footer><button type="button" disabled={!pending || !!preview || busy}
+        onClick={() => apply({ kind: "fill", choices: fillChoices })}>一键提交</button></footer>
       {message && <p role="status">{message}</p>}
     </section>
   </div>, document.body);

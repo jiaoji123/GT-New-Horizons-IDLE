@@ -67,7 +67,7 @@ export function automaticLayout(data: Data) {
   if (steam && steam.pressure !== "multi" && steam.pressure !== "pump")
     return [meta === "118" || meta === "119" ? 2 : 1, 1, 0, 1, 0];
   if (steam?.pressure === "multi") counts[1]++;
-  const fitted = constructionMaterialSlots(itemId, data.installedStructure);
+  const fitted = constructionMaterialSlots(itemId, data.installedStructure, data.spatialBuild ? data.paidParts : undefined);
   if (!fitted) return counts;
   return [Math.min(counts[0], fitted[0]), Math.min(counts[1], fitted[1]),
     counts[2] && fitted[0] ? 1 : 0, Math.min(counts[3], fitted[2]), Math.min(counts[4], fitted[3])];

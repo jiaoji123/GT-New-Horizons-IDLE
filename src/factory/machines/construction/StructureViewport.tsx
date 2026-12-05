@@ -14,15 +14,15 @@ export type ViewBlock = {
 const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d };
 const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil"]);
 
-export default function StructureViewport({ blocks, selected, onBlock }: {
-  blocks: ViewBlock[]; selected: string; onBlock: (key: string) => void;
+export default function StructureViewport({ blocks, selected, secondary, onBlock }: {
+  blocks: ViewBlock[]; selected: string; secondary: string; onBlock: (key: string, right: boolean) => void;
 }) {
   const element = useRef<HTMLDivElement>(null);
   const click = useRef(onBlock);
   click.current = onBlock;
-  const drawing = useRef<((blocks: ViewBlock[], selected: string) => void) | undefined>(undefined);
-  const latest = useRef({ blocks, selected });
-  latest.current = { blocks, selected };
+  const drawing = useRef<((blocks: ViewBlock[], selected: string, secondary: string) => void) | undefined>(undefined);
+  const latest = useRef({ blocks, selected, secondary });
+  latest.current = { blocks, selected, secondary };
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -56,7 +56,8 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
     const edges = new EdgesGeometry(box);
     const materials = new Map<string, MeshLambertMaterial>();
     const maps = new TextureLoader();
-    const outlines = { shared: new LineBasicMaterial({ color: 0x58beff }), selected: new LineBasicMaterial({ color: 0xf1ce70 }) };
+    const outlines = { shared: new LineBasicMaterial({ color: 0x58beff }), selected: new LineBasicMaterial({ color: 0xf1ce70 }),
+      secondary: new LineBasicMaterial({ color: 0xff4545 }) };
     const hitBox = new MeshBasicMaterial({ visible: false });
     let meshes: Mesh[] = [];
     let active = true;
@@ -79,7 +80,7 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
       materials.set(key, mat);
       return mat;
     }
-    drawing.current = (cells, target) => {
+    drawing.current = (cells, target, second) => {
       for (const mesh of meshes) scene.remove(mesh);
       meshes = cells.map((cell) => {
         const surface = material(cell.art, cell.installed, !!cell.passive);
@@ -93,8 +94,9 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
           overlay.scale.setScalar(1.002);
           mesh.add(overlay);
         }
-        if (cell.shared || cell.key === target) {
-          const frame = new LineSegments(edges, cell.key === target ? outlines.selected : outlines.shared);
+        if (cell.key && (cell.shared || cell.key === target || cell.key === second)) {
+          const frame = new LineSegments(edges, cell.key === second ? outlines.secondary :
+            cell.key === target ? outlines.selected : outlines.shared);
           frame.scale.setScalar(1.006);
           mesh.add(frame);
         }
@@ -117,9 +119,9 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
     controls.addEventListener("change", render);
     const cursor = new Vector2();
     const ray = new Raycaster();
-    let starting: { x: number; y: number; id: number } | undefined;
+    let starting: { x: number; y: number; id: number; right: boolean } | undefined;
     const down = (event: PointerEvent) => {
-      if (event.button === 0) starting = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      if (event.button === 0 || event.button === 2) starting = { x: event.clientX, y: event.clientY, id: event.pointerId, right: event.button === 2 };
     };
     const cancel = () => { starting = undefined; };
     const up = (event: PointerEvent) => {
@@ -130,13 +132,13 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
       cursor.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
       ray.setFromCamera(cursor, camera);
       const hit = ray.intersectObjects(meshes.filter(({ userData }) => userData.key), false)[0];
-      if (hit) click.current(hit.object.userData.key);
+      click.current(hit?.object.userData.key ?? "", origin.right);
     };
     renderer.domElement.addEventListener("pointerdown", down);
     renderer.domElement.addEventListener("pointerup", up);
     renderer.domElement.addEventListener("pointercancel", cancel);
     measure();
-    drawing.current(latest.current.blocks, latest.current.selected);
+    drawing.current(latest.current.blocks, latest.current.selected, latest.current.secondary);
     return () => {
       active = false;
       drawing.current = undefined;
@@ -153,11 +155,15 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
       host.removeEventListener("structure-reset", reset);
     };
   }, []);
-  useEffect(() => drawing.current?.(blocks, selected), [blocks, selected]);
+  useEffect(() => drawing.current?.(blocks, selected, secondary), [blocks, selected, secondary]);
 
   return <div className="structure-viewport">
     <div ref={element} className="structure-viewport-canvas" aria-label="三维结构" />
-    {failed ? <p>三维视图不可用，可使用方块坐标列表搭建。</p> :
+    {failed ? <div className="structure-fallback"><p>三维视图不可用，请按层点击坐标。</p>
+      {blocks.filter((cell) => !cell.passive).map((cell) => <button type="button" key={cell.key}
+        onClick={() => onBlock(cell.key, false)} onContextMenu={(event) => { event.preventDefault(); onBlock(cell.key, true); }}>
+        {cell.key}
+      </button>)}</div> :
       <button type="button" className="structure-reset-view" onClick={() => element.current?.dispatchEvent(new Event("structure-reset"))}>复位视角</button>}
   </div>;
 }

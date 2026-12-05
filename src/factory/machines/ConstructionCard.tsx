@@ -11,8 +11,7 @@ import { getInventory, setInventory, useInventory } from "../../inventory/store"
 import { ResourceArt } from "../../items/ResourceArt";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
-import { SpatialConstructionPanel } from "./construction/SpatialConstructionPanel";
-import { supportsSpatialBuild } from "./construction/spatial";
+import { OPEN_SPATIAL_CONSTRUCTION, structureCells, supportsSpatialBuild } from "./construction/spatial";
 import { resourceLabel } from "../../items/types";
 import { McFloatingTip, itemTipLines } from "../../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/browser-state";
@@ -127,11 +126,10 @@ function PartRow({
 
 export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>) {
   const guest = useContext(LanGuestActions);
-  const { getNode, getNodes, updateNode } = useReactFlow<BoardNode>();
+  const { getNode, updateNode } = useReactFlow<BoardNode>();
   const { inventory } = useInventory();
   const [message, setMessage] = useState("");
   const [choices, setChoices] = useState<Record<string, string>>({});
-  const [spatial, setSpatial] = useState(false);
   const submitted = useRef(false);
   const copies = data.importedCopies ?? 1;
   const railcraft = !!railcraftFirebox(data.machineItemId);
@@ -142,10 +140,12 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const parts = constructionParts(data.machineItemId, copies, smeltery ? smelteryChoices(smeltery) : structure && {
     size: structure.size.key, pressure: structure.pressure.key,
   });
-  const rows = parts?.map((part) => ({
+  const spatial = data.spatialBuild && structureCells(data.machineItemId, data.spatialBuild);
+  const rows = parts?.map((part, index) => ({
     key: part.id,
-    part: resolveConstructionPart(part, data.pendingConstruction, choices[part.id]),
-  }));
+    part: resolveConstructionPart(spatial ? { ...part, count: spatial.filter((cell) => cell.part === index).length } : part,
+      data.pendingConstruction, choices[part.id]),
+  })).filter(({ part }) => part.count > 0);
   const debug = useDebugMode() && !guest;
   const canSubmit = (debug && !!rows?.length) || rows?.some(
     ({ part }) =>
@@ -230,7 +230,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             <div className="construction-footer">
               {message && <small role="status">{message}</small>}
               {supportsSpatialBuild(data.machineItemId) && copies === 1 &&
-                <button type="button" onClick={() => setSpatial(true)}>三维搭建</button>}
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SPATIAL_CONSTRUCTION, { detail: id }))}>三维搭建</button>}
               {!data.spatialBuild && <button type="button" disabled={!canSubmit} onClick={finish}>
                 提交搭建
               </button>}
@@ -251,8 +251,6 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             : undefined
         }
       />
-      {spatial && <SpatialConstructionPanel node={{ id, type: "machine", position: { x: 0, y: 0 }, data,
-        board: getNode(id)?.board }} all={getNodes()} onClose={() => setSpatial(false)} />}
     </div>
   );
 }

@@ -1,7 +1,20 @@
 .spatial-construction { width: min(850px, calc(96 * var(--ui-vw))); }
-.spatial-controls, .spatial-construction footer { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 12px; }
-.spatial-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(172px, 28%); gap: 8px; padding: 0 12px; }
+.spatial-construction footer { display: flex; justify-content: flex-end; padding: 8px 12px; }
+.spatial-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 39%); gap: 12px; padding: 0 12px; }
 .spatial-layout aside { display: grid; align-content: start; gap: 6px; }
+.spatial-parts { display: grid; gap: 3px; }
+.spatial-part { display: grid; grid-template-columns: minmax(0, 1fr) auto 48px auto; min-height: 27px; align-items: center; column-gap: 5px; }
+.spatial-part > span:first-child { overflow-wrap: anywhere; }
+.spatial-part > span:nth-child(2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spatial-quantity { display: flex; gap: 2px; }
+.spatial-quantity button { width: 23px; padding-inline: 0; }
+.spatial-sliders { display: grid; gap: 5px; margin-top: 6px; }
+.spatial-sliders label { position: relative; display: block; height: 26px; border: 1px solid #515660; background: #191c20; }
+.spatial-sliders label span { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.spatial-sliders input { appearance: none; display: block; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent; cursor: ew-resize; }
+.spatial-sliders input::-webkit-slider-thumb { appearance: none; width: 14px; height: 24px; border: 1px solid #777e8a; background: #515660; }
+.spatial-sliders input::-moz-range-thumb { width: 12px; height: 22px; border: 1px solid #777e8a; border-radius: 0; background: #515660; }
+.spatial-sliders input:disabled { cursor: default; }
 .spatial-layout label { display: grid; gap: 3px; }
 .spatial-layout select { width: 100%; }
 .spatial-preview { position: relative; min-width: 0; }
@@ -10,5 +23,5 @@
 .structure-viewport-canvas { width: 100%; height: 100%; }
 .structure-viewport canvas { display: block; touch-action: none; }
 .structure-reset-view { position: absolute; top: 6px; right: 6px; }
-.spatial-construction footer > div { display: flex; gap: 4px 12px; flex-wrap: wrap; }
+.structure-fallback { position: absolute; inset: 32px 6px 6px; overflow: auto; }
 .spatial-construction [role="status"] { margin: 6px 12px; }

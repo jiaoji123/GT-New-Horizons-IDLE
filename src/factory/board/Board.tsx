@@ -87,7 +87,7 @@ import { bumpWorldRevision } from "../../saves/world-revision";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
-import { supportsSpatialBuild } from "../machines/construction/spatial";
+import { OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
 import { useBoardCameraControls } from "../../original/board-camera-controls";
@@ -277,6 +277,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const [boardMenu, setBoardMenu] = useState<ContextTarget>();
   const [structureId, setStructureId] = useState<string>();
   const closeStructure = useCallback(() => setStructureId(undefined), []);
+  useEffect(() => {
+    const open = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (typeof id === "string") setStructureId(id);
+    };
+    window.addEventListener(OPEN_SPATIAL_CONSTRUCTION, open);
+    return () => window.removeEventListener(OPEN_SPATIAL_CONSTRUCTION, open);
+  }, []);
   useEffect(() => {
     const onOpen = (event: Event) => setBoardMenu((event as CustomEvent<ContextTarget>).detail);
     window.addEventListener(BOARD_CONTEXT_EVENT, onOpen);

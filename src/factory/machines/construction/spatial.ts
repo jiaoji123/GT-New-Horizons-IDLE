@@ -5,8 +5,10 @@ import { EBF_ITEM } from "../../energy/model";
 import { putInto } from "../../containers/chests/chest-transfer";
 import { activateImportedStack } from "../imported-stack";
 import { constructionParts } from "./construction";
+import { orderUses } from "../../../ae/crafting/assembler";
 
 export const BRICKED_FURNACE = "gregtech:gt.blockmachines@140";
+export const OPEN_SPATIAL_CONSTRUCTION = "fzgtnh:open-spatial-construction";
 const BRICKS = "gregtech:gt.blockcasings4@15";
 const SHARING_SPAN = 64;
 type StructureMachine = MachineNode & BoardMembership;
@@ -15,7 +17,8 @@ export type StructureCell = { x: number; y: number; z: number; key: string; part
 export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number> };
 export type SpatialAction =
   | { kind: "place"; key: string; itemId: string }
-  | { kind: "fill"; choices: Record<string, string> }
+  | { kind: "fill"; choices: Record<string, string>; part?: number }
+  | { kind: "change-site"; key: string; part: number; itemId: string }
   | { kind: "share"; peer: string; side: -1 | 1 }
   | { kind: "detach" }
   | { kind: "swap-sites"; first: string; second: string };
@@ -39,6 +42,19 @@ const own = (object: object, key: string) => Object.hasOwn(object, key);
 export function structureCells(id?: string, state?: SpatialBuild) {
   const cells = geometry(id);
   return state?.roles ? cells.map((cell) => own(state.roles!, cell.key) ? { ...cell, part: state.roles![cell.key] } : cell) : cells;
+}
+
+const allowsRole = (cell: StructureCell, part: number) => cell.zone === "top" ? part === 0 || part === 3
+  : cell.zone === "bottom" ? part === 0 || Number.isInteger(part) && part >= 2 && part <= 7 : cell.part === part;
+const meetsMinimums = (layout: StructureCell[]) =>
+  [2, 4, 5, 6, 7].every((part) => layout.some((cell) => cell.zone === "bottom" && cell.part === part)) &&
+  layout.some((cell) => cell.zone === "top" && cell.part === 3) &&
+  layout.filter((cell) => cell.part === 6).length === 1;
+
+export function replaceableRoles(layout: StructureCell[], cell: StructureCell) {
+  if (!cell.zone) return [];
+  return [0, 2, 3, 4, 5, 6, 7].filter((part) => part !== cell.part && allowsRole(cell, part) &&
+    meetsMinimums(layout.map((entry) => entry.key === cell.key ? { ...entry, part } : entry)));
 }
 
 export function spatialSnapshot(node: MachineNode): SpatialBuild {
@@ -68,12 +84,12 @@ export function validSpatialBuild(state: unknown, id?: string) {
   if (roles !== undefined && (id !== EBF_ITEM || !roles || typeof roles !== "object" || Array.isArray(roles))) return false;
   const base = geometry(id);
   if (roles && Object.entries(roles).some(([key, part]) => {
-    const zone = base.find((cell) => cell.key === key)?.zone;
-    return !zone || !base.some((cell) => cell.zone === zone && cell.part === part);
+    const cell = base.find((entry) => entry.key === key);
+    return !cell?.zone || !allowsRole(cell, part);
   })) return false;
   const layout = structureCells(id, state as SpatialBuild);
   const parts = constructionParts(id) ?? [];
-  if (parts.some((part, index) => layout.filter((cell) => cell.part === index).length !== part.count)) return false;
+  if (id === EBF_ITEM && !meetsMinimums(layout)) return false;
   const installed = new Map<number, string>();
   return Object.entries(cells).every(([key, item]) => {
     const index = layout.find((cell) => cell.key === key)?.part;
@@ -83,6 +99,18 @@ export function validSpatialBuild(state: unknown, id?: string) {
     installed.set(index!, item);
     return previous === undefined || previous === item;
   });
+}
+
+export function validSpatialProgress(state: SpatialBuild, progress: unknown, id?: string) {
+  const counts: Record<string, number> = {};
+  for (const item of Object.values(state.cells)) counts[item] = (counts[item] ?? 0) + 1;
+  const installed = Object.keys(state.cells).length;
+  if (progress === undefined) return installed === geometry(id).length - 1;
+  if (installed >= geometry(id).length - 1) return false;
+  if (progress === true) return installed === 0;
+  if (!progress || typeof progress !== "object" || Array.isArray(progress)) return false;
+  const entries = Object.entries(progress);
+  return entries.length === Object.keys(counts).length && entries.every(([item, count]) => counts[item] === count);
 }
 
 const worldKey = (state: SpatialBuild, cell: StructureCell) => [cell.x + (state.column ?? 0), cell.y, cell.z].join(",");
@@ -154,22 +182,54 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     return { nodes: [setConstruction(node, { cells: {} }, false)], inventory: bag };
   }
   const layout = structureCells(itemId, state);
+  if (!node.data.pendingConstruction && (!node.data.spatialBuild && Object.keys(state.cells).length !== layout.length - 1 ||
+    node.data.machineRecipe?.processing || all.some((entry) => entry.type === "ae" &&
+      entry.data.ae.orders?.some((order) => orderUses(order, node.id)))))
+    return "请等机器完成加工和订单，旧结构需有完整材料记录";
+  const parts = constructionParts(itemId)!;
   if (action.kind === "swap-sites") {
     const first = layout.find((cell) => cell.key === action.first);
     const second = layout.find((cell) => cell.key === action.second);
-    if (!node.data.pendingConstruction || !first?.zone || first.zone !== second?.zone ||
-      state.cells[first.key] || state.cells[second.key]) return "只能交换同一区域的两个空位";
+    if (!first?.zone || !second?.zone || first.key === second.key ||
+      !allowsRole(first, second.part) || !allowsRole(second, first.part)) return "这两个位置无法交换";
     state.roles = { ...state.roles, [first.key]: second.part, [second.key]: first.part };
-    return { nodes: [setConstruction(node, state, false)], inventory: bag };
+    if (!meetsMinimums(structureCells(itemId, state))) return "交换后无法满足最低仓室数量";
+    const a = state.cells[first.key], b = state.cells[second.key];
+    if (b) state.cells[first.key] = b; else delete state.cells[first.key];
+    if (a) state.cells[second.key] = a; else delete state.cells[second.key];
+    return { nodes: [setConstruction(node, state, !node.data.pendingConstruction)], inventory: bag };
+  }
+  if (action.kind === "change-site") {
+    const cell = layout.find((entry) => entry.key === action.key);
+    if (!cell || !replaceableRoles(layout, cell).includes(action.part)) return "该位置无法更换，或原部件已达最低数量";
+    const part = parts[action.part];
+    if (action.itemId !== part.id && !part.options?.some(({ id }) => id === action.itemId)) return "不支持该部件型号";
+    if (layout.some((entry) => entry.part === action.part && state.cells[entry.key] && state.cells[entry.key] !== action.itemId))
+      return "同类部件须使用相同型号";
+    let slots = bag.slots;
+    const old = state.cells[cell.key];
+    if (old) {
+      const index = slots.findIndex((stack) => stack?.resource.id === action.itemId);
+      const stock = slots[index];
+      if (!stock) return "背包缺少替换部件";
+      slots = slots.slice();
+      slots[index] = stock.count === 1 ? null : { ...stock, count: stock.count - 1 };
+      const refund = putInto(slots, { resource: { id: old, kind: "item", recipeCount: 0 }, count: 1 });
+      if (refund.rest) return "背包空间不足，无法返还旧部件";
+      slots = refund.slots;
+      state.cells[cell.key] = action.itemId;
+    }
+    state.roles = { ...state.roles, [cell.key]: action.part };
+    return { nodes: [setConstruction(node, state, !node.data.pendingConstruction)], inventory: { ...bag, slots } };
   }
   if (action.kind !== "place" && action.kind !== "fill") return "无效的搭建操作";
   if (!node.data.pendingConstruction) return "请通过调整结构更换已安装的部件";
   if (action.kind === "fill" && (!action.choices || typeof action.choices !== "object")) return "无效的搭建材料";
-  const parts = constructionParts(itemId)!;
   const slots = bag.slots.slice();
   let changed = false;
   for (const cell of layout) {
-    if (cell.part < 0 || state.cells[cell.key] || action.kind === "place" && action.key !== cell.key) continue;
+    if (cell.part < 0 || state.cells[cell.key] || (action.kind === "place"
+      ? action.key !== cell.key : action.part !== undefined && action.part !== cell.part)) continue;
     const part = parts[cell.part];
     const installed = layout.find((other) => other.part === cell.part && state.cells[other.key]);
     const selected = action.kind === "place" ? action.itemId : installed ? state.cells[installed.key] : action.choices[part.id] ?? part.id;
