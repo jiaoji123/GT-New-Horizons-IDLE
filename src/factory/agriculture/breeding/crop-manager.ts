@@ -158,7 +158,7 @@ export function toggleCropManager(node: BoardNode | undefined, edges: readonly W
   const drawProfile: Profile = [0, 0, 0, 0];
   let planted = 0;
   for (const { field } of fields) for (const plot of field.plots) {
-    if (!plot.seed) continue;
+    if (!plot.seed || plot.seed.plain) continue;
     const crop = cropSpeciesId(plot.seed);
     const stats = crops[crop];
     if (!stats || stats[4]) continue;

@@ -18,6 +18,7 @@ import { resourceLabel } from "../../../items/types";
 import { anchorOf, MenuPortal, type MenuAnchor } from "../../../items/board-menu/MenuPortal";
 import type { PlantNode } from "../PlantCard";
 import { BREEDING_LAYERS, MAX_BREEDING_SIZE, validBreedingSize, breedingDimensions, breedingReclaimId, clickBreedingPlot, cropName, cropSeedArt, discardBreedingSeeds, fillBreedingPlots, plotSoil, reclaimBreedingPlots, resizeBreedingField, tillBreedingField, type BreedingLayer } from "./core";
+import { isBoneMeal } from "./plain-crops";
 import "./field.css";
 
 const layerNames = { crop: "作物层", soil: "土壤层", subsoil: "底土层" };
@@ -101,6 +102,7 @@ export function BreedingCard({ id, data, selected }: NodeProps<PlantNode>) {
     event.stopPropagation();
     suppressFillClick.current = false;
     const held = getInventory().held;
+    if (!discarding && layer === "crop" && held && isBoneMeal(held.resource.id)) return;
     const plot = (event.target as HTMLElement).closest<HTMLElement>("[data-breeding-index]");
     const first = event.currentTarget.firstElementChild?.getBoundingClientRect();
     if (event.button !== 0 || !event.isPrimary || (!discarding && held && held.resource.kind !== "item") ||
@@ -289,9 +291,9 @@ export function BreedingCard({ id, data, selected }: NodeProps<PlantNode>) {
           onMouseLeave={() => setHoveredPlot(undefined)}
           onClick={(event) => { event.stopPropagation(); interact(index); }}
           onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); interact(index, true); }}>
-          {art?.iconPath && <ResourceArt resource={art} iconPixelSize={24} />}
+          {art && <ResourceArt resource={art} iconPixelSize={24} />}
           <strong>{label}</strong>
-          {seed && <small>{seed.stats.join("/")} · {Math.floor(seed.age * 100)}%</small>}
+          {seed && <small>{seed.plain ? "" : seed.stats.join("/") + " · "}{Math.floor(seed.age * 100)}%</small>}
           {layer === "crop" && plot.fertilizer > 0 && <small>肥料 {plot.fertilizer}</small>}
           </button>;
         })}

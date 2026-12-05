@@ -1,0 +1,674 @@
+[
+  {
+    "id": "harvestcraft:artichokeseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:artichokeitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:asparagusseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:asparagusitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:bambooshootseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:bambooshootitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:barleyseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:barleyitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:beanseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:beanitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:beetseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:beetitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:bellpepperseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:bellpepperitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:blackberryseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:blackberryitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:blueberryseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:blueberryitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:broccoliseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:broccoliitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:brusselsproutseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:brusselsproutitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:cabbageseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:cabbageitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:cactusfruitseeditem",
+    "seconds": 120,
+    "output": "harvestcraft:cactusfruititem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:candleberryseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:candleberryitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:cantaloupeseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:cantaloupeitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:cauliflowerseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:caulifloweritem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:celeryseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:celeryitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:chilipepperseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:chilipepperitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:coffeeseeditem",
+    "seconds": 120,
+    "output": "harvestcraft:coffeeitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:cornseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:cornitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:cottonseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:cottonitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:cranberryseeditem",
+    "seconds": 120,
+    "output": "harvestcraft:cranberryitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:cucumberseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:cucumberitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:curryleafseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:curryleafitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:eggplantseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:eggplantitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:garlicseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:garlicitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:gingerseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:gingeritem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:grapeseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:grapeitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:kiwiseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:kiwiitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:leekseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:leekitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:lettuceseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:lettuceitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:mustardseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:mustarditem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:oatsseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:oatsitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:okraseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:okraitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:onionseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:onionitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:parsnipseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:parsnipitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:peanutseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:peanutitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:peasseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:peasitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:pineappleseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:pineappleitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:radishseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:radishitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:raspberryseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:raspberryitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:rhubarbseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:rhubarbitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:riceseeditem",
+    "seconds": 120,
+    "output": "harvestcraft:riceitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:rutabagaseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:rutabagaitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:ryeseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:ryeitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:scallionseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:scallionitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:seaweedseeditem",
+    "seconds": 120,
+    "output": "harvestcraft:seaweeditem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:sesameseedsseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:sesameseedsitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:soybeanseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:soybeanitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:spiceleafseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:spiceleafitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:spinachseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:spinachitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:strawberryseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:strawberryitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:sweetpotatoseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:sweetpotatoitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:teaseeditem",
+    "seconds": 120,
+    "output": "harvestcraft:teaitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:tomatoseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:tomatoitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:turnipseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:turnipitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:waterchestnutseeditem",
+    "seconds": 120,
+    "output": "harvestcraft:waterchestnutitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:whitemushroomseeditem",
+    "seconds": 120,
+    "output": "harvestcraft:whitemushroomitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:wintersquashseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:wintersquashitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:zucchiniseeditem",
+    "seconds": 105,
+    "output": "harvestcraft:zucchiniitem",
+    "count": 2,
+    "tree": false
+  },
+  {
+    "id": "harvestcraft:pamalmondsapling",
+    "seconds": 180,
+    "output": "harvestcraft:almonditem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamapplesapling",
+    "seconds": 180,
+    "output": "minecraft:apple",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamapricotsapling",
+    "seconds": 180,
+    "output": "harvestcraft:apricotitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamavocadosapling",
+    "seconds": 180,
+    "output": "harvestcraft:avocadoitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pambananasapling",
+    "seconds": 180,
+    "output": "harvestcraft:bananaitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamcashewsapling",
+    "seconds": 180,
+    "output": "harvestcraft:cashewitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamcherrysapling",
+    "seconds": 180,
+    "output": "harvestcraft:cherryitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamchestnutsapling",
+    "seconds": 180,
+    "output": "harvestcraft:chestnutitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamcinnamonsapling",
+    "seconds": 210,
+    "output": "harvestcraft:pamcinnamon",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamcoconutsapling",
+    "seconds": 210,
+    "output": "harvestcraft:coconutitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamdatesapling",
+    "seconds": 210,
+    "output": "harvestcraft:dateitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamdragonfruitsapling",
+    "seconds": 180,
+    "output": "harvestcraft:dragonfruititem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamduriansapling",
+    "seconds": 180,
+    "output": "harvestcraft:durianitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamfigsapling",
+    "seconds": 180,
+    "output": "harvestcraft:figitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamgooseberrysapling",
+    "seconds": 180,
+    "output": "harvestcraft:gooseberryitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamgrapefruitsapling",
+    "seconds": 180,
+    "output": "harvestcraft:grapefruititem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamlemonsapling",
+    "seconds": 180,
+    "output": "harvestcraft:lemonitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamlimesapling",
+    "seconds": 180,
+    "output": "harvestcraft:limeitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pammangosapling",
+    "seconds": 180,
+    "output": "harvestcraft:mangoitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pammaplesapling",
+    "seconds": 210,
+    "output": "harvestcraft:maplesyrupitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamnutmegsapling",
+    "seconds": 180,
+    "output": "harvestcraft:nutmegitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamolivesapling",
+    "seconds": 180,
+    "output": "harvestcraft:pamolive",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamorangesapling",
+    "seconds": 180,
+    "output": "harvestcraft:orangeitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampapayasapling",
+    "seconds": 180,
+    "output": "harvestcraft:papayaitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampaperbarksapling",
+    "seconds": 210,
+    "output": "harvestcraft:pampaperbark",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampeachsapling",
+    "seconds": 180,
+    "output": "harvestcraft:peachitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampearsapling",
+    "seconds": 180,
+    "output": "harvestcraft:pearitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampecansapling",
+    "seconds": 180,
+    "output": "harvestcraft:pecanitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampeppercornsapling",
+    "seconds": 180,
+    "output": "harvestcraft:peppercornitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampersimmonsapling",
+    "seconds": 180,
+    "output": "harvestcraft:persimmonitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampistachiosapling",
+    "seconds": 180,
+    "output": "harvestcraft:pistachioitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamplumsapling",
+    "seconds": 180,
+    "output": "harvestcraft:plumitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pampomegranatesapling",
+    "seconds": 180,
+    "output": "harvestcraft:pomegranateitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamstarfruitsapling",
+    "seconds": 180,
+    "output": "harvestcraft:starfruititem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamvanillabeansapling",
+    "seconds": 180,
+    "output": "harvestcraft:vanillabeanitem",
+    "count": 3,
+    "tree": true
+  },
+  {
+    "id": "harvestcraft:pamwalnutsapling",
+    "seconds": 180,
+    "output": "harvestcraft:walnutitem",
+    "count": 3,
+    "tree": true
+  }
+]
