@@ -47,7 +47,10 @@ function QuestNodeIcon({ item, iconPath }: { item: QuestItem; iconPath?: string 
 function QuestItemButton({ item, count }: { item: QuestItem; count?: number }) {
   const resource = questDisplayResource(item);
   const browse = (mode: "recipes" | "uses") => {
-    if (item.id) openRecipeBrowser(resource, mode);
+    if (!item.id) return;
+    // Quest exports retain registry casing; the recipe index uses lowercase IDs.
+    const target = resource.id.endsWith("@32767") ? { ...resource, id: resource.id.toLowerCase() } : resource;
+    openRecipeBrowser(target, mode);
   };
   return (
     <button type="button" className="qb-item" data-quest-tip={`${resourceLabel(resource)} · R 配方 / U 用途`}

@@ -59,7 +59,7 @@ function matches(stack: Stack, item: QuestItem, ignoreNbt = false) {
 function matchesId(id: string, item: QuestItem) {
   return id === item.id ||
     tinkersPart(item.id)?.id === id ||
-    (item.id.endsWith("@32767") && id.replace(/@\d+$/, "") === item.id.slice(0, -6)) ||
+    (item.id.endsWith("@32767") && id.replace(/@\d+$/, "").toLowerCase() === item.id.slice(0, -6).toLowerCase()) ||
     (item.ore === "logWood" && /^minecraft:log2?(?:@\d+)?$/.test(id));
 }
 

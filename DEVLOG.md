@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 修复「天赐寻龙尺？」寻矿魔杖查询。QuestBook 在查询入口统一通配 ID 大小写，runtime 同步修正任务通配物品识别。核对任务原条目和配方索引，确认差异来自注册 ID 大小写及元数据通配，条目无 NBT。Git 差异检查通过，无存档结构变化，游戏内待手验。提交见本条所在版本。
+
 - 2026-12-05 本地 Windows x64 便携包基于 main 的 82e1d91，文件位于 portable/FZGTNH-Portable-local-20261205-82e1d91-windows-x64.zip，附 SHA-256。数据、生产构建及压缩包内启动文件和索引已核对，运行待手验。portable/ 由 Git 忽略。 复用 tools/pack-portable.mjs，并使用保留中文文件名的 ZIP 格式。仅更新 HANDOFF 和 DEVLOG，游戏源码和存档格式无改动。记录提交见本条所在版本。
 
 - 实装育种田无作物架种植。plain-crops 和 plain-harvestcraft 维护作物、承载土壤、耗时及产物。core 接入原种保存、自然生长、骨粉与收获，BreedingCard 显示原种并只在单次左键施骨粉，crop-manager 排除无架作物。底土不参与，无架作物不参与杂交。存档新增可选 seed.plain，旧档无需迁移。Git 差异检查通过，游戏内待手验。当前物品索引缺少 Et Futurum 红树原木。提交见本条所在版本。
