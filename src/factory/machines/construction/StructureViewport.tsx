@@ -8,9 +8,10 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export type ViewBlock = {
   key: string; x: number; y: number; z: number;
-  art: string; front?: string; installed: boolean; shared?: boolean; passive?: boolean;
+  art: string; overlay?: { art: string; face: 0 | 1 | 2 | 4 | 5 };
+  installed: boolean; shared?: boolean; passive?: boolean;
 };
-const artColors: Record<string, number> = { coil: 0xcc794c, hatch: 0x6e8598, firebricks: 0x9b7a54, heatproof: 0x93969d };
+const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d };
 const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil"]);
 
 export default function StructureViewport({ blocks, selected, onBlock }: {
@@ -35,7 +36,7 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
     const scene = new Scene();
     scene.background = new Color(0x191c20);
     const camera = new OrthographicCamera(-5, 5, 5, -5, 0.05, 100);
-    camera.position.set(8, 7, -10);
+    camera.position.set(-6, 7, -10);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(1, 1.5, 1);
     controls.minZoom = 0.45;
@@ -66,13 +67,14 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
       if (existing) return existing;
       const mat = new MeshLambertMaterial({ color: artColors[art] ?? 0xbfc8d1,
         opacity: passive ? 0.28 : solid ? 1 : 0.24, transparent: passive || !solid, depthWrite: !passive && solid });
-      if (textures.has(art)) {
+      const overlay = art.endsWith("controller") || art.startsWith("hatch-");
+      if (textures.has(art) || overlay) {
         const map = maps.load("/structure-blocks/" + art + ".png", render);
         map.colorSpace = SRGBColorSpace;
         map.magFilter = map.minFilter = NearestFilter;
         mat.map = map;
         mat.color.set(0xffffff);
-        if (art.endsWith("controller")) mat.alphaTest = 0.2;
+        if (overlay) mat.alphaTest = 0.08;
       }
       materials.set(key, mat);
       return mat;
@@ -84,10 +86,12 @@ export default function StructureViewport({ blocks, selected, onBlock }: {
         const mesh = new Mesh(box, surface);
         mesh.position.set(cell.x, cell.y, cell.z);
         mesh.userData.key = cell.passive ? "" : cell.key;
-        if (cell.front) {
-          const front = new Mesh(box, [hitBox, hitBox, hitBox, hitBox, hitBox, material(cell.front, cell.installed, !!cell.passive)]);
-          front.scale.setScalar(1.001);
-          mesh.add(front);
+        if (cell.overlay) {
+          const faces = Array.from({ length: 6 }, () => hitBox as MeshBasicMaterial | MeshLambertMaterial);
+          faces[cell.overlay.face] = material(cell.overlay.art, cell.installed, !!cell.passive);
+          const overlay = new Mesh(box, faces);
+          overlay.scale.setScalar(1.002);
+          mesh.add(overlay);
         }
         if (cell.shared || cell.key === target) {
           const frame = new LineSegments(edges, cell.key === target ? outlines.selected : outlines.shared);

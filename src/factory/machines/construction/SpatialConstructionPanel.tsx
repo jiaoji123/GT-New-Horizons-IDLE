@@ -5,6 +5,8 @@ import { getInventory, setInventory, useInventory } from "../../../inventory/sto
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { BoardMembership, BoardNode } from "../../board/node-types";
 import type { MachineNode } from "../MachineCard";
+import { TIER_NAMES } from "../../energy/model";
+import { energyHatchTier } from "../../energy/production-power";
 import { constructionParts, constructionStock, installedVariant } from "./construction";
 import { swapMachinePart } from "./construction-actions";
 import { applySpatialAction, BRICKED_FURNACE, sharingPreview, spatialSnapshot, structureCells,
@@ -14,10 +16,22 @@ import "./spatial.css";
 
 const Viewport = lazy(() => import("./StructureViewport"));
 type StructureMachine = MachineNode & BoardMembership;
-const piece = (cell: StructureCell, brick: boolean, state: SpatialBuild, offset = 0, passive = false): ViewBlock => ({
+// Indices follow the industrial blast furnace construction parts.
+const hatchArt: Record<number, string> = {
+  2: "hatch-fluid-in", 3: "hatch-fluid-out", 4: "hatch-item-in", 5: "hatch-item-out",
+  6: "hatch-maintenance", 8: "hatch-muffler",
+};
+function overlayFor(cell: StructureCell, brick: boolean, itemId?: string): ViewBlock["overlay"] {
+  if (cell.part === -1) return { art: brick ? "brick-controller" : "electric-controller", face: 5 };
+  if (brick || cell.part < 2) return;
+  const art = cell.part === 7 ? `hatch-power-${TIER_NAMES[energyHatchTier(itemId) ?? 2].toLowerCase()}` : hatchArt[cell.part];
+  return { art, face: cell.y === 3 ? 2 : cell.x === 0 ? 1 : cell.x === 2 ? 0 : cell.z === 0 ? 5 : 4 };
+}
+const piece = (cell: StructureCell, brick: boolean, state: SpatialBuild, offset = 0, passive = false,
+  itemId = state.cells[cell.key]): ViewBlock => ({
   ...cell, key: passive ? "" : cell.key, x: cell.x + offset, passive,
-  art: brick ? "firebricks" : cell.part === 1 ? "coil" : cell.part > 1 ? "hatch" : "heatproof",
-  front: cell.part === -1 ? brick ? "brick-controller" : "electric-controller" : undefined,
+  art: brick ? "firebricks" : cell.part === 1 ? "coil" : "heatproof",
+  overlay: overlayFor(cell, brick, itemId),
   installed: cell.part === -1 || !!state.cells[cell.key],
 });
 
@@ -47,11 +61,16 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const peer = candidates.find(({ id }) => id === peerId);
   const preview = peer && sharingPreview(node, peer, side, all);
   const visible = preview?.state ?? state;
+  const placedByRole = new Map(layout.flatMap((cell) => visible.cells[cell.key]
+    ? [[cell.part, visible.cells[cell.key]] as const] : []));
   const neighbors = preview && peer ? [peer] : all.filter((entry): entry is StructureMachine => entry.type === "machine" &&
     entry.id !== node.id && !!state.group && entry.data.spatialBuild?.group === state.group &&
     Math.abs(entry.data.spatialBuild.column! - state.column!) === 2);
   const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === layer).map((cell) => {
-    const block = piece(cell, brick, visible);
+    const part = parts[cell.part];
+    const selectedItem = part && (placedByRole.get(cell.part)
+      ?? (pending ? choices[part.id] : node.data.installedStructure?.[part.id]) ?? part.id);
+    const block = piece(cell, brick, visible, 0, false, selectedItem);
     if (!pending) block.installed = true;
     return { ...block, shared: preview ? !!preview.state.cells[cell.key] :
       neighbors.some((other) => {
@@ -163,7 +182,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const start = dragStart.current;
               if (!start) return;
               const distance = event.clientX - start.x;
-              setSide(Math.abs(distance) < 20 ? start.side : distance < 0 ? -1 : 1);
+              setSide(Math.abs(distance) < 20 ? start.side : distance < 0 ? 1 : -1);
             }}
             onLostPointerCapture={() => { dragStart.current = undefined; }}>
             拖动蓝图
@@ -177,7 +196,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             </select></label>
             {peer && <>
               <label>新炉位置 <select value={side} onChange={(event) => setSide(event.target.value === "1" ? 1 : -1)}>
-                <option value={-1}>目标左侧</option><option value={1}>目标右侧</option>
+                <option value={1}>目标左侧</option><option value={-1}>目标右侧</option>
               </select></label>
               {preview ? <p>共用 {Object.keys(preview.state.cells).length} 块 · 还需 {32 - Object.keys(preview.state.cells).length} 块</p> : <p>该侧无法共用</p>}
               <button type="button" disabled={!preview || busy} onClick={() => apply({ kind: "share", peer: peer.id, side })}>确认共壁</button>
