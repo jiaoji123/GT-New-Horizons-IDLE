@@ -8,10 +8,11 @@ import { loadItemResource } from "../factory/machines/useMachinePicture";
 import { putInto } from "../factory/containers/chests/chest-transfer";
 import { getInventory, setInventory, useInventory } from "../inventory/store";
 import { resourceLabel, type IndexedResource } from "../items/types";
-import { biomeHumidity, biomeTemperature, chunkBiome, chunkDistance, chunkKey, fitsEquipmentSlot, equippedGatheringSlot, equippedGatheringTool, toolSlots, MAX_VISITED_CHUNKS, randomAt,
+import { biomeHumidity, biomeTemperature, chunkBiome, chunkDistance, chunkKey, equippedGatheringSlot, equippedGatheringTool, toolSlots, MAX_VISITED_CHUNKS, randomAt,
   isChunkRevealed, miningTool, newExpedition, origin, structureChestKey, validChunk, type Chunk, type EquipmentSlot, type Expedition } from "./world/world";
 import { ExpeditionSearch } from "./map/ExpeditionSearch";
 import { CharacterEquipment } from "./character/CharacterEquipment";
+import { changeEquipment, type EquipmentSource } from "./character/equipment";
 import { ExpeditionMap } from "./map/ExpeditionMap";
 import { warmCharacterPreview } from "./character/CharacterSkinPreview";
 import { TAINTED_LAND, taintFeatures } from "./gathering/thaumcraft-plants";
@@ -260,32 +261,15 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     }
   }
 
-  function equip(slot: EquipmentSlot, source: number | "hand" | "unload") {
-    const bag = getInventory();
-    const current = bag.expedition;
-    if (!current) return;
-    const index = typeof source === "number" ? source : undefined;
-    const from = index !== undefined ? bag.slots[index] : source === "hand" ? bag.held : null;
-    if (index !== undefined && !from) return;
-    if (from && !fitsEquipmentSlot(slot, from)) {
-      setMessage("这件物品不能放在该装备槽。");
+  function equip(slot: EquipmentSlot, source: EquipmentSource) {
+    const result = changeEquipment(getInventory(), slot, source);
+    if (!result) return;
+    if ("error" in result) {
+      setMessage(result.error);
       return;
     }
-    const old = current.gear[slot];
-    if (!from && !old) return;
-
-    const slots = bag.slots.slice();
-    const remainder = from && from.count > 1 ? { ...from, count: from.count - 1 } : null;
-    if (index !== undefined) slots[index] = remainder;
-    const swapInHand = source === "hand" && !remainder;
-    const returned = old && !swapInHand ? putInto(slots, old) : { slots, rest: null };
-    if (returned.rest) { setMessage("背包已满"); return; }
-    const gear = { ...current.gear };
-    if (from) gear[slot] = { ...from, count: 1 };
-    else delete gear[slot];
     if (toolSlots.some((toolSlot) => toolSlot === slot)) stop();
-    const held = source === "hand" ? swapInHand ? old ?? null : remainder : bag.held;
-    setInventory({ ...bag, slots: returned.slots, held, expedition: { ...current, gear } });
+    setInventory(result);
     setMessage("");
   }
 

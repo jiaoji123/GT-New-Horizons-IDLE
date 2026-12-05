@@ -5,7 +5,7 @@ import { origin } from "../world/world";
 
 export type Survival = { hp: number; hunger: number; saturation: number; xp: number; foods?: string[] };
 const initial: Survival = { hp: 20, hunger: 100, saturation: 25, xp: 0 };
-export const survivalOf = (world: Expedition): Survival => world.survival ?? initial;
+export const survivalOf = (world?: Expedition): Survival => world?.survival ?? initial;
 export const maxHp = (state: Survival) => 20 + Math.floor((state.foods?.length ?? 0) / 50) * 2;
 
 export function validSurvival(value: Survival | undefined) {

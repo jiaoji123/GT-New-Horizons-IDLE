@@ -5,18 +5,18 @@ import { resourceLabel } from "../../items/types";
 import { eatFood, experienceBar, foodValues, maxHp, playerCombat, survivalOf } from "./survival";
 import type { Expedition } from "../world/world";
 
-export function CharacterVitals({ world, children }: { world: Expedition; children?: ReactNode }) {
+export function CharacterVitals({ world, children, barsOnly = false }: { world?: Expedition; children?: ReactNode; barsOnly?: boolean }) {
   const state = survivalOf(world);
   const cap = maxHp(state);
   const { level, progress, needed } = experienceBar(state.xp);
-  const { attack, defense } = playerCombat(world.gear);
+  const { attack, defense } = playerCombat(world?.gear ?? {});
   return <dl className="expedition-character-stats">
     <dt>生命</dt><dd className="expedition-stat-line"><progress className="expedition-health-bar" aria-label="生命" value={state.hp} max={cap} /><span>{Number(state.hp.toFixed(2))} / {cap}</span></dd>
     <dt>饥饿</dt><dd className="expedition-stat-line"><progress className="expedition-hunger-bar" aria-label="饥饿" value={state.hunger} max={100} /><span>{Number(state.hunger.toFixed(1))} / 100</span></dd>
     <dt>饱和储备</dt><dd className="expedition-stat-line"><progress className="expedition-saturation-bar" aria-label="饱和储备" value={state.saturation} max={100} /><span>{Number(state.saturation.toFixed(1))} / 100</span></dd>
     <dt>经验</dt><dd className="expedition-stat-line"><progress className="expedition-experience-bar" aria-label="经验" value={progress} max={needed} /><span>{level} 级 · {progress} / {needed} XP</span></dd>
-    <dt>攻击力</dt><dd>{attack}</dd>
-    <dt>防御值</dt><dd>{defense}</dd>
+    {!barsOnly && <><dt>攻击力</dt><dd>{attack}</dd>
+    <dt>防御值</dt><dd>{defense}</dd></>}
     {children}
   </dl>;
 }

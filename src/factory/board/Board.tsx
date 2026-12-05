@@ -22,6 +22,7 @@ import { refundRemovedWirePipes } from "../wires/transport-devices";
 import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
+import { BoardEquipment } from "../../exploration/character/BoardEquipment";
 import { BoardFps } from "./BoardFps";
 import { BoardTps } from "./BoardTps";
 import { getQuestProgress } from "../../quests/progress";
@@ -2285,6 +2286,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   </button>
                 </div>}
               </div>
+              <BoardEquipment guest={guest} locked={canvasLocked} />
             </div>
             {(selectedMachines || (!guest && visibleNodes.filter((node) => node.selected).length >= 2)) && (
               <div className="canvas-combine-actions nodrag nopan">

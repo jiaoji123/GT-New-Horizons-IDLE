@@ -103,4 +103,6 @@ GT-New-Horizons-IDLE/
 
 配方、图标维护和 Windows 一键导出见 [数据与便携包维护](docs/数据与便携包维护.md)。
 
+画布、背包、探索和配方浏览器的按键见 [游戏快捷键](docs/游戏快捷键.md)。
+
 玩家使用文档从 [玩家 Wiki](docs/wiki/README.md) 开始。

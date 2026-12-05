@@ -2,6 +2,8 @@ import type { WorldDelta } from "./world-delta";
 import type { AELink } from "../ae/storage/model";
 import type { AssemblyOfferId } from "../ae/crafting/assembly-orders";
 import type { Inventory } from "../inventory/model";
+import type { EquipmentSlot } from "../exploration/world/world";
+import type { EquipmentSource } from "../exploration/character/equipment";
 import type { QuestProgress } from "../quests/progress";
 import type { BoardSave } from "../factory/board/persistence";
 import type { BreedingLayer } from "../factory/agriculture/breeding/core";
@@ -22,6 +24,7 @@ export type LanCommand =
   | { type: "bag-distribute"; slots: number[]; right: boolean }
   | { type: "bag-sort" }
   | { type: "ore-finder-sample"; slot: number | null }
+  | { type: "equipment-slot"; slot: EquipmentSlot; source: EquipmentSource }
   | { type: "bag-trash"; right: boolean; heldOnly?: boolean }
   | { type: "special-place"; card: "empty-drawer" | "vein" | "oil" | "plant" | "trash" | "ae" | "assembler" | "debug-power" | "non-recipe"; choice?: string; tier?: string; board?: string; x: number; y: number }
   | { type: "breeding-plot"; id: string; index: number; remove?: boolean; layer?: BreedingLayer }
