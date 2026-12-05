@@ -4,7 +4,7 @@ import type { IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import { chunkMonsters } from "../combat/combat";
 import { oreFinderMarkers } from "../ore-finder";
-import { chunkBiome, chunkKey, RevealIndex, validChunk, type Chunk, type Expedition } from "../world/world";
+import { chunkBiome, chunkKey, MAP_MARKER_RADIUS, RevealIndex, validChunk, type Chunk, type Expedition } from "../world/world";
 
 type MapMiner = { center: Chunk; range: number; resource: IndexedResource };
 const noMiners: readonly MapMiner[] = [];
@@ -46,7 +46,7 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
         ctx.fillStyle = color;
         ctx.fillRect(px, py, step, step);
         const state = world.chunks[key];
-        if (state && step >= 16) {
+        if (state && step >= 16 && Math.max(Math.abs(x - world.position.x), Math.abs(z - world.position.z)) <= MAP_MARKER_RADIUS) {
           let threat = threats.get(key);
           if (!threat || threat.state !== state) {
             threat = { state, active: chunkMonsters(world, chunk).length > 0 };

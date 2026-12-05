@@ -7,6 +7,7 @@ import type { ResourceMultipliers } from "./resource-multipliers";
 import { ORE_FINDER_WAND } from "../../items/ore-finder";
 
 export type Chunk = { x: number; z: number };
+export const MAP_MARKER_RADIUS = 4;
 export const toolSlots = ["pickaxe", "axe", "shovel", "shears", "spare1", "spare2"] as const;
 export type ToolSlot = typeof toolSlots[number];
 export type GearSlot = ToolSlot | "offhand" | "tool" | "weapon" | "helm" | "body" | "legs" | "boots";

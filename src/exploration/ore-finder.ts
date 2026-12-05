@@ -4,7 +4,7 @@ import type { Inventory, Stack } from "../inventory/model";
 import { chineseResourceName } from "../localization/resource-names";
 import data from "./world/overworld-ores.json";
 import { chunkOres } from "./world/overworld-ores";
-import { chunkKey, toolSlots, validChunk, type Expedition } from "./world/world";
+import { chunkKey, MAP_MARKER_RADIUS, toolSlots, validChunk, type Expedition } from "./world/world";
 
 const rawPrefix = "gregtech:gt.metaitem.03@";
 const ores = [...data.veins.flatMap(({ ores }) => ores), ...data.smallOres.map(({ ore }) => ore)];
@@ -79,7 +79,8 @@ export function oreFinderMarkers(world: Expedition) {
   const markers: { chunk: Expedition["position"]; all: boolean }[] = [];
   if (!targets.size) return markers;
   const { x, z } = world.position;
-  for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) {
+  const radius = MAP_MARKER_RADIUS;
+  for (let dz = -radius; dz <= radius; dz++) for (let dx = -radius; dx <= radius; dx++) {
     const chunk = { x: x + dx, z: z + dz };
     if (!validChunk(chunk)) continue;
     const matches = new Set(chunkOres(world, chunk).filter((ore) => ore.remaining > 0 && targets.has(ore.id)).map((ore) => ore.id));
