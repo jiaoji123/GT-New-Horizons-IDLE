@@ -1,3 +1,4 @@
+import { formatStoredLitres } from "../../../items/fluid-amount";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { useContext, useEffect, useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
@@ -117,7 +118,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<TankNode>) {
     }));
     setMessage(`已升级为${incoming.label}，容量 ${tankCapacity(held.resource).toLocaleString()} L`);
   };
-  const shown = data.debugUnlimited ? "∞" : Math.floor(data.count).toLocaleString(),
+  const shown = data.debugUnlimited ? "∞" : formatStoredLitres(data.count),
     digits = shown.length;
   return (
     <div

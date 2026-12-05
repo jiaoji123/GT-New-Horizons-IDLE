@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { VOLTAGES, TIER_NAMES } from "../energy/model";
 import { formatCompact } from "../../original/format-compact";
+import { formatRecipeLitres } from "../../items/fluid-amount";
 
 export const RATE_UNITS = [
   { label: "/t", factor: 1 / 20, title: "每刻" },
@@ -29,7 +30,8 @@ export function setBoardDisplay(patch: Partial<typeof settings>) {
 }
 export function displayRate(perSecond: number, unit: number, fluid = false) {
   const choice = RATE_UNITS[unit];
-  return { text: formatCompact(perSecond * choice.factor), unit: `${fluid ? "L" : ""}${choice.label}` };
+  const rate = perSecond * choice.factor;
+  return { text: fluid && rate >= 1 ? formatRecipeLitres(rate) : formatCompact(rate), unit: `${fluid ? "L" : ""}${choice.label}` };
 }
 export function displayPower(eut: number, unit: number, tier?: number) {
   const voltage = tier === undefined ? undefined : VOLTAGES[tier];

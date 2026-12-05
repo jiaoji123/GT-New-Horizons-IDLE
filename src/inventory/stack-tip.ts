@@ -1,3 +1,4 @@
+import { formatStoredLitres } from "../items/fluid-amount";
 import { canOpenLootBag } from "./loot-bag";
 import { batteryCharge, SMALL_LITHIUM_BATTERY } from "../factory/energy/battery-data";
 import { itemTipLines } from "../items/nei/McTip";
@@ -23,9 +24,9 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
     tooltip: battery ? (tooltip ?? []).filter((line) => !line.includes("GT.ItemCharge")) : tooltip,
     extra: [
       stack.resource.id,
-      stack.resource.kind === "fluid" ? `数量 ${stack.count.toLocaleString()} L` : `数量 ${stack.count}`,
+      stack.resource.kind === "fluid" ? `数量 ${formatStoredLitres(stack.count)} L` : `数量 ${stack.count}`,
       ...(stack.resource.id === TREETAP ? [`耐久 ${treetapRemaining(stack)} / ${TREETAP_DURABILITY}`] : []),
-      ...(fluid ? [`${fluid.name} ${fluid.amount.toLocaleString()} L`] : []),
+      ...(fluid ? [`${fluid.name} ${formatStoredLitres(fluid.amount)} L`] : []),
       ...(tool ? [
         tool.parts.map((part) => part.name).join(" · "),
         `耐久 ${tool.stats.TotalDurability.toLocaleString()} · 攻击 ${tool.stats.Attack / 2} 心`,

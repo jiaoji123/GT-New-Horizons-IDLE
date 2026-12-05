@@ -49,9 +49,14 @@ function steamSupply(runtime: MachineRecipeState) {
   const fuel = runtime.recipe.inputs.find((slot) => isSteamFuelSlot(runtime.recipe, slot));
   if (!fuel) return undefined;
   const key = machineSlotKey(fuel);
-  const rate = Number(runtime.recipe.metadata?.steamFuelPerTick) * (runtime.processing?.batches ?? 1);
+  const amount = Math.round(fuel.amount) * (runtime.processing?.batches ?? 1);
+  const rate = amount / runtime.recipe.durationTicks;
   if (!Number.isFinite(rate) || rate <= 0) return undefined;
-  return { key, rate, available: runtime.inputs[key] ?? 0 };
+  // Charge against cumulative progress so splitting one round across updates cannot round it repeatedly.
+  const progress = runtime.processing?.progressSeconds ?? 0;
+  const spent = Math.min(amount, Math.ceil(progress * rate * 20 - 1e-9));
+  const available = Math.floor(runtime.inputs[key] ?? 0);
+  return { key, rate, amount, spent, available, workLimit: (spent + available) / (rate * 20) - progress };
 }
 
 /**
@@ -68,7 +73,7 @@ export function timedStatus(runtime: MachineRecipeState | undefined, liquidAirHa
   if (!hasOutputRoom(runtime)) return "输出缓存已满";
   if (!runtime.processing && !hasInputs(runtime)) return "等待材料";
   const steam = steamSupply(runtime);
-  if (steam && (runtime.processing ? steam.available <= 1e-9 : steam.available < steam.rate)) return "等待蒸汽";
+  if (steam && (runtime.processing ? steam.workLimit <= 1e-9 : steam.available < Math.ceil(steam.rate))) return "等待蒸汽";
   return "正在加工";
 }
 
@@ -100,12 +105,13 @@ export function advanceTimed(
     const steam = steamSupply(next);
     const duration = next.recipe.durationTicks / 20,
       progress = next.processing!.progressSeconds,
-      work = Math.min(time, Math.max(0, duration - progress), steam ? steam.available / (steam.rate * 20) : Infinity);
+      work = Math.min(time, Math.max(0, duration - progress), steam ? steam.workLimit : Infinity);
     if (work <= 1e-9) break;
     time -= work;
     if (steam) {
-      const used = Math.min(steam.available, steam.rate * 20 * work);
-      next = { ...next, inputs: { ...next.inputs, [steam.key]: steam.available - used } };
+      const paid = progress + work >= duration - 1e-9 ? steam.amount : Math.ceil((progress + work) * steam.rate * 20 - 1e-9);
+      const used = Math.min(steam.available, Math.max(0, paid - steam.spent));
+      next = { ...next, inputs: { ...next.inputs, [steam.key]: (next.inputs[steam.key] ?? 0) - used } };
       recordProduction("input", "fluid", STEAM_FUEL_ID, used);
     }
     if (progress + work >= duration - 1e-9) {

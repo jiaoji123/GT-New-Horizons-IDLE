@@ -1,4 +1,5 @@
 import type { Recipe } from "../../recipes/types";
+import { fluidRecipeAmount } from "../../items/fluid-amount";
 import { BLAST_FURNACE_MAP } from "./furnace/furnace-fuels";
 
 export const STEAM_WATER_PUMP_ITEM = "gregtech:gt.blockmachines@31085";
@@ -61,7 +62,7 @@ export function prepareSteamRecipe(recipe: Recipe, itemId?: string): Recipe {
     metadata: { ...recipe.metadata, steamMachineItem: itemId, steamFuelPerTick, steamParallel: multi ? 8 : 1 },
     inputs: [...recipe.inputs, {
       kind: "fluid", id: STEAM_FUEL_ID, displayName: "蒸汽", translatedName: "蒸汽",
-      amount: steamFuelPerTick * durationTicks, recipeCount: 0,
+      amount: fluidRecipeAmount(steamFuelPerTick * durationTicks), recipeCount: 0,
     }],
   };
 }

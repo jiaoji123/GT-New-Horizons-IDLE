@@ -10,6 +10,7 @@ import type { IndexedResource } from "../../items/types";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
 import { validElectricRound, type ElectricRound } from "../energy/overclock";
 import { prepareSteamRecipe, STEAM_FUEL_ID, steamRecipeFits } from "./steam-machines";
+import { fluidRecipeAmount } from "../../items/fluid-amount";
 export const WORKBENCH_ITEM = "minecraft:crafting_table";
 export const CRAFTING_STATION_ITEM = "tconstruct:craftingstation";
 export const isCraftingStation = (itemId?: string) =>
@@ -69,7 +70,10 @@ export function machinePorts(resources: ResourceAmount[]) {
       previous ? { ...previous, amount: previous.amount + resource.amount } : resource,
     );
   }
-  const result = [...ports.values()];
+  const result = [...ports.values()].map((slot) => {
+    const amount = slot.kind === "fluid" ? fluidRecipeAmount(slot.amount) : slot.amount;
+    return amount === slot.amount ? slot : { ...slot, amount };
+  });
   portsByRecipeSide.set(resources, result);
   return result;
 }

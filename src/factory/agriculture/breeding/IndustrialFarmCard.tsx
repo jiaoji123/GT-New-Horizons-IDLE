@@ -1,3 +1,4 @@
+import { formatStoredLitres } from "../../../items/fluid-amount";
 import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { useContext, useLayoutEffect, useState } from "react";
 import { openCardActions } from "../../board/BoardContextMenu";
@@ -138,7 +139,7 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
         {farm.units.environmentalenhancementunit > 0 && inventorySlot("module1", farm.modules[0])}
         {farm.units.environmentalenhancementunit > 1 && inventorySlot("module2", farm.modules[1])}
         {CROP_SUPPLIES.map((key) => <LookupRow key={key} side="input" resource={farmFluid(farm, key)!}
-          amount={{ text: farmInputCount(farm, key).toLocaleString(), unit: "L" }}
+          amount={{ text: formatStoredLitres(farmInputCount(farm, key)), unit: "L" }}
           handleId={portId("input", key)} keyboardBrowseOnly handlers={handlers} />)}
       </div>
       <div className="cc-pic">

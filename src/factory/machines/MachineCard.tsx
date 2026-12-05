@@ -67,6 +67,7 @@ import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
 import { ResourceArt } from "../../items/ResourceArt";
+import { formatRecipeLitres, formatStoredLitres } from "../../items/fluid-amount";
 import { useMachineCatalog } from "./useMachineCatalog";
 import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "./machine-transfer";
 import { useMachinePicture } from "./useMachinePicture";
@@ -80,6 +81,7 @@ import {
   CRAFTING_STATION_ITEM,
   isCraftingStation,
   isManualWorkbench,
+  isSteamFuelSlot,
   machineProfile,
   GIANT_OUTPUT_CAPACITY,
   hasMachineBuffers,
@@ -558,7 +560,7 @@ const ProductionCard = memo(function ProductionCard({
         </div> : <LookupRow side={direction} resource={{ ...(stack?.resource ?? lock ??
           automaticPort(automatic, side, handle ?? "") ??
           { id: "special:empty-auto-slot", kind, recipeCount: 0, displayName: circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽" }), amount: 1 }}
-          amount={{ text: stack?.count.toLocaleString() ?? "0" }} handlers={handlers} keyboardBrowseOnly
+          amount={{ text: kind === "fluid" ? formatStoredLitres(stack?.count ?? 0) : stack?.count.toLocaleString() ?? "0" }} handlers={handlers} keyboardBrowseOnly
           handleId={handle ? portId(direction, handle) : undefined}
           onSlotTransfer={side === "inputs" || stack ? (right) => transfer(side, key, right) : undefined} />}
         {overflow && <small>旧槽库存 · 仅取出</small>}
@@ -633,7 +635,9 @@ const ProductionCard = memo(function ProductionCard({
                 : resource
             }
             amount={showCounts || section > 0
-              ? { text: (state[side][machineSlotKey(resource)] || 0).toLocaleString() }
+              ? { text: resource.kind === "fluid"
+                ? formatStoredLitres(state[side][machineSlotKey(resource)] || 0, resource.amount < 1)
+                : (state[side][machineSlotKey(resource)] || 0).toLocaleString() }
               : displayRate(
                   (nominal?.rate ?? 0) * resource.amount * (side === "inputs"
                     ? resource.consumed === false ? 0 : resource.consumeChance ?? 1
@@ -645,7 +649,9 @@ const ProductionCard = memo(function ProductionCard({
             handleId={portId(side === "inputs" ? "input" : "output", furnaceMachine && index === 0 ? (side === "outputs" ? FURNACE_OUTPUT : AUTO_FURNACE_INPUT) : sharedSlot(section, machineSlotKey(resource)))}
             giantOutputSlot={side === "outputs" && resource.kind === "fluid"
               ? sharedSlot(section, machineSlotKey(resource)) : undefined}
-            tip={side === "outputs" && resource.kind === "fluid"
+            tip={side === "inputs" && isSteamFuelSlot(state.recipe, resource)
+              ? `每次配方消耗 ${formatRecipeLitres(resource.amount)} L 蒸汽`
+              : side === "outputs" && resource.kind === "fluid"
               ? state.giantOutputs?.includes(machineSlotKey(resource))
                 ? `巨型输出仓 · 缓存上限 ${GIANT_OUTPUT_CAPACITY.toLocaleString()} L`
                 : "可拖入巨型输出仓升级缓存"

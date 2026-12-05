@@ -3,6 +3,7 @@ import { tierChipColors } from "../../original/clean/tokens";
 import { useState, type CSSProperties } from "react";
 import type { ResourceAmount, Recipe, RateView } from "../types";
 import { LookupRow, type LookupHandlers, type ChipAmount } from "./LookupRow";
+import { formatRecipeLitres } from "../../items/fluid-amount";
 import { blastHeatRequired } from "../../factory/energy/blast-heat";
 import { isWorkbench, matchesIngredient } from "../crafting/craft";
 import type { IndexedResource } from "../../items/types";
@@ -67,7 +68,7 @@ function formatChipAmount(
   // The EU view reads INPUTS as written (see the RateView note).
   if (rateView === "recipe" || rateView === "eu" || durationTicks <= 0) {
     if (resource.kind === "fluid") {
-      return { text: resource.amount.toLocaleString(), unit: "L" };
+      return { text: formatRecipeLitres(resource.amount), unit: "L" };
     }
     return { text: `×${resource.amount.toLocaleString()}` };
   }
@@ -76,7 +77,7 @@ function formatChipAmount(
   const value = ((resource.amount * 20) / durationTicks) * unit.multiplier;
   const text = trimTrailingZeros(formatRate(value, value >= 100 ? 0 : value >= 10 ? 1 : 2));
   return resource.kind === "fluid"
-    ? { text, unit: `L/${unit.per}` }
+    ? { text: value >= 1 ? formatRecipeLitres(value) : text, unit: `L/${unit.per}` }
     : { text, unit: `/${unit.per}` };
 }
 function CardArrow() {

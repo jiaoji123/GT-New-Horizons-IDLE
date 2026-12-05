@@ -1,3 +1,4 @@
+import { formatStoredLitres } from "../../items/fluid-amount";
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
@@ -115,10 +116,10 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
           liquid && (kind === "table" || kind === "basin") ? castingFluidCapacity(kind, caster, liquid) : 0;
         const item = key === CASTING_ITEM_INPUT ? cast : undefined;
         const resource = item ? display(item.resource) : fluidId ? liquidArt(fluidId) : undefined;
-        const count = item ? item.count.toLocaleString() : (liquid?.amount ?? 0).toLocaleString() + " L";
+        const count = item ? item.count.toLocaleString() : formatStoredLitres(liquid?.amount ?? 0) + " L";
         const title = isItem ? (key === CASTING_ITEM_INPUT ? label + " · " + (item?.count ?? 0) + " / 1" : label) :
-          capacity ? label + " · " + (liquid?.amount ?? 0).toLocaleString() + " / " + capacity.toLocaleString() + " L" :
-          liquid ? label + " · " + liquid.amount.toLocaleString() + " L · 当前配方不接收" : label;
+          capacity ? label + " · " + formatStoredLitres(liquid?.amount ?? 0) + " / " + capacity.toLocaleString() + " L" :
+          liquid ? label + " · " + formatStoredLitres(liquid.amount) + " L · 当前配方不接收" : label;
         return <div key={key} className={"cc-row nodrag " + (resource ? "" : "machine-recipe-picker")}
           data-side="input" data-port="" title={title}
           onClick={(event) => { event.stopPropagation(); if (!wasRecentWireDrop()) useInput(key, false); }}
@@ -148,7 +149,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
             title={"排液口 " + (index + 1) + " · 自动输出最底层熔液"}>
             {bottomFluid ? <>
               <span className="cc-icon recipe-resource-art"><ResourceArt resource={liquidArt(bottomFluid.id)} iconPixelSize={32} /></span>
-              <span className="cc-num">{bottomFluid.amount.toLocaleString()} L</span>
+              <span className="cc-num">{formatStoredLitres(bottomFluid.amount)} L</span>
               <span className="cc-pname">{liquidName(bottomFluid.id)}</span>
             </> : <span className="cc-pname">暂无熔液</span>}
             <PortHandle side="output" id={portId("output", key)} disabled={!bottomFluid} />
@@ -340,7 +341,7 @@ function SmelteryWindow({ id, title, furnace, close }: {
             {furnace.layers.map((layer) => <button type="button" className="smeltery-layer smeltery-fluid-fill"
               key={JSON.stringify([layer.id, layer.nbt ?? ""])}
               style={{ ...fluidFillStyle(layer.id), height: (100 * layer.amount / moltenCapacity(furnace.layout)) + "%" }}
-              aria-label={fluidName(layer.id) + " · " + layer.amount.toLocaleString() + " L，移到底部"}
+              aria-label={fluidName(layer.id) + " · " + formatStoredLitres(layer.amount) + " L，移到底部"}
               onPointerMove={(event) => setFluidHover({ id: layer.id, nbt: layer.nbt, x: event.clientX, y: event.clientY })}
               onPointerLeave={() => setFluidHover(null)}
               onClick={() => {
@@ -351,14 +352,14 @@ function SmelteryWindow({ id, title, furnace, close }: {
           </div>
           <button type="button" className="smeltery-fuel" onClick={() => act({ target: "fuel" })}
             title={(furnace.fuel ? fluidName(furnace.fuel.id) : "燃料") + " · " +
-              (furnace.fuel?.amount ?? 0).toLocaleString() + " / " + fuelCapacity(furnace.layout.tanks) + " L"}>
+              formatStoredLitres(furnace.fuel?.amount ?? 0) + " / " + fuelCapacity(furnace.layout.tanks) + " L"}>
             {furnace.fuel && <span className="smeltery-fluid-fill"
               style={{ ...fluidFillStyle(furnace.fuel.id),
                 height: (100 * furnace.fuel.amount / fuelCapacity(furnace.layout.tanks)) + "%" }} />}
           </button>
         </div>
-        <small>炉温 {furnace.burn ? furnace.power : 20} °C · 熔液 {furnace.layers.reduce((sum, layer) =>
-          sum + layer.amount, 0).toLocaleString()} / {moltenCapacity(furnace.layout).toLocaleString()} L</small>
+        <small>炉温 {furnace.burn ? furnace.power : 20} °C · 熔液 {formatStoredLitres(furnace.layers.reduce((sum, layer) =>
+          sum + layer.amount, 0))} / {moltenCapacity(furnace.layout).toLocaleString()} L</small>
         <div>物品栏</div>
         <div className="inventory-grid tinkers-assembly-inventory" aria-label="背包">
           {inventory.slots.map((stack, index) => <div key={index} data-hotbar={index >= HOTBAR_START ? "" : undefined}>
@@ -369,7 +370,7 @@ function SmelteryWindow({ id, title, furnace, close }: {
     </section>
     {fluidHover && hoveredLayer && !browser.open && <McFloatingTip x={fluidHover.x} y={fluidHover.y} zIndex={12001}
       lines={itemTipLines({ name: fluidName(hoveredLayer.id), id: hoveredLayer.id,
-        extra: [hoveredLayer.amount.toLocaleString() + " L"] })} />}
+        extra: [formatStoredLitres(hoveredLayer.amount) + " L"] })} />}
     {hover && !browser.open && !inventory.held && <McFloatingTip x={hover.x} y={hover.y} zIndex={12001}
       lines={inventoryTipLines(hover.stack, display(hover.stack.resource))} />}
   </div>, document.body);

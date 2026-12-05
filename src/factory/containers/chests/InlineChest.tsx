@@ -1,3 +1,4 @@
+import { formatStoredLitres } from "../../../items/fluid-amount";
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { Stack } from "../../../inventory/model";
@@ -97,7 +98,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
     {slots.map((item, index) => {
       const countLabel = item && (compactCounts
         ? formatCompact(item.count, true).replace(/k$/, "K")
-        : item.resource.kind === "fluid" ? `${item.count.toLocaleString()} L` : String(item.count));
+        : item.resource.kind === "fluid" ? `${formatStoredLitres(item.count)} L` : String(item.count));
       return <button key={index} type="button" className="inventory-slot chest-slot"
         aria-label={item ? resourceLabel(displayResource(item.resource)) + " ×" + item.count : "空格 " + (index + 1)}
         onPointerDown={(event) => {
