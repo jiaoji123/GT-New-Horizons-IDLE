@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 2026-12-05 本地 Windows x64 便携包基于 main 的 82e1d91，文件位于 portable/FZGTNH-Portable-local-20261205-82e1d91-windows-x64.zip，附 SHA-256。数据、生产构建及压缩包内启动文件和索引已核对，运行待手验。portable/ 由 Git 忽略。 复用 tools/pack-portable.mjs，并使用保留中文文件名的 ZIP 格式。仅更新 HANDOFF 和 DEVLOG，游戏源码和存档格式无改动。记录提交见本条所在版本。
+
 - 实装育种田无作物架种植。plain-crops 和 plain-harvestcraft 维护作物、承载土壤、耗时及产物。core 接入原种保存、自然生长、骨粉与收获，BreedingCard 显示原种并只在单次左键施骨粉，crop-manager 排除无架作物。底土不参与，无架作物不参与杂交。存档新增可选 seed.plain，旧档无需迁移。Git 差异检查通过，游戏内待手验。当前物品索引缺少 Et Futurum 红树原木。提交见本条所在版本。
 
 - 新增 docs/育种田无作物架种植说明.md，补齐原版与模组候选、建议成熟时间、上下土层和骨粉判定。对照本地物品索引、HarvestCraft 配置与安装版类，整理 60 项种子和 36 项树苗，标注尚需核对的特殊种植规则。仅文档，无存档变化，无需重启。Git 差异检查通过。提交见本条所在版本。
