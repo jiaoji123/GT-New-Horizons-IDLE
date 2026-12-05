@@ -139,3 +139,21 @@
   border-color: #e6e9ee;
   box-shadow: inset 0 0 0 1px #e6e9ee;
 }
+
+.ore-finder-dialog.inventory-panel {
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+}
+.ore-finder-dialog::backdrop { background: #0008; }
+.ore-finder-dialog header { cursor: default; }
+.ore-finder-dialog .ore-finder-sample {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ore-finder-dialog .ore-finder-sample .inventory-slot { width: 42px; }
+.ore-finder-dialog .inventory-grid .inventory-slot:disabled > img { opacity: .55; }

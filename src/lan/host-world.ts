@@ -60,6 +60,7 @@ import { productionEnergy } from "../factory/energy/production-power";
 import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "../factory/machines/machine-transfer";
 import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
+import { configureOreFinder } from "../exploration/ore-finder";
 import { type IndexedResource } from "../items/types";
 import type { Recipe } from "../recipes/types";
 import { CHEST_PORT, isAccessWire, isPatternChestWire, normalizeConnection, portId, rateFactors, readPort, wireMaterialKind, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
@@ -189,6 +190,12 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "bag-sort":
       return { ...board, inventory: sortBackpack(bag) };
+    case "ore-finder-sample": {
+      if (command.slot !== null && (!Number.isInteger(command.slot) || command.slot < 0 || command.slot >= bag.slots.length)) break;
+      const inventory = configureOreFinder(bag, command.slot);
+      if (inventory) return { ...board, inventory };
+      break;
+    }
     case "bag-distribute": {
       if (!Array.isArray(command.slots) || !command.slots.length || command.slots.length > bag.slots.length ||
         new Set(command.slots).size !== command.slots.length ||

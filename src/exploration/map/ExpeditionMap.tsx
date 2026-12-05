@@ -1,8 +1,9 @@
 import { Crosshair, Eye, EyeOff, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import { chunkMonsters } from "../combat/combat";
+import { oreFinderMarkers } from "../ore-finder";
 import { chunkBiome, chunkKey, RevealIndex, validChunk, type Chunk, type Expedition } from "../world/world";
 
 type MapMiner = { center: Chunk; range: number; resource: IndexedResource };
@@ -14,7 +15,7 @@ const limit = (value: number) => Math.max(-1_875_000, Math.min(1_875_000, value)
 
 function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Expedition, selected: Chunk,
   reveal: RevealIndex, colors: Map<string, string>, threats: ThreatCache,
-  miners: readonly MapMiner[], icons: Map<string, HTMLImageElement>) {
+  miners: readonly MapMiner[], icons: Map<string, HTMLImageElement>, oreMarkers: ReturnType<typeof oreFinderMarkers>) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width, height, ratio } = size;
@@ -74,6 +75,12 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
   ctx.strokeStyle = "#aeb8bd45";
   ctx.stroke();
 
+  if (step >= 16) for (const { chunk, all } of oreMarkers) {
+    if (chunk.x < x0 || chunk.x >= x1 || chunk.z < z0 || chunk.z >= z1) continue;
+    ctx.fillStyle = all ? "#0025ff" : "#0093ff";
+    ctx.fillRect(left + chunk.x * step + 3, top + chunk.z * step + 3, 4, 4);
+  }
+
   ctx.strokeStyle = "#e9d689";
   ctx.lineWidth = 2;
   ctx.strokeRect(left + selected.x * step + 1, top + selected.z * step + 1, step - 2, step - 2);
@@ -113,6 +120,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | undefined>(undefined);
   const cache = useRef<{ seed: number; reveal: RevealIndex; colors: Map<string, string>; threats: ThreatCache } | undefined>(undefined);
   const [showMiners, setShowMiners] = useState(true);
+  const oreMarkers = useMemo(() => oreFinderMarkers(world), [world]);
   const visibleMiners = showMiners ? miners : noMiners;
   const icons = useRef(new Map<string, HTMLImageElement>());
   const [iconRevision, setIconRevision] = useState(0);
@@ -178,14 +186,14 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
       }
       const { reveal, colors, threats } = cache.current;
       reveal.sync(world.chunks);
-      drawMap(canvas.current, size, view, world, selected, reveal, colors, threats, visibleMiners, icons.current);
+      drawMap(canvas.current, size, view, world, selected, reveal, colors, threats, visibleMiners, icons.current, oreMarkers);
     });
     return () => cancelAnimationFrame(frame);
-  }, [size, view, world, selected, visibleMiners, iconRevision]);
+  }, [size, view, world, selected, visibleMiners, iconRevision, oreMarkers]);
 
   return <div className="expedition-map-panel" ref={panel}>
     <canvas ref={canvas} width={Math.round(size.width * size.ratio)} height={Math.round(size.height * size.ratio)}
-      tabIndex={0} aria-label="主世界地图，WASD 移动角色，红点标记有怪物的已探索区块"
+      tabIndex={0} aria-label="主世界地图，WASD 移动角色，红点标记怪物，蓝点标记寻矿结果"
       onPointerDown={(event) => {
         if (event.button !== 0 && event.button !== 1) return;
         if (event.button === 1) event.preventDefault();

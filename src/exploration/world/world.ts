@@ -4,6 +4,7 @@ import type { Stack } from "../../inventory/model";
 import biomeRegistry from "./gtnh-biomes.json";
 import { TREETAP, treetapRemaining } from "../gathering/rubber";
 import type { ResourceMultipliers } from "./resource-multipliers";
+import { ORE_FINDER_WAND } from "../../items/ore-finder";
 
 export type Chunk = { x: number; z: number };
 export const toolSlots = ["pickaxe", "axe", "shovel", "shears", "spare1", "spare2"] as const;
@@ -302,7 +303,7 @@ export function fitsEquipmentSlot(slot: string, stack: Stack) {
   if (slot === "pickaxe" || slot === "axe" || slot === "shovel" || slot === "shears") return tool === slot;
   if (slot === "tool") return !!tool;
   if (slot === "spare1" || slot === "spare2" || slot === "spare3") {
-    return !!tool || /^minecraft:(?:fishing_rod|flint_and_steel)$/.test(item);
+    return item === ORE_FINDER_WAND || !!tool || /^minecraft:(?:fishing_rod|flint_and_steel)$/.test(item);
   }
   if (slot === "weapon" || slot === "offhand") {
     return !!assembledTool(stack.resource) || !!tool || /(?:^|[:_.])sword(?:@|$|[_.])/i.test(item) ||

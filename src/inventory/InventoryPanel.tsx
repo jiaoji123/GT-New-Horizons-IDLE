@@ -15,6 +15,7 @@ import { useInventoryPosition } from "./useInventoryPosition";
 import { getInventory, useInventory, setInventory } from "./store";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { debugCropSeed } from "../factory/agriculture/breeding/core";
+import { OreFinderDialog } from "../exploration/OreFinderDialog";
 import "./inventory.css";
 type Gesture = { indices: number[]; right: boolean; distribute: boolean };
 type InventoryPanelProps = {
@@ -72,6 +73,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       targetDocument.querySelector('[data-mod-settings], [role="menu"], .tinkers-assembly-overlay:not([data-browser-open])');
 
     const onHotbarKey = (event: KeyboardEvent) => {
+      if (targetDocument.querySelector(".ore-finder-dialog[open]")) return;
       if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && getInventory().held) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -286,6 +288,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const hovered = hover === 36 ? inventory.trash : hover !== null ? inventory.slots[hover] : null;
   return createPortal(
     <>
+      {!embedded && <OreFinderDialog inventory={inventory} guest={guest} />}
       {!embedded && showHotbar && (
         <div className="inventory-hotbar ui-zoom nodrag nopan" role="group" aria-label="快捷栏" title="Z 隐藏快捷栏">
           {inventory.slots.slice(HOTBAR_START).map((stack, index) => {

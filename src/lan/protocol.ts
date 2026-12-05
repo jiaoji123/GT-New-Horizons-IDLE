@@ -21,6 +21,7 @@ export type LanCommand =
   | { type: "bag"; slot: number; right: boolean; mode?: "shift" | "gather" }
   | { type: "bag-distribute"; slots: number[]; right: boolean }
   | { type: "bag-sort" }
+  | { type: "ore-finder-sample"; slot: number | null }
   | { type: "bag-trash"; right: boolean; heldOnly?: boolean }
   | { type: "special-place"; card: "empty-drawer" | "vein" | "oil" | "plant" | "trash" | "ae" | "assembler" | "debug-power" | "non-recipe"; choice?: string; tier?: string; board?: string; x: number; y: number }
   | { type: "breeding-plot"; id: string; index: number; remove?: boolean; layer?: BreedingLayer }
