@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 画布装备窗口复用背包定位钩子，支持标题栏拖动、复位到工具条下方及本机记忆位置。BoardEquipment 独立定位，inventory.css 提供共享格尺寸，缩小装备窗口宽度。游戏存档结构无变化。Git 差异检查通过，游戏内待手验。提交见本条所在版本。
+
 - 增加画布装备窗口。BoardEquipment 位于 DEBUG 右侧并响应 B，复用 CharacterEquipment、CharacterVitals 与探索样式。equipment 管理画布、探索与联机的装备变更，沿用 expedition.gear 和生存状态，无存档格式变更。整理 docs/游戏快捷键.md 并在开发指南约定同步更新。Git 差异检查通过，游戏内待手验。提交见本条所在版本。
 
 - 无架橡胶树新增橡胶树树苗和粘性树脂掉落。plain-crops 按用户给定概率各抽一次，core 传入原有育种田随机数，收获入口共用规则。更新清单与交接，存档结构无变化。Git 差异检查通过，游戏内待手验。提交见本条所在版本。

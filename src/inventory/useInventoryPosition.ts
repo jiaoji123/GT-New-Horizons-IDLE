@@ -2,8 +2,14 @@ import { getInventoryPosition, setInventoryPosition } from "./position-store";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useUiScale } from "../original/ui-scale";
 type Point = { x: number; y: number };
+type PositionOptions = {
+  read: () => Point | null;
+  write: (position: Point | null) => void;
+  anchor?: string;
+};
+const backpackPosition: PositionOptions = { read: getInventoryPosition, write: setInventoryPosition };
 // Store screen pixels; CSS positioning crosses into scaled portal coordinates only at render.
-export function useInventoryPosition(open: boolean, targetDocument = document) {
+export function useInventoryPosition(open: boolean, targetDocument = document, options = backpackPosition) {
   const targetWindow = targetDocument.defaultView ?? window;
   const scale = useUiScale();
   const panelRef = useRef<HTMLElement>(null);
@@ -33,26 +39,30 @@ export function useInventoryPosition(open: boolean, targetDocument = document) {
       x: (search ? search.left + search.width / 2 : targetWindow.innerWidth / 2) - box.width / 2,
       y: (search?.top ?? targetWindow.innerHeight - 40 * scale) - box.height - 8 * scale,
     };
-    setPosition(clamp(custom.current ?? initial, box.width, box.height));
+    const anchor = options.anchor && targetDocument.querySelector(options.anchor)?.getBoundingClientRect();
+    const fallback = anchor ? { x: anchor.left + 3 * scale, y: anchor.bottom + 4 * scale } : initial;
+    setPosition(clamp(custom.current ?? fallback, box.width, box.height));
   };
   useLayoutEffect(() => {
     if (!open) return;
-    custom.current = getInventoryPosition();
+    custom.current = options.read();
     align();
     const observer = new ResizeObserver(align);
     if (panelRef.current) observer.observe(panelRef.current);
     const dock = targetDocument.querySelector(".nei-dock");
     if (dock) observer.observe(dock);
+    const anchor = options.anchor && targetDocument.querySelector(options.anchor);
+    if (anchor) observer.observe(anchor);
     targetWindow.addEventListener("resize", align);
     return () => {
       observer.disconnect();
       targetWindow.removeEventListener("resize", align);
       if (frame.current !== null) targetWindow.cancelAnimationFrame(frame.current);
       frame.current = null;
-      if (drag.current?.moved) setInventoryPosition(custom.current);
+      if (drag.current?.moved) options.write(custom.current);
       drag.current = null;
     };
-  }, [open, scale, targetDocument, targetWindow]);
+  }, [open, scale, targetDocument, targetWindow, options]);
   useLayoutEffect(() => {
     if (!drag.current && panelRef.current) panelRef.current.style.transform = "";
   }, [position]);
@@ -63,7 +73,7 @@ export function useInventoryPosition(open: boolean, targetDocument = document) {
     if (frame.current !== null) targetWindow.cancelAnimationFrame(frame.current);
     frame.current = null;
     if (current.moved && custom.current) {
-      setInventoryPosition(custom.current);
+      options.write(custom.current);
       setPosition(custom.current);
     }
   };
@@ -80,7 +90,7 @@ export function useInventoryPosition(open: boolean, targetDocument = document) {
     reset: () => {
       drag.current = null;
       custom.current = null;
-      setInventoryPosition(null);
+      options.write(null);
       align();
     },
     dragHandlers: {

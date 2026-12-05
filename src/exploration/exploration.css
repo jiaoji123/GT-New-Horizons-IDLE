@@ -276,23 +276,24 @@ body:has(> .expedition-page) .workspace .panel-handle { visibility: hidden; }
 
 .board-equipment { pointer-events: auto; }
 .board-equipment-panel {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 3px;
+  position: fixed;
+  z-index: 39;
   box-sizing: border-box;
-  width: min(466px, calc(100% - 6px));
-  max-height: calc(100 * var(--ui-dvh) - 120px);
-  padding: 10px;
+  width: 408px;
+  padding: 8px;
   overflow: auto;
   color: #e1e3e8;
   background: #23262b;
   border: 1px solid #515660;
+  box-shadow: 0 4px 12px #0008;
 }
-.board-equipment-panel > header {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
+.board-equipment-panel .expedition-equipment-grid {
+  --expedition-slot: var(--backpack-slot-size);
+  column-gap: 6px;
+  grid-template-columns: var(--expedition-slot) minmax(0, 1fr) var(--expedition-slot) max-content;
+  margin-bottom: 10px;
 }
 .board-equipment-panel h3 { margin: 0 0 8px; }
+.board-equipment-panel header h3 { margin: 0; }
 .board-equipment-panel .expedition-character-stats { margin-bottom: 0; }
 .board-equipment-panel [role="status"] { margin: 8px 0 0; }

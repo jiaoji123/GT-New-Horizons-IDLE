@@ -1,12 +1,20 @@
 /* The inventory shares the machine card's panel and inset slot palette. */
+:root {
+  --backpack-panel-width: 440px;
+  --backpack-panel-padding: 8px;
+  --backpack-panel-border: 2px;
+  --backpack-grid-gap: 4px;
+  --backpack-slot-size: calc((min(var(--backpack-panel-width), 100 * var(--ui-vw) - 16px) -
+    2 * var(--backpack-panel-padding) - 2 * var(--backpack-panel-border) - 8 * var(--backpack-grid-gap)) / 9);
+}
 .inventory-panel {
   position: fixed;
-  width: 440px;
+  width: var(--backpack-panel-width);
   overflow: auto;
   z-index: 46;
-  padding: 8px;
+  padding: var(--backpack-panel-padding);
   background: #23262b;
-  border: 2px solid #393d43;
+  border: var(--backpack-panel-border) solid #393d43;
   color: #e0e2e8;
   box-shadow: 0 4px 12px #0008;
   user-select: none;
@@ -24,7 +32,7 @@
   opacity: 0.88;
   filter: drop-shadow(0 3px 6px #0009);
 }
-.inventory-panel header {
+:is(.inventory-panel, .board-equipment-panel) header {
   cursor: move;
   touch-action: none;
   display: flex;
@@ -34,14 +42,14 @@
   margin-bottom: 8px;
   border-bottom: 1px solid #30343a;
 }
-.inventory-panel header button {
+:is(.inventory-panel, .board-equipment-panel) header button {
   padding: 0 6px;
   font-size: 20px;
 }
 .inventory-grid {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--backpack-grid-gap);
 }
 .inventory-panel .inventory-slot, .inventory-hotbar .inventory-slot, .tinkers-assembly-inventory .inventory-slot {
   aspect-ratio: 1;
