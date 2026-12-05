@@ -47,6 +47,7 @@ import { takeStencil } from "../recipes/tinkers/tinkers-stations";
 import { takeAssembly } from "../recipes/tinkers/assembly";
 import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, isManualWorkbench, machineProfile, recipeFitsMachine } from "../factory/machines/machine-recipes";
 import { requiresConstruction } from "../factory/machines/construction/construction";
+import { applySpatialAction } from "../factory/machines/construction/spatial";
 import { buildMachine, swapMachinePart } from "../factory/machines/construction/construction-actions";
 import { loadItemResource } from "../factory/machines/useMachinePicture";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, replaceMachinePattern } from "../ae/crafting/machine-patterns";
@@ -361,7 +362,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const removedWires = board.edges.filter((wire) =>
         selectedWires.has(wire.id) || ids.has(wire.source) || ids.has(wire.target));
       const removedWireIds = new Set(removedWires.map((wire) => wire.id));
-      const cardsRefund = refundRemovedCards(pending, bag);
+      const cardsRefund = refundRemovedCards(pending, bag, board.nodes);
       if (typeof cardsRefund === "string") throw new Error(cardsRefund);
       const refund = refundRemovedWirePipes(removedWires, cardsRefund);
       if (typeof refund === "string") throw new Error(refund);
@@ -762,6 +763,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!result.ok) throw new Error(result.message);
       const output = data.recipe.outputs[0];
       return { ...board, nodes: result.nodes, inventory: result.inventory, quests: addQuestCraft(board.quests, craftedItemKey(output), result.count) };
+    }
+    case "spatial-construction": {
+      const node = find(command.id);
+      if (node?.type !== "machine") break;
+      const next = applySpatialAction(node, board.nodes, bag, command.action);
+      if (typeof next === "string") throw new Error(next);
+      return { ...board, nodes: board.nodes.map((entry) => next.nodes.find(({ id }) => id === entry.id) ?? entry),
+        inventory: next.inventory };
     }
     case "construction": {
       const node = find(command.id);

@@ -11,6 +11,8 @@ import { getInventory, setInventory, useInventory } from "../../inventory/store"
 import { ResourceArt } from "../../items/ResourceArt";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
+import { SpatialConstructionPanel } from "./construction/SpatialConstructionPanel";
+import { supportsSpatialBuild } from "./construction/spatial";
 import { resourceLabel } from "../../items/types";
 import { McFloatingTip, itemTipLines } from "../../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/browser-state";
@@ -125,10 +127,11 @@ function PartRow({
 
 export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>) {
   const guest = useContext(LanGuestActions);
-  const { getNode, updateNode } = useReactFlow<BoardNode>();
+  const { getNode, getNodes, updateNode } = useReactFlow<BoardNode>();
   const { inventory } = useInventory();
   const [message, setMessage] = useState("");
   const [choices, setChoices] = useState<Record<string, string>>({});
+  const [spatial, setSpatial] = useState(false);
   const submitted = useRef(false);
   const copies = data.importedCopies ?? 1;
   const railcraft = !!railcraftFirebox(data.machineItemId);
@@ -226,9 +229,11 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             </div>
             <div className="construction-footer">
               {message && <small role="status">{message}</small>}
-              <button type="button" disabled={!canSubmit} onClick={finish}>
+              {supportsSpatialBuild(data.machineItemId) && copies === 1 &&
+                <button type="button" onClick={() => setSpatial(true)}>三维搭建</button>}
+              {!data.spatialBuild && <button type="button" disabled={!canSubmit} onClick={finish}>
                 提交搭建
-              </button>
+              </button>}
             </div>
           </>
         ) : (
@@ -246,6 +251,8 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             : undefined
         }
       />
+      {spatial && <SpatialConstructionPanel node={{ id, type: "machine", position: { x: 0, y: 0 }, data,
+        board: getNode(id)?.board }} all={getNodes()} onClose={() => setSpatial(false)} />}
     </div>
   );
 }

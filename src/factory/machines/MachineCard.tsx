@@ -129,6 +129,7 @@ export type MachineNode = Node<
     pendingConstruction?: PendingConstruction;
     blastCoilId?: string;
     installedStructure?: InstalledStructure;
+    spatialBuild?: import("./construction/spatial").SpatialBuild;
     aePatterns?: MachinePatterns;
     furnace?: FurnaceState;
     energy?: EnergyState;

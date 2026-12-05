@@ -1,0 +1,223 @@
+import { lazy, Suspense, useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useReactFlow } from "@xyflow/react";
+import { getInventory, setInventory, useInventory } from "../../../inventory/store";
+import { LanGuestActions } from "../../../lan/guest-actions";
+import type { BoardMembership, BoardNode } from "../../board/node-types";
+import type { MachineNode } from "../MachineCard";
+import { constructionParts, constructionStock, installedVariant } from "./construction";
+import { swapMachinePart } from "./construction-actions";
+import { applySpatialAction, BRICKED_FURNACE, sharingPreview, spatialSnapshot, structureCells,
+  type SpatialAction, type SpatialBuild, type StructureCell } from "./spatial";
+import type { ViewBlock } from "./StructureViewport";
+import "./spatial.css";
+
+const Viewport = lazy(() => import("./StructureViewport"));
+type StructureMachine = MachineNode & BoardMembership;
+const piece = (cell: StructureCell, brick: boolean, state: SpatialBuild, offset = 0, passive = false): ViewBlock => ({
+  ...cell, key: passive ? "" : cell.key, x: cell.x + offset, passive,
+  art: brick ? "firebricks" : cell.part === 1 ? "coil" : cell.part > 1 ? "hatch" : "heatproof",
+  front: cell.part === -1 ? brick ? "brick-controller" : "electric-controller" : undefined,
+  installed: cell.part === -1 || !!state.cells[cell.key],
+});
+
+export function SpatialConstructionPanel({ node, all, onClose }: {
+  node: StructureMachine; all: BoardNode[]; onClose: () => void;
+}) {
+  const guest = useContext(LanGuestActions);
+  const { getNodes, getNode, setNodes } = useReactFlow<BoardNode>();
+  const { inventory } = useInventory();
+  const [layer, setLayer] = useState(-1);
+  const [selected, setSelected] = useState("");
+  const [choices, setChoices] = useState<Record<string, string>>({});
+  const [peerId, setPeerId] = useState("");
+  const [side, setSide] = useState<-1 | 1>(1);
+  const [swapTo, setSwapTo] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const dragStart = useRef<{ x: number; side: -1 | 1 } | undefined>(undefined);
+  const itemId = node.data.machineItemId;
+  const pending = !!node.data.pendingConstruction;
+  const brick = itemId === BRICKED_FURNACE;
+  const state = spatialSnapshot(node);
+  const parts = constructionParts(itemId) ?? [];
+  const layout = structureCells(itemId, state);
+  const candidates = brick && pending ? all.filter((entry): entry is StructureMachine => entry.type === "machine" &&
+    (sharingPreview(node, entry, -1, all) || sharingPreview(node, entry, 1, all)) !== undefined) : [];
+  const peer = candidates.find(({ id }) => id === peerId);
+  const preview = peer && sharingPreview(node, peer, side, all);
+  const visible = preview?.state ?? state;
+  const neighbors = preview && peer ? [peer] : all.filter((entry): entry is StructureMachine => entry.type === "machine" &&
+    entry.id !== node.id && !!state.group && entry.data.spatialBuild?.group === state.group &&
+    Math.abs(entry.data.spatialBuild.column! - state.column!) === 2);
+  const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === layer).map((cell) => {
+    const block = piece(cell, brick, visible);
+    if (!pending) block.installed = true;
+    return { ...block, shared: preview ? !!preview.state.cells[cell.key] :
+      neighbors.some((other) => {
+        const otherState = spatialSnapshot(other);
+        const x = cell.x + state.column! - otherState.column!;
+        return !!state.cells[cell.key] && !!otherState.cells[[x, cell.y, cell.z].join(",")];
+      }) };
+  });
+  for (const other of neighbors) {
+    const otherState = spatialSnapshot(other);
+    const offset = (otherState.column ?? 0) - (visible.column ?? 0);
+    for (const cell of structureCells(BRICKED_FURNACE)) {
+      if ((layer >= 0 && cell.y !== layer) || (cell.x + offset >= 0 && cell.x + offset < 3)) continue;
+      view.push(piece(cell, true, otherState, offset, true));
+    }
+  }
+  const cell = layout.find(({ key }) => key === selected);
+  const part = cell && parts[cell.part];
+  const current = cell && state.cells[cell.key];
+  const options = part && [part, ...(part.options ?? []).filter(({ id }) => id !== part.id)];
+  const installed = part && installedVariant(part, node.data.installedStructure, node.data.blastCoilId);
+  const savedChoice = cell && layout.find((entry) => entry.part === cell.part && state.cells[entry.key]);
+  const choice = part && (pending && savedChoice ? state.cells[savedChoice.key]
+    : choices[part.id] ?? installed?.id ?? part.id);
+
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [onClose]);
+
+  function apply(action: SpatialAction) {
+    if (busy) return;
+    if (guest) {
+      setBusy(true);
+      guest({ type: "spatial-construction", id: node.id, action }, (ok) => {
+        setBusy(false);
+        setMessage(ok ? "" : "无法提交此操作");
+        if (ok && action.kind === "share") setPeerId("");
+      });
+      return;
+    }
+    const fresh = getNode(node.id);
+    if (fresh?.type !== "machine") return;
+    const result = applySpatialAction(fresh, getNodes(), getInventory(), action);
+    if (typeof result === "string") { setMessage(result); return; }
+    setNodes((nodes) => nodes.map((entry) => result.nodes.find(({ id }) => id === entry.id) ?? entry));
+    setInventory(result.inventory);
+    setMessage("");
+    if (action.kind === "share") setPeerId("");
+  }
+  function chooseCell(key: string) {
+    setSelected(key);
+    setSwapTo("");
+    const held = getInventory().held;
+    if (held && pending && !preview && !state.cells[key] && layout.some((entry) => entry.key === key && entry.part >= 0))
+      apply({ kind: "place", key, itemId: held.resource.id });
+  }
+  function replacePart() {
+    if (!part || !choice || !installed || installed.id === choice || busy) return;
+    if (guest) {
+      setBusy(true);
+      guest({ type: "structure", id: node.id, key: part.id, oldId: installed.id, replacementId: choice }, (ok) => {
+        setBusy(false);
+        setMessage(ok ? "已更换部件" : "无法更换部件");
+      });
+      return;
+    }
+    const fresh = getNode(node.id);
+    if (fresh?.type !== "machine") return;
+    const result = swapMachinePart(fresh, getInventory(), getNodes(), part.id, choice,
+      { id: installed.id, kind: "item", recipeCount: 0, translatedName: installed.label });
+    if (typeof result === "string") return setMessage(result);
+    setNodes((nodes) => nodes.map((entry) => entry.id === node.id ? result.node : entry));
+    setInventory(result.inventory);
+    setMessage("已更换部件");
+  }
+
+  return createPortal(<div className="ae-overlay ui-zoom" onPointerDown={(event) => {
+    event.stopPropagation();
+    if (event.target === event.currentTarget) onClose();
+  }}>
+    <section className="ae-window spatial-construction" role="dialog" aria-label="三维搭建"
+      onClick={(event) => event.stopPropagation()} onContextMenu={(event) => event.preventDefault()}>
+      <header><strong>{node.data.title} · 三维搭建</strong><button type="button" onClick={onClose}>关闭</button></header>
+      <div className="spatial-controls">
+        <label>层数 <select value={layer} onChange={(event) => setLayer(Number(event.target.value))}>
+          <option value={-1}>全部</option>
+          {[0, 1, 2, 3].map((y) => <option value={y} key={y}>第 {y + 1} 层</option>)}
+        </select></label>
+        <span>{pending ? `已就位 ${Object.keys(visible.cells).length} / ${layout.length - 1}` : "结构已成型"}</span>
+      </div>
+      <div className="spatial-layout">
+        <div className="spatial-preview">
+          <Suspense fallback={<p>加载三维视图…</p>}>
+            <Viewport blocks={view} selected={selected} onBlock={chooseCell} />
+          </Suspense>
+          {peer && <button type="button" className="spatial-drag-preview" aria-label="拖动蓝图切换共壁侧"
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              dragStart.current = { x: event.clientX, side };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              const start = dragStart.current;
+              if (!start) return;
+              const distance = event.clientX - start.x;
+              setSide(Math.abs(distance) < 20 ? start.side : distance < 0 ? -1 : 1);
+            }}
+            onLostPointerCapture={() => { dragStart.current = undefined; }}>
+            拖动蓝图
+          </button>}
+        </div>
+        <aside>
+          {brick && pending && <>
+            <label>共用炉墙 <select value={peerId} onChange={(event) => setPeerId(event.target.value)}>
+              <option value="">选择已完成的砖高炉</option>
+              {candidates.map((entry) => <option key={entry.id} value={entry.id}>{entry.data.title}</option>)}
+            </select></label>
+            {peer && <>
+              <label>新炉位置 <select value={side} onChange={(event) => setSide(event.target.value === "1" ? 1 : -1)}>
+                <option value={-1}>目标左侧</option><option value={1}>目标右侧</option>
+              </select></label>
+              {preview ? <p>共用 {Object.keys(preview.state.cells).length} 块 · 还需 {32 - Object.keys(preview.state.cells).length} 块</p> : <p>该侧无法共用</p>}
+              <button type="button" disabled={!preview || busy} onClick={() => apply({ kind: "share", peer: peer.id, side })}>确认共壁</button>
+            </>}
+            {state.group && <button type="button" disabled={busy} onClick={() => apply({ kind: "detach" })}>解除共壁</button>}
+          </>}
+          <label>方块位置 <select value={selected} onChange={(event) => { setSelected(event.target.value); setSwapTo(""); }}>
+            <option value="">选择方块</option>
+            {layout.filter((entry) => layer < 0 || entry.y === layer || entry.key === selected).map((entry) =>
+              <option key={entry.key} value={entry.key}>{entry.key} · {parts[entry.part]?.label ?? "控制器"}</option>)}
+          </select></label>
+          {cell && part && options && <>
+            <label>部件 <select value={choice} onChange={(event) => setChoices({ ...choices, [part.id]: event.target.value })}
+              disabled={options.length === 1 || (pending && !!savedChoice)}>
+              {options.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+            </select></label>
+            {pending ? <button type="button" disabled={!!current || !choice || !!preview || busy}
+              onClick={() => choice && apply({ kind: "place", key: cell.key, itemId: choice })}>{current ? "已安装" : "提交 1 个"}</button>
+              : <button type="button" disabled={!installed || installed.id === choice || busy} onClick={replacePart}>更换部件</button>}
+            {pending && cell.zone && !current && <>
+              <label>交换空位 <select value={swapTo} onChange={(event) => setSwapTo(event.target.value)}>
+                <option value="">选择同层位置</option>
+                {layout.filter((entry) => entry.key !== cell.key && entry.zone === cell.zone && !state.cells[entry.key])
+                  .map((entry) => <option key={entry.key} value={entry.key}>{entry.key} · {parts[entry.part].label}</option>)}
+              </select></label>
+              <button type="button" disabled={!swapTo || busy} onClick={() => apply({ kind: "swap-sites", first: cell.key, second: swapTo })}>交换位置</button>
+            </>}
+          </>}
+        </aside>
+      </div>
+      {pending && <footer>
+        <div>{parts.map((part, index) => {
+          const assigned = layout.find((entry) => entry.part === index && visible.cells[entry.key]);
+          const material = assigned ? visible.cells[assigned.key] : choices[part.id] ?? part.id;
+          const missing = layout.filter((entry) => entry.part === index && !visible.cells[entry.key]).length;
+          return missing > 0 && <span key={part.id}>{part.label} {constructionStock(inventory, material)} / {missing}</span>;
+        })}</div>
+        <button type="button" disabled={!!preview || busy} onClick={() => apply({ kind: "fill", choices })}>按库存填充</button>
+      </footer>}
+      {message && <p role="status">{message}</p>}
+    </section>
+  </div>, document.body);
+}

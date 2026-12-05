@@ -11,9 +11,11 @@ import { energyHatchTier, productionEnergy } from "../../energy/production-power
 import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
 import { constructionParts, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
 import { addMachinePayment } from "../machine-payments";
+import { structureCells } from "./spatial";
 import type { MachineNode } from "../MachineCard";
 
 export function buildMachine(node: MachineNode, inventory: Inventory, choices: Record<string, string>, debug = false) {
+  if (node.data.spatialBuild) return "请在三维搭建窗口提交结构";
   const progress = node.data.pendingConstruction;
   const info = node.data.nonRecipe;
   const firebox = info && railcraftFirebox(node.data.machineItemId);
@@ -83,7 +85,13 @@ export function swapMachinePart(node: MachineNode, inventory: Inventory, world: 
   const next = replaceConstructionPart(inventory, { ...replacement, count: part.count }, { resource: old, count: oldCount });
   if (typeof next === "string") return next;
   const installedStructure = { ...node.data.installedStructure, [key]: replacementId };
+  const spatialBuild = node.data.spatialBuild;
+  const baseParts = constructionParts(node.data.machineItemId)!;
+  const spatialCells = spatialBuild && { ...spatialBuild.cells };
+  if (spatialCells) for (const cell of structureCells(node.data.machineItemId, spatialBuild))
+    if (baseParts[cell.part]?.id === key) spatialCells[cell.key] = replacementId;
   const data = { ...node.data, installedStructure, paidParts: addMachinePayment(paidParts, replacementId, part.count),
+    ...(spatialBuild && spatialCells ? { spatialBuild: { ...spatialBuild, cells: spatialCells } } : {}),
     ...(energyHatchTier(key) !== undefined ? { energy: productionEnergy({ ...node.data, installedStructure }) } : {}),
     ...(node.data.machineItemId === EBF_ITEM && isBlastCoil(replacementId) ? { blastCoilId: replacementId } : {}),
   };

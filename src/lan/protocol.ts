@@ -2,6 +2,7 @@ import type { WorldDelta } from "./world-delta";
 import type { AELink } from "../ae/storage/model";
 import type { AssemblyOfferId } from "../ae/crafting/assembly-orders";
 import type { Inventory } from "../inventory/model";
+import type { SpatialAction } from "../factory/machines/construction/spatial";
 import type { EquipmentSlot } from "../exploration/world/world";
 import type { EquipmentSource } from "../exploration/character/equipment";
 import type { QuestProgress } from "../quests/progress";
@@ -17,6 +18,7 @@ export type QuestAction =
 export type PendingRecipeWire = { nodeId: string; handleId: string; recipe: string; side: "input" | "output" };
 
 export type LanCommand =
+  | { type: "spatial-construction"; id: string; action: SpatialAction }
   | { type: "quest"; id: string; chapterId: string; action: QuestAction }
   | { type: "bag-return-held"; preferred: number | null }
   | { type: "bag-hotbar"; slot: number; previous: number | null }

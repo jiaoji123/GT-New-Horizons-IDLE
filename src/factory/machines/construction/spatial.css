@@ -1,0 +1,14 @@
+.spatial-construction { width: min(850px, calc(96 * var(--ui-vw))); }
+.spatial-controls, .spatial-construction footer { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 12px; }
+.spatial-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(172px, 28%); gap: 8px; padding: 0 12px; }
+.spatial-layout aside { display: grid; align-content: start; gap: 6px; }
+.spatial-layout label { display: grid; gap: 3px; }
+.spatial-layout select { width: 100%; }
+.spatial-preview { position: relative; min-width: 0; }
+.spatial-drag-preview { position: absolute; top: 6px; left: 6px; cursor: ew-resize; touch-action: none; }
+.structure-viewport { position: relative; min-height: 280px; height: min(440px, calc(52 * var(--ui-dvh))); background: #191c20; border: 1px solid #515660; }
+.structure-viewport-canvas { width: 100%; height: 100%; }
+.structure-viewport canvas { display: block; touch-action: none; }
+.structure-reset-view { position: absolute; top: 6px; right: 6px; }
+.spatial-construction footer > div { display: flex; gap: 4px 12px; flex-wrap: wrap; }
+.spatial-construction [role="status"] { margin: 6px 12px; }

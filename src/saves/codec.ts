@@ -123,6 +123,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               pendingConstruction: node.data.pendingConstruction,
               blastCoilId: node.data.blastCoilId,
               installedStructure: node.data.installedStructure,
+              spatialBuild: node.data.spatialBuild,
               paidDevices: node.data.paidDevices,
               paidParts: node.data.paidParts,
               aePatterns: node.data.aePatterns,

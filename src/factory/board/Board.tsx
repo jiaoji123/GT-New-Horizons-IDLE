@@ -86,6 +86,8 @@ import { registerWorldReader } from "../../saves/store";
 import { bumpWorldRevision } from "../../saves/world-revision";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
+import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
+import { supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
 import { useBoardCameraControls } from "../../original/board-camera-controls";
@@ -2072,7 +2074,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   return false;
                 }
                 const inventory = getInventory();
-                const cardsRefund = refundRemovedCards(nodes.filter((node) => affected.has(node.id)), inventory);
+                const cardsRefund = refundRemovedCards(nodes.filter((node) => affected.has(node.id)), inventory, nodes);
                 const selectedWires = new Set(deletingEdges.map((edge) => edge.id));
                 const removedWires = edges.filter((edge) =>
                   selectedWires.has(edge.id) || affected.has(edge.source) || affected.has(edge.target));
@@ -2363,7 +2365,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         />
       )}
       {structureNode?.type === "machine" && (
-        <StructurePanel key={structureNode.id} node={structureNode} worldNodes={nodes} onClose={closeStructure} />
+        (supportsSpatialBuild(structureNode.data.machineItemId) && (structureNode.data.aePatterns?.copies ?? 1) === 1
+          ? <SpatialConstructionPanel key={structureNode.id} node={structureNode} all={nodes} onClose={closeStructure} />
+          : <StructurePanel key={structureNode.id} node={structureNode} worldNodes={nodes} onClose={closeStructure} />)
       )}
       {wireMenu && (
         <WireMenu

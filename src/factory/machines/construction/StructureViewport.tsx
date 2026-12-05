@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  AmbientLight, BoxGeometry, Color, DirectionalLight, EdgesGeometry, GridHelper, LineBasicMaterial,
+  LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, OrthographicCamera,
+  Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
+} from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+
+export type ViewBlock = {
+  key: string; x: number; y: number; z: number;
+  art: string; front?: string; installed: boolean; shared?: boolean; passive?: boolean;
+};
+const artColors: Record<string, number> = { coil: 0xcc794c, hatch: 0x6e8598, firebricks: 0x9b7a54, heatproof: 0x93969d };
+const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil"]);
+
+export default function StructureViewport({ blocks, selected, onBlock }: {
+  blocks: ViewBlock[]; selected: string; onBlock: (key: string) => void;
+}) {
+  const element = useRef<HTMLDivElement>(null);
+  const click = useRef(onBlock);
+  click.current = onBlock;
+  const drawing = useRef<((blocks: ViewBlock[], selected: string) => void) | undefined>(undefined);
+  const latest = useRef({ blocks, selected });
+  latest.current = { blocks, selected };
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const host = element.current;
+    if (!host) return;
+    let renderer: WebGLRenderer;
+    try { renderer = new WebGLRenderer({ antialias: true }); }
+    catch { setFailed(true); return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    host.appendChild(renderer.domElement);
+    const scene = new Scene();
+    scene.background = new Color(0x191c20);
+    const camera = new OrthographicCamera(-5, 5, 5, -5, 0.05, 100);
+    camera.position.set(8, 7, -10);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(1, 1.5, 1);
+    controls.minZoom = 0.45;
+    controls.maxZoom = 4;
+    controls.update();
+    const reset = () => { controls.reset(); render(); };
+    controls.saveState();
+    host.addEventListener("structure-reset", reset);
+    scene.add(new AmbientLight(0xffffff, 1.4));
+    const sun = new DirectionalLight(0xffffff, 2);
+    sun.position.set(-6, 9, -10);
+    scene.add(sun);
+    const grid = new GridHelper(18, 18, 0x666b74, 0x353a43);
+    grid.position.set(1, -0.51, 1);
+    scene.add(grid);
+    const box = new BoxGeometry(1, 1, 1);
+    const edges = new EdgesGeometry(box);
+    const materials = new Map<string, MeshLambertMaterial>();
+    const maps = new TextureLoader();
+    const outlines = { shared: new LineBasicMaterial({ color: 0x58beff }), selected: new LineBasicMaterial({ color: 0xf1ce70 }) };
+    const hitBox = new MeshBasicMaterial({ visible: false });
+    let meshes: Mesh[] = [];
+    let active = true;
+    function render() { if (active) renderer.render(scene, camera); }
+    function material(art: string, solid: boolean, passive: boolean) {
+      const key = [art, solid, passive].join("/");
+      const existing = materials.get(key);
+      if (existing) return existing;
+      const mat = new MeshLambertMaterial({ color: artColors[art] ?? 0xbfc8d1,
+        opacity: passive ? 0.28 : solid ? 1 : 0.24, transparent: passive || !solid, depthWrite: !passive && solid });
+      if (textures.has(art)) {
+        const map = maps.load("/structure-blocks/" + art + ".png", render);
+        map.colorSpace = SRGBColorSpace;
+        map.magFilter = map.minFilter = NearestFilter;
+        mat.map = map;
+        mat.color.set(0xffffff);
+        if (art.endsWith("controller")) mat.alphaTest = 0.2;
+      }
+      materials.set(key, mat);
+      return mat;
+    }
+    drawing.current = (cells, target) => {
+      for (const mesh of meshes) scene.remove(mesh);
+      meshes = cells.map((cell) => {
+        const surface = material(cell.art, cell.installed, !!cell.passive);
+        const mesh = new Mesh(box, surface);
+        mesh.position.set(cell.x, cell.y, cell.z);
+        mesh.userData.key = cell.passive ? "" : cell.key;
+        if (cell.front) {
+          const front = new Mesh(box, [hitBox, hitBox, hitBox, hitBox, hitBox, material(cell.front, cell.installed, !!cell.passive)]);
+          front.scale.setScalar(1.001);
+          mesh.add(front);
+        }
+        if (cell.shared || cell.key === target) {
+          const frame = new LineSegments(edges, cell.key === target ? outlines.selected : outlines.shared);
+          frame.scale.setScalar(1.006);
+          mesh.add(frame);
+        }
+        scene.add(mesh);
+        return mesh;
+      });
+      render();
+    };
+    const measure = () => {
+      const width = host.clientWidth, height = host.clientHeight;
+      if (!width || !height) return;
+      const aspect = width / height;
+      camera.left = -4 * aspect; camera.right = 4 * aspect; camera.top = 4; camera.bottom = -4;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+      render();
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(host);
+    controls.addEventListener("change", render);
+    const cursor = new Vector2();
+    const ray = new Raycaster();
+    let starting: { x: number; y: number; id: number } | undefined;
+    const down = (event: PointerEvent) => {
+      if (event.button === 0) starting = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    };
+    const cancel = () => { starting = undefined; };
+    const up = (event: PointerEvent) => {
+      const origin = starting;
+      cancel();
+      if (!origin || origin.id !== event.pointerId || Math.hypot(origin.x - event.clientX, origin.y - event.clientY) > 4) return;
+      const bounds = renderer.domElement.getBoundingClientRect();
+      cursor.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
+      ray.setFromCamera(cursor, camera);
+      const hit = ray.intersectObjects(meshes.filter(({ userData }) => userData.key), false)[0];
+      if (hit) click.current(hit.object.userData.key);
+    };
+    renderer.domElement.addEventListener("pointerdown", down);
+    renderer.domElement.addEventListener("pointerup", up);
+    renderer.domElement.addEventListener("pointercancel", cancel);
+    measure();
+    drawing.current(latest.current.blocks, latest.current.selected);
+    return () => {
+      active = false;
+      drawing.current = undefined;
+      resize.disconnect();
+      controls.dispose();
+      box.dispose();
+      edges.dispose();
+      hitBox.dispose();
+      grid.dispose();
+      Object.values(outlines).forEach((line) => line.dispose());
+      materials.forEach((mat) => { mat.map?.dispose(); mat.dispose(); });
+      renderer.dispose();
+      renderer.domElement.remove();
+      host.removeEventListener("structure-reset", reset);
+    };
+  }, []);
+  useEffect(() => drawing.current?.(blocks, selected), [blocks, selected]);
+
+  return <div className="structure-viewport">
+    <div ref={element} className="structure-viewport-canvas" aria-label="三维结构" />
+    {failed ? <p>三维视图不可用，可使用方块坐标列表搭建。</p> :
+      <button type="button" className="structure-reset-view" onClick={() => element.current?.dispatchEvent(new Event("structure-reset"))}>复位视角</button>}
+  </div>;
+}

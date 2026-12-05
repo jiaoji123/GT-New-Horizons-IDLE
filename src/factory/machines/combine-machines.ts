@@ -22,7 +22,7 @@ export function combineCandidates(
     const data = node.data;
     if (!data.machineRecipe || itemId !== data.machineItemId || data.awaitingDevice ||
       data.pendingConstruction || data.aePatterns?.installed || data.nonRecipe ||
-      data.powerDevice || data.debugPower) return;
+      data.powerDevice || data.debugPower || data.spatialBuild) return;
     const states = [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])];
     if (states.some(({ recipe }) => !recipeFitsMachine(recipe, itemId))) return;
     cards.push(node);

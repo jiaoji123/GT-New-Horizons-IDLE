@@ -21,6 +21,7 @@ import { VENDING_ITEM, validVendingSlots } from "../machines/vending/vending";
 import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-rack";
 import { CASTING_BASIN_NAME, DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
+import { validSpatialBuild } from "../machines/construction/spatial";
 import { isMachineRecipeState } from "../machines/machine-recipes";
 import { portId, validWire, type Wire } from "../wires/model";
 import { isVeinState } from "../resource-cards/veins/vein-core";
@@ -252,6 +253,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
           typeof n.data?.title === "string" && validProductionMeter(n.productionMeter) &&
           ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest") || validMachinePayments(n.data.paidDevices)) &&
           (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
+          (n.type !== "machine" || n.data.spatialBuild === undefined || validSpatialBuild(n.data.spatialBuild, n.data.machineItemId)) &&
           (n.type === "annotation" ? validAnnotation(n.data.annotation, n.id)
             : n.type === "group-frame" ? validColorTag(n.data.color) && typeof n.data.collapsed === "boolean" &&
               Number.isFinite(n.data.width) && n.data.width >= groupMinimum.width &&
