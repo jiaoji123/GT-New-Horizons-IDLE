@@ -49,10 +49,38 @@ import type { LookupHandlers } from "./LookupRow";
 import { findLootTabs, isLootMap, lootPageSize, LootResults } from "./LootResults";
 import { findToolMaterials, TOOL_MATERIAL_MAP, toolMaterialTab } from "../tinkers/tool-materials";
 import { ToolMaterialResults } from "./ToolMaterialResults";
+import { CAULDRON_ITEM } from "../../factory/containers/cauldron/cauldron";
 import "./recipes.css";
 const EMPTY: RecipeAnswer = { recipes: [], total: 0, map: "", maps: [], catalysts: [] };
 const mapNames: Readonly<Record<string, string>> = recipeMapNames;
 const mapLabel = (id: string) => mapNames[id] ?? id;
+const cauldronTabIcon: IndexedResource = {
+  id: CAULDRON_ITEM, kind: "item", recipeCount: 0,
+  iconPath: "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cauldron-b46acbed7017.png",
+};
+
+function RecipeMapTab({ map, active, onSelect }: {
+  map: RecipeAnswer["maps"][number]; active: boolean; onSelect: () => void;
+}) {
+  const [hover, setHover] = useState<{ x: number; y: number }>();
+  const label = mapLabel(map.id);
+  const generators = map.id === "Generators";
+  const icon = map.id === "Cauldron" ? cauldronTabIcon : map.icon;
+  const trackPointer = (event: { clientX: number; clientY: number }) =>
+    setHover({ x: event.clientX, y: event.clientY });
+  return (
+    <button type="button" className="nrw-tab" role="tab" aria-selected={active}
+      aria-label={`${label} (${map.count})`} onClick={onSelect}
+      onPointerEnter={trackPointer} onPointerMove={trackPointer}
+      onPointerLeave={() => setHover(undefined)} onPointerCancel={() => setHover(undefined)}>
+      <span className="nrw-tab-art">
+        {generators ? <PixelBolt className="nrw-tab-bolt" /> : icon
+          ? <ResourceArt resource={icon} /> : label.slice(0, 2)}
+      </span>
+      {hover && <McFloatingTip {...hover} lines={itemTipLines({ name: label, id: generators ? "" : icon?.id ?? "" })} />}
+    </button>
+  );
+}
 const cache = new Map<string, RecipeAnswer>();
 /**
  * Warms the next page after the current one has painted, so paging forward in the browser never waits on the server.
@@ -762,25 +790,8 @@ function BrowserWindow() {
           )}
           <div ref={tabsRef} className="nrw-tab-run" role="tablist">
             {visibleTabs.map((map) => (
-              <button
-                className="nrw-tab"
-                role="tab"
-                aria-selected={map.id === activeMap}
-                aria-label={`${mapLabel(map.id)} (${map.count})`}
-                title={`${mapLabel(map.id)} (${map.count})`}
-                key={map.id}
-                onClick={() => patchBrowserQuery({ map: map.id })}
-              >
-                <span className="nrw-tab-art">
-                  {map.id === "Generators" ? (
-                    <PixelBolt className="nrw-tab-bolt" />
-                  ) : map.icon ? (
-                    <ResourceArt resource={map.icon} />
-                  ) : (
-                    mapLabel(map.id).slice(0, 2)
-                  )}
-                </span>
-              </button>
+              <RecipeMapTab key={map.id} map={map} active={map.id === activeMap}
+                onSelect={() => patchBrowserQuery({ map: map.id })} />
             ))}
           </div>
           {tabPageCount > 1 && (
