@@ -12,6 +12,7 @@ import { openHeldLootBag, takeAllLootPrizes, takeLootPrize, takeSelectedLoot, ty
 import { craftedItemKey } from "../items/fortune";
 import { craftFromStation } from "../recipes/station/station";
 import { clickBreedingPlot, debugCropSeed, discardBreedingSeeds, fillBreedingPlots, reclaimBreedingPlots, resizeBreedingField, tillBreedingField } from "../factory/agriculture/breeding/core";
+import { harvestBreedingCard } from "../factory/agriculture/breeding/field-harvest";
 import { cropFieldLocked, cropLinkAllowed, cropManagerDevice, createCropManager, isCropFieldWire, retierCropManager, setCropSupply, toggleCropManager } from "../factory/agriculture/breeding/crop-manager";
 import { createPlant } from "../factory/agriculture/plant-core";
 import { INDUSTRIAL_FARM_ITEM, INDUSTRIAL_FARM_NAME, createIndustrialFarm, editIndustrialFarm } from "../factory/agriculture/breeding/industrial-farm";
@@ -234,6 +235,15 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const breeding = discardBreedingSeeds(node.data.breeding, command.indexes);
       if (!breeding) break;
       return replace({ ...node, data: { ...node.data, breeding } });
+    }
+    case "breeding-harvest": {
+      const node = find(command.id);
+      if (!node || cropFieldLocked(node.id, board.edges, find)) break;
+      const result = harvestBreedingCard(node, bag, board.nodes.length);
+      if (typeof result === "string") throw new Error(result);
+      if (!result) break;
+      const updated = replace(result.node, result.inventory);
+      return result.drop ? { ...updated, nodes: [...updated.nodes, result.drop] } : updated;
     }
     case "breeding-till":
     case "breeding-resize": {

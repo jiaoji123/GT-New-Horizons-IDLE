@@ -28,6 +28,7 @@ export type LanCommand =
   | { type: "breeding-resize"; id: string; width: number; height: number }
   | { type: "breeding-collapse"; id: string; collapsed: boolean }
   | { type: "breeding-till"; id: string }
+  | { type: "breeding-harvest"; id: string }
   | { type: "breeding-discard"; id: string; indexes: number[] }
   | { type: "crop-manager-toggle"; id: string }
   | { type: "industrial-farm"; id: string; edit: FarmAction }

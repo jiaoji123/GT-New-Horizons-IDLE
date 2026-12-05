@@ -76,10 +76,10 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
   for (const node of nodes) {
     const items = node.type === "machine" ? machineRefunds(node.data)
       : node.type === "plant" || node.type === "water" || node.type === "chest" ? recorded(node.data.paidDevices) : [];
-    if (node.type === "vein" && node.data.vein.binding) {
-      const { binding, buffer, miner } = node.data.vein;
+    if (node.type === "vein" && (node.data.vein.binding || node.data.vein.detachedOres)) {
+      const { binding, detachedOres, buffer, miner } = node.data.vein;
       if (miner) items.push({ resource: miner.resource, count: 1 });
-      for (const ore of binding.ores) {
+      for (const ore of binding?.ores ?? detachedOres ?? []) {
         const count = buffer[ore.id];
         if (count) items.push({ resource: { ...resourceFor(ore.id), displayName: ore.name }, count });
       }

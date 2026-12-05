@@ -15,7 +15,7 @@ import { LookupRow, type LookupHandlers } from "../../../recipes/browser/LookupR
 import { ModPick } from "../../../items/chrome/ModPick";
 import { initialAmounts } from "./definitions";
 import { boundMining } from "./bound-vein";
-import { veinStateDefinition, extractVein, remainingTotal, availableOutput, canMine, type VeinState } from "./vein-core";
+import { veinStateDefinition, extractVein, remainingTotal, availableOutput, canMine, hasVeinOre, selectedVeinOre, type VeinState } from "./vein-core";
 import "../../../original/clean/clean.css";
 import "./vein.css";
 export type VeinNode = Node<{ title: string; vein: VeinState }, "vein">;
@@ -80,10 +80,11 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
     setUpgradeMessage(`已安装 ${upgrade.label} 设备，消耗1台`);
   };
   const updateInternals = useUpdateNodeInternals();
+  const definition = useMemo(() => veinStateDefinition(data.vein), [data.vein.definitionId, data.vein.binding, data.vein.detachedOres]);
+  const outputPorts = definition.ores.filter((ore) => hasVeinOre(data.vein, ore.id)).map((ore) => ore.id).join("|");
   useLayoutEffect(() => {
     updateInternals(id);
-  }, [id, data.vein.outputId, data.vein.expanded, data.vein.miner?.resource.id, updateInternals]);
-  const definition = useMemo(() => veinStateDefinition(data.vein), [data.vein.definitionId, data.vein.binding]);
+  }, [id, outputPorts, data.vein.outputId, data.vein.expanded, data.vein.miner?.resource.id, updateInternals]);
   const initial = initialAmounts(definition);
   const [pictures, setPictures] = useState<Record<string, IndexedResource>>({});
   useEffect(() => {
@@ -113,6 +114,8 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
     );
   };
   const vein = data.vein,
+    availableOres = definition.ores.filter((ore) => hasVeinOre(vein, ore.id)),
+    outputId = selectedVeinOre(vein),
     total = remainingTotal(vein),
     cover = resource(
       vein.remaining[vein.coverId] > 0
@@ -194,11 +197,11 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
       <div className="cc-rail" data-side="output">
         <div className="vein-filter nodrag nowheel">
           <ModPick
-            value={vein.outputId || "all"}
+            value={outputId || "all"}
             label="选择输出矿物"
             options={[
               { value: "all", label: "全部矿石（随机）" },
-              ...definition.ores.map((ore) => ({
+              ...availableOres.map((ore) => ({
                 value: ore.id,
                 label: resourceLabel(resource(ore.id)),
               })),
@@ -209,8 +212,8 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
             }
           />
         </div>
-        {definition.ores
-          .filter((ore) => !vein.outputId || vein.outputId === ore.id)
+        {availableOres
+          .filter((ore) => !outputId || outputId === ore.id)
           .map((ore) => (
             <div className="nodrag" key={ore.id}>
               <LookupRow
@@ -307,7 +310,7 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
             {definition.label}
             <span>总量 {definition.total.toLocaleString()}</span>
           </div>
-          {definition.ores.map((ore) => (
+          {definition.ores.filter((ore) => vein.remaining[ore.id] > 0).map((ore) => (
             <button
               className="vein-detail-row"
               key={ore.id}

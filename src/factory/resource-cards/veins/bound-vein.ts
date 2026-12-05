@@ -105,9 +105,19 @@ export function boundMining(initial?: Expedition) {
   };
 }
 
-export function pruneBoundVeins<T extends Pick<BoardSave, "nodes" | "edges">>(board: T, worldId?: string): T {
-  const removed = new Set(board.nodes.flatMap((node) =>
-    node.type === "vein" && node.data.vein.binding && node.data.vein.binding.worldId !== worldId ? [node.id] : []));
-  return removed.size ? { ...board, nodes: board.nodes.filter((node) => !removed.has(node.id)),
+export function pruneBoundVeins<T extends Pick<BoardSave, "nodes" | "edges">>(board: T, worldId?: string, previous?: Expedition): T {
+  const removed = new Set<string>();
+  let detached = false;
+  const nodes = board.nodes.flatMap((node): typeof board.nodes => {
+    if (node.type !== "vein") return [node];
+    const { binding, miner } = node.data.vein;
+    if (!binding || binding.worldId === worldId) return [node];
+    if (!miner) { removed.add(node.id); return []; }
+    const vein = previous && previous.miningId === binding.worldId
+      ? refresh(node.data.vein, previous, sources(previous, binding)) : node.data.vein;
+    detached = true;
+    return [{ ...node, data: { ...node.data, vein: { ...vein, binding: undefined, detachedOres: binding.ores } } }];
+  });
+  return removed.size || detached ? { ...board, nodes,
     edges: board.edges?.filter((edge) => !removed.has(edge.source) && !removed.has(edge.target)) } : board;
 }

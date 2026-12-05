@@ -208,7 +208,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     }
     const fresh = newExpedition(seed, multipliers);
     onResetMining?.(fresh.miningId);
-    updateBackgroundFactories((plan) => pruneBoundVeins(plan.board, fresh.miningId));
+    const previous = getInventory().expedition;
+    updateBackgroundFactories((plan) => pruneBoundVeins(plan.board, fresh.miningId, previous));
     setInventory((bag) => ({ ...bag, exploration: undefined,
       expedition: { ...fresh, gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
     setSelected(origin);
@@ -587,7 +588,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       count: 1, pool: [], meteoriteAction: action, structureInstance: instance,
     });
   };
-  const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected) : [];
+  const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected).filter((ore) => ore.remaining > 0) : [];
 
   const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks")
     ? chunkGatherables(world, selected, detailTab)

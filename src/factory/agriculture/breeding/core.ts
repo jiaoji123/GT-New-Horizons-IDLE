@@ -49,7 +49,11 @@ const placedSoil = (plot: Plot) => plot.soilBlock ?? (plot.soil ? legacySoil : u
 const tillableDirt = ["minecraft:dirt", "minecraft:dirt@1", "chisel:dirt@32767"];
 const isTillableDirt = (id: string) => id === "minecraft:dirt@32767" ||
   matchingBlock(tillableDirt, id);
-const canTill = (plot: Plot) => !plot.tilled && plot.soil && isTillableDirt(placedSoil(plot)!.id);
+function canTill(plot: Plot) {
+  if (plot.tilled || !plot.soil || !isTillableDirt(placedSoil(plot)!.id)) return false;
+  const ground = plot.seed && cropGround.get(cropOf(plot.seed));
+  return !ground || matchingBlock(ground.soils, farmland.id);
+}
 export function tillBreedingField(field: BreedingField) {
   if (!field.plots.some(canTill)) return;
   return { ...field, plots: field.plots.map((plot) => canTill(plot) ? { ...plot, tilled: true } : plot) };
@@ -62,6 +66,33 @@ export function plotSoil(plot: Plot, forRemoval = false) {
   if (!soil || soil.iconPath) return soil;
   const file = soilIcons.get(soilId(soil.id));
   return file ? { ...soil, iconPath: itemArt(file) } : soil;
+}
+
+export function harvestBreedingField(field: BreedingField, inventory: Inventory) {
+  if (!field.plots.some((plot) => plot.seed?.age === 1)) return;
+  let rng = field.rng;
+  let slots = inventory.slots;
+  let overflow: Inventory["slots"] = [];
+  const random = () => {
+    rng = nextBreedingRandom(rng);
+    return rng / 0x100000000;
+  };
+  const plots = field.plots.map((plot): Plot => {
+    const seed = plot.seed;
+    if (seed?.age !== 1) return plot;
+    for (const reward of rollCropHarvest(cropSpeciesId(seed), seed.stats[1], random)) {
+      const result = putInto(slots, reward);
+      slots = result.slots;
+      if (result.rest) {
+        const needed = Math.ceil(result.rest.count / 64);
+        const reserved = [...overflow, ...Array<null>(needed).fill(null)];
+        overflow = putInto(reserved, result.rest).slots.filter(Boolean);
+      }
+    }
+    return { ...plot, sticks: 1, seed: { ...seed, age: 0 } };
+  });
+  return { field: { ...field, plots, rng }, inventory: { ...inventory, slots },
+    overflow: overflow.filter((stack): stack is Stack => stack !== null) };
 }
 const newPlot = (): Plot => ({ soil: false, sticks: 0, fertilizer: 0 });
 const nextBreedingRandom = (rng: number) => (Math.imul(rng, 1664525) + 1013904223) >>> 0;

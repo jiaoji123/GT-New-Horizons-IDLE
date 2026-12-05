@@ -1,7 +1,10 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { flushSync } from "react-dom";
 import { Handle, Position, useReactFlow, useStore, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
+import { WorldNodeAccess } from "../../board/world-nodes";
+import { harvestBreedingCard } from "./field-harvest";
 import type { BoardNode } from "../../board/node-types";
 import type { Wire } from "../../wires/model";
 import { CROP_FIELD_TARGET, cropFieldLocked } from "./crop-manager";
@@ -27,7 +30,9 @@ export function BreedingCard({ id, data, selected }: NodeProps<PlantNode>) {
   const field = data.breeding!;
   const { width, height } = breedingDimensions(field);
   const guest = useContext(LanGuestActions);
-  const { getNode, getEdges, updateNodeData } = useReactFlow<BoardNode, Wire>();
+  const { getNode, getNodes, getEdges, setNodes, updateNodeData } = useReactFlow<BoardNode, Wire>();
+  const world = useContext(WorldNodeAccess);
+  const [harvestError, setHarvestError] = useState<string>();
   const locked = useStore((state) => cropFieldLocked(id, state.edges as Wire[],
     (key) => state.nodeLookup.get(key)?.internals.userNode as BoardNode | undefined));
   const updateInternals = useUpdateNodeInternals();
@@ -228,6 +233,21 @@ export function BreedingCard({ id, data, selected }: NodeProps<PlantNode>) {
         title="删除种子：在作物层单击或按住左键拖动" aria-pressed={discarding} disabled={locked || !expanded || layer !== "crop"}
         onClick={() => setTrashEnabled((enabled) => !enabled)} />
       <CardTitle id={id}>{data.title}{locked ? " · 管理中" : ""}</CardTitle>
+      {expanded && <button type="button" className="cc-key nodrag breeding-harvest" data-glyph="harvest"
+        aria-label="一键收获" title={harvestError ?? "一键收获成熟作物"} disabled={locked || !field.plots.some((plot) => plot.seed?.age === 1)}
+        onClick={() => {
+          if (cropFieldLocked(id, getEdges(), getNode)) return;
+          if (guest) { guest({ type: "breeding-harvest", id }); return; }
+          const result = harvestBreedingCard(getNode(id), getInventory(), world?.read().length ?? getNodes().length);
+          if (typeof result === "string") { setHarvestError(result); return; }
+          if (!result) return;
+          setHarvestError(undefined);
+          flushSync(() => {
+            setNodes((nodes) => nodes.flatMap((node) => node.id === id
+              ? result.drop ? [result.node, result.drop] : [result.node] : [node]));
+            setInventory(result.inventory);
+          });
+        }} />}
       {expanded && <button type="button" className="cc-key nodrag breeding-toggle"
         aria-label={`${layerNames[layer]}，左键下一层，右键上一层`} title={`${layerNames[layer]}，左键下一层，右键上一层`}
         onClick={() => {

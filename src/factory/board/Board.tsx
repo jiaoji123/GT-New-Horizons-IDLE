@@ -1569,7 +1569,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         exploration={!guest && !room ? <ExplorationButton key={saveId} canvasNodes={nodes}
           onResetMining={(worldId) => {
             const snapshot = readWorld();
-            const next = pruneBoundVeins(snapshot, worldId);
+            const next = pruneBoundVeins(snapshot, worldId, getInventory().expedition);
             if (next !== snapshot) { setNodes(next.nodes); setEdges(next.edges ?? []); }
           }}
           onPlaceStructureChest={(itemId, slots, title) => {

@@ -7,6 +7,7 @@ export const VEIN_SLOT_CAPACITY = 64;
 export interface VeinState {
   definitionId: string;
   binding?: VeinBinding;
+  detachedOres?: VeinBinding["ores"];
   remaining: Record<string, number>;
   buffer: Record<string, number>;
   outputId: string | null;
@@ -25,22 +26,27 @@ export function createVein(definitionId = IRON_VEIN.id): VeinState {
     expanded: false,
   };
 }
-export const veinStateDefinition = (vein: VeinState) => vein.binding ? {
-  id: vein.definitionId,
-  label: "探索矿脉",
-  coverId: vein.coverId,
-  total: vein.binding.ores.reduce((sum, ore) => sum + ore.weight, 0),
-  ores: vein.binding.ores,
-} : veinDefinition(vein.definitionId);
+export const veinStateDefinition = (vein: VeinState) => {
+  const ores = vein.binding?.ores ?? vein.detachedOres;
+  return ores ? {
+    id: vein.definitionId,
+    label: "探索矿脉",
+    coverId: vein.coverId,
+    total: ores.reduce((sum, ore) => sum + ore.weight, 0),
+    ores,
+  } : veinDefinition(vein.definitionId);
+};
 
+export const hasVeinOre = (vein: VeinState, id: string) => vein.remaining[id] > 0 || vein.buffer[id] > 0;
+export const selectedVeinOre = (vein: VeinState) => vein.outputId && hasVeinOre(vein, vein.outputId) ? vein.outputId : null;
 export const remainingTotal = (vein: VeinState) =>
   veinStateDefinition(vein).ores.reduce((sum, ore) => sum + vein.remaining[ore.id], 0);
 export const availableOutput = (vein: VeinState) =>
-  vein.outputId ? vein.remaining[vein.outputId] : remainingTotal(vein);
+  selectedVeinOre(vein) ? vein.remaining[vein.outputId!] : remainingTotal(vein);
 export const canMine = (vein: VeinState) =>
   veinStateDefinition(vein).ores.some(
     (ore) =>
-      (!vein.outputId || vein.outputId === ore.id) &&
+      (!selectedVeinOre(vein) || vein.outputId === ore.id) &&
       vein.remaining[ore.id] > 0 &&
       vein.buffer[ore.id] < VEIN_SLOT_CAPACITY,
   );
@@ -52,7 +58,7 @@ export function extractVein(
   if (!Number.isFinite(roll) || roll < 0 || roll >= 1) throw new Error("随机数需要在0到1之间");
   const ores = veinStateDefinition(vein).ores.filter(
     (ore) =>
-      (!vein.outputId || vein.outputId === ore.id) &&
+      (!selectedVeinOre(vein) || vein.outputId === ore.id) &&
       vein.remaining[ore.id] > 0 &&
       vein.buffer[ore.id] < VEIN_SLOT_CAPACITY,
   );
@@ -91,15 +97,19 @@ export function isVeinState(value: unknown): value is VeinState {
   if (!value || typeof value !== "object") return false;
   const v = value as VeinState;
   const binding = v.binding;
+  const ores = binding?.ores ?? v.detachedOres;
   if (binding !== undefined) {
     if (!binding || v.definitionId !== "exploration" || typeof binding.worldId !== "string" ||
       !/^[a-f0-9-]{36}$/i.test(binding.worldId) || !validChunk(binding.center) ||
-      ![1, 3, 5, 7, 9, 13, 19].includes(binding.range) ||
-      !Array.isArray(binding.ores) || !binding.ores.length || binding.ores.length > 512 ||
-      !binding.ores.every((ore) => ore && typeof ore.id === "string" && ore.id.includes(":") &&
-        typeof ore.name === "string" && Number.isSafeInteger(ore.weight) && ore.weight > 0) ||
-      new Set(binding.ores.map((ore) => ore.id)).size !== binding.ores.length) return false;
+      ![1, 3, 5, 7, 9, 13, 19].includes(binding.range) || v.detachedOres !== undefined) return false;
+  } else if (v.detachedOres !== undefined) {
+    if (v.definitionId !== "exploration" || !v.miner) return false;
   } else if (typeof v.definitionId !== "string" || !hasVeinDefinition(v.definitionId)) return false;
+  if ((binding || v.detachedOres !== undefined) &&
+      (!Array.isArray(ores) || !ores.length || ores.length > 512 ||
+       !ores.every((ore) => ore && typeof ore.id === "string" && ore.id.includes(":") &&
+         typeof ore.name === "string" && Number.isSafeInteger(ore.weight) && ore.weight > 0) ||
+       new Set(ores.map((ore) => ore.id)).size !== ores.length)) return false;
   const definition = veinStateDefinition(v),
     initial = initialAmounts(definition),
     ids = definition.ores.map((ore) => ore.id);
@@ -140,7 +150,7 @@ export function isVeinState(value: unknown): value is VeinState {
       v.remaining[id] <= initial[id] &&
       Number.isSafeInteger(v.buffer[id]) &&
       v.buffer[id] >= 0 &&
-      v.buffer[id] <= (binding ? VEIN_SLOT_CAPACITY : initial[id] - v.remaining[id]),
+      v.buffer[id] <= (ores ? VEIN_SLOT_CAPACITY : initial[id] - v.remaining[id]),
   );
 }
 
