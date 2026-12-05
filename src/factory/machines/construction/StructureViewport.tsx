@@ -69,7 +69,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       const mat = new MeshLambertMaterial({ color: artColors[art] ?? 0xbfc8d1,
         opacity: passive ? 0.28 : solid ? 1 : 0.24, transparent: passive || !solid, depthWrite: !passive && solid });
       const overlay = art.endsWith("controller") || art.startsWith("hatch-");
-      if (textures.has(art) || overlay) {
+      if (textures.has(art) || art.startsWith("coil-") || overlay) {
         const map = maps.load("/structure-blocks/" + art + ".png", render);
         map.colorSpace = SRGBColorSpace;
         map.magFilter = map.minFilter = NearestFilter;

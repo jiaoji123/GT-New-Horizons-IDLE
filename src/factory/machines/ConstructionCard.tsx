@@ -3,20 +3,14 @@ import { ModPick } from "../../items/chrome/ModPick";
 import { moltenCapacity, smelteryChoices, smelteryComponentLimit, smelteryKind, smelteryLayout, slotCount } from "../smeltery/model";
 import { railcraftFirebox, railcraftLayout, RAILCRAFT_BOILER_SIZES, RAILCRAFT_PRESSURES } from "../power/railcraft-structure";
 import { useDebugMode } from "../board/debug-mode";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
-import { ResourceArt } from "../../items/ResourceArt";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
 import { OPEN_SPATIAL_CONSTRUCTION, structureCells, supportsSpatialBuild } from "./construction/spatial";
-import { resourceLabel } from "../../items/types";
-import { McFloatingTip, itemTipLines } from "../../items/nei/McTip";
-import { openRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/browser-state";
-import { isEditableKeyboardTarget } from "../../original/keyboard";
-import { isWiringConnection } from "../../original/connection-drag";
 import {
   constructionParts,
   constructionStock,
@@ -27,102 +21,8 @@ import type { MachineNode } from "./MachineCard";
 import type { BoardNode } from "../board/node-types";
 import { WATER_TANK_ART, WATER_TANK_WALL_ITEM } from "../resource-cards/water/water-core";
 import { useMachinePicture } from "./useMachinePicture";
+import { ConstructionPartRow } from "./construction/ConstructionPartRow";
 import "./construction/construction.css";
-
-function PartRow({
-  id,
-  label,
-  remaining,
-  owned,
-  options,
-  locked,
-  onSelect,
-}: {
-  id: string;
-  label: string;
-  remaining: number;
-  owned: number;
-  options?: ReadonlyArray<{ id: string; label: string }>;
-  locked: boolean;
-  onSelect: (id: string) => void;
-}) {
-  const resource = useMachinePicture(id);
-  const { open: browserOpen } = useRecipeBrowser();
-  const [hover, setHover] = useState<{ x: number; y: number }>();
-  const hovering = hover !== undefined;
-  useEffect(() => {
-    if (!hovering || browserOpen) return;
-    const browse = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
-      if (
-        (key !== "r" && key !== "u") ||
-        event.defaultPrevented ||
-        event.repeat ||
-        event.isComposing ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        isEditableKeyboardTarget(event.target) ||
-        isWiringConnection() ||
-        document.querySelector('[role="dialog"], [role="menu"]')
-      )
-        return;
-      event.preventDefault();
-      setHover(undefined);
-      openRecipeBrowser(
-        resource ?? { id, kind: "item", displayName: label, recipeCount: 0 },
-        key === "r" ? "recipes" : "uses",
-      );
-    };
-    window.addEventListener("keydown", browse);
-    return () => window.removeEventListener("keydown", browse);
-  }, [hovering, browserOpen, resource, id, label]);
-  const missing = Math.max(0, remaining - owned);
-  return (
-    <div className="construction-row" data-missing={missing ? "" : undefined}>
-      <span
-        className="construction-part-icon"
-        onPointerEnter={(event) => setHover({ x: event.clientX, y: event.clientY })}
-        onPointerMove={(event) => setHover({ x: event.clientX, y: event.clientY })}
-        onPointerLeave={() => setHover(undefined)}
-      >
-        {resource && <ResourceArt resource={resource} iconPixelSize={26} />}
-      </span>
-      <select
-        aria-label={`部件型号：${label}`}
-        value={id}
-        disabled={!options || locked}
-        title={!options ? "固定型号" : locked ? "已提交该部件，型号已锁定" : id}
-        onChange={(event) => onSelect(event.target.value)}
-      >
-        {options ? (
-          options.map((option) => (
-            <option value={option.id} key={option.id}>
-              {option.label}
-            </option>
-          ))
-        ) : (
-          <option value={id}>{resource ? resourceLabel(resource) : label}</option>
-        )}
-      </select>
-      <span>
-        {owned} / {remaining}
-      </span>
-      {hover && !browserOpen && (
-        <McFloatingTip
-          x={hover.x}
-          y={hover.y}
-          lines={itemTipLines({
-            name: resource ? resourceLabel(resource) : label,
-            id,
-            tooltip: resource?.tooltip,
-            extra: [id, "R 查看配方 · U 查看用途"],
-          })}
-        />
-      )}
-    </div>
-  );
-}
 
 export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>) {
   const guest = useContext(LanGuestActions);
@@ -218,7 +118,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
                 <span>背包 / 剩余需求</span>
               </div>
               {rows.map(({ key, part }) => (
-                <PartRow
+                <ConstructionPartRow
                   key={key}
                   {...part}
                   owned={constructionStock(inventory, part.id)}

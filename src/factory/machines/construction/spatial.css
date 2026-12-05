@@ -1,11 +1,12 @@
 .spatial-construction { width: min(850px, calc(96 * var(--ui-vw))); }
 .spatial-construction footer { display: flex; justify-content: flex-end; padding: 8px 12px; }
-.spatial-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 39%); gap: 12px; padding: 0 12px; }
+.spatial-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 47%); gap: 12px; padding: 0 12px; }
 .spatial-layout aside { display: grid; align-content: start; gap: 6px; }
 .spatial-parts { display: grid; gap: 3px; }
-.spatial-part { display: grid; grid-template-columns: minmax(0, 1fr) auto 48px auto; min-height: 27px; align-items: center; column-gap: 5px; }
-.spatial-part > span:first-child { overflow-wrap: anywhere; }
-.spatial-part > span:nth-child(2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spatial-part { display: grid; grid-template-columns: minmax(0, 1fr) 48px auto; min-height: 27px; align-items: center; column-gap: 5px; }
+.spatial-part-heading { display: flex; justify-content: space-between; padding-inline: 4px 100px; gap: 5px; }
+.spatial-part .construction-row > select { flex: 1; }
+.spatial-part .construction-row > span:last-child { font-variant-numeric: tabular-nums; }
 .spatial-quantity { display: flex; gap: 2px; }
 .spatial-quantity button { width: 23px; padding-inline: 0; }
 .spatial-sliders { display: grid; gap: 5px; margin-top: 6px; }
@@ -25,3 +26,6 @@
 .structure-reset-view { position: absolute; top: 6px; right: 6px; }
 .structure-fallback { position: absolute; inset: 32px 6px 6px; overflow: auto; }
 .spatial-construction [role="status"] { margin: 6px 12px; }
+@media (max-width: 720px) {
+  .spatial-layout { grid-template-columns: minmax(0, 1fr); }
+}
