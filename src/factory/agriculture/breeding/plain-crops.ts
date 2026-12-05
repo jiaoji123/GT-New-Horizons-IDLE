@@ -9,7 +9,7 @@ const sand = ["minecraft:sand", "minecraft:sand@1"];
 const nether = ["minecraft:netherrack"];
 const mushrooms = ["minecraft:mycelium", "minecraft:dirt@2"];
 const water = ["minecraft:water", "minecraft:water_bucket"];
-type Drop = readonly [id: string, count: number];
+type Drop = readonly [id: string, count: number | ((roll: number) => number)];
 type Crop = { seconds: number; soils: readonly string[]; drops: readonly Drop[] };
 const crops = new Map<string, Crop>();
 const register = (id: string, soils: readonly string[], seconds: number, ...drops: Drop[]) => {
@@ -42,7 +42,9 @@ for (const id of ["minecraft:brown_mushroom", "minecraft:red_mushroom"]) registe
 register("etfuturum:beetroot_seeds", farmland, 90, ["etfuturum:beetroot", 1], ["etfuturum:beetroot_seeds", 1]);
 register("etfuturum:sapling", dirt, 180, ["etfuturum:mangrove_log", 6]);
 register("etfuturum:sapling@1", dirt, 150, ["etfuturum:cherry_log", 6]);
-register("ic2:blockrubsapling", dirt, 150, ["ic2:blockrubwood", 5]);
+const rubberBonus = (roll: number) => roll < 0.15 ? 0 : roll < 0.85 ? 1 : 2;
+register("ic2:blockrubsapling", dirt, 150, ["ic2:blockrubwood", 5],
+  ["ic2:blockrubsapling", rubberBonus], ["ic2:itemharz", rubberBonus]);
 register("thaumcraft:blockcustomplant", dirt, 210, ["thaumcraft:blockmagicallog", 12]);
 register("thaumcraft:blockcustomplant@1", dirt, 210, ["thaumcraft:blockmagicallog@1", 10]);
 
@@ -79,9 +81,12 @@ for (const { id, seconds, output, count, tree } of pam)
   register(id, tree ? dirt : farmland, seconds, [id === "harvestcraft:pammaplesapling" ? "harvestcraft:maplesyrupitem" : output, count]);
 
 const plainSoils = new Set([...crops.values()].flatMap((crop) => [...crop.soils]));
-export function plainCropDrops(id: string): Stack[] {
-  return (plainCrop(id)?.drops ?? []).map(([id, count]) => ({
-    count, resource: cropProduct(id) ?? { id, kind: "item", recipeCount: 0,
+export function plainCropDrops(id: string, random: () => number): Stack[] {
+  return (plainCrop(id)?.drops ?? []).flatMap(([id, quantity]) => {
+    const count = typeof quantity === "number" ? quantity : quantity(random());
+    if (count === 0) return [];
+    return [{ count, resource: cropProduct(id) ?? { id, kind: "item", recipeCount: 0,
       translatedName: chineseResourceName({ id, kind: "item" }) ?? (id === "etfuturum:mangrove_log" ? "红树原木" : undefined) },
-  }));
+    }];
+  });
 }

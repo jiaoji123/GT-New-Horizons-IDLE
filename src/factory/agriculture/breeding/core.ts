@@ -106,7 +106,7 @@ const newPlot = (): Plot => ({ soil: false, sticks: 0, fertilizer: 0 });
 const nextBreedingRandom = (rng: number) => (Math.imul(rng, 1664525) + 1013904223) >>> 0;
 
 function seedDrops(seed: Seed, random: () => number) {
-  return seed.plain ? plainCropDrops(seed.plain.id) : rollCropHarvest(cropSpeciesId(seed), seed.stats[1], random);
+  return seed.plain ? plainCropDrops(seed.plain.id, random) : rollCropHarvest(cropSpeciesId(seed), seed.stats[1], random);
 }
 
 /** Dark oak uses non-overlapping 2×2 footprints, found in row order. */
