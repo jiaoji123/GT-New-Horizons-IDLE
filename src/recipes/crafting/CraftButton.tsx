@@ -48,20 +48,25 @@ export function CraftButton({ recipe, station }: { recipe: Recipe; station?: str
       <button
         type="button"
         className="craft-button"
-        title={tinkers ? "需要背包里的匠魂工作站，产物放入背包" : station ? "使用背包和相连箱子的材料，产物放入背包" : "使用背包材料按目标数量合成，产物放入背包"}
+        title={tinkers ? "需要背包里的匠魂工作站，产物放入背包" : station
+          ? "使用背包和相连箱子的材料 · Shift + 左键只用背包材料尽量合成"
+          : "按目标数量合成 · Shift + 左键使用背包材料尽量合成"}
         onPointerDown={(event) => event.stopPropagation()}
         onDoubleClick={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
-          const target = /^\d+$/.test(quantity.trim()) ? Number(quantity) : 0;
-          if (!Number.isSafeInteger(target) || target < 1) {
+          const target = event.shiftKey && !tinkers ? "all" : /^\d+$/.test(quantity.trim()) ? Number(quantity) : 0;
+          if (target !== "all" && (!Number.isSafeInteger(target) || target < 1)) {
             setMessage("请输入正整数作为目标数量");
             return;
           }
           if (guest) {
             guest({ type: "craft", recipeId: recipe.id, target, station }, (accepted, inventory) => {
-              if (accepted && inventory) setMessage(craftSuccessMessage(recipe, craftedAmount(recipe, target), inventory.slots));
+              if (accepted && inventory) {
+                const count = target === "all" ? undefined : craftedAmount(recipe, target);
+                setMessage(craftSuccessMessage(recipe, count, inventory.slots));
+              }
             });
             return;
           }
@@ -80,7 +85,7 @@ export function CraftButton({ recipe, station }: { recipe: Recipe; station?: str
             }
             setInventory(result.inventory);
             const output = recipe.outputs[0];
-            recordQuestCraft(craftedItemKey(output), craftedAmount(recipe, target));
+            recordQuestCraft(craftedItemKey(output), result.count);
           }
         }}
       >

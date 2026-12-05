@@ -68,7 +68,7 @@ import { CHEST_PORT, isAccessWire, isPatternChestWire, normalizeConnection, port
 import { CHESTS, chestById, chestForItem } from "../factory/containers/chests/chests";
 import { bufferCountAfterDeposit, bufferInputRoom, chestLevel } from "../factory/wires/buffer-upgrades";
 import { gestureChestSlots, settleChestHand, transferChestSlot } from "../factory/containers/chests/chest-transfer";
-import { craftedAmount, hasWorkbenchMaterialCost } from "../recipes/crafting/craft";
+import { hasWorkbenchMaterialCost } from "../recipes/crafting/craft";
 import { batteryCharge, SMALL_LITHIUM_BATTERY } from "../factory/energy/battery-data";
 import { transferPowerSlot } from "../factory/energy/power-transfer";
 import { readBook } from "../quests/book-data";
@@ -761,7 +761,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const result = craftFromStation(data.recipe, bag, command.target, command.station, board.nodes, board.edges);
       if (!result.ok) throw new Error(result.message);
       const output = data.recipe.outputs[0];
-      return { ...board, nodes: result.nodes, inventory: result.inventory, quests: addQuestCraft(board.quests, craftedItemKey(output), craftedAmount(data.recipe, command.target ?? 1)) };
+      return { ...board, nodes: result.nodes, inventory: result.inventory, quests: addQuestCraft(board.quests, craftedItemKey(output), result.count) };
     }
     case "construction": {
       const node = find(command.id);

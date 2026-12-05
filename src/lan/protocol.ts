@@ -70,7 +70,7 @@ export type LanCommand =
   | { type: "furnace-fuel"; id: string; fuelId: string }
   | { type: "slot"; id: string; side: "inputs" | "outputs" | "fuel"; key: string; right: boolean }
   | { type: "recipe"; id: string; recipeId: string; pendingWire?: PendingRecipeWire }
-  | { type: "craft"; recipeId: string; target?: number; station?: string }
+  | { type: "craft"; recipeId: string; target?: number | "all"; station?: string }
   | { type: "vending-slot"; id: string; area: import("../factory/machines/vending/vending").VendingArea; indices: number[]; mode: "click" | "shift" | "drag" | "gather" | "collect-output"; right: boolean }
   | { type: "vending-deposit"; id: string; slot: number }
   | { type: "vending-withdraw"; id: string; currency?: string }

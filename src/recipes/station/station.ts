@@ -3,15 +3,16 @@ import { isCraftingStation } from "../../factory/machines/machine-recipes";
 import type { Inventory } from "../../inventory/model";
 import type { Recipe } from "../types";
 import { isCraftingStationWire, wireStillFits, type Wire } from "../../factory/wires/model";
-import { craftTarget } from "../crafting/craft";
+import { craftTarget, type CraftTarget } from "../crafting/craft";
 
-export function craftFromStation(recipe: Recipe, inventory: Inventory, target: number | undefined,
+export function craftFromStation(recipe: Recipe, inventory: Inventory, target: CraftTarget | undefined,
   stationId: string | undefined, nodes: BoardNode[], edges: Wire[]) {
   if (stationId === undefined) return { ...craftTarget(recipe, inventory, target), nodes };
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const station = byId.get(stationId);
   if (station?.type !== "machine" || !isCraftingStation(station.data.machineItemId))
-    return { ok: false, inventory, nodes, message: "合成站已移除" };
+    return { ok: false as const, inventory, nodes, message: "合成站已移除" };
+  if (target === "all") return { ...craftTarget(recipe, inventory, target), nodes };
 
   const ids = new Set(edges.filter((edge) => edge.target === stationId &&
     isCraftingStationWire(edge) && wireStillFits(edge, (id) => byId.get(id))).map((edge) => edge.source));
