@@ -45,18 +45,6 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
         }
         ctx.fillStyle = color;
         ctx.fillRect(px, py, step, step);
-        const state = world.chunks[key];
-        if (state && step >= 16 && Math.max(Math.abs(x - world.position.x), Math.abs(z - world.position.z)) <= MAP_MARKER_RADIUS) {
-          let threat = threats.get(key);
-          if (!threat || threat.state !== state) {
-            threat = { state, active: chunkMonsters(world, chunk).length > 0 };
-            threats.set(key, threat);
-          }
-          if (threat.active) {
-            ctx.fillStyle = "#ff3434";
-            ctx.fillRect(px + step - 7, py + 3, 4, 4);
-          }
-        }
       }
     }
   }
@@ -74,6 +62,29 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
   ctx.lineWidth = 1 / ratio;
   ctx.strokeStyle = "#aeb8bd45";
   ctx.stroke();
+
+  if (step >= 16) {
+    const { x: centerX, z: centerZ } = world.position;
+    const radius = MAP_MARKER_RADIUS;
+    for (let z = Math.max(z0, centerZ - radius); z < Math.min(z1, centerZ + radius + 1); z++) {
+      for (let x = Math.max(x0, centerX - radius); x < Math.min(x1, centerX + radius + 1); x++) {
+        const chunk = { x, z };
+        if (!validChunk(chunk)) continue;
+        const key = chunkKey(chunk);
+        const state = world.chunks[key];
+        let threat = threats.get(key);
+        if (!threat || threat.state !== state) {
+          threat = { state, active: chunkMonsters(world, chunk).length > 0 };
+          if (threats.size >= 4096) threats.clear();
+          threats.set(key, threat);
+        }
+        if (threat.active) {
+          ctx.fillStyle = "#ff3434";
+          ctx.fillRect(left + (x + 1) * step - 7, top + z * step + 3, 4, 4);
+        }
+      }
+    }
+  }
 
   if (step >= 16) for (const { chunk, all } of oreMarkers) {
     if (chunk.x < x0 || chunk.x >= x1 || chunk.z < z0 || chunk.z >= z1) continue;
