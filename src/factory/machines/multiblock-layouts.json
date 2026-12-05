@@ -1,4 +1,14 @@
 {
+  "gregtech:gt.blockmachines@140": {
+    "name": "砖高炉",
+    "source": "MTEBrickedBlastFurnace",
+    "parts": [
+      ["gregtech:gt.blockcasings4@15", "耐火砖块", 32]
+    ],
+    "ports": [],
+    "electric": false,
+    "note": "GT5U 5.09.54.264 的独立 3×4×3 炉体，控制器单独放置，顶部中心与内部两格留空。"
+  },
   "gregtech:gt.blockmachines@1001": {
     "name": "聚爆压缩机",
     "source": "MTEImplosionCompressor",
