@@ -87,7 +87,7 @@ import { bumpWorldRevision } from "../../saves/world-revision";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
-import { OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
+import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
 import { useBoardCameraControls } from "../../original/board-camera-controls";
@@ -276,6 +276,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   );
   const [boardMenu, setBoardMenu] = useState<ContextTarget>();
   const [structureId, setStructureId] = useState<string>();
+  const pendingSpatialPlacement = useRef<{ id: string; previous: Set<string> } | undefined>(undefined);
   const closeStructure = useCallback(() => setStructureId(undefined), []);
   useEffect(() => {
     const open = (event: Event) => {
@@ -1219,10 +1220,15 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     });
     return () => cancelAnimationFrame(frame);
   }, [visibleNodes, locateNode]);
-  const placeMachine = useCallback((choice: CardChoice, click?: { x: number; y: number }, free = false, source?: PickedPowerSource) => {
+  const placeMachine = useCallback((choice: CardChoice, click?: { x: number; y: number }, free = false, source?: PickedPowerSource, adjacentTo?: string) => {
     const chest = CHESTS.find((kind) => kind.id === choice.id);
+    const adjacent = adjacentTo ? nodes.find((entry) => entry.id === adjacentTo) : undefined;
+    const beside = adjacent && {
+      x: adjacent.position.x + (adjacent.measured?.width ?? adjacent.width ?? 280) + 2 * BOARD_GRID,
+      y: adjacent.position.y,
+    };
     if (guest) {
-      const position = click ? screenToFlowPosition(click) : emptyCardPosition(nodes);
+      const position = beside ?? (click ? screenToFlowPosition(click) : emptyCardPosition(nodes));
       const x = Math.round(position.x / BOARD_GRID) * BOARD_GRID;
       const y = Math.round(position.y / BOARD_GRID) * BOARD_GRID;
       const focus = (accepted: boolean) => {
@@ -1230,8 +1236,13 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       };
       if (chest)
         guest({ type: "place-chest", chestId: chest.id, fromHand: !!click, ...boardField(), x, y }, focus);
-      else if (choice.itemId && (choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source))
-        guest({ type: "place", ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y }, focus);
+      else if (choice.itemId && (choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
+        if (adjacentTo) pendingSpatialPlacement.current = { id: adjacentTo, previous: new Set(nodes.map(({ id }) => id)) };
+        guest({ type: "place", ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y, ...(adjacentTo ? { adjacentTo } : {}) }, (ok) => {
+          if (!ok && adjacentTo) pendingSpatialPlacement.current = undefined;
+          focus(ok);
+        });
+      }
       return;
     }
     if (nodes.length >= 2000) {
@@ -1264,7 +1275,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       }
     }
 
-    const point = screenToFlowPosition(click ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 });
+    const point = beside ?? screenToFlowPosition(click ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 });
     const base = { id: crypto.randomUUID(), position: {
       x: Math.round(point.x / BOARD_GRID) * BOARD_GRID, y: Math.round(point.y / BOARD_GRID) * BOARD_GRID,
     }, ...boardField() };
@@ -1290,6 +1301,17 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         ...(requiresConstruction(choice.itemId, source ? getPowerStructureArt(source.id) : choice.art) ? { pendingConstruction: true as const } : {}),
       } };
     } else return;
+    if (adjacentTo) {
+      const result = card.type === "machine" && attachSpatialMachine(card, adjacent, nodes);
+      if (!result) {
+        setBoardNotice("该机器没有可用的相邻位置，或缺少完整搭建记录");
+        return;
+      }
+      const updates = result.peer;
+      setNodes((current) => current.map((entry) => entry.id === updates.id ? updates : entry));
+      card = result.node;
+      setStructureId(card.id);
+    }
     addPlacedCard(card, !!click);
     if (nextInventory !== inventory) {
       window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
@@ -1297,7 +1319,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     }
     setSelectionEpoch((n) => n + 1);
     setBoardNotice("");
-  }, [guest, nodes, screenToFlowPosition, addPlacedCard, boardField, emptyCardPosition, setCenter]);
+  }, [guest, nodes, screenToFlowPosition, addPlacedCard, boardField, emptyCardPosition, setCenter, setNodes]);
   const addMachine = () => {
     const choice = machineChoices.find((item) => item.id === machineItemId);
     if (choice) placeMachine(choice, undefined, true);
@@ -1572,6 +1594,18 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       return { ...edge, data: { ...edge.data, waypoints: next } };
     }));
   };
+  useEffect(() => {
+    const placement = pendingSpatialPlacement.current;
+    if (!placement) return;
+    const peer = nodes.find(({ id }) => id === placement.id);
+    if (peer?.type !== "machine" || !peer.data.spatialBuild?.group) return;
+    const group = peer.data.spatialBuild.group;
+    const added = nodes.find((entry) => entry.type === "machine" && !placement.previous.has(entry.id) &&
+      entry.data.pendingConstruction && entry.data.spatialBuild?.group === group);
+    if (!added) return;
+    pendingSpatialPlacement.current = undefined;
+    setStructureId(added.id);
+  }, [nodes]);
   const structureNode = structureId ? visibleNodes.find((node) => node.id === structureId) : undefined;
   return (
     <>
@@ -2103,6 +2137,16 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   return false;
                 }
                 return { nodes: deleting, edges: deletingEdges };
+              }}
+              onNodeClick={(event, node) => {
+                if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey ||
+                    node.type !== "machine" || node.data.pendingConstruction ||
+                    (event.target as Element).closest("button,input,select,textarea,[data-port],.react-flow__handle")) return;
+                const held = getInventory().held?.resource;
+                const itemId = node.data.machineItemId;
+                if (!itemId || held?.kind !== "item" || held.id !== itemId || !supportsSpatialBuild(itemId)) return;
+                placeMachine({ id: itemId, itemId, label: machineProfile(itemId)?.label ?? node.data.title },
+                  { x: event.clientX, y: event.clientY }, false, undefined, node.id);
               }}
               onPaneClick={(event) => {
                 closeBoardMenu();

@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 共用结构改为手持控制器点击已成型同型卡放置。Board 和联机协议连接入口，spatial 按三维位姿校验炉体及扣料，machine-refund 去重返还。SpatialConstructionPanel 与 StructureViewport 增加三态邻机显示、移动旋转与绿／红／蓝框。提交材料前允许移动，提交后固定，只有相同外壳可共用。存档新增可选 spatialBuild.pose，兼容旧 column，无迁移。更新快捷键。Git 差异检查通过，待手验砖高炉共墙、工业高炉冲突、旋转轴、拆除返还及联机。提交号见本条所在 Git 版本。
+
 - 修正三维结构等级，核对本地 BlockRenderer6343 1.4.25 的 ObserverWorld 与 GT5U 5.09.54.264 的结构构造及线圈匹配。砖高炉固定 1 级，工业高炉按线圈预览，仓室在材料行独立选型。ConstructionPartRow 供搭建卡与三维窗口共用，StructureViewport 读取对应 GT5U 线圈静态贴图。无存档变化，Git 差异检查通过，待手验两种炉体、材料下拉与换件。提交号见本条所在 Git 版本。
 
 - 三维搭建增加等级与层数滑杆、仓室增减、逐类提交、左右键选格及成型后编辑。SpatialConstructionPanel、StructureViewport 和样式负责交互，Board 保持窗口，spatial 校验部件数量和退料，ConstructionCard 同步清单，construction-actions 与 automatic 按实际安装量计算换件和自动槽位。沿用原存档字段，persistence 改按空间记录验证部分提交。炉体尺寸固定，同类仓室使用同型号，旧结构需有完整付料记录。Git 差异检查通过。待手验级别、最低数量、交换、补料成型和重读存档。提交号见本条所在 Git 版本。

@@ -14,13 +14,14 @@ const SHARING_SPAN = 64;
 type StructureMachine = MachineNode & BoardMembership;
 export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM;
 export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" };
-export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number> };
+export type SpatialVector = [number, number, number];
+export type SpatialPose = { offset: SpatialVector; turns: SpatialVector };
+export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number>; pose?: SpatialPose };
 export type SpatialAction =
   | { kind: "place"; key: string; itemId: string }
   | { kind: "fill"; choices: Record<string, string>; part?: number }
   | { kind: "change-site"; key: string; part: number; itemId: string }
-  | { kind: "share"; peer: string; side: -1 | 1 }
-  | { kind: "detach" }
+  | { kind: "pose"; pose: SpatialPose }
   | { kind: "swap-sites"; first: string; second: string };
 
 const shapes = {
@@ -77,10 +78,12 @@ export function spatialSnapshot(node: MachineNode): SpatialBuild {
 
 export function validSpatialBuild(state: unknown, id?: string) {
   if (!state || typeof state !== "object" || Array.isArray(state) || !supportsSpatialBuild(id)) return false;
-  const { cells, roles, group, column } = state as SpatialBuild;
+  const { cells, roles, group, column, pose } = state as SpatialBuild;
   if (!cells || typeof cells !== "object" || Array.isArray(cells)) return false;
-  if (group !== undefined ? id !== BRICKED_FURNACE || typeof group !== "string" || !group || group.length > 200 ||
-    !Number.isInteger(column) || Math.abs(column!) > SHARING_SPAN || column! % 2 !== 0 : column !== undefined) return false;
+  if (group !== undefined && (typeof group !== "string" || !group || group.length > 200)) return false;
+  if (pose !== undefined && (!group || column !== undefined || !validPose(pose))) return false;
+  if (pose === undefined && (group ? id !== BRICKED_FURNACE || !Number.isInteger(column) ||
+    Math.abs(column!) > SHARING_SPAN || column! % 2 !== 0 : column !== undefined)) return false;
   if (roles !== undefined && (id !== EBF_ITEM || !roles || typeof roles !== "object" || Array.isArray(roles))) return false;
   const base = geometry(id);
   if (roles && Object.entries(roles).some(([key, part]) => {
@@ -113,35 +116,115 @@ export function validSpatialProgress(state: SpatialBuild, progress: unknown, id?
   return entries.length === Object.keys(counts).length && entries.every(([item, count]) => counts[item] === count);
 }
 
-const worldKey = (state: SpatialBuild, cell: StructureCell) => [cell.x + (state.column ?? 0), cell.y, cell.z].join(",");
-const occupiedWall = (state: SpatialBuild, cell: StructureCell) => state.cells[cell.key] === BRICKS;
-const brickKey = (state: SpatialBuild, cell: StructureCell) => JSON.stringify([state.group, worldKey(state, cell)]);
-export function sharedBrickCoordinates(node: BoardNode) {
-  if (node.type !== "machine" || node.data.machineItemId !== BRICKED_FURNACE || !node.data.spatialBuild?.group) return [];
-  const state = node.data.spatialBuild;
-  return geometry(BRICKED_FURNACE).filter((cell) => occupiedWall(state, cell))
-    .map((cell) => brickKey(state, cell));
+function validPose(pose: SpatialPose) {
+  const vector = (value: SpatialVector, min: number, max: number) =>
+    Array.isArray(value) && value.length === 3 && value.every((n) => Number.isInteger(n) && n >= min && n <= max);
+  return !!pose && vector(pose.offset, -SHARING_SPAN, SHARING_SPAN) && vector(pose.turns, 0, 3);
 }
 
-export function sharingPreview(node: StructureMachine, peer: StructureMachine, side: -1 | 1, all: readonly BoardNode[]) {
-  if (node.id === peer.id || node.data.machineItemId !== BRICKED_FURNACE || peer.data.machineItemId !== BRICKED_FURNACE ||
-    (node.board ?? "main") !== (peer.board ?? "main") || !node.data.pendingConstruction ||
-    Object.keys(spatialSnapshot(node).cells).length || peer.data.pendingConstruction || peer.data.awaitingDevice ||
-    (peer.data.aePatterns?.copies ?? 1) !== 1 || peer.data.sharedRecipes || (side !== -1 && side !== 1)) return;
+export function spatialPose(state: SpatialBuild): SpatialPose {
+  return state.pose ?? { offset: [state.column ?? 0, 0, 0], turns: [0, 0, 0] };
+}
+
+export function rotateSpatialVector([x, y, z]: SpatialVector, turns: SpatialVector): SpatialVector {
+  for (let n = 0; n < turns[0]; n++) [y, z] = [-z, y];
+  for (let n = 0; n < turns[1]; n++) [x, z] = [z, -x];
+  for (let n = 0; n < turns[2]; n++) [x, y] = [-y, x];
+  return [x, y, z];
+}
+
+export function rotateSpatialTurns(turns: SpatialVector, axis: number): SpatialVector {
+  const next: SpatialVector = [0, 0, 0];
+  next[axis] = 1;
+  const basis: SpatialVector[] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const expected = basis.map((vector) => rotateSpatialVector(rotateSpatialVector(vector, turns), next));
+  for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) for (let z = 0; z < 4; z++) {
+    const candidate: SpatialVector = [x, y, z];
+    if (basis.every((vector, index) =>
+      rotateSpatialVector(vector, candidate).every((component, i) => component === expected[index][i]))) return candidate;
+  }
+  return turns;
+}
+
+export function spatialPosition({ x, y, z }: Pick<StructureCell, "x" | "y" | "z">, state: SpatialBuild): SpatialVector {
+  const { offset, turns } = spatialPose(state);
+  const point = rotateSpatialVector([x - 1, y, z], turns);
+  return [point[0] + 1 + offset[0], point[1] + offset[1], point[2] + offset[2]];
+}
+
+const sameBoard = (a: StructureMachine, b: StructureMachine) => (a.board ?? "main") === (b.board ?? "main");
+const casing = (id?: string) => id === BRICKED_FURNACE ? BRICKS : "gregtech:gt.blockcasings@11";
+const worldKey = (cell: Pick<StructureCell, "x" | "y" | "z">, state: SpatialBuild) => spatialPosition(cell, state).join(",");
+
+export function spatialNeighbors(node: StructureMachine, all: readonly BoardNode[]) {
+  const group = node.data.spatialBuild?.group;
+  return group ? all.filter((peer): peer is StructureMachine => peer.type === "machine" && peer.id !== node.id &&
+    sameBoard(node, peer) && peer.data.spatialBuild?.group === group) : [];
+}
+
+export function groupedCasings(node: BoardNode) {
+  if (node.type !== "machine" || !node.data.spatialBuild?.group) return [];
+  const state = node.data.spatialBuild;
+  const item = casing(node.data.machineItemId);
+  return structureCells(node.data.machineItemId, state).filter((cell) => state.cells[cell.key] === item)
+    .map((cell) => ({ key: JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), item]), item }));
+}
+
+export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all: readonly BoardNode[]) {
+  const shared: Record<string, string> = {};
+  const blocked = new Set<string>();
+  const awaiting = new Set<string>();
+  const reserved = new Set<string>();
+  const layout = structureCells(node.data.machineItemId, state);
+  const own = new Map(layout.map((cell) => [worldKey(cell, state), cell]));
+  const item = casing(node.data.machineItemId);
+  for (const peer of spatialNeighbors(node, all)) {
+    const peerState = spatialSnapshot(peer);
+    if (peer.data.pendingConstruction && !Object.keys(peerState.cells).length) continue;
+    const peerLayout = new Map(structureCells(peer.data.machineItemId, peerState).map((cell) => [cell.key, cell]));
+    for (let y = 0; y < 4; y++) for (let z = 0; z < 3; z++) for (let x = 0; x < 3; x++) {
+      const local = [x, y, z].join(",");
+      const point = worldKey({ x, y, z }, peerState);
+      reserved.add(point);
+      const cell = own.get(point);
+      if (!cell) continue;
+      const match = cell.part === 0 && peerLayout.get(local)?.part === 0 && peerState.cells[local] === item;
+      if (!match) blocked.add(cell.key);
+      else if (!peer.data.pendingConstruction) shared[cell.key] = item;
+      else if (!state.cells[cell.key]) awaiting.add(cell.key);
+    }
+  }
+  let cavityConflict = false;
+  if (reserved.size) for (let y = 0; y < 4; y++) for (let z = 0; z < 3; z++) for (let x = 0; x < 3; x++) {
+    if (!layout.some((cell) => cell.x === x && cell.y === y && cell.z === z) && reserved.has(worldKey({ x, y, z }, state)))
+      cavityConflict = true;
+  }
+  for (const key of awaiting) if (!Object.hasOwn(shared, key)) blocked.add(key);
+  for (const key of blocked) delete shared[key];
+  return { shared, blocked, cavityConflict };
+}
+
+export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | undefined, all: readonly BoardNode[]) {
+  if (peer?.type !== "machine" || !node.data.pendingConstruction || !supportsSpatialBuild(node.data.machineItemId) ||
+    node.data.machineItemId !== peer.data.machineItemId || !sameBoard(node, peer) || peer.data.pendingConstruction ||
+    peer.data.awaitingDevice || peer.data.sharedRecipes || (peer.data.aePatterns?.copies ?? 1) !== 1) return;
   const target = spatialSnapshot(peer);
-  if (Object.keys(target.cells).length !== 32) return;
+  if (!validSpatialProgress(target, undefined, peer.data.machineItemId)) return;
   const group = target.group ?? peer.id;
-  const column = (target.column ?? 0) + side * 2;
-  if (Math.abs(column) > SHARING_SPAN || all.some((candidate) => candidate.type === "machine" &&
-    (candidate.board ?? "main") === (node.board ?? "main") && candidate.data.spatialBuild?.group === group &&
-    candidate.data.spatialBuild.column === column)) return;
-  const present = new Set(all.flatMap(sharedBrickCoordinates));
-  const state = { group, column };
-  const cells = Object.fromEntries(geometry(BRICKED_FURNACE)
-    .filter((cell) => cell.part >= 0 && (cell.x === (side === 1 ? 0 : 2) ||
-      present.has(brickKey({ ...state, cells: {} }, cell))))
-    .map((cell) => [cell.key, BRICKS]));
-  return { state: { group, column, cells }, peerState: { ...target, group, column: target.column ?? 0 } };
+  const attached = { ...peer, data: { ...peer.data, spatialBuild: target.group ? target :
+    { ...target, group, pose: spatialPose(target) } } };
+  const world = all.map((entry) => entry.id === peer.id ? attached : entry);
+  const origin = spatialPose(target);
+  const candidates: SpatialVector[] = [[2, 0, 0], [-2, 0, 0], [0, 0, 2], [0, 0, -2], [0, 3, 0], [0, -3, 0],
+    [3, 0, 0], [-3, 0, 0], [0, 0, 3], [0, 0, -3], [0, 4, 0], [0, -4, 0]];
+  for (const [x, y, z] of candidates) {
+    const pose: SpatialPose = { turns: [...origin.turns], offset: [origin.offset[0] + x, origin.offset[1] + y, origin.offset[2] + z] };
+    if (!validPose(pose)) continue;
+    const state = { cells: {}, group, pose };
+    const next = setConstruction(node, state, false);
+    const overlap = spatialOverlap(next, state, world);
+    if (!overlap.blocked.size && !overlap.cavityConflict) return { node: next, peer: attached };
+  }
 }
 
 function setConstruction(node: StructureMachine, state: SpatialBuild, completed: boolean): StructureMachine {
@@ -168,29 +251,28 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     node.data.sharedRecipes || !action || typeof action !== "object") return "该机器无法使用三维搭建";
   const current = spatialSnapshot(node);
   const state: SpatialBuild = { ...current, cells: { ...current.cells } };
-  if (action.kind === "share") {
-    const peer = all.find((entry): entry is StructureMachine => entry.type === "machine" && entry.id === action.peer);
-    const preview = peer && sharingPreview(node, peer, action.side, all);
-    if (!preview || !peer) return "选中的炉墙无法共用";
-    return { nodes: [setConstruction(node, preview.state, false),
-      { ...peer, data: { ...peer.data, spatialBuild: preview.peerState } }], inventory: bag };
+  if (action.kind === "pose") {
+    if (!node.data.pendingConstruction || !state.group || Object.keys(state.cells).length || !validPose(action.pose))
+      return "已提交材料后无法移动，或超出搭建范围";
+    return { nodes: [setConstruction(node, { ...state, column: undefined, pose: action.pose }, false)], inventory: bag };
   }
-  if (action.kind === "detach") {
-    const retained = new Set(all.filter((entry) => entry.id !== node.id).flatMap(sharedBrickCoordinates));
-    if (!node.data.pendingConstruction || !state.group ||
-      sharedBrickCoordinates(node).some((key) => !retained.has(key))) return "已提交独占材料，无法解除共壁";
-    return { nodes: [setConstruction(node, { cells: {} }, false)], inventory: bag };
-  }
+  const overlap = spatialOverlap(node, state, all);
+  if (overlap.blocked.size || overlap.cavityConflict) return "结构与相邻机器冲突，请先移动或旋转";
   const layout = structureCells(itemId, state);
   if (!node.data.pendingConstruction && (!node.data.spatialBuild && Object.keys(state.cells).length !== layout.length - 1 ||
     node.data.machineRecipe?.processing || all.some((entry) => entry.type === "ae" &&
       entry.data.ae.orders?.some((order) => orderUses(order, node.id)))))
     return "请等机器完成加工和订单，旧结构需有完整材料记录";
   const parts = constructionParts(itemId)!;
+  const reserved = new Set(spatialNeighbors(node, all).flatMap(groupedCasings).map(({ key }) => key));
+  const isShared = (cell: StructureCell) => cell.part === 0 &&
+    (Object.hasOwn(overlap.shared, cell.key) ||
+      reserved.has(JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), casing(itemId)])));
+
   if (action.kind === "swap-sites") {
     const first = layout.find((cell) => cell.key === action.first);
     const second = layout.find((cell) => cell.key === action.second);
-    if (!first?.zone || !second?.zone || first.key === second.key ||
+    if (!first?.zone || !second?.zone || first.key === second.key || isShared(first) || isShared(second) ||
       !allowsRole(first, second.part) || !allowsRole(second, first.part)) return "这两个位置无法交换";
     state.roles = { ...state.roles, [first.key]: second.part, [second.key]: first.part };
     if (!meetsMinimums(structureCells(itemId, state))) return "交换后无法满足最低仓室数量";
@@ -201,7 +283,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
   }
   if (action.kind === "change-site") {
     const cell = layout.find((entry) => entry.key === action.key);
-    if (!cell || !replaceableRoles(layout, cell).includes(action.part)) return "该位置无法更换，或原部件已达最低数量";
+    if (!cell || isShared(cell) || !replaceableRoles(layout, cell).includes(action.part)) return "该位置无法更换，或原部件已达最低数量";
     const part = parts[action.part];
     if (action.itemId !== part.id && !part.options?.some(({ id }) => id === action.itemId)) return "不支持该部件型号";
     if (layout.some((entry) => entry.part === action.part && state.cells[entry.key] && state.cells[entry.key] !== action.itemId))
@@ -227,6 +309,9 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
   if (action.kind === "fill" && (!action.choices || typeof action.choices !== "object")) return "无效的搭建材料";
   const slots = bag.slots.slice();
   let changed = false;
+  for (const [key, item] of Object.entries(overlap.shared)) {
+    if (!state.cells[key]) { state.cells[key] = item; changed = true; }
+  }
   for (const cell of layout) {
     if (cell.part < 0 || state.cells[cell.key] || (action.kind === "place"
       ? action.key !== cell.key : action.part !== undefined && action.part !== cell.part)) continue;

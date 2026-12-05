@@ -12,7 +12,7 @@ import { LIQUID_AIR_HATCH } from "./liquid-air-hatch";
 import type { MachineNode } from "./MachineCard";
 import { machinePorts, machineSlotKey } from "./machine-recipes";
 import type { MachinePayments } from "./machine-payments";
-import { BRICKED_FURNACE, sharedBrickCoordinates } from "./construction/spatial";
+import { groupedCasings } from "./construction/spatial";
 
 const resourceFor = (id: string): IndexedResource => ({ kind: "item", id, recipeCount: 0 });
 const recorded = (payments: MachinePayments | undefined): Stack[] =>
@@ -75,17 +75,18 @@ function machineRefunds(data: MachineNode["data"]): Stack[] {
 export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inventory, world: readonly BoardNode[] = nodes) {
   let slots = inventory.slots;
   const removing = new Set(nodes.map((node) => node.id));
-  const retained = new Set(world.filter((node) => !removing.has(node.id)).flatMap(sharedBrickCoordinates));
+  const retained = new Set(world.filter((node) => !removing.has(node.id)).flatMap(groupedCasings).map(({ key }) => key));
   const refunded = new Set<string>();
   for (const node of nodes) {
-    const shared = sharedBrickCoordinates(node);
-    const grouped = node.type === "machine" && node.data.machineItemId === BRICKED_FURNACE && !!node.data.spatialBuild?.group;
-    const items = node.type === "machine" ? machineRefunds(grouped ? { ...node.data, paidParts: {} } : node.data)
+    const shared = groupedCasings(node);
+    const casingIds = new Set(shared.map(({ item }) => item));
+    const items = node.type === "machine" ? machineRefunds(shared.length ? { ...node.data,
+      paidParts: Object.fromEntries(Object.entries(node.data.paidParts ?? {}).filter(([id]) => !casingIds.has(id))) } : node.data)
       : node.type === "plant" || node.type === "water" || node.type === "chest" ? recorded(node.data.paidDevices) : [];
-    for (const key of shared) {
+    for (const { key, item } of shared) {
       if (retained.has(key) || refunded.has(key)) continue;
       refunded.add(key);
-      items.push(stackFor("gregtech:gt.blockcasings4@15"));
+      items.push(stackFor(item));
     }
     if (node.type === "vein" && (node.data.vein.binding || node.data.vein.detachedOres)) {
       const { binding, detachedOres, buffer, miner } = node.data.vein;

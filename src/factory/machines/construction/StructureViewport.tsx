@@ -8,8 +8,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export type ViewBlock = {
   key: string; x: number; y: number; z: number;
-  art: string; overlay?: { art: string; face: 0 | 1 | 2 | 4 | 5 };
-  installed: boolean; shared?: boolean; passive?: boolean;
+  art: string; overlay?: { art: string; face: 0 | 1 | 2 | 3 | 4 | 5 };
+  installed: boolean; shared?: boolean; blocked?: boolean; neighbor?: "solid" | "ghost";
 };
 const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d };
 const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil"]);
@@ -56,8 +56,8 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     const edges = new EdgesGeometry(box);
     const materials = new Map<string, MeshLambertMaterial>();
     const maps = new TextureLoader();
-    const outlines = { shared: new LineBasicMaterial({ color: 0x58beff }), selected: new LineBasicMaterial({ color: 0xf1ce70 }),
-      secondary: new LineBasicMaterial({ color: 0xff4545 }) };
+    const outlines = { shared: new LineBasicMaterial({ color: 0x59e275 }), blocked: new LineBasicMaterial({ color: 0xff4545 }), selected: new LineBasicMaterial({ color: 0xf1ce70 }),
+      secondary: new LineBasicMaterial({ color: 0x58beff }) };
     const hitBox = new MeshBasicMaterial({ visible: false });
     let meshes: Mesh[] = [];
     let active = true;
@@ -83,19 +83,19 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     drawing.current = (cells, target, second) => {
       for (const mesh of meshes) scene.remove(mesh);
       meshes = cells.map((cell) => {
-        const surface = material(cell.art, cell.installed, !!cell.passive);
+        const surface = material(cell.art, cell.installed, cell.neighbor === "ghost");
         const mesh = new Mesh(box, surface);
         mesh.position.set(cell.x, cell.y, cell.z);
-        mesh.userData.key = cell.passive ? "" : cell.key;
+        mesh.userData.key = cell.neighbor ? "" : cell.key;
         if (cell.overlay) {
           const faces = Array.from({ length: 6 }, () => hitBox as MeshBasicMaterial | MeshLambertMaterial);
-          faces[cell.overlay.face] = material(cell.overlay.art, cell.installed, !!cell.passive);
+          faces[cell.overlay.face] = material(cell.overlay.art, cell.installed, cell.neighbor === "ghost");
           const overlay = new Mesh(box, faces);
           overlay.scale.setScalar(1.002);
           mesh.add(overlay);
         }
-        if (cell.key && (cell.shared || cell.key === target || cell.key === second)) {
-          const frame = new LineSegments(edges, cell.key === second ? outlines.secondary :
+        if (cell.key && (cell.blocked || cell.shared || cell.key === target || cell.key === second)) {
+          const frame = new LineSegments(edges, cell.blocked ? outlines.blocked : cell.key === second ? outlines.secondary :
             cell.key === target ? outlines.selected : outlines.shared);
           frame.scale.setScalar(1.006);
           mesh.add(frame);
@@ -160,7 +160,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
   return <div className="structure-viewport">
     <div ref={element} className="structure-viewport-canvas" aria-label="三维结构" />
     {failed ? <div className="structure-fallback"><p>三维视图不可用，请按层点击坐标。</p>
-      {blocks.filter((cell) => !cell.passive).map((cell) => <button type="button" key={cell.key}
+      {blocks.filter((cell) => !cell.neighbor).map((cell) => <button type="button" key={cell.key}
         onClick={() => onBlock(cell.key, false)} onContextMenu={(event) => { event.preventDefault(); onBlock(cell.key, true); }}>
         {cell.key}
       </button>)}</div> :

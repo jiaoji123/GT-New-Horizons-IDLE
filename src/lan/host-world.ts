@@ -47,7 +47,7 @@ import { takeStencil } from "../recipes/tinkers/tinkers-stations";
 import { takeAssembly } from "../recipes/tinkers/assembly";
 import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, isManualWorkbench, machineProfile, recipeFitsMachine } from "../factory/machines/machine-recipes";
 import { requiresConstruction } from "../factory/machines/construction/construction";
-import { applySpatialAction } from "../factory/machines/construction/spatial";
+import { applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
 import { buildMachine, swapMachinePart } from "../factory/machines/construction/construction-actions";
 import { loadItemResource } from "../factory/machines/useMachinePicture";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, replaceMachinePattern } from "../ae/crafting/machine-patterns";
@@ -455,6 +455,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         paidDevices,
         ...(requiresConstruction(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt) ? { pendingConstruction: true } : {}),
       } };
+      if (command.adjacentTo !== undefined) {
+        if (free || command.itemId || held?.resource.kind !== "item" || node.type !== "machine") break;
+        const result = attachSpatialMachine(node, find(command.adjacentTo), board.nodes);
+        if (!result) break;
+        return { ...board, nodes: [...board.nodes.map((entry) => entry.id === result.peer.id ? result.peer : entry),
+          result.node], inventory: consumeHeld() };
+      }
       if (free) return { ...board, nodes: [...board.nodes, node], inventory: bag };
       if (!held) break;
       const remaining = held.count > 1 ? { ...held, count: held.count - 1 } : null;

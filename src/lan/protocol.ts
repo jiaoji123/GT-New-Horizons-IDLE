@@ -47,7 +47,7 @@ export type LanCommand =
   | { type: "pack-rename"; id: string; title: string }
   | { type: "delete-nodes"; ids: string[]; wireIds?: string[] }
   | { type: "move"; id: string; x: number; y: number }
-  | { type: "place"; itemId?: string; free?: boolean; board?: string; x: number; y: number }
+  | { type: "place"; itemId?: string; free?: boolean; adjacentTo?: string; board?: string; x: number; y: number }
   | { type: "loot-open"; board?: string; x: number; y: number }
   | { type: "loot-take-selected"; ids: string[] }
   | { type: "loot-take-all"; id: string }
