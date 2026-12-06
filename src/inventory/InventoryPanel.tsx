@@ -1,3 +1,4 @@
+import { readResourceDrag } from "../items/resource-drag";
 import { inventoryTipLines } from "./stack-tip";
 import { memo, useContext, useEffect, useRef, useState, type DragEvent } from "react";
 import { LanGuestActions } from "../lan/guest-actions";
@@ -9,7 +10,7 @@ import { McFloatingTip } from "../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
 import { isEditableKeyboardTarget } from "../original/keyboard";
 import { getUiScale } from "../original/ui-scale";
-import { clickSlot, clickTrash, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
+import { clickSlot, clickTrash, sameItem, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
 import { StorageSortIcon } from "./StorageSortIcon";
 import { useInventoryPosition } from "./useInventoryPosition";
 import { getInventory, useInventory, setInventory } from "./store";
@@ -249,37 +250,41 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     event.preventDefault();
     event.stopPropagation();
     setHover(null);
-    try {
-      const resource = JSON.parse(
-        event.dataTransfer.getData("application/x-fzgtnh-recipe-resource"),
-      ) as IndexedResource;
-      if (resource.kind !== "item" || typeof resource.id !== "string") {
-        setMessage("背包只能存放物品");
-        return;
-      }
-      const fromResourceIndex = event.dataTransfer.getData("application/x-fzgtnh-resource-index") === "1";
-      if (guest) {
-        guest({ type: "debug", id: resource.id, slot: index, fromResourceIndex });
-        return;
-      }
-      const obtained = fromResourceIndex && isDebugMode() ? debugCropSeed(resource) : resource;
-      setInventory((value) => {
-        if (index === 36) return { ...value, trash: { resource: obtained, count: 64 } };
-        const slots = value.slots.slice(),
-          old = slots[index];
-        if (old && (old.resource.kind !== obtained.kind || old.resource.id !== obtained.id))
-          return value;
-        slots[index] = { resource: obtained, count: 64 };
-        return { ...value, slots };
-      });
-      setMessage(
-        index === 36
-          ? "垃圾槽：新放入的物品替换旧物品，可取回当前物品"
-          : "DEBUG：空格获得一组，同类格补满至64；不同物品不会覆盖",
-      );
-    } catch {
-      setMessage("无法读取拖入的物品");
+    const payload = readResourceDrag(event.dataTransfer);
+    if (!payload) {
+      setMessage("拖拽未携带物品，请从单个物品图标拖入");
+      return;
     }
+    const { resource, fromResourceIndex } = payload;
+    if (resource.kind !== "item") {
+      setMessage("背包只能存放物品");
+      return;
+    }
+    if (guest) {
+      guest({ type: "debug", id: resource.id, slot: index, fromResourceIndex });
+      return;
+    }
+    const obtained = fromResourceIndex && isDebugMode() ? debugCropSeed(resource) : resource;
+    const bag = getInventory();
+    const stack = { resource: obtained, count: 64 };
+    if (index === 36) {
+      setInventory({ ...bag, trash: stack });
+      setMessage("垃圾槽：新放入的物品替换旧物品，可取回当前物品");
+      return;
+    }
+    const old = bag.slots[index];
+    if (old && !sameItem(old, stack)) {
+      setMessage(bag.slots.some((slot) => !slot) ? "该格已有其他物品，请拖到空格" : "背包已满，请先腾出格子");
+      return;
+    }
+    if (old && old.count >= 64) {
+      setMessage("该格物品已满");
+      return;
+    }
+    const slots = bag.slots.slice();
+    slots[index] = stack;
+    setInventory({ ...bag, slots });
+    setMessage("已将该格补满至 64 个");
   };
   const shiftBackpackSlot = (index: number) => {
     if (guest) guest({ type: "bag", slot: index, right: false, mode: "shift" });

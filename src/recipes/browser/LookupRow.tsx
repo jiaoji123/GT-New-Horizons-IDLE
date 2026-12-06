@@ -1,3 +1,4 @@
+import { writeResourceDrag } from "../../items/resource-drag";
 import {
   useCallback,
   useEffect,
@@ -177,10 +178,7 @@ export function LookupRow({
       draggable={!onSlotTransfer && !handleId}
       onDragStart={(event) => {
         setHover(undefined);
-        event.dataTransfer.setData(
-          "application/x-fzgtnh-recipe-resource",
-          JSON.stringify(resource),
-        );
+        if (!onSlotTransfer && !handleId) writeResourceDrag(event.dataTransfer, resource);
       }}
       tabIndex={0}
       className="cc-row nrw-port"

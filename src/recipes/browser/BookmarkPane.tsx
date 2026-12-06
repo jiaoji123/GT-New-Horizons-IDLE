@@ -1,3 +1,4 @@
+import { writeResourceDrag } from "../../items/resource-drag";
 import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { ResourceArt } from "../../items/ResourceArt";
@@ -13,7 +14,6 @@ import {
 } from "./bookmarks";
 
 const bookmarkDrag = "application/x-fzgtnh-bookmark";
-const resourceDrag = "application/x-fzgtnh-recipe-resource";
 
 export function BookmarkPane({ onBrowse, onHover }: {
   onBrowse: (resource: Bookmark["resource"], mode: "recipes" | "uses") => void;
@@ -157,7 +157,7 @@ export function BookmarkPane({ onBrowse, onHover }: {
         onDragStart={(event) => {
           leave();
           event.dataTransfer.setData(bookmarkDrag, entry.key);
-          event.dataTransfer.setData(resourceDrag, JSON.stringify(entry.resource));
+          writeResourceDrag(event.dataTransfer, entry.resource);
         }} onDragOver={(event) => { if (event.dataTransfer.types.includes(bookmarkDrag)) event.preventDefault(); }}
         onDrop={(event) => {
           const key = event.dataTransfer.getData(bookmarkDrag);

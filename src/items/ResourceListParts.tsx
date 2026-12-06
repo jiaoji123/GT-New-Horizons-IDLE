@@ -1,3 +1,4 @@
+import { writeResourceDrag } from "./resource-drag";
 import {
   useCallback,
   useEffect,
@@ -354,11 +355,7 @@ export function NeiSlots({
             draggable
             onDragStart={(event) => {
               leave();
-              event.dataTransfer.setData("application/x-fzgtnh-resource-index", "1");
-              event.dataTransfer.setData(
-                "application/x-fzgtnh-recipe-resource",
-                JSON.stringify(resource),
-              );
+              writeResourceDrag(event.dataTransfer, resource, true);
             }}
             onClick={(event) => {
               onBrowse(resource, "recipes");
