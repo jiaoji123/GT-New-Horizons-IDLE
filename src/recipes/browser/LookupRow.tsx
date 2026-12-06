@@ -1,4 +1,4 @@
-import { writeResourceDrag } from "../../items/resource-drag";
+import { stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
 import {
   useCallback,
   useEffect,
@@ -176,6 +176,7 @@ export function LookupRow({
       ref={rootRef}
       role="button"
       draggable={!onSlotTransfer && !handleId}
+      onPointerDownCapture={(event) => { if (!onSlotTransfer && !handleId) stageResourceDrag(event, resource); }}
       onDragStart={(event) => {
         setHover(undefined);
         if (!onSlotTransfer && !handleId) writeResourceDrag(event.dataTransfer, resource);

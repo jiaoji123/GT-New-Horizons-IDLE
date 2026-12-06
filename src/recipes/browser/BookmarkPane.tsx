@@ -1,4 +1,4 @@
-import { writeResourceDrag } from "../../items/resource-drag";
+import { stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
 import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { ResourceArt } from "../../items/ResourceArt";
@@ -154,6 +154,7 @@ export function BookmarkPane({ onBrowse, onHover }: {
           onHover(entry);
           setTip({ key: entry.key, x: event.clientX, y: event.clientY });
         }} onPointerLeave={leave}
+        onPointerDownCapture={(event) => { stageResourceDrag(event, entry.resource); }}
         onDragStart={(event) => {
           leave();
           event.dataTransfer.setData(bookmarkDrag, entry.key);

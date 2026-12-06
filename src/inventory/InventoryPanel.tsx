@@ -1,4 +1,4 @@
-import { readResourceDrag } from "../items/resource-drag";
+import { readResourceDrag, resourceDropEvent, type ResourceDrop } from "../items/resource-drag";
 import { inventoryTipLines } from "./stack-tip";
 import { memo, useContext, useEffect, useRef, useState, type DragEvent } from "react";
 import { LanGuestActions } from "../lan/guest-actions";
@@ -246,11 +246,8 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       targetWindow.removeEventListener("blur", cancel);
     };
   }, [open, !!inventory.held, browser.open, guest, targetWindow, targetDocument, onEquip]);
-  const debugDrop = (event: DragEvent, index: number) => {
-    event.preventDefault();
-    event.stopPropagation();
+  const applyResourceDrop = (payload: ResourceDrop | undefined, index: number) => {
     setHover(null);
-    const payload = readResourceDrag(event.dataTransfer);
     if (!payload) {
       setMessage("拖拽未携带物品，请从单个物品图标拖入");
       return;
@@ -285,6 +282,26 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     slots[index] = stack;
     setInventory({ ...bag, slots });
     setMessage("已将该格补满至 64 个");
+  };
+  const applyResourceDropRef = useRef(applyResourceDrop);
+  applyResourceDropRef.current = applyResourceDrop;
+  useEffect(() => {
+    if (!open) return;
+    const handleDrop = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      const slot = event.target.closest("[data-resource-drop-slot]");
+      const index = slot?.getAttribute("data-resource-drop-slot");
+      if (index !== null && index !== undefined) {
+        applyResourceDropRef.current((event as CustomEvent<ResourceDrop>).detail, Number(index));
+      }
+    };
+    targetDocument.addEventListener(resourceDropEvent, handleDrop);
+    return () => targetDocument.removeEventListener(resourceDropEvent, handleDrop);
+  }, [open, targetDocument]);
+  const debugDrop = (event: DragEvent, index: number) => {
+    event.preventDefault();
+    event.stopPropagation();
+    applyResourceDrop(readResourceDrag(event.dataTransfer), index);
   };
   const shiftBackpackSlot = (index: number) => {
     if (guest) guest({ type: "bag", slot: index, right: false, mode: "shift" });
@@ -373,6 +390,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
                   event.preventDefault();
                   event.dataTransfer.dropEffect = "copy";
                 }}
+                data-resource-drop-slot={index}
                 onDrop={(event) => debugDrop(event, index)}
                 onPointerDown={(event) => {
                   if (event.button !== 0 && event.button !== 2) return;
@@ -500,6 +518,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
                 event.preventDefault();
                 event.dataTransfer.dropEffect = "copy";
               }}
+              data-resource-drop-slot={36}
               onDrop={(event) => debugDrop(event, 36)}
             >
               {inventory.trash ? (
