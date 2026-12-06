@@ -14,6 +14,7 @@ import { allowsSpatialOrientation, applySpatialAction, BRICKED_FURNACE, DISTILLA
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
+import structureTextures from "./structure-textures.json";
 import "./construction.css";
 import "./spatial.css";
 
@@ -26,7 +27,8 @@ const hatchArt: Record<number, string> = {
 };
 type BuildPart = NonNullable<ReturnType<typeof constructionParts>>[number];
 function overlayFor(cell: StructureCell, brick: boolean, itemId?: string, tower = false, nano = false): ViewBlock["overlay"] {
-  if (cell.part === -1) return { art: brick ? "brick-controller" : "electric-controller", face: 5 };
+  if (cell.part === -1) return { art: brick ? "brick-controller" :
+    tower ? "tower-controller" : nano ? "nano-controller" : "electric-controller", face: 5 };
   if (brick || cell.part === 0 || (!tower && cell.part === 1) || nano && (cell.part < 2 || cell.part > 6)) return;
   const role = tower ? [0, 2, 5, 3, 6, 7, 4][cell.part] : nano ? [0, 0, 7, 6, 5, 4, 2][cell.part] : cell.part;
   const art = role === 7 ? `hatch-power-${TIER_NAMES[energyHatchTier(itemId) ?? 2].toLowerCase()}` : hatchArt[role];
@@ -46,9 +48,12 @@ function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin:
     const turn = rotateSpatialVector(faceVectors[overlay.face], spatialPose(state).turns);
     overlay.face = faceVectors.findIndex((direction) => direction.every((n, i) => n === turn[i])) as typeof overlay.face;
   }
+  const mapped = itemId ? (structureTextures.blocks as Readonly<Record<string, string>>)[itemId] : undefined;
+  const casing = brick ? "firebricks" : tower ? "casing-clean-stainless" :
+    nano ? state.nanoTier === 4 ? "casing-nano-2" : "casing-radiant-naquadah" : "heatproof";
   return {
     key: neighbor ? "" : cell.key, x: x - origin[0], y: y - origin[1], z: z - origin[2], neighbor,
-    art: brick ? "firebricks" : !tower && !nano && cell.part === 1 ? coilArt(itemId) : "heatproof",
+    art: mapped ?? (!brick && !tower && !nano && cell.part === 1 ? coilArt(itemId) : casing),
     overlay, installed: cell.part === -1 || !!state.cells[cell.key],
   };
 }

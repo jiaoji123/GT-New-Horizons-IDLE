@@ -4,6 +4,7 @@ import {
   InstancedMesh, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, OrthographicCamera,
   Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
 } from "three";
+import structureTextures from "./structure-textures.json";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export type ViewBlock = {
@@ -12,7 +13,7 @@ export type ViewBlock = {
   installed: boolean; shared?: boolean; blocked?: boolean; neighbor?: "solid" | "ghost";
 };
 const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d, lava: 0xff681f };
-const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil"]);
+const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil", ...Object.keys(structureTextures.sources)]);
 
 function sameBlocks(previous: ViewBlock[], next: ViewBlock[]) {
   return previous === next || previous.length === next.length && previous.every((a, i) => {
@@ -107,16 +108,20 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       const key = [art, solid, passive].join("/");
       const existing = materials.get(key);
       if (existing) return existing;
-      const mat = new MeshLambertMaterial({ color: artColors[art] ?? 0xbfc8d1,
-        opacity: passive ? 0.28 : solid ? 1 : 0.24, transparent: passive || !solid, depthWrite: !passive && solid });
+      const glass = art.startsWith("glass-");
+      const cutout = art.startsWith("frame-");
       const overlay = art.endsWith("controller") || art.startsWith("hatch-");
+      const mat = new MeshLambertMaterial({ color: artColors[art] ?? 0xbfc8d1,
+        opacity: passive ? 0.28 : solid ? 1 : 0.24,
+        transparent: passive || !solid || glass,
+        depthWrite: !passive && solid && !glass,
+        alphaTest: cutout || overlay ? 0.08 : 0 });
       if (textures.has(art) || art.startsWith("coil-") || overlay) {
         const map = maps.load("/structure-blocks/" + art + ".png", render);
         map.colorSpace = SRGBColorSpace;
         map.magFilter = map.minFilter = NearestFilter;
         mat.map = map;
-        mat.color.set(0xffffff);
-        if (overlay) mat.alphaTest = 0.08;
+        mat.color.set((structureTextures.tints as Readonly<Record<string, string>>)[art] ?? 0xffffff);
       }
       materials.set(key, mat);
       return mat;

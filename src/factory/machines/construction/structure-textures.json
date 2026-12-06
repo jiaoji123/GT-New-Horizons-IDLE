@@ -1,0 +1,40 @@
+{
+  "blocks": {
+    "gregtech:gt.blockcasings2@5": "casing-assembly-line",
+    "gregtech:gt.blockcasings4@1": "casing-clean-stainless",
+    "gregtech:gt.blockcasings8@7": "casing-iridium",
+    "gregtech:gt.blockcasings8@10": "casing-radiant-naquadah",
+    "gregtech:gt.blockcasings13@5": "casing-nano-1",
+    "gregtech:gt.blockcasings13@6": "casing-nano-2",
+    "gregtech:gt.blockcasings13@7": "casing-nano-3",
+    "gregtech:gt.blockcasings13@8": "casing-nano-4",
+    "gregtech:gt.blockcasings13@9": "casing-nanite-core",
+    "gregtech:gt.blockglass1@5": "glass-nanite",
+    "gregtech:gt.blockframes@405": "frame-stellar",
+    "gregtech:gt.blockframes@143": "frame-magmatter",
+    "gregtech:gt.blockframes@585": "frame-white-dwarf",
+    "gregtech:gt.blockframes@586": "frame-black-dwarf"
+  },
+  "tints": {
+    "frame-stellar": "#d3ffff",
+    "frame-black-dwarf": "#161213"
+  },
+  "sources": {
+    "casing-assembly-line": "iconsets/MACHINE_CASING_GEARBOX_TUNGSTENSTEEL.png",
+    "casing-clean-stainless": "iconsets/MACHINE_CASING_CLEAN_STAINLESSSTEEL.png",
+    "casing-iridium": "iconsets/MACHINE_CASING_IRIDIUM.png",
+    "casing-radiant-naquadah": "iconsets/MACHINE_CASING_RADIANT_NAQUADAH_ALLOY.png",
+    "casing-nano-1": "iconsets/NANO_FORGE_CASING_1.png",
+    "casing-nano-2": "iconsets/NANO_FORGE_CASING_2.png",
+    "casing-nano-3": "iconsets/NANO_FORGE_CASING_3.png",
+    "casing-nano-4": "iconsets/NANO_FORGE_CASING_4.png",
+    "casing-nanite-core": "iconsets/NANITE_CORE.png",
+    "glass-nanite": "iconsets/NANITE_SHIELDING_FRAME.png",
+    "frame-stellar": "materialicons/CUSTOM/stellar/frameGt.png",
+    "frame-magmatter": "materialicons/CUSTOM/magmatter/frameGt.png",
+    "frame-white-dwarf": "materialicons/CUSTOM/WhiteDwarfMatter/frameGt.png",
+    "frame-black-dwarf": "materialicons/NONE/frameGt.png",
+    "tower-controller": "iconsets/OVERLAY_FRONT_DISTILLATION_TOWER.png",
+    "nano-controller": "iconsets/OVERLAY_FRONT_ASSEMBLY_LINE.png"
+  }
+}

@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 批量补全三维搭建贴图。从本地 GT5U 5.09.54.264 核对方块元数据与纹理常量，导入 16 张 16×16 原始静态帧。structure-textures 按物品 ID 配置方块和控制器，StructureViewport 保留玻璃和框架透明度。黑矮星框架按原版通用图加深色近似。新增可重复导入脚本。核对 PNG 尺寸、清单和 Git 差异，无存档变化，游戏内待验。提交号见本条所在版本。
+
 - 核对本地 BlockRenderer6343 1.4.25 的 NEI 预览，确认预览世界复用、分层筛选和 Tessellator 分批提交。SpatialConstructionPanel 缓存各位置组的换件判定，StructureViewport 复用未变的网格并分开更新选框。无存档变化，Git 差异检查通过，T4 首次加载、选格与改层待手验。提交号见本条所在版本。
 
 - 扩展四台机器的三维搭建规则。spatial 加入允许朝向、跨机型坐标判定、成组线圈换件、砖高炉岩浆和纳米锻炉 T1～T4 材料及蜂群。nano-forge-shapes 来自本地 GT5U，StructureViewport 大模型批量渲染，machine-refund 按坐标与容器退料。蒸馏塔产物楼层和纳米锻炉等级限制接入普通、自动及 AE 加工。新增可选 nanoTier、nanoCatalyst、lava，无强制迁移。Git 差异检查通过，游戏内待手验。T4 模型替换回调、特殊功耗、特殊仓室和跨所有 GTNH 机器的数据导出仍待接入。提交号见本条所在版本。
