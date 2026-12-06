@@ -1,3 +1,4 @@
+import { spatialRecipeFits } from "../machines/construction/spatial";
 import { machineInputAmount } from "../machines/machine-recipes";
 import { captureProduction } from "../overview/production-meter";
 import { cropManagerPower } from "../agriculture/breeding/crop-manager";
@@ -535,7 +536,9 @@ export function stepEnergy(
         const previous = productionEnergy(node.data);
         const advanced = spendFactoryEnergy(node, previous, byId, owners, (available) => {
           const step = advanceSharedRecipe(node.data, (runtime) =>
-            advanceElectric(runtime, available, Math.random, node.data.machineItemId,
+            runtime && !runtime.processing && !spatialRecipeFits(node.data, runtime.recipe)
+              ? { runtime, energy: available }
+              : advanceElectric(runtime, available, Math.random, node.data.machineItemId,
                 node.data.aePatterns?.copies, node.data.blastCoilId, node.data.liquidAirHatch));
           return { data: step.result.shutdown ? { ...step.data, powerShutdown: true as const, nonRecipePaused: true } : step.data, energy: step.result.energy };
         });

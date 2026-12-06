@@ -1,3 +1,4 @@
+import { spatialRecipeFits } from "../../factory/machines/construction/spatial";
 import { originalMachineRun } from "../../factory/energy/machine-rules";
 import {
   DEFAULT_MACHINE_ITEM,
@@ -195,6 +196,7 @@ export function advanceMachineWork(
     const costPerSecond = 20 * eut;
     const voltage = VOLTAGES[energy.tier];
     const recipe = node.data.aePatterns?.slots.find(r => r?.id === work.recipeId) ?? node.data.machineRecipe?.recipe;
+    if (recipe && !spatialRecipeFits(node.data, recipe)) return { node, seconds: 0 };
     const original = recipe ? originalMachineRun(recipe, energy, node.data.machineItemId, node.data.blastCoilId) : undefined;
     if (original && original.report.state !== "ok") return { node, seconds: 0 };
     if (

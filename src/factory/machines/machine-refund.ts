@@ -12,7 +12,7 @@ import { LIQUID_AIR_HATCH } from "./liquid-air-hatch";
 import type { MachineNode } from "./MachineCard";
 import { machinePorts, machineSlotKey } from "./machine-recipes";
 import type { MachinePayments } from "./machine-payments";
-import { groupedStructureBlocks } from "./construction/spatial";
+import { groupedStructureBlocks, nanoCatalyst } from "./construction/spatial";
 
 const resourceFor = (id: string): IndexedResource => ({ kind: "item", id, recipeCount: 0 });
 const recorded = (payments: MachinePayments | undefined): Stack[] =>
@@ -87,6 +87,18 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
       if (retained.has(key) || refunded.has(key)) continue;
       refunded.add(key);
       items.push(stackFor(item));
+    }
+    if (node.type === "machine" && node.data.spatialBuild) {
+      const structure = node.data.spatialBuild;
+      if (structure.nanoCatalyst) items.push(stackFor(nanoCatalyst(structure)));
+      for (const _ of structure.lava ?? []) {
+        const index = slots.findIndex((slot) => slot?.resource.id === "minecraft:bucket");
+        const bucket = slots[index];
+        if (!bucket) return "背包需要空桶来回收炉腔岩浆";
+        slots = slots.slice();
+        slots[index] = bucket.count === 1 ? null : { ...bucket, count: bucket.count - 1 };
+        items.push(stackFor("minecraft:lava_bucket"));
+      }
     }
     if (node.type === "vein" && (node.data.vein.binding || node.data.vein.detachedOres)) {
       const { binding, detachedOres, buffer, miner } = node.data.vein;

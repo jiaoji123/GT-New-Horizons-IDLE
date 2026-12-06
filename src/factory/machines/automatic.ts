@@ -5,6 +5,7 @@ import { sameItem } from "../../inventory/model";
 import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
 import type { IndexedResource } from "../../items/types";
 import basicLayouts from "./basic-slot-layouts.json";
+import { spatialRecipeFits } from "./construction/spatial";
 import { constructionMaterialSlots } from "./construction/construction";
 import inputLayouts from "./automatic-slot-layouts.json";
 import { steamMachine, STEAM_SMOKER_MAP, STEAM_WATER_PUMP_MAP } from "./steam-machines";
@@ -286,7 +287,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
   if (!recipes?.length) return;
   let chosen: { runtime: MachineRecipeState; allocations: Allocation[] } | undefined;
   for (const recipe of recipes) {
-    if (recipe.metadata?.automaticIncomplete) continue;
+    if (recipe.metadata?.automaticIncomplete || !active && !spatialRecipeFits(data, recipe)) continue;
     if (!active && (!recipeFitsMachine(recipe, itemId) || !recipe.inputs.some((slot) => slot.consumed !== false))) continue;
     const runtime = active ?? { ...createMachineRecipe(recipe, itemId), virtualCircuit: data.virtualCircuit };
     const first = allocate(state, runtime, !!active, 1);

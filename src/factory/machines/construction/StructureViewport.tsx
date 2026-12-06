@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AmbientLight, BoxGeometry, Color, DirectionalLight, EdgesGeometry, GridHelper, LineBasicMaterial,
-  LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, OrthographicCamera,
+  InstancedMesh, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, OrthographicCamera,
   Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -11,7 +11,7 @@ export type ViewBlock = {
   art: string; overlay?: { art: string; face: 0 | 1 | 2 | 3 | 4 | 5 };
   installed: boolean; shared?: boolean; blocked?: boolean; neighbor?: "solid" | "ghost";
 };
-const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d };
+const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d, lava: 0xff681f };
 const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil"]);
 
 export default function StructureViewport({ blocks, selected, secondary, onBlock, structureHeight = 4 }: {
@@ -37,12 +37,12 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     const scene = new Scene();
     scene.background = new Color(0x191c20);
     const height = latest.current.structureHeight;
-    const camera = new OrthographicCamera(-5, 5, 5, -5, 0.05, 100);
+    const camera = new OrthographicCamera(-5, 5, 5, -5, 0.05, 275);
     camera.position.set(-6, 7 + (height - 4) / 2, -10);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(1, (height - 1) / 2, 1);
     camera.zoom = Math.min(1, 8 / height);
-    controls.minZoom = 0.3;
+    controls.minZoom = 0.065;
     controls.maxZoom = 4;
     controls.update();
     frameHeight.current = (nextHeight) => {
@@ -72,6 +72,12 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       secondary: new LineBasicMaterial({ color: 0x58beff }) };
     const hitBox = new MeshBasicMaterial({ visible: false });
     let meshes: Mesh[] = [];
+    const clearMeshes = () => {
+      for (const mesh of meshes) {
+        scene.remove(mesh);
+        if (mesh instanceof InstancedMesh) mesh.dispose();
+      }
+    };
     let active = true;
     function render() { if (active) renderer.render(scene, camera); }
     function material(art: string, solid: boolean, passive: boolean) {
@@ -93,8 +99,18 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       return mat;
     }
     drawing.current = (cells, target, second) => {
-      for (const mesh of meshes) scene.remove(mesh);
-      meshes = cells.map((cell) => {
+      clearMeshes();
+      meshes = [];
+      const batches = new Map<MeshLambertMaterial, ViewBlock[]>();
+      for (const cell of cells) {
+        const outlined = cell.key && (cell.blocked || cell.shared || cell.key === target || cell.key === second);
+        if (cells.length > 500 && !cell.overlay && !outlined) {
+          const surface = material(cell.art, cell.installed, cell.neighbor === "ghost");
+          const entries = batches.get(surface);
+          if (entries) entries.push(cell);
+          else batches.set(surface, [cell]);
+          continue;
+        }
         const surface = material(cell.art, cell.installed, cell.neighbor === "ghost");
         const mesh = new Mesh(box, surface);
         mesh.position.set(cell.x, cell.y, cell.z);
@@ -106,15 +122,24 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
           overlay.scale.setScalar(1.002);
           mesh.add(overlay);
         }
-        if (cell.key && (cell.blocked || cell.shared || cell.key === target || cell.key === second)) {
+        if (outlined) {
           const frame = new LineSegments(edges, cell.blocked ? outlines.blocked : cell.key === second ? outlines.secondary :
             cell.key === target ? outlines.selected : outlines.shared);
           frame.scale.setScalar(1.006);
           mesh.add(frame);
         }
         scene.add(mesh);
-        return mesh;
-      });
+        meshes.push(mesh);
+      }
+      const matrix = new Matrix4();
+      for (const [surface, entries] of batches) {
+        const mesh = new InstancedMesh(box, surface, entries.length);
+        for (const [index, cell] of entries.entries()) mesh.setMatrixAt(index, matrix.makeTranslation(cell.x, cell.y, cell.z));
+        mesh.userData.keys = entries.map(({ key }) => key);
+        mesh.instanceMatrix.needsUpdate = true;
+        meshes.push(mesh);
+        scene.add(mesh);
+      }
       render();
     };
     const measure = () => {
@@ -143,8 +168,10 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       const bounds = renderer.domElement.getBoundingClientRect();
       cursor.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
       ray.setFromCamera(cursor, camera);
-      const hit = ray.intersectObjects(meshes.filter(({ userData }) => userData.key), false)[0];
-      click.current(hit?.object.userData.key ?? "", origin.right);
+      const hits = ray.intersectObjects(meshes.filter(({ userData }) => userData.key || userData.keys), false);
+      const key = hits.map(({ object, instanceId }) => instanceId === undefined ? object.userData.key :
+        object.userData.keys?.[instanceId]).find(Boolean);
+      click.current(key ?? "", origin.right);
     };
     renderer.domElement.addEventListener("pointerdown", down);
     renderer.domElement.addEventListener("pointerup", up);
@@ -155,6 +182,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       active = false;
       drawing.current = undefined;
       frameHeight.current = undefined;
+      clearMeshes();
       resize.disconnect();
       controls.dispose();
       box.dispose();

@@ -2143,8 +2143,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     node.type !== "machine" || node.data.pendingConstruction ||
                     (event.target as Element).closest("button,input,select,textarea,[data-port],.react-flow__handle")) return;
                 const held = getInventory().held?.resource;
-                const itemId = node.data.machineItemId;
-                if (!itemId || held?.kind !== "item" || held.id !== itemId || !supportsSpatialBuild(itemId)) return;
+                if (held?.kind !== "item" || !supportsSpatialBuild(node.data.machineItemId) || !supportsSpatialBuild(held.id)) return;
+                const itemId = held.id;
                 placeMachine({ id: itemId, itemId, label: machineProfile(itemId)?.label ?? node.data.title },
                   { x: event.clientX, y: event.clientY }, false, undefined, node.id);
               }}

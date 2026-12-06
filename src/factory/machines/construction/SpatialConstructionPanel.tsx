@@ -10,7 +10,7 @@ import { EBF_ITEM, TIER_NAMES } from "../../energy/model";
 import { energyHatchTier } from "../../energy/production-power";
 import { constructionParts, constructionStock, installedVariant } from "./construction";
 import { swapMachinePart } from "./construction-actions";
-import { applySpatialAction, BRICKED_FURNACE, DISTILLATION_TOWER, replaceableRoles, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
+import { allowsSpatialOrientation, applySpatialAction, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, replaceableRoles, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
@@ -25,10 +25,10 @@ const hatchArt: Record<number, string> = {
   6: "hatch-maintenance", 8: "hatch-muffler",
 };
 type BuildPart = NonNullable<ReturnType<typeof constructionParts>>[number];
-function overlayFor(cell: StructureCell, brick: boolean, itemId?: string, tower = false): ViewBlock["overlay"] {
+function overlayFor(cell: StructureCell, brick: boolean, itemId?: string, tower = false, nano = false): ViewBlock["overlay"] {
   if (cell.part === -1) return { art: brick ? "brick-controller" : "electric-controller", face: 5 };
-  if (brick || cell.part === 0 || (!tower && cell.part === 1)) return;
-  const role = tower ? [0, 2, 5, 3, 6, 7, 4][cell.part] : cell.part;
+  if (brick || cell.part === 0 || (!tower && cell.part === 1) || nano && (cell.part < 2 || cell.part > 6)) return;
+  const role = tower ? [0, 2, 5, 3, 6, 7, 4][cell.part] : nano ? [0, 0, 7, 6, 5, 4, 2][cell.part] : cell.part;
   const art = role === 7 ? `hatch-power-${TIER_NAMES[energyHatchTier(itemId) ?? 2].toLowerCase()}` : hatchArt[role];
   return { art, face: !tower && cell.y === 3 ? 2 : cell.x === 0 ? 1 : cell.x === 2 ? 0 : cell.z === 0 ? 5 : 4 };
 }
@@ -39,16 +39,16 @@ function coilArt(id?: string) {
 
 const faceVectors: SpatialVector[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin: SpatialVector,
-  neighbor?: "solid" | "ghost", itemId = state.cells[cell.key], tower = false): ViewBlock {
+  neighbor?: "solid" | "ghost", itemId = state.cells[cell.key], tower = false, nano = false): ViewBlock {
   const [x, y, z] = spatialPosition(cell, state);
-  const overlay = overlayFor(cell, brick, itemId, tower);
+  const overlay = overlayFor(cell, brick, itemId, tower, nano);
   if (overlay) {
     const turn = rotateSpatialVector(faceVectors[overlay.face], spatialPose(state).turns);
     overlay.face = faceVectors.findIndex((direction) => direction.every((n, i) => n === turn[i])) as typeof overlay.face;
   }
   return {
     key: neighbor ? "" : cell.key, x: x - origin[0], y: y - origin[1], z: z - origin[2], neighbor,
-    art: brick ? "firebricks" : !tower && cell.part === 1 ? coilArt(itemId) : "heatproof",
+    art: brick ? "firebricks" : !tower && !nano && cell.part === 1 ? coilArt(itemId) : "heatproof",
     overlay, installed: cell.part === -1 || !!state.cells[cell.key],
   };
 }
@@ -72,17 +72,21 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const pending = !!node.data.pendingConstruction;
   const brick = itemId === BRICKED_FURNACE;
   const tower = itemId === DISTILLATION_TOWER;
+  const nano = itemId === NANO_FORGE;
   const state = spatialSnapshot(node);
   const parts = constructionParts(itemId) ?? [];
   const layout = structureCells(itemId, state);
+  const maxLayer = Math.max(...layout.map(({ y }) => y));
+  const minLayer = Math.min(...layout.map(({ y }) => y));
   const neighbors = spatialNeighbors(node, all).filter((peer) => !peer.data.pendingConstruction);
   const pose = spatialPose(state);
   const viewOrigin = neighbors.length ? spatialPose(spatialSnapshot(neighbors[0])).offset : pose.offset;
   const coilOptions = itemId === EBF_ITEM ? parts[1]?.options : undefined;
   const overlap = spatialOverlap(node, state, all, pending && previewLevel ? coilOptions?.[previewLevel - 1]?.id : undefined);
-  const conflict = !!overlap.blocked.size || overlap.cavityConflict;
+  const orientationConflict = !allowsSpatialOrientation(itemId, pose.turns);
+  const conflict = !!overlap.blocked.size || overlap.cavityConflict || orientationConflict;
   const visible = { ...state, cells: { ...state.cells, ...overlap.shared } };
-  const movable = pending && !!state.group && !Object.keys(state.cells).length;
+  const movable = pending && !!state.group && !Object.keys(state.cells).length && !state.lava?.length;
   const placedByRole = new Map(layout.flatMap((cell) => visible.cells[cell.key]
     ? [[cell.part, visible.cells[cell.key]] as const] : []));
   const installedCoil = layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean) ?? node.data.blastCoilId;
@@ -97,24 +101,32 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const fillChoices = Object.fromEntries(parts.map((part, role) => [part.id, plannedItem(part, role)]));
   const drawn = new Set<string>();
   const coordinate = ({ x, y, z }: ViewBlock) => [x, y, z].join(",");
-  const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === layer).map((cell) => {
+  const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === minLayer + layer).map((cell) => {
     const part = parts[cell.part];
     const selectedItem = part && (cell.part === 1 && coilOptions ? requestedItem(part, cell.part) : plannedItem(part, cell.part));
-    const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower);
+    const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower, nano);
     if (!pending) block.installed = true;
     block.shared = Object.hasOwn(overlap.shared, cell.key);
-    block.blocked = overlap.blocked.has(cell.key) || cell.part === -1 && overlap.cavityConflict && !overlap.blocked.size;
+    block.blocked = overlap.blocked.has(cell.key) || cell.part === -1 && (orientationConflict || overlap.cavityConflict && !overlap.blocked.size);
     drawn.add(coordinate(block));
     return block;
   });
   if (neighborDisplay !== "hidden") for (const other of neighbors) {
     const otherState = spatialSnapshot(other);
-    for (const cell of structureCells(itemId, otherState)) {
-      const block = piece(cell, brick, otherState, viewOrigin, neighborDisplay, undefined, tower);
+    const otherId = other.data.machineItemId;
+    for (const cell of structureCells(otherId, otherState)) {
+      const block = piece(cell, otherId === BRICKED_FURNACE, otherState, viewOrigin, neighborDisplay, undefined, otherId === DISTILLATION_TOWER, otherId === NANO_FORGE);
       if (drawn.has(coordinate(block))) continue;
       view.push(block);
       drawn.add(coordinate(block));
     }
+  }
+  for (const site of state.lava ?? []) {
+    const y = Number(site.split(",")[1]);
+    if (layer >= 0 && y !== minLayer + layer) continue;
+    const [x, height, z] = spatialPosition({ x: 1, y, z: 1 }, state);
+    view.push({ key: site, x: x - viewOrigin[0], y: height - viewOrigin[1], z: z - viewOrigin[2],
+      art: "lava", installed: true });
   }
   const cell = layout.find(({ key }) => key === selected);
   const part = cell && parts[cell.part];
@@ -122,8 +134,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const choice = cell && part && plannedItem(part, cell.part);
   const alternatives = cell && !Object.hasOwn(overlap.shared, cell.key) ? replaceableRoles(layout, cell) : [];
   const targetFor = (role: number, add: boolean) => {
-    const fits = (entry: StructureCell) => !Object.hasOwn(overlap.shared, entry.key) && replaceableRoles(layout, entry).includes(add ? role : 0) &&
-      (add ? entry.part === 0 : entry.part === role);
+    const fits = (entry: StructureCell) => !Object.hasOwn(overlap.shared, entry.key) && replaceableRoles(layout, entry).includes(add ? role : entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0) &&
+      (add ? entry.part === (entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0) : entry.part === role);
     return cell && fits(cell) ? cell : layout.find(fits);
   };
   const changeRole = (entry: StructureCell, role: number) =>
@@ -132,7 +144,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   function transform(index: number, amount: number, rotate = false) {
     if (!movable) return;
     const next = { offset: [...pose.offset] as SpatialVector, turns: [...pose.turns] as SpatialVector };
-    if (rotate && tower && index !== 1) return;
+    if (rotate && (tower || brick) && index !== 1) return;
     if (rotate) next.turns = rotateSpatialTurns(next.turns, index);
     else next.offset[index] += amount;
     apply({ kind: "pose", pose: next });
@@ -217,7 +229,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       <div className="spatial-layout">
         <div className="spatial-preview">
           <Suspense fallback={<p>加载三维视图…</p>}>
-            <Viewport blocks={view} structureHeight={tower ? state.height ?? 3 : 4} selected={selected} secondary={swapTo} onBlock={chooseCell} />
+            <Viewport blocks={view} structureHeight={nano ? (state.nanoTier === 4 ? 86 : 48) : tower ? state.height ?? 3 : 4} selected={selected} secondary={swapTo} onBlock={chooseCell} />
           </Suspense>
           {state.group && <div className="spatial-neighbor-controls">
             <button type="button" onClick={() => setNeighborDisplay(neighborDisplay === "solid" ? "ghost" :
@@ -229,14 +241,20 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                 setAxis(Number(event.target.value));
                 event.target.blur();
               }}>
-                {!tower && <option value={0}>X</option>}<option value={1}>Y</option>{!tower && <option value={2}>Z</option>}
+                {!tower && !brick && <option value={0}>X</option>}<option value={1}>Y</option>{!tower && !brick && <option value={2}>Z</option>}
               </select></label>
               <button type="button" onClick={() => transform(axis, 1, true)}>旋转（R）</button>
               <small>WASD 平移 · 空格上升 · Shift 下降</small>
             </>}
           </div>}
           <div className="spatial-sliders">
-            {tower ? <label><span>塔高 · {state.height ?? 3} 层</span>
+            {nano ? <label><span>等级 · T{state.nanoTier ?? 1}</span>
+              <input type="range" aria-label="纳米锻炉等级" min={1} max={4} value={state.nanoTier ?? 1}
+                disabled={!pending || !!Object.keys(state.cells).length || busy}
+                onChange={(event) => {
+                  setLayer(-1); setSelected(""); setSwapTo("");
+                  apply({ kind: "nano-tier", tier: Number(event.target.value) });
+                }} /></label> : tower ? <label><span>塔高 · {state.height ?? 3} 层</span>
               <input type="range" aria-label="塔高" min={3} max={12} value={state.height ?? 3}
                 disabled={!pending || !!Object.keys(state.cells).length || busy}
                 onChange={(event) => {
@@ -246,12 +264,24 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               <input type="range" aria-label="结构等级" min={1} max={coilOptions?.length ?? 1} value={level} disabled={!coilOptions || pending && !!installedCoil}
                 onChange={(event) => { setLevel(Number(event.target.value)); }} /></label>}
             <label><span>层数 · {layer < 0 ? "全部" : `第 ${layer + 1} 层`}</span>
-              <input type="range" aria-label="显示层数" min={-1} max={tower ? (state.height ?? 3) - 1 : 3} value={layer}
+              <input type="range" aria-label="显示层数" min={-1} max={maxLayer - minLayer} value={layer}
                 onChange={(event) => { setLayer(Number(event.target.value)); setSelected(""); setSwapTo(""); }} /></label>
           </div>
         </div>
         <aside>
           <strong>{pending ? `已就位 ${Object.keys(visible.cells).length} / ${layout.length - 1}` : "结构已成型"}</strong>
+          {brick && <div className="spatial-neighbor-controls">
+            {[1, 2].map((y) => {
+              const key = `1,${y},1`;
+              const filled = state.lava?.includes(key);
+              return <button key={key} type="button" disabled={busy}
+                onClick={() => apply({ kind: "cavity", key, fill: !filled })}>
+                {y + 1} 层炉腔 · {filled ? "取岩浆" : "倒入岩浆"}
+              </button>;
+            })}
+          </div>}
+          {nano && pending && <ConstructionPartRow id={nanoCatalyst(state)} label="该等级所需纳米蜂群"
+            remaining={1} owned={constructionStock(inventory, nanoCatalyst(state))} locked onSelect={() => {}} />}
           <div className="spatial-parts" aria-label="所需部件">
             <div className="spatial-part-heading"><strong>所需部件</strong><span>背包／剩余需求</span></div>
             {parts.map((item, role) => {
@@ -261,7 +291,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
               const installed = placedByRole.get(role) ?? node.data.installedStructure?.[item.id] ?? item.id;
               const sharedCoil = !!coilOptions && !pending && role === 1 && sharedInstalledPart(node, role, all);
-              const adjustable = tower ? role >= 1 : role >= 2 && role <= 7;
+              const adjustable = nano ? role >= 2 && role <= 6 : tower ? role >= 1 : role >= 2 && role <= 7;
+              if (!matching.length && !adjustable) return null;
               const add = adjustable && targetFor(role, true);
               const remove = adjustable && targetFor(role, false);
               return <div className="spatial-part" key={item.id}>
@@ -274,16 +305,16 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                   }} />
                 <span className="spatial-quantity">
                   {adjustable && <>
-                    <button type="button" aria-label={`减少${item.label}`} disabled={!remove || busy} onClick={() => remove && changeRole(remove, 0)}>−</button>
+                    <button type="button" aria-label={`减少${item.label}`} disabled={!remove || busy} onClick={() => remove && changeRole(remove, remove.zone === "nano-t4-port" ? 15 : remove.zone === "nano-port" ? 1 : 0)}>−</button>
                     <button type="button" aria-label={`增加${item.label}`} disabled={!add || busy} onClick={() => add && changeRole(add, role)}>＋</button>
                   </>}
                 </span>
                 {pending
                   ? <button type="button" disabled={!required || conflict || busy || !constructionStock(inventory, id)}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
-                  : <button type="button" disabled={!matching.length || id === installed || busy || sharedCoil}
-                    title={sharedCoil ? "共用线圈暂不能单独更换" : undefined}
-                    onClick={() => replacePart(item, id)}>换件</button>}
+                  : <button type="button" disabled={!matching.length || id === installed || busy}
+                    onClick={() => sharedCoil ? apply({ kind: "upgrade-shared-coils", itemId: id }) : replacePart(item, id)}>
+                    {sharedCoil ? "整组换件" : "换件"}</button>}
               </div>;
             })}
           </div>
@@ -304,7 +335,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       </div>
       <footer><button type="button" disabled={!pending || conflict || busy}
         onClick={() => apply({ kind: "fill", choices: fillChoices })}>一键提交</button></footer>
-      {(conflict || message) && <p role="status">{conflict ? "结构与相邻机器冲突，请移动或旋转" : message}</p>}
+      {(conflict || message) && <p role="status">{orientationConflict ? "当前控制器朝向不符合结构规则" : conflict ? "结构与相邻机器冲突，请移动或旋转" : message}</p>}
     </section>
   </div>, document.body);
 }

@@ -156,12 +156,29 @@ const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = expa
 // These lists already include their physical hatches. Adding the legacy defaults would
 // charge them twice and invent power or maintenance hatches on shared-power modules.
 for (const [id, layout] of Object.entries(expansion.machines as Record<string, ExpandedLayout>)) {
-  constructionByMachine.set(id, layout.parts.map((part) => ({
+  const parts = layout.parts.map((part) => ({
     id: part.id,
     label: part.label,
     count: part.count,
     ...(part.variants ? { options: expandedVariants[part.variants] } : {}),
-  })));
+  }));
+  if (id === "gregtech:gt.blockmachines@357") {
+    const extensionParts = [
+      ["gregtech:gt.blockcasings2@5", "装配线方块"],
+      ["gregtech:gt.blockcasings13@5", "精准力场同步机械方块"],
+      ["gregtech:gt.blockcasings13@7", "力场能量吸收机械方块"],
+      ["gregtech:gt.blockframes@143", "磁物质框架"],
+      ["gregtech:gt.blockframes@586", "黑矮星物质框架"],
+      ["gregtech:gt.blockframes@585", "白矮星物质框架"],
+      ["gregtech:gt.blockcasings13@8", "承重分配机械方块"],
+      ["gregtech:gt.blockcasings13@9", "纳米蜂群复制框架"],
+      ["gregtech:gt.blockcasings13@6", "磁锚定机械方块"],
+      ["gregtech:gt.blockglass1@5", "纳米蜂群屏蔽玻璃"],
+      ["gregtech:gt.blockcasings8@7", "强化镀铱机械方块"],
+    ];
+    parts.push(...extensionParts.map(([id, label]) => ({ id, label, count: 0 })));
+  }
+  constructionByMachine.set(id, parts);
 }
 
 export const constructionParts = (itemId?: string, copies = 1, settings?: Readonly<Record<string, string>>) => {
