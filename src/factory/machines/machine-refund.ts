@@ -12,7 +12,7 @@ import { LIQUID_AIR_HATCH } from "./liquid-air-hatch";
 import type { MachineNode } from "./MachineCard";
 import { machinePorts, machineSlotKey } from "./machine-recipes";
 import type { MachinePayments } from "./machine-payments";
-import { groupedCasings } from "./construction/spatial";
+import { groupedStructureBlocks } from "./construction/spatial";
 
 const resourceFor = (id: string): IndexedResource => ({ kind: "item", id, recipeCount: 0 });
 const recorded = (payments: MachinePayments | undefined): Stack[] =>
@@ -75,13 +75,13 @@ function machineRefunds(data: MachineNode["data"]): Stack[] {
 export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inventory, world: readonly BoardNode[] = nodes) {
   let slots = inventory.slots;
   const removing = new Set(nodes.map((node) => node.id));
-  const retained = new Set(world.filter((node) => !removing.has(node.id)).flatMap(groupedCasings).map(({ key }) => key));
+  const retained = new Set(world.filter((node) => !removing.has(node.id)).flatMap(groupedStructureBlocks).map(({ key }) => key));
   const refunded = new Set<string>();
   for (const node of nodes) {
-    const shared = groupedCasings(node);
-    const casingIds = new Set(shared.map(({ item }) => item));
+    const shared = groupedStructureBlocks(node);
+    const sharedPartIds = new Set(shared.map(({ item }) => item));
     const items = node.type === "machine" ? machineRefunds(shared.length ? { ...node.data,
-      paidParts: Object.fromEntries(Object.entries(node.data.paidParts ?? {}).filter(([id]) => !casingIds.has(id))) } : node.data)
+      paidParts: Object.fromEntries(Object.entries(node.data.paidParts ?? {}).filter(([id]) => !sharedPartIds.has(id))) } : node.data)
       : node.type === "plant" || node.type === "water" || node.type === "chest" ? recorded(node.data.paidDevices) : [];
     for (const { key, item } of shared) {
       if (retained.has(key) || refunded.has(key)) continue;

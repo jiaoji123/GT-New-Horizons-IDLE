@@ -11,7 +11,7 @@ import { energyHatchTier, productionEnergy } from "../../energy/production-power
 import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
 import { constructionParts, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
 import { addMachinePayment } from "../machine-payments";
-import { structureCells } from "./spatial";
+import { sharedInstalledPart, structureCells } from "./spatial";
 import type { MachineNode } from "../MachineCard";
 
 export function buildMachine(node: MachineNode, inventory: Inventory, choices: Record<string, string>, debug = false) {
@@ -75,6 +75,7 @@ export function swapMachinePart(node: MachineNode, inventory: Inventory, world: 
   const currentPart = parts?.[index];
   const part = currentPart && node.data.spatialBuild ? { ...currentPart,
     count: structureCells(node.data.machineItemId, node.data.spatialBuild).filter((cell) => cell.part === index).length } : currentPart;
+  if (sharedInstalledPart(node, index, world)) return "该部件与其他结构共用，暂不能单独更换";
   const replacement = part?.options?.find((entry) => entry.id === replacementId);
   if (node.data.pendingConstruction || !part?.count || !replacement || old.id === replacementId ||
     installedVariant(part, node.data.installedStructure, node.data.blastCoilId)?.id !== old.id)

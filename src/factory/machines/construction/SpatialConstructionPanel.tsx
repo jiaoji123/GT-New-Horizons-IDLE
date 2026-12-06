@@ -10,7 +10,7 @@ import { TIER_NAMES } from "../../energy/model";
 import { energyHatchTier } from "../../energy/production-power";
 import { constructionParts, constructionStock, installedVariant } from "./construction";
 import { swapMachinePart } from "./construction-actions";
-import { applySpatialAction, BRICKED_FURNACE, replaceableRoles, rotateSpatialTurns, rotateSpatialVector, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
+import { applySpatialAction, BRICKED_FURNACE, replaceableRoles, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
@@ -76,15 +76,16 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const neighbors = spatialNeighbors(node, all).filter((peer) => !peer.data.pendingConstruction);
   const pose = spatialPose(state);
   const viewOrigin = neighbors.length ? spatialPose(spatialSnapshot(neighbors[0])).offset : pose.offset;
-  const overlap = spatialOverlap(node, state, all);
+  const coilOptions = brick ? undefined : parts[1]?.options;
+  const overlap = spatialOverlap(node, state, all, pending && previewLevel ? coilOptions?.[previewLevel - 1]?.id : undefined);
   const conflict = !!overlap.blocked.size || overlap.cavityConflict;
   const visible = { ...state, cells: { ...state.cells, ...overlap.shared } };
   const movable = pending && !!state.group && !Object.keys(state.cells).length;
   const placedByRole = new Map(layout.flatMap((cell) => visible.cells[cell.key]
     ? [[cell.part, visible.cells[cell.key]] as const] : []));
-  const coilOptions = brick ? undefined : parts[1]?.options;
-  const installedCoil = placedByRole.get(1) ?? node.data.blastCoilId;
-  const actualLevel = Math.max(1, (coilOptions?.findIndex(({ id }) => id === installedCoil) ?? -1) + 1);
+  const installedCoil = layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean) ?? node.data.blastCoilId;
+  const previewCoil = installedCoil ?? placedByRole.get(1);
+  const actualLevel = Math.max(1, (coilOptions?.findIndex(({ id }) => id === previewCoil) ?? -1) + 1);
   const level = pending && installedCoil ? actualLevel : previewLevel ?? actualLevel;
   function requestedItem(part: BuildPart, role: number) {
     return (role === 1 ? coilOptions?.[level - 1]?.id : choices[part.id]) ??
@@ -250,6 +251,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const id = pending ? fillChoices[item.id] : requestedItem(item, role);
               const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
               const installed = placedByRole.get(role) ?? node.data.installedStructure?.[item.id] ?? item.id;
+              const sharedCoil = !pending && role === 1 && sharedInstalledPart(node, role, all);
               const add = role >= 2 && role <= 7 && targetFor(role, true);
               const remove = role >= 2 && role <= 7 && targetFor(role, false);
               return <div className="spatial-part" key={item.id}>
@@ -269,7 +271,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                 {pending
                   ? <button type="button" disabled={!required || conflict || busy || !constructionStock(inventory, id)}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
-                  : <button type="button" disabled={!matching.length || id === installed || busy}
+                  : <button type="button" disabled={!matching.length || id === installed || busy || sharedCoil}
+                    title={sharedCoil ? "共用线圈暂不能单独更换" : undefined}
                     onClick={() => replacePart(item, id)}>换件</button>}
               </div>;
             })}

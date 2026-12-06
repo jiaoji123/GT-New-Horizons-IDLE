@@ -9,7 +9,6 @@ import { orderUses } from "../../../ae/crafting/assembler";
 
 export const BRICKED_FURNACE = "gregtech:gt.blockmachines@140";
 export const OPEN_SPATIAL_CONSTRUCTION = "fzgtnh:open-spatial-construction";
-const BRICKS = "gregtech:gt.blockcasings4@15";
 const SHARING_SPAN = 64;
 type StructureMachine = MachineNode & BoardMembership;
 export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM;
@@ -35,10 +34,10 @@ const templates = Object.fromEntries(Object.entries(shapes).map(([id, layers]) =
     return { x, y, z, key, part: marker === "~" ? -1 : marker === "C" ? 1 :
       marker === "m" ? 8 : marker === "-" || marker === "l" ? -2 : ebfParts[id === EBF_ITEM ? key : ""] ?? 0,
       ...(marker === "b" ? { zone: "bottom" as const } : marker === "f" ? { zone: "top" as const } : {}) };
-  }))).filter(({ part }) => part !== -2),
+  }))),
 ]));
 
-const geometry = (id?: string): StructureCell[] => templates[id ?? ""] ?? [];
+const geometry = (id?: string): StructureCell[] => (templates[id ?? ""] ?? []).filter(({ part }) => part !== -2);
 const own = (object: object, key: string) => Object.hasOwn(object, key);
 export function structureCells(id?: string, state?: SpatialBuild) {
   const cells = geometry(id);
@@ -153,7 +152,6 @@ export function spatialPosition({ x, y, z }: Pick<StructureCell, "x" | "y" | "z"
 }
 
 const sameBoard = (a: StructureMachine, b: StructureMachine) => (a.board ?? "main") === (b.board ?? "main");
-const casing = (id?: string) => id === BRICKED_FURNACE ? BRICKS : "gregtech:gt.blockcasings@11";
 const worldKey = (cell: Pick<StructureCell, "x" | "y" | "z">, state: SpatialBuild) => spatialPosition(cell, state).join(",");
 
 export function spatialNeighbors(node: StructureMachine, all: readonly BoardNode[]) {
@@ -162,45 +160,82 @@ export function spatialNeighbors(node: StructureMachine, all: readonly BoardNode
     sameBoard(node, peer) && peer.data.spatialBuild?.group === group) : [];
 }
 
-export function groupedCasings(node: BoardNode) {
+// Machine definitions opt in passive roles. Ports and controllers own runtime state.
+const sharedRoles: Record<string, readonly number[]> = {
+  [BRICKED_FURNACE]: [0],
+  [EBF_ITEM]: [0, 1],
+};
+const shareable = (id: string | undefined, cell: StructureCell) => sharedRoles[id ?? ""]?.includes(cell.part) ?? false;
+const blockKey = (node: StructureMachine, state: SpatialBuild, cell: StructureCell, item: string) =>
+  JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), item]);
+
+export function groupedStructureBlocks(node: BoardNode) {
   if (node.type !== "machine" || !node.data.spatialBuild?.group) return [];
   const state = node.data.spatialBuild;
-  const item = casing(node.data.machineItemId);
-  return structureCells(node.data.machineItemId, state).filter((cell) => state.cells[cell.key] === item)
-    .map((cell) => ({ key: JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), item]), item }));
+  return structureCells(node.data.machineItemId, state).flatMap((cell) => {
+    const item = state.cells[cell.key];
+    return item && shareable(node.data.machineItemId, cell) ? [{ key: blockKey(node, state, cell, item), item, part: cell.part }] : [];
+  });
 }
 
-export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all: readonly BoardNode[]) {
+export function sharedInstalledPart(node: StructureMachine, part: number, all: readonly BoardNode[]) {
+  const installed = new Set(groupedStructureBlocks(node).filter((block) => block.part === part).map(({ key }) => key));
+  return installed.size > 0 &&
+    spatialNeighbors(node, all).some((peer) => groupedStructureBlocks(peer).some(({ key }) => installed.has(key)));
+}
+
+function ruleCells(id: string | undefined, state: SpatialBuild) {
+  return [...structureCells(id, state), ...(templates[id ?? ""] ?? []).filter(({ part }) => part === -2)];
+}
+
+export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all: readonly BoardNode[], requestedCoil?: string) {
   const shared: Record<string, string> = {};
   const blocked = new Set<string>();
-  const awaiting = new Set<string>();
-  const reserved = new Set<string>();
-  const layout = structureCells(node.data.machineItemId, state);
-  const own = new Map(layout.map((cell) => [worldKey(cell, state), cell]));
-  const item = casing(node.data.machineItemId);
-  for (const peer of spatialNeighbors(node, all)) {
+  let cavityConflict = false;
+  const neighbors = spatialNeighbors(node, all);
+  if (!neighbors.length) return { shared, blocked, cavityConflict };
+  const layout = ruleCells(node.data.machineItemId, state);
+  const parts = constructionParts(node.data.machineItemId) ?? [];
+  const installedCoil = layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean);
+  const occupied = new Map<string, Array<{ cell: StructureCell; item?: string; shareable: boolean }>>();
+  for (const peer of neighbors) {
     const peerState = spatialSnapshot(peer);
     if (peer.data.pendingConstruction && !Object.keys(peerState.cells).length) continue;
-    const peerLayout = new Map(structureCells(peer.data.machineItemId, peerState).map((cell) => [cell.key, cell]));
-    for (let y = 0; y < 4; y++) for (let z = 0; z < 3; z++) for (let x = 0; x < 3; x++) {
-      const local = [x, y, z].join(",");
-      const point = worldKey({ x, y, z }, peerState);
-      reserved.add(point);
-      const cell = own.get(point);
-      if (!cell) continue;
-      const match = cell.part === 0 && peerLayout.get(local)?.part === 0 && peerState.cells[local] === item;
-      if (!match) blocked.add(cell.key);
-      else if (!peer.data.pendingConstruction) shared[cell.key] = item;
-      else if (!state.cells[cell.key]) awaiting.add(cell.key);
+    for (const cell of ruleCells(peer.data.machineItemId, peerState)) {
+      const key = worldKey(cell, peerState);
+      const claim = { cell, item: peerState.cells[cell.key], shareable: shareable(peer.data.machineItemId, cell) };
+      const entries = occupied.get(key);
+      if (entries) entries.push(claim);
+      else occupied.set(key, [claim]);
     }
   }
-  let cavityConflict = false;
-  if (reserved.size) for (let y = 0; y < 4; y++) for (let z = 0; z < 3; z++) for (let x = 0; x < 3; x++) {
-    if (!layout.some((cell) => cell.x === x && cell.y === y && cell.z === z) && reserved.has(worldKey({ x, y, z }, state)))
-      cavityConflict = true;
+  const coilMatches = new Map<string, string>();
+  for (const cell of layout) {
+    const claims = occupied.get(worldKey(cell, state));
+    if (!claims) continue;
+    if (cell.part === -2) {
+      // Neither current template plans a solid or fluid item in its cavity.
+      if (claims.some((claim) => claim.cell.part !== -2)) cavityConflict = true;
+      continue;
+    }
+    const part = parts[cell.part];
+    const item = claims[0].item;
+    if (!part || !shareable(node.data.machineItemId, cell) || !item ||
+        (part.id !== item && !part.options?.some((option) => option.id === item)) ||
+        (state.cells[cell.key] && state.cells[cell.key] !== item) ||
+        claims.some((claim) => !claim.shareable || claim.item !== item)) {
+      blocked.add(cell.key);
+      continue;
+    }
+    if (cell.part === 1) coilMatches.set(cell.key, item);
+    else shared[cell.key] = item;
   }
-  for (const key of awaiting) if (!Object.hasOwn(shared, key)) blocked.add(key);
-  for (const key of blocked) delete shared[key];
+  const coilKinds = new Set(coilMatches.values());
+  const coil = installedCoil ?? requestedCoil;
+  for (const [key, item] of coilMatches) {
+    if (coilKinds.size > 1 || (coil && coil !== item)) blocked.add(key);
+    else shared[key] = item;
+  }
   return { shared, blocked, cavityConflict };
 }
 
@@ -256,18 +291,17 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
       return "已提交材料后无法移动，或超出搭建范围";
     return { nodes: [setConstruction(node, { ...state, column: undefined, pose: action.pose }, false)], inventory: bag };
   }
-  const overlap = spatialOverlap(node, state, all);
-  if (overlap.blocked.size || overlap.cavityConflict) return "结构与相邻机器冲突，请先移动或旋转";
   const layout = structureCells(itemId, state);
+  const parts = constructionParts(itemId)!;
+  const requestedCoil = action.kind === "fill" ? action.choices?.[parts[1]?.id] :
+    action.kind === "place" && layout.some((cell) => cell.key === action.key && cell.part === 1) ? action.itemId : undefined;
+  const overlap = spatialOverlap(node, state, all, requestedCoil);
+  if (overlap.blocked.size || overlap.cavityConflict) return "结构与相邻机器冲突，请先移动或旋转";
   if (!node.data.pendingConstruction && (!node.data.spatialBuild && Object.keys(state.cells).length !== layout.length - 1 ||
     node.data.machineRecipe?.processing || all.some((entry) => entry.type === "ae" &&
       entry.data.ae.orders?.some((order) => orderUses(order, node.id)))))
     return "请等机器完成加工和订单，旧结构需有完整材料记录";
-  const parts = constructionParts(itemId)!;
-  const reserved = new Set(spatialNeighbors(node, all).flatMap(groupedCasings).map(({ key }) => key));
-  const isShared = (cell: StructureCell) => cell.part === 0 &&
-    (Object.hasOwn(overlap.shared, cell.key) ||
-      reserved.has(JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), casing(itemId)])));
+  const isShared = (cell: StructureCell) => Object.hasOwn(overlap.shared, cell.key);
 
   if (action.kind === "swap-sites") {
     const first = layout.find((cell) => cell.key === action.first);
