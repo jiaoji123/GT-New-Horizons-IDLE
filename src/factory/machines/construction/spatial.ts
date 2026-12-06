@@ -7,19 +7,21 @@ import { activateImportedStack } from "../imported-stack";
 import { constructionParts } from "./construction";
 import { orderUses } from "../../../ae/crafting/assembler";
 
+export const DISTILLATION_TOWER = "gregtech:gt.blockmachines@1126";
 export const BRICKED_FURNACE = "gregtech:gt.blockmachines@140";
 export const OPEN_SPATIAL_CONSTRUCTION = "fzgtnh:open-spatial-construction";
 const SHARING_SPAN = 64;
 type StructureMachine = MachineNode & BoardMembership;
-export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM;
-export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" };
+export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM || id === DISTILLATION_TOWER;
+export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" | "tower-base" | "tower-output" };
 export type SpatialVector = [number, number, number];
 export type SpatialPose = { offset: SpatialVector; turns: SpatialVector };
-export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number>; pose?: SpatialPose; brickLayout?: 2 };
+export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number>; pose?: SpatialPose; brickLayout?: 2; height?: number };
 export type SpatialAction =
   | { kind: "place"; key: string; itemId: string }
   | { kind: "fill"; choices: Record<string, string>; part?: number }
   | { kind: "change-site"; key: string; part: number; itemId: string }
+  | { kind: "height"; height: number }
   | { kind: "pose"; pose: SpatialPose }
   | { kind: "swap-sites"; first: string; second: string };
 
@@ -37,15 +39,45 @@ const templates = Object.fromEntries(Object.entries(shapes).map(([id, layers]) =
   }))),
 ]));
 
-const geometry = (id?: string): StructureCell[] => (templates[id ?? ""] ?? []).filter(({ part }) => part !== -2);
+const towerSizes = Array.from({ length: 10 }, (_, index) => {
+  const height = index + 3;
+  return Array.from({ length: height * 9 }, (_, i): StructureCell => {
+    const x = i % 3, y = Math.floor(i / 9), z = Math.floor(i / 3) % 3;
+    const key = [x, y, z].join(",");
+    if (!y) return { x, y, z, key, zone: "tower-base",
+      part: [1, -1, 2, 0, 0, 0, 4, 0, 5][i] };
+    if (x === 1 && z === 1) return { x, y, z, key, part: y === height - 1 ? 0 : -2 };
+    return { x, y, z, key, zone: "tower-output", part: x === 0 && z === 0 ? 3 : 0 };
+  });
+});
+const validTowerHeight = (height: number) => Number.isInteger(height) && height >= 3 && height <= 12;
+const template = (id?: string, state?: SpatialBuild) => id === DISTILLATION_TOWER
+  ? towerSizes[(state?.height ?? 3) - 3] ?? [] : templates[id ?? ""] ?? [];
+const geometry = (id?: string, state?: SpatialBuild) => template(id, state).filter(({ part }) => part !== -2);
 const own = (object: object, key: string) => Object.hasOwn(object, key);
 export function structureCells(id?: string, state?: SpatialBuild) {
-  const cells = geometry(id);
+  const cells = geometry(id, state);
   return state?.roles ? cells.map((cell) => own(state.roles!, cell.key) ? { ...cell, part: state.roles![cell.key] } : cell) : cells;
 }
 
-const allowsRole = (cell: StructureCell, part: number) => cell.zone === "top" ? part === 0 || part === 3
-  : cell.zone === "bottom" ? part === 0 || Number.isInteger(part) && part >= 2 && part <= 7 : cell.part === part;
+function roleOptions(cell: StructureCell) {
+  switch (cell.zone) {
+    case "tower-base": return [0, 1, 2, 4, 5, 6];
+    case "tower-output": return [0, 3, 4, 5];
+    case "top": return [0, 3];
+    case "bottom": return [0, 2, 3, 4, 5, 6, 7];
+    default: return [cell.part];
+  }
+}
+const allowsRole = (cell: StructureCell, part: number) => cell.part !== -1 && roleOptions(cell).includes(part);
+function towerMinimums(layout: StructureCell[]) {
+  const height = 1 + Math.max(...layout.map(({ y }) => y));
+  return layout.filter(({ part }) => part === 0).length >= 7 * height - 5 &&
+    layout.some(({ part }) => part === 1) && layout.some(({ part }) => part === 5) &&
+    layout.filter(({ part }) => part === 4).length === 1 &&
+    Array.from({ length: height - 1 }, (_, i) => i + 1).every((level) =>
+      layout.some(({ y, part }) => y === level && part === 3));
+}
 // GT5U checkMachine requires energy, maintenance and any input/output.
 const meetsMinimums = (layout: StructureCell[]) =>
   layout.some(({ part }) => part === 7) &&
@@ -55,8 +87,10 @@ const meetsMinimums = (layout: StructureCell[]) =>
 
 export function replaceableRoles(layout: StructureCell[], cell: StructureCell) {
   if (!cell.zone) return [];
-  return [0, 2, 3, 4, 5, 6, 7].filter((part) => part !== cell.part && allowsRole(cell, part) &&
-    meetsMinimums(layout.map((entry) => entry.key === cell.key ? { ...entry, part } : entry)));
+  if (cell.part < 0) return [];
+  const valid = cell.zone.startsWith("tower") ? towerMinimums : meetsMinimums;
+  return roleOptions(cell).filter((part) => part !== cell.part &&
+    valid(layout.map((entry) => entry.key === cell.key ? { ...entry, part } : entry)));
 }
 
 export function spatialSnapshot(node: MachineNode): SpatialBuild {
@@ -94,21 +128,23 @@ export function migrateBrickSpatialLayout(node: MachineNode): MachineNode {
 
 export function validSpatialBuild(state: unknown, id?: string) {
   if (!state || typeof state !== "object" || Array.isArray(state) || !supportsSpatialBuild(id)) return false;
-  const { cells, roles, group, column, pose, brickLayout } = state as SpatialBuild;
+  const { cells, roles, group, column, pose, brickLayout, height } = state as SpatialBuild;
   if (!cells || typeof cells !== "object" || Array.isArray(cells)) return false;
+  if (height !== undefined && (id !== DISTILLATION_TOWER || !validTowerHeight(height))) return false;
   if (brickLayout !== undefined && (id !== BRICKED_FURNACE || brickLayout !== 2)) return false;
   if (group !== undefined && (typeof group !== "string" || !group || group.length > 200)) return false;
   if (pose !== undefined && (!group || column !== undefined || !validPose(pose))) return false;
   if (pose === undefined && (group ? id !== BRICKED_FURNACE || !Number.isInteger(column) ||
     Math.abs(column!) > SHARING_SPAN || column! % 2 !== 0 : column !== undefined)) return false;
-  if (roles !== undefined && (id !== EBF_ITEM || !roles || typeof roles !== "object" || Array.isArray(roles))) return false;
-  const base = geometry(id);
+  if (roles !== undefined && (id !== EBF_ITEM && id !== DISTILLATION_TOWER || !roles || typeof roles !== "object" || Array.isArray(roles))) return false;
+  const base = geometry(id, state as SpatialBuild);
   if (roles && Object.entries(roles).some(([key, part]) => {
     const cell = base.find((entry) => entry.key === key);
     return !cell?.zone || !allowsRole(cell, part);
   })) return false;
   const layout = structureCells(id, state as SpatialBuild);
   const parts = constructionParts(id) ?? [];
+  if (id === DISTILLATION_TOWER && !towerMinimums(layout)) return false;
   if (id === EBF_ITEM && !meetsMinimums(layout)) return false;
   const installed = new Map<number, string>();
   return Object.entries(cells).every(([key, item]) => {
@@ -125,8 +161,8 @@ export function validSpatialProgress(state: SpatialBuild, progress: unknown, id?
   const counts: Record<string, number> = {};
   for (const item of Object.values(state.cells)) counts[item] = (counts[item] ?? 0) + 1;
   const installed = Object.keys(state.cells).length;
-  if (progress === undefined) return installed === geometry(id).length - 1;
-  if (installed >= geometry(id).length - 1) return false;
+  if (progress === undefined) return installed === geometry(id, state).length - 1;
+  if (installed >= geometry(id, state).length - 1) return false;
   if (progress === true) return installed === 0;
   if (!progress || typeof progress !== "object" || Array.isArray(progress)) return false;
   const entries = Object.entries(progress);
@@ -182,6 +218,7 @@ export function spatialNeighbors(node: StructureMachine, all: readonly BoardNode
 const sharedRoles: Record<string, readonly number[]> = {
   [BRICKED_FURNACE]: [0],
   [EBF_ITEM]: [0, 1],
+  [DISTILLATION_TOWER]: [0],
 };
 const shareable = (id: string | undefined, cell: StructureCell) => sharedRoles[id ?? ""]?.includes(cell.part) ?? false;
 const blockKey = (node: StructureMachine, state: SpatialBuild, cell: StructureCell, item: string) =>
@@ -203,7 +240,7 @@ export function sharedInstalledPart(node: StructureMachine, part: number, all: r
 }
 
 function ruleCells(id: string | undefined, state: SpatialBuild) {
-  return [...structureCells(id, state), ...(templates[id ?? ""] ?? []).filter(({ part }) => part === -2)];
+  return [...structureCells(id, state), ...template(id, state).filter(({ part }) => part === -2)];
 }
 
 export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all: readonly BoardNode[], requestedCoil?: string) {
@@ -214,7 +251,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
   if (!neighbors.length) return { shared, blocked, cavityConflict };
   const layout = ruleCells(node.data.machineItemId, state);
   const parts = constructionParts(node.data.machineItemId) ?? [];
-  const installedCoil = layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean);
+  const installedCoil = node.data.machineItemId === EBF_ITEM ? layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean) : undefined;
   const occupied = new Map<string, Array<{ cell: StructureCell; item?: string; shareable: boolean }>>();
   for (const peer of neighbors) {
     const peerState = spatialSnapshot(peer);
@@ -245,7 +282,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
       blocked.add(cell.key);
       continue;
     }
-    if (cell.part === 1) coilMatches.set(cell.key, item);
+    if (node.data.machineItemId === EBF_ITEM && cell.part === 1) coilMatches.set(cell.key, item);
     else shared[cell.key] = item;
   }
   const coilKinds = new Set(coilMatches.values());
@@ -274,6 +311,7 @@ export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | u
     const pose: SpatialPose = { turns: [...origin.turns], offset: [origin.offset[0] + x, origin.offset[1] + y, origin.offset[2] + z] };
     if (!validPose(pose)) continue;
     const state: SpatialBuild = { cells: {}, group, pose,
+      ...(node.data.machineItemId === DISTILLATION_TOWER ? { height: target.height ?? 3 } : {}),
       ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 } : {}) };
     const next = setConstruction(node, state, false);
     const overlap = spatialOverlap(next, state, world);
@@ -305,7 +343,15 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     node.data.sharedRecipes || !action || typeof action !== "object") return "该机器无法使用三维搭建";
   const current = spatialSnapshot(node);
   const state: SpatialBuild = { ...current, cells: { ...current.cells } };
+  if (action.kind === "height") {
+    if (itemId !== DISTILLATION_TOWER || !node.data.pendingConstruction || Object.keys(state.cells).length ||
+        !validTowerHeight(action.height)) return "只能在提交前调整蒸馏塔高度";
+    return { nodes: [setConstruction(node, { ...state, height: action.height, roles: undefined }, false)], inventory: bag };
+  }
   if (action.kind === "pose") {
+    if (itemId === DISTILLATION_TOWER && validPose(action.pose) &&
+        rotateSpatialVector([0, 1, 0], action.pose.turns)[1] !== 1) return "蒸馏塔必须直立";
+
     if (!node.data.pendingConstruction || !state.group || Object.keys(state.cells).length || !validPose(action.pose))
       return "已提交材料后无法移动，或超出搭建范围";
     return { nodes: [setConstruction(node, { ...state, column: undefined, pose: action.pose }, false)], inventory: bag };
@@ -328,7 +374,8 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     if (!first?.zone || !second?.zone || first.key === second.key || isShared(first) || isShared(second) ||
       !allowsRole(first, second.part) || !allowsRole(second, first.part)) return "这两个位置无法交换";
     state.roles = { ...state.roles, [first.key]: second.part, [second.key]: first.part };
-    if (!meetsMinimums(structureCells(itemId, state))) return "交换后无法满足最低仓室数量";
+    const valid = itemId === DISTILLATION_TOWER ? towerMinimums : meetsMinimums;
+    if (!valid(structureCells(itemId, state))) return "交换后无法满足最低仓室数量";
     const a = state.cells[first.key], b = state.cells[second.key];
     if (b) state.cells[first.key] = b; else delete state.cells[first.key];
     if (a) state.cells[second.key] = a; else delete state.cells[second.key];

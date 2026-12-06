@@ -14,15 +14,16 @@ export type ViewBlock = {
 const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d };
 const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil"]);
 
-export default function StructureViewport({ blocks, selected, secondary, onBlock }: {
-  blocks: ViewBlock[]; selected: string; secondary: string; onBlock: (key: string, right: boolean) => void;
+export default function StructureViewport({ blocks, selected, secondary, onBlock, structureHeight = 4 }: {
+  blocks: ViewBlock[]; structureHeight?: number; selected: string; secondary: string; onBlock: (key: string, right: boolean) => void;
 }) {
   const element = useRef<HTMLDivElement>(null);
   const click = useRef(onBlock);
   click.current = onBlock;
   const drawing = useRef<((blocks: ViewBlock[], selected: string, secondary: string) => void) | undefined>(undefined);
-  const latest = useRef({ blocks, selected, secondary });
-  latest.current = { blocks, selected, secondary };
+  const latest = useRef({ blocks, selected, secondary, structureHeight });
+  latest.current = { blocks, selected, secondary, structureHeight };
+  const frameHeight = useRef<((height: number) => void) | undefined>(undefined);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -35,13 +36,24 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     host.appendChild(renderer.domElement);
     const scene = new Scene();
     scene.background = new Color(0x191c20);
+    const height = latest.current.structureHeight;
     const camera = new OrthographicCamera(-5, 5, 5, -5, 0.05, 100);
-    camera.position.set(-6, 7, -10);
+    camera.position.set(-6, 7 + (height - 4) / 2, -10);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(1, 1.5, 1);
-    controls.minZoom = 0.45;
+    controls.target.set(1, (height - 1) / 2, 1);
+    camera.zoom = Math.min(1, 8 / height);
+    controls.minZoom = 0.3;
     controls.maxZoom = 4;
     controls.update();
+    frameHeight.current = (nextHeight) => {
+      controls.target.set(1, (nextHeight - 1) / 2, 1);
+      camera.position.set(-6, 7 + (nextHeight - 4) / 2, -10);
+      camera.zoom = Math.min(1, 8 / nextHeight);
+      camera.updateProjectionMatrix();
+      controls.update();
+      controls.saveState();
+      render();
+    };
     const reset = () => { controls.reset(); render(); };
     controls.saveState();
     host.addEventListener("structure-reset", reset);
@@ -142,6 +154,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     return () => {
       active = false;
       drawing.current = undefined;
+      frameHeight.current = undefined;
       resize.disconnect();
       controls.dispose();
       box.dispose();
@@ -155,6 +168,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       host.removeEventListener("structure-reset", reset);
     };
   }, []);
+  useEffect(() => frameHeight.current?.(structureHeight), [structureHeight]);
   useEffect(() => drawing.current?.(blocks, selected, secondary), [blocks, selected, secondary]);
 
   return <div className="structure-viewport">

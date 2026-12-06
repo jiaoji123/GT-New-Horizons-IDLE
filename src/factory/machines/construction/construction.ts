@@ -145,6 +145,7 @@ for (const [id, layout] of Object.entries(layouts)) {
       standardPorts.maintenance,
       { ...energyHatch, ...energy },
     ]),
+    ...(id === "gregtech:gt.blockmachines@1126" ? [{ ...standardPorts.inputBus, count: 0 }] : []),
   ]);
 }
 
