@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 核对本地 BlockRenderer6343 1.4.25 的 NEI 预览，确认预览世界复用、分层筛选和 Tessellator 分批提交。SpatialConstructionPanel 缓存各位置组的换件判定，StructureViewport 复用未变的网格并分开更新选框。无存档变化，Git 差异检查通过，T4 首次加载、选格与改层待手验。提交号见本条所在版本。
+
 - 扩展四台机器的三维搭建规则。spatial 加入允许朝向、跨机型坐标判定、成组线圈换件、砖高炉岩浆和纳米锻炉 T1～T4 材料及蜂群。nano-forge-shapes 来自本地 GT5U，StructureViewport 大模型批量渲染，machine-refund 按坐标与容器退料。蒸馏塔产物楼层和纳米锻炉等级限制接入普通、自动及 AE 加工。新增可选 nanoTier、nanoCatalyst、lava，无强制迁移。Git 差异检查通过，游戏内待手验。T4 模型替换回调、特殊功耗、特殊仓室和跨所有 GTNH 机器的数据导出仍待接入。提交号见本条所在版本。
 
 - 按本地 GT5U 接入蒸馏塔三维扩展。spatial 生成 3～12 层塔体并检查最低外壳、每层液体输出和直立朝向，窗口调塔高及分层，construction 增加底座可选输入总线。新增可选 spatialBuild.height，旧档无需迁移。记录纳米锻炉 T1～T4 模板差异，尚未导入逐格数据。Git 差异检查通过，待手验塔高、逐层仓室、旋转、共用和旧档。分层生产路由待接入。提交号见本条所在 Git 版本。

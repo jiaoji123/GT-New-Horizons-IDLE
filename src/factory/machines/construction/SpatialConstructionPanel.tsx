@@ -132,11 +132,36 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const part = cell && parts[cell.part];
   const current = cell && visible.cells[cell.key];
   const choice = cell && part && plannedItem(part, cell.part);
-  const alternatives = cell && !Object.hasOwn(overlap.shared, cell.key) ? replaceableRoles(layout, cell) : [];
+  // Within a zone, positions with the same role and layer have identical quantity rules.
+  // Keep a representative of each such group instead of validating every casing.
+  const candidates = new Map<string, StructureCell>();
+  const eligibility = new Map<string, number[]>();
+  const roleKey = (entry: StructureCell) => `${entry.zone}:${entry.part}:${tower ? entry.y : 0}`;
+  const unshared = (entry: StructureCell) => !Object.hasOwn(overlap.shared, entry.key);
+  for (const entry of layout) {
+    if (!entry.zone || entry.part < 0 || !unshared(entry)) continue;
+    const key = roleKey(entry);
+    if (!candidates.has(key)) candidates.set(key, entry);
+  }
+  const eligibleRoles = (entry: StructureCell) => {
+    if (!entry.zone || !unshared(entry)) return [];
+    const key = roleKey(entry);
+    let roles = eligibility.get(key);
+    if (!roles) {
+      roles = replaceableRoles(layout, entry);
+      eligibility.set(key, roles);
+    }
+    return roles;
+  };
+  const alternatives = cell ? eligibleRoles(cell) : [];
+  const casingRole = (entry: StructureCell) => entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0;
   const targetFor = (role: number, add: boolean) => {
-    const fits = (entry: StructureCell) => !Object.hasOwn(overlap.shared, entry.key) && replaceableRoles(layout, entry).includes(add ? role : entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0) &&
-      (add ? entry.part === (entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0) : entry.part === role);
-    return cell && fits(cell) ? cell : layout.find(fits);
+    const fits = (entry: StructureCell) => {
+      const shell = casingRole(entry);
+      return (add ? entry.part === shell : entry.part === role) && eligibleRoles(entry).includes(add ? role : shell);
+    };
+    if (cell && fits(cell)) return cell;
+    for (const entry of candidates.values()) if (fits(entry)) return entry;
   };
   const changeRole = (entry: StructureCell, role: number) =>
     apply({ kind: "change-site", key: entry.key, part: role, itemId: plannedItem(parts[role], role) });
@@ -305,7 +330,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                   }} />
                 <span className="spatial-quantity">
                   {adjustable && <>
-                    <button type="button" aria-label={`减少${item.label}`} disabled={!remove || busy} onClick={() => remove && changeRole(remove, remove.zone === "nano-t4-port" ? 15 : remove.zone === "nano-port" ? 1 : 0)}>−</button>
+                    <button type="button" aria-label={`减少${item.label}`} disabled={!remove || busy} onClick={() => remove && changeRole(remove, casingRole(remove))}>−</button>
                     <button type="button" aria-label={`增加${item.label}`} disabled={!add || busy} onClick={() => add && changeRole(add, role)}>＋</button>
                   </>}
                 </span>

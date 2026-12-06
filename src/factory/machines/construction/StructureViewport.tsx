@@ -14,6 +14,15 @@ export type ViewBlock = {
 const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d, lava: 0xff681f };
 const textures = new Set(["firebricks", "heatproof", "brick-controller", "electric-controller", "coil"]);
 
+function sameBlocks(previous: ViewBlock[], next: ViewBlock[]) {
+  return previous === next || previous.length === next.length && previous.every((a, i) => {
+    const b = next[i];
+    return a.key === b.key && a.x === b.x && a.y === b.y && a.z === b.z && a.art === b.art &&
+      a.overlay?.art === b.overlay?.art && a.overlay?.face === b.overlay?.face && a.installed === b.installed &&
+      a.shared === b.shared && a.blocked === b.blocked && a.neighbor === b.neighbor;
+  });
+}
+
 export default function StructureViewport({ blocks, selected, secondary, onBlock, structureHeight = 4 }: {
   blocks: ViewBlock[]; structureHeight?: number; selected: string; secondary: string; onBlock: (key: string, right: boolean) => void;
 }) {
@@ -72,6 +81,20 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       secondary: new LineBasicMaterial({ color: 0x58beff }) };
     const hitBox = new MeshBasicMaterial({ visible: false });
     let meshes: Mesh[] = [];
+    let previousBlocks: ViewBlock[] = [];
+    let selectable = new Map<string, ViewBlock>();
+    const selectedFrame = new LineSegments(edges, outlines.selected);
+    const secondaryFrame = new LineSegments(edges, outlines.secondary);
+    for (const frame of [selectedFrame, secondaryFrame]) {
+      frame.visible = false;
+      frame.scale.setScalar(1.014);
+      scene.add(frame);
+    }
+    function positionFrame(frame: LineSegments, key: string) {
+      const block = selectable.get(key);
+      frame.visible = !!block && !block.blocked;
+      if (block) frame.position.set(block.x, block.y, block.z);
+    }
     const clearMeshes = () => {
       for (const mesh of meshes) {
         scene.remove(mesh);
@@ -98,12 +121,12 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       materials.set(key, mat);
       return mat;
     }
-    drawing.current = (cells, target, second) => {
+    function rebuild(cells: ViewBlock[]) {
       clearMeshes();
       meshes = [];
       const batches = new Map<MeshLambertMaterial, ViewBlock[]>();
       for (const cell of cells) {
-        const outlined = cell.key && (cell.blocked || cell.shared || cell.key === target || cell.key === second);
+        const outlined = cell.key && (cell.blocked || cell.shared);
         if (cells.length > 500 && !cell.overlay && !outlined) {
           const surface = material(cell.art, cell.installed, cell.neighbor === "ghost");
           const entries = batches.get(surface);
@@ -123,8 +146,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
           mesh.add(overlay);
         }
         if (outlined) {
-          const frame = new LineSegments(edges, cell.blocked ? outlines.blocked : cell.key === second ? outlines.secondary :
-            cell.key === target ? outlines.selected : outlines.shared);
+          const frame = new LineSegments(edges, cell.blocked ? outlines.blocked : outlines.shared);
           frame.scale.setScalar(1.006);
           mesh.add(frame);
         }
@@ -140,6 +162,15 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
         meshes.push(mesh);
         scene.add(mesh);
       }
+    }
+    drawing.current = (cells, target, second) => {
+      if (!sameBlocks(previousBlocks, cells)) {
+        previousBlocks = cells;
+        selectable = new Map(cells.filter(({ key }) => key).map((cell) => [cell.key, cell] as const));
+        rebuild(cells);
+      }
+      positionFrame(selectedFrame, target);
+      positionFrame(secondaryFrame, second);
       render();
     };
     const measure = () => {
