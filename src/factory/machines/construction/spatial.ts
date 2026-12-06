@@ -15,7 +15,7 @@ export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || i
 export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" };
 export type SpatialVector = [number, number, number];
 export type SpatialPose = { offset: SpatialVector; turns: SpatialVector };
-export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number>; pose?: SpatialPose };
+export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number>; pose?: SpatialPose; brickLayout?: 2 };
 export type SpatialAction =
   | { kind: "place"; key: string; itemId: string }
   | { kind: "fill"; choices: Record<string, string>; part?: number }
@@ -24,7 +24,7 @@ export type SpatialAction =
   | { kind: "swap-sites"; first: string; second: string };
 
 const shapes = {
-  [BRICKED_FURNACE]: [["c~c", "clc", "ccc"], ["ccc", "clc", "ccc"], ["ccc", "ccc", "ccc"], ["ccc", "c-c", "ccc"]],
+  [BRICKED_FURNACE]: [["ccc", "ccc", "ccc"], ["c~c", "clc", "ccc"], ["ccc", "clc", "ccc"], ["ccc", "c-c", "ccc"]],
   [EBF_ITEM]: [["b~b", "bbb", "bbb"], ["CCC", "C-C", "CCC"], ["CCC", "C-C", "CCC"], ["fff", "fmf", "fff"]],
 };
 const ebfParts: Record<string, number> = { "0,0,0": 2, "0,0,1": 4, "2,0,1": 5, "0,0,2": 6, "2,0,2": 7, "1,3,0": 3 };
@@ -46,10 +46,12 @@ export function structureCells(id?: string, state?: SpatialBuild) {
 
 const allowsRole = (cell: StructureCell, part: number) => cell.zone === "top" ? part === 0 || part === 3
   : cell.zone === "bottom" ? part === 0 || Number.isInteger(part) && part >= 2 && part <= 7 : cell.part === part;
+// GT5U checkMachine requires energy, maintenance and any input/output.
 const meetsMinimums = (layout: StructureCell[]) =>
-  [2, 4, 5, 6, 7].every((part) => layout.some((cell) => cell.zone === "bottom" && cell.part === part)) &&
-  layout.some((cell) => cell.zone === "top" && cell.part === 3) &&
-  layout.filter((cell) => cell.part === 6).length === 1;
+  layout.some(({ part }) => part === 7) &&
+  layout.some(({ part }) => part === 2 || part === 4) &&
+  layout.some(({ part }) => part === 3 || part === 5) &&
+  layout.filter(({ part }) => part === 6).length === 1;
 
 export function replaceableRoles(layout: StructureCell[], cell: StructureCell) {
   if (!cell.zone) return [];
@@ -72,13 +74,29 @@ export function spatialSnapshot(node: MachineNode): SpatialBuild {
       paid[id]--;
     }
   }
-  return { cells };
+  return { cells, ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 as const } : {}) };
+}
+
+export function migrateBrickSpatialLayout(node: MachineNode): MachineNode {
+  const state = node.data.spatialBuild;
+  if (node.data.machineItemId !== BRICKED_FURNACE || !state || state.brickLayout !== undefined ||
+      !state.cells || typeof state.cells !== "object" || Array.isArray(state.cells)) return node;
+  const cells = { ...state.cells };
+  // The old model put the controller one layer too low and filled the wrong cavity.
+  const moves = [["1,1,0", "1,0,0"], ["1,2,1", "1,0,1"]];
+  for (const [from, to] of moves) {
+    if (!own(cells, from) || own(cells, to)) continue;
+    cells[to] = cells[from];
+    delete cells[from];
+  }
+  return { ...node, data: { ...node.data, spatialBuild: { ...state, cells, brickLayout: 2 } } };
 }
 
 export function validSpatialBuild(state: unknown, id?: string) {
   if (!state || typeof state !== "object" || Array.isArray(state) || !supportsSpatialBuild(id)) return false;
-  const { cells, roles, group, column, pose } = state as SpatialBuild;
+  const { cells, roles, group, column, pose, brickLayout } = state as SpatialBuild;
   if (!cells || typeof cells !== "object" || Array.isArray(cells)) return false;
+  if (brickLayout !== undefined && (id !== BRICKED_FURNACE || brickLayout !== 2)) return false;
   if (group !== undefined && (typeof group !== "string" || !group || group.length > 200)) return false;
   if (pose !== undefined && (!group || column !== undefined || !validPose(pose))) return false;
   if (pose === undefined && (group ? id !== BRICKED_FURNACE || !Number.isInteger(column) ||
@@ -255,7 +273,8 @@ export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | u
   for (const [x, y, z] of candidates) {
     const pose: SpatialPose = { turns: [...origin.turns], offset: [origin.offset[0] + x, origin.offset[1] + y, origin.offset[2] + z] };
     if (!validPose(pose)) continue;
-    const state = { cells: {}, group, pose };
+    const state: SpatialBuild = { cells: {}, group, pose,
+      ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 } : {}) };
     const next = setConstruction(node, state, false);
     const overlap = spatialOverlap(next, state, world);
     if (!overlap.blocked.size && !overlap.cavityConflict) return { node: next, peer: attached };

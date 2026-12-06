@@ -21,7 +21,7 @@ import { VENDING_ITEM, validVendingSlots } from "../machines/vending/vending";
 import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-rack";
 import { CASTING_BASIN_NAME, DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
-import { validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
+import { migrateBrickSpatialLayout, validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
 import { isMachineRecipeState } from "../machines/machine-recipes";
 import { portId, validWire, type Wire } from "../wires/model";
 import { isVeinState } from "../resource-cards/veins/vein-core";
@@ -133,6 +133,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
     if (!migrated) return null;
     const now = Date.now();
     value = { ...migrated, nodes: migrated.nodes.flatMap<BoardNode>((node) => {
+      if (node.type === "machine" && node.data?.spatialBuild) node = migrateBrickSpatialLayout(node);
       if (node.type === "machine" && node.data?.automatic) {
         const { locked: _locked, ...automatic } = node.data.automatic as typeof node.data.automatic & { locked?: unknown };
         node = { ...node, data: { ...node.data, automatic } };
