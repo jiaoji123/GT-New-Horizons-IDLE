@@ -14,3 +14,9 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
+.resource-drag-preview-fallback {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}

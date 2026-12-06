@@ -60,21 +60,7 @@ export function stageResourceDrag(event: {
       if (move.pointerId !== pointerId || !(move.buttons & 1)) return;
       if (!moved && Math.hypot(move.clientX - clientX, move.clientY - clientY) < 5) return;
       moved = true;
-      if (!preview) {
-        preview = doc.createElement("div");
-        preview.className = "resource-drag-preview";
-        preview.setAttribute("aria-hidden", "true");
-        const source = currentTarget.querySelector("img");
-        if (source) {
-          const icon = doc.createElement("img");
-          icon.src = source.currentSrc || source.src;
-          icon.draggable = false;
-          preview.append(icon);
-        } else {
-          preview.textContent = resource.translatedName || resource.displayName || resource.id;
-        }
-        doc.body.append(preview);
-      }
+      if (!preview) preview = makeDragPreview(currentTarget, resource);
       preview.style.transform = `translate(${move.clientX + 10}px, ${move.clientY + 10}px)`;
     }, options);
   }
@@ -100,6 +86,32 @@ export function stageResourceDrag(event: {
     }
     clear();
   }, options);
+}
+
+function makeDragPreview(source: HTMLElement, resource: IndexedResource) {
+  const doc = source.ownerDocument;
+  const preview = doc.createElement("div");
+  preview.className = "resource-drag-preview";
+  preview.setAttribute("aria-hidden", "true");
+  const image = source.querySelector("img");
+  if (image && image.complete && image.naturalWidth > 0) {
+    const icon = doc.createElement("img");
+    icon.src = image.currentSrc || image.src;
+    icon.draggable = false;
+    preview.append(icon);
+  } else {
+    preview.classList.add("resource-drag-preview-fallback");
+    preview.style.backgroundColor = resource.dominantColor ?? "#555";
+    if (resource.kind !== "fluid") preview.textContent = "?";
+  }
+  doc.body.append(preview);
+  return preview;
+}
+
+export function setResourceDragImage(transfer: DataTransfer, source: HTMLElement, resource: IndexedResource) {
+  const preview = makeDragPreview(source, resource);
+  transfer.setDragImage(preview, 12, 12);
+  source.ownerDocument.defaultView?.setTimeout(() => preview.remove(), 0);
 }
 
 export function writeResourceDrag(transfer: DataTransfer, resource: IndexedResource, fromResourceIndex = false) {

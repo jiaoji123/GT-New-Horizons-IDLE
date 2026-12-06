@@ -1,4 +1,4 @@
-import { cancelNativeResourceDrag, stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
+import { cancelNativeResourceDrag, setResourceDragImage, stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
 import {
   useCallback,
   useEffect,
@@ -180,7 +180,10 @@ export function LookupRow({
       onDragStart={(event) => {
         if (cancelNativeResourceDrag(event)) return;
         setHover(undefined);
-        if (!onSlotTransfer && !handleId) writeResourceDrag(event.dataTransfer, resource);
+        if (!onSlotTransfer && !handleId) {
+          setResourceDragImage(event.dataTransfer, event.currentTarget, resource);
+          writeResourceDrag(event.dataTransfer, resource);
+        }
       }}
       tabIndex={0}
       className="cc-row nrw-port"

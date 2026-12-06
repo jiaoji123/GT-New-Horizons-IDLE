@@ -1,4 +1,4 @@
-import { cancelNativeResourceDrag, stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
+import { cancelNativeResourceDrag, setResourceDragImage, stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
 import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { ResourceArt } from "../../items/ResourceArt";
@@ -159,6 +159,7 @@ export function BookmarkPane({ onBrowse, onHover }: {
           if (cancelNativeResourceDrag(event)) return;
           leave();
           event.dataTransfer.setData(bookmarkDrag, entry.key);
+          setResourceDragImage(event.dataTransfer, event.currentTarget, entry.resource);
           writeResourceDrag(event.dataTransfer, entry.resource);
         }} onDragOver={(event) => { if (event.dataTransfer.types.includes(bookmarkDrag)) event.preventDefault(); }}
         onDrop={(event) => {
