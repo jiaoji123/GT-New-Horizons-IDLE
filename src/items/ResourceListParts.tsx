@@ -1,4 +1,4 @@
-import { stageResourceDrag, writeResourceDrag } from "./resource-drag";
+import { cancelNativeResourceDrag, stageResourceDrag, writeResourceDrag } from "./resource-drag";
 import {
   useCallback,
   useEffect,
@@ -355,6 +355,7 @@ export function NeiSlots({
             draggable
             onPointerDownCapture={(event) => { stageResourceDrag(event, resource, true); }}
             onDragStart={(event) => {
+              if (cancelNativeResourceDrag(event)) return;
               leave();
               writeResourceDrag(event.dataTransfer, resource, true);
             }}

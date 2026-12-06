@@ -1032,7 +1032,7 @@ function BrowserWindow() {
         </div>
         <div className="recipe-stencil-wrapper">
           <div className="nrw-panel nrw-stencil">
-            <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, "takes")}>
+            <div data-resource-filter-drop="" onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, "takes")}>
               {side("takes")}
             </div>
             <button
@@ -1052,7 +1052,7 @@ function BrowserWindow() {
               <ProgressArrow className="nrw-swap-rest" />
               <ArrowLeftRight className="nrw-swap-hover" size={24} aria-hidden />
             </button>
-            <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, "makes")}>
+            <div data-resource-filter-drop="" onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, "makes")}>
               {side("makes")}
             </div>
           </div>

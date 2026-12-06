@@ -1,4 +1,4 @@
-import { stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
+import { cancelNativeResourceDrag, stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
 import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { ResourceArt } from "../../items/ResourceArt";
@@ -87,7 +87,7 @@ export function BookmarkPane({ onBrowse, onHover }: {
       setGroupPage((current) => (Math.min(current, groupPages - 1) + step + groupPages) % groupPages);
     }}>
       {groups.slice(firstGroup, firstGroup + groupCapacity).map((group, index) => <button type="button" key={group.id}
-        className="nei-btn" aria-pressed={group.id === active} aria-label={group.name}
+        className="nei-btn" aria-pressed={group.id === active} aria-label={group.name} data-bookmark-group=""
         onPointerMove={(event) => { if (!event.buttons && !menu && !draft) setGroupTip({ name: group.name, x: event.clientX, y: event.clientY }); }}
         onPointerLeave={() => setGroupTip(undefined)}
         onContextMenu={(event) => {
@@ -154,8 +154,9 @@ export function BookmarkPane({ onBrowse, onHover }: {
           onHover(entry);
           setTip({ key: entry.key, x: event.clientX, y: event.clientY });
         }} onPointerLeave={leave}
-        onPointerDownCapture={(event) => { stageResourceDrag(event, entry.resource); }}
+        onPointerDownCapture={(event) => { stageResourceDrag(event, entry.resource, false, (transfer) => transfer.setData(bookmarkDrag, entry.key)); }}
         onDragStart={(event) => {
+          if (cancelNativeResourceDrag(event)) return;
           leave();
           event.dataTransfer.setData(bookmarkDrag, entry.key);
           writeResourceDrag(event.dataTransfer, entry.resource);
