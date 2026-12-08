@@ -2,9 +2,11 @@ import { withdrawHarvest } from "../../wires/harvest-output";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { getInventory, heldInventoryItem, setInventory, useInventory } from "../../../inventory/store";
 import { miningDevice, miningSpeed } from "./mining-devices";
+import { PortHandle } from "../../wires/PortHandle";
+import { ChromeMenu, chromeAnchorOf, type ChromeAnchor } from "../../../items/chrome/ChromeMenu";
 import { portId } from "../../wires/model";
-import { memo, useContext, useEffect, useLayoutEffect, useMemo, useState, useRef, type PointerEvent } from "react";
-import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
+import { memo, useContext, useEffect, useLayoutEffect, useMemo, useState, useRef, useSyncExternalStore, type PointerEvent } from "react";
+import { useNodeConnections, useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
@@ -14,8 +16,8 @@ import { resourceLabel, type IndexedResource } from "../../../items/types";
 import { LookupRow, type LookupHandlers } from "../../../recipes/browser/LookupRow";
 import { ModPick } from "../../../items/chrome/ModPick";
 import { initialAmounts } from "./definitions";
-import { boundMining } from "./bound-vein";
-import { veinStateDefinition, extractVein, remainingTotal, availableOutput, canMine, hasVeinOre, selectedVeinOre, type VeinState } from "./vein-core";
+import { manualVeinJob, subscribeManualVein, toggleManualVein } from "./manual-vein";
+import { veinStateDefinition, changeVeinOre, veinOreEnabled, VEIN_MERGED_OUTPUT, remainingTotal, availableOutput, canMine, hasVeinOre, selectedVeinOre, type VeinState } from "./vein-core";
 import "../../../original/clean/clean.css";
 import "./vein.css";
 export type VeinNode = Node<{ title: string; vein: VeinState }, "vein">;
@@ -30,7 +32,13 @@ const outputHandlers: LookupHandlers = {
 export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps<VeinNode>) {
   const { setNodes, getNode, updateNodeData } = useReactFlow<BoardNode>();
   const { inventory } = useInventory();
+  const connections = useNodeConnections({ handleType: "source" });
   const guest = useContext(LanGuestActions);
+  const [menu, setMenu] = useState<{ anchor: ChromeAnchor; ore?: string }>();
+  const manual = useSyncExternalStore(subscribeManualVein, () => {
+    const job = manualVeinJob();
+    return job?.id === id ? job : undefined;
+  });
   const [upgradeMessage, setUpgradeMessage] = useState("");
   const installedAt = useRef(0);
   const device = miningDevice(data.vein.miner?.resource);
@@ -84,7 +92,7 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
   const outputPorts = definition.ores.filter((ore) => hasVeinOre(data.vein, ore.id)).map((ore) => ore.id).join("|");
   useLayoutEffect(() => {
     updateInternals(id);
-  }, [id, outputPorts, data.vein.outputId, data.vein.expanded, data.vein.miner?.resource.id, updateInternals]);
+  }, [id, outputPorts, connections, data.vein.merged, data.vein.outputId, data.vein.expanded, data.vein.miner?.resource.id, updateInternals]);
   const initial = initialAmounts(definition);
   const [pictures, setPictures] = useState<Record<string, IndexedResource>>({});
   useEffect(() => {
@@ -131,21 +139,9 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
       ),
     );
   const toggle = () => guest ? guest({ type: "special-action", id, action: "expand" }) : change((v) => ({ ...v, expanded: !v.expanded }));
-  const output = () => {
-    if (guest) return guest({ type: "special-action", id, action: "produce" });
-    if (vein.binding) {
-      const node = getNode(id);
-      const bag = getInventory();
-      if (node?.type !== "vein" || !bag.expedition) return;
-      const stock = boundMining(bag.expedition);
-      const next = stock.apply(node.data.vein);
-      if (next !== node.data.vein) updateNodeData(id, { vein: next });
-      if (stock.world !== bag.expedition) setInventory({ ...bag, expedition: stock.world });
-      return;
-    }
-    const roll = Math.random();
-    change((v) => extractVein(v, roll).vein);
-  };
+  const oreAction = (ore: string, action: "disableOre" | "deleteOre") =>
+    guest ? guest({ type: "special-action", id, action, choice: ore }) : change((v) => changeVeinOre(v, ore, action));
+  const mergedHandle = portId("output", VEIN_MERGED_OUTPUT);
   return (
     <div
       className="cc-card base-empty-card vein-card"
@@ -170,14 +166,23 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
         <button
           className="cc-key nodrag"
           data-glyph="gear"
-          aria-label="矿脉详情"
-          aria-expanded={vein.expanded}
-          onClick={toggle}
+          aria-label="矿脉设置"
+          aria-expanded={!!menu && !menu.ore}
+          onClick={(event) => setMenu(menu && !menu.ore ? undefined : { anchor: chromeAnchorOf(event.currentTarget) })}
         />
         <CardTitle id={id} title={definition.label}>
           {data.title}
         </CardTitle>
       </div>
+      {menu && <ChromeMenu anchor={menu.anchor} label={menu.ore ? "矿物输出" : "矿脉设置"}
+        onClose={() => setMenu(undefined)} entries={menu.ore ? [
+          { label: veinOreEnabled(vein, menu.ore) ? "禁用" : "启用", onSelect: () => oreAction(menu.ore!, "disableOre") },
+          { label: "删除", onSelect: () => oreAction(menu.ore!, "deleteOre") },
+        ] : [
+          { label: `合并输出 · ${vein.merged ? "开启" : "关闭"}`,
+            onSelect: () => guest ? guest({ type: "special-action", id, action: "merge" })
+              : change((v) => ({ ...v, merged: !v.merged })) },
+        ]} />}
       <div className="cc-pic">
         <button
           className="vein-picture-button nodrag"
@@ -195,7 +200,15 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
         </div>
       </div>
       <div className="cc-rail" data-side="output">
-        <div className="vein-filter nodrag nowheel">
+        {vein.merged ? <div className="vein-shared-output nodrag">
+          合并输出
+          <PortHandle id={mergedHandle} side="output" />
+          {[...new Set(connections.map((edge) => edge.sourceHandle))]
+            .filter((handle): handle is string => !!handle && handle !== mergedHandle)
+            .map((handle) => <span className="vein-inactive-handle" key={handle}>
+              <PortHandle id={handle} side="output" disabled />
+            </span>)}
+        </div> : <div className="vein-filter nodrag nowheel">
           <ModPick
             value={outputId || "all"}
             label="选择输出矿物"
@@ -211,19 +224,27 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
                 : change((v) => ({ ...v, outputId: value === "all" ? null : value }))
             }
           />
-        </div>
+          <span className="vein-inactive-handle"><PortHandle id={mergedHandle} side="output" disabled /></span>
+        </div>}
         {availableOres
           .filter((ore) => !outputId || outputId === ore.id)
           .map((ore) => (
-            <div className="nodrag" key={ore.id}>
+            <div className="vein-ore-slot nodrag" key={ore.id}
+              data-disabled={!veinOreEnabled(vein, ore.id) ? "" : undefined}
+              onContextMenuCapture={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setMenu({ ore: ore.id, anchor: { left: event.clientX, top: event.clientY, bottom: event.clientY } });
+              }}>
               <LookupRow
                 side="output"
                 resource={{ ...resource(ore.id), amount: 1 }}
                 amount={{ text: vein.buffer[ore.id].toLocaleString() }}
                 tip={`输出缓存 ${vein.buffer[ore.id]} · 矿脉剩余 ${vein.remaining[ore.id]}`}
-                handleId={portId("output", ore.id)}
+                handleId={!vein.merged && veinOreEnabled(vein, ore.id) ? portId("output", ore.id) : undefined}
                 keyboardBrowseOnly
                 onSlotTransfer={(right) => {
+                  if (right || !veinOreEnabled(vein, ore.id)) return;
                   if (guest) {
                     guest({ type: "harvest-output", id, resourceId: ore.id, right });
                     return;
@@ -235,15 +256,17 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
                 }}
                 handlers={outputHandlers}
               />
+              {!vein.merged && !veinOreEnabled(vein, ore.id) &&
+                <span className="vein-inactive-handle"><PortHandle id={portId("output", ore.id)} side="output" disabled /></span>}
             </div>
           ))}
         <button
           className="vein-extract nodrag"
-          onClick={output}
-          disabled={!canMine(vein)}
-          title="手动挖掘1个矿石，放入输出缓存"
+          onClick={() => guest ? guest({ type: "special-action", id, action: "manualVein" }) : toggleManualVein(id)}
+          disabled={!manual && !availableOutput(vein)}
+          title="使用装备栏的镐持续挖掘，产物进入输出缓存"
         >
-          挖掘
+          {manual ? "停止挖掘" : "挖掘"}
         </button>
       </div>
       <div className="vein-miner-status nodrag">
@@ -298,6 +321,13 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
         ) : (
           <span>手动采掘 · 从背包拖入采掘设备安装</span>
         )}
+        {manual && <div className="vein-miner-words vein-manual-status">
+          <span>{manual.status}</span>
+          <div className="vein-miner-progress" role="progressbar" aria-label="手动采掘进度"
+            aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(manual.progress * 100)}>
+            <span style={{ width: `${manual.progress * 100}%` }} />
+          </div>
+        </div>}
         {upgradeMessage && (
           <span className="vein-upgrade-message" role="status">
             {upgradeMessage}

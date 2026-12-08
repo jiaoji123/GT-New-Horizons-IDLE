@@ -3,10 +3,11 @@ import { chunkKey, validChunk, type Chunk, type Expedition } from "../../../expl
 import type { IndexedResource } from "../../../items/types";
 import type { BoardSave } from "../../board/persistence";
 import { advanceVeinMining, extractVein, type VeinState } from "./vein-core";
+import { manualVeinTool } from "./manual-vein";
 import { miningDevice } from "./mining-devices";
 
-type Deposit = Pick<ReturnType<typeof chunkOres>[number], "key" | "amount"> & { chunk: string };
-type Ore = { id: string; name: string; weight: number };
+type Deposit = Pick<ReturnType<typeof chunkOres>[number], "key" | "amount" | "tier"> & { chunk: string };
+type Ore = { id: string; name: string; weight: number; tier?: number };
 export type VeinBinding = { worldId: string; center: Chunk; range: number; ores: Ore[] };
 const topology = new WeakMap<VeinBinding, Map<string, Deposit[]>>();
 
@@ -18,12 +19,13 @@ function survey(world: Expedition, center: Chunk, range: number) {
       const chunk = { x, z };
       if (!validChunk(chunk)) continue;
       for (const ore of chunkOres(world, chunk)) {
-        const entry = ores.get(ore.id) ?? { id: ore.id, name: ore.name.replace(/^散矿 · /, ""), weight: 0 };
+        const entry = ores.get(ore.id) ?? { id: ore.id, name: ore.name.replace(/^散矿 · /, ""), weight: 0, tier: ore.tier };
+        entry.tier = Math.min(entry.tier ?? ore.tier, ore.tier);
         entry.weight += ore.amount;
         ores.set(ore.id, entry);
         const entries = deposits.get(ore.id) ?? [];
         if (!deposits.has(ore.id)) deposits.set(ore.id, entries);
-        entries.push({ key: ore.key, amount: ore.amount, chunk: chunkKey(chunk) });
+        entries.push({ key: ore.key, amount: ore.amount, tier: ore.tier, chunk: chunkKey(chunk) });
       }
     }
   }
@@ -44,7 +46,7 @@ function sources(world: Expedition, binding: VeinBinding) {
 }
 
 function refresh(vein: VeinState, world: Expedition, deposits: Map<string, Deposit[]>) {
-  const remaining = Object.fromEntries(vein.binding!.ores.map(({ id }) => [id, (deposits.get(id) ?? [])
+  const remaining = Object.fromEntries(vein.binding!.ores.map(({ id }) => [id, vein.discarded?.includes(id) ? 0 : (deposits.get(id) ?? [])
     .reduce((sum, deposit) => sum + depositStock(world, deposit), 0)]));
   return Object.keys(remaining).every((id) => remaining[id] === vein.remaining[id])
     ? vein : { ...vein, remaining };
@@ -73,33 +75,43 @@ export function boundMining(initial?: Expedition) {
   const touched = new Set<string>();
   return {
     get world() { return world; },
-    apply(vein: VeinState, seconds?: number): VeinState {
+    apply(vein: VeinState, seconds?: number, manual?: (state: VeinState, eligibleStock?: Record<string, number>) => VeinState): VeinState {
       const binding = vein.binding;
       if (!binding || !world || binding.worldId !== world.miningId) return vein;
       const deposits = sources(world, binding);
       const current = refresh(vein, world, deposits);
-      const next = seconds === undefined ? extractVein(current, Math.random()).vein
+      const automated = seconds === undefined ? extractVein(current, Math.random()).vein
         : advanceVeinMining(current, seconds, Math.random);
-      for (const { id } of binding.ores) {
-        let mined = current.remaining[id] - next.remaining[id];
-        if (!mined) continue;
-        for (const deposit of deposits.get(id) ?? []) {
-          const count = Math.min(mined, depositStock(world, deposit));
-          if (!count) continue;
-          if (!ledger) {
-            ledger = { ...world.machineMined };
-            world = { ...world, machineMined: ledger };
+      const debit = (before: VeinState, after: VeinState, tier = Infinity) => {
+        for (const { id } of binding.ores) {
+          let mined = before.remaining[id] - after.remaining[id];
+          if (!mined) continue;
+          for (const deposit of deposits.get(id) ?? []) {
+            if (deposit.tier > tier) continue;
+            const count = Math.min(mined, depositStock(world!, deposit));
+            if (!count) continue;
+            if (!ledger) {
+              ledger = { ...world!.machineMined };
+              world = { ...world!, machineMined: ledger };
+            }
+            if (!touched.has(deposit.chunk)) {
+              ledger[deposit.chunk] = { ...ledger[deposit.chunk] };
+              touched.add(deposit.chunk);
+            }
+            const row = ledger[deposit.chunk];
+            row[deposit.key] = (row[deposit.key] ?? 0) + count;
+            mined -= count;
+            if (!mined) break;
           }
-          if (!touched.has(deposit.chunk)) {
-            ledger[deposit.chunk] = { ...ledger[deposit.chunk] };
-            touched.add(deposit.chunk);
-          }
-          const row = ledger[deposit.chunk];
-          row[deposit.key] = (row[deposit.key] ?? 0) + count;
-          mined -= count;
-          if (!mined) break;
         }
-      }
+      };
+      debit(current, automated);
+      if (!manual) return automated;
+      const tier = manualVeinTool(world)?.tier ?? -1;
+      const eligibleStock = Object.fromEntries([...deposits].map(([id, rows]) => [id,
+        rows.reduce((sum, row) => sum + (row.tier <= tier ? depositStock(world!, row) : 0), 0)]));
+      const next = manual(automated, eligibleStock);
+      debit(automated, next, tier);
       return next;
     },
   };

@@ -173,3 +173,25 @@
 .vein-miner-switch[aria-pressed="true"] {
   color: #9ccea7;
 }
+
+.vein-card .vein-ore-slot,
+.vein-card .vein-filter,
+.vein-card .vein-shared-output {
+  position: relative;
+}
+.vein-card .vein-shared-output {
+  padding: 5px 8px;
+  color: var(--cc-muted);
+  background: var(--cc-edge);
+  font-size: 11px;
+}
+.vein-card .vein-ore-slot[data-disabled] {
+  opacity: 0.55;
+}
+.vein-card .vein-inactive-handle {
+  visibility: hidden;
+  pointer-events: none;
+}
+.vein-card .vein-manual-status {
+  flex: 1 0 100%;
+}

@@ -1,3 +1,4 @@
+import { toggleManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { fitGroups, groupMembers, groupUnder, isGroup } from "../factory/board/groups/group-model";
 import { switchMachineRecipeMode } from "../factory/machines/switch-recipe-mode";
 import { recipeVirtualCircuit, suppliesVirtualCircuit, validVirtualCircuit } from "../factory/machines/virtual-circuit";
@@ -306,6 +307,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "special-action": {
       const node = find(command.id);
+      if (command.action === "manualVein" && node?.type === "vein") {
+        toggleManualVein(node.id, bag.expedition ?? null);
+        return { ...board, inventory: bag };
+      }
       const next = node && actOnSpecial(node, command, bag.held);
       if (!next) break;
       return replace(next, command.action === "upgrade" ? consumeHeld() : bag);

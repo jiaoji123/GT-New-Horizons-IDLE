@@ -40,7 +40,7 @@ export type LanCommand =
   | { type: "industrial-farm"; id: string; edit: FarmAction }
   | { type: "crop-manager-tier"; id: string; tier: number }
   | { type: "crop-manager-supply"; id: string; key: "water" | "fertilizer"; enabled: boolean }
-  | { type: "special-action"; id: string; action: "produce" | "expand" | "toggle" | "upgrade" | "output" | "cover" | "crop"; choice?: string | null }
+  | { type: "special-action"; id: string; action: "produce" | "expand" | "toggle" | "upgrade" | "output" | "cover" | "crop" | "merge" | "disableOre" | "deleteOre" | "manualVein"; choice?: string | null }
   | { type: "debug"; id: string; slot?: number; fromResourceIndex?: boolean }
   | { type: "pack"; ids: string[] }
   | { type: "unpack"; id: string }

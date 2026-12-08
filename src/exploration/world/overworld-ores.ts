@@ -12,6 +12,11 @@ const oreSearchNames = [...new Set([
   ...data.smallOres.map(({ ore }) => ore),
 ].flatMap(({ id, name }) => [id.toLowerCase(), name.toLowerCase(), "散矿 · " + name.toLowerCase()]))];
 
+const miningTiers = new Map<string, number>();
+for (const { id, tier } of [...data.veins.flatMap((vein) => vein.ores), ...data.smallOres.map(({ ore }) => ore)])
+  miningTiers.set(id, Math.min(tier, miningTiers.get(id) ?? tier));
+export const overworldOreTier = (id: string) => miningTiers.get(id);
+
 export const canMatchOverworldOre = (query: string) => oreSearchNames.some((name) => name.includes(query));
 
 function rockCeiling(seed: number, chunk: Chunk) {

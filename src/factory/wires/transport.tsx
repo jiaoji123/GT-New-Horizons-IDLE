@@ -47,7 +47,7 @@ export function TransportController({
       const mining = boundMining(inventory.expedition);
       // Run the normal logical steps together before a single canvas update.
       for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) {
-        nodes = transport.step({ ...world, nodes, boundMining: mining.apply }, dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
+        nodes = transport.step({ ...world, nodes, expedition: inventory.expedition, boundMining: mining.apply }, dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
         recordTransportStep();
       }
       if (nodes === world.nodes) return;

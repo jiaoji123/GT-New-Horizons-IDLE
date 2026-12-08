@@ -4,7 +4,7 @@ export interface VeinDefinition {
   label: string;
   total: number;
   coverId: string;
-  ores: { id: string; name: string; weight: number }[];
+  ores: { id: string; name: string; weight: number; tier?: number }[];
 }
 export const VEIN_DEFINITIONS: readonly VeinDefinition[] = catalog.definitions;
 export const UNAVAILABLE_VEINS = catalog.unavailable;

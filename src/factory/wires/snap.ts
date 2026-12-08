@@ -1,3 +1,4 @@
+import { hasVeinOre, selectedVeinOre, veinOreEnabled, VEIN_MERGED_OUTPUT } from "../resource-cards/veins/vein-core";
 import { isRoutingObstacle } from "../board/groups/group-model";
 import { autoOutputPort } from "../machines/automatic-drawers";
 import { AUTO_FLUID, AUTO_ITEM } from "../machines/automatic";
@@ -75,11 +76,14 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
       ports.push(portId(side, ENERGY_SLOT));
     return ports;
   }
+  if (node.type === "vein" && node.data.vein.merged)
+    return side === "output" ? [portId(side, VEIN_MERGED_OUTPUT)] : [];
   if (node.type === "vein")
     return side === "input"
       ? []
       : Object.keys(node.data.vein.buffer)
-          .filter((id) => !node.data.vein.outputId || id === node.data.vein.outputId)
+          .filter((id) => hasVeinOre(node.data.vein, id) && veinOreEnabled(node.data.vein, id) &&
+            (!selectedVeinOre(node.data.vein) || id === node.data.vein.outputId))
           .map((id) => portId(side, id));
   if (node.type === "plant") {
     if (node.data.industrialFarm) return !node.data.industrialFarm.built ? [] : side === "output"

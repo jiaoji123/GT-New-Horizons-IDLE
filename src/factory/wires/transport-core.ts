@@ -33,7 +33,9 @@ import { chestOutputSlots, defaultChestRouting, takeChestOutput } from "../conta
 import { putInto } from "../containers/chests/chest-transfer";
 import { sameItem } from "../../inventory/model";
 import { isAccessWire, matches, readPort, wireStillFits, type ResourcePort, type Wire } from "./model";
-import { advanceVeinMining, type VeinState } from "../resource-cards/veins/vein-core";
+import { advanceManualVein, manualVeinJob } from "../resource-cards/veins/manual-vein";
+import type { Expedition } from "../../exploration/world/world";
+import { advanceVeinMining, veinOreEnabled, VEIN_MERGED_OUTPUT, type VeinState } from "../resource-cards/veins/vein-core";
 import { advancePlantHarvest } from "../agriculture/plant-core";
 import { advanceOil } from "../resource-cards/oil/oil-core";
 import { advanceWater } from "../resource-cards/water/water-core";
@@ -84,6 +86,19 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
     for (const [key, stack] of Object.entries(from.data.automatic.outputs)) {
       const resource = { ...stack.resource, amount: 1 };
       if (stack.count > 0 && resource.kind === kind && accepted(resource)) return { ...port, key, resource };
+    }
+    return;
+  }
+  if (from.type === "vein") {
+    const vein = from.data.vein;
+    if (!vein.merged) return port.key !== VEIN_MERGED_OUTPUT && veinOreEnabled(vein, port.key) &&
+      accepted(port.resource) ? port : undefined;
+    if (to.type === "buffer" && bufferInputRoom(to.data) <= 0) return;
+    for (const [key, count] of Object.entries(vein.buffer)) {
+      if (count <= 0 || !veinOreEnabled(vein, key)) continue;
+      const resource = { ...port.resource, id: key };
+      if (accepted(resource) && (to.type !== "chest" ||
+          to.data.slots.some((slot) => !slot || (slot.count < 64 && sameItem(slot, { resource, count: 1 }))))) return { ...port, key, resource };
     }
     return;
   }
@@ -207,7 +222,7 @@ function takeFrom(
   return undefined;
 }
 /** An output wired to storage must have somewhere to send its next complete batch. */
-type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; boundMining?: (vein: VeinState, dt: number) => VeinState };
+type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; expedition?: Expedition; boundMining?: (vein: VeinState, dt: number, manual?: (state: VeinState, eligibleStock?: Record<string, number>) => VeinState) => VeinState };
 
 export function createTransportStepper(request = fetch) {
   const automaticLookup = createAutomaticLookup(request);
@@ -453,12 +468,17 @@ export function createTransportStepper(request = fetch) {
             return { ...node, data: { ...node.data, pack } };
           }
           if (node.type !== "vein") return node;
+          const manual = manualVeinJob()?.id === node.id
+            ? (state: VeinState, eligibleStock?: Record<string, number>) =>
+                advanceManualVein(node.id, state, dt, world.expedition, eligibleStock)
+            : undefined;
           const vein = node.data.vein.binding
-            ? world.boundMining?.(node.data.vein, dt) ?? node.data.vein
+            ? world.boundMining?.(node.data.vein, dt, manual) ?? node.data.vein
             : advanceVeinMining(node.data.vein, dt, Math.random);
-          if (vein === node.data.vein) return node;
+          const next = !node.data.vein.binding && manual ? manual(vein) : vein;
+          if (next === node.data.vein) return node;
           mined = true;
-          return { ...node, data: { ...node.data, vein } };
+          return { ...node, data: { ...node.data, vein: next } };
         })),
         byId = new Map(nodes.map((node) => {
           const prepared = staged.get(node.id);
@@ -475,8 +495,17 @@ export function createTransportStepper(request = fetch) {
       }
       const active = new Set(edges.map((edge) => edge.id));
       for (const id of credit.keys()) if (!active.has(id)) credit.delete(id);
-      for (let n = 0; n < edges.length; n++) {
-        const edge = edges[(n + turn) % edges.length];
+      const mergedEdges = edges.filter((edge) => {
+        const source = byId.get(edge.source);
+        return source?.type === "vein" && source.data.vein.merged;
+      });
+      const mergedIds = new Set(mergedEdges.map((edge) => edge.id));
+      const mergedClaimed = new Set<string>();
+      for (let n = 0; n < mergedEdges.length + edges.length; n++) {
+        const priority = n < mergedEdges.length;
+        const edge = priority ? mergedEdges[n] : edges[(n - mergedEdges.length + turn) % edges.length];
+        if ((!priority && mergedIds.has(edge.id)) || (priority && mergedClaimed.has(edge.source))) continue;
+        const claimOutput = () => { if (priority) mergedClaimed.add(edge.source); };
         if (edge.data?.paused || !edge.data?.rate || !wireStillFits(edge, (id) => byId.get(id))) {
           credit.delete(edge.id);
           continue;
@@ -491,6 +520,7 @@ export function createTransportStepper(request = fetch) {
         }
         const target = targetPort ?? source;
         if (to.type === "machine" && to.data.automatic && automaticInputKind(target.key)) {
+          claimOutput();
           const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
           const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),
             automaticRoom(to.data.automatic, source.resource, to.data.uniqueItemInputs)));
@@ -504,6 +534,7 @@ export function createTransportStepper(request = fetch) {
           continue;
         }
         if (to.type === "machine" && smelteryKind(to.data.machineItemId)) {
+          claimOutput();
           const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
           const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),
             smelteryInputRoom(to, target.key, source.resource)));
@@ -600,6 +631,7 @@ export function createTransportStepper(request = fetch) {
           continue;
         }
         const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
+        claimOutput();
         // Move whole millibuckets and keep the remainder on the line, so a machine's fluid slot never shows a
         // fraction: the clock's 100 ms steps do not divide every rate evenly.
         const potency = cropManager ? cropSupplyPotency(source.resource.id) : 1;

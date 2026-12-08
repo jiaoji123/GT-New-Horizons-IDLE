@@ -1,3 +1,4 @@
+import { stopManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { performanceScene } from "../performance/PerformanceMonitor";
 import { ExploreMenuButton, GameMenu } from "../app/shell/GameMenu";
 import { ArrowUpRight, Pickaxe } from "lucide-react";
@@ -303,6 +304,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   async function harvest(category: ResourceCategory, key: string, itemId: string, period: number, count = 1, rule?: Pick<ResourceRule, "pool" | "extra" | "bucket">, remove?: GatherablePlant, resin = false) {
     if (!world || chunkDistance(world.position, selected) ||
         (resin && !equippedGatheringTool(world.gear, "treetap"))) return;
+    if (category === "ore") stopManualVein();
     const request = ++pending.current;
     setJob(undefined);
     const tools = toolSignature(world.gear);

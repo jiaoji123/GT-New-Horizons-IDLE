@@ -39,6 +39,7 @@ import {
 import type { BoardMembership, BoardNode } from "../board/node-types";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { isCraftingStation, machinePorts, machineSlotKey } from "../machines/machine-recipes";
+import { selectedVeinOre, VEIN_MERGED_OUTPUT } from "../resource-cards/veins/vein-core";
 import { OIL_ID } from "../resource-cards/oil/oil-core";
 import { WATER_ID } from "../resource-cards/water/water-core";
 import type { ResourceAmount } from "../../recipes/types";
@@ -200,16 +201,14 @@ export function readPort(
     };
   }
   if (node.type === "vein") {
-    if (
-      side !== "outputs" ||
-      (node.data.vein.outputId && node.data.vein.outputId !== key) ||
-      !Object.hasOwn(node.data.vein.buffer, key)
-    )
-      return;
+    const vein = node.data.vein;
+    const merged = key === VEIN_MERGED_OUTPUT || vein.merged;
+    if (side !== "outputs" || (key !== VEIN_MERGED_OUTPUT &&
+      (!Object.hasOwn(vein.buffer, key) || (!merged && selectedVeinOre(vein) && vein.outputId !== key)))) return;
     return {
       key,
       side,
-      resource: { id: key, kind: "item", amount: 1, recipeCount: 0 } as ResourceAmount,
+      resource: { id: merged ? CHEST_PORT : key, kind: "item", amount: 1, recipeCount: 0 } as ResourceAmount,
       recipe: `vein:${node.data.vein.definitionId}`,
     };
   }

@@ -2,11 +2,12 @@ import type { BoardNode } from "../board/node-types";
 import { sameItem, type Inventory } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
 import { takePlantOutput } from "../agriculture/plant-core";
-import { takeVeinOutput } from "../resource-cards/veins/vein-core";
+import { takeVeinOutput, veinOreEnabled } from "../resource-cards/veins/vein-core";
 import { portId, readPort } from "./model";
 
 export function withdrawHarvest(node: BoardNode | undefined, resource: IndexedResource, inventory: Inventory, right: boolean) {
   if (node?.type !== "vein" && node?.type !== "plant") return;
+  if (node.type === "vein" && (right || !veinOreEnabled(node.data.vein, resource.id))) return;
   if (resource.kind !== "item" || !readPort(node, portId("output", resource.id))) return;
   const held = inventory.held;
   if (held && !sameItem(held, { resource, count: 1 })) return;
