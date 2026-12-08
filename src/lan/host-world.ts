@@ -1,4 +1,7 @@
-import { toggleManualVein } from "../factory/resource-cards/veins/manual-vein";
+import { getInventory, setInventory } from "../inventory/store";
+import { boundMining } from "../factory/resource-cards/veins/bound-vein";
+import { extractVein } from "../factory/resource-cards/veins/vein-core";
+import { stopManualVein, toggleManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { fitGroups, groupMembers, groupUnder, isGroup } from "../factory/board/groups/group-model";
 import { switchMachineRecipeMode } from "../factory/machines/switch-recipe-mode";
 import { recipeVirtualCircuit, suppliesVirtualCircuit, validVirtualCircuit } from "../factory/machines/virtual-circuit";
@@ -307,9 +310,21 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "special-action": {
       const node = find(command.id);
-      if (command.action === "manualVein" && node?.type === "vein") {
-        toggleManualVein(node.id, bag.expedition ?? null);
-        return { ...board, inventory: bag };
+      if (node?.type === "vein") {
+        const vein = node.data.vein;
+        if (command.action === "manualMode") stopManualVein(node.id);
+        if (command.action === "manualVein" && vein.continuousMining) {
+          toggleManualVein(node.id, bag.expedition ?? null);
+          return { ...board, inventory: bag };
+        }
+        if (command.action === "produce" && !vein.continuousMining) {
+          stopManualVein();
+          const inventory = getInventory();
+          const stock = boundMining(inventory.expedition);
+          const next = vein.binding ? stock.apply(vein) : extractVein(vein, Math.random()).vein;
+          if (stock.world !== inventory.expedition) setInventory({ ...inventory, expedition: stock.world });
+          return replace({ ...node, data: { ...node.data, vein: next } });
+        }
       }
       const next = node && actOnSpecial(node, command, bag.held);
       if (!next) break;

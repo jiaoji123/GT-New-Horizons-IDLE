@@ -16,7 +16,11 @@ function publish(next: Job | undefined) {
   job = next;
   for (const listener of listeners) listener();
 }
-export function stopManualVein() { remoteTool = undefined; publish(undefined); }
+export function stopManualVein(id?: string) {
+  if (id !== undefined && job?.id !== id) return;
+  remoteTool = undefined;
+  publish(undefined);
+}
 export function toggleManualVein(id: string, remote?: Expedition | null) {
   if (job?.id === id) stopManualVein();
   else {
@@ -30,6 +34,7 @@ export const manualVeinTool = (world?: Expedition) =>
 
 export function advanceManualVein(id: string, vein: VeinState, seconds: number, world?: Expedition, eligibleStock?: Record<string, number>): VeinState {
   if (job?.id !== id) return vein;
+  if (!vein.continuousMining) { stopManualVein(id); return vein; }
   if (!availableOutput(vein)) {
     stopManualVein();
     return vein;

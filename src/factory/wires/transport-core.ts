@@ -35,7 +35,7 @@ import { sameItem } from "../../inventory/model";
 import { isAccessWire, matches, readPort, wireStillFits, type ResourcePort, type Wire } from "./model";
 import { advanceManualVein, manualVeinJob } from "../resource-cards/veins/manual-vein";
 import type { Expedition } from "../../exploration/world/world";
-import { advanceVeinMining, veinOreEnabled, VEIN_MERGED_OUTPUT, type VeinState } from "../resource-cards/veins/vein-core";
+import { advanceVeinMining, selectedVeinOre, veinOreEnabled, VEIN_MERGED_OUTPUT, type VeinState } from "../resource-cards/veins/vein-core";
 import { advancePlantHarvest } from "../agriculture/plant-core";
 import { advanceOil } from "../resource-cards/oil/oil-core";
 import { advanceWater } from "../resource-cards/water/water-core";
@@ -94,8 +94,9 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
     if (!vein.merged) return port.key !== VEIN_MERGED_OUTPUT && veinOreEnabled(vein, port.key) &&
       accepted(port.resource) ? port : undefined;
     if (to.type === "buffer" && bufferInputRoom(to.data) <= 0) return;
+    const selected = selectedVeinOre(vein);
     for (const [key, count] of Object.entries(vein.buffer)) {
-      if (count <= 0 || !veinOreEnabled(vein, key)) continue;
+      if (count <= 0 || !veinOreEnabled(vein, key) || (selected && selected !== key)) continue;
       const resource = { ...port.resource, id: key };
       if (accepted(resource) && (to.type !== "chest" ||
           to.data.slots.some((slot) => !slot || (slot.count < 64 && sameItem(slot, { resource, count: 1 }))))) return { ...port, key, resource };

@@ -76,15 +76,16 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
       ports.push(portId(side, ENERGY_SLOT));
     return ports;
   }
-  if (node.type === "vein" && node.data.vein.merged)
-    return side === "output" ? [portId(side, VEIN_MERGED_OUTPUT)] : [];
   if (node.type === "vein")
     return side === "input"
       ? []
-      : Object.keys(node.data.vein.buffer)
-          .filter((id) => hasVeinOre(node.data.vein, id) && veinOreEnabled(node.data.vein, id) &&
-            (!selectedVeinOre(node.data.vein) || id === node.data.vein.outputId))
-          .map((id) => portId(side, id));
+      : [
+          ...(node.data.vein.merged ? [portId(side, VEIN_MERGED_OUTPUT)] : []),
+          ...Object.keys(node.data.vein.buffer)
+            .filter((id) => hasVeinOre(node.data.vein, id) && veinOreEnabled(node.data.vein, id) &&
+              (!selectedVeinOre(node.data.vein) || id === node.data.vein.outputId))
+            .map((id) => portId(side, id)),
+        ];
   if (node.type === "plant") {
     if (node.data.industrialFarm) return !node.data.industrialFarm.built ? [] : side === "output"
       ? Object.keys(node.data.industrialFarm.outputs).map((id) => portId(side, id))

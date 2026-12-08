@@ -14,7 +14,7 @@ import type { MachineSettingId } from "./machine-setting-pins";
 import type { MachineRecipeState } from "./machine-recipes";
 import "../power/source-settings.css";
 
-export type MachineSetting = { id: MachineSettingId; label: string; control: ReactNode; pinnedControl?: ReactNode };
+export type MachineSetting<Id extends string = MachineSettingId> = { id: Id; label: string; control: ReactNode; pinnedControl?: ReactNode };
 
 export function HeatingCoilPick({ value, options, onChange, pinned }: {
   value: string; options: { value: string; label: string }[]; onChange?: (value: string) => void; pinned?: boolean;
@@ -37,8 +37,8 @@ export function HeatingCoilPick({ value, options, onChange, pinned }: {
     </span>} />;
 }
 
-export function PinnedMachineSettings({ controls, pins }: {
-  controls: MachineSetting[]; pins: MachineSettingId[];
+export function PinnedMachineSettings<Id extends string>({ controls, pins }: {
+  controls: MachineSetting<Id>[]; pins: Id[];
 }) {
   const pinned = controls.filter(({ id }) => pins.includes(id));
   return pinned.length ? <div className="machine-pinned-settings nodrag nopan" aria-label="已固定的机器设置">
@@ -147,16 +147,17 @@ function formulas(runtime: MachineRecipeState | undefined, energy: EnergyState |
   ];
 }
 
-export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, coilId, runtime, controls, pins, togglePin, message }: {
-  anchor: MenuAnchor; onClose: () => void; energy?: EnergyState; inputAmps: number;
+export function MachineSettings<Id extends string>({ anchor, onClose, energy, inputAmps = 1, itemId, coilId, runtime, controls, pins, togglePin, message, settingsOnly = false, label = "机器设置" }: {
+  anchor: MenuAnchor; onClose: () => void; energy?: EnergyState; inputAmps?: number;
   itemId?: string; coilId?: string; runtime?: MachineRecipeState;
-  controls: MachineSetting[]; pins: MachineSettingId[]; togglePin: (id: MachineSettingId) => void; message?: string;
+  controls: MachineSetting<Id>[]; pins: Id[]; togglePin: (id: Id) => void; message?: string;
+  settingsOnly?: boolean; label?: string;
 }) {
-  const rows = formulas(runtime, energy, itemId, inputAmps, coilId);
+  const rows = settingsOnly ? [] : formulas(runtime, energy, itemId, inputAmps, coilId);
   const hasCoil = controls.some(({ id }) => id === "heating-coil");
-  return <MenuPortal anchor={anchor} width={hasCoil ? 813 : 600} maxHeight={360} label="机器设置" onClose={onClose}
+  return <MenuPortal anchor={anchor} width={settingsOnly ? 232 : hasCoil ? 813 : 600} maxHeight={360} label={label} onClose={onClose}
     className="source-settings machine-settings-sheet" keepOpenOn="[data-cm-child]">
-    <div className="source-setting-columns" data-heating-coil={hasCoil || undefined}>
+    <div className="source-setting-columns" data-heating-coil={hasCoil || undefined} data-settings-only={settingsOnly || undefined}>
       <section className="source-setting-column">
         <h3>设置</h3>
         {controls.map(({ id, label, control }) => <div className="machine-setting-control" data-setting={id} key={id}>
@@ -171,13 +172,13 @@ export function MachineSettings({ anchor, onClose, energy, inputAmps, itemId, co
         {!controls.length && <p className="machine-settings-empty">此机器没有可调整的设置。</p>}
         {message && <div className="machine-settings-empty" role="status">{message}</div>}
       </section>
-      <section className="source-setting-column">
+      {!settingsOnly && <section className="source-setting-column">
         <h3>计算公式</h3>
         {rows.map(({ label, math, result, tone }) => <div className="source-setting-fact" key={label}>
           <span>{label}</span><span>{math && <>{math} <strong data-tone={tone}>= </strong></>}<strong data-tone={tone}>{result}</strong></span>
         </div>)}
         {!runtime && <p className="machine-settings-empty">选择配方后显示加工公式。</p>}
-      </section>
+      </section>}
     </div>
     {hasCoil && <div className="machine-coil-footer">固定的设置会显示在卡片上。DEBUG 模式下可点击展开选项，右击或滚轮切换。</div>}
   </MenuPortal>;

@@ -118,6 +118,9 @@
 .machine-settings-sheet .source-setting-columns {
   grid-template-columns: min(232px, 46%) minmax(0, 1fr);
 }
+.machine-settings-sheet .source-setting-columns[data-settings-only] {
+  grid-template-columns: minmax(0, 1fr);
+}
 .machine-settings-sheet .source-setting-columns[data-heating-coil] {
   grid-template-columns: min(270px, 46%) minmax(0, 1fr);
 }

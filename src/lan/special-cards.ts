@@ -17,7 +17,7 @@ import { dimensionDefinitions, DEFAULT_PLANT, hasPlantDefinition, plantDefinitio
 import { createPlant, harvestPlant, plantBufferEmpty, switchPlant } from "../factory/agriculture/plant-core";
 import { harvestDevice } from "../factory/agriculture/harvest-devices";
 import { hasVeinDefinition, veinDefinition } from "../factory/resource-cards/veins/definitions";
-import { changeVeinOre, createVein, remainingTotal } from "../factory/resource-cards/veins/vein-core";
+import { changeVeinOre, createVein, isVeinSetting, remainingTotal, toggleVeinPin } from "../factory/resource-cards/veins/vein-core";
 import { miningDevice } from "../factory/resource-cards/veins/mining-devices";
 import { tankLevel, tankUpgrade } from "../factory/containers/fluids/tank-upgrades";
 import type { LanCommand } from "./protocol";
@@ -79,6 +79,8 @@ export function actOnSpecial(node: BoardNode, { action, choice }: Action, held: 
     const miner = vein.miner;
     if (vein.binding && action === "upgrade") return;
     if (action === "merge") vein = { ...vein, merged: !vein.merged };
+    else if (action === "manualMode") vein = { ...vein, continuousMining: !vein.continuousMining };
+    else if (action === "veinPin" && isVeinSetting(choice)) vein = toggleVeinPin(vein, choice);
     else if ((action === "disableOre" || action === "deleteOre") && choice) vein = changeVeinOre(vein, choice, action);
     else if (action === "expand") vein = { ...vein, expanded: !vein.expanded };
     else if (action === "toggle" && miner) vein = { ...vein, miner: { ...miner, enabled: miner.enabled === false } };

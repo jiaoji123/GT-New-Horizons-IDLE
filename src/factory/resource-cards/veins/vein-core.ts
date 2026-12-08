@@ -5,6 +5,9 @@ import type { IndexedResource } from "../../../items/types";
 import { miningDevice, miningSpeed } from "./mining-devices";
 export const VEIN_SLOT_CAPACITY = 64;
 export const VEIN_MERGED_OUTPUT = "special:vein-merged";
+export type VeinSettingId = "manual-mining" | "merged-output";
+export const isVeinSetting = (value: unknown): value is VeinSettingId =>
+  value === "manual-mining" || value === "merged-output";
 export interface VeinState {
   definitionId: string;
   binding?: VeinBinding;
@@ -15,6 +18,8 @@ export interface VeinState {
   coverId: string;
   expanded: boolean;
   merged?: boolean;
+  continuousMining?: boolean;
+  pinnedSettings?: VeinSettingId[];
   disabled?: string[];
   discarded?: string[];
   miner?: { resource: IndexedResource; progress: number; enabled?: boolean };
@@ -45,7 +50,11 @@ export const hasVeinOre = (vein: VeinState, id: string) => vein.remaining[id] > 
 export const veinOreEnabled = (vein: VeinState, id: string) =>
   !vein.disabled?.includes(id) && !vein.discarded?.includes(id);
 export const selectedVeinOre = (vein: VeinState) =>
-  !vein.merged && vein.outputId && hasVeinOre(vein, vein.outputId) ? vein.outputId : null;
+  vein.outputId && hasVeinOre(vein, vein.outputId) ? vein.outputId : null;
+export function toggleVeinPin(vein: VeinState, pin: VeinSettingId): VeinState {
+  const pins = vein.pinnedSettings ?? [];
+  return { ...vein, pinnedSettings: pins.includes(pin) ? pins.filter((id) => id !== pin) : [...pins, pin] };
+}
 export function changeVeinOre(vein: VeinState, id: string, action: "disableOre" | "deleteOre"): VeinState {
   if (!Object.hasOwn(vein.buffer, id) || !hasVeinOre(vein, id)) return vein;
   const disabled = (vein.disabled ?? []).filter((ore) => ore !== id);
@@ -152,6 +161,9 @@ export function isVeinState(value: unknown): value is VeinState {
   if (
     typeof v.expanded !== "boolean" ||
     (v.merged !== undefined && typeof v.merged !== "boolean") ||
+    (v.continuousMining !== undefined && typeof v.continuousMining !== "boolean") ||
+    (v.pinnedSettings !== undefined && (!Array.isArray(v.pinnedSettings) ||
+      v.pinnedSettings.length > 2 || !v.pinnedSettings.every(isVeinSetting))) ||
     [v.disabled, v.discarded].some((list) => list !== undefined &&
       (!Array.isArray(list) || list.length > ids.length || !list.every((id) => ids.includes(id)))) ||
     !ids.includes(v.coverId) ||

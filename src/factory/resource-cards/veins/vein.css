@@ -195,3 +195,10 @@
 .vein-card .vein-manual-status {
   flex: 1 0 100%;
 }
+
+.vein-card > .machine-pinned-settings {
+  grid-row: 4;
+}
+.vein-card:has(> .machine-pinned-settings) > .vein-details {
+  grid-row: 5;
+}
