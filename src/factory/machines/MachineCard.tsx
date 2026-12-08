@@ -1,5 +1,5 @@
 import { sharedHatchLabels } from "./construction/shared-hatches";
-import { installedEnergyPorts } from "./construction/hatch-topology";
+import { energyPortMembers, installedEnergyPorts } from "./construction/hatch-topology";
 import { WorldHatchTopology } from "../board/world-nodes";
 import { hatchEnergyView, independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputEditFits } from "./construction/hatch-runtime";
 import { distillationOutputLevels } from "./construction/spatial";
@@ -39,7 +39,7 @@ import { constructionParts, requiresConstruction, type PendingConstruction, type
 import { MachineAEProgress, MachinePatternPanel } from "../../ae/crafting/MachinePatternPanel";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, type MachinePatterns } from "../../ae/crafting/machine-patterns";
 import { ME_INTERFACE_ID } from "../../ae/crafting/assembler";
-import { activeAssemblyDraws, energyHatchTier, productionEnergy, productionInputAmps, tuneProductionPower } from "../energy/production-power";
+import { activeAssemblyDraws, productionEnergy, productionInputAmps, tuneProductionPower } from "../energy/production-power";
 import { EnergyControls } from "../energy/EnergyControls";
 import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel, furnaceStatus, type FurnaceState } from "./furnace/furnace";
 import { EnergyBar } from "../energy/EnergyBar";
@@ -261,8 +261,8 @@ const ProductionCard = memo(function ProductionCard({
   const groupRow = hatchLayout?.rows.get(id);
   const hatchEnergy = hatchLayout && hatchEnergyView(hatchLayout, id);
   const hiddenEnergyPorts = installedEnergyPorts(data.machineItemId, data.spatialBuild)
-    .filter(({ key }) => !hatchEnergy?.common.some((port) => port.key === key));
-  const energyPortLayout = JSON.stringify([hiddenEnergyPorts.map(({ key }) => key), hatchEnergy?.common.map(({ key }) => key)]);
+    .filter(({ key }) => !hatchEnergy?.bars.some((port) => port.key === key));
+  const visibleEnergyKeys = hatchEnergy?.bars.map(({ key }) => key) ?? [];
 
   const materialPorts = hatchLayout?.byMachine.get(id)?.filter((hatch) => hatch.materialPort) ?? [];
   const materialPortLayout = JSON.stringify(materialPorts.map((hatch) => [hatch.materialPort, hatch.members[0]?.id]));
@@ -329,7 +329,7 @@ const ProductionCard = memo(function ProductionCard({
   );
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
   const nominal = showCounts ? undefined : packedMachineRate(data);
-  const inputAmps = productionInputAmps(data, activeDraw);
+  const inputAmps = data.debugTuning?.amps ?? (hatchEnergy?.amps || productionInputAmps(data, activeDraw));
   const blast = data.machineItemId === EBF_ITEM && activeRuntime
     ? originalMachineRun(activeRuntime.recipe, energy, data.machineItemId, data.blastCoilId)?.blast : undefined;
   const availableHeat = blast ? blast.coilHeat + blast.voltageBonus
@@ -346,6 +346,14 @@ const ProductionCard = memo(function ProductionCard({
     !!runtime && !electric && !furnaceMachine && !data.powerDevice && !data.debugPower;
   const fuelResource = furnace.fuel?.resource;
   const coalPicture = useMachinePicture(fuelResource?.id ?? furnace.fuelId ?? "minecraft:coal");
+  const legacyEnergyGroups = useStore((state) => !data.spatialBuild?.group ? "" : state.edges.map((edge) => {
+    if (edge.target !== id || !edge.targetHandle?.startsWith("i:")) return "";
+    try {
+      const key = decodeURIComponent(edge.targetHandle.slice(2));
+      return (energyPortMembers(key)?.length ?? 0) > 1 && !visibleEnergyKeys.includes(key) ? key : "";
+    } catch { return ""; }
+  }).filter(Boolean).join("\n"));
+  const energyPortLayout = JSON.stringify([hiddenEnergyPorts.map(({ key }) => key), visibleEnergyKeys, legacyEnergyGroups]);
   const updateInternals = useUpdateNodeInternals();
   useLayoutEffect(() => {
     updateInternals(id);
@@ -1176,27 +1184,25 @@ const ProductionCard = memo(function ProductionCard({
             : undefined
         }
       />
-      {electric && (!hatchEnergy || hatchEnergy.privateHatches.length > 0) && <EnergyBar energy={hatchEnergy ? { ...energy, stored: hatchEnergy.privateStored } : energy}
-        inputAmps={inputAmps} capacity={hatchEnergy?.privateCapacity}
+      {electric && !hatchEnergy && <EnergyBar energy={energy} inputAmps={inputAmps}
         recipeDraw={activeRuntime ? electricStats.eut : null}>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
       </EnergyBar>}
-      {electric && !!hatchEnergy?.common.length && <div className="machine-common-energy">
-        {hatchEnergy.common.map(({ key, item, cap, stored, using }, index) => (
-          <div key={key} title={`共用能源仓 · ${using.join("、")}`}>
-            <EnergyBar energy={{ tier: energyHatchTier(item) ?? energy.tier, stored }} capacity={cap}
+      {electric && hatchEnergy && <div className={hatchEnergy.bars.length ? "machine-common-energy" : "machine-hidden-shared-slot"}>
+        {hatchEnergy.bars.map(({ key, tier, cap, stored, using, amps }) => (
+          <div key={key} title={using.length ? `共用能源仓 · ${using.join("、")}` : "独立能源仓"}>
+            <EnergyBar energy={{ tier, stored }} capacity={cap} inputAmps={amps}
               recipeDraw={activeRuntime ? electricStats.eut : null}>
               <PortHandle side="input" id={portId("input", key)} />
-              {index === 0 && !hatchEnergy.privateHatches.length &&
-                <div className="machine-hidden-shared-slot"><PortHandle side="input" id={portId("input", ENERGY_SLOT)} /></div>}
             </EnergyBar>
           </div>
         ))}
+        <div className="machine-hidden-shared-slot"><PortHandle side="input" id={portId("input", ENERGY_SLOT)} /></div>
       </div>}
-      {electric && hatchEnergy && !hatchEnergy.privateHatches.length && !hatchEnergy.common.length &&
-        <div className="machine-hidden-shared-slot"><PortHandle side="input" id={portId("input", ENERGY_SLOT)} /></div>}
-      {electric && hiddenEnergyPorts.length > 0 && <div className="machine-hidden-shared-slot">
+      {electric && (hiddenEnergyPorts.length > 0 || legacyEnergyGroups) && <div className="machine-hidden-shared-slot">
         {hiddenEnergyPorts.map(({ key }) => <PortHandle key={key} side="input" id={portId("input", key)} />)}
+        {[...new Set(legacyEnergyGroups.split("\n").filter(Boolean))].map((key) =>
+          <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
       {generator && <EnergyBar energy={generatorEnergy} />}
       {(electric || generator) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>

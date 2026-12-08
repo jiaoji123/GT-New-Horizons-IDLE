@@ -1,5 +1,5 @@
 import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
-import { ENERGY_HATCH_PORT_PREFIX, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
+import { energyPortMembers, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
 import { sharedAutomaticInputs, sharedDebugChargeRoom, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
 import { spatialRecipeFits } from "../machines/construction/spatial";
 import { machineInputAmount } from "../machines/machine-recipes";
@@ -407,8 +407,9 @@ export function stepEnergy(
       }
       // A packed factory has no voltage of its own: any power line may feed it, and its own output feeds any line.
       const targetKey = readPort(to, edge.targetHandle)?.key;
-      const hatch = targetKey?.startsWith(ENERGY_HATCH_PORT_PREFIX) && to.type === "machine"
-        ? installedEnergyPorts(to.data.machineItemId, to.data.spatialBuild).find(({ key }) => key === targetKey) : undefined;
+      const scoped = energyPortMembers(targetKey);
+      const hatch = scoped && to.type === "machine"
+        ? installedEnergyPorts(to.data.machineItemId, to.data.spatialBuild).find(({ key }) => scoped.includes(key)) : undefined;
       const targetTier = hatch ? energyHatchTier(hatch.item) ?? target.tier : target.tier;
       if (!fromPack && !toPack && !toTrash && source.tier !== targetTier) {
         flow.problem = source.tier > targetTier ? "过压，拒绝传输" : "电压不匹配，需要变压器";
@@ -443,7 +444,7 @@ export function stepEnergy(
               : "输入电流达到上限";
         continue;
       }
-      physical?.record(amount);
+      const additions = physical?.record(amount);
       sourceBudget.set(from.id, available - amount);
       targetBudget.set(to.id, accepted - amount);
       if (fromPack) {
@@ -550,14 +551,15 @@ export function stepEnergy(
         });
       else {
         const energy = productionEnergy(latest.data);
+        const hatchStored = { ...energy.hatchStored };
+        for (const [port, eu] of Object.entries(additions ?? {}))
+          hatchStored[port] = (hatchStored[port] ?? 0) + eu;
         byId.set(to.id, {
           ...latest,
           data: {
             ...latest.data,
             energy: { ...energy, stored: Math.min(target.capacity, target.stored + amount),
-              ...(targetKey?.startsWith(ENERGY_HATCH_PORT_PREFIX) ? { hatchStored: {
-                ...energy.hatchStored, [targetKey]: (energy.hatchStored?.[targetKey] ?? 0) + amount,
-              } } : {}),
+              ...(additions ? { hatchStored } : {}),
             },
           },
         });

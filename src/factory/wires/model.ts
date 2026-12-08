@@ -1,4 +1,4 @@
-import { ENERGY_HATCH_PORT_PREFIX, installedEnergyPorts, installedMaterialPorts, MATERIAL_HATCH_PORT_PREFIX } from "../machines/construction/hatch-topology";
+import { energyPortMembers, installedEnergyPorts, installedMaterialPorts, MATERIAL_HATCH_PORT_PREFIX } from "../machines/construction/hatch-topology";
 import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
@@ -154,9 +154,11 @@ export function readPort(
       id: key, kind: port.kind.startsWith("item") ? "item" : "fluid", amount: 1, recipeCount: 0,
     } };
   }
-  if (node.type === "machine" && key.startsWith(ENERGY_HATCH_PORT_PREFIX)) {
+  const energyPorts = node.type === "machine" ? energyPortMembers(key) : undefined;
+  if (node.type === "machine" && energyPorts) {
+    const installed = installedEnergyPorts(node.data.machineItemId, node.data.spatialBuild);
     if (side !== "inputs" || node.data.debugPower || !hasPowerInput(node.data.machineItemId) ||
-        !installedEnergyPorts(node.data.machineItemId, node.data.spatialBuild).some((port) => port.key === key)) return;
+        !energyPorts.every((member) => installed.some((port) => port.key === member))) return;
     return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
   }
   if (node.type === "machine" && key === ENERGY_SLOT) {

@@ -58,6 +58,21 @@ export function installedEnergyPorts(itemId?: string, state?: SpatialBuild) {
     kind === "energy" ? [{ key: energyHatchPort(group, position, item), item }] : []);
 }
 
+const ENERGY_GROUP_PREFIX = "special:energy-group:";
+export function groupedEnergyPort(ports: string[]) {
+  const sorted = [...ports].sort();
+  return sorted.length === 1 ? sorted[0] : ENERGY_GROUP_PREFIX + JSON.stringify(sorted);
+}
+export function energyPortMembers(key?: string): string[] | undefined {
+  if (key?.startsWith(ENERGY_HATCH_PORT_PREFIX)) return [key];
+  if (!key?.startsWith(ENERGY_GROUP_PREFIX)) return;
+  try {
+    const ports: unknown = JSON.parse(key.slice(ENERGY_GROUP_PREFIX.length));
+    if (Array.isArray(ports) && ports.length > 1 && new Set(ports).size === ports.length &&
+        ports.every((entry) => typeof entry === "string" && entry.startsWith(ENERGY_HATCH_PORT_PREFIX))) return ports;
+  } catch { return; }
+}
+
 export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
   const machines = nodes.filter((node): node is MachineNode => node.type === "machine" &&
     !!node.data.spatialBuild?.group && !node.data.pendingConstruction && !node.data.awaitingDevice);
