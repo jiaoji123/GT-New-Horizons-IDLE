@@ -1,3 +1,4 @@
+import { hatchKind, type HatchKind } from "./shared-hatches";
 import type { BoardMembership, BoardNode } from "../../board/node-types";
 import type { MachineNode } from "../MachineCard";
 import type { Recipe, ResourceAmount } from "../../../recipes/types";
@@ -332,19 +333,20 @@ function ruleCells(id: string | undefined, state: SpatialBuild) {
 export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all: readonly BoardNode[], requestedCoil?: string) {
   const shared: Record<string, string> = {};
   const blocked = new Set<string>();
+  const hatchCandidates: Array<{ coordinate: string; localKey: string; kind: HatchKind; owners: string[] }> = [];
   let cavityConflict = false;
   const neighbors = spatialNeighbors(node, all);
-  if (!neighbors.length) return { shared, blocked, cavityConflict };
+  if (!neighbors.length) return { shared, blocked, cavityConflict, hatchCandidates };
   const layout = ruleCells(node.data.machineItemId, state);
   const parts = constructionParts(node.data.machineItemId) ?? [];
   const installedCoil = node.data.machineItemId === EBF_ITEM ? layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean) : undefined;
-  const occupied = new Map<string, Array<{ cell: StructureCell; item?: string; lava: boolean; acceptsLava: boolean; shareable: boolean }>>();
+  const occupied = new Map<string, Array<{ cell: StructureCell; item?: string; owner: string; lava: boolean; acceptsLava: boolean; shareable: boolean }>>();
   for (const peer of neighbors) {
     const peerState = spatialSnapshot(peer);
     if (peer.data.pendingConstruction && !Object.keys(peerState.cells).length) continue;
     for (const cell of ruleCells(peer.data.machineItemId, peerState)) {
       const key = worldKey(cell, peerState);
-      const claim = { cell, item: peerState.cells[cell.key], lava: peerState.lava?.includes(cell.key) ?? false,
+      const claim = { cell, item: peerState.cells[cell.key], owner: peer.data.title, lava: peerState.lava?.includes(cell.key) ?? false,
         acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: shareable(peer.data.machineItemId, cell) };
       const entries = occupied.get(key);
       if (entries) entries.push(claim);
@@ -353,7 +355,8 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
   }
   const coilMatches = new Map<string, string>();
   for (const cell of layout) {
-    const claims = occupied.get(worldKey(cell, state));
+    const coordinate = worldKey(cell, state);
+    const claims = occupied.get(coordinate);
     if (!claims) continue;
     if (cell.part === -2) {
       const ownLava = state.lava?.includes(cell.key) ?? false;
@@ -363,10 +366,15 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
     }
     const part = parts[cell.part];
     const item = claims[0].item;
-    if (!part || !shareable(node.data.machineItemId, cell) || !item ||
-        (part.id !== item && !part.options?.some((option) => option.id === item)) ||
-        (state.cells[cell.key] && state.cells[cell.key] !== item) ||
-        claims.some((claim) => !claim.shareable || claim.item !== item)) {
+    const matchesBlock = !!part && !!item && (part.id === item || part.options?.some((option) => option.id === item)) &&
+      (!state.cells[cell.key] || state.cells[cell.key] === item) &&
+      claims.every((claim) => claim.cell.part >= 0 && claim.item === item);
+    if (matchesBlock && item) {
+      const kind = hatchKind(item);
+      if (kind) hatchCandidates.push({ coordinate, localKey: cell.key, kind,
+        owners: [node.data.title, ...claims.map((claim) => claim.owner)] });
+    }
+    if (!item || !matchesBlock || !shareable(node.data.machineItemId, cell) || claims.some((claim) => !claim.shareable)) {
       blocked.add(cell.key);
       continue;
     }
@@ -379,7 +387,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
     if (coilKinds.size > 1 || (coil && coil !== item)) blocked.add(key);
     else shared[key] = item;
   }
-  return { shared, blocked, cavityConflict };
+  return { shared, blocked, cavityConflict, hatchCandidates };
 }
 
 export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | undefined, all: readonly BoardNode[]) {

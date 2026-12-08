@@ -1,3 +1,4 @@
+import { sharedHatchLabels } from "./shared-hatches";
 import { lazy, Suspense, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow } from "@xyflow/react";
@@ -89,6 +90,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const coilOptions = itemId === EBF_ITEM ? parts[1]?.options : undefined;
   const overlap = spatialOverlap(node, state, all, pending && previewLevel ? coilOptions?.[previewLevel - 1]?.id : undefined);
   const orientationConflict = !allowsSpatialOrientation(itemId, pose.turns);
+  const hatchCandidates = orientationConflict ? [] : overlap.hatchCandidates;
   const conflict = !!overlap.blocked.size || overlap.cavityConflict || orientationConflict;
   const visible = { ...state, cells: { ...state.cells, ...overlap.shared } };
   const movable = pending && !!state.group && !Object.keys(state.cells).length && !state.lava?.length;
@@ -312,6 +314,17 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
           </div>}
           {nano && pending && <ConstructionPartRow id={nanoCatalyst(state)} label="该等级所需纳米蜂群"
             remaining={1} owned={constructionStock(inventory, nanoCatalyst(state))} locked onSelect={() => {}} />}
+          {!!hatchCandidates.length && <details>
+            <summary>可匹配的共用仓室位置（{hatchCandidates.length}）</summary>
+            <small>结构位置预览，暂未接入共用库存、供电和连线。</small>
+            <ul>{hatchCandidates.map(({ coordinate, localKey, kind, owners }) =>
+              <li key={coordinate}>
+                <button type="button" onClick={() => { setSelected(localKey); setSwapTo(""); }}>
+                  {sharedHatchLabels[kind]} · {coordinate}
+                </button>
+                <small>{owners.join("、")}</small>
+              </li>)}</ul>
+          </details>}
           <div className="spatial-parts" aria-label="所需部件">
             <div className="spatial-part-heading"><strong>所需部件</strong><span>背包／剩余需求</span></div>
             {parts.map((item, role) => {
