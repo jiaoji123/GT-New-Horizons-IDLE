@@ -8,7 +8,6 @@ export const ADAPTED_MACHINE_RULES = {
     perfect: false,
     duration: 1,
     amperageOverclock: true,
-    ampsCap: 1,
   },
   "gregtech:gt.blockmachines@1002": {
     parallelPerTier: 0,

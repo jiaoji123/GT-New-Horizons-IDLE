@@ -3,7 +3,7 @@ import type { MachineNode } from "../machines/MachineCard";
 import type { ElectricRound } from "./overclock";
 import { validMachineTuning, type MachineTuning } from "./machine-tuning";
 import type { BoardNode } from "../board/node-types";
-import { defaultEnergy, electricMachineDefinition, electricRecipeStats, energyAmps, energyCapacity, VOLTAGES } from "./model";
+import { EBF_ITEM, defaultEnergy, electricMachineDefinition, electricRecipeStats, energyAmps, energyCapacity, VOLTAGES } from "./model";
 
 export interface ProductionDraw {
   eut: number;
@@ -47,10 +47,13 @@ export function productionEnergy(data: MachineNode["data"]) {
   const tuning = data.debugTuning;
   const tier = tuning?.tier ?? (source === "machine" ? definition!.tier :
     source === "hatch" ? installedEnergyTier(data)! : tuning?.baseTier ?? saved.tier);
+  const installedHatches = source === "hatch" ? installedHatchCounts(data) : [];
+  const blastHatchAmps = data.machineItemId === EBF_ITEM && installedHatches.length
+    ? 2 * installedHatches.reduce((sum, hatch) => sum + hatch.count, 0) : undefined;
   const amps = tuning?.amps ?? (source === "machine" ? (data.aePatterns?.copies ?? 1) * machineRuleAmps(data.machineItemId) :
-    source === "hatch" ? (machineRuleFullPool(data.machineItemId) ? 2 : 1) : tuning?.baseAmps ?? saved.amps);
+    source === "hatch" ? (blastHatchAmps ?? (machineRuleFullPool(data.machineItemId) ? 2 : 1)) : tuning?.baseAmps ?? saved.amps);
   const debugAmps = tuning?.amps !== undefined ? true : undefined;
-  const hatchCounts = source === "hatch" && tuning?.tier === undefined ? installedHatchCounts(data) : [];
+  const hatchCounts = tuning?.tier === undefined ? installedHatches : [];
   const hatchCapacity = hatchCounts.reduce((total, hatch) => total +
     hatch.count * energyCapacity({ tier: hatch.tier, stored: 0 }), 0) || undefined;
   if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps && hatchCapacity === saved.hatchCapacity)
