@@ -504,13 +504,10 @@ export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) 
 
 
 function moveStockToSurvivors(
-  id: string, side: "inputs" | "outputs", resource: IndexedResource, count: number,
-  topology: HatchTopology, updated: IndexedNodes, removing: ReadonlySet<string>,
+  side: "inputs" | "outputs", resource: IndexedResource, count: number,
+  role: HatchKind, peers: readonly string[], topology: HatchTopology, updated: IndexedNodes,
 ) {
-  const role = materialHatchKind(side, resource.kind);
-  if (!role || count <= 0 || independentHatchCount(topology, id, role)) return count;
-  for (const peerId of sharedHatchPeers(topology, id, role)) {
-    if (removing.has(peerId)) continue;
+  for (const peerId of peers) {
     const peer = updated.get(peerId);
     if (peer?.type !== "machine") continue;
     const { automatic, machineRecipe } = peer.data;
@@ -560,24 +557,104 @@ function moveStockToSurvivors(
   return count;
 }
 
+type DismantleAllocation = { role: HatchKind; peers: string[]; count: number };
+
+function dismantleAllocations(topology: HatchTopology, nodes: IndexedNodes, removing: ReadonlySet<string>) {
+  const allocations = new Map<string, DismantleAllocation[]>();
+  let blocked = false;
+  for (const group of topology.groups) {
+    if (!group.some(({ id }) => removing.has(id))) continue;
+    for (const side of ["inputs", "outputs"] as const) {
+      for (const material of ["item", "fluid"] as const) {
+        const role = materialHatchKind(side, material)!;
+        const place = placement(topology, role, material === "item" ? 64 : 64_000);
+        for (const member of group) {
+          const node = nodes.get(member.id);
+          if (node?.type !== "machine") continue;
+          const entries = side === "inputs" ? inputEntries(node) : outputEntries(node);
+          for (const entry of entries) {
+            if (entry.stack.resource.kind !== material) continue;
+            const key = JSON.stringify([node.id, side, "index" in entry ? entry.index ?? entry.key : entry.key]);
+            const unplaced = place(node.id, entry.stack, (hatch, count) => {
+              if (!removing.has(node.id)) return;
+              const peers = hatch.members.filter(({ id }) => !removing.has(id)).map(({ id }) => id);
+              if (!peers.length) return;
+              const shares = allocations.get(key) ?? [];
+              shares.push({ role, peers, count });
+              allocations.set(key, shares);
+            });
+            if (unplaced > 0 && material === "fluid" && removing.has(node.id) &&
+                [...sharedHatchPeers(topology, node.id, role)].some((id) => !removing.has(id))) blocked = true;
+          }
+        }
+      }
+    }
+  }
+  return { allocations, blocked };
+}
+
+function dismantleEnergyAllocations(topology: HatchTopology, nodes: IndexedNodes, removing: ReadonlySet<string>) {
+  const shares = new Map<string, { peers: string[]; amount: number }[]>();
+  const used = new Map<string, number>();
+  for (const group of topology.groups) {
+    if (!group.some(({ id }) => removing.has(id))) continue;
+    for (const { id } of group) {
+      const node = nodes.get(id);
+      if (node?.type !== "machine") continue;
+      let remaining = productionEnergy(node.data).stored;
+      const hatches = (topology.byMachine.get(id) ?? []).filter(({ kind }) => kind === "energy")
+        .sort((a, b) => a.members.length - b.members.length);
+      for (const hatch of hatches) {
+        if (remaining <= 0) break;
+        const capacity = energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 });
+        const stored = used.get(hatch.key) ?? 0;
+        const amount = Math.min(remaining, capacity - stored);
+        if (amount <= 0) continue;
+        used.set(hatch.key, stored + amount);
+        remaining -= amount;
+        if (!removing.has(id)) continue;
+        const peers = hatch.members.filter((member) => !removing.has(member.id)).map((member) => member.id);
+        if (!peers.length) continue;
+        const current = shares.get(id) ?? [];
+        current.push({ peers, amount });
+        shares.set(id, current);
+      }
+    }
+  }
+  return shares;
+}
+
 /** Keep reachable stock with surviving references before calculating a deletion refund. */
 export function retainSharedMachineBuffers(nodes: readonly BoardNode[], removing: ReadonlySet<string>) {
   const topology = hatchTopology(nodes);
-  if (!topology.groups.length) return nodes;
+  if (!topology.groups.length) return { nodes, blocked: false };
   const updated = new Map(nodes.map((node) => [node.id, node]));
+  let { allocations, blocked } = dismantleAllocations(topology, updated, removing);
+  const energyAllocations = dismantleEnergyAllocations(topology, updated, removing);
+
   for (const id of removing) {
     const node = updated.get(id);
     if (node?.type !== "machine" || !topology.rows.has(id)) continue;
+    function move(side: "inputs" | "outputs", key: string | number, stack: Content) {
+      let count = stack.count;
+      for (const share of allocations.get(JSON.stringify([id, side, key])) ?? []) {
+        const left = moveStockToSurvivors(side, stack.resource, share.count, share.role, share.peers, topology, updated);
+        if (left > 0 && stack.resource.kind === "fluid") blocked = true;
+        count -= share.count - left;
+      }
+      return count;
+    }
+
     let state = node.data.machineRecipe;
     let automatic = node.data.automatic;
     if (automatic) {
-      const inputs = automatic.inputs.map((slot) => {
-        if (!slot.stack || slot.overflow) return slot;
-        const count = moveStockToSurvivors(id, "inputs", slot.stack.resource, slot.stack.count, topology, updated, removing);
+      const inputs = automatic.inputs.map((slot, index) => {
+        if (!slot.stack || slot.overflow || slot.circuit) return slot;
+        const count = move("inputs", index, slot.stack);
         return count === slot.stack.count ? slot : { ...slot, stack: count > 0 ? { ...slot.stack, count } : undefined };
       });
       const outputs = Object.fromEntries(Object.entries(automatic.outputs).map(([key, stock]) => [key, {
-        ...stock, count: moveStockToSurvivors(id, "outputs", stock.resource, stock.count, topology, updated, removing),
+        ...stock, count: move("outputs", key, stock),
       }]));
       automatic = { ...automatic, inputs, outputs };
     } else if (state) {
@@ -586,49 +663,30 @@ export function retainSharedMachineBuffers(nodes: readonly BoardNode[], removing
           const key = machineSlotKey(slot);
           const before = state[side][key] ?? 0;
           const resource = side === "inputs" ? state.inputItems?.[key] ?? slot : slot;
-          const count = moveStockToSurvivors(id, side, resource, before, topology, updated, removing);
+          const count = move(side, key, { resource, count: before });
           if (count !== before) state = { ...state, [side]: { ...state[side], [key]: count } };
         }
       }
     }
     const energy = node.data.energy;
     let remaining = energy?.stored ?? 0;
-    if (remaining && !independentHatchCount(topology, id, "energy")) {
-      for (const peerId of sharedHatchPeers(topology, id, "energy")) {
-        if (removing.has(peerId)) continue;
+    for (const share of energyAllocations.get(id) ?? []) {
+      let available = Math.min(remaining, share.amount);
+      for (const peerId of share.peers) {
+        if (available <= 0) break;
         const peer = updated.get(peerId);
         if (peer?.type !== "machine") continue;
         const target = productionEnergy(peer.data);
-        const moved = Math.min(remaining, energyCapacity(target) - target.stored);
+        const moved = Math.min(available, energyCapacity(target) - target.stored);
         if (moved <= 0) continue;
         updated.set(peerId, { ...peer, data: { ...peer.data, energy: { ...target, stored: target.stored + moved } } });
+        available -= moved;
         remaining -= moved;
-        if (!remaining) break;
       }
     }
     if (state !== node.data.machineRecipe || automatic !== node.data.automatic || energy && remaining !== energy.stored)
       updated.set(id, { ...node, data: { ...node.data, machineRecipe: state, automatic,
         energy: energy ? { ...energy, stored: remaining } : undefined } });
   }
-  return nodes.map((node) => updated.get(node.id)!);
-}
-
-/** Ordinary dismantling refunds items only. Keep shared fluid reachable when a peer remains. */
-export function hasUnmovedSharedFluid(nodes: readonly BoardNode[], removing: ReadonlySet<string>) {
-  const topology = hatchTopology(nodes);
-  return nodes.some((node) => {
-    if (node.type !== "machine" || !removing.has(node.id) || !topology.rows.has(node.id)) return false;
-    const { automatic, machineRecipe } = node.data;
-    return (["inputs", "outputs"] as const).some((side) => {
-      const role = side === "inputs" ? "fluidInput" : "fluidOutput";
-      if (independentHatchCount(topology, node.id, role) ||
-          ![...sharedHatchPeers(topology, node.id, role)].some((id) => !removing.has(id))) return false;
-      if (automatic) {
-        const stacks = side === "inputs" ? automatic.inputs.map((slot) => slot.stack) : Object.values(automatic.outputs);
-        return stacks.some((stack) => stack && stack.resource.kind === "fluid" && stack.count > 0);
-      }
-      return machineRecipe && machinePorts(machineRecipe.recipe[side]).some((port) =>
-        port.kind === "fluid" && (machineRecipe[side][machineSlotKey(port)] ?? 0) > 0);
-    });
-  });
+  return { nodes: nodes.map((node) => updated.get(node.id)!), blocked };
 }

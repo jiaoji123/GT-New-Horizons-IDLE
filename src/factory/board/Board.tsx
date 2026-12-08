@@ -87,7 +87,7 @@ import { bumpWorldRevision } from "../../saves/world-revision";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
-import { hasUnmovedSharedFluid, preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
+import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
 import { hatchTopology } from "../machines/construction/hatch-topology";
 import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
@@ -2150,8 +2150,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   return false;
                 }
                 const inventory = getInventory();
-                const retainedStock = retainSharedMachineBuffers(nodes, affected);
-                if (hasUnmovedSharedFluid(retainedStock, affected)) {
+                const { nodes: retainedStock, blocked } = retainSharedMachineBuffers(nodes, affected);
+                if (blocked) {
                   setBoardNotice("请先取出无法移交的共用仓流体，再拆除机器");
                   return false;
                 }
