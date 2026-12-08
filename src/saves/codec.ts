@@ -1,3 +1,4 @@
+import { packStructure, unpackStructure } from "./structure-cells";
 import { prepareSteamRecipe } from "../factory/machines/steam-machines";
 import { isSmelteryDrawerKey } from "../factory/smeltery/ports";
 import { startPerformance, finishPerformance } from "../performance/metrics";
@@ -264,7 +265,7 @@ export function packWorld(snapshot: WorldSnapshot): PackedWorld {
     return Object.fromEntries(
       Object.entries(value)
         .filter(([, v]) => v !== undefined)
-        .map(([key, v]) => [key, compact(v)]),
+        .map(([key, v]) => [key, compact(key === "spatialBuild" ? packStructure(v) : v)]),
     );
   };
   const packed = compact(clean) as PackedWorld;
@@ -337,6 +338,7 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
         : items.filter((item) => item !== removed);
     }
     if (!object(value)) return value;
+    if (field === "spatialBuild") return unpackStructure(value);
     if (typeof value.$recipe === "string") {
       const recipe = recipeById.get(value.$recipe);
       return recipe ? prepareSteamRecipe(structuredClone(recipe),

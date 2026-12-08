@@ -328,7 +328,7 @@ export function FactoryPlans() {
         setClipboardDraft(undefined);
         previewSource(file);
       }} />
-      <input hidden ref={importInput} type="file" accept=".json,application/json" onChange={(event) => {
+      <input hidden ref={importInput} type="file" accept=".json,.gz,application/json,application/gzip" onChange={(event) => {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = "";
         if (!file) return;

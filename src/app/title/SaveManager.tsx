@@ -172,7 +172,7 @@ export function SaveManager({ inGame = true }: { inGame?: boolean }) {
           <input
             ref={file}
             type="file"
-            accept=".json,.fzgtnh"
+            accept=".json,.fzgtnh,.gz"
             hidden
             onChange={(event) => {
               const selected = event.target.files?.[0];

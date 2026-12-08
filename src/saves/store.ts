@@ -9,6 +9,7 @@ import { emptyInventory, parseInventory } from "../inventory/model";
 import { getInventory, replaceInventory, setInventoryReadOnly } from "../inventory/store";
 import { getInventoryPosition, legacyInventoryPosition, setInventoryPosition } from "../inventory/position-store";
 import { closeRecipeBrowser } from "../recipes/browser/browser-state";
+import { readSaveFile, saveFileBlob } from "./save-file";
 import { bumpWorldRevision, getWorldRevision } from "./world-revision";
 // A copied world owns new AE addresses while its internal node links remain local to that world.
 function renewAEAddresses(snapshot: WorldSnapshot): WorldSnapshot {
@@ -493,10 +494,10 @@ export const exportWorld = (id: string) =>
     if (!record) throw new Error("存档不存在");
     if (record.checksum !== (await worldChecksum(record.data)))
       throw new Error("存档校验失败，请先恢复备份");
-    downloadSave(record);
+    await downloadSave(record);
   });
 
-function downloadSave({ name, savedAt, data, checksum }: Pick<WorldRecord, "name" | "savedAt" | "data" | "checksum">) {
+async function downloadSave({ name, savedAt, data, checksum }: Pick<WorldRecord, "name" | "savedAt" | "data" | "checksum">) {
   const file = {
     format: SAVE_FORMAT,
     version: 1,
@@ -506,10 +507,11 @@ function downloadSave({ name, savedAt, data, checksum }: Pick<WorldRecord, "name
     data,
     checksum,
   };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+  const { blob, extension } = await saveFileBlob(file);
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")}.fzgtnh.json`;
+  link.download = `${name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")}.fzgtnh.json${extension}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -523,14 +525,14 @@ export const exportFactory = (id: string) =>
     const { board, ...primaryFactory } = factory;
     const data = packWorld({ board, primaryFactory, inventory: emptyInventory(), inventoryPosition: null });
     const checksum = await worldChecksum(data);
-    downloadSave({ name: factory.name, savedAt: record.savedAt, data, checksum });
+    await downloadSave({ name: factory.name, savedAt: record.savedAt, data, checksum });
   });
 
 async function readImport(file: File) {
-    if (file.size > 20 * 1024 * 1024) throw new Error("存档文件不能超过20MB");
+    const text = await readSaveFile(file);
     let parsed;
     try {
-      parsed = JSON.parse(await file.text());
+      parsed = JSON.parse(text);
     } catch {
       throw new Error("无法读取存档文件");
     }
