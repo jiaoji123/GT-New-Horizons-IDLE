@@ -46,14 +46,46 @@ export function sharedWorkOrder(topology: HatchTopology, nodes: IndexedNodes) {
   return work;
 }
 
+const hatchEnergyCapacity = (hatch: SpatialHatch) =>
+  energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 });
+
+const orderedEnergyHatches = (topology: HatchTopology, id: string) =>
+  (topology.byMachine.get(id) ?? []).filter(({ kind }) => kind === "energy")
+    .sort((a, b) => a.members.length - b.members.length);
+
+function allocateHatchEnergy(topology: HatchTopology, members: readonly MachineNode[], read: (id: string) => BoardNode | undefined) {
+  const amounts = new Map<string, { total: number; owners: Map<string, number> }>();
+  for (const { id } of members) {
+    const node = read(id);
+    if (node?.type !== "machine") continue;
+    let left = productionEnergy(node.data).stored;
+    for (const hatch of orderedEnergyHatches(topology, id)) {
+      if (left <= 0) break;
+      const stock = amounts.get(hatch.key) ?? { total: 0, owners: new Map<string, number>() };
+      const placed = Math.min(left, Math.max(0, hatchEnergyCapacity(hatch) - stock.total));
+      if (!placed) continue;
+      stock.owners.set(id, placed);
+      stock.total += placed;
+      amounts.set(hatch.key, stock);
+      left -= placed;
+    }
+  }
+  return amounts;
+}
+
 export function sharedEnergyDraw(node: MachineNode, base: EnergyState, topology: HatchTopology, nodes: IndexedNodes) {
-  const donors = [...sharedHatchPeers(topology, node.id, "energy")].flatMap((id) => {
+  const members = topology.rows.get(node.id)?.members ?? [];
+  const amounts = allocateHatchEnergy(topology, members, (id) => nodes.get(id));
+  const shares = new Map<string, number>();
+  for (const hatch of orderedEnergyHatches(topology, node.id)) {
+    if (hatch.members.length < 2) continue;
+    for (const [id, amount] of amounts.get(hatch.key)?.owners ?? []) {
+      if (id !== node.id) shares.set(id, (shares.get(id) ?? 0) + amount);
+    }
+  }
+  const donors = [...shares].flatMap(([id, share]) => {
     const peer = nodes.get(id);
-    if (peer?.type !== "machine") return [];
-    const energy = productionEnergy(peer.data);
-    const privateCapacity = (topology.byMachine.get(id) ?? []).filter(({ kind, members }) => kind === "energy" && members.length === 1)
-      .reduce((sum, hatch) => sum + energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 }), 0);
-    return [{ id, energy, share: Math.max(0, energy.stored - privateCapacity) }];
+    return peer?.type === "machine" ? [{ id, energy: productionEnergy(peer.data), share }] : [];
   });
   const borrowed = donors.reduce((sum, donor) => sum + donor.share, 0);
   return {
@@ -381,20 +413,14 @@ export function hatchEnergyView(topology: HatchTopology, id: string) {
   for (const member of row.members)
     for (const hatch of topology.byMachine.get(member.id) ?? [])
       if (hatch.kind === "energy" && hatch.members.length > 1) shared.set(hatch.key, hatch);
+  const byId = new Map(row.members.map((member) => [member.id, member]));
+  const amounts = allocateHatchEnergy(topology, row.members, (member) => byId.get(member));
   const commonByMembers = new Map<string, { key: string; item: string; cap: number; stored: number; using: string[] }>();
   for (const hatch of shared.values()) {
     const members = row.members.filter((member) => hatch.members.some(({ id }) => id === member.id));
     const last = members.at(-1)!;
-    const cap = energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 });
-    // An old machine can still hold an attributed share. Count each controller's energy only once.
-    const stored = members.reduce((sum, member) => {
-      const privateCapacity = (topology.byMachine.get(member.id) ?? []).filter(
-        ({ kind, members }) => kind === "energy" && members.length === 1)
-        .reduce((total, hatch) => total + energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 }), 0);
-      const sharedCount = (topology.byMachine.get(member.id) ?? []).filter(
-        ({ kind, members }) => kind === "energy" && members.length > 1).length;
-      return sum + Math.max(0, productionEnergy(member.data).stored - privateCapacity) / Math.max(1, sharedCount);
-    }, 0);
+    const cap = hatchEnergyCapacity(hatch);
+    const stored = amounts.get(hatch.key)?.total ?? 0;
     if (last.id !== id) continue;
     const key = JSON.stringify([hatch.item, members.map((member) => member.id)]);
     const entry = commonByMembers.get(key);
@@ -405,8 +431,7 @@ export function hatchEnergyView(topology: HatchTopology, id: string) {
   }
   return {
     privateHatches,
-    privateCapacity: privateHatches.reduce((sum, hatch) =>
-      sum + energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 }), 0),
+    privateCapacity: privateHatches.reduce((sum, hatch) => sum + hatchEnergyCapacity(hatch), 0),
     common: [...commonByMembers.values()],
   };
 }
@@ -471,31 +496,27 @@ export function preserveSharedHatchWires(nodes: readonly BoardNode[], edges: Wir
 export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) {
   const used = new Map<string, number>();
   return (id: string, voltage: number) => {
-    if (independentHatchCount(topology, id, "energy")) return;
-    const hatches = (topology.byMachine.get(id) ?? []).filter(({ kind, members }) => kind === "energy" && members.length > 1);
-    if (!hatches.length) return;
-    const peerIds = new Set(hatches.flatMap(({ members }) => members.map((member) => member.id)));
-    const stored = [...peerIds].reduce((sum, key) => {
-      const peer = nodes.get(key);
-      return sum + (peer?.type === "machine" && !independentHatchCount(topology, key, "energy")
-        ? productionEnergy(peer.data).stored : 0);
-    }, 0);
-    // Each physical hatch can accept at most two packets per tick, regardless of the number of controllers.
-    const accounts = hatches.map((hatch) => ({
-      key: hatch.key,
-      amps: Math.max(0, 2 - (used.get(hatch.key) ?? 0)),
-      capacity: energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 }),
-    }));
+    const row = topology.rows.get(id);
+    const hatches = orderedEnergyHatches(topology, id);
+    if (!row || !hatches.some(({ members }) => members.length > 1)) return;
+    const amounts = allocateHatchEnergy(topology, row.members, (member) => nodes.get(member));
+    const accounts: { key: string; budget: number }[] = [];
+    for (const hatch of hatches) {
+      const room = Math.max(0, hatchEnergyCapacity(hatch) - (amounts.get(hatch.key)?.total ?? 0));
+      if (!room) continue;
+      const budget = Math.min(room, Math.max(0, 2 - (used.get(hatch.key) ?? 0)) * voltage);
+      accounts.push({ key: hatch.key, budget });
+    }
+    const budget = accounts.reduce((sum, entry) => sum + entry.budget, 0);
     return {
-      rate: accounts.reduce((sum, entry) => sum + entry.amps * voltage, 0),
-      room: Math.max(0, accounts.reduce((sum, entry) => sum + entry.capacity, 0) - stored),
+      rate: budget,
+      room: budget,
       record(amount: number) {
-        let packets = amount / voltage;
         for (const entry of accounts) {
-          const accepted = Math.min(packets, entry.amps);
-          used.set(entry.key, (used.get(entry.key) ?? 0) + accepted);
-          packets -= accepted;
-          if (packets <= 0) break;
+          if (amount <= 0) break;
+          const accepted = Math.min(amount, entry.budget);
+          used.set(entry.key, (used.get(entry.key) ?? 0) + accepted / voltage);
+          amount -= accepted;
         }
       },
     };
@@ -595,24 +616,14 @@ function dismantleAllocations(topology: HatchTopology, nodes: IndexedNodes, remo
 
 function dismantleEnergyAllocations(topology: HatchTopology, nodes: IndexedNodes, removing: ReadonlySet<string>) {
   const shares = new Map<string, { peers: string[]; amount: number }[]>();
-  const used = new Map<string, number>();
   for (const group of topology.groups) {
     if (!group.some(({ id }) => removing.has(id))) continue;
+    const amounts = allocateHatchEnergy(topology, group, (id) => nodes.get(id));
     for (const { id } of group) {
-      const node = nodes.get(id);
-      if (node?.type !== "machine") continue;
-      let remaining = productionEnergy(node.data).stored;
-      const hatches = (topology.byMachine.get(id) ?? []).filter(({ kind }) => kind === "energy")
-        .sort((a, b) => a.members.length - b.members.length);
-      for (const hatch of hatches) {
-        if (remaining <= 0) break;
-        const capacity = energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 });
-        const stored = used.get(hatch.key) ?? 0;
-        const amount = Math.min(remaining, capacity - stored);
-        if (amount <= 0) continue;
-        used.set(hatch.key, stored + amount);
-        remaining -= amount;
-        if (!removing.has(id)) continue;
+      if (!removing.has(id)) continue;
+      for (const hatch of orderedEnergyHatches(topology, id)) {
+        const amount = amounts.get(hatch.key)?.owners.get(id) ?? 0;
+        if (!amount) continue;
         const peers = hatch.members.filter((member) => !removing.has(member.id)).map((member) => member.id);
         if (!peers.length) continue;
         const current = shares.get(id) ?? [];
