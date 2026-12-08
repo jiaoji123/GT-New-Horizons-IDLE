@@ -88,7 +88,7 @@ import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
 import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
-import { hatchTopology } from "../machines/construction/hatch-topology";
+import { hatchTopology, ownsMaterialInput } from "../machines/construction/hatch-topology";
 import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
@@ -574,11 +574,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const validConnection = useCallback((candidate: {
     source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null;
   }) => !!normalizeConnection({ ...candidate, sourceHandle: candidate.sourceHandle ?? null,
-    targetHandle: candidate.targetHandle ?? null }, getNode), [getNode]);
+    targetHandle: candidate.targetHandle ?? null }, getNode, sharedHatches), [getNode, sharedHatches]);
   const initializeFlow = useCallback((instance: ReactFlowInstance<BoardNode, Wire>) => { instanceRef.current = instance; }, []);
   const connect = useCallback(
     (candidate: Connection) => {
-      const connection = normalizeConnection(candidate, getNode);
+      const connection = normalizeConnection(candidate, getNode, sharedHatches);
       if (!connection) return;
       if (isSmelteryDrain(connection.sourceHandle) && edges.some((edge) =>
         edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) {
@@ -677,7 +677,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         ];
       });
     },
-    [guest, getNode, getEdges, deleteElements, edges, setEdges, activeBoard, setNodes, boardField],
+    [guest, getNode, getEdges, deleteElements, edges, setEdges, activeBoard, setNodes, boardField, sharedHatches],
   );
   /** Walks the camera to a card and selects it, which is what an overview row does. */
   const locateNode = useCallback(
@@ -1802,7 +1802,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     !dropElement.closest(".inventory-panel, .game-menu");
                   if (
                     !guest && dropOriginNode &&
-                    dropOriginPort && dropOriginPort.resource.id !== CHEST_PORT &&
+                    dropOriginPort && (dropOriginPort.side !== "inputs" || ownsMaterialInput(sharedHatches, dropOriginNode.id, dropOriginPort.resource.kind)) && dropOriginPort.resource.id !== CHEST_PORT &&
                     ["item", "fluid", "power"].includes(dropOriginPort.resource.kind) &&
                     !overNode &&
                     onCanvas
@@ -1935,7 +1935,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     getInternalNode,
                   );
                   if (snap) connect(snap.connection);
-                  else if (guest && dropOriginNode && dropOriginPort && dropOriginPort.resource.id !== CHEST_PORT && !overNode && onCanvas &&
+                  else if (guest && dropOriginNode && dropOriginPort && (dropOriginPort.side !== "inputs" || ownsMaterialInput(sharedHatches, dropOriginNode.id, dropOriginPort.resource.kind)) && dropOriginPort.resource.id !== CHEST_PORT && !overNode && onCanvas &&
                     ["item", "fluid", "power"].includes(dropOriginPort.resource.kind)) {
                     const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
                     guest({ type: "wire-container", id: dropOriginNode.id, handle: dragOrigin.handleId,
@@ -2032,7 +2032,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 boardRef.current?.classList.remove(WIRING_BOARD_CLASS);
               }}
               onReconnect={(old, candidate) => {
-                const connection = normalizeConnection(candidate, getNode);
+                const connection = normalizeConnection(candidate, getNode, sharedHatches);
                 if (!connection || isCropFieldWire(old) || isCropFieldWire(connection) || isAccessWire(old) || isAccessWire(connection)) return;
                 if (isSmelteryDrain(connection.sourceHandle) && edges.some((edge) => edge.id !== old.id &&
                   edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) {

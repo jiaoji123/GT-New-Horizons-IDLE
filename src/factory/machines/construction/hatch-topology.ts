@@ -123,3 +123,11 @@ export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
   });
   return { groups, byMachine, rows };
 }
+
+
+export function ownsMaterialInput(topology: HatchTopology, id: string, kind: string) {
+  const role = kind === "item" ? "itemInput" : kind === "fluid" ? "fluidInput" : undefined;
+  if (!role || !topology.rows.has(id)) return true;
+  const hatches = (topology.byMachine.get(id) ?? []).filter((hatch) => hatch.kind === role);
+  return !hatches.length || hatches.some((hatch) => hatch.members[0]?.id === id);
+}

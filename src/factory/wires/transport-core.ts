@@ -1,4 +1,4 @@
-import { hatchTopology, MATERIAL_HATCH_PORT_PREFIX } from "../machines/construction/hatch-topology";
+import { hatchTopology, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput } from "../machines/construction/hatch-topology";
 import { debitMaterialHatch, depositMaterialHatch, independentHatchCount, materialHatchKind, materialHatchOutputs, persistMaterialHatches, reachableSharedOutputs, sharedInputRoom } from "../machines/construction/hatch-runtime";
 import { recipeVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
@@ -525,6 +525,10 @@ export function createTransportStepper(request = fetch) {
         let from = byId.get(edge.source)!;
         const to = byId.get(edge.target)!;
         const targetPort = readPort(to, edge.targetHandle);
+        if (targetPort && !ownsMaterialInput(sharedHatches, to.id, targetPort.resource.kind)) {
+          credit.delete(edge.id);
+          continue;
+        }
         const scopedTarget = targetPort?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) ? targetPort : undefined;
         let source = transportSource(from, edge.sourceHandle, to, targetPort);
         const originalPort = readPort(from, edge.sourceHandle);

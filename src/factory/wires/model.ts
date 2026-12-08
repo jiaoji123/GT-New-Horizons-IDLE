@@ -1,4 +1,4 @@
-import { energyPortMembers, installedEnergyPorts, installedMaterialPorts, MATERIAL_HATCH_PORT_PREFIX } from "../machines/construction/hatch-topology";
+import { energyPortMembers, installedEnergyPorts, installedMaterialPorts, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput, type HatchTopology } from "../machines/construction/hatch-topology";
 import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
@@ -381,6 +381,7 @@ export function matches(input: ResourceAmount, output: ResourceAmount, depth = 0
 export function normalizeConnection(
   connection: Connection,
   getNode: (id: string) => BoardNode | undefined,
+  topology?: HatchTopology,
 ): Connection | null {
   let { source, target, sourceHandle, targetHandle } = connection;
   if (sourceHandle?.startsWith("i:"))
@@ -436,6 +437,7 @@ export function normalizeConnection(
     !to ||
     from.side !== "outputs" ||
     to.side !== "inputs" ||
+    (topology && !ownsMaterialInput(topology, target, to.resource.kind)) ||
     !canLink(to, from)
   )
     return null;

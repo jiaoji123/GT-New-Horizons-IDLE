@@ -1,3 +1,4 @@
+import { hatchTopology, ownsMaterialInput } from "../factory/machines/construction/hatch-topology";
 import { getInventory, setInventory } from "../inventory/store";
 import { boundMining } from "../factory/resource-cards/veins/bound-vein";
 import { extractVein } from "../factory/resource-cards/veins/vein-core";
@@ -1204,7 +1205,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "wire-container": {
       const source = find(command.id);
       const port = typeof command.handle === "string" ? readPort(source, command.handle) : undefined;
-      if (port?.resource.id === CHEST_PORT) break;
+      if (port?.resource.id === CHEST_PORT || (source && port?.side === "inputs" &&
+          !ownsMaterialInput(hatchTopology(board.nodes), source.id, port.resource.kind))) break;
       if (!source || !port || !Number.isFinite(command.x) || !Number.isFinite(command.y) ||
         Math.abs(command.x) > 1_000_000 || Math.abs(command.y) > 1_000_000 ||
         board.nodes.length >= 2000 || board.edges.length >= 10000) break;
@@ -1237,7 +1239,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "wire": {
       if (![command.source, command.target, command.sourceHandle, command.targetHandle].every((value) => typeof value === "string")) break;
-      const connection = normalizeConnection(command, find);
+      const connection = normalizeConnection(command, find, hatchTopology(board.nodes));
       if (!connection || (connection.source === connection.target && find(connection.source)?.type !== "machine")) break;
       const old = command.replaceId ? board.edges.find((edge) => edge.id === command.replaceId) : undefined;
       if (command.replaceId ? !old : board.edges.length >= 10000) break;

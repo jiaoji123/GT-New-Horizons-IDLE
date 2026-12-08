@@ -1,4 +1,4 @@
-import { energyPortMembers, installedEnergyPorts } from "./construction/hatch-topology";
+import { energyPortMembers, installedEnergyPorts, ownsMaterialInput } from "./construction/hatch-topology";
 import { WorldHatchTopology } from "../board/world-nodes";
 import { hatchEnergyView, independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputEditFits } from "./construction/hatch-runtime";
 import { distillationOutputLevels } from "./construction/spatial";
@@ -272,6 +272,7 @@ const ProductionCard = memo(function ProductionCard({
     </div>);
   const ownsVisibleHatch = (side: "inputs" | "outputs", kind: string, resourceId?: string) => {
     if (!hatchLayout || !groupRow) return true;
+    if (side === "inputs") return ownsMaterialInput(hatchLayout, id, kind);
     const role = materialHatchKind(side, kind);
     if (!role || independentHatchCount(hatchLayout, id, role)) return true;
     const peers = sharedHatchPeers(hatchLayout, id, role);
@@ -595,7 +596,7 @@ const ProductionCard = memo(function ProductionCard({
     }
     return <div className="machine-buffer-rows nodrag nopan">
       {rows.map(({ key, stack, lock, kind, circuit, overflow, handle }) => <div key={key}
-        className={!stack?.count && !ownsVisibleHatch(side, kind, stack?.resource.id ?? lock?.id) ? "machine-hidden-shared-slot" : undefined}
+        className={(side === "inputs" || !stack?.count) && !ownsVisibleHatch(side, kind, stack?.resource.id ?? lock?.id) ? "machine-hidden-shared-slot" : undefined}
         onContextMenuCapture={side === "inputs" && !overflow ? (event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -687,7 +688,7 @@ const ProductionCard = memo(function ProductionCard({
     const circuit = section ? recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, data.virtualCircuit) : requiredCircuit;
     return machinePorts(state.recipe[side]).filter((resource) => side !== "inputs" || !suppliesVirtualCircuit(circuit, resource))
         .map((resource, index) => (
-          <div key={machineSlotKey(resource)} className={!state[side][machineSlotKey(resource)] && !ownsVisibleHatch(side, resource.kind, resource.id)
+          <div key={machineSlotKey(resource)} className={(side === "inputs" || !state[side][machineSlotKey(resource)]) && !ownsVisibleHatch(side, resource.kind, resource.id)
             ? "machine-hidden-shared-slot" : "machine-hatch-slot"}>
           <LookupRow
             side={side === "inputs" ? "input" : "output"}
