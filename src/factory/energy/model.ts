@@ -45,6 +45,7 @@ export interface EnergyState {
   amps?: number;
   debugAmps?: true;
   hatchCapacity?: number;
+  hatchStored?: Record<string, number>;
 }
 export interface DebugPower {
   tier: number;
@@ -72,6 +73,8 @@ export function validEnergy(value: unknown): value is EnergyState {
     v.stored >= 0 &&
     (v.hatchCapacity === undefined || (Number.isSafeInteger(v.hatchCapacity) && v.hatchCapacity > 0)) &&
     v.stored <= energyCapacity(v) &&
+    (v.hatchStored === undefined || (!!v.hatchStored && typeof v.hatchStored === "object" &&
+      !Array.isArray(v.hatchStored) && Object.values(v.hatchStored).every((amount) => Number.isFinite(amount) && amount >= 0))) &&
     (v.amps === undefined || (Number.isFinite(v.amps) && v.amps >= 1 && v.amps <= MAX_MACHINE_AMPS))
   );
 }

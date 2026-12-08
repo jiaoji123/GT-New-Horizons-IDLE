@@ -1,5 +1,5 @@
 import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
-import { hatchTopology } from "../machines/construction/hatch-topology";
+import { ENERGY_HATCH_PORT_PREFIX, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
 import { sharedAutomaticInputs, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
 import { spatialRecipeFits } from "../machines/construction/spatial";
 import { machineInputAmount } from "../machines/machine-recipes";
@@ -19,7 +19,7 @@ import {
   powerDeviceKind,
 } from "./power-devices";
 import { blastHeatAvailable, blastHeatRequired, blastHeatShortage } from "./blast-heat";
-import { productionEnergy, type ProductionDraw } from "./production-power";
+import { energyHatchTier, productionEnergy, type ProductionDraw } from "./production-power";
 import { machineParallelLimit } from "./machine-behavior";
 import { calculateElectricRound, electricBatchLimit, electricRoundVoltageFits, recipeVoltageLimit } from "./overclock";
 import { publishPowerFlows, type PowerFlow } from "./network-status";
@@ -405,12 +405,16 @@ export function stepEnergy(
         continue;
       }
       // A packed factory has no voltage of its own: any power line may feed it, and its own output feeds any line.
-      if (!fromPack && !toPack && !toTrash && source.tier !== target.tier) {
-        flow.problem = source.tier > target.tier ? "过压，拒绝传输" : "电压不匹配，需要变压器";
+      const targetKey = readPort(to, edge.targetHandle)?.key;
+      const hatch = targetKey?.startsWith(ENERGY_HATCH_PORT_PREFIX) && to.type === "machine"
+        ? installedEnergyPorts(to.data.machineItemId, to.data.spatialBuild).find(({ key }) => key === targetKey) : undefined;
+      const targetTier = hatch ? energyHatchTier(hatch.item) ?? target.tier : target.tier;
+      if (!fromPack && !toPack && !toTrash && source.tier !== targetTier) {
+        flow.problem = source.tier > targetTier ? "过压，拒绝传输" : "电压不匹配，需要变压器";
         continue;
       }
       const limit = edge.data?.powerLimit;
-      const receivingVoltage = (toPack || toTrash) && limit ? limit.voltage : VOLTAGES[target.tier];
+      const receivingVoltage = (toPack || toTrash) && limit ? limit.voltage : VOLTAGES[targetTier];
       const packetVoltage = fromPack ? receivingVoltage : VOLTAGES[source.tier];
       if (limit && packetVoltage > limit.voltage) {
         flow.problem = "超过线缆额定电压";
@@ -419,7 +423,7 @@ export function stepEnergy(
       const wirePower = limit ? Math.min((edge.data?.rate ?? 0) / 20, packetVoltage * limit.amps) : (edge.data?.rate ?? 0) / 20;
       const available = sourceBudget.get(from.id) ?? 0,
         accepted = targetBudget.get(to.id) ?? 0;
-      const physical = to.type === "machine" ? sharedLimit(to.id, receivingVoltage) : undefined;
+      const physical = to.type === "machine" ? sharedLimit(to.id, receivingVoltage, targetKey) : undefined;
       const amount = Math.min(
         available,
         physical?.rate ?? accepted,
@@ -549,7 +553,11 @@ export function stepEnergy(
           ...latest,
           data: {
             ...latest.data,
-            energy: { ...energy, stored: Math.min(target.capacity, target.stored + amount) },
+            energy: { ...energy, stored: Math.min(target.capacity, target.stored + amount),
+              ...(targetKey?.startsWith(ENERGY_HATCH_PORT_PREFIX) ? { hatchStored: {
+                ...energy.hatchStored, [targetKey]: (energy.hatchStored?.[targetKey] ?? 0) + amount,
+              } } : {}),
+            },
           },
         });
       }

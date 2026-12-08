@@ -1,3 +1,4 @@
+import { ENERGY_HATCH_PORT_PREFIX, installedEnergyPorts } from "../machines/construction/hatch-topology";
 import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
@@ -142,6 +143,11 @@ export function readPort(
       if (flow) return { key, side, resource: generatorResource(flow), recipe: `${boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel) ? "boiler" : "generator"}:${node.id}:${key}` };
       return;
     }
+  }
+  if (node.type === "machine" && key.startsWith(ENERGY_HATCH_PORT_PREFIX)) {
+    if (side !== "inputs" || node.data.debugPower || !hasPowerInput(node.data.machineItemId) ||
+        !installedEnergyPorts(node.data.machineItemId, node.data.spatialBuild).some((port) => port.key === key)) return;
+    return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
   }
   if (node.type === "machine" && key === ENERGY_SLOT) {
     if (

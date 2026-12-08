@@ -55,7 +55,7 @@ export function productionEnergy(data: MachineNode["data"]) {
     hatch.count * energyCapacity({ tier: hatch.tier, stored: 0 }), 0) || undefined;
   if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps && hatchCapacity === saved.hatchCapacity)
     return bindRuleStructure(saved, data.installedStructure);
-  const state: typeof saved = { tier, amps, stored: saved.stored, debugAmps, hatchCapacity };
+  const state: typeof saved = { tier, amps, stored: saved.stored, debugAmps, hatchCapacity, hatchStored: saved.hatchStored };
   return bindRuleStructure({ ...state, stored: Math.min(state.stored, energyCapacity(state)) }, data.installedStructure);
 }
 

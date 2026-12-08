@@ -569,7 +569,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node?.type !== "machine" || !isElectricMachine(node.data.machineItemId) || node.data.pendingConstruction ||
         node.data.awaitingDevice) break;
       const energy = productionEnergy(node.data);
-      return energy.stored > 0 ? replace({ ...node, data: { ...node.data, energy: { ...energy, stored: 0 } } })
+      return energy.stored > 0 ? replace({ ...node, data: { ...node.data, energy: { ...energy, stored: 0, hatchStored: undefined } } })
         : { ...board, inventory: bag };
     }
     case "machine-virtual-circuit": {

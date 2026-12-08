@@ -1,3 +1,4 @@
+import { installedEnergyPorts } from "./construction/hatch-topology";
 import { WorldHatchTopology } from "../board/world-nodes";
 import { hatchEnergyView, independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputEditFits } from "./construction/hatch-runtime";
 import { distillationOutputLevels } from "./construction/spatial";
@@ -257,6 +258,10 @@ const ProductionCard = memo(function ProductionCard({
   const hatchLayout = useContext(WorldHatchTopology);
   const groupRow = hatchLayout?.rows.get(id);
   const hatchEnergy = hatchLayout && hatchEnergyView(hatchLayout, id);
+  const hiddenEnergyPorts = installedEnergyPorts(data.machineItemId, data.spatialBuild)
+    .filter(({ key }) => !hatchEnergy?.common.some((port) => port.key === key));
+  const energyPortLayout = JSON.stringify([hiddenEnergyPorts.map(({ key }) => key), hatchEnergy?.common.map(({ key }) => key)]);
+
   const ownsVisibleHatch = (side: "inputs" | "outputs", kind: string, resourceId?: string) => {
     if (!hatchLayout || !groupRow) return true;
     const role = materialHatchKind(side, kind);
@@ -322,6 +327,7 @@ const ProductionCard = memo(function ProductionCard({
     updateInternals(id);
   }, [
     id,
+    energyPortLayout,
     runtime?.recipe.id,
     data.sharedRecipes?.extra.length,
     data.sharedRecipes?.order,
@@ -840,7 +846,7 @@ const ProductionCard = memo(function ProductionCard({
           const current = getNode(id);
           if (!current) return;
           const stored = productionEnergy(current.data);
-          if (stored.stored > 0) updateNodeData(id, { energy: { ...stored, stored: 0 } });
+          if (stored.stored > 0) updateNodeData(id, { energy: { ...stored, stored: 0, hatchStored: undefined } });
         }}><span className="machine-action-full">清空电量</span><span className="machine-action-value">清空</span></button> });
     }
   }
@@ -1146,7 +1152,7 @@ const ProductionCard = memo(function ProductionCard({
             : undefined
         }
       />
-      {electric && (!hatchEnergy || hatchEnergy.privateHatches.length > 0) && <EnergyBar energy={hatchEnergy ? { ...energy, stored: Math.min(energy.stored, hatchEnergy.privateCapacity) } : energy}
+      {electric && (!hatchEnergy || hatchEnergy.privateHatches.length > 0) && <EnergyBar energy={hatchEnergy ? { ...energy, stored: hatchEnergy.privateStored } : energy}
         inputAmps={inputAmps} capacity={hatchEnergy?.privateCapacity}
         recipeDraw={activeRuntime ? electricStats.eut : null}>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
@@ -1156,13 +1162,18 @@ const ProductionCard = memo(function ProductionCard({
           <div key={key} title={`共用能源仓 · ${using.join("、")}`}>
             <EnergyBar energy={{ tier: energyHatchTier(item) ?? energy.tier, stored }} capacity={cap}
               recipeDraw={activeRuntime ? electricStats.eut : null}>
-              {index === 0 && !hatchEnergy.privateHatches.length && <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />}
+              <PortHandle side="input" id={portId("input", key)} />
+              {index === 0 && !hatchEnergy.privateHatches.length &&
+                <div className="machine-hidden-shared-slot"><PortHandle side="input" id={portId("input", ENERGY_SLOT)} /></div>}
             </EnergyBar>
           </div>
         ))}
       </div>}
       {electric && hatchEnergy && !hatchEnergy.privateHatches.length && !hatchEnergy.common.length &&
         <div className="machine-hidden-shared-slot"><PortHandle side="input" id={portId("input", ENERGY_SLOT)} /></div>}
+      {electric && hiddenEnergyPorts.length > 0 && <div className="machine-hidden-shared-slot">
+        {hiddenEnergyPorts.map(({ key }) => <PortHandle key={key} side="input" id={portId("input", key)} />)}
+      </div>}
       {generator && <EnergyBar energy={generatorEnergy} />}
       {(electric || generator) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}
