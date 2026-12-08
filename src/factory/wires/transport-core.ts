@@ -1,6 +1,5 @@
 import { hatchTopology } from "../machines/construction/hatch-topology";
-import { independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputRoom } from "../machines/construction/hatch-runtime";
-import { machinePorts, machineSlotKey } from "../machines/machine-recipes";
+import { independentHatchCount, materialHatchKind, reachableSharedOutputs, sharedInputRoom } from "../machines/construction/hatch-runtime";
 import { recipeVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { repeatsMachineInput } from "../machines/machine-transfer";
@@ -526,25 +525,17 @@ export function createTransportStepper(request = fetch) {
         let source = transportSource(from, edge.sourceHandle, to, targetPort);
         const originalPort = readPort(from, edge.sourceHandle);
         const kind = originalPort && materialHatchKind("outputs", originalPort.resource.kind);
-        if (originalPort && kind && (!source || !availableFrom(from, source)) &&
-            sharedHatches.rows.has(from.id) && !independentHatchCount(sharedHatches, from.id, kind)) {
-          for (const peerId of sharedHatchPeers(sharedHatches, from.id, kind)) {
-            if (peerId === to.id) continue;
-            const peer = byId.get(peerId);
-            if (peer?.type !== "machine") continue;
-            const candidates = peer.data.automatic
-              ? Object.keys(peer.data.automatic.outputs)
-              : machinePorts(peer.data.machineRecipe?.recipe.outputs ?? []).map(machineSlotKey);
-            const handle = candidates.map((key) => portId("output", key)).find((handle) => {
-              const resource = readPort(peer, handle)?.resource;
-              return !!resource && (autoOutputKind(originalPort.key) ? resource.kind === originalPort.resource.kind
-                : matches(originalPort.resource, resource)) &&
-                !!transportSource(peer, handle, to, targetPort) &&
-                availableFrom(peer, { key: readPort(peer, handle)!.key, resource }) > 0;
-            });
-            if (!handle) continue;
-            source = transportSource(peer, handle, to, targetPort);
-            from = peer;
+        let sharedAvailable = Infinity;
+        if (originalPort && (kind === "itemOutput" || kind === "fluidOutput") &&
+            (!source || !availableFrom(from, source)) && !independentHatchCount(sharedHatches, from.id, kind)) {
+          for (const { owner, key, count } of reachableSharedOutputs(from.id, kind, sharedHatches, byId)) {
+            if (owner.id === to.id) continue;
+            const candidate = transportSource(owner, portId("output", key), to, targetPort);
+            if (!candidate || !(autoOutputKind(originalPort.key) ? candidate.resource.kind === originalPort.resource.kind
+              : matches(originalPort.resource, candidate.resource))) continue;
+            source = candidate;
+            from = owner;
+            sharedAvailable = count;
             break;
           }
         }
@@ -556,7 +547,7 @@ export function createTransportStepper(request = fetch) {
         if (to.type === "machine" && to.data.automatic && automaticInputKind(target.key)) {
           claimOutput();
           const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
-          const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),
+          const count = Math.floor(Math.min(budget + 1e-9, sharedAvailable, availableFrom(from, source),
             sharedInputRoom(to.id, source.resource, sharedHatches, byId,
               automaticRoom(to.data.automatic, source.resource, to.data.uniqueItemInputs))));
           credit.set(edge.id, Math.max(0, budget - Math.floor(budget)));
@@ -571,7 +562,7 @@ export function createTransportStepper(request = fetch) {
         if (to.type === "machine" && smelteryKind(to.data.machineItemId)) {
           claimOutput();
           const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
-          const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),
+          const count = Math.floor(Math.min(budget + 1e-9, sharedAvailable, availableFrom(from, source),
             smelteryInputRoom(to, target.key, source.resource)));
           credit.set(edge.id, budget - Math.floor(budget));
           if (count <= 0) continue;
@@ -635,7 +626,7 @@ export function createTransportStepper(request = fetch) {
                 : fuelTarget
                   ? (queuedFuel?.count ?? 0)
                   : autoTarget ? (queuedAuto?.count ?? 0) : runtime?.inputs[targetSection!.key] || 0;
-        const available =
+        const available = Math.min(sharedAvailable,
           from.type === "factoryLink" ? availableFrom(from, source) : from.type === "chest" ? availableFrom(from, source) : from.type === "vein"
             ? from.data.vein.buffer[source.key]
             : from.type === "plant"
@@ -652,7 +643,7 @@ export function createTransportStepper(request = fetch) {
                         ? from.data.powerDevice.emptyCount
                         : from.data.boiler
                           ? (from.data.boiler.outputs[source.key] ?? 0)
-                          : availableFrom(from, source);
+                          : availableFrom(from, source));
         const actual = autoTarget ? queuedAuto?.resource : fuelTarget ? queuedFuel?.resource : runtime?.inputItems?.[targetSection!.key];
         if (
           !available ||
