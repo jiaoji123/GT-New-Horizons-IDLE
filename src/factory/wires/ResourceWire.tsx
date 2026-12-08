@@ -1,3 +1,4 @@
+import { WorldHatchTopology } from "../board/world-nodes";
 import { loadItemResource } from "../machines/useMachinePicture";
 import { isSmelteryDrain } from "../smeltery/ports";
 import { CROP_FIELD_SOURCE } from "../agriculture/breeding/crop-manager";
@@ -364,11 +365,13 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
 // Original connection preview appearance, adapted to physical buffers and the local port model.
 export function ResourceConnectionLine(props: ConnectionLineComponentProps<BoardNode>) {
   const { getNodes, getInternalNode, getEdges } = useReactFlow<BoardNode, Wire>();
+  const topology = useContext(WorldHatchTopology);
   const snap = findConnectionSnap(
     { x: props.toX, y: props.toY },
     { nodeId: props.fromNode.id, handleId: props.fromHandle.id || "" },
     getNodes(),
     getInternalNode,
+    topology ?? undefined,
   );
   const deleting =
     snap && !isPatternChestWire(snap.connection) &&

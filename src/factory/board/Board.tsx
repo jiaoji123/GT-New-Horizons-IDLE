@@ -1898,6 +1898,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     !machine.data.machineRecipe && !machine.data.automatic &&
                     profile &&
                     originPort &&
+                    (side !== "input" || ownsMaterialInput(sharedHatches, machine.id, originPort.resource.kind)) &&
                     originPort.resource.kind !== "power" &&
                     ![CHEST_PORT, FURNACE_OUTPUT].includes(originPort.resource.id) &&
                     !machine.data.debugPower && !smelteryKind(machine.data.machineItemId) &&
@@ -1933,6 +1934,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     dragOrigin,
                     getNodes(),
                     getInternalNode,
+                    sharedHatches,
                   );
                   if (snap) connect(snap.connection);
                   else if (guest && dropOriginNode && dropOriginPort && (dropOriginPort.side !== "inputs" || ownsMaterialInput(sharedHatches, dropOriginNode.id, dropOriginPort.resource.kind)) && dropOriginPort.resource.id !== CHEST_PORT && !overNode && onCanvas &&

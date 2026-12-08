@@ -270,6 +270,9 @@ const ProductionCard = memo(function ProductionCard({
     .map(({ materialPort }) => <div key={materialPort} className="machine-hidden-shared-slot">
       <PortHandle side={side} id={portId(side, materialPort!)} />
     </div>);
+  const builtInputs = materialPorts.filter(({ kind }) => kind.endsWith("Input"));
+  const showsRecipeInputPicker = !groupRow || !builtInputs.length ||
+    builtInputs.some(({ members }) => members[0]?.id === id);
   const ownsVisibleHatch = (side: "inputs" | "outputs", kind: string, resourceId?: string) => {
     if (!hatchLayout || !groupRow) return true;
     if (side === "inputs") return ownsMaterialInput(hatchLayout, id, kind);
@@ -1096,7 +1099,7 @@ const ProductionCard = memo(function ProductionCard({
           {automatic ? automaticRows("inputs") : sourceModel ? sourceSlots("inputs") : runtime ? (
             <div className="machine-buffer-rows nodrag">{!furnace.autoRecipe && slots("inputs")}</div>
           ) : nonRecipe || aeMode || furnace.autoRecipe ? null : (
-            emptySlot("input")
+            showsRecipeInputPicker ? emptySlot("input") : null
           )}
           {furnaceMachine && !aeMode && furnace.autoRecipe && (
             <div className="machine-buffer-rows nodrag nopan">

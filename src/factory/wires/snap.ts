@@ -1,3 +1,4 @@
+import type { HatchTopology } from "../machines/construction/hatch-topology";
 import { hasVeinOre, selectedVeinOre, veinOreEnabled, VEIN_MERGED_OUTPUT } from "../resource-cards/veins/vein-core";
 import { isRoutingObstacle } from "../board/groups/group-model";
 import { autoOutputPort } from "../machines/automatic-drawers";
@@ -139,6 +140,7 @@ export function findConnectionSnap(
   origin: { nodeId: string; handleId: string },
   nodes: BoardNode[],
   internal: (id: string) => InternalNode<BoardNode> | undefined,
+  topology?: HatchTopology,
 ) {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const side = origin.handleId.startsWith("i:") ? "output" : "input";
@@ -161,6 +163,7 @@ export function findConnectionSnap(
           targetHandle: handleId,
         },
         (id) => byId.get(id),
+        topology,
       );
       if (!connection) continue;
       const handle = geometry.internals.handleBounds?.[

@@ -515,6 +515,14 @@ input:focus-visible {
   pointer-events: none;
 }
 
+/* Hidden anchors are kept for existing wire geometry only. */
+.factory-flow-board .machine-hidden-shared-slot .resource-slot-handle,
+.factory-flow-board .machine-hidden-shared-slot .cc-row {
+  visibility: hidden;
+  pointer-events: none;
+  cursor: default;
+}
+
 .factory-flow-board .machine-hatch-slot {
   display: contents;
 }
