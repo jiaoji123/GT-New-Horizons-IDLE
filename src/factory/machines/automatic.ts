@@ -276,6 +276,26 @@ export function createAutomaticLookup(request: typeof fetch) {
   };
 }
 
+function automaticOutputRequirements(runtime: MachineRecipeState) {
+  const requirements = new Map<string, { amount: number; capacity: number }>();
+  for (const slot of machinePorts(runtime.recipe.outputs)) {
+    const key = automaticOutputKey(slot);
+    const amount = (requirements.get(key)?.amount ?? 0) + slot.amount;
+    requirements.set(key, { amount, capacity: machineOutputCapacity(runtime, slot) });
+  }
+  return requirements;
+}
+
+export function automaticAwaitingOutput(data: Data) {
+  const runtime = data.machineRecipe;
+  if (!data.automatic || !runtime?.processing) return false;
+  const { processing } = runtime;
+  const duration = (processing.round?.durationTicks ?? processing.durationTicks ?? runtime.recipe.durationTicks) / 20;
+  if (processing.progressSeconds + 1e-8 < duration) return false;
+  return [...automaticOutputRequirements(runtime)].some(([key, output]) =>
+    (data.automatic!.outputs[key]?.count ?? 0) + output.amount * (processing.batches ?? 1) > output.capacity);
+}
+
 export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutomaticLookup>,
   eligible: (runtime: MachineRecipeState) => boolean, parallel: (runtime: MachineRecipeState) => number) {
   const state = data.automatic;
@@ -308,16 +328,11 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
     const occupied = (kind: Kind) => new Set(outputs.filter((slot) => slot.kind === kind).map(automaticOutputKey)).size;
     if (occupied("item") > itemSlots || occupied("fluid") > fluidSlots) return;
   }
-  const worstCaseOutputs = new Map<string, { amount: number; capacity: number }>();
-  for (const slot of machinePorts(runtime.recipe.outputs)) {
-    const key = automaticOutputKey(slot);
-    const amount = (worstCaseOutputs.get(key)?.amount ?? 0) + slot.amount;
-    worstCaseOutputs.set(key, { amount, capacity: machineOutputCapacity(runtime, slot) });
-  }
+  const worstCaseOutputs = automaticOutputRequirements(runtime);
   let room = active?.processing?.batches ?? Math.max(1, Math.floor(parallel(runtime)));
   for (const [key, { amount, capacity: limit }] of worstCaseOutputs)
     room = Math.min(room, Math.floor((limit - (state.outputs[key]?.count ?? 0)) / amount));
-  if (room < (runtime.processing?.batches ?? 1)) return;
+  if (!active && room < 1) return;
   let allocations = chosen.allocations;
   if (!active) {
     let low = 2;
@@ -330,7 +345,10 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
       } else room = count - 1;
     }
   }
-  return { state, allocations, data: { ...data, machineRecipe: loadAllocations(state, runtime, allocations) } };
+  const canFinish = (batch: MachineRecipeState) =>
+    [...worstCaseOutputs].every(([key, output]) =>
+      (state.outputs[key]?.count ?? 0) + output.amount * (batch.processing?.batches ?? 1) <= output.capacity);
+  return { state, allocations, canFinish, data: { ...data, machineRecipe: loadAllocations(state, runtime, allocations) } };
 }
 
 function extendsIngredients(base: Recipe, other: Recipe) {

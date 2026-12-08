@@ -327,7 +327,8 @@ export function createTransportStepper(request = fetch) {
       const globalSupply = world.nodes.some((node) => node.type === "machine" &&
         !node.data.awaitingDevice && !node.data.pendingConstruction && suppliesGlobalPower(node.data.debugPower));
       const poweredNodes = stepEnergy(suppliedNodes, edges, energyTicks, turn,
-        activeAssemblyDraws(suppliedNodes), !background, globalSupply);
+        activeAssemblyDraws(suppliedNodes), !background, globalSupply,
+        staged.size ? new Map([...staged].map(([id, state]) => [id, state.canFinish])) : undefined);
       finishPerformance("energy", energyStart);
       mined = resized || poweredNodes !== originalNodes;
       const localChanges = new Map<string, BoardNode>();
@@ -386,7 +387,8 @@ export function createTransportStepper(request = fetch) {
             const steam = steamMachine(node.data.machineItemId);
             const { data } = advanceSharedRecipe(node.data, (runtime) => ({
               runtime: steam && steam.pressure !== "pump" && !runtime?.recipe.metadata?.steamFuelPerTick
-                ? runtime : advanceTimed(runtime, dt, Math.random, node.data.aePatterns?.copies, !!node.data.sharedRecipes, node.data.liquidAirHatch),
+                ? runtime : advanceTimed(runtime, dt, Math.random, node.data.aePatterns?.copies,
+                  !!node.data.sharedRecipes || staged.has(node.id), node.data.liquidAirHatch, staged.get(node.id)?.canFinish),
             }));
             if (data === node.data) return node;
             mined = true;

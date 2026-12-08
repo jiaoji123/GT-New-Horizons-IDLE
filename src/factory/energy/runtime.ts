@@ -136,9 +136,12 @@ export function electricStatus(
     return "单批材料超过缓存容量";
   if (machinePorts(runtime.recipe.outputs).some((x) => x.amount > machineOutputCapacity(runtime, x)))
     return "单批产出超过缓存容量";
-  if (!outputRoom(runtime)) return "输出缓存已满";
-  if (!runtime.processing && !hasInputs(runtime)) return "等待材料";
   const { batches, round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
+  const awaitingOutput = !!runtime.processing &&
+    runtime.processing.progressSeconds + 1e-8 >= round.durationTicks / 20;
+  if (!outputRoom(runtime) && (!runtime.processing || awaitingOutput)) return "输出缓存已满";
+  if (awaitingOutput) return "正在加工";
+  if (!runtime.processing && !hasInputs(runtime)) return "等待材料";
   if (!originalMachineRun(runtime.recipe, energy, itemId, coilId) && !electricRoundVoltageFits(stats.eut, energy.tier, round, itemId, recipeVoltageLimit(energy, itemId))) return "电压不足";
   if (
     !batches ||
@@ -157,11 +160,15 @@ export function advanceElectric(
   copies = 1,
   coilId?: string,
   liquidAirHatch = false,
+  destinationFits?: (runtime: MachineRecipeState) => boolean,
 ): { runtime: MachineRecipeState | undefined; energy: EnergyState; shutdown?: true } {
+  const canFinish = (batch: MachineRecipeState) => outputRoom(batch) && (destinationFits?.(batch) ?? true);
   // Inputs are already reserved: restarting repeats the work, never the material debit.
   if (runtime?.processing) {
     const { round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
     const work = Math.min(1 / 20, Math.max(0, round.durationTicks / 20 - runtime.processing.progressSeconds));
+    if (work <= 1e-8)
+      return { runtime: canFinish(runtime) ? finishMachineRound(runtime, random) : runtime, energy };
     if (work > 0 && energy.stored + 1e-8 < round.eut * 20 * work)
       return { runtime: { ...runtime, processing: { ...runtime.processing, progressSeconds: 0 } },
         energy: { ...energy, stored: 0 }, shutdown: true };
@@ -177,9 +184,9 @@ export function advanceElectric(
   const work = Math.min(1 / 20, Math.max(0, duration - next.processing!.progressSeconds));
   const progress = next.processing!.progressSeconds + work;
   const remaining = Math.max(0, energy.stored - round.eut * 20 * work);
-  if (progress + 1e-8 >= duration) {
+  if (progress + 1e-8 >= duration && canFinish(next)) {
     next = finishMachineRound(next, random);
-  } else next = { ...next, processing: { ...next.processing!, progressSeconds: progress } };
+  } else next = { ...next, processing: { ...next.processing!, progressSeconds: Math.min(progress, duration) } };
   return { runtime: next, energy: { ...energy, stored: remaining } };
 }
 // Snapshot source budgets before transfers. Newly received EU cannot circulate again in the same tick.
@@ -191,6 +198,7 @@ export function stepEnergy(
   draws?: ReadonlyMap<string, ProductionDraw>,
   showFlows = true,
   globalSupply = nodes.some((node) => node.type === "machine" && suppliesGlobalPower(node.data.debugPower)),
+  finishChecks?: ReadonlyMap<string, (runtime: MachineRecipeState) => boolean>,
 ): BoardNode[] {
   if (!ticks) return nodes;
   const byId = new Map(nodes.map((node) => [node.id, node]));
@@ -200,6 +208,7 @@ export function stepEnergy(
     { amount: number; problem: string; source: string; target: string }
   >();
   let changed = false;
+  const finishedAutomatic = new Set<string>();
   for (let tick = 0; tick < ticks; tick++) {
     for (const [id, node] of byId) {
       if (node.type !== "machine" || !powerDeviceKind(node.data.machineItemId)) continue;
@@ -529,7 +538,7 @@ export function stepEnergy(
         node.type !== "machine" ||
         node.data.aePatterns?.mode === "ae" ||
         node.data.nonRecipePaused || node.data.powerShutdown ||
-        !isElectricMachine(node.data.machineItemId)
+        finishedAutomatic.has(id) || !isElectricMachine(node.data.machineItemId)
       )
         continue;
       const measured = captureProduction(node, () => {
@@ -539,7 +548,11 @@ export function stepEnergy(
             runtime && !runtime.processing && !spatialRecipeFits(node.data, runtime.recipe)
               ? { runtime, energy: available }
               : advanceElectric(runtime, available, Math.random, node.data.machineItemId,
-                node.data.aePatterns?.copies, node.data.blastCoilId, node.data.liquidAirHatch));
+                node.data.aePatterns?.copies, node.data.blastCoilId, node.data.liquidAirHatch, finishChecks?.get(id)));
+          if (finishChecks?.has(id) && step.data.machineRecipe &&
+              step.data.machineRecipe !== node.data.machineRecipe && !step.data.machineRecipe.processing) {
+            finishedAutomatic.add(id);
+          }
           return { data: step.result.shutdown ? { ...step.data, powerShutdown: true as const, nonRecipePaused: true } : step.data, energy: step.result.energy };
         });
         const needsPowerUpdate = node.data.energy && node.data.energy !== previous;

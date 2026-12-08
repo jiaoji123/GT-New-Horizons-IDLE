@@ -6,7 +6,7 @@ import { recipeVirtualCircuit, suppliesVirtualCircuit } from "./virtual-circuit"
 import { autoOutputPort } from "./automatic-drawers";
 import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
-import { automaticLayout, automaticInputKey, automaticPort, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
+import { automaticAwaitingOutput, automaticLayout, automaticInputKey, automaticPort, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
@@ -926,7 +926,7 @@ const ProductionCard = memo(function ProductionCard({
               </span>
             </div>
             <span className="furnace-status">
-              {data.powerShutdown ? "电量不足，已关机" : data.nonRecipePaused ? "已关闭" : electricStatus(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)}
+              {data.powerShutdown ? "电量不足，已关机" : data.nonRecipePaused ? "已关闭" : automaticAwaitingOutput(data) ? "输出缓存已满" : electricStatus(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)}
             </span>
           </div>
         )}
@@ -959,7 +959,7 @@ const ProductionCard = memo(function ProductionCard({
                 {((activeRuntime?.recipe.durationTicks ?? 0) / 20).toFixed(1)} 秒
               </span>
             </div>
-            <span className="furnace-status">{timedStatus(activeRuntime, data.liquidAirHatch)}</span>
+            <span className="furnace-status">{automaticAwaitingOutput(data) ? "输出缓存已满" : timedStatus(activeRuntime, data.liquidAirHatch)}</span>
             <span className="furnace-burn">按配方时间 · 不耗电</span>
           </div>
         )}

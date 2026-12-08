@@ -70,7 +70,10 @@ export function timedStatus(runtime: MachineRecipeState | undefined, liquidAirHa
     outputs = machinePorts(runtime.recipe.outputs);
   if (inputs.some((item) => !isSteamFuelSlot(runtime.recipe, item) && item.amount > machineInputCapacity(item, liquidAirHatch))) return "单批材料超过缓存容量";
   if (outputs.some((item) => item.amount > machineOutputCapacity(runtime, item))) return "单批产出超过缓存容量";
-  if (!hasOutputRoom(runtime)) return "输出缓存已满";
+  const finished = !!runtime.processing &&
+    runtime.processing.progressSeconds + 1e-9 >= runtime.recipe.durationTicks / 20;
+  if ((!runtime.processing || finished) && !hasOutputRoom(runtime)) return "输出缓存已满";
+  if (finished) return "正在加工";
   if (!runtime.processing && !hasInputs(runtime)) return "等待材料";
   const steam = steamSupply(runtime);
   if (steam && (runtime.processing ? steam.workLimit <= 1e-9 : steam.available < Math.ceil(steam.rate))) return "等待蒸汽";
@@ -88,14 +91,23 @@ export function advanceTimed(
   copies = 1,
   singleRound = false,
   liquidAirHatch = false,
+  destinationFits?: (runtime: MachineRecipeState) => boolean,
 ): MachineRecipeState | undefined {
+  const canFinish = (batch: MachineRecipeState) => hasOutputRoom(batch) && (destinationFits?.(batch) ?? true);
   if (!runtime || !Number.isFinite(seconds) || seconds <= 0) return runtime;
-  if (timedStatus(runtime, liquidAirHatch) !== "正在加工") return runtime;
+  const startStatus = timedStatus(runtime, liquidAirHatch);
+  if (startStatus !== "正在加工" && !(runtime.processing && startStatus === "输出缓存已满")) return runtime;
   let next = runtime,
     time = seconds;
   for (let step = 0; time > 1e-9 && step < 100; step++) {
-    if (!hasOutputRoom(next) || (!next.processing && !hasInputs(next))) break;
+    if (next.processing && next.processing.progressSeconds + 1e-9 >= next.recipe.durationTicks / 20) {
+      if (!canFinish(next)) break;
+      next = finishMachineRound(next, random);
+      if (singleRound) break;
+      continue;
+    }
     if (!next.processing) {
+      if (!hasOutputRoom(next) || !hasInputs(next)) break;
       const steam = steamSupply(next);
       const limit = steam ? Math.min(copies * Number(next.recipe.metadata?.steamParallel ?? 1), Math.floor(steam.available / steam.rate)) : copies;
       const batches = machineRoundCapacity(next, limit);
@@ -114,11 +126,11 @@ export function advanceTimed(
       next = { ...next, inputs: { ...next.inputs, [steam.key]: (next.inputs[steam.key] ?? 0) - used } };
       recordProduction("input", "fluid", STEAM_FUEL_ID, used);
     }
-    if (progress + work >= duration - 1e-9) {
+    if (progress + work >= duration - 1e-9 && canFinish(next)) {
       next = finishMachineRound(next, random);
       if (singleRound) break;
     } else {
-      next = { ...next, processing: { ...next.processing!, progressSeconds: progress + work } };
+      next = { ...next, processing: { ...next.processing!, progressSeconds: Math.min(progress + work, duration) } };
     }
   }
   return next;
