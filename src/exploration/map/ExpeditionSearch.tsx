@@ -5,7 +5,7 @@ import { chunkAnimals } from "../animals/animals";
 import { chunkMonsters } from "../combat/combat";
 import { chunkGatherables } from "../gathering/chunk-gathering";
 import { getInventory } from "../../inventory/store";
-import { canMatchOverworldOre, chunkOres } from "../world/overworld-ores";
+import { canMatchOverworldOre, chunkOres, compareOreStock } from "../world/overworld-ores";
 import { biomeHumidity, biomeTemperature, chunkBiome, chunkKey, validChunk, type Chunk, type Expedition } from "../world/world";
 
 const defaultRadius = 256;
@@ -17,23 +17,35 @@ const resourceTypes = [
   ["animals", "中立生物"], ["combat", "怪物"], ["blocks", "常见方块"], ["structures", "结构"],
 ] as const;
 type ResourceType = typeof resourceTypes[number][0];
-type ResourceMatch = { name: string; tab: "blocks" | "surface" | "animals" | "combat" | "structures" };
-type SearchQuery = { name: string; resource: string; resourceType: ResourceType; includeUnexplored: boolean; radius: number; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number };
+type ResourceMatch = { name: string; count: number; tab: "blocks" | "surface" | "animals" | "combat" | "structures" };
+type SearchQuery = { name: string; resource: string; resourceType: ResourceType; includeUnexplored: boolean; radius: number; minTemp: number; maxTemp: number; minHumidity: number; maxHumidity: number; minQuantity: number; maxQuantity: number };
 type Match = { chunk: Chunk; name: string; temperature: number; humidity: number; resources?: ResourceMatch[]; unexplored?: boolean };
 
+function hasResourceFilters(query: SearchQuery) {
+  return !!query.resource || query.resourceType !== "all" || query.minQuantity > 0 || Number.isFinite(query.maxQuantity);
+}
+
 function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, matchOre: boolean) {
-  const matches = new Map<string, ResourceMatch>();
+  const matches: ResourceMatch[] = [];
   const record = (type: Exclude<ResourceType, "all">, tab: ResourceMatch["tab"],
     load: () => Array<{ name: string; id: string; remaining?: number; rank?: string }>) => {
     if (query.resourceType !== "all" && query.resourceType !== type) return;
+    const counted = new Map<string, ResourceMatch>();
     for (const item of load()) {
-      if (item.remaining === 0) continue;
+      const count = item.remaining ?? 1;
+      if (count <= 0) continue;
       const name = item.rank ? item.rank + " " + item.name : item.name;
       if (!name.toLowerCase().includes(query.resource) && !item.id.toLowerCase().includes(query.resource)) continue;
-      matches.set(tab + ":" + name, { name, tab });
+      const key = item.id + ":" + name;
+      const previous = counted.get(key);
+      if (previous) previous.count += count;
+      else counted.set(key, { name, tab, count });
+    }
+    for (const match of counted.values()) {
+      if (match.count >= query.minQuantity && match.count <= query.maxQuantity) matches.push(match);
     }
   };
-  if (matchOre) record("ore", "blocks", () => chunkOres(world, chunk));
+  if (matchOre) record("ore", "blocks", () => chunkOres(world, chunk).sort(compareOreStock));
   record("surface", "surface", () => chunkGatherables(world, chunk, "surface"));
   record("animals", "animals", () => chunkAnimals(world, chunk));
   record("combat", "combat", () => chunkMonsters(world, chunk));
@@ -53,7 +65,7 @@ function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, 
     }
     return found;
   });
-  return [...matches.values()];
+  return matches;
 }
 
 function* nearbyChunks(center: Chunk, radius: number) {
@@ -81,7 +93,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     if (!query) return;
     const filters = query;
     const { radius } = filters;
-    const findResources = !!filters.resource || filters.resourceType !== "all";
+    const findResources = hasResourceFilters(filters);
     // Use a snapshot so live mining does not restart a search already in progress.
     const inventoryWorld = getInventory().expedition;
     const matchOre = findResources && canMatchOverworldOre(filters.resource);
@@ -193,11 +205,14 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
         radius: number("radius", defaultRadius),
         minTemp: number("minTemp", -Infinity), maxTemp: number("maxTemp", Infinity),
         minHumidity: number("minHumidity", 0), maxHumidity: number("maxHumidity", 100),
+        minQuantity: number("minQuantity", 0), maxQuantity: number("maxQuantity", Infinity),
       };
       const maxTemp = form.elements.namedItem("maxTemp") as HTMLInputElement;
       const maxHumidity = form.elements.namedItem("maxHumidity") as HTMLInputElement;
       maxTemp.setCustomValidity(next.maxTemp < next.minTemp ? "最高温度不能低于最低温度" : "");
       maxHumidity.setCustomValidity(next.maxHumidity < next.minHumidity ? "最高湿度不能低于最低湿度" : "");
+      const maxQuantity = form.elements.namedItem("maxQuantity") as HTMLInputElement;
+      maxQuantity.setCustomValidity(next.maxQuantity < next.minQuantity ? "最大资源量不能低于最小资源量" : "");
       if (!form.reportValidity() || !Number.isInteger(next.radius) || next.radius < 1 || next.radius > maxRadius) return;
       setResults(undefined);
       setBusy(true);
@@ -206,6 +221,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
       const form = event.currentTarget;
       (form.elements.namedItem("maxTemp") as HTMLInputElement).setCustomValidity("");
       (form.elements.namedItem("maxHumidity") as HTMLInputElement).setCustomValidity("");
+      (form.elements.namedItem("maxQuantity") as HTMLInputElement).setCustomValidity("");
     }}>
       <label>群系 <input name="biome" placeholder="群系名称" /></label>
       <label>资源 <input name="resource" placeholder="名称或物品 ID" /></label>
@@ -214,6 +230,10 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
           {resourceTypes.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </label>
+      <fieldset><legend>资源数量</legend>
+        <input type="number" name="minQuantity" min={0} step={1} aria-label="最小资源量" placeholder="最少" />
+        <input type="number" name="maxQuantity" min={0} step={1} aria-label="最大资源量" placeholder="最多" />
+      </fieldset>
       <label className="expedition-search-checkbox">
         <input type="checkbox" name="includeUnexplored" /> 包含未探索区块
       </label>
@@ -232,14 +252,14 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     </form>
     {busy && <p role="status">正在搜索区块…</p>}
     {results?.length === 0 && <p role="status">
-      {query?.resource || (query && query.resourceType !== "all")
+      {query && hasResourceFilters(query)
         ? query.includeUnexplored ? "搜索范围内没有匹配资源。" : "搜索范围内已探索的区块没有匹配资源。" : "附近没有符合条件的区块。"}
     </p>}
     {!!results?.length && <div className="expedition-search-results">
       {results.map(({ chunk, name, temperature, humidity, resources, unexplored }) =>
         <button type="button" key={chunkKey(chunk)} onClick={() => onFocus(chunk, resources?.[0]?.tab)}>
           {name} · {chunk.x}, {chunk.z} · {temperature} ℃ · {humidity}%{unexplored ? " · 未探索" : ""}
-          {resources && <small>{resources.map((resource) => resource.name).join("、")}</small>}
+          {resources && <small>{resources.map(({ name, count }) => `${name} ×${count.toLocaleString()}`).join("、")}</small>}
         </button>)}
     </div>}
   </section>;

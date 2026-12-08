@@ -30,7 +30,7 @@ import { miningDevice } from "../factory/resource-cards/veins/mining-devices";
 import type { VeinState } from "../factory/resource-cards/veins/vein-core";
 import type { BoardNode } from "../factory/board/node-types";
 import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../saves/store";
-import { chunkOres } from "./world/overworld-ores";
+import { chunkOres, compareOreStock } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
 import { lootDungeonAt } from "./world/structures";
 import { dungeonResultKey, dungeonReward, dungeonRewardsKey } from "./world/dungeon-rewards";
@@ -575,7 +575,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       count: 1, pool: [], meteoriteAction: action, structureInstance: instance,
     });
   };
-  const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected).filter((ore) => ore.remaining > 0) : [];
+  const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected).filter((ore) => ore.remaining > 0).sort(compareOreStock) : [];
 
   const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks")
     ? chunkGatherables(world, selected, detailTab)

@@ -42,19 +42,19 @@ function pickVein(seed: number, x: number, z: number) {
   }
 }
 
-export function chunkOres(world: Expedition, chunk: Chunk) {
+export function chunkOres(world: Expedition, chunk: Chunk, includeSmall = true) {
   const { seed } = world;
   const key = chunkKey(chunk);
   const mined = world.chunks[key], machineMined = world.machineMined?.[key];
   const ceiling = rockCeiling(seed, chunk);
-  const deposits = new Map<string, { key: string; id: string; name: string; tier: number; amount: number }>();
+  const deposits = new Map<string, { key: string; id: string; name: string; tier: number; amount: number; small: boolean }>();
   function add(ore: Ore, amount: number, small = false) {
     if (amount <= 0) return;
     const { id, name, tier } = ore;
     const key = small ? `small/${id}` : id;
     const entry = deposits.get(key);
     if (entry) entry.amount += amount;
-    else deposits.set(key, { key, id, name: small ? `散矿 · ${name}` : name, tier: Math.max(0, tier - Number(small)), amount });
+    else deposits.set(key, { key, id, name: small ? `散矿 · ${name}` : name, tier: Math.max(0, tier - Number(small)), amount, small });
   }
 
   // Size is at most 32 blocks, so only the nearest nine seed positions can overlap this chunk.
@@ -93,13 +93,14 @@ export function chunkOres(world: Expedition, chunk: Chunk) {
       const placerAttempts = Math.floor(area * vein.density / 10) * 2;
       vein.ores.forEach((ore, role) => {
         add(ore, Math.round(counts[role]));
+        if (!includeSmall) return;
         const rockFraction = Math.max(0, Math.min(1, (ceiling - 10) / (role === 3 ? 190 : 160)));
         add(ore, Math.round(placerAttempts * rockFraction), true);
       });
     }
   }
 
-  data.smallOres.forEach(({ minY, maxY, amount, ore }, index) => {
+  if (includeSmall) data.smallOres.forEach(({ minY, maxY, amount, ore }, index) => {
     const attempts = Math.max(1, Math.floor(amount / 2) +
       Math.floor(Math.floor(randomAt(seed, chunk.x, chunk.z, 801 + index) * amount) / 2));
     let placed = 0;
@@ -114,3 +115,6 @@ export function chunkOres(world: Expedition, chunk: Chunk) {
     return { ...ore, amount, remaining: Math.max(0, amount - (mined?.[ore.key] ?? 0) - (machineMined?.[ore.key] ?? 0)) };
   }).filter((ore) => ore.amount > 0);
 }
+
+export const compareOreStock = (a: { small: boolean; remaining: number; name: string }, b: typeof a) =>
+  Number(a.small) - Number(b.small) || b.remaining - a.remaining || a.name.localeCompare(b.name, "zh-CN");

@@ -83,7 +83,7 @@ export function oreFinderMarkers(world: Expedition) {
   for (let dz = -radius; dz <= radius; dz++) for (let dx = -radius; dx <= radius; dx++) {
     const chunk = { x: x + dx, z: z + dz };
     if (!validChunk(chunk)) continue;
-    const matches = new Set(chunkOres(world, chunk).filter((ore) => ore.remaining > 0 && targets.has(ore.id)).map((ore) => ore.id));
+    const matches = new Set(chunkOres(world, chunk, false).filter((ore) => ore.remaining > 0 && targets.has(ore.id)).map((ore) => ore.id));
     if (matches.size) markers.push({ chunk, all: matches.size > 1 && matches.size === targets.size });
   }
   return markers;
