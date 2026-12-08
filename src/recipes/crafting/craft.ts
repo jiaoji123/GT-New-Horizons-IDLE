@@ -4,6 +4,8 @@ import type { IndexedResource } from "../../items/types";
 import type { Recipe, ResourceAmount } from "../types";
 import type { Inventory, Stack } from "../../inventory/model";
 import { sameItem } from "../../inventory/model";
+import fluidContainers from "../../inventory/fluid-container-recipes.json";
+import { chineseResourceName } from "../../localization/resource-names";
 import rules from "./container-rules.json";
 import blockedWorkbenchRecipes from "./blocked-workbench-recipes.json";
 import { isTinkersCraft } from "../tinkers/tinkers-stations";
@@ -50,6 +52,11 @@ type ContainerRule = {
     | null;
 };
 
+const bucketIds = new Set(["minecraft:bucket", "iguanatweakstconstruct:claybucketfired"]);
+const emptyByFilledBucket = new Map(
+  fluidContainers.fills.flatMap(([empty, , full]) => bucketIds.has(empty) ? [[full, empty] as const] : []),
+);
+
 /** The returned container for an input, from the local container rules or a recipe override. */
 export const isCraftingCatalyst = (input: ResourceAmount) =>
   input.consumed === false || isTool(input) || isRemainder(input);
@@ -57,11 +64,7 @@ export const isCraftingCatalyst = (input: ResourceAmount) =>
 export const hasWorkbenchMaterialCost = (recipe: Recipe) =>
   recipe.inputs.some((input) => input.amount > 0 && !isCraftingCatalyst(input));
 
-export function remainderFor(
-  recipe: Recipe,
-  input: ResourceAmount,
-  index: number,
-): ResourceAmount | undefined {
+function remainderOverride(recipe: Recipe, index: number) {
   const overrides = (
     recipe.metadata as
       | {
@@ -71,18 +74,24 @@ export function remainderFor(
         }
       | undefined
   )?.craftingRemainders?.perInput;
-  const override = Array.isArray(overrides)
-    ? overrides.find((entry) => entry?.inputIndex === index)
-    : undefined;
-  if (override) return override.remainder ?? undefined;
+  return Array.isArray(overrides) ? overrides.find((entry) => entry?.inputIndex === index) : undefined;
+}
+
+function containerRemainder(id: string, count: number): ResourceAmount | undefined {
+  id = id.replace(/@32767$/, "");
   const rule = (
     rules as { rules: Record<string, ContainerRule | undefined> }
-  ).rules[input.id.replace(/@32767$/, "")];
-  if (!rule?.remainder) return undefined;
-  return {
-    ...rule.remainder,
-    amount: rule.remainder.amount * Math.max(1, input.amount),
-  };
+  ).rules[id];
+  if (rule) return rule.remainder ? { ...rule.remainder, amount: rule.remainder.amount * count } : undefined;
+  const empty = emptyByFilledBucket.get(id);
+  if (!empty) return;
+  const item = { ...fluidContainers.items[empty as keyof typeof fluidContainers.items], id: empty, kind: "item" as const, recipeCount: 0 };
+  return { ...item, translatedName: chineseResourceName(item), amount: count };
+}
+
+export function remainderFor(recipe: Recipe, input: ResourceAmount, index: number): ResourceAmount | undefined {
+  const override = remainderOverride(recipe, index);
+  return override ? override.remainder ?? undefined : containerRemainder(input.id, Math.max(1, input.amount));
 }
 
 export function insertStack(inventory: Inventory, stack: ResourceAmount): boolean {
@@ -115,7 +124,7 @@ export function insertStackRemainder(inventory: Inventory, stack: ResourceAmount
 
 /**
  * One workbench craft from the backpack slots, atomic: nothing is consumed when the output or a returned
- * container cannot fit. Container returns come from container-rules.json, matching the original project.
+ * container cannot fit. Filled buckets default to their registered empty container.
  */
 function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, supplyCounts?: number[]): CraftOutcome {
   const tinkers = isTinkersCraft(recipe);
@@ -147,6 +156,7 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, su
     const input = recipe.inputs[index];
     const catalyst = tinkers ? input.consumed === false : isCraftingCatalyst(input);
     let need = catalyst ? 1 : input.amount;
+    const override = catalyst ? undefined : remainderOverride(recipe, index);
     for (let i = 0; i < next.slots.length && need > 0; i++) {
       const slot = next.slots[i];
       if (!slot || available[i] <= 0 || !accepts(slot, input)) continue;
@@ -155,6 +165,10 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, su
         need = 0;
         used[i] = true;
         break;
+      }
+      if (!override) {
+        const returned = containerRemainder(slot.resource.id, take);
+        if (returned) returns.push(returned);
       }
       counts[i] -= take;
       if (supplyCounts) available[i] -= take;
@@ -171,10 +185,7 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, su
           label: resourceLabel(recipeFortuneResource(input)),
           count: need,
         });
-    } else if (!catalyst) {
-      const returned = remainderFor(recipe, input, index);
-      if (returned) returns.push(returned);
-    }
+    } else if (override?.remainder) returns.push(override.remainder);
   }
   if (missing.size)
     return {
