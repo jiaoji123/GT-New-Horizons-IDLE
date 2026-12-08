@@ -272,6 +272,17 @@ export function packWorld(snapshot: WorldSnapshot): PackedWorld {
   finishPerformance("save", performanceStart);
   return packed;
 }
+export function expandExportWorld(data: PackedWorld): PackedWorld {
+  const expand = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(expand);
+    if (!object(value)) return value;
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [
+      key, key === "spatialBuild" && object(entry) ? unpackStructure(entry) : expand(entry),
+    ]));
+  };
+  return expand(data) as PackedWorld;
+}
+
 export async function worldChecksum(data: PackedWorld) {
   const digest = await crypto.subtle.digest(
     "SHA-256",

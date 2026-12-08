@@ -1,13 +1,9 @@
 const maxBytes = 64 * 1024 * 1024;
 
-export async function saveFileBlob(data: unknown) {
-  const json = new Blob([JSON.stringify(data)], { type: "application/json" });
-  if (json.size > maxBytes) throw new Error("存档内容超过 64 MiB，无法导出");
-  if (typeof CompressionStream === "undefined" || typeof DecompressionStream === "undefined")
-    return { blob: json, extension: "" };
-  const stream = json.stream().pipeThrough(new CompressionStream("gzip"));
-  const blob = new Blob([await new Response(stream).arrayBuffer()], { type: "application/gzip" });
-  return blob.size < json.size ? { blob, extension: ".gz" } : { blob: json, extension: "" };
+export function saveFileBlob(data: unknown) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  if (blob.size > maxBytes) throw new Error("存档内容超过 64 MiB，无法导出");
+  return blob;
 }
 
 export async function readSaveFile(file: File) {

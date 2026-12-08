@@ -26,6 +26,7 @@ import {
   SAVE_FORMAT,
   DATASET,
   packWorld,
+  expandExportWorld,
   unpackWorld,
   worldChecksum,
   type PackedWorld,
@@ -497,7 +498,9 @@ export const exportWorld = (id: string) =>
     await downloadSave(record);
   });
 
-async function downloadSave({ name, savedAt, data, checksum }: Pick<WorldRecord, "name" | "savedAt" | "data" | "checksum">) {
+async function downloadSave(record: Pick<WorldRecord, "name" | "savedAt" | "data">) {
+  const { name, savedAt } = record;
+  const data = expandExportWorld(record.data);
   const file = {
     format: SAVE_FORMAT,
     version: 1,
@@ -505,13 +508,12 @@ async function downloadSave({ name, savedAt, data, checksum }: Pick<WorldRecord,
     name,
     savedAt,
     data,
-    checksum,
+    checksum: await worldChecksum(data),
   };
-  const { blob, extension } = await saveFileBlob(file);
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(saveFileBlob(file));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")}.fzgtnh.json${extension}`;
+  link.download = `${name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")}.fzgtnh.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -524,8 +526,7 @@ export const exportFactory = (id: string) =>
     if (!record) throw new Error("无法保存当前存档");
     const { board, ...primaryFactory } = factory;
     const data = packWorld({ board, primaryFactory, inventory: emptyInventory(), inventoryPosition: null });
-    const checksum = await worldChecksum(data);
-    await downloadSave({ name: factory.name, savedAt: record.savedAt, data, checksum });
+    await downloadSave({ name: factory.name, savedAt: record.savedAt, data });
   });
 
 async function readImport(file: File) {
