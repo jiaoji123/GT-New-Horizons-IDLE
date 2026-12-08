@@ -1028,7 +1028,7 @@ const ProductionCard = memo(function ProductionCard({
   );
   return (
     <div
-      className="cc-card base-empty-card"
+      className="cc-card base-empty-card production-machine-card"
       data-hatch-group-row={groupRow ? (groupRow.index === 0 ? "first" :
         groupRow.index === groupRow.members.length - 1 ? "last" : "middle") : undefined}
       data-node-glance-root=""

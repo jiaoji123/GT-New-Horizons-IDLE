@@ -515,9 +515,16 @@ input:focus-visible {
   pointer-events: none;
 }
 
+.factory-flow-board .production-machine-card {
+  cursor: grab;
+}
+.factory-flow-board .react-flow__node.dragging .production-machine-card {
+  cursor: grabbing;
+}
+
 /* Hidden anchors are kept for existing wire geometry only. */
-.factory-flow-board .machine-hidden-shared-slot .resource-slot-handle,
-.factory-flow-board .machine-hidden-shared-slot .cc-row {
+.factory-flow-board .production-machine-card .machine-hidden-shared-slot,
+.factory-flow-board .production-machine-card .machine-hidden-shared-slot * {
   visibility: hidden;
   pointer-events: none;
   cursor: default;
