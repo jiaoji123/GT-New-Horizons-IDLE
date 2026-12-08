@@ -516,6 +516,7 @@ function sharedInputDonors(id: string, topology: HatchTopology, nodes: IndexedNo
 
 export function sharedAutomaticInputs(node: MachineNode, topology: HatchTopology, nodes: IndexedNodes) {
   const automatic = node.data.automatic!;
+  const localSlotCount = automatic.inputs.length;
   const borrowed = sharedInputDonors(node.id, topology, nodes);
   const augmented: AutomaticMachine = borrowed.length ? { ...automatic, inputs: [
     ...automatic.inputs,
@@ -526,19 +527,19 @@ export function sharedAutomaticInputs(node: MachineNode, topology: HatchTopology
     settle(next: AutomaticMachine): AutomaticMachine {
       if (!borrowed.length) return next;
       borrowed.forEach((entry, index) => {
-        const count = entry.stack.count - (next.inputs[automatic.inputs.length + index]?.stack?.count ?? 0);
+        const count = entry.stack.count - (next.inputs[localSlotCount + index]?.stack?.count ?? 0);
         if (count <= 0) return;
         const peer = nodes.get(entry.owner);
         if (peer?.type !== "machine") return;
         const data = entry.port ? recordMaterialPort(peer.data, "inputs", entry.index ?? entry.key!,
           entry.stack.resource, entry.port, -count) : peer.data;
-        const { automatic, machineRecipe } = data;
-        if (automatic && entry.index !== undefined) {
-          const inputs = automatic.inputs.slice();
+        const { automatic: donorAutomatic, machineRecipe } = data;
+        if (donorAutomatic && entry.index !== undefined) {
+          const inputs = donorAutomatic.inputs.slice();
           const slot = inputs[entry.index];
           const remaining = (slot.stack?.count ?? 0) - count;
           inputs[entry.index] = { ...slot, stack: slot.stack && remaining > 0 ? { ...slot.stack, count: remaining } : undefined };
-          nodes.set(peer.id, { ...peer, data: { ...data, automatic: { ...automatic, inputs } } });
+          nodes.set(peer.id, { ...peer, data: { ...data, automatic: { ...donorAutomatic, inputs } } });
         } else if (machineRecipe && entry.key) {
           const key = entry.key;
           nodes.set(peer.id, { ...peer, data: { ...data, machineRecipe: {
@@ -546,7 +547,7 @@ export function sharedAutomaticInputs(node: MachineNode, topology: HatchTopology
           } } });
         }
       });
-      return { ...next, inputs: next.inputs.slice(0, automatic.inputs.length) };
+      return { ...next, inputs: next.inputs.slice(0, localSlotCount) };
     },
   };
 }
