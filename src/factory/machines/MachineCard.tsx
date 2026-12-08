@@ -270,11 +270,16 @@ const ProductionCard = memo(function ProductionCard({
     .filter(({ kind }) => kind.endsWith(side === "input" ? "Input" : "Output"))
     .map(({ materialPort, kind, members }) => {
       const key = materialPort!;
-      const owner = members[0]?.id === id;
-      return <div key={key} className={owner ? "cc-row machine-recipe-picker nodrag" : "machine-hidden-shared-slot"}
-        data-side={side} data-port="" title={members.length > 1 ? `共用${sharedHatchLabels[kind]}` : sharedHatchLabels[kind]}>
-        {owner && <span>{members.length > 1 ? "共用" : "独立"}{sharedHatchLabels[kind]}</span>}
-        <PortHandle side={side} id={portId(side, key)} />
+      const handle = portId(side, key);
+      const connected = !groupRow && getEdges().some((edge) => side === "input"
+        ? edge.target === id && edge.targetHandle === handle
+        : edge.source === id && edge.sourceHandle === handle);
+      const visible = members[0]?.id === id && (!!groupRow || connected);
+      const label = (members.length > 1 ? "共用" : "独立") + sharedHatchLabels[kind];
+      return <div key={key} className={visible ? "cc-row machine-material-hatch-port nodrag nopan" : "machine-hidden-shared-slot"}
+        data-side={side} data-port="" title={label}>
+        {visible && <span>{label}</span>}
+        <PortHandle side={side} id={handle} />
       </div>;
     });
   const ownsVisibleHatch = (side: "inputs" | "outputs", kind: string, resourceId?: string) => {

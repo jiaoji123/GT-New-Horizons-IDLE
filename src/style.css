@@ -515,6 +515,25 @@ input:focus-visible {
   pointer-events: none;
 }
 
+/* Warehouse links use a compact label instead of inheriting the recipe picker's large plus glyph. */
+.factory-flow-board .cc-card .machine-material-hatch-port {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 24px;
+  padding: 2px 8px;
+  box-sizing: border-box;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.factory-flow-board .cc-card .machine-material-hatch-port > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .factory-flow-board .machine-hatch-slot {
   display: contents;
 }
