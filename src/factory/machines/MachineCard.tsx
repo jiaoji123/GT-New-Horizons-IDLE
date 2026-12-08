@@ -413,7 +413,7 @@ const ProductionCard = memo(function ProductionCard({
       }
       return;
     }
-    const fluid = transferCardFluid(current.data, side, key, getInventory());
+    const fluid = transferCardFluid(current.data, side, key, getInventory(), right);
     if (fluid) {
       updateNodeData(id, fluid.patch);
       setInventory(fluid.inventory);
@@ -544,6 +544,10 @@ const ProductionCard = memo(function ProductionCard({
         onContextMenuCapture={side === "inputs" && !overflow ? (event) => {
           event.preventDefault();
           event.stopPropagation();
+          if (kind === "fluid" && getInventory().held) {
+            transfer(side, key, true);
+            return;
+          }
           setAutomaticSlotMenu({ index: Number(key), anchor: {
             left: event.clientX, top: event.clientY, bottom: event.clientY,
           } });

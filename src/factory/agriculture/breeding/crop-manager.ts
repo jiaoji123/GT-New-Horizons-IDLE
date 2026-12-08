@@ -20,7 +20,7 @@ export const cropManagerHarvestEU = (tier: number) => VOLTAGES[tier] / 8;
 export const CROP_SUPPLIES = ["water", "fertilizer"] as const;
 export type CropSupply = typeof CROP_SUPPLIES[number];
 type Profile = [number, number, number, number];
-type SupplyStorage = { enabled: boolean; count: number; reserve: number };
+type SupplyStorage = { enabled: boolean; count: number; reserve: number; fluids?: Record<string, number> };
 export type CropOutput = { rate: number; count: number; carry: number; profile?: Profile };
 export type CropManager = { itemId: string; running: boolean; fields: string[]; outputs: Record<string, CropOutput>;
   stored?: number; draw?: number; actualDraw?: number; drawProfile?: Profile; crops?: number; supplies?: Partial<Record<CropSupply, SupplyStorage>> };
@@ -52,6 +52,11 @@ export const CROP_SUPPLY_RESOURCES = {
   fertilizer: { ...fertilizer, alternatives: [enriched] },
 };
 export const cropSupplyPotency = (id: string) => id === distilled.id ? 2 : id === enriched.id ? 10 : 1;
+// The per-fluid ledger stores effective units so applied nutrients cannot be drained as liquid.
+export function addCropSupplyFluid(slot: SupplyStorage, id: string, litres: number): SupplyStorage {
+  const amount = litres * cropSupplyPotency(id);
+  return { ...slot, count: slot.count + amount, fluids: { ...slot.fluids, [id]: (slot.fluids?.[id] ?? 0) + amount } };
+}
 export function setCropSupply(manager: CropManager, key: CropSupply, enabled: boolean) {
   return { ...manager, supplies: { ...manager.supplies, [key]: { ...cropSupply(manager, key), enabled } } };
 }
@@ -75,7 +80,12 @@ export function validCropManager(value: unknown): value is CropManager {
         const slot = v.supplies?.[key];
         return slot === undefined || (!!slot && typeof slot.enabled === "boolean" &&
           Number.isFinite(slot.count) && slot.count >= 0 && slot.count <= cropSupplyCapacity(v, key) &&
-          Number.isFinite(slot.reserve) && slot.reserve >= 0 && slot.reserve <= 9075 * 200);
+          Number.isFinite(slot.reserve) && slot.reserve >= 0 && slot.reserve <= 9075 * 200 &&
+          (slot.fluids === undefined || (!!slot.fluids && typeof slot.fluids === "object" &&
+            Object.entries(slot.fluids).every(([id, amount]) =>
+              [CROP_SUPPLY_RESOURCES[key].id, ...CROP_SUPPLY_RESOURCES[key].alternatives.map((fluid) => fluid.id)].includes(id) &&
+              Number.isFinite(amount) && amount >= 0) &&
+            Object.values(slot.fluids).reduce((sum, amount) => sum + amount, 0) <= slot.count + 1e-6)));
       }))) &&
     Array.isArray(v.fields) && v.fields.length <= 2000 && new Set(v.fields).size === v.fields.length &&
     v.fields.every((id) => typeof id === "string") && (!v.running || v.fields.length > 0) &&
@@ -232,8 +242,22 @@ export function advanceCropManager(manager: CropManager, seconds: number, linked
     }
     bonuses.push(supplyBonus({ ...slot, reserve }, plants) / 10);
     reserve = Math.max(0, reserve - plants * SUPPLY_LOSS_PER_CROP_SECOND * seconds);
-    if (count !== slot.count || reserve !== slot.reserve)
-      supplies = { ...supplies, [key]: { ...slot, count, reserve } };
+    if (count !== slot.count || reserve !== slot.reserve) {
+      let fluids = slot.fluids;
+      if (fluids && count < slot.count) {
+        let consumed = Math.max(0, Object.values(fluids).reduce((sum, amount) => sum + amount, 0) - count);
+        if (consumed > 0) {
+          fluids = { ...fluids };
+          for (const id of Object.keys(fluids)) {
+            const used = Math.min(fluids[id], consumed);
+            fluids[id] -= used;
+            consumed -= used;
+            if (consumed <= 0) break;
+          }
+        }
+      }
+      supplies = { ...supplies, [key]: { ...slot, count, reserve, fluids } };
+    }
   }
   const [waterBonus, fertilizerBonus] = bonuses;
   const mix = (profile: Profile | undefined, fallback: number) => profile

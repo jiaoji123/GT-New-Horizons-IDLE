@@ -1,3 +1,4 @@
+import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { formatStoredLitres } from "../../../items/fluid-amount";
 import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { useContext, useLayoutEffect, useState } from "react";
@@ -41,6 +42,7 @@ const subsoilPlaceholder = {
 };
 
 export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>) {
+  const transferFluid = useCardFluidSlot(id);
   const farm = data.industrialFarm!;
   const guest = useContext(LanGuestActions);
   const { getNode, updateNodeData } = useReactFlow<BoardNode, Wire>();
@@ -140,7 +142,8 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
         {farm.units.environmentalenhancementunit > 1 && inventorySlot("module2", farm.modules[1])}
         {CROP_SUPPLIES.map((key) => <LookupRow key={key} side="input" resource={farmFluid(farm, key)!}
           amount={{ text: formatStoredLitres(farmInputCount(farm, key)), unit: "L" }}
-          handleId={portId("input", key)} keyboardBrowseOnly handlers={handlers} />)}
+          handleId={portId("input", key)} keyboardBrowseOnly handlers={handlers}
+          onSlotTransfer={(right) => transferFluid("inputs", key, right)} />)}
       </div>
       <div className="cc-pic">
         <img className="cc-art" src={INDUSTRIAL_FARM_ART} alt="" draggable={false} />

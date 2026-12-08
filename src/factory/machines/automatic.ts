@@ -2,7 +2,7 @@ import { isConfigurationCircuit, recipeVirtualCircuit, suppliesVirtualCircuit, v
 import { autoOutputKind } from "./automatic-drawers";
 import type { Stack, Inventory } from "../../inventory/model";
 import { sameItem } from "../../inventory/model";
-import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
+import { fluidInContainer, fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
 import type { IndexedResource } from "../../items/types";
 import basicLayouts from "./basic-slot-layouts.json";
 import { spatialRecipeFits } from "./construction/spatial";
@@ -181,9 +181,8 @@ export function transferAutomaticSlot(state: AutomaticMachine, side: Side, key: 
     if (!held) return;
     const resource = stack?.resource ?? input?.lock ?? fluidInContainer(held.resource);
     if (!resource || (input && !accepts(input, resource))) return;
-    const incoming = input && fluidInContainer(held.resource);
-    if (input?.overflow && incoming) return;
-    const direction = input && incoming ? "inputs" : "outputs";
+    const direction = fluidTransferSide(side, stack?.count ?? 0, right);
+    if (input?.overflow && direction === "inputs") return;
     const result = transferFluidContainer(bag, direction, resource, stack?.count ?? 0, capacity(kind));
     if (!result) return;
     return { state: replace(result.volume > 0 ? { resource, count: result.volume } : undefined), inventory: result.inventory };

@@ -1,3 +1,4 @@
+import { useCardFluidSlot } from "../wires/use-card-fluid-slot";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { displayRate, powerText, useBoardDisplay } from "../board/display-settings";
 import { packPowerSide } from "./factory-energy";
@@ -38,6 +39,7 @@ const formatRate = (rate: number) => {
  * counts, and the furnace picture standing in for the whole. Double-click opens the sub-canvas holding its cards.
  */
 export const PackCard = memo(function PackCard({ id, data, selected }: NodeProps<PackNode>) {
+  const transferFluid = useCardFluidSlot(id);
   const guest = useContext(LanGuestActions);
   const { rateUnit } = useBoardDisplay();
   const powerSide = packPowerSide(data.pack);
@@ -112,6 +114,7 @@ export const PackCard = memo(function PackCard({ id, data, selected }: NodeProps
               amount={displayRate(flow.rate, rateUnit, flow.resourceKind === "fluid")}
               tip={`打包卡需要的输入 ${formatRate(flow.rate)} ${flow.resourceKind === "fluid" ? "L" : "个"}/s · 已缓存 ${Math.floor(pack.inputs[flowKey(flow.resourceKind, flow.resourceId)] ?? 0).toLocaleString()}`}
               handleId={portId("input", flow.resourceId)}
+              onSlotTransfer={flow.resourceKind === "fluid" ? (right) => transferFluid("inputs", flow.resourceId, right) : undefined}
               keyboardBrowseOnly
               handlers={rowHandlers}
             />
@@ -150,6 +153,7 @@ export const PackCard = memo(function PackCard({ id, data, selected }: NodeProps
               amount={displayRate(flow.rate, rateUnit, flow.resourceKind === "fluid")}
               tip={`打包卡产出的 ${formatRate(flow.rate)} ${flow.resourceKind === "fluid" ? "L" : "个"}/s · 已缓存 ${Math.floor(pack.outputs[flowKey(flow.resourceKind, flow.resourceId)] ?? 0).toLocaleString()}`}
               handleId={portId("output", flow.resourceId)}
+              onSlotTransfer={flow.resourceKind === "fluid" ? (right) => transferFluid("outputs", flow.resourceId, right) : undefined}
               keyboardBrowseOnly
               handlers={rowHandlers}
             />

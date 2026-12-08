@@ -39,6 +39,9 @@ function containerItem(id: string): IndexedResource {
   return { ...item, translatedName: chineseResourceName(item) };
 }
 
+export const fluidTransferSide = (side: "inputs" | "outputs", stored: number, right: boolean) =>
+  side === "inputs" && stored > 0 && right ? "outputs" : side;
+
 export function transferFluidContainer(
   bag: Inventory,
   side: "inputs" | "outputs",

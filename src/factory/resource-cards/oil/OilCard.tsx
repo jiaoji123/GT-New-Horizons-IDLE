@@ -1,3 +1,4 @@
+import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { memo, useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
@@ -34,6 +35,7 @@ const outputHandlers: LookupHandlers = {
 };
 
 export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<OilNode>) {
+  const transferFluid = useCardFluidSlot(id);
   const { setNodes, getNode, updateNodeData } = useReactFlow<BoardNode>();
   const { inventory } = useInventory();
   const guest = useContext(LanGuestActions);
@@ -157,6 +159,7 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
             amount={{ text: stored.toLocaleString(), unit: "L" }}
             tip={`输出缓存 ${stored.toLocaleString()} / ${OIL_SLOT_CAPACITY.toLocaleString()} L · 油田剩余 ${remaining.toLocaleString()} L`}
             handleId={portId("output", OIL_ID)}
+            onSlotTransfer={(right) => transferFluid("outputs", OIL_ID, right)}
             keyboardBrowseOnly
             handlers={outputHandlers}
           />

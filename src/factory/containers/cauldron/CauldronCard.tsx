@@ -41,8 +41,9 @@ export function CauldronCard({ id, data, selected }: NodeProps<MachineNode>) {
     <div className="cc-rail" data-side="input">
       <button type="button" className="cc-row cauldron-fill nodrag" data-side="input"
         aria-label={name + " " + cauldronVolume(fill) + " / 1000 L"}
-        title="手持至少装有 1000 L 水或岩浆的容器，点击补满"
-        onClick={() => act("fill")}>
+        title="左键倒入水或岩浆，右键取出。空槽可用右键倒入"
+        onClick={() => act("fill")}
+        onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); act("drain"); }}>
         {fill && <span className="cc-icon cauldron-fluid" data-fluid={fill.fluid} />}
         <span className="cc-num">{cauldronVolume(fill)} L</span>
         <span className="cc-pname">{name}</span>

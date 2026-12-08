@@ -63,6 +63,7 @@ import { coalPlaceholder, FURNACE_FUEL_RESOURCE, FURNACE_FUEL_SLOT, isFurnace } 
 import { validMachineSettingId } from "../factory/machines/machine-setting-pins";
 import { productionEnergy } from "../factory/energy/production-power";
 import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "../factory/machines/machine-transfer";
+import { transferBoardFluid } from "../factory/wires/card-fluid-slots";
 import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { configureOreFinder } from "../exploration/ore-finder";
@@ -640,7 +641,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
           if (result) return replace({ ...node, data: { ...node.data, automatic: result.state } }, result.inventory);
           break;
         }
-        const fluid = transferCardFluid(node.data, command.side, command.key, bag);
+        const fluid = transferCardFluid(node.data, command.side, command.key, bag, command.right);
         if (fluid) return replace({ ...node, data: { ...node.data, ...fluid.patch } }, fluid.inventory);
       }
       if (node.data.nonRecipe && (command.side === "inputs" || command.side === "outputs")) {
@@ -740,6 +741,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       return result.crafted
         ? { ...updated, quests: addQuestCraft(updated.quests, result.crafted.resource.id, result.crafted.count) }
         : updated;
+    }
+    case "card-fluid": {
+      if ((command.side !== "inputs" && command.side !== "outputs") ||
+          typeof command.key !== "string" || typeof command.right !== "boolean") break;
+      const result = transferBoardFluid(find(command.id), command.side, command.key, bag, command.right);
+      if (result) return replace(result.node, result.inventory);
+      break;
     }
     case "cauldron": {
       const node = find(command.id);

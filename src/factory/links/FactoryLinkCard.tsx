@@ -1,3 +1,4 @@
+import { useCardFluidSlot } from "../wires/use-card-fluid-slot";
 import { matchesPinyinSearch } from "../../localization/pinyin-search";
 import { memo, useState, useEffect } from "react";
 import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
@@ -17,6 +18,7 @@ const handlers: LookupHandlers = {
   onChipMenu: (event) => { event.preventDefault(); event.stopPropagation(); },
 };
 export const FactoryLinkCard = memo(function FactoryLinkCard({ id, data, selected }: NodeProps<FactoryLinkNode>) {
+  const transferFluid = useCardFluidSlot(id);
   const { factories, factoryId, reciprocal } = useSaveSelection(state => ({
     factories: state.factories.map(plan => ({ id: plan.id, name: plan.name })),
     factoryId: state.factoryId,
@@ -46,6 +48,8 @@ export const FactoryLinkCard = memo(function FactoryLinkCard({ id, data, selecte
         <LookupRow key={key} side={side} resource={{ ...slot.resource, amount: 1 }}
           amount={String(Math.floor(slot.count))} handleId={portId(side, key)}
           keyboardBrowseOnly handlers={handlers}
+          onSlotTransfer={slot.resource.kind === "fluid"
+            ? (right) => transferFluid(side === "input" ? "inputs" : "outputs", key, right) : undefined}
           tip={`缓存 ${Math.floor(slot.count)} / ${linkCapacity(slot.resource.kind)}`} />
       ))}
       <button type="button" className="cc-row machine-recipe-picker nodrag" data-port="" data-side={side}

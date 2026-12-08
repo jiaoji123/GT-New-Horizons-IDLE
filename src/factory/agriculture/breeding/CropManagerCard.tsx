@@ -1,3 +1,4 @@
+import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { Handle, Position, useReactFlow, useStore, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { useContext, useLayoutEffect, useState } from "react";
 import type { BoardNode } from "../../board/node-types";
@@ -33,6 +34,7 @@ const supplyLabels = { water: "补水", fertilizer: "施肥" };
 const switches = [{ value: "off", label: "关闭" }, { value: "on", label: "开启" }];
 
 export function CropManagerCard({ id, data, selected }: NodeProps<PlantNode>) {
+  const transferFluid = useCardFluidSlot(id);
   const manager = data.cropManager!;
   const device = cropManagerDevice(manager.itemId)!;
   const guest = useContext(LanGuestActions);
@@ -109,7 +111,8 @@ export function CropManagerCard({ id, data, selected }: NodeProps<PlantNode>) {
         return <LookupRow key={key} side="input" resource={CROP_SUPPLY_RESOURCES[key]}
           amount={showCounts ? { text: Math.floor(slot.count).toLocaleString(), unit: "L" } : rate}
           tip={`输入缓存 ${Math.floor(slot.count).toLocaleString()} / ${capacity.toLocaleString()} L · 持续供给需求 ${rate.text} ${rate.unit}`}
-          handleId={portId("input", key)} keyboardBrowseOnly handlers={handlers} />;
+          handleId={portId("input", key)} keyboardBrowseOnly handlers={handlers}
+          onSlotTransfer={(right) => transferFluid("inputs", key, right)} />;
       })}
     </div>
     <div className="cc-pic">

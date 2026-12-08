@@ -7,6 +7,8 @@ import { fuelCapacity } from "./ports";
 
 export type SmelteryAction =
   | { target: "layer-bottom"; id: string; nbt?: string }
+  | { target: "layer-drain"; id: string; nbt?: string }
+  | { target: "drain" }
   | { target: "ore-auto" }
   | { target: "ore-shift"; area: "ore" | "bag"; index: number }
   | { target: "ore-gather" }
@@ -48,6 +50,17 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
   const data = node.data;
   const furnace = data.smeltery;
   if (kind === "furnace" && furnace) {
+    if (action.target === "drain" || action.target === "layer-drain") {
+      const index = action.target === "drain" ? 0 : furnace.layers.findIndex((layer) => fluidEqual(layer, action));
+      const layer = furnace.layers[index];
+      if (!layer) return;
+      const result = transferFluidContainer(bag, "outputs", fluidResource(layer.id, layer.nbt), layer.amount, 0);
+      if (!result) return;
+      const layers = furnace.layers.slice();
+      if (result.volume > 0) layers[index] = { ...layer, amount: result.volume };
+      else layers.splice(index, 1);
+      return { data: { ...data, smeltery: { ...furnace, layers } }, inventory: result.inventory };
+    }
     if (action.target === "layer-bottom") {
       const index = furnace.layers.findIndex((layer) => fluidEqual(layer, action));
       if (index <= 0) return;
@@ -110,9 +123,8 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
       return { data: { ...data, smeltery: { ...furnace, slots, heat } }, inventory };
     }
     if (action.target === "fuel") {
-      if (action.right) {
-        const fuel = furnace.fuel;
-        if (!fuel) return;
+      const fuel = furnace.fuel;
+      if (action.right && fuel) {
         const moved = transferFluidContainer(bag, "outputs", fluidResource(fuel.id), fuel.amount, 0);
         if (moved) return { data: { ...data, smeltery: { ...furnace,
           fuel: moved.volume ? { ...fuel, amount: moved.volume } : undefined } }, inventory: moved.inventory };
@@ -133,12 +145,13 @@ export function interactSmeltery(node: MachineNode, bag: Inventory, action: Smel
   const caster = data.caster ?? {};
   if (action.target === "casting-fluid") {
     const current = caster.fluid;
-    const fluid = action.right ? current && fluidResource(current.id, current.nbt) :
+    const take = action.right && !!current?.amount;
+    const fluid = take && current ? fluidResource(current.id, current.nbt) :
       bag.held && fluidInContainer(bag.held.resource);
     if (!fluid) return;
     const stored = current?.amount ?? 0;
-    const capacity = action.right ? stored : stored + castingFluidInputRoom(kind, caster, fluid);
-    const moved = transferFluidContainer(bag, action.right ? "outputs" : "inputs", fluid, stored, capacity);
+    const capacity = take ? stored : stored + castingFluidInputRoom(kind, caster, fluid);
+    const moved = transferFluidContainer(bag, take ? "outputs" : "inputs", fluid, stored, capacity);
     if (moved) return { data: { ...data, caster: { ...caster,
       fluid: moved.volume ? { id: fluid.id, nbt: fluid.nbt, amount: moved.volume } : undefined } }, inventory: moved.inventory };
   }

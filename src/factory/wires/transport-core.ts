@@ -7,7 +7,7 @@ import { advanceCasting, advanceSmeltery, smelteryKind } from "../smeltery/model
 import { depositSmeltery, drainSmeltery, smelteryFluidAvailable, smelteryInputRoom } from "../smeltery/ports";
 import { stepBreedingField } from "../agriculture/breeding/core";
 import { addFarmItem, advanceIndustrialFarm, farmCapacity, farmFluidCapacity, farmInputCount, farmItemPort } from "../agriculture/breeding/industrial-farm";
-import { advanceCropManager, cropSupply, cropSupplyCapacity, cropSupplyPotency, isCropFieldWire, toggleCropManager } from "../agriculture/breeding/crop-manager";
+import { addCropSupplyFluid, advanceCropManager, cropSupply, cropSupplyCapacity, cropSupplyPotency, isCropFieldWire, toggleCropManager } from "../agriculture/breeding/crop-manager";
 import { startPerformance, finishPerformance } from "../../performance/metrics";
 import { advanceDryingRack } from "../machines/drying-rack/drying-rack";
 import { captureProduction } from "../overview/production-meter";
@@ -737,9 +737,8 @@ export function createTransportStepper(request = fetch) {
         if (latest.type === "plant" && latest.data.cropManager && supplyKey) {
           const manager = latest.data.cropManager;
           byId.set(to.id, { ...latest, data: { ...latest.data, cropManager: {
-            ...manager, supplies: { ...manager.supplies, [supplyKey]: {
-              ...cropSupply(manager, supplyKey), count: present + count * potency,
-            } },
+            ...manager, supplies: { ...manager.supplies, [supplyKey]:
+              addCropSupplyFluid(cropSupply(manager, supplyKey), source.resource.id, count) },
           } } });
           changed = true;
           continue;

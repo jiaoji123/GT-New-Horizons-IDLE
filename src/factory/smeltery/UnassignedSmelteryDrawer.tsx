@@ -69,6 +69,12 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
           type="button"
           className="nodrag nopan smeltery-drawer-pick"
           aria-label={fluid ? "选择流体" : "选择物品"}
+          onContextMenu={fluid ? (event) => {
+            if (!getInventory().held) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.click();
+          } : undefined}
           onClick={(event) => {
             event.stopPropagation();
             if (wasRecentWireDrop()) return;

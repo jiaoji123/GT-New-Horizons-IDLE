@@ -1,8 +1,9 @@
+import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { formatStoredLitres } from "../../../items/fluid-amount";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { useContext, useEffect, useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
-import { setInventory, heldInventoryItem, useInventory } from "../../../inventory/store";
+import { getInventory, setInventory, heldInventoryItem, useInventory } from "../../../inventory/store";
 import { tankCapacity, tankLevel, tankUpgrade } from "./tank-upgrades";
 import type { IndexedResource } from "../../../items/types";
 import { resourceLabel } from "../../../items/types";
@@ -34,7 +35,7 @@ export type TankNode = Node<
 
 /**
  * A fluid container: the item container's drawer skin in two blues, holding one fluid in L and widened by fluid tanks.
- * It has no inventory side, so fluid only moves over wires.
+ * Handheld containers and wires share the stored volume.
  */
 export function FluidBufferCard(props: NodeProps<TankNode>) {
   return isSmelteryDrawerKey(props.data.resource.id)
@@ -43,6 +44,7 @@ export function FluidBufferCard(props: NodeProps<TankNode>) {
 }
 
 function ConfiguredDrawer({ id, data, selected }: NodeProps<TankNode>) {
+  const transferFluid = useCardFluidSlot(id);
   const { getNode, updateNodeData } = useReactFlow<TankNode>();
   const { inventory } = useInventory();
   const guest = useContext(LanGuestActions);
@@ -165,6 +167,17 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<TankNode>) {
         </span>
         <div
           className="cd-body"
+          onClick={(event) => {
+            if (!getInventory().held || (event.target as HTMLElement).closest(".resource-slot-handle")) return;
+            event.stopPropagation();
+            transferFluid("inputs", data.resource.id, false);
+          }}
+          onContextMenu={(event) => {
+            if (!getInventory().held) return;
+            event.preventDefault();
+            event.stopPropagation();
+            transferFluid("inputs", data.resource.id, true);
+          }}
           onMouseEnter={() => {
             hover.current = true;
           }}

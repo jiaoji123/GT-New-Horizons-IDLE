@@ -1,5 +1,5 @@
 import type { Inventory } from "../../inventory/model";
-import { transferFluidContainer } from "../../inventory/fluid-containers";
+import { fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
 import { defaultBoilerState } from "../power/boiler";
 import { generatorResource, generatorSlotKey } from "../power/generator";
 import { sourceFlows, sourceSlotCapacity } from "../power/source-buffers";
@@ -13,6 +13,7 @@ export function transferCardFluid(
   side: "inputs" | "outputs",
   key: string,
   inventory: Inventory,
+  right: boolean,
 ) {
   if (data.awaitingDevice || data.pendingConstruction || data.aePatterns?.mode === "ae") return;
   if (data.nonRecipe) {
@@ -20,8 +21,9 @@ export function transferCardFluid(
       entry.unit === "L" && generatorSlotKey(entry.resource) === key);
     if (!flow) return;
     const state = data.boiler ?? defaultBoilerState();
+    const stored = state[side]?.[key] ?? 0;
     const result = transferFluidContainer(
-      inventory, side, generatorResource(flow), state[side]?.[key] ?? 0, sourceSlotCapacity(flow),
+      inventory, fluidTransferSide(side, stored, right), generatorResource(flow), stored, sourceSlotCapacity(flow),
     );
     if (!result) return;
     return { inventory: result.inventory, patch: { boiler: {
@@ -34,8 +36,10 @@ export function transferCardFluid(
   const slot = machinePorts(state.recipe[side]).find((port) =>
     port.kind === "fluid" && machineSlotKey(port) === section.key);
   if (!slot) return;
+  const stored = state[side][section.key] ?? 0;
   const result = transferFluidContainer(
-    inventory, side, slot, state[side][section.key] ?? 0, machineInputCapacity(slot, data.liquidAirHatch),
+    inventory, fluidTransferSide(side, stored, right), slot, stored,
+    side === "inputs" ? machineInputCapacity(slot, data.liquidAirHatch) : stored,
   );
   if (!result) return;
   return {

@@ -102,11 +102,15 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
       return <button key={index} type="button" className="inventory-slot chest-slot"
         aria-label={item ? resourceLabel(displayResource(item.resource)) + " ×" + item.count : "空格 " + (index + 1)}
         onPointerDown={(event) => {
-          if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || onTake))) return;
+          if (!event.isPrimary || (event.button !== 0 &&
+              (event.button !== 2 || (onTake && item?.resource.kind !== "fluid")))) return;
           event.preventDefault();
           event.stopPropagation();
           if (onTake) {
-            if (event.button === 0 && (!getInventory().held || item?.resource.kind === "fluid")) { setHover(undefined); onTake(index); }
+            if (item?.resource.kind === "fluid" || (event.button === 0 && !getInventory().held)) {
+              setHover(undefined);
+              onTake(index);
+            }
             return;
           }
           const right = event.button === 2, now = performance.now();
@@ -125,6 +129,10 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
           const current = gesture.current;
           if (current?.pointer === event.pointerId && !current.indices.includes(index)) current.indices.push(index);
         }}
+        onContextMenu={onTake && item?.resource.kind === "fluid" ? (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        } : undefined}
         onPointerLeave={() => setHover(undefined)}
         onClick={(event) => {
           event.stopPropagation();

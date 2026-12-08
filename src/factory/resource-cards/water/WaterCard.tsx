@@ -1,3 +1,4 @@
+import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import type { MachinePayments } from "../../machines/machine-payments";
 import { memo, useEffect, useState } from "react";
 import type { Node, NodeProps } from "@xyflow/react";
@@ -35,6 +36,7 @@ const outputHandlers: LookupHandlers = {
  * laid out like the oil field, without a collect button.
  */
 export const WaterCard = memo(function WaterCard({ id, data, selected }: NodeProps<WaterNode>) {
+  const transferFluid = useCardFluidSlot(id);
   const rate = WATER_PER_SECOND;
   const [resource, setResource] = useState<IndexedResource>({
     id: WATER_ID,
@@ -98,6 +100,7 @@ export const WaterCard = memo(function WaterCard({ id, data, selected }: NodePro
             amount={{ text: stored.toLocaleString(), unit: "L" }}
             tip={`输出缓存 ${stored.toLocaleString()} / ${WATER_SLOT_CAPACITY.toLocaleString()} L · 自动产水 ${rate.toLocaleString()} L/s`}
             handleId={portId("output", WATER_ID)}
+            onSlotTransfer={(right) => transferFluid("outputs", WATER_ID, right)}
             keyboardBrowseOnly
             handlers={outputHandlers}
           />

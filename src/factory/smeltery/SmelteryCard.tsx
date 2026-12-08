@@ -146,7 +146,9 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
       <div className="cc-rail" data-side="output">
         {furnace ? outputs.map((key, index) => (
           <div key={key} className="cc-row nodrag" data-side="output" data-port=""
-            title={"排液口 " + (index + 1) + " · 自动输出最底层熔液"}>
+            title={"排液口 " + (index + 1) + " · 自动输出最底层熔液"}
+            onClick={(event) => { event.stopPropagation(); if (!wasRecentWireDrop()) act({ target: "drain" }); }}
+            onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); act({ target: "drain" }); }}>
             {bottomFluid ? <>
               <span className="cc-icon recipe-resource-art"><ResourceArt resource={liquidArt(bottomFluid.id)} iconPixelSize={32} /></span>
               <span className="cc-num">{formatStoredLitres(bottomFluid.amount)} L</span>
@@ -348,9 +350,15 @@ function SmelteryWindow({ id, title, furnace, close }: {
                 setFluidHover(null);
                 act({ target: "layer-bottom", id: layer.id, nbt: layer.nbt });
               }}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                act({ target: "layer-drain", id: layer.id, nbt: layer.nbt });
+              }}
             />)}
           </div>
           <button type="button" className="smeltery-fuel" onClick={() => act({ target: "fuel" })}
+            onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); act({ target: "fuel", right: true }); }}
             title={(furnace.fuel ? fluidName(furnace.fuel.id) : "燃料") + " · " +
               formatStoredLitres(furnace.fuel?.amount ?? 0) + " / " + fuelCapacity(furnace.layout.tanks) + " L"}>
             {furnace.fuel && <span className="smeltery-fluid-fill"
