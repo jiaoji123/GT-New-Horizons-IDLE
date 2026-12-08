@@ -11,10 +11,19 @@
   width: 96px;
   height: 96px;
 }
-.chest-card .cc-key[data-glyph="chest-inline"] {
+.chest-card .cc-key[data-glyph="chest-inline"],
+.canvas-action-strip .canvas-chest-view-key[data-glyph="chest-inline"] {
   --cc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M2 3h12v10H2zM2 7h12M8 7v3'/%3E%3C/svg%3E");
 }
-.chest-card .cc-key[data-glyph="chest-inline"][aria-pressed="true"] { color: #76dc8f; }
+.chest-card .cc-key[data-glyph="chest-inline"][aria-pressed="true"],
+.canvas-action-strip .canvas-chest-view-key[data-glyph="chest-inline"][aria-pressed="true"] { color: #76dc8f; }
+.canvas-action-strip .canvas-chest-view-key[data-glyph="chest-inline"]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--cc-glyph) center / contain no-repeat;
+}
 .chest-card .storage-sort-key {
   display: grid;
   place-items: center;

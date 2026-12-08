@@ -145,7 +145,7 @@ import {
 } from "../packs/pack-core";
 import type { BoardNode } from "./node-types";
 import { InventoryPanel } from "../../inventory/InventoryPanel";
-import { ChestCard } from "../containers/chests/ChestCard";
+import { CanvasChestView, ChestCard } from "../containers/chests/ChestCard";
 import { CHESTS, chestForItem } from "../containers/chests/chests";
 import { WorldNodeAccess, WorldNodes } from "./world-nodes";
 import { aeTargetIds } from "../../ae/networks/factory-links";
@@ -365,6 +365,27 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   // Only one board is drawn at a time: a pack card's sub-canvas replaces the view, so every other board's cards are
   // rendered while it is open. AE-connected devices retain their live simulation across factory boundaries.
   const [activeBoard, setActiveBoard] = useState<string>(MAIN_BOARD);
+  const [chestViews, setChestViews] = useState(() => new Map<string, {
+    expanded: boolean;
+    overrides: Map<string, boolean>;
+  }>());
+  const toggleChest = useCallback((id?: string) => {
+    setChestViews((views) => {
+      const current = views.get(activeBoard);
+      const expanded = current?.expanded ?? false;
+      const overrides = new Map(current?.overrides);
+      if (id === undefined) {
+        return new Map(views).set(activeBoard, { expanded: !expanded, overrides: new Map() });
+      }
+      if (overrides.has(id)) overrides.delete(id);
+      else overrides.set(id, !expanded);
+      return new Map(views).set(activeBoard, { expanded, overrides });
+    });
+  }, [activeBoard]);
+  const chestView = useMemo(() => {
+    const current = chestViews.get(activeBoard);
+    return { expanded: current?.expanded ?? false, overrides: current?.overrides ?? new Map<string, boolean>(), toggle: toggleChest };
+  }, [chestViews, activeBoard, toggleChest]);
   const boardOf = useCallback((item: { board?: string }) => item.board ?? MAIN_BOARD, []);
   const boardNodes = useMemo(
     () => nodes.filter((node) => boardOf(node) === activeBoard),
@@ -1690,6 +1711,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             <WireVisibilityProvider edges={routedEdges}>
             <RenderBoundary section="reactFlow">
             <GroupCanvas.Provider value={groupCanvas}>
+            <CanvasChestView.Provider value={chestView}>
             <ReactFlow<BoardNode, Wire>
               nodes={loading.renderedNodes}
               edges={renderedEdges}
@@ -2225,6 +2247,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 ? groupSwatch((node as Extract<BoardNode, { type?: "group-frame" }>).data.color) + "60" : "#454850"}
                 maskColor="rgba(0,0,0,.55)" />}
             </ReactFlow>
+            </CanvasChestView.Provider>
             </GroupCanvas.Provider>
             </RenderBoundary>
             </WireVisibilityProvider>
@@ -2367,6 +2390,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               {!guest && <button type="button" className="mb-key" disabled={visibleNodes.filter((node) => !node.groupId && node.type !== "annotation").length < 2}
                 onClick={arrangeVisible}>整理</button>}
               {!loading.running && <ProductionDiagnosticsMenu nodes={boardNodes} edges={boardEdges} world={nodes} onLocate={locateDiagnosticNode} />}
+              <button type="button" className="mb-key canvas-chest-view-key" data-icon data-glyph="chest-inline"
+                aria-label={chestView.expanded ? "收起画布全部箱子格子" : "展开画布全部箱子格子"}
+                title={chestView.expanded ? "收起画布全部箱子格子" : "展开画布全部箱子格子"}
+                aria-pressed={chestView.expanded} disabled={!boardNodes.some((node) => node.type === "chest")}
+                onClick={() => toggleChest()} />
               <WireDisplayMenu />
               <BoardDisplayTools />
               <button type="button" className="mb-key" aria-pressed={minimapOpen}

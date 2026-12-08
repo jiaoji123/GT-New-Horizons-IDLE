@@ -1,6 +1,6 @@
 import { PATTERN_CHEST_PORT } from "../../wires/model";
 import { acceptsPattern } from "../../../recipes/tinkers/pattern-chest";
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
 import { ResourceArt } from "../../../items/ResourceArt";
@@ -297,6 +297,12 @@ export function ChestWindow({
   );
 }
 
+export const CanvasChestView = createContext({
+  expanded: false,
+  overrides: new Map<string, boolean>(),
+  toggle: (_id: string) => {},
+});
+
 export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
   const { updateNodeData } = useReactFlow<ChestNode>();
   const guest = useContext(LanGuestActions);
@@ -308,7 +314,8 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
     else updateNodeData(id, { routing });
   };
   const [open, setOpen] = useState(false);
-  const [inline, setInline] = useState(false);
+  const chestView = useContext(CanvasChestView);
+  const inline = chestView.overrides.get(id) ?? chestView.expanded;
   const [panel, setPanel] = useState(false);
   const updateInternals = useUpdateNodeInternals();
   useLayoutEffect(() => {
@@ -361,7 +368,7 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
           />}
           <button type="button" className="cc-key nodrag" data-glyph="chest-inline"
             aria-pressed={inline} aria-label="在画布展开箱子" title={inline ? "收起箱子格子" : "在画布展开箱子"}
-            onClick={() => setInline((value) => !value)} />
+            onClick={() => chestView.toggle(id)} />
           <button type="button" className="cc-key nodrag storage-sort-key"
             aria-label="整理箱子" title="整理箱子" onClick={sort}><StorageSortIcon /></button>
           <CardTitle id={id}>{data.title}</CardTitle>
