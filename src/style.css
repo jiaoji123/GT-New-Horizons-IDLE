@@ -497,3 +497,28 @@ input:focus-visible {
   left: auto;
   right: 3px;
 }
+
+.factory-flow-board .cc-card[data-hatch-group-row="first"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.factory-flow-board .cc-card[data-hatch-group-row="middle"] {
+  border-radius: 0;
+}
+.factory-flow-board .cc-card[data-hatch-group-row="last"] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.factory-flow-board .machine-hidden-shared-slot {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.factory-flow-board .machine-hatch-slot {
+  display: contents;
+}
+.factory-flow-board .machine-common-energy {
+  grid-column: 1 / -1;
+  min-width: 0;
+}

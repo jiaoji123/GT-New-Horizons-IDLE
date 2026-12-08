@@ -316,7 +316,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             remaining={1} owned={constructionStock(inventory, nanoCatalyst(state))} locked onSelect={() => {}} />}
           {!!hatchCandidates.length && <details>
             <summary>可匹配的共用仓室位置（{hatchCandidates.length}）</summary>
-            <small>结构位置预览，暂未接入共用库存、供电和连线。</small>
+            <small>已重合的标准仓室只计一次搭建材料。</small>
             <ul>{hatchCandidates.map(({ coordinate, localKey, kind, owners }) =>
               <li key={coordinate}>
                 <button type="button" onClick={() => { setSelected(localKey); setSwapTo(""); }}>

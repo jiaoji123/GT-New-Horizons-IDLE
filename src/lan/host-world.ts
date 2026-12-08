@@ -51,6 +51,7 @@ import { takeStencil } from "../recipes/tinkers/tinkers-stations";
 import { takeAssembly } from "../recipes/tinkers/assembly";
 import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, isManualWorkbench, machineProfile, recipeFitsMachine } from "../factory/machines/machine-recipes";
 import { requiresConstruction } from "../factory/machines/construction/construction";
+import { preserveSharedHatchWires, retainSharedMachineBuffers, sharedInputEditFits } from "../factory/machines/construction/hatch-runtime";
 import { applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
 import { buildMachine, swapMachinePart } from "../factory/machines/construction/construction-actions";
 import { loadItemResource } from "../factory/machines/useMachinePicture";
@@ -380,20 +381,23 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (command.wireIds !== undefined && (!Array.isArray(command.wireIds) ||
           command.wireIds.length > board.edges.length || command.wireIds.some((id) => typeof id !== "string"))) break;
       const selectedWires = new Set(command.wireIds);
-      const removedWires = board.edges.filter((wire) =>
-        selectedWires.has(wire.id) || ids.has(wire.source) || ids.has(wire.target));
+      const preservedWires = preserveSharedHatchWires(board.nodes, board.edges, ids, selectedWires);
+      const removedWires = board.edges.filter((wire) => !preservedWires.has(wire.id) &&
+        (selectedWires.has(wire.id) || ids.has(wire.source) || ids.has(wire.target)));
       const removedWireIds = new Set(removedWires.map((wire) => wire.id));
-      const cardsRefund = refundRemovedCards(pending, bag, board.nodes);
+      const retainedStock = retainSharedMachineBuffers(board.nodes, ids);
+      const cardsRefund = refundRemovedCards(retainedStock.filter((node) => ids.has(node.id)), bag, retainedStock);
       if (typeof cardsRefund === "string") throw new Error(cardsRefund);
       const refund = refundRemovedWirePipes(removedWires, cardsRefund);
       if (typeof refund === "string") throw new Error(refund);
       archive(saveId, pending.filter((node): node is AENode => node.type === "ae"));
-      const nodes = board.nodes.filter((node) => !ids.has(node.id)).map((node) => {
+      const nodes = retainedStock.filter((node) => !ids.has(node.id)).map((node) => {
         if (node.type !== "ae" || !node.data.ae.links.some((link) => ids.has(link.target))) return node;
         return { ...node, data: { ...node.data, ae: { ...node.data.ae,
           links: node.data.ae.links.filter((link) => !ids.has(link.target)) } } };
       });
-      return { ...board, nodes, edges: board.edges.filter((wire) => !removedWireIds.has(wire.id)), inventory: refund };
+      return { ...board, nodes, edges: board.edges.flatMap((wire) =>
+        removedWireIds.has(wire.id) ? [] : [preservedWires.get(wire.id) ?? wire]), inventory: refund };
     }
     case "loot-take-selected": {
       if (!Array.isArray(command.ids) || command.ids.length > board.nodes.length ||
@@ -635,14 +639,19 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         if (!result) break;
         return replace({ ...node, data: { ...node.data, furnace: result.furnace, machineRecipe: result.state } }, { ...bag, held: result.held });
       }
+      const acceptsShared = (patch: Partial<MachineNode["data"]>) =>
+        command.side !== "inputs" || sharedInputEditFits(node, patch, board.nodes);
       if (command.side === "inputs" || command.side === "outputs") {
         if (node.data.automatic) {
           const result = transferAutomaticSlot(node.data.automatic, command.side, command.key, bag, command.right === true, node.data.uniqueItemInputs);
-          if (result) return replace({ ...node, data: { ...node.data, automatic: result.state } }, result.inventory);
+          if (result && acceptsShared({ automatic: result.state }))
+            return replace({ ...node, data: { ...node.data, automatic: result.state } }, result.inventory);
           break;
         }
         const fluid = transferCardFluid(node.data, command.side, command.key, bag, command.right);
-        if (fluid) return replace({ ...node, data: { ...node.data, ...fluid.patch } }, fluid.inventory);
+        if (fluid && acceptsShared(fluid.patch))
+          return replace({ ...node, data: { ...node.data, ...fluid.patch } }, fluid.inventory);
+        if (fluid) break;
       }
       if (node.data.nonRecipe && (command.side === "inputs" || command.side === "outputs")) {
         const result = transferSourceSlot(node.data, command.side, command.key, bag.held, command.right === true);
@@ -653,7 +662,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const section = machineSection(node.data, command.key);
       if (section.state && (command.side === "inputs" || command.side === "outputs")) {
         const result = transferMachineSlot(section.state, command.side, section.key, bag.held, command.right === true);
-        if (result) return replace({ ...node, data: patchMachineSection(node.data, section.index, result.state) }, { ...bag, held: result.held });
+        if (result) {
+          const patch = patchMachineSection(node.data, section.index, result.state);
+          if (acceptsShared(patch)) return replace({ ...node, data: patch }, { ...bag, held: result.held });
+        }
       }
       break;
     }

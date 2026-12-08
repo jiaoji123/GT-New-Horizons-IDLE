@@ -1,3 +1,6 @@
+import { hatchTopology } from "../machines/construction/hatch-topology";
+import { independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputRoom } from "../machines/construction/hatch-runtime";
+import { machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { recipeVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { repeatsMachineInput } from "../machines/machine-transfer";
@@ -32,7 +35,7 @@ import type { BoardNode } from "../board/node-types";
 import { chestOutputSlots, defaultChestRouting, takeChestOutput } from "../containers/chests/chest-routing";
 import { putInto } from "../containers/chests/chest-transfer";
 import { sameItem } from "../../inventory/model";
-import { isAccessWire, matches, readPort, wireStillFits, type ResourcePort, type Wire } from "./model";
+import { isAccessWire, matches, portId, readPort, wireStillFits, type ResourcePort, type Wire } from "./model";
 import { advanceManualVein, manualVeinJob } from "../resource-cards/veins/manual-vein";
 import type { Expedition } from "../../exploration/world/world";
 import { advanceVeinMining, selectedVeinOre, veinOreEnabled, VEIN_MERGED_OUTPUT, type VeinState } from "../resource-cards/veins/vein-core";
@@ -304,9 +307,11 @@ export function createTransportStepper(request = fetch) {
       const aeStart = startPerformance();
       const staged = new Map<string, NonNullable<ReturnType<typeof stageAutomatic>>>();
       const aeNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes);
+      const hatchGroups = hatchTopology(aeNodes);
       const stagedNodes = aeNodes.map((node) => {
         if (node.type !== "machine" || !node.data.automatic) return node;
         const electricity = isElectricMachine(node.data.machineItemId);
+        if (electricity && hatchGroups.rows.has(node.id)) return node;
         const energy = electricity ? productionEnergy(node.data) : undefined;
         const copies = node.data.aePatterns?.copies ?? 1;
         const next = stageAutomatic(node.data, automaticLookup,
@@ -328,7 +333,8 @@ export function createTransportStepper(request = fetch) {
         !node.data.awaitingDevice && !node.data.pendingConstruction && suppliesGlobalPower(node.data.debugPower));
       const poweredNodes = stepEnergy(suppliedNodes, edges, energyTicks, turn,
         activeAssemblyDraws(suppliedNodes), !background, globalSupply,
-        staged.size ? new Map([...staged].map(([id, state]) => [id, state.canFinish])) : undefined);
+        staged.size ? new Map([...staged].map(([id, state]) => [id, state.canFinish])) : undefined,
+        automaticLookup);
       finishPerformance("energy", energyStart);
       mined = resized || poweredNodes !== originalNodes;
       const localChanges = new Map<string, BoardNode>();
@@ -496,6 +502,7 @@ export function createTransportStepper(request = fetch) {
         byId.set(id, next);
         changed = true;
       }
+      const sharedHatches = hatchTopology(nodes);
       const active = new Set(edges.map((edge) => edge.id));
       for (const id of credit.keys()) if (!active.has(id)) credit.delete(id);
       const mergedEdges = edges.filter((edge) => {
@@ -513,10 +520,34 @@ export function createTransportStepper(request = fetch) {
           credit.delete(edge.id);
           continue;
         }
-        const from = byId.get(edge.source)!,
-          to = byId.get(edge.target)!;
+        let from = byId.get(edge.source)!;
+        const to = byId.get(edge.target)!;
         const targetPort = readPort(to, edge.targetHandle);
-        const source = transportSource(from, edge.sourceHandle, to, targetPort);
+        let source = transportSource(from, edge.sourceHandle, to, targetPort);
+        const originalPort = readPort(from, edge.sourceHandle);
+        const kind = originalPort && materialHatchKind("outputs", originalPort.resource.kind);
+        if (originalPort && kind && (!source || !availableFrom(from, source)) &&
+            sharedHatches.rows.has(from.id) && !independentHatchCount(sharedHatches, from.id, kind)) {
+          for (const peerId of sharedHatchPeers(sharedHatches, from.id, kind)) {
+            if (peerId === to.id) continue;
+            const peer = byId.get(peerId);
+            if (peer?.type !== "machine") continue;
+            const candidates = peer.data.automatic
+              ? Object.keys(peer.data.automatic.outputs)
+              : machinePorts(peer.data.machineRecipe?.recipe.outputs ?? []).map(machineSlotKey);
+            const handle = candidates.map((key) => portId("output", key)).find((handle) => {
+              const resource = readPort(peer, handle)?.resource;
+              return !!resource && (autoOutputKind(originalPort.key) ? resource.kind === originalPort.resource.kind
+                : matches(originalPort.resource, resource)) &&
+                !!transportSource(peer, handle, to, targetPort) &&
+                availableFrom(peer, { key: readPort(peer, handle)!.key, resource }) > 0;
+            });
+            if (!handle) continue;
+            source = transportSource(peer, handle, to, targetPort);
+            from = peer;
+            break;
+          }
+        }
         if (!source) {
           credit.delete(edge.id);
           continue;
@@ -526,7 +557,8 @@ export function createTransportStepper(request = fetch) {
           claimOutput();
           const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
           const count = Math.floor(Math.min(budget + 1e-9, availableFrom(from, source),
-            automaticRoom(to.data.automatic, source.resource, to.data.uniqueItemInputs)));
+            sharedInputRoom(to.id, source.resource, sharedHatches, byId,
+              automaticRoom(to.data.automatic, source.resource, to.data.uniqueItemInputs))));
           credit.set(edge.id, Math.max(0, budget - Math.floor(budget)));
           if (count <= 0) continue;
           const debit = takeFrom(from, source, count);
@@ -643,6 +675,7 @@ export function createTransportStepper(request = fetch) {
           Math.floor(available + 1e-9),
           Math.floor((capacity - present + 1e-9) / potency),
         );
+        if (to.type === "machine") count = Math.floor(sharedInputRoom(to.id, source.resource, sharedHatches, byId, count));
         const delivery = to.type === "chest" && count > 0
           ? putInto(to.data.slots, { resource: source.resource, count })
           : undefined;

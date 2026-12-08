@@ -1,4 +1,5 @@
 import { createContext } from "react";
+import type { HatchTopology } from "../machines/construction/hatch-topology";
 import type { BoardNode } from "./node-types";
 
 export const WorldNodeAccess = createContext<{
@@ -7,3 +8,5 @@ export const WorldNodeAccess = createContext<{
 } | null>(null);
 
 export const WorldNodes = createContext<readonly BoardNode[]>([]);
+
+export const WorldHatchTopology = createContext<HatchTopology | null>(null);

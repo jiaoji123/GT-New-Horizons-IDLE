@@ -1,3 +1,6 @@
+import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
+import { hatchTopology } from "../machines/construction/hatch-topology";
+import { sharedAutomaticInputs, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
 import { spatialRecipeFits } from "../machines/construction/spatial";
 import { machineInputAmount } from "../machines/machine-recipes";
 import { captureProduction } from "../overview/production-meter";
@@ -79,6 +82,7 @@ export function electricRoundPreview(
   itemId?: string,
   coilId?: string,
   copies = 1,
+  batchLimit = Infinity,
 ) {
   const base = electricRecipeStats(runtime, itemId);
   if (runtime.processing)
@@ -99,6 +103,7 @@ export function electricRoundPreview(
       ? machineRoundCapacity(
           runtime,
           Math.min(
+            batchLimit,
             machineParallelLimit(itemId, energy.tier, copies, runtime.recipe, energy, coilId),
             electricBatchLimit(base.eut, energy, itemId, required, available, runtime.recipe, coilId),
           ),
@@ -175,9 +180,20 @@ export function advanceElectric(
   }
   if (!runtime || electricStatus(runtime, energy, itemId, coilId, copies, liquidAirHatch) !== "正在加工")
     return { runtime, energy };
-  const { batches, round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
+  let { batches, round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
   let next = runtime;
   if (!next.processing) {
+    if (destinationFits) {
+      let low = 0, high = batches;
+      while (low < high) {
+        const candidate = Math.ceil((low + high) / 2);
+        if (destinationFits({ ...runtime, processing: { progressSeconds: 0, batches: candidate } })) low = candidate;
+        else high = candidate - 1;
+      }
+      if (!low) return { runtime, energy };
+      if (low !== batches) ({ batches, round } = electricRoundPreview(runtime, energy, itemId, coilId, copies, low));
+      if (!batches || energy.stored + 1e-8 < round.eut) return { runtime, energy };
+    }
     next = startMachineRound(next, batches, { ...electricRecipeStats(runtime, itemId), round });
   }
   const duration = round.durationTicks / 20;
@@ -199,9 +215,12 @@ export function stepEnergy(
   showFlows = true,
   globalSupply = nodes.some((node) => node.type === "machine" && suppliesGlobalPower(node.data.debugPower)),
   finishChecks?: ReadonlyMap<string, (runtime: MachineRecipeState) => boolean>,
+  automaticLookup?: ReturnType<typeof createAutomaticLookup>,
 ): BoardNode[] {
   if (!ticks) return nodes;
   const byId = new Map(nodes.map((node) => [node.id, node]));
+  const topology = hatchTopology(nodes);
+  const workOrder = topology.groups.length ? sharedWorkOrder(topology, byId) : [...byId.keys()];
   const owners = factoryOwners(nodes);
   const totals = new Map<
     string,
@@ -210,6 +229,7 @@ export function stepEnergy(
   let changed = false;
   const finishedAutomatic = new Set<string>();
   for (let tick = 0; tick < ticks; tick++) {
+    const sharedLimit = sharedPowerLimits(topology, byId);
     for (const [id, node] of byId) {
       if (node.type !== "machine" || !powerDeviceKind(node.data.machineItemId)) continue;
       const old = node.data.powerDevice,
@@ -399,10 +419,13 @@ export function stepEnergy(
       const wirePower = limit ? Math.min((edge.data?.rate ?? 0) / 20, packetVoltage * limit.amps) : (edge.data?.rate ?? 0) / 20;
       const available = sourceBudget.get(from.id) ?? 0,
         accepted = targetBudget.get(to.id) ?? 0;
+      const physical = to.type === "machine" ? sharedLimit(to.id, receivingVoltage) : undefined;
       const amount = Math.min(
         available,
-        accepted,
+        physical?.rate ?? accepted,
         wirePower,
+        physical?.room ?? (target.capacity - target.stored),
+        // Legacy machine energy snapshots still enforce this machine's own cache limit.
         target.capacity - target.stored,
       );
       if (!(amount > 0)) {
@@ -415,6 +438,7 @@ export function stepEnergy(
               : "输入电流达到上限";
         continue;
       }
+      physical?.record(amount);
       sourceBudget.set(from.id, available - amount);
       targetBudget.set(to.id, accepted - amount);
       if (fromPack) {
@@ -533,7 +557,8 @@ export function stepEnergy(
       flow.problem = "";
       changed = true;
     }
-    for (const [id, node] of byId) {
+    for (const id of workOrder) {
+      const node = byId.get(id)!;
       if (
         node.type !== "machine" ||
         node.data.aePatterns?.mode === "ae" ||
@@ -544,11 +569,39 @@ export function stepEnergy(
       const measured = captureProduction(node, () => {
         const previous = productionEnergy(node.data);
         const advanced = spendFactoryEnergy(node, previous, byId, owners, (available) => {
-          const step = advanceSharedRecipe(node.data, (runtime) =>
-            runtime && !runtime.processing && !spatialRecipeFits(node.data, runtime.recipe)
-              ? { runtime, energy: available }
-              : advanceElectric(runtime, available, Math.random, node.data.machineItemId,
-                node.data.aePatterns?.copies, node.data.blastCoilId, node.data.liquidAirHatch, finishChecks?.get(id)));
+          const inGroup = topology.rows.has(id);
+          const energyLoan = inGroup ? sharedEnergyDraw(node, available, topology, byId) : undefined;
+          const supply = energyLoan?.energy ?? available;
+          if (inGroup && node.data.automatic && automaticLookup) {
+            const loan = sharedAutomaticInputs(node, topology, byId);
+            const staged = stageAutomatic({ ...node.data, automatic: loan.automatic }, automaticLookup,
+              (runtime) => ["正在加工", "缺电暂停"].includes(electricStatus(runtime, supply,
+                node.data.machineItemId, node.data.blastCoilId, 1, node.data.liquidAirHatch)),
+              (runtime) => machineParallelLimit(node.data.machineItemId, supply.tier, 1, runtime.recipe, supply, node.data.blastCoilId));
+            if (!staged) return { data: node.data, energy: available };
+            const result = advanceElectric(staged.data.machineRecipe, supply, Math.random,
+              node.data.machineItemId, 1, node.data.blastCoilId, node.data.liquidAirHatch,
+              (batch) => staged.canFinish(batch) && sharedOutputsFit(id, batch, topology, byId));
+            if (result.runtime === staged.data.machineRecipe && result.energy === supply)
+              return { data: node.data, energy: available };
+            const settled = settleAutomatic({ ...staged.data, machineRecipe: result.runtime }, staged);
+            const automatic = loan.settle(settled.automatic!);
+            return { data: { ...settled, automatic,
+              ...(result.shutdown ? { powerShutdown: true as const, nonRecipePaused: true } : {}) },
+              energy: energyLoan ? energyLoan.settle(result.energy) : result.energy };
+          }
+          const checks = finishChecks?.get(id);
+          const destinationFits = inGroup ? (batch: MachineRecipeState) =>
+            (!checks || checks(batch)) && sharedOutputsFit(id, batch, topology, byId) : checks;
+          const step = advanceSharedRecipe(node.data, (runtime) => {
+            if (runtime && !runtime.processing && !spatialRecipeFits(node.data, runtime.recipe))
+              return { runtime, energy: available };
+            const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
+            const result = advanceElectric(loan?.runtime ?? runtime, supply, Math.random, node.data.machineItemId,
+              node.data.aePatterns?.copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits);
+            return { ...result, runtime: loan ? loan.settle(result.runtime) : result.runtime,
+              energy: energyLoan ? energyLoan.settle(result.energy) : result.energy };
+          });
           if (finishChecks?.has(id) && step.data.machineRecipe &&
               step.data.machineRecipe !== node.data.machineRecipe && !step.data.machineRecipe.processing) {
             finishedAutomatic.add(id);

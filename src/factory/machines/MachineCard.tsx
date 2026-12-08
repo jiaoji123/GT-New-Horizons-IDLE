@@ -1,3 +1,5 @@
+import { WorldHatchTopology } from "../board/world-nodes";
+import { hatchEnergyView, independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputEditFits } from "./construction/hatch-runtime";
 import { distillationOutputLevels } from "./construction/spatial";
 import { switchMachineRecipeMode } from "./switch-recipe-mode";
 import type { Wire } from "../wires/model";
@@ -35,7 +37,7 @@ import { constructionParts, requiresConstruction, type PendingConstruction, type
 import { MachineAEProgress, MachinePatternPanel } from "../../ae/crafting/MachinePatternPanel";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, type MachinePatterns } from "../../ae/crafting/machine-patterns";
 import { ME_INTERFACE_ID } from "../../ae/crafting/assembler";
-import { activeAssemblyDraws, productionEnergy, productionInputAmps, tuneProductionPower } from "../energy/production-power";
+import { activeAssemblyDraws, energyHatchTier, productionEnergy, productionInputAmps, tuneProductionPower } from "../energy/production-power";
 import { EnergyControls } from "../energy/EnergyControls";
 import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel, furnaceStatus, type FurnaceState } from "./furnace/furnace";
 import { EnergyBar } from "../energy/EnergyBar";
@@ -252,6 +254,18 @@ const ProductionCard = memo(function ProductionCard({
   data,
   selected,
 }: NodeProps<MachineNode>) {
+  const hatchLayout = useContext(WorldHatchTopology);
+  const groupRow = hatchLayout?.rows.get(id);
+  const hatchEnergy = hatchLayout && hatchEnergyView(hatchLayout, id);
+  const ownsVisibleHatch = (side: "inputs" | "outputs", kind: string, resourceId?: string) => {
+    if (!hatchLayout || !groupRow) return true;
+    const role = materialHatchKind(side, kind);
+    if (!role || independentHatchCount(hatchLayout, id, role)) return true;
+    const peers = sharedHatchPeers(hatchLayout, id, role);
+    return !groupRow.members.slice(0, groupRow.index).some((member) => peers.has(member.id) &&
+      (resourceId ? machinePorts(member.data.machineRecipe?.recipe[side] ?? [])
+        .some((resource) => resource.id === resourceId && resource.kind === kind) : !!member.data.automatic));
+  };
   useMachineCatalog();
   const profile = machineProfile(data.machineItemId);
   const visualItemId = tunedMachineItem(data.machineItemId, data.debugTuning?.tier);
@@ -398,31 +412,45 @@ const ProductionCard = memo(function ProductionCard({
     setInventory((bag) => ({ ...bag, held: held.count > 1 ? { ...held, count: held.count - 1 } : null }));
     setInstallMessage("");
   };
-  const transfer = (side: "inputs" | "outputs", key: string, right: boolean) => {
+  const transfer = (side: "inputs" | "outputs", key: string, right: boolean, targetId = id) => {
+    if (targetId === id && side === "outputs" && hatchLayout && groupRow) {
+      const current = getNode(id);
+      const runtime = current?.data.machineRecipe;
+      const resource = machinePorts(runtime?.recipe.outputs ?? []).find((entry) => machineSlotKey(entry) === key);
+      const hatch = resource && materialHatchKind(side, resource.kind);
+      if (hatch && !runtime?.outputs[key]) {
+        const peer = [...sharedHatchPeers(hatchLayout, id, hatch)].find((peerId) =>
+          (getNode(peerId)?.data.machineRecipe?.outputs[key] ?? 0) > 0);
+        if (peer) return transfer(side, key, right, peer);
+      }
+    }
     if (guest) {
-      guest({ type: "slot", id, side, key, right });
+      guest({ type: "slot", id: targetId, side, key, right });
       return;
     }
-    const current = getNode(id);
+    const current = getNode(targetId);
     if (current?.type !== "machine" || current.data.aePatterns?.mode === "ae") return;
+    const accepts = (patch: Partial<MachineNode["data"]>) =>
+      side !== "inputs" || !current.data.spatialBuild?.group || sharedInputEditFits(current, patch, getNodes());
     if (current.data.automatic) {
       const result = transferAutomaticSlot(current.data.automatic, side, key, getInventory(), right, current.data.uniqueItemInputs);
-      if (result) {
-        updateNodeData(id, { automatic: result.state });
+      if (result && accepts({ automatic: result.state })) {
+        updateNodeData(targetId, { automatic: result.state });
         setInventory(result.inventory);
       }
       return;
     }
     const fluid = transferCardFluid(current.data, side, key, getInventory(), right);
     if (fluid) {
-      updateNodeData(id, fluid.patch);
+      if (!accepts(fluid.patch)) return;
+      updateNodeData(targetId, fluid.patch);
       setInventory(fluid.inventory);
       return;
     }
     if (current.data.nonRecipe) {
       const result = transferSourceSlot(current.data, side, key, heldInventoryItem(), right);
       if (!result) return;
-      updateNodeData(id, { boiler: result.state });
+      updateNodeData(targetId, { boiler: result.state });
       setInventory((value) => ({ ...value, held: result.held }));
       return;
     }
@@ -433,7 +461,9 @@ const ProductionCard = memo(function ProductionCard({
     if (!section.state) return;
     const result = transferMachineSlot(section.state, side, section.key, held, right);
     if (!result) return;
-    updateNodeData(id, patchMachineSection(current.data, section.index, result.state));
+    const patch = patchMachineSection(current.data, section.index, result.state);
+    if (!accepts(patch)) return;
+    updateNodeData(targetId, patch);
     setInventory((value) => ({ ...value, held: result.held }));
   };
   const transferAuto = (right: boolean) => {
@@ -541,6 +571,7 @@ const ProductionCard = memo(function ProductionCard({
     }
     return <div className="machine-buffer-rows nodrag nopan">
       {rows.map(({ key, stack, lock, kind, circuit, overflow, handle }) => <div key={key}
+        className={!stack?.count && !ownsVisibleHatch(side, kind, stack?.resource.id ?? lock?.id) ? "machine-hidden-shared-slot" : undefined}
         onContextMenuCapture={side === "inputs" && !overflow ? (event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -632,8 +663,9 @@ const ProductionCard = memo(function ProductionCard({
     const circuit = section ? recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, data.virtualCircuit) : requiredCircuit;
     return machinePorts(state.recipe[side]).filter((resource) => side !== "inputs" || !suppliesVirtualCircuit(circuit, resource))
         .map((resource, index) => (
+          <div key={machineSlotKey(resource)} className={!state[side][machineSlotKey(resource)] && !ownsVisibleHatch(side, resource.kind, resource.id)
+            ? "machine-hidden-shared-slot" : "machine-hatch-slot"}>
           <LookupRow
-            key={machineSlotKey(resource)}
             side={side === "inputs" ? "input" : "output"}
             resource={
               side === "inputs" && state.inputs[machineSlotKey(resource)] > 0
@@ -672,6 +704,7 @@ const ProductionCard = memo(function ProductionCard({
             keyboardBrowseOnly
             handlers={handlers}
           />
+          </div>
         ));
   };
   const shared = runtime ? data.sharedRecipes : undefined;
@@ -968,6 +1001,8 @@ const ProductionCard = memo(function ProductionCard({
   return (
     <div
       className="cc-card base-empty-card"
+      data-hatch-group-row={groupRow ? (groupRow.index === 0 ? "first" :
+        groupRow.index === groupRow.members.length - 1 ? "last" : "middle") : undefined}
       data-node-glance-root=""
       data-selected={selected ? "" : undefined}
       onPointerUpCapture={install}
@@ -1111,10 +1146,23 @@ const ProductionCard = memo(function ProductionCard({
             : undefined
         }
       />
-      {electric && <EnergyBar energy={energy} inputAmps={inputAmps}
+      {electric && (!hatchEnergy || hatchEnergy.privateHatches.length > 0) && <EnergyBar energy={hatchEnergy ? { ...energy, stored: Math.min(energy.stored, hatchEnergy.privateCapacity) } : energy}
+        inputAmps={inputAmps} capacity={hatchEnergy?.privateCapacity}
         recipeDraw={activeRuntime ? electricStats.eut : null}>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
       </EnergyBar>}
+      {electric && !!hatchEnergy?.common.length && <div className="machine-common-energy">
+        {hatchEnergy.common.map(({ key, item, cap, stored, using }, index) => (
+          <div key={key} title={`共用能源仓 · ${using.join("、")}`}>
+            <EnergyBar energy={{ tier: energyHatchTier(item) ?? energy.tier, stored }} capacity={cap}
+              recipeDraw={activeRuntime ? electricStats.eut : null}>
+              {index === 0 && !hatchEnergy.privateHatches.length && <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />}
+            </EnergyBar>
+          </div>
+        ))}
+      </div>}
+      {electric && hatchEnergy && !hatchEnergy.privateHatches.length && !hatchEnergy.common.length &&
+        <div className="machine-hidden-shared-slot"><PortHandle side="input" id={portId("input", ENERGY_SLOT)} /></div>}
       {generator && <EnergyBar energy={generatorEnergy} />}
       {(electric || generator) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}

@@ -87,6 +87,8 @@ import { bumpWorldRevision } from "../../saves/world-revision";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
+import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
+import { hatchTopology } from "../machines/construction/hatch-topology";
 import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
@@ -147,7 +149,7 @@ import type { BoardNode } from "./node-types";
 import { InventoryPanel } from "../../inventory/InventoryPanel";
 import { CanvasChestView, ChestCard } from "../containers/chests/ChestCard";
 import { CHESTS, chestForItem } from "../containers/chests/chests";
-import { WorldNodeAccess, WorldNodes } from "./world-nodes";
+import { WorldHatchTopology, WorldNodeAccess, WorldNodes } from "./world-nodes";
 import { aeTargetIds } from "../../ae/networks/factory-links";
 import { LocateBoardNode } from "./locate-node";
 import { AssemblerCard } from "../../ae/crafting/AssemblerCard";
@@ -393,6 +395,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   );
   const hiddenByGroup = useMemo(() => collapsedOwners(boardNodes), [boardNodes]);
   const visibleNodes = useMemo(() => boardNodes.filter((node) => !hiddenByGroup.has(node.id)), [boardNodes, hiddenByGroup]);
+  const sharedHatches = useMemo(() => hatchTopology(boardNodes), [boardNodes]);
   const presentedNodes = useMemo(() => boardNodes.map((node): BoardNode => {
     const hidden = hiddenByGroup.has(node.id);
     if (node.type === "annotation") return { ...node, ...annotationPresentation(node), hidden, draggable: !guest,
@@ -401,8 +404,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       dragHandle: node.data.collapsed ? ".cg-sum" : ".cg-strip",
       zIndex: node.data.collapsed ? 0 : node.selected ? -1006 : -6,
       style: { pointerEvents: node.data.collapsed ? "auto" : "none" } };
+    const row = sharedHatches.rows.get(node.id);
+    if (row && row.index > 0 && !hidden && !hiddenByGroup.has(row.root)) {
+      const head = row.members[0];
+      const y = row.members.slice(0, row.index).reduce((offset, above) => offset + (above.measured?.height ?? 210), head.position.y);
+      return { ...node, position: { x: head.position.x, y }, draggable: false };
+    }
     return hidden || node.hidden ? { ...node, hidden, selected: hidden ? false : node.selected } : node;
-  }), [boardNodes, hiddenByGroup, guest]);
+  }), [boardNodes, hiddenByGroup, guest, sharedHatches]);
   const boardEdges = useMemo(() => {
     const visibleIds = new Set(boardNodes.map((node) => node.id));
     return edges.filter((edge) =>
@@ -1704,6 +1713,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           <WireTransportInstaller notice={setBoardNotice} />
           <WorldNodeAccess.Provider value={worldNodeAccess}>
           <WorldNodes.Provider value={nodes}>
+          <WorldHatchTopology.Provider value={sharedHatches}>
           <LocateBoardNode.Provider value={locateNode}>
           {!guest &&
             <TransportController readWorld={readWorld} activeBoard={activeBoard} setNodes={setNodes} />}
@@ -2112,7 +2122,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               deleteKeyCode={["Backspace", "Delete"]}
               onBeforeDelete={async ({ nodes: deleting, edges: deletingEdges }) => {
                 if (guest) {
-                  const wireIds = deletingEdges.map((edge) => edge.id);
+                  const deletingIds = new Set(deleting.map(({ id }) => id));
+                  const wireIds = deletingEdges.filter((edge) => edge.selected ||
+                    (!deletingIds.has(edge.source) && !deletingIds.has(edge.target))).map((edge) => edge.id);
                   if (deleting.length) guest({ type: "delete-nodes", ids: deleting.map((node) => node.id), wireIds });
                   else if (wireIds.length) guest({ type: "wire-delete-many", ids: wireIds });
                   return false;
@@ -2138,10 +2150,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   return false;
                 }
                 const inventory = getInventory();
-                const cardsRefund = refundRemovedCards(nodes.filter((node) => affected.has(node.id)), inventory, nodes);
-                const selectedWires = new Set(deletingEdges.map((edge) => edge.id));
-                const removedWires = edges.filter((edge) =>
-                  selectedWires.has(edge.id) || affected.has(edge.source) || affected.has(edge.target));
+                const retainedStock = retainSharedMachineBuffers(nodes, affected);
+                const updatedStock = new Map(retainedStock.filter((node, index) => node !== nodes[index]).map((node) => [node.id, node]));
+                const cardsRefund = refundRemovedCards(retainedStock.filter((node) => affected.has(node.id)), inventory, retainedStock);
+                const selectedWires = new Set(deletingEdges.filter((edge) => edge.selected ||
+                  (!affected.has(edge.source) && !affected.has(edge.target))).map((edge) => edge.id));
+                const preservedWires = preserveSharedHatchWires(nodes, edges, affected, selectedWires);
+                const removedWires = edges.filter((edge) => !preservedWires.has(edge.id) &&
+                  (selectedWires.has(edge.id) || affected.has(edge.source) || affected.has(edge.target)));
                 const refund = typeof cardsRefund === "string" ? cardsRefund : refundRemovedWirePipes(removedWires, cardsRefund);
                 if (typeof refund === "string") {
                   setBoardNotice(refund);
@@ -2149,11 +2165,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 }
                 try { archiveCores(factoryScope, cores); }
                 catch (error) { setBoardNotice(`核心找回存档写入失败，已取消删除：${String(error)}`); return false; }
-                if (refund !== inventory || affected.size > deleting.length || removedWires.length > deletingEdges.length) {
+                if (refund !== inventory || preservedWires.size || updatedStock.size || affected.size > deleting.length || removedWires.length > deletingEdges.length) {
                   const removedEdges = new Set(removedWires.map((edge) => edge.id));
                   flushSync(() => {
-                    if (affected.size) setNodes((current) => current.filter((node) => !affected.has(node.id)));
-                    setEdges((current) => current.filter((edge) => !removedEdges.has(edge.id)));
+                    if (affected.size) setNodes((current) => current.flatMap((node) =>
+                      affected.has(node.id) ? [] : [updatedStock.get(node.id) ?? node]));
+                    setEdges((current) => current.flatMap((edge) => removedEdges.has(edge.id) ? [] : [preservedWires.get(edge.id) ?? edge]));
                     setInventory(refund);
                   });
                   return false;
@@ -2253,6 +2270,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             </WireVisibilityProvider>
           </WireRoutes.Provider>
           </LocateBoardNode.Provider>
+          </WorldHatchTopology.Provider>
           </WorldNodes.Provider>
           </WorldNodeAccess.Provider>
           {/* Screen controls stay outside the camera’s scrolling surface. */}

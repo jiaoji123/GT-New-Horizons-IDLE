@@ -44,6 +44,7 @@ export interface EnergyState {
   stored: number;
   amps?: number;
   debugAmps?: true;
+  hatchCapacity?: number;
 }
 export interface DebugPower {
   tier: number;
@@ -58,7 +59,7 @@ export const defaultEnergy = (itemId?: string): EnergyState => ({
 export const defaultSource = (): DebugPower => ({ tier: 2, amps: 2, enabled: true });
 export const suppliesGlobalPower = (source?: DebugPower) =>
   source?.enabled === true && source.globalSupply === true;
-export const energyCapacity = (energy: EnergyState) => VOLTAGES[energy.tier] * 2 * 20 * 10;
+export const energyCapacity = (energy: EnergyState) => energy.hatchCapacity ?? VOLTAGES[energy.tier] * 2 * 20 * 10;
 export const energyAmps = (energy: EnergyState) => energy.amps ?? 2;
 export const validTier = (tier: unknown): tier is number =>
   Number.isInteger(tier) && Number(tier) >= 0 && Number(tier) < VOLTAGES.length;
@@ -69,6 +70,7 @@ export function validEnergy(value: unknown): value is EnergyState {
     validTier(v.tier) &&
     Number.isFinite(v.stored) &&
     v.stored >= 0 &&
+    (v.hatchCapacity === undefined || (Number.isSafeInteger(v.hatchCapacity) && v.hatchCapacity > 0)) &&
     v.stored <= energyCapacity(v) &&
     (v.amps === undefined || (Number.isFinite(v.amps) && v.amps >= 1 && v.amps <= MAX_MACHINE_AMPS))
   );

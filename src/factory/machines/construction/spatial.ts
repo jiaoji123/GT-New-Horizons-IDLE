@@ -300,14 +300,15 @@ export function spatialNeighbors(node: StructureMachine, all: readonly BoardNode
     sameBoard(node, peer) && peer.data.spatialBuild?.group === group) : [];
 }
 
-// Machine definitions opt in passive roles. Ports and controllers own runtime state.
+// Machine definitions opt in passive roles. Standard hatch variants are checked separately.
 const sharedRoles: Record<string, readonly number[]> = {
   [BRICKED_FURNACE]: [0],
   [EBF_ITEM]: [0, 1],
   [DISTILLATION_TOWER]: [0],
   [NANO_FORGE]: [0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
 };
-const shareable = (id: string | undefined, cell: StructureCell) => sharedRoles[id ?? ""]?.includes(cell.part) ?? false;
+const shareable = (id: string | undefined, cell: StructureCell, item?: string) =>
+  !!(sharedRoles[id ?? ""]?.includes(cell.part) || (item && hatchKind(item)));
 const blockKey = (node: StructureMachine, state: SpatialBuild, cell: StructureCell, item: string) =>
   JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), item]);
 
@@ -316,7 +317,7 @@ export function groupedStructureBlocks(node: BoardNode) {
   const state = node.data.spatialBuild;
   return structureCells(node.data.machineItemId, state).flatMap((cell) => {
     const item = state.cells[cell.key];
-    return item && shareable(node.data.machineItemId, cell) ? [{ key: blockKey(node, state, cell, item), item, part: cell.part }] : [];
+    return item && shareable(node.data.machineItemId, cell, item) ? [{ key: blockKey(node, state, cell, item), item, part: cell.part }] : [];
   });
 }
 
@@ -347,7 +348,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
     for (const cell of ruleCells(peer.data.machineItemId, peerState)) {
       const key = worldKey(cell, peerState);
       const claim = { cell, item: peerState.cells[cell.key], owner: peer.data.title, lava: peerState.lava?.includes(cell.key) ?? false,
-        acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: shareable(peer.data.machineItemId, cell) };
+        acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: shareable(peer.data.machineItemId, cell, peerState.cells[cell.key]) };
       const entries = occupied.get(key);
       if (entries) entries.push(claim);
       else occupied.set(key, [claim]);
@@ -374,7 +375,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
       if (kind) hatchCandidates.push({ coordinate, localKey: cell.key, kind,
         owners: [node.data.title, ...claims.map((claim) => claim.owner)] });
     }
-    if (!item || !matchesBlock || !shareable(node.data.machineItemId, cell) || claims.some((claim) => !claim.shareable)) {
+    if (!item || !matchesBlock || !shareable(node.data.machineItemId, cell, item) || claims.some((claim) => !claim.shareable)) {
       blocked.add(cell.key);
       continue;
     }

@@ -19,6 +19,14 @@ export function energyHatchTier(id: string | undefined) {
   if (meta >= 11300 && meta <= 11303) return meta - 11300 + 10;
 }
 
+function installedHatchCounts(data: MachineNode["data"]) {
+  if (!data.spatialBuild) return [];
+  return Object.entries(data.paidParts ?? {}).flatMap(([item, count]) => {
+    const tier = energyHatchTier(item);
+    return tier === undefined ? [] : [{ tier, count }];
+  });
+}
+
 function installedEnergyTier(data: MachineNode["data"]) {
   for (const [slot, item] of Object.entries(data.installedStructure ?? {})) {
     if (energyHatchTier(slot) !== undefined) return energyHatchTier(item);
@@ -42,8 +50,12 @@ export function productionEnergy(data: MachineNode["data"]) {
   const amps = tuning?.amps ?? (source === "machine" ? (data.aePatterns?.copies ?? 1) * machineRuleAmps(data.machineItemId) :
     source === "hatch" ? (machineRuleFullPool(data.machineItemId) ? 2 : 1) : tuning?.baseAmps ?? saved.amps);
   const debugAmps = tuning?.amps !== undefined ? true : undefined;
-  if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps) return bindRuleStructure(saved, data.installedStructure);
-  const state: typeof saved = { tier, amps, stored: saved.stored, debugAmps };
+  const hatchCounts = source === "hatch" && tuning?.tier === undefined ? installedHatchCounts(data) : [];
+  const hatchCapacity = hatchCounts.reduce((total, hatch) => total +
+    hatch.count * energyCapacity({ tier: hatch.tier, stored: 0 }), 0) || undefined;
+  if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps && hatchCapacity === saved.hatchCapacity)
+    return bindRuleStructure(saved, data.installedStructure);
+  const state: typeof saved = { tier, amps, stored: saved.stored, debugAmps, hatchCapacity };
   return bindRuleStructure({ ...state, stored: Math.min(state.stored, energyCapacity(state)) }, data.installedStructure);
 }
 
@@ -68,7 +80,7 @@ export function tuneProductionPower(data: MachineNode["data"], part: "tier" | "a
 export function productionInputAmps(data: MachineNode["data"], active?: ProductionDraw) {
   if (data.debugTuning?.amps !== undefined) return data.debugTuning.amps;
   const source = productionPowerSource(data);
-  if (source === "hatch") return 2;
+  if (source === "hatch") return 2 * Math.max(1, installedHatchCounts(data).reduce((sum, hatch) => sum + hatch.count, 0));
   const energy = productionEnergy(data);
   if (source !== "machine") return energyAmps(energy);
   const runtime = data.aePatterns?.mode === "ae" ? undefined :
