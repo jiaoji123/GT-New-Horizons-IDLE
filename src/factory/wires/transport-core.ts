@@ -388,13 +388,15 @@ export function createTransportStepper(request = fetch) {
             !isElectricMachine(node.data.machineItemId) &&
             !node.data.powerDevice &&
             !node.data.debugPower &&
-            (!node.data.automatic || (!node.data.nonRecipePaused && staged.has(node.id)))
+            (!node.data.automatic || staged.has(node.id))
           ) {
             const steam = steamMachine(node.data.machineItemId);
+            const stopping = !!node.data.nonRecipePaused && !!node.data.machineItemId?.startsWith("gregtech:");
             const { data } = advanceSharedRecipe(node.data, (runtime) => ({
-              runtime: steam && steam.pressure !== "pump" && !runtime?.recipe.metadata?.steamFuelPerTick
+              runtime: (stopping && !runtime?.processing) ||
+                (steam && steam.pressure !== "pump" && !runtime?.recipe.metadata?.steamFuelPerTick)
                 ? runtime : advanceTimed(runtime, dt, Math.random, node.data.aePatterns?.copies,
-                  !!node.data.sharedRecipes || staged.has(node.id), node.data.liquidAirHatch, staged.get(node.id)?.canFinish),
+                  stopping || !!node.data.sharedRecipes || staged.has(node.id), node.data.liquidAirHatch, staged.get(node.id)?.canFinish),
             }));
             if (data === node.data) return node;
             mined = true;

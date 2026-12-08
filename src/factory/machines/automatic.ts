@@ -303,8 +303,9 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
   eligible: (runtime: MachineRecipeState) => boolean, parallel: (runtime: MachineRecipeState) => number) {
   const state = data.automatic;
   const itemId = data.machineItemId;
-  if (!state || !itemId || data.aePatterns?.mode === "ae" || data.nonRecipePaused || data.powerShutdown) return;
   const active = data.machineRecipe?.processing ? data.machineRecipe : undefined;
+  if (!state || !itemId || data.aePatterns?.mode === "ae" || data.powerShutdown ||
+      (data.nonRecipePaused && !(active && itemId.startsWith("gregtech:")))) return;
   const recipes = active ? [active.recipe] : lookup(itemId, state, data.virtualCircuit);
   if (!recipes?.length) return;
   let chosen: { runtime: MachineRecipeState; allocations: Allocation[] } | undefined;

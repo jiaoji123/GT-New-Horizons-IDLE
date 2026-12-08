@@ -571,7 +571,9 @@ export function stepEnergy(
       if (
         node.type !== "machine" ||
         node.data.aePatterns?.mode === "ae" ||
-        node.data.nonRecipePaused || node.data.powerShutdown ||
+        node.data.powerShutdown ||
+        (node.data.nonRecipePaused && (!node.data.machineItemId?.startsWith("gregtech:") ||
+          (!node.data.machineRecipe?.processing && !node.data.sharedRecipes?.extra.some((state) => state.processing)))) ||
         finishedAutomatic.has(id) || !isElectricMachine(node.data.machineItemId)
       )
         continue;
@@ -603,7 +605,7 @@ export function stepEnergy(
           const destinationFits = inGroup ? (batch: MachineRecipeState) =>
             (!checks || checks(batch)) && sharedOutputsFit(id, batch, topology, byId) : checks;
           const step = advanceSharedRecipe(node.data, (runtime) => {
-            if (runtime && !runtime.processing && !spatialRecipeFits(node.data, runtime.recipe))
+            if (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe)))
               return { runtime, energy: available };
             const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
             const result = advanceElectric(loan?.runtime ?? runtime, supply, Math.random, node.data.machineItemId,

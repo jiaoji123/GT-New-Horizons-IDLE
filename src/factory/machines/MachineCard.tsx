@@ -308,6 +308,10 @@ const ProductionCard = memo(function ProductionCard({
   const copies = data.aePatterns?.copies ?? 1;
   const runtime = aeMode ? undefined : data.machineRecipe;
   const activeRuntime = data.sharedRecipes?.extra.find((state) => state.processing) ?? runtime;
+  const finishesCurrentBatch = data.machineItemId?.startsWith("gregtech:") === true;
+  const pausedStatus = data.nonRecipePaused
+    ? finishesCurrentBatch && activeRuntime?.processing ? "完成当前批次后关闭" : "已关闭"
+    : undefined;
   const [patternsOpen, setPatternsOpen] = useState(false);
   const [installMessage, setInstallMessage] = useState("");
   const nonRecipe = data.nonRecipe;
@@ -408,10 +412,7 @@ const ProductionCard = memo(function ProductionCard({
     const itemId = node.data.machineItemId ?? DEFAULT_MACHINE_ITEM;
     const installingInterface = held.resource.id === ME_INTERFACE_ID;
     if (!installingInterface && held.resource.id !== itemId) return;
-    if (!installingInterface && requiresConstruction(itemId, profile.structureArt)) {
-      setInstallMessage("多方块主方块需要单独搭建");
-      return;
-    }
+    if (!installingInterface && requiresConstruction(itemId, profile.structureArt)) return;
     event.preventDefault();
     event.stopPropagation();
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
@@ -986,7 +987,7 @@ const ProductionCard = memo(function ProductionCard({
               </span>
             </div>
             <span className="furnace-status">
-              {data.powerShutdown ? "电量不足，已关机" : data.nonRecipePaused ? "已关闭" : automaticAwaitingOutput(data) ? "输出缓存已满" : electricStatus(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)}
+              {data.powerShutdown ? "电量不足，已关机" : pausedStatus ?? (automaticAwaitingOutput(data) ? "输出缓存已满" : electricStatus(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch))}
             </span>
           </div>
         )}
@@ -996,7 +997,7 @@ const ProductionCard = memo(function ProductionCard({
             {requiredHeat !== undefined && <span>最低炉温 {requiredHeat.toLocaleString()} K</span>}
           </div>
         )}
-        {aeMode && <MachineAEProgress id={id} availableHeat={availableHeat} tier={energy.tier} paused={data.nonRecipePaused} shutdown={data.powerShutdown} />}
+        {aeMode && <MachineAEProgress id={id} availableHeat={availableHeat} tier={energy.tier} paused={data.nonRecipePaused} shutdown={data.powerShutdown} finishOnPause={finishesCurrentBatch} />}
         {installMessage && <small role="status">{installMessage}</small>}
         {timedMachine && (
           <div className="furnace-work nodrag nopan nowheel">
@@ -1019,7 +1020,7 @@ const ProductionCard = memo(function ProductionCard({
                 {((activeRuntime?.recipe.durationTicks ?? 0) / 20).toFixed(1)} 秒
               </span>
             </div>
-            <span className="furnace-status">{automaticAwaitingOutput(data) ? "输出缓存已满" : timedStatus(activeRuntime, data.liquidAirHatch)}</span>
+            <span className="furnace-status">{(finishesCurrentBatch ? pausedStatus : undefined) ?? (automaticAwaitingOutput(data) ? "输出缓存已满" : timedStatus(activeRuntime, data.liquidAirHatch))}</span>
             <span className="furnace-burn">按配方时间 · 不耗电</span>
           </div>
         )}

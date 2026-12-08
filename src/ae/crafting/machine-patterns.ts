@@ -257,7 +257,8 @@ export function advanceElectricAssembly(
   ready: number,
   seconds: number,
 ) {
-  if (initial.data.nonRecipePaused || initial.data.powerShutdown) return { node: initial, step };
+  if (initial.data.powerShutdown || (initial.data.nonRecipePaused &&
+      !(initial.data.machineItemId?.startsWith("gregtech:") && step.feed?.running))) return { node: initial, step };
   const work = step.machine;
   const feed = step.feed;
   if (!work || !feed || machineHeatShortage(initial, work)) return { node: initial, step };
@@ -270,6 +271,7 @@ export function advanceElectricAssembly(
   for (let i = 0; i < 21 && seconds > 1e-9 && remaining; i++) {
     const energy = productionEnergy(node.data);
     if (!running) {
+      if (node.data.nonRecipePaused) break;
       const recipe = node.data.aePatterns?.slots.find(recipe => recipe?.id === work.recipeId) ?? node.data.machineRecipe?.recipe;
       const original = recipe ? originalMachineRun(recipe, energy, node.data.machineItemId, node.data.blastCoilId) : undefined;
       if (original && original.report.state !== "ok") break;

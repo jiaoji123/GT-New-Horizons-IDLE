@@ -19,7 +19,7 @@ import { replaceMachinePattern } from "./machine-patterns";
 import { MachinePatternSlots } from "./MachinePatternSlots";
 import "../ui/ae.css";
 
-export function MachineAEProgress({ id, availableHeat, tier, paused, shutdown }: { id: string; availableHeat?: number; tier: number; paused?: boolean; shutdown?: boolean }) {
+export function MachineAEProgress({ id, availableHeat, tier, paused, shutdown, finishOnPause }: { id: string; availableHeat?: number; tier: number; paused?: boolean; shutdown?: boolean; finishOnPause?: boolean }) {
   const { powerUnit } = useBoardDisplay();
   const nodes = useContext(WorldNodes);
   const step = (() => {
@@ -57,7 +57,7 @@ export function MachineAEProgress({ id, availableHeat, tier, paused, shutdown }:
           {step.elapsed.toFixed(1)} / {seconds.toFixed(1)} 秒
         </span>
       </div>
-      {(paused || shutdown) && <span>{shutdown ? "电量不足，已关机" : "已关闭"}</span>}
+      {(paused || shutdown) && <span>{shutdown ? "电量不足，已关机" : finishOnPause && step.feed?.running ? "完成当前批次后关闭" : "已关闭"}</span>}
       <span>
         {resourceLabel(step.output.resource)} · 并行 {step.feed?.running ?? 0}
       </span>
