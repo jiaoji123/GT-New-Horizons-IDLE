@@ -1,5 +1,5 @@
 import { Crosshair, Eye, EyeOff, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChromeMenu } from "../../items/chrome/ChromeMenu";
 import type { IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
@@ -123,8 +123,8 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
   ctx.stroke();
 }
 
-export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMiners, onChunkClick, onTeleport }: {
-  world: Expedition; selected: Chunk; focus?: Chunk; onSelect: (chunk: Chunk) => void;
+export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMiners, onChunkClick, onTeleport, chunkInfo }: {
+  world: Expedition; selected: Chunk; chunkInfo: ReactNode; focus?: Chunk; onSelect: (chunk: Chunk) => void;
   miners?: readonly MapMiner[]; onChunkClick?: (chunk: Chunk) => boolean; onTeleport: (chunk: Chunk) => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -280,6 +280,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
         }
       }}
     />
+    {chunkInfo}
     {menu && <ChromeMenu anchor={{ left: menu.x, top: menu.y, bottom: menu.y }}
       label="区块菜单" zIndex={60} onClose={() => setMenu(undefined)}
       entries={[{ label: "传送", onSelect: () => onTeleport(menu.chunk) }]} />}

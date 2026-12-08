@@ -658,6 +658,13 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         </GameMenu>
         <div className="expedition-layout">
           <ExpeditionMap key={worldRevision} world={world} selected={selected} focus={mapFocus} onSelect={setSelected} miners={miners}
+            chunkInfo={
+            <div className="expedition-location">
+              <h2>区块 {selected.x}, {selected.z}</h2>
+              <p>{biome?.name ?? "未探索"}{here ? " · 角色所在" : ""}</p>
+              {biome && <p>温度 {biomeTemperature(biome.climate.temperature)} ℃ · 湿度 {biomeHumidity(biome.climate.rainfall)}%</p>}
+            </div>
+            }
             onTeleport={travelAndFocus}
             onChunkClick={(chunk) => {
               if (!miningDevice(getInventory().held?.resource)) return false;
@@ -665,12 +672,6 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
               return true;
             }} />
           <aside className="expedition-details">
-            <div className="expedition-location">
-              <h2>区块 {selected.x}, {selected.z}</h2>
-              <p>{biome?.name ?? "未探索"}{here ? " · 角色所在" : ""}</p>
-              {biome && <p>温度 {biomeTemperature(biome.climate.temperature)} ℃ · 湿度 {biomeHumidity(biome.climate.rainfall)}%</p>}
-              {!here && <button type="button" onClick={() => travel(selected)}>前往区块</button>}
-            </div>
             <div className="expedition-tabs" role="tablist" aria-label="探索详情"
               onKeyDown={(event) => {
                 const current = detailTabs.findIndex(([key]) => key === detailTab);
