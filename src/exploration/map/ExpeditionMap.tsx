@@ -1,5 +1,6 @@
 import { Crosshair, Eye, EyeOff, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ChromeMenu } from "../../items/chrome/ChromeMenu";
 import type { IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import { chunkMonsters } from "../combat/combat";
@@ -122,13 +123,16 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
   ctx.stroke();
 }
 
-export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMiners, onChunkClick }: {
+export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMiners, onChunkClick, onTeleport }: {
   world: Expedition; selected: Chunk; focus?: Chunk; onSelect: (chunk: Chunk) => void;
-  miners?: readonly MapMiner[]; onChunkClick?: (chunk: Chunk) => void;
+  miners?: readonly MapMiner[]; onChunkClick?: (chunk: Chunk) => boolean; onTeleport: (chunk: Chunk) => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | undefined>(undefined);
+  const lastClick = useRef<Chunk | undefined>(undefined);
+  const doubleClick = useRef<Chunk | undefined>(undefined);
+  const [menu, setMenu] = useState<{ chunk: Chunk; x: number; y: number }>();
   const cache = useRef<{ seed: number; reveal: RevealIndex; colors: Map<string, string>; threats: ThreatCache } | undefined>(undefined);
   const [showMiners, setShowMiners] = useState(true);
   const oreMarkers = useMemo(() => oreFinderMarkers(world), [world]);
@@ -154,6 +158,14 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
     if (focus) setView((current) => ({ ...current, ...focus }));
   }, [focus]);
 
+  function chunkAt(element: HTMLCanvasElement, x: number, y: number) {
+    const rect = element.getBoundingClientRect();
+    return {
+      x: Math.floor(view.x + .5 + (x - rect.left - rect.width / 2) / view.step),
+      z: Math.floor(view.z + .5 + (y - rect.top - rect.height / 2) / view.step),
+    };
+  }
+
   function zoom(factor: number, dx = 0, dz = 0) {
     setView((current) => {
       const step = Math.max(12, Math.min(112, current.step * factor));
@@ -176,6 +188,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
     const wheel = (event: WheelEvent) => {
       if (!event.deltaY) return;
       event.preventDefault();
+      setMenu(undefined);
       const rect = element.getBoundingClientRect();
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1);
       zoom(Math.exp(-Math.max(-160, Math.min(160, delta)) * .002),
@@ -208,6 +221,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
       onPointerDown={(event) => {
         if (event.button !== 0 && event.button !== 1) return;
         if (event.button === 1) event.preventDefault();
+        doubleClick.current = undefined;
         drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
         event.currentTarget.setPointerCapture(event.pointerId);
       }}
@@ -217,6 +231,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
         const dx = event.clientX - active.x, dz = event.clientY - active.y;
         if (!active.moved && Math.hypot(dx, dz) < 5) return;
         active.moved = true;
+        lastClick.current = undefined;
         active.x = event.clientX;
         active.y = event.clientY;
         setView((current) => ({ ...current, x: limit(current.x - dx / current.step), z: limit(current.z - dz / current.step) }));
@@ -225,14 +240,30 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
         const active = drag.current;
         drag.current = undefined;
         if (!active || active.id !== event.pointerId || active.moved || event.button !== 0) return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        const chunk = {
-          x: Math.floor(view.x + .5 + (event.clientX - rect.left - rect.width / 2) / view.step),
-          z: Math.floor(view.z + .5 + (event.clientY - rect.top - rect.height / 2) / view.step),
-        };
-        if (validChunk(chunk)) { onSelect(chunk); onChunkClick?.(chunk); }
+        const chunk = chunkAt(event.currentTarget, event.clientX, event.clientY);
+        if (!validChunk(chunk)) { lastClick.current = undefined; return; }
+        onSelect(chunk);
+        if (onChunkClick?.(chunk)) { lastClick.current = undefined; return; }
+        const previous = lastClick.current;
+        if (previous && previous.x === chunk.x && previous.z === chunk.z) doubleClick.current = chunk;
+        lastClick.current = chunk;
       }}
-      onPointerCancel={() => { drag.current = undefined; }}
+      onDoubleClick={(event) => {
+        const chunk = doubleClick.current;
+        doubleClick.current = undefined;
+        lastClick.current = undefined;
+        if (event.button === 0 && chunk) onTeleport(chunk);
+      }}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        lastClick.current = undefined;
+        const chunk = chunkAt(event.currentTarget, event.clientX, event.clientY);
+        if (!validChunk(chunk)) { setMenu(undefined); return; }
+        onSelect(chunk);
+        setMenu({ chunk, x: event.clientX, y: event.clientY });
+      }}
+      onPointerCancel={() => { drag.current = undefined; lastClick.current = undefined; }}
       onLostPointerCapture={() => { drag.current = undefined; }}
       onKeyDown={(event) => {
         const offsets: Record<string, Chunk> = {
@@ -249,6 +280,9 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
         }
       }}
     />
+    {menu && <ChromeMenu anchor={{ left: menu.x, top: menu.y, bottom: menu.y }}
+      label="区块菜单" zIndex={60} onClose={() => setMenu(undefined)}
+      entries={[{ label: "传送", onSelect: () => onTeleport(menu.chunk) }]} />}
     <div className="expedition-map-controls">
       <button type="button" aria-label="定位角色" title="定位角色"
         onClick={() => { setView((current) => ({ ...current, ...world.position })); onSelect(world.position); }}>

@@ -251,14 +251,15 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     return true;
   }
 
+  function travelAndFocus(chunk: Chunk) {
+    if (!travel(chunk)) return;
+    setSelected(chunk);
+    setMapFocus(chunk);
+  }
+
   function moveCharacter(offset: Chunk) {
     const position = getInventory().expedition?.position;
-    if (!position) return;
-    const next = { x: position.x + offset.x, z: position.z + offset.z };
-    if (travel(next)) {
-      setSelected(next);
-      setMapFocus(next);
-    }
+    if (position) travelAndFocus({ x: position.x + offset.x, z: position.z + offset.z });
   }
 
   function equip(slot: EquipmentSlot, source: EquipmentSource) {
@@ -657,7 +658,12 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         </GameMenu>
         <div className="expedition-layout">
           <ExpeditionMap key={worldRevision} world={world} selected={selected} focus={mapFocus} onSelect={setSelected} miners={miners}
-            onChunkClick={(chunk) => { if (miningDevice(getInventory().held?.resource)) placeMining(chunk, true); }} />
+            onTeleport={travelAndFocus}
+            onChunkClick={(chunk) => {
+              if (!miningDevice(getInventory().held?.resource)) return false;
+              placeMining(chunk, true);
+              return true;
+            }} />
           <aside className="expedition-details">
             <div className="expedition-location">
               <h2>区块 {selected.x}, {selected.z}</h2>
