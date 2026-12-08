@@ -87,7 +87,7 @@ import { bumpWorldRevision } from "../../saves/world-revision";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
-import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
+import { hasUnmovedSharedFluid, preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
 import { hatchTopology } from "../machines/construction/hatch-topology";
 import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
@@ -2151,11 +2151,15 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 }
                 const inventory = getInventory();
                 const retainedStock = retainSharedMachineBuffers(nodes, affected);
+                if (hasUnmovedSharedFluid(retainedStock, affected)) {
+                  setBoardNotice("请先取出无法移交的共用仓流体，再拆除机器");
+                  return false;
+                }
                 const updatedStock = new Map(retainedStock.filter((node, index) => node !== nodes[index]).map((node) => [node.id, node]));
                 const cardsRefund = refundRemovedCards(retainedStock.filter((node) => affected.has(node.id)), inventory, retainedStock);
                 const selectedWires = new Set(deletingEdges.filter((edge) => edge.selected ||
                   (!affected.has(edge.source) && !affected.has(edge.target))).map((edge) => edge.id));
-                const preservedWires = preserveSharedHatchWires(nodes, edges, affected, selectedWires);
+                const preservedWires = preserveSharedHatchWires(nodes, edges, affected, selectedWires, retainedStock);
                 const removedWires = edges.filter((edge) => !preservedWires.has(edge.id) &&
                   (selectedWires.has(edge.id) || affected.has(edge.source) || affected.has(edge.target)));
                 const refund = typeof cardsRefund === "string" ? cardsRefund : refundRemovedWirePipes(removedWires, cardsRefund);

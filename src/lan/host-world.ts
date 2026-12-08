@@ -51,7 +51,7 @@ import { takeStencil } from "../recipes/tinkers/tinkers-stations";
 import { takeAssembly } from "../recipes/tinkers/assembly";
 import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, isManualWorkbench, machineProfile, recipeFitsMachine } from "../factory/machines/machine-recipes";
 import { requiresConstruction } from "../factory/machines/construction/construction";
-import { preserveSharedHatchWires, retainSharedMachineBuffers, sharedInputEditFits } from "../factory/machines/construction/hatch-runtime";
+import { hasUnmovedSharedFluid, preserveSharedHatchWires, retainSharedMachineBuffers, sharedInputEditFits } from "../factory/machines/construction/hatch-runtime";
 import { applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
 import { buildMachine, swapMachinePart } from "../factory/machines/construction/construction-actions";
 import { loadItemResource } from "../factory/machines/useMachinePicture";
@@ -381,11 +381,12 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (command.wireIds !== undefined && (!Array.isArray(command.wireIds) ||
           command.wireIds.length > board.edges.length || command.wireIds.some((id) => typeof id !== "string"))) break;
       const selectedWires = new Set(command.wireIds);
-      const preservedWires = preserveSharedHatchWires(board.nodes, board.edges, ids, selectedWires);
+      const retainedStock = retainSharedMachineBuffers(board.nodes, ids);
+      if (hasUnmovedSharedFluid(retainedStock, ids)) throw new Error("请先取出无法移交的共用仓流体，再拆除机器");
+      const preservedWires = preserveSharedHatchWires(board.nodes, board.edges, ids, selectedWires, retainedStock);
       const removedWires = board.edges.filter((wire) => !preservedWires.has(wire.id) &&
         (selectedWires.has(wire.id) || ids.has(wire.source) || ids.has(wire.target)));
       const removedWireIds = new Set(removedWires.map((wire) => wire.id));
-      const retainedStock = retainSharedMachineBuffers(board.nodes, ids);
       const cardsRefund = refundRemovedCards(retainedStock.filter((node) => ids.has(node.id)), bag, retainedStock);
       if (typeof cardsRefund === "string") throw new Error(cardsRefund);
       const refund = refundRemovedWirePipes(removedWires, cardsRefund);
