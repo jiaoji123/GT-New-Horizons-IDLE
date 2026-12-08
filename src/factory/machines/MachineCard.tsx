@@ -1,3 +1,4 @@
+import { sharedHatchLabels } from "./construction/shared-hatches";
 import { installedEnergyPorts } from "./construction/hatch-topology";
 import { WorldHatchTopology } from "../board/world-nodes";
 import { hatchEnergyView, independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputEditFits } from "./construction/hatch-runtime";
@@ -124,6 +125,7 @@ export type MachineNode = Node<
     paidParts?: MachinePayments;
     machineRecipe?: MachineRecipeState;
     automatic?: AutomaticMachine;
+    hatchContents?: Record<string, Record<string, number>>;
     uniqueItemInputs?: boolean;
     virtualCircuit?: number;
     sharedRecipes?: SharedRecipes;
@@ -262,6 +264,19 @@ const ProductionCard = memo(function ProductionCard({
     .filter(({ key }) => !hatchEnergy?.common.some((port) => port.key === key));
   const energyPortLayout = JSON.stringify([hiddenEnergyPorts.map(({ key }) => key), hatchEnergy?.common.map(({ key }) => key)]);
 
+  const materialPorts = hatchLayout?.byMachine.get(id)?.filter((hatch) => hatch.materialPort) ?? [];
+  const materialPortLayout = JSON.stringify(materialPorts.map((hatch) => [hatch.materialPort, hatch.members[0]?.id]));
+  const materialHatches = (side: "input" | "output") => aeMode ? null : materialPorts
+    .filter(({ kind }) => kind.endsWith(side === "input" ? "Input" : "Output"))
+    .map(({ materialPort, kind, members }) => {
+      const key = materialPort!;
+      const owner = members[0]?.id === id;
+      return <div key={key} className={owner ? "cc-row machine-recipe-picker nodrag" : "machine-hidden-shared-slot"}
+        data-side={side} data-port="" title={members.length > 1 ? `共用${sharedHatchLabels[kind]}` : sharedHatchLabels[kind]}>
+        {owner && <span>{members.length > 1 ? "共用" : "独立"}{sharedHatchLabels[kind]}</span>}
+        <PortHandle side={side} id={portId(side, key)} />
+      </div>;
+    });
   const ownsVisibleHatch = (side: "inputs" | "outputs", kind: string, resourceId?: string) => {
     if (!hatchLayout || !groupRow) return true;
     const role = materialHatchKind(side, kind);
@@ -327,6 +342,7 @@ const ProductionCard = memo(function ProductionCard({
     updateInternals(id);
   }, [
     id,
+    materialPortLayout,
     energyPortLayout,
     runtime?.recipe.id,
     data.sharedRecipes?.extra.length,
@@ -1073,6 +1089,7 @@ const ProductionCard = memo(function ProductionCard({
         </div>
       ) : (<>
         <div className="cc-rail" data-side="input">
+          {materialHatches("input")}
           {automatic ? automaticRows("inputs") : sourceModel ? sourceSlots("inputs") : runtime ? (
             <div className="machine-buffer-rows nodrag">{!furnace.autoRecipe && slots("inputs")}</div>
           ) : nonRecipe || aeMode || furnace.autoRecipe ? null : (
@@ -1128,6 +1145,7 @@ const ProductionCard = memo(function ProductionCard({
               <PortHandle side="output" id={portId("output", ENERGY_SLOT)} />
             </div>
           )}
+          {materialHatches("output")}
           {automatic ? automaticRows("outputs") : runtime ? (
             <div className="machine-buffer-rows nodrag">{slots("outputs")}</div>
           ) : furnaceMachine && !aeMode ? (

@@ -1,6 +1,6 @@
 import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
 import { ENERGY_HATCH_PORT_PREFIX, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
-import { sharedAutomaticInputs, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
+import { sharedAutomaticInputs, sharedDebugChargeRoom, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
 import { spatialRecipeFits } from "../machines/construction/spatial";
 import { machineInputAmount } from "../machines/machine-recipes";
 import { captureProduction } from "../overview/production-meter";
@@ -313,15 +313,16 @@ export function stepEnergy(
       }
       // Supply the local buffer before resolving cables so connected generators keep their EU.
       directTargets?.add(node.id);
-      if (input.stored >= input.capacity) continue;
+      const room = sharedDebugChargeRoom(node.id, topology, byId, input.capacity - input.stored);
+      if (room <= 0) continue;
       const deviceKind = powerDeviceKind(node.data.machineItemId);
       const device = node.data.powerDevice ??
         (deviceKind ? defaultPowerDevice(node.data.machineItemId!) : undefined);
       byId.set(node.id, {
         ...node,
         data: device
-          ? { ...node.data, powerDevice: { ...device, stored: input.capacity } }
-          : { ...node.data, energy: { ...productionEnergy(node.data), stored: input.capacity } },
+          ? { ...node.data, powerDevice: { ...device, stored: input.stored + room } }
+          : { ...node.data, energy: { ...productionEnergy(node.data), stored: input.stored + room } },
       });
       changed = true;
     }

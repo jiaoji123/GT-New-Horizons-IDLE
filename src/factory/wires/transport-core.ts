@@ -1,5 +1,5 @@
-import { hatchTopology } from "../machines/construction/hatch-topology";
-import { independentHatchCount, materialHatchKind, reachableSharedOutputs, sharedInputRoom } from "../machines/construction/hatch-runtime";
+import { hatchTopology, MATERIAL_HATCH_PORT_PREFIX } from "../machines/construction/hatch-topology";
+import { debitMaterialHatch, depositMaterialHatch, independentHatchCount, materialHatchKind, materialHatchOutputs, persistMaterialHatches, reachableSharedOutputs, sharedInputRoom } from "../machines/construction/hatch-runtime";
 import { recipeVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { repeatsMachineInput } from "../machines/machine-transfer";
@@ -77,8 +77,9 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const itemPort = target && farmItemPort(target.key);
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
-    (to.type === "trash" || (target?.unassignedDrawer ? target.resource.kind === resource.kind : matches(target!.resource, resource))) &&
-    (to.type !== "machine" || !target || !repeatsMachineInput(to.data, target.key, resource)) &&
+    (to.type === "trash" || (target?.unassignedDrawer || target?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX)
+      ? target.resource.kind === resource.kind : matches(target!.resource, resource))) &&
+    (to.type !== "machine" || !target || target.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) || !repeatsMachineInput(to.data, target.key, resource)) &&
     (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource, to.data.uniqueItemInputs) > 0) &&
     (to.type !== "machine" || !smelteryKind(to.data.machineItemId) || !!target && smelteryInputRoom(to, target.key, resource) > 0) &&
     (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
@@ -522,11 +523,25 @@ export function createTransportStepper(request = fetch) {
         let from = byId.get(edge.source)!;
         const to = byId.get(edge.target)!;
         const targetPort = readPort(to, edge.targetHandle);
+        const scopedTarget = targetPort?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) ? targetPort : undefined;
         let source = transportSource(from, edge.sourceHandle, to, targetPort);
         const originalPort = readPort(from, edge.sourceHandle);
         const kind = originalPort && materialHatchKind("outputs", originalPort.resource.kind);
         let sharedAvailable = Infinity;
-        if (originalPort && (kind === "itemOutput" || kind === "fluidOutput") &&
+        const scopedSource = originalPort?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) ? originalPort : undefined;
+        if (scopedSource) {
+          source = undefined;
+          for (const { owner, key, count } of materialHatchOutputs(from.id, scopedSource.key, sharedHatches, byId)) {
+            if (owner.id === to.id || typeof key !== "string") continue;
+            const candidate = transportSource(owner, portId("output", key), to, targetPort);
+            if (!candidate || (scopedTarget &&
+                !depositMaterialHatch(to.id, scopedTarget.key, candidate.resource, 1, sharedHatches, byId, owner.id))) continue;
+            source = candidate;
+            from = owner;
+            sharedAvailable = count;
+            break;
+          }
+        } else if (originalPort && (kind === "itemOutput" || kind === "fluidOutput") &&
             (!source || !availableFrom(from, source)) && !independentHatchCount(sharedHatches, from.id, kind)) {
           for (const { owner, key, count } of reachableSharedOutputs(from.id, kind, sharedHatches, byId)) {
             if (owner.id === to.id) continue;
@@ -543,6 +558,27 @@ export function createTransportStepper(request = fetch) {
           credit.delete(edge.id);
           continue;
         }
+        const outlet = source;
+        const debit = (count: number) => {
+          const updated = takeFrom(from, outlet, count);
+          return updated && scopedSource
+            ? debitMaterialHatch(updated, outlet.key, outlet.resource, scopedSource.key, count) : updated;
+        };
+        if (scopedTarget) {
+          const budget = (credit.get(edge.id) ?? 0) + edge.data.rate * dt;
+          const count = Math.min(Math.floor(budget + 1e-9), sharedAvailable, availableFrom(from, source));
+          credit.set(edge.id, Math.max(0, budget - Math.floor(budget)));
+          if (count <= 0) continue;
+          const deposit = depositMaterialHatch(to.id, scopedTarget.key, source.resource, count, sharedHatches, byId, from.id);
+          if (!deposit) continue;
+          const upstream = debit(deposit.count);
+          if (!upstream) continue;
+          claimOutput();
+          byId.set(upstream.id, upstream);
+          byId.set(deposit.node.id, deposit.node);
+          changed = true;
+          continue;
+        }
         const target = targetPort ?? source;
         if (to.type === "machine" && to.data.automatic && automaticInputKind(target.key)) {
           claimOutput();
@@ -552,9 +588,9 @@ export function createTransportStepper(request = fetch) {
               automaticRoom(to.data.automatic, source.resource, to.data.uniqueItemInputs))));
           credit.set(edge.id, Math.max(0, budget - Math.floor(budget)));
           if (count <= 0) continue;
-          const debit = takeFrom(from, source, count);
-          if (!debit) continue;
-          byId.set(from.id, debit);
+          const upstream = debit(count);
+          if (!upstream) continue;
+          byId.set(from.id, upstream);
           byId.set(to.id, { ...to, data: { ...to.data, automatic: depositAutomatic(to.data.automatic, source.resource, count, to.data.uniqueItemInputs) } });
           changed = true;
           continue;
@@ -566,9 +602,9 @@ export function createTransportStepper(request = fetch) {
             smelteryInputRoom(to, target.key, source.resource)));
           credit.set(edge.id, budget - Math.floor(budget));
           if (count <= 0) continue;
-          const debit = takeFrom(from, source, count);
-          if (!debit) continue;
-          byId.set(from.id, debit);
+          const upstream = debit(count);
+          if (!upstream) continue;
+          byId.set(from.id, upstream);
           byId.set(to.id, depositSmeltery(to, target.key, source.resource, count));
           changed = true;
           continue;
@@ -676,7 +712,7 @@ export function createTransportStepper(request = fetch) {
         credit.set(edge.id, Math.min(1, Math.max(0, budget - count)));
         if (!count) continue;
         if (from.type === "chest")
-          byId.set(from.id, takeFrom(from, source, count)!);
+          byId.set(from.id, debit(count)!);
         else if (from.type === "vein")
           byId.set(from.id, {
             ...from,
@@ -715,11 +751,11 @@ export function createTransportStepper(request = fetch) {
         else if (from.type === "tank" || from.type === "buffer")
           byId.set(from.id, { ...from, data: { ...from.data, count: from.data.debugUnlimited ? from.data.count : available - count } });
         else if (from.type === "plant") {
-          const taken = takeFrom(from, source, count);
+          const taken = debit(count);
           if (taken) byId.set(from.id, taken);
         }
         else if (from.type === "factoryLink") {
-          const taken = takeFrom(from, source, count);
+          const taken = debit(count);
           if (!taken) continue;
           byId.set(from.id, taken);
         } else if (from.type === "machine" && from.data.powerDevice?.kind === "generator")
@@ -742,7 +778,7 @@ export function createTransportStepper(request = fetch) {
             },
           });
         else {
-          const taken = takeFrom(from, source, count);
+          const taken = debit(count);
           if (!taken) continue;
           byId.set(from.id, taken);
         }
@@ -870,6 +906,7 @@ export function createTransportStepper(request = fetch) {
         });
         changed = true;
       }
+      if (changed) persistMaterialHatches(sharedHatches, byId);
       turn++;
       const result = changed
         ? world.nodes.map((node) => byId.get(node.id) ?? localChanges.get(node.id) ?? node)

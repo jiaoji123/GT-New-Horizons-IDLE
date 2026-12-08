@@ -7,12 +7,14 @@ import { carryRuleStructure } from "../../energy/machine-rules";
 import type { BoardNode } from "../../board/node-types";
 import type { MachineNode } from "../MachineCard";
 import { machineOutputCapacity, machinePorts, machineSlotKey, type MachineRecipeState } from "../machine-recipes";
+import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../virtual-circuit";
+import { repeatsMachineInput } from "../machine-transfer";
 import { machineInputCapacity } from "../liquid-air-hatch";
 import { matches, portId, readPort, wireStillFits, type Wire } from "../../wires/model";
 import { productionEnergy, energyHatchTier } from "../../energy/production-power";
 import { energyCapacity, VOLTAGES, type EnergyState } from "../../energy/model";
 import type { IndexedResource } from "../../../items/types";
-import { ENERGY_HATCH_PORT_PREFIX, hatchTopology, installedEnergyPorts, type HatchTopology, type SpatialHatch } from "./hatch-topology";
+import { ENERGY_HATCH_PORT_PREFIX, hatchTopology, installedEnergyPorts, MATERIAL_HATCH_PORT_PREFIX, type HatchTopology, type SpatialHatch } from "./hatch-topology";
 import type { HatchKind } from "./shared-hatches";
 
 export const materialHatchKind = (side: "inputs" | "outputs", kind: string): HatchKind | undefined =>
@@ -150,7 +152,7 @@ export function sharedRecipeInputs(node: MachineNode, runtime: MachineRecipeStat
   if (!runtime || runtime.processing) return { runtime, settle: (next: MachineRecipeState | undefined) => next };
   const inputs = { ...runtime.inputs };
   const inputItems = { ...runtime.inputItems };
-  const taken = new Map<string, Array<{ owner: string; key: string; amount: number; index?: number }>>();
+  const taken = new Map<string, Array<{ owner: string; key: string; amount: number; index?: number; port?: string; resource: IndexedResource }>>();
   const donors = sharedInputDonors(node.id, topology, nodes);
   const reserved = new Map<AutoDonor, number>();
   for (const ingredient of machinePorts(runtime.recipe.inputs)) {
@@ -169,7 +171,7 @@ export function sharedRecipeInputs(node: MachineNode, runtime: MachineRecipeStat
       const amount = Math.min(room, count - (reserved.get(donor) ?? 0));
       if (amount <= 0) continue;
       const entries = taken.get(key) ?? [];
-      entries.push({ owner: donor.owner, key: donor.key ?? "", amount, index: donor.index });
+      entries.push({ owner: donor.owner, key: donor.key ?? "", amount, index: donor.index, port: donor.port, resource });
       taken.set(key, entries);
       reserved.set(donor, (reserved.get(donor) ?? 0) + amount);
       inputs[key] = (inputs[key] ?? 0) + amount;
@@ -194,14 +196,16 @@ export function sharedRecipeInputs(node: MachineNode, runtime: MachineRecipeStat
           const peer = nodes.get(entry.owner);
           if (peer?.type !== "machine") continue;
           const amount = Math.min(remaining, entry.amount);
-          const { automatic, machineRecipe: state } = peer.data;
+          const data = entry.port ? recordMaterialPort(peer.data, "inputs", entry.index ?? entry.key,
+            entry.resource, entry.port, -amount) : peer.data;
+          const { automatic, machineRecipe: state } = data;
           if (automatic && entry.index !== undefined) {
             const inputs = automatic.inputs.slice();
             const slot = inputs[entry.index];
             const left = (slot.stack?.count ?? 0) - amount;
             inputs[entry.index] = { ...slot, stack: slot.stack && left > 0 ? { ...slot.stack, count: left } : undefined };
-            nodes.set(peer.id, { ...peer, data: { ...peer.data, automatic: { ...automatic, inputs } } });
-          } else if (state) nodes.set(peer.id, { ...peer, data: { ...peer.data, machineRecipe: {
+            nodes.set(peer.id, { ...peer, data: { ...data, automatic: { ...automatic, inputs } } });
+          } else if (state) nodes.set(peer.id, { ...peer, data: { ...data, machineRecipe: {
             ...state, inputs: { ...state.inputs, [entry.key]: (state.inputs[entry.key] ?? 0) - amount },
           } } });
           remaining -= amount;
@@ -243,24 +247,150 @@ function fitSlots(slots: Slot[], entry: Content, capacity: number) {
   return left;
 }
 
-function placement(topology: HatchTopology, kind: HatchKind, capacity: number) {
-  const occupancy = new Map<string, Slot[]>();
-  return (owner: string, content: Content, onPlaced?: (hatch: SpatialHatch, amount: number) => void) => {
-    let count = content.count;
-    const hatches = (topology.byMachine.get(owner) ?? []).filter((hatch) => hatch.kind === kind);
-    const preferred = [...hatches].sort((a, b) => a.members.length - b.members.length);
-    for (const hatch of preferred) {
-      if (count <= 0) break;
-      const slots = occupancy.get(hatch.key) ?? Array.from({ length: slotCount(hatch) }, () => ({ count: 0 }));
-      occupancy.set(hatch.key, slots);
-      const left = fitSlots(slots, { ...content, count }, capacity);
-      if (left < count) onPlaced?.(hatch, count - left);
-      count = left;
-    }
-    return count;
-  };
+type MaterialSide = "inputs" | "outputs";
+const materialEntryId = (side: MaterialSide, key: string | number, resource: IndexedResource) =>
+  JSON.stringify([side, key, resource.kind, resource.id, resource.nbt ?? ""]);
+
+function materialEntries(node: MachineNode, side: MaterialSide) {
+  return side === "inputs" ? inputEntries(node).map(({ index, key, stack }) => ({ key: index ?? key!, stack }))
+    : outputEntries(node);
 }
 
+function materialOccupancy(topology: HatchTopology, nodes: IndexedNodes, id: string, role: HatchKind) {
+  const members = topology.rows.get(id)?.members.map((member) => member.id) ?? [id];
+  const side = role.endsWith("Input") ? "inputs" : "outputs";
+  const kind = role.startsWith("item") ? "item" : "fluid";
+  const capacity = kind === "item" ? 64 : 64_000;
+  const slots = new Map<string, Slot[]>();
+  const portions: { owner: MachineNode; key: string | number; stack: Stack; port: string; count: number }[] = [];
+  const entries = members.flatMap((member) => {
+    const owner = nodes.get(member);
+    if (owner?.type !== "machine") return [];
+    const hatches = (topology.byMachine.get(member) ?? []).filter((hatch) => hatch.kind === role)
+      .sort((a, b) => a.members.length - b.members.length);
+    for (const hatch of hatches) {
+      const port = hatch.materialPort!;
+      if (!slots.has(port)) slots.set(port, Array.from({ length: slotCount(hatch) }, () => ({ count: 0 })));
+    }
+    return materialEntries(owner, side).flatMap(({ key, stack }) => stack.resource.kind === kind && stack.count > 0
+      ? [{ owner, key, stack, hatches, left: stack.count }] : []);
+  });
+  for (const pinned of [true, false]) {
+    for (const entry of entries) {
+      const attribution = entry.owner.data.hatchContents?.[materialEntryId(side, entry.key, entry.stack.resource)];
+      for (const hatch of entry.hatches) {
+        if (entry.left <= 0) break;
+        const port = hatch.materialPort!;
+        const count = pinned ? Math.min(entry.left, attribution?.[port] ?? 0) : entry.left;
+        if (count <= 0) continue;
+        const placed = count - fitSlots(slots.get(port)!, { resource: entry.stack.resource, count }, capacity);
+        if (placed <= 0) continue;
+        entry.left -= placed;
+        portions.push({ owner: entry.owner, key: entry.key, stack: entry.stack, port, count: placed });
+      }
+    }
+  }
+  function reserve(port: string, resource: IndexedResource, limit: number, commit: boolean) {
+    const current = slots.get(port);
+    return current && limit > 0 ? limit - fitSlots(commit ? current : current.map((slot) => ({ ...slot })),
+      { resource, count: limit }, capacity) : 0;
+  }
+  return { portions, overflow: entries.some(({ left }) => left > 0), reserve };
+}
+
+export function persistMaterialHatches(topology: HatchTopology, nodes: IndexedNodes) {
+  const contents = new Map<string, NonNullable<MachineNode["data"]["hatchContents"]>>();
+  const ids = [...topology.byMachine.keys()];
+  for (const id of ids) {
+    const row = topology.rows.get(id);
+    if (row && row.root !== id) continue;
+    for (const role of ["itemInput", "itemOutput", "fluidInput", "fluidOutput"] as const) {
+      const side = role.endsWith("Input") ? "inputs" : "outputs";
+      for (const { owner, key, stack, port, count } of materialOccupancy(topology, nodes, id, role).portions) {
+        const state = contents.get(owner.id) ?? {};
+        const entry = materialEntryId(side, key, stack.resource);
+        const positions = state[entry] ?? {};
+        positions[port] = (positions[port] ?? 0) + count;
+        state[entry] = positions;
+        contents.set(owner.id, state);
+      }
+    }
+  }
+  for (const id of ids) {
+    const node = nodes.get(id);
+    if (node?.type !== "machine") continue;
+    const next = contents.get(id);
+    if (JSON.stringify(next) !== JSON.stringify(node.data.hatchContents))
+      nodes.set(id, { ...node, data: { ...node.data, hatchContents: next } });
+  }
+}
+
+export function materialHatchOutputs(id: string, port: string, topology: HatchTopology, nodes: IndexedNodes) {
+  const hatch = topology.byMachine.get(id)?.find((entry) => entry.materialPort === port);
+  if (!hatch) return [];
+  return materialOccupancy(topology, nodes, id, hatch.kind).portions.filter((entry) => entry.port === port);
+}
+
+function recordMaterialPort(data: MachineNode["data"], side: MaterialSide, key: string | number,
+  resource: IndexedResource, port: string, count: number) {
+  const entry = materialEntryId(side, key, resource);
+  const before = data.hatchContents?.[entry];
+  const slots = { ...before };
+  const next = (slots[port] ?? 0) + count;
+  if (next > 0) slots[port] = next;
+  else delete slots[port];
+  const hatchContents = { ...data.hatchContents };
+  if (Object.keys(slots).length) hatchContents[entry] = slots;
+  else delete hatchContents[entry];
+  return { ...data, hatchContents };
+}
+
+export function debitMaterialHatch(node: BoardNode, key: string, resource: IndexedResource, port: string, count: number): BoardNode {
+  return node.type === "machine" && node.data.hatchContents
+    ? { ...node, data: recordMaterialPort(node.data, "outputs", key, resource, port, -count) } : node;
+}
+
+export function depositMaterialHatch(id: string, port: string, resource: IndexedResource, limit: number,
+  topology: HatchTopology, nodes: IndexedNodes, excluded: string) {
+  const hatch = topology.byMachine.get(id)?.find((entry) => entry.materialPort === port);
+  if (!hatch || !hatch.kind.endsWith("Input")) return;
+  const count = Math.floor(materialOccupancy(topology, nodes, id, hatch.kind).reserve(port, resource, limit, false));
+  if (count <= 0) return;
+  for (const { id: owner } of hatch.members) {
+    if (owner === excluded) continue;
+    const node = nodes.get(owner);
+    if (node?.type !== "machine" || node.data.aePatterns?.mode === "ae") continue;
+    const { automatic, machineRecipe } = node.data;
+    if (automatic) {
+      const moved = Math.min(count, automaticRoom(automatic, resource, node.data.uniqueItemInputs));
+      if (moved <= 0) continue;
+      const next = depositAutomatic(automatic, resource, moved, node.data.uniqueItemInputs);
+      let data = { ...node.data, automatic: next };
+      next.inputs.forEach((slot, index) => {
+        const added = (slot.stack?.count ?? 0) - (automatic.inputs[index].stack?.count ?? 0);
+        if (added > 0) data = { ...recordMaterialPort(data, "inputs", index, resource, port, added), automatic: next };
+      });
+      return { node: { ...node, data }, count: moved };
+    }
+    if (!machineRecipe) continue;
+    const circuit = recipeVirtualCircuit(node.data.machineItemId ?? "", machineRecipe.recipe, node.data.virtualCircuit);
+    for (const slot of machinePorts(machineRecipe.recipe.inputs)) {
+      if (suppliesVirtualCircuit(circuit, slot)) continue;
+      const key = machineSlotKey(slot);
+      if (!matches(slot, { ...resource, amount: 1 }) || repeatsMachineInput(node.data, key, resource)) continue;
+      const present = machineRecipe.inputs[key] ?? 0;
+      const actual = machineRecipe.inputItems?.[key] ?? slot;
+      if (present && (actual.id !== resource.id || (actual.nbt ?? "") !== (resource.nbt ?? ""))) continue;
+      const moved = Math.min(count, machineInputCapacity(slot, node.data.liquidAirHatch) - present);
+      if (moved <= 0) continue;
+      return { node: { ...node, data: {
+        ...recordMaterialPort(node.data, "inputs", key, resource, port, moved),
+        machineRecipe: { ...machineRecipe, inputs: { ...machineRecipe.inputs, [key]: present + moved },
+          inputItems: resource.kind === "item" ? { ...machineRecipe.inputItems, [key]: resource } : machineRecipe.inputItems },
+      } }, count: moved };
+    }
+  }
+}
 function machineInputStocks(data: MachineNode["data"]): Content[] {
   if (data.automatic) return data.automatic.inputs.flatMap(({ stack, overflow, circuit }) =>
     stack && !overflow && !circuit ? [stack] : []);
@@ -298,15 +428,14 @@ export function sharedInputRoom(id: string, resource: IndexedResource, topology:
   const row = topology.rows.get(id);
   const kind = materialHatchKind("inputs", resource.kind);
   if (!row || !kind || !sharedHatchPeers(topology, id, kind).size || limit <= 0) return limit;
-  const capacity = kind === "itemInput" ? 64 : 64_000;
-  const place = placement(topology, kind, capacity);
-  for (const member of row.members) {
-    const current = nodes.get(member.id);
-    if (current?.type !== "machine") continue;
-    for (const entry of machineInputStocks(current.data))
-      if (entry.count > 0 && entry.resource.kind === resource.kind && place(member.id, entry) > 0) return 0;
+  const occupancy = materialOccupancy(topology, nodes, id, kind);
+  let left = limit;
+  for (const hatch of (topology.byMachine.get(id) ?? []).filter((entry) => entry.kind === kind)) {
+    const room = occupancy.reserve(hatch.materialPort!, resource, left, false);
+    left -= room;
+    if (left <= 0) break;
   }
-  return limit - place(id, { resource, count: limit });
+  return limit - left;
 }
 
 function outputEntries(node: MachineNode) {
@@ -323,24 +452,10 @@ function outputEntries(node: MachineNode) {
 
 export function reachableSharedOutputs(id: string, kind: "itemOutput" | "fluidOutput", topology: HatchTopology, nodes: IndexedNodes) {
   const accessible = new Set((topology.byMachine.get(id) ?? []).filter((hatch) =>
-    hatch.kind === kind && hatch.members.length > 1).map((hatch) => hatch.key));
-  const stocks: { owner: MachineNode; key: string; count: number }[] = [];
-  if (!accessible.size) return stocks;
-  const material = kind === "itemOutput" ? "item" : "fluid";
-  const place = placement(topology, kind, material === "item" ? 64 : 64_000);
-  for (const member of topology.rows.get(id)?.members ?? []) {
-    const owner = nodes.get(member.id);
-    if (owner?.type !== "machine") continue;
-    for (const { key, stack } of outputEntries(owner)) {
-      if (stack.resource.kind !== material) continue;
-      let share = 0;
-      place(owner.id, stack, (hatch, count) => {
-        if (owner.id !== id && accessible.has(hatch.key)) share += count;
-      });
-      if (share > 0) stocks.push({ owner, key, count: share });
-    }
-  }
-  return stocks;
+    hatch.kind === kind && hatch.members.length > 1).map((hatch) => hatch.materialPort));
+  return accessible.size ? materialOccupancy(topology, nodes, id, kind).portions.flatMap((entry) =>
+    entry.owner.id !== id && accessible.has(entry.port) && typeof entry.key === "string"
+      ? [{ owner: entry.owner, key: entry.key, count: entry.count }] : []) : [];
 }
 
 /** Check a physical output layout once per completion. Existing buffers remain owned by their original cards. */
@@ -350,22 +465,24 @@ export function sharedOutputsFit(id: string, batch: MachineRecipeState, topology
   for (const kind of ["itemOutput", "fluidOutput"] as const) {
     if (!sharedHatchPeers(topology, id, kind).size) continue;
     const material = kind === "itemOutput" ? "item" : "fluid";
-    const capacity = material === "item" ? 64 : 64_000;
-    const place = placement(topology, kind, capacity);
-    for (const member of row.members) {
-      const current = nodes.get(member.id);
-      if (current?.type !== "machine") continue;
-      for (const { stack } of outputEntries(current))
-        if (stack.resource.kind === material && place(member.id, stack) > 0) return false;
+    const occupancy = materialOccupancy(topology, nodes, id, kind);
+    if (occupancy.overflow) return false;
+    const hatches = (topology.byMachine.get(id) ?? []).filter((hatch) => hatch.kind === kind)
+      .sort((a, b) => a.members.length - b.members.length);
+    for (const resource of machinePorts(batch.recipe.outputs)) {
+      if (resource.kind !== material || resource.amount > machineOutputCapacity(batch, resource)) continue;
+      let left = resource.amount * (batch.processing?.batches ?? 1);
+      for (const hatch of hatches) {
+        left -= occupancy.reserve(hatch.materialPort!, resource, left, true);
+        if (left <= 0) break;
+      }
+      if (left > 0) return false;
     }
-    for (const resource of machinePorts(batch.recipe.outputs))
-      if (resource.kind === material && resource.amount <= machineOutputCapacity(batch, resource) &&
-          place(id, { resource, count: resource.amount * (batch.processing?.batches ?? 1) }) > 0) return false;
   }
   return true;
 }
 
-type AutoDonor = { owner: string; stack: Stack; index?: number; key?: string };
+type AutoDonor = { owner: string; stack: Stack; index?: number; key?: string; port?: string };
 
 function inputEntries(node: MachineNode): AutoDonor[] {
   if (node.data.automatic) return node.data.automatic.inputs.flatMap((slot, index) =>
@@ -385,21 +502,13 @@ function sharedInputDonors(id: string, topology: HatchTopology, nodes: IndexedNo
   const borrowed: AutoDonor[] = [];
   for (const kind of ["itemInput", "fluidInput"] as const) {
     const accessible = new Set((topology.byMachine.get(id) ?? []).filter((hatch) =>
-      hatch.kind === kind && hatch.members.length > 1).map((hatch) => hatch.key));
+      hatch.kind === kind && hatch.members.length > 1).map((hatch) => hatch.materialPort));
     if (!accessible.size) continue;
-    const material = kind === "itemInput" ? "item" : "fluid";
-    const place = placement(topology, kind, material === "item" ? 64 : 64_000);
-    for (const member of row.members) {
-      const owner = nodes.get(member.id);
-      if (owner?.type !== "machine") continue;
-      for (const entry of inputEntries(owner)) {
-        if (entry.stack.resource.kind !== material) continue;
-        let share = 0;
-        place(owner.id, entry.stack, (hatch, count) => {
-          if (owner.id !== id && accessible.has(hatch.key)) share += count;
-        });
-        if (share > 0) borrowed.push({ ...entry, stack: { ...entry.stack, count: share } });
-      }
+    for (const entry of materialOccupancy(topology, nodes, id, kind).portions) {
+      if (entry.owner.id === id || !accessible.has(entry.port)) continue;
+      borrowed.push({ owner: entry.owner.id, port: entry.port,
+        ...(typeof entry.key === "number" ? { index: entry.key } : { key: entry.key }),
+        stack: { ...entry.stack, count: entry.count } });
     }
   }
   return borrowed;
@@ -421,16 +530,18 @@ export function sharedAutomaticInputs(node: MachineNode, topology: HatchTopology
         if (count <= 0) return;
         const peer = nodes.get(entry.owner);
         if (peer?.type !== "machine") return;
-        const { automatic, machineRecipe } = peer.data;
+        const data = entry.port ? recordMaterialPort(peer.data, "inputs", entry.index ?? entry.key!,
+          entry.stack.resource, entry.port, -count) : peer.data;
+        const { automatic, machineRecipe } = data;
         if (automatic && entry.index !== undefined) {
           const inputs = automatic.inputs.slice();
           const slot = inputs[entry.index];
           const remaining = (slot.stack?.count ?? 0) - count;
           inputs[entry.index] = { ...slot, stack: slot.stack && remaining > 0 ? { ...slot.stack, count: remaining } : undefined };
-          nodes.set(peer.id, { ...peer, data: { ...peer.data, automatic: { ...automatic, inputs } } });
+          nodes.set(peer.id, { ...peer, data: { ...data, automatic: { ...automatic, inputs } } });
         } else if (machineRecipe && entry.key) {
           const key = entry.key;
-          nodes.set(peer.id, { ...peer, data: { ...peer.data, machineRecipe: {
+          nodes.set(peer.id, { ...peer, data: { ...data, machineRecipe: {
             ...machineRecipe, inputs: { ...machineRecipe.inputs, [key]: (machineRecipe.inputs[key] ?? 0) - count },
           } } });
         }
@@ -481,6 +592,11 @@ export function preserveSharedHatchWires(nodes: readonly BoardNode[], edges: Wir
     if (!removing.has(id)) return [{ id, handle }];
     const port = readPort(original.get(id), handle);
     if (!port) return [];
+    if (port.key.startsWith(MATERIAL_HATCH_PORT_PREFIX)) {
+      const hatch = topology.byMachine.get(id)?.find((entry) => entry.materialPort === port.key);
+      return (hatch?.members ?? []).flatMap((member) =>
+        removing.has(member.id) || !readPort(byId.get(member.id), handle) ? [] : [{ id: member.id, handle }]);
+    }
     if (side === "inputs" && port.key.startsWith(ENERGY_HATCH_PORT_PREFIX)) {
       const hatch = topology.byMachine.get(id)?.find((hatch) => hatch.energyPort === port.key);
       return (hatch?.members ?? []).flatMap((member) =>
@@ -531,6 +647,16 @@ export function preserveSharedHatchWires(nodes: readonly BoardNode[], edges: Wir
   return moved;
 }
 
+export function sharedDebugChargeRoom(id: string, topology: HatchTopology, nodes: IndexedNodes, fallback: number) {
+  const row = topology.rows.get(id);
+  const hatches = orderedEnergyHatches(topology, id);
+  if (!row || !hatches.some(({ members }) => members.length > 1)) return fallback;
+  const amounts = allocateHatchEnergy(topology, row.members, (member) => nodes.get(member));
+  const room = hatches.reduce((sum, hatch) =>
+    sum + Math.max(0, hatchEnergyCapacity(hatch) - (amounts.get(hatch.key)?.total ?? 0)), 0);
+  return Math.min(fallback, room);
+}
+
 export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) {
   const used = new Map<string, number>();
   return (id: string, voltage: number, port?: string) => {
@@ -575,7 +701,7 @@ export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) 
 
 function moveStockToSurvivors(
   side: "inputs" | "outputs", resource: IndexedResource, count: number,
-  role: HatchKind, peers: readonly string[], topology: HatchTopology, updated: IndexedNodes,
+  role: HatchKind, port: string, peers: readonly string[], topology: HatchTopology, updated: IndexedNodes,
 ) {
   for (const peerId of peers) {
     const peer = updated.get(peerId);
@@ -586,7 +712,12 @@ function moveStockToSurvivors(
       if (side === "inputs") {
         const moved = Math.min(count, automaticRoom(automatic, resource, peer.data.uniqueItemInputs));
         if (moved <= 0) continue;
-        data = { ...data, automatic: depositAutomatic(automatic, resource, moved, peer.data.uniqueItemInputs) };
+        const next = depositAutomatic(automatic, resource, moved, peer.data.uniqueItemInputs);
+        data = { ...data, automatic: next };
+        next.inputs.forEach((slot, index) => {
+          const added = (slot.stack?.count ?? 0) - (automatic.inputs[index].stack?.count ?? 0);
+          if (added > 0) data = recordMaterialPort(data, "inputs", index, resource, port, added);
+        });
         count -= moved;
       } else {
         const key = automaticOutputKey(resource);
@@ -598,7 +729,7 @@ function moveStockToSurvivors(
         if (!old && used >= maxSlots) continue;
         const moved = Math.min(count, (resource.kind === "item" ? 64 : 64_000) - old);
         if (moved <= 0) continue;
-        data = { ...data, automatic: { ...automatic, outputs: { ...automatic.outputs, [key]: { resource, count: old + moved } } } };
+        data = { ...recordMaterialPort(data, "outputs", key, resource, port, moved), automatic: { ...automatic, outputs: { ...automatic.outputs, [key]: { resource, count: old + moved } } } };
         count -= moved;
       }
     } else if (machineRecipe) {
@@ -614,7 +745,7 @@ function moveStockToSurvivors(
         const moved = Math.min(count, Math.max(0, limit - old));
         if (!moved) continue;
         count -= moved;
-        data = { ...data, machineRecipe: {
+        data = { ...recordMaterialPort(data, side, key, resource, port, moved), machineRecipe: {
           ...current, [side]: { ...current[side], [key]: old + moved },
           ...(side === "inputs" && resource.kind === "item" ? { inputItems: { ...current.inputItems, [key]: resource } } : {}),
         } };
@@ -627,7 +758,7 @@ function moveStockToSurvivors(
   return count;
 }
 
-type DismantleAllocation = { role: HatchKind; peers: string[]; count: number };
+type DismantleAllocation = { role: HatchKind; port: string; peers: string[]; count: number };
 
 function dismantleAllocations(topology: HatchTopology, nodes: IndexedNodes, removing: ReadonlySet<string>) {
   const allocations = new Map<string, DismantleAllocation[]>();
@@ -637,24 +768,27 @@ function dismantleAllocations(topology: HatchTopology, nodes: IndexedNodes, remo
     for (const side of ["inputs", "outputs"] as const) {
       for (const material of ["item", "fluid"] as const) {
         const role = materialHatchKind(side, material)!;
-        const place = placement(topology, role, material === "item" ? 64 : 64_000);
+        const occupancy = materialOccupancy(topology, nodes, group[0].id, role);
+        for (const entry of occupancy.portions) {
+          const { id } = entry.owner;
+          if (!removing.has(id)) continue;
+          const hatch = topology.byMachine.get(id)?.find(({ materialPort }) => materialPort === entry.port);
+          const peers = hatch?.members.filter((member) => !removing.has(member.id)).map((member) => member.id) ?? [];
+          if (!peers.length) continue;
+          const key = JSON.stringify([id, side, entry.key]);
+          const shares = allocations.get(key) ?? [];
+          shares.push({ role, port: entry.port, peers, count: entry.count });
+          allocations.set(key, shares);
+        }
         for (const member of group) {
           const node = nodes.get(member.id);
-          if (node?.type !== "machine") continue;
-          const entries = side === "inputs" ? inputEntries(node) : outputEntries(node);
-          for (const entry of entries) {
-            if (entry.stack.resource.kind !== material) continue;
-            const key = JSON.stringify([node.id, side, "index" in entry ? entry.index ?? entry.key : entry.key]);
-            const unplaced = place(node.id, entry.stack, (hatch, count) => {
-              if (!removing.has(node.id)) return;
-              const peers = hatch.members.filter(({ id }) => !removing.has(id)).map(({ id }) => id);
-              if (!peers.length) return;
-              const shares = allocations.get(key) ?? [];
-              shares.push({ role, peers, count });
-              allocations.set(key, shares);
-            });
-            if (unplaced > 0 && material === "fluid" && removing.has(node.id) &&
-                [...sharedHatchPeers(topology, node.id, role)].some((id) => !removing.has(id))) blocked = true;
+          if (material !== "fluid" || node?.type !== "machine" || !removing.has(node.id) ||
+              ![...sharedHatchPeers(topology, node.id, role)].some((id) => !removing.has(id))) continue;
+          for (const { key, stack } of materialEntries(node, side)) {
+            if (stack.resource.kind !== "fluid") continue;
+            const placed = occupancy.portions.filter((entry) => entry.owner.id === node.id && entry.key === key)
+              .reduce((sum, entry) => sum + entry.count, 0);
+            if (placed < stack.count) blocked = true;
           }
         }
       }
@@ -698,7 +832,7 @@ export function retainSharedMachineBuffers(nodes: readonly BoardNode[], removing
     function move(side: "inputs" | "outputs", key: string | number, stack: Content) {
       let count = stack.count;
       for (const share of allocations.get(JSON.stringify([id, side, key])) ?? []) {
-        const left = moveStockToSurvivors(side, stack.resource, share.count, share.role, share.peers, topology, updated);
+        const left = moveStockToSurvivors(side, stack.resource, share.count, share.role, share.port, share.peers, topology, updated);
         if (left > 0 && stack.resource.kind === "fluid") blocked = true;
         count -= share.count - left;
       }

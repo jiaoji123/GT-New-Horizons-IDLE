@@ -1,3 +1,4 @@
+import { MATERIAL_HATCH_PORT_PREFIX } from "./construction/shared-hatches";
 import { isConfigurationCircuit, recipeVirtualCircuit, suppliesVirtualCircuit, virtualCircuitResource } from "./virtual-circuit";
 import { autoOutputKind } from "./automatic-drawers";
 import type { Stack, Inventory } from "../../inventory/model";
@@ -30,7 +31,9 @@ export const automaticInputKind = (key: string): Kind | undefined =>
   key === AUTO_ITEM ? "item" : key === AUTO_FLUID ? "fluid" : undefined;
 export const automaticOutputKey = (resource: IndexedResource) => AUTO_OUT + JSON.stringify([resource.kind, resource.id, resource.nbt ?? ""]);
 export const automaticInputKey = (kind: Kind) => kind === "item" ? AUTO_ITEM : AUTO_FLUID;
-export function automaticDrawerResource(port: { key: string; resource: ResourceAmount }) {
+export function automaticDrawerResource(port: { key: string; resource: ResourceAmount; side?: "inputs" | "outputs" }) {
+  if (port.key.startsWith(MATERIAL_HATCH_PORT_PREFIX))
+    return { ...port.resource, id: "auto-drawer-" + (port.side === "inputs" ? "in-" : "out-") + port.resource.kind };
   const input = automaticInputKind(port.key);
   const output = autoOutputKind(port.key);
   return input || output ? { ...port.resource, id: input ? "auto-drawer-in-" + input : "auto-drawer-out-" + output } : port.resource;

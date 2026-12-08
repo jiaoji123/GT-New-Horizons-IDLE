@@ -1,3 +1,5 @@
+export const MATERIAL_HATCH_PORT_PREFIX = "special:material-hatch:";
+
 export const sharedHatchLabels = {
   itemInput: "物品输入总线",
   itemOutput: "物品输出总线",

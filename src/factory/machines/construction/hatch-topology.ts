@@ -1,6 +1,6 @@
 import type { BoardNode } from "../../board/node-types";
 import type { MachineNode } from "../MachineCard";
-import { hatchKind, type HatchKind } from "./shared-hatches";
+import { hatchKind, MATERIAL_HATCH_PORT_PREFIX, type HatchKind } from "./shared-hatches";
 import { spatialPosition, structureCells, type SpatialBuild } from "./spatial";
 
 export type SpatialHatch = {
@@ -8,6 +8,7 @@ export type SpatialHatch = {
   kind: HatchKind;
   item: string;
   energyPort?: string;
+  materialPort?: string;
   members: { id: string; cell: string; layer: number }[];
 };
 export type HatchTopology = {
@@ -38,6 +39,18 @@ function energyHatchPort(group: string, position: ReturnType<typeof spatialPosit
   return ENERGY_HATCH_PORT_PREFIX + JSON.stringify([group, position, item]);
 }
 
+export { MATERIAL_HATCH_PORT_PREFIX };
+function materialHatchPort(group: string, position: ReturnType<typeof spatialPosition>, item: string) {
+  return MATERIAL_HATCH_PORT_PREFIX + JSON.stringify([group, position, item]);
+}
+
+export function installedMaterialPorts(itemId?: string, state?: SpatialBuild) {
+  if (!state?.group) return [];
+  const group = state.group;
+  return installedHatches(itemId, state).flatMap(({ kind, position, item }) =>
+    kind !== "energy" ? [{ key: materialHatchPort(group, position, item), kind }] : []);
+}
+
 export function installedEnergyPorts(itemId?: string, state?: SpatialBuild) {
   if (!state?.group) return [];
   const group = state.group;
@@ -48,7 +61,7 @@ export function installedEnergyPorts(itemId?: string, state?: SpatialBuild) {
 export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
   const machines = nodes.filter((node): node is MachineNode => node.type === "machine" &&
     !!node.data.spatialBuild?.group && !node.data.pendingConstruction && !node.data.awaitingDevice);
-  if (machines.length < 2) return empty;
+  if (!machines.length) return empty;
   const hatches = new Map<string, SpatialHatch>();
   const byId = new Map(machines.map((node) => [node.id, node]));
   const order = new Map(machines.map(({ id }, index) => [id, index]));
@@ -62,7 +75,8 @@ export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
       let hatch = hatches.get(key);
       if (!hatch) {
         hatch = { key, kind, item, members: [],
-          energyPort: kind === "energy" ? energyHatchPort(state.group!, position, item) : undefined };
+          energyPort: kind === "energy" ? energyHatchPort(state.group!, position, item) : undefined,
+          materialPort: kind !== "energy" ? materialHatchPort(state.group!, position, item) : undefined };
         hatches.set(key, hatch);
       }
       hatch.members.push({ id: node.id, cell, layer });
@@ -87,7 +101,7 @@ export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
     }
     groups.push(queue.sort((a, b) => order.get(a)! - order.get(b)!).map((member) => byId.get(member)!));
   }
-  if (!groups.length) return empty;
+
   const rows = new Map<string, { root: string; index: number; members: readonly MachineNode[] }>();
   for (const members of groups) members.forEach((member, index) => {
     rows.set(member.id, { root: members[0].id, index, members });

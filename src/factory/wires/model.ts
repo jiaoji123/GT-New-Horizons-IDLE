@@ -1,4 +1,4 @@
-import { ENERGY_HATCH_PORT_PREFIX, installedEnergyPorts } from "../machines/construction/hatch-topology";
+import { ENERGY_HATCH_PORT_PREFIX, installedEnergyPorts, installedMaterialPorts, MATERIAL_HATCH_PORT_PREFIX } from "../machines/construction/hatch-topology";
 import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
@@ -94,6 +94,8 @@ export function wireMaterialKind(wire: Pick<Wire, "source" | "sourceHandle" | "t
 export const isDynamicOutput = (port: ResourcePort) =>
   port.recipe.startsWith("furnace-output:") || port.resource.id === CHEST_PORT;
 const canLink = (input: ResourcePort, output: ResourcePort) => {
+  if (input.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) || output.key.startsWith(MATERIAL_HATCH_PORT_PREFIX))
+    return input.resource.kind === output.resource.kind;
   if (input.unassignedDrawer || output.unassignedDrawer) return input.resource.kind === output.resource.kind;
   if (autoOutputKind(output.key)) return input.resource.kind === output.resource.kind;
   if (isSmelteryDrawerKey(output.resource.id))
@@ -143,6 +145,14 @@ export function readPort(
       if (flow) return { key, side, resource: generatorResource(flow), recipe: `${boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel) ? "boiler" : "generator"}:${node.id}:${key}` };
       return;
     }
+  }
+  if (node.type === "machine" && key.startsWith(MATERIAL_HATCH_PORT_PREFIX)) {
+    if (node.data.aePatterns?.mode === "ae" || node.data.pendingConstruction) return;
+    const port = installedMaterialPorts(node.data.machineItemId, node.data.spatialBuild).find((entry) => entry.key === key);
+    if (!port || (port.kind.endsWith("Input") ? "inputs" : "outputs") !== side) return;
+    return { key, side, recipe: `material-hatch:${key}`, resource: {
+      id: key, kind: port.kind.startsWith("item") ? "item" : "fluid", amount: 1, recipeCount: 0,
+    } };
   }
   if (node.type === "machine" && key.startsWith(ENERGY_HATCH_PORT_PREFIX)) {
     if (side !== "inputs" || node.data.debugPower || !hasPowerInput(node.data.machineItemId) ||

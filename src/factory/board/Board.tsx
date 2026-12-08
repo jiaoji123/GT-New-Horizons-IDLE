@@ -1813,7 +1813,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                         x: Math.round(at.x / 20) * 20,
                         y: Math.round(at.y / 20) * 20,
                       },
-                      resource = automaticDrawerResource({ ...dropOriginPort, resource: furnaceDrawerResource(dropOriginPort, dropOriginNode.type === "machine" ? dropOriginNode.data : undefined) }),
+                      resource = automaticDrawerResource({
+                        ...dropOriginPort,
+                        resource: furnaceDrawerResource(dropOriginPort, dropOriginNode.type === "machine" ? dropOriginNode.data : undefined),
+                      }),
                       kind = resource.kind,
                       containerResource =
                         resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder : isSmelteryDrawerKey(resource.id)

@@ -317,6 +317,10 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
                   n.data.furnace === undefined)) &&
               (n.data.machineRecipe === undefined || isMachineRecipeState(n.data.machineRecipe)) &&
               (n.data.virtualCircuit === undefined || validVirtualCircuit(n.data.virtualCircuit)) &&
+              (n.data.hatchContents === undefined || (n.data.hatchContents && typeof n.data.hatchContents === "object" &&
+                !Array.isArray(n.data.hatchContents) && Object.values(n.data.hatchContents).every((positions) =>
+                  positions && typeof positions === "object" && !Array.isArray(positions) &&
+                  Object.values(positions).every((amount) => Number.isFinite(amount) && amount >= 0)))) &&
               (n.data.uniqueItemInputs === undefined || typeof n.data.uniqueItemInputs === "boolean") &&
               (n.data.automatic === undefined || (!n.data.sharedRecipes && validAutomaticMachine(n.data.automatic))) &&
               (n.data.sharedRecipes === undefined || (!!n.data.machineRecipe && validSharedRecipes(n.data.sharedRecipes) &&
