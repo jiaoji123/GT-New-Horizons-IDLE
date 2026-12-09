@@ -263,6 +263,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
               Number.isFinite(n.data.height) && n.data.height >= groupMinimum.height
             : n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
+              (n.data.netherPortal === undefined || (n.data.machineItemId === "minecraft:obsidian" && ["pending", "built"].includes(n.data.netherPortal))) &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&
               (n.data.vendingSlots === undefined || (n.data.machineItemId === VENDING_ITEM && validVendingSlots(n.data.vendingSlots))) &&

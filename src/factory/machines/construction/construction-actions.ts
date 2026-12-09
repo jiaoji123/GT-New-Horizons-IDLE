@@ -1,3 +1,4 @@
+import { buildNetherPortal } from "../nether-portal";
 import { newSmeltery, smelteryChoices, smelteryKind, smelteryLayout } from "../../smeltery/model";
 import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
 import { activateImportedStack } from "../imported-stack";
@@ -15,6 +16,7 @@ import { sharedInstalledPart, structureCells } from "./spatial";
 import type { MachineNode } from "../MachineCard";
 
 export function buildMachine(node: MachineNode, inventory: Inventory, choices: Record<string, string>, debug = false) {
+  if (node.data.netherPortal) return buildNetherPortal(node, inventory);
   if (node.data.spatialBuild) return "请在三维搭建窗口提交结构";
   const progress = node.data.pendingConstruction;
   const info = node.data.nonRecipe;

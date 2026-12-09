@@ -1,0 +1,466 @@
+{
+  "veins": [
+    {
+      "key": "brownlimonite",
+      "minY": 10,
+      "maxY": 40,
+      "weight": 120,
+      "size": 24,
+      "density": 3,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5930",
+          "name": "粗棕褐铁矿矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5931",
+          "name": "粗黄褐铁矿矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5917",
+          "name": "粗带状铁矿矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5871",
+          "name": "粗孔雀石矿石",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "key": "sulfur",
+      "minY": 5,
+      "maxY": 20,
+      "weight": 100,
+      "size": 24,
+      "density": 4,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5022",
+          "name": "粗硫矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5022",
+          "name": "粗硫矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5834",
+          "name": "粗黄铁矿矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5839",
+          "name": "粗闪锌矿矿石",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "key": "netherquartz",
+      "minY": 40,
+      "maxY": 80,
+      "weight": 80,
+      "size": 24,
+      "density": 4,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5522",
+          "name": "粗下界石英矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5522",
+          "name": "粗下界石英矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5522",
+          "name": "粗下界石英矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5523",
+          "name": "粗石英岩矿石",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "key": "chalcopyrite",
+      "minY": 5,
+      "maxY": 60,
+      "weight": 80,
+      "size": 24,
+      "density": 3,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5855",
+          "name": "粗黄铜矿矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5032",
+          "name": "粗铁矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5834",
+          "name": "粗黄铁矿矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5035",
+          "name": "粗铜矿石",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "key": "tetrahedrite",
+      "minY": 80,
+      "maxY": 120,
+      "weight": 70,
+      "size": 24,
+      "density": 3,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5840",
+          "name": "粗黝铜矿矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5840",
+          "name": "粗黝铜矿矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5035",
+          "name": "粗铜矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5945",
+          "name": "粗辉锑矿矿石",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "key": "redstone",
+      "minY": 5,
+      "maxY": 40,
+      "weight": 60,
+      "size": 24,
+      "density": 2,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5810",
+          "name": "粗红石矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5810",
+          "name": "粗红石矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5502",
+          "name": "粗红宝石矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5826",
+          "name": "粗朱砂矿石",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "key": "saltpeter",
+      "minY": 5,
+      "maxY": 45,
+      "weight": 40,
+      "size": 16,
+      "density": 3,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5836",
+          "name": "粗硝石矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5948",
+          "name": "粗硅藻土矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5812",
+          "name": "粗蓝石矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5911",
+          "name": "粗明矾石矿石",
+          "tier": 2
+        }
+      ]
+    },
+    {
+      "key": "beryllium",
+      "minY": 5,
+      "maxY": 30,
+      "weight": 30,
+      "size": 16,
+      "density": 2,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5008",
+          "name": "粗铍矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5008",
+          "name": "粗铍矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5501",
+          "name": "粗绿宝石矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5096",
+          "name": "粗钍矿石",
+          "tier": 2
+        }
+      ]
+    },
+    {
+      "key": "grossular",
+      "minY": 20,
+      "maxY": 30,
+      "weight": 20,
+      "size": 16,
+      "density": 2,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5831",
+          "name": "粗钙铝榴石矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5838",
+          "name": "粗锰铝榴石矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5943",
+          "name": "粗软锰矿矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5921",
+          "name": "粗钽铁矿矿石",
+          "tier": 3
+        }
+      ]
+    },
+    {
+      "key": "quartzite",
+      "minY": 80,
+      "maxY": 120,
+      "weight": 20,
+      "size": 16,
+      "density": 2,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5523",
+          "name": "粗石英岩矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5904",
+          "name": "粗重晶石矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5516",
+          "name": "粗赛特斯石英矿石",
+          "tier": 1
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5516",
+          "name": "粗赛特斯石英矿石",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "key": "wulfenite",
+      "minY": 20,
+      "maxY": 50,
+      "weight": 5,
+      "size": 16,
+      "density": 2,
+      "ores": [
+        {
+          "id": "gregtech:gt.metaitem.03@5882",
+          "name": "粗钼铅矿矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5942",
+          "name": "粗辉钼矿矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5048",
+          "name": "粗钼矿石",
+          "tier": 2
+        },
+        {
+          "id": "gregtech:gt.metaitem.03@5883",
+          "name": "粗钼钙矿矿石",
+          "tier": 2
+        }
+      ]
+    }
+  ],
+  "smallOres": [
+    {
+      "minY": 60,
+      "maxY": 180,
+      "amount": 32,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5035",
+        "name": "粗铜矿石",
+        "tier": 1
+      }
+    },
+    {
+      "minY": 80,
+      "maxY": 220,
+      "amount": 32,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5057",
+        "name": "粗锡矿石",
+        "tier": 3
+      }
+    },
+    {
+      "minY": 80,
+      "maxY": 120,
+      "amount": 8,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5090",
+        "name": "粗铋矿石",
+        "tier": 1
+      }
+    },
+    {
+      "minY": 40,
+      "maxY": 100,
+      "amount": 16,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5032",
+        "name": "粗铁矿石",
+        "tier": 2
+      }
+    },
+    {
+      "minY": 40,
+      "maxY": 180,
+      "amount": 16,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5089",
+        "name": "粗铅矿石",
+        "tier": 1
+      }
+    },
+    {
+      "minY": 80,
+      "maxY": 210,
+      "amount": 24,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5036",
+        "name": "粗锌矿石",
+        "tier": 1
+      }
+    },
+    {
+      "minY": 20,
+      "maxY": 60,
+      "amount": 20,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5054",
+        "name": "粗银矿石",
+        "tier": 2
+      }
+    },
+    {
+      "minY": 5,
+      "maxY": 25,
+      "amount": 8,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5810",
+        "name": "粗红石矿石",
+        "tier": 2
+      }
+    },
+    {
+      "minY": 30,
+      "maxY": 120,
+      "amount": 64,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5522",
+        "name": "粗下界石英矿石",
+        "tier": 1
+      }
+    },
+    {
+      "minY": 10,
+      "maxY": 60,
+      "amount": 8,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5836",
+        "name": "粗硝石矿石",
+        "tier": 1
+      }
+    },
+    {
+      "minY": 5,
+      "maxY": 60,
+      "amount": 40,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5022",
+        "name": "粗硫矿石",
+        "tier": 1
+      }
+    },
+    {
+      "minY": 15,
+      "maxY": 85,
+      "amount": 32,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5913",
+        "name": "粗雄黄矿石",
+        "tier": 1
+      }
+    },
+    {
+      "minY": 5,
+      "maxY": 115,
+      "amount": 16,
+      "ore": {
+        "id": "gregtech:gt.metaitem.03@5516",
+        "name": "粗赛特斯石英矿石",
+        "tier": 1
+      }
+    }
+  ]
+}

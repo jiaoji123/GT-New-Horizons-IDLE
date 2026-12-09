@@ -1,9 +1,11 @@
+import { netherFortressAt } from "../world/structures";
 import { armoredDamage, hurtCharacter, playerCombat, spendEnergy, survivalOf } from "../survival/survival";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
 import { scaledResourceCount } from "../world/resource-multipliers";
 
-type Loot = readonly [id: string, max: number];
-const monsters = [
+type Loot = readonly [id: string, max: number, min?: number];
+type Monster = { id: string; name: string; hp: number; armor: number; attack: number; xp: number; weight: number; infernalHp: number; loot: Loot[] };
+const monsters: Monster[] = [
   { id: "Zombie", name: "僵尸", hp: 20, armor: 2, attack: 3, xp: 5, weight: 100, infernalHp: 20,
     loot: [["minecraft:rotten_flesh", 2]] },
   { id: "Skeleton", name: "骷髅", hp: 20, armor: 0, attack: 4, xp: 5, weight: 100, infernalHp: 20,
@@ -18,7 +20,18 @@ const monsters = [
     loot: [["minecraft:glass_bottle", 2], ["minecraft:redstone", 2], ["minecraft:glowstone_dust", 2]] },
   { id: "Slime", name: "史莱姆", hp: 4, armor: 0, attack: 2, xp: 2, weight: 100, infernalHp: 1,
     loot: [["minecraft:slime_ball", 2]] },
-] satisfies { id: string; name: string; hp: number; armor: number; attack: number; xp: number; weight: number; infernalHp: number; loot: Loot[] }[];
+] satisfies Monster[];
+
+const netherMonsters: Monster[] = [
+  { id: "PigZombie", name: "僵尸猪人", hp: 20, armor: 2, attack: 8, xp: 5, weight: 100, infernalHp: 20, loot: [["minecraft:rotten_flesh", 1], ["minecraft:gold_nugget", 1]] },
+  { id: "Ghast", name: "恶魂", hp: 10, armor: 0, attack: 6, xp: 5, weight: 50, infernalHp: 10, loot: [["minecraft:ghast_tear", 1], ["minecraft:gunpowder", 2]] },
+  { id: "LavaSlime", name: "岩浆怪", hp: 16, armor: 12, attack: 6, xp: 4, weight: 1, infernalHp: 16, loot: [["minecraft:magma_cream", 1]] },
+  { id: "Blaze", name: "烈焰人", hp: 20, armor: 0, attack: 6, xp: 10, weight: 10, infernalHp: 20, loot: [["minecraft:blaze_rod", 1]] },
+  { id: "Skeleton", name: "凋灵骷髅", hp: 20, armor: 0, attack: 8, xp: 5, weight: 8, infernalHp: 20, loot: [["minecraft:coal", 1], ["minecraft:bone", 2]] },
+  { id: "Natura.NitroCreeper", name: "硝化苦力怕", hp: 20, armor: 0, attack: 16, xp: 5, weight: 8, infernalHp: 20, loot: [["minecraft:gunpowder", 5, 2]] },
+  { id: "Natura.FlameSpider", name: "烈焰蜘蛛", hp: 50, armor: 0, attack: 4, xp: 5, weight: 10, infernalHp: 50, loot: [["natura:barleyfood@7", 4, 2]] },
+  { id: "Natura.FlameSpiderBaby", name: "幼年烈焰蜘蛛", hp: 16, armor: 0, attack: 2, xp: 5, weight: 7, infernalHp: 16, loot: [["natura:barleyfood@7", 4, 2]] },
+] satisfies Monster[];
 
 const affixes = ["狂暴", "壁垒", "复仇", "重生", "再生", "饥饿", "剧毒", "燃烧", "虚弱", "凋零",
   "炼金", "雷暴", "窒息", "蛛网", "冲刺"] as const;
@@ -29,9 +42,11 @@ export function chunkMonsters(world: Expedition, chunk: Chunk) {
   const key = chunkKey(chunk);
   const state = world.chunks[key];
   const slimeChunk = randomAt(world.seed, chunk.x, chunk.z, 12999) < .1;
-  const pool = monsters.filter((monster) => monster.id !== "Slime" || tags.includes("SWAMP") || slimeChunk);
+  const nether = world.dimension === "nether";
+  const fortress = !!netherFortressAt(world, chunk);
+  const pool = nether ? netherMonsters.filter((mob) => fortress || !["Blaze", "Skeleton"].includes(mob.id)) : monsters.filter((monster) => monster.id !== "Slime" || tags.includes("SWAMP") || slimeChunk);
   const water = tags.includes("OCEAN") || tags.includes("RIVER");
-  const chance = water ? .10 : tags.includes("FOREST") || tags.includes("JUNGLE") ? .55 : .40;
+  const chance = nether ? .65 : water ? .10 : tags.includes("FOREST") || tags.includes("JUNGLE") ? .55 : .40;
   const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
   const spawned = [0, 1, 2].flatMap((index) => {
     const salt = 13000 + index * 128;
@@ -78,9 +93,10 @@ export function strikeMonster(world: Expedition, target: ReturnType<typeof chunk
     data[prefix + "revived"] = 1;
   }
   const killed = health <= 0;
-  const exploded = !killed && target.id === "Creeper" && round % 3 === 0;
+  const creeper = target.id === "Creeper" || target.id === "Natura.NitroCreeper";
+  const exploded = !killed && creeper && round % 3 === 0;
   const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, 13600 + target.index * 100 + salt);
-  const retaliates = !killed && (target.id !== "Creeper" || exploded);
+  const retaliates = !killed && (!creeper || exploded);
   const normalHit = retaliates ? armoredDamage(has("狂暴") ? Math.min(12, target.attack * 2) : target.attack, defense) : 0;
   const effects = retaliates ? Number(has("燃烧")) + Number(has("凋零")) + Number(has("窒息")) +
     Number(has("剧毒") && state.hp > 1) + Number(has("炼金") && round % 3 === 0) +
@@ -99,10 +115,11 @@ export function strikeMonster(world: Expedition, target: ReturnType<typeof chunk
     else delete data[prefix + "damage"];
     data[prefix + "round"] = round;
   }
-  const loot = killed ? target.loot.flatMap(([id, max], i) => {
-    const count = Math.floor(roll(i) * (max + 1));
+  const loot = killed ? target.loot.flatMap(([id, max, min = 0], i) => {
+    const count = min + Math.floor(roll(i) * (max - min + 1));
     return count ? [{ id, count }] : [];
   }) : [];
+  if (killed && world.dimension === "nether" && target.id === "Skeleton" && roll(99) < .025) loot.push({ id: "minecraft:skull@1", count: 1 });
   const xp = killed ? target.xp + (target.rank ? 25 : 0) : 0;
   let next: Expedition = { ...world, chunks: { ...world.chunks, [key]: data },
     survival: { ...state, xp: Math.min(1_000_000_000, state.xp + xp) } };

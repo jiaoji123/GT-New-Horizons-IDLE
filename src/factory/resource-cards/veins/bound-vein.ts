@@ -1,3 +1,4 @@
+import { terrainForMining, terrainSnapshot, dimensionOf } from "../../../exploration/world/world";
 import { chunkOres } from "../../../exploration/world/overworld-ores";
 import { chunkKey, validChunk, type Chunk, type Expedition } from "../../../exploration/world/world";
 import type { IndexedResource } from "../../../items/types";
@@ -69,7 +70,7 @@ export function createBoundVein(world: Expedition, center: Chunk, miner?: Indexe
 }
 
 // One transaction owns the shared stock across every mining card in this simulation step.
-export function boundMining(initial?: Expedition) {
+function boundMiningOne(initial?: Expedition) {
   let world = initial;
   let ledger: Expedition["machineMined"];
   const touched = new Set<string>();
@@ -117,13 +118,46 @@ export function boundMining(initial?: Expedition) {
   };
 }
 
+export function boundMining(initial?: Expedition) {
+  const active = boundMiningOne(initial);
+  const inactive = new Map<string, ReturnType<typeof boundMiningOne>>();
+  return {
+    get world(): Expedition | undefined {
+      const current = active.world;
+      if (!current) return current;
+      let result = current;
+      for (const transaction of inactive.values()) {
+        const next = transaction.world;
+        if (!next) continue;
+        const dimension = dimensionOf(next);
+        if (result.inactiveDimensions?.[dimension]?.machineMined === next.machineMined) continue;
+        result = { ...result, inactiveDimensions: { ...result.inactiveDimensions, [dimension]: terrainSnapshot(next) } };
+      }
+      return result;
+    },
+    apply(vein: VeinState, seconds?: number, manual?: (state: VeinState, eligibleStock?: Record<string, number>) => VeinState) {
+      const id = vein.binding?.worldId;
+      if (!id || !initial || id === initial.miningId) return active.apply(vein, seconds, manual);
+      let transaction = inactive.get(id);
+      if (!transaction) {
+        const terrain = terrainForMining(initial, id);
+        if (!terrain) return vein;
+        transaction = boundMiningOne(terrain);
+        inactive.set(id, transaction);
+      }
+      // Manual extraction requires the character's current dimension.
+      return transaction.apply(vein, seconds);
+    },
+  };
+}
+
 export function pruneBoundVeins<T extends Pick<BoardSave, "nodes" | "edges">>(board: T, worldId?: string, previous?: Expedition): T {
   const removed = new Set<string>();
   let detached = false;
   const nodes = board.nodes.flatMap((node): typeof board.nodes => {
     if (node.type !== "vein") return [node];
     const { binding, miner } = node.data.vein;
-    if (!binding || binding.worldId === worldId) return [node];
+    if (!binding || binding.worldId === worldId || Object.values(previous?.inactiveDimensions ?? {}).some((terrain) => terrain?.miningId === binding.worldId)) return [node];
     if (!miner) { removed.add(node.id); return []; }
     const vein = previous && previous.miningId === binding.worldId
       ? refresh(node.data.vein, previous, sources(previous, binding)) : node.data.vein;

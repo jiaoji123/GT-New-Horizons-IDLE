@@ -10,11 +10,12 @@ const species = {
   wolf: { name: "狼", weight: 8, min: 1, max: 2 },
   ocelot: { name: "豹猫", weight: 2, min: 1, max: 1 },
   squid: { name: "鱿鱼", weight: 10, min: 4, max: 4 },
+  imp: { name: "小恶魔", weight: 10, min: 8, max: 12 },
 };
 export type AnimalId = keyof typeof species;
 export const animalQuestIds: Readonly<Record<AnimalId, string>> = {
   sheep: "Sheep", pig: "Pig", chicken: "Chicken", cow: "Cow",
-  horse: "EntityHorse", wolf: "Wolf", ocelot: "Ozelot", squid: "Squid",
+  horse: "EntityHorse", wolf: "Wolf", ocelot: "Ozelot", squid: "Squid", imp: "Natura.Imp",
 };
 type Animal = typeof species[AnimalId] & { id: AnimalId };
 const base: Animal[] = (["sheep", "pig", "chicken", "cow"] as const).map((id) => ({ ...species[id], id }));
@@ -48,7 +49,7 @@ export const animalKey = (id: AnimalId) => `animal/${id}`;
 export const collectKey = (id: AnimalId, individual: number) => `animal/${id}/${individual}/ready`;
 
 const animalHealth: Record<AnimalId, number> = {
-  sheep: 8, pig: 10, chicken: 4, cow: 10, horse: 15, wolf: 8, ocelot: 10, squid: 10,
+  sheep: 8, pig: 10, chicken: 4, cow: 10, horse: 15, wolf: 8, ocelot: 10, squid: 10, imp: 40,
 };
 
 export const animalDamageKey = (id: AnimalId, individual: number) => `animal/${id}/${individual}/damage`;
@@ -64,18 +65,20 @@ export function animalCombat(world: Expedition, chunk: Chunk, id: AnimalId, indi
 }
 
 export function chunkAnimals(world: Expedition, chunk: Chunk) {
+  const nether = world.dimension === "nether";
   const biome = chunkBiome(world, chunk).id;
   const region = terrestrial[biome];
   const groups: { id: AnimalId; name: string; amount: number }[] = [];
   const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
-  if (region && roll(12100) < region.chance) {
+  if (nether && roll(12100) < .15) groups.push({ id: "imp", name: species.imp.name, amount: 8 + Math.floor(roll(12102) * 5) });
+  if (!nether && region && roll(12100) < region.chance) {
     const pool = [...base, ...(region.extra ?? [])];
     let weight = roll(12101) * pool.reduce((total, animal) => total + animal.weight, 0);
     const animal = pool.find((entry) => (weight -= entry.weight) < 0)!;
     const amount = animal.min + Math.floor(roll(12102) * (animal.max - animal.min + 1));
     groups.push({ id: animal.id, name: animal.name, amount });
   }
-  if (roll(12103) < (aquatic[biome] ?? 0)) groups.push({ id: "squid", name: species.squid.name, amount: 4 });
+  if (!nether && roll(12103) < (aquatic[biome] ?? 0)) groups.push({ id: "squid", name: species.squid.name, amount: 4 });
   const used = world.chunks[chunkKey(chunk)];
   return groups.map((group) => {
     const killed = used?.[animalKey(group.id)] ?? 0;
@@ -98,7 +101,7 @@ const drops: Record<AnimalId, readonly Drop[]> = {
   sheep: [["minecraft:wool", 1, 1], ["harvestcraft:muttonrawitem", 1, 3]],
   horse: [["minecraft:leather", 0, 2]],
   squid: [["minecraft:dye", 1, 3], ["harvestcraft:calamarirawitem", 1, 3]],
-  wolf: [], ocelot: [],
+  wolf: [], ocelot: [], imp: [["natura:impmeat", 1, 3], ["natura:barleyfood@6", 2, 6]],
 };
 
 export function animalDrops(world: Expedition, chunk: Chunk, id: AnimalId, individual: number, now: number) {

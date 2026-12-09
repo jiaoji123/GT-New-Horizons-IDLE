@@ -1,19 +1,21 @@
+import netherData from "./nether-ores.json";
 import data from "./overworld-ores.json";
 import { scaledResourceCount } from "./resource-multipliers";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "./world";
 
-const weightTotal = data.veins.reduce((sum, vein) => sum + vein.weight, 0);
+const datasets = [data, netherData];
+const weightTotals = datasets.map((source) => source.veins.reduce((sum, vein) => sum + vein.weight, 0));
 const layerRoles = [[1], [1], [1], [2, 1], [2], [0, 2], [0, 2], [0], [0]];
 type Vein = typeof data.veins[number];
 type Ore = Vein["ores"][number];
 
 const oreSearchNames = [...new Set([
-  ...data.veins.flatMap((vein) => vein.ores),
-  ...data.smallOres.map(({ ore }) => ore),
+  ...datasets.flatMap((source) => source.veins.flatMap((vein) => vein.ores)),
+  ...datasets.flatMap((source) => source.smallOres.map(({ ore }) => ore)),
 ].flatMap(({ id, name }) => [id.toLowerCase(), name.toLowerCase(), "散矿 · " + name.toLowerCase()]))];
 
 const miningTiers = new Map<string, number>();
-for (const { id, tier } of [...data.veins.flatMap((vein) => vein.ores), ...data.smallOres.map(({ ore }) => ore)])
+for (const { id, tier } of [...datasets.flatMap((source) => source.veins.flatMap((vein) => vein.ores)), ...datasets.flatMap((source) => source.smallOres.map(({ ore }) => ore))])
   miningTiers.set(id, Math.min(tier, miningTiers.get(id) ?? tier));
 export const overworldOreTier = (id: string) => miningTiers.get(id);
 
@@ -29,11 +31,13 @@ function rockCeiling(seed: number, chunk: Chunk) {
   return (hills ? 94 : 66) + Math.floor(relief ** 3 * (hills ? 142 : 120));
 }
 
-function pickVein(seed: number, x: number, z: number) {
-  const ceiling = rockCeiling(seed, { x, z });
+function pickVein(seed: number, x: number, z: number, nether: boolean) {
+  const source = nether ? netherData : data;
+  const weightTotal = weightTotals[nether ? 1 : 0];
+  const ceiling = nether ? 127 : rockCeiling(seed, { x, z });
   for (let attempt = 0; attempt < 64; attempt++) {
     let weight = randomAt(seed, x, z, 1001 + attempt) * weightTotal;
-    const vein = data.veins.find((entry) => (weight -= entry.weight) < 0)!;
+    const vein = source.veins.find((entry) => (weight -= entry.weight) < 0)!;
     for (let placement = 0; placement < 8; placement++) {
       const salt = 2001 + 8 * attempt + placement;
       const y = vein.minY + Math.floor(randomAt(seed, x, z, salt) * (vein.maxY - vein.minY - 5));
@@ -46,7 +50,8 @@ export function chunkOres(world: Expedition, chunk: Chunk, includeSmall = true) 
   const { seed } = world;
   const key = chunkKey(chunk);
   const mined = world.chunks[key], machineMined = world.machineMined?.[key];
-  const ceiling = rockCeiling(seed, chunk);
+  const nether = world.dimension === "nether";
+  const ceiling = nether ? 127 : rockCeiling(seed, chunk);
   const deposits = new Map<string, { key: string; id: string; name: string; tier: number; amount: number; small: boolean }>();
   function add(ore: Ore, amount: number, small = false) {
     if (amount <= 0) return;
@@ -62,7 +67,7 @@ export function chunkOres(world: Expedition, chunk: Chunk, includeSmall = true) 
   const centerZ = Math.floor(chunk.z / 3) * 3 + 1;
   for (let z = centerZ - 3; z <= centerZ + 3; z += 3) {
     for (let x = centerX - 3; x <= centerX + 3; x += 3) {
-      const placement = pickVein(seed, x, z);
+      const placement = pickVein(seed, x, z, nether);
       if (!placement || placement.y - 1 >= ceiling) continue;
       const { vein, y } = placement;
       const west = x * 16 - Math.floor(randomAt(seed, x, z, 501) * vein.size);
@@ -100,7 +105,7 @@ export function chunkOres(world: Expedition, chunk: Chunk, includeSmall = true) 
     }
   }
 
-  if (includeSmall) data.smallOres.forEach(({ minY, maxY, amount, ore }, index) => {
+  if (includeSmall) (nether ? netherData : data).smallOres.forEach(({ minY, maxY, amount, ore }, index) => {
     const attempts = Math.max(1, Math.floor(amount / 2) +
       Math.floor(Math.floor(randomAt(seed, chunk.x, chunk.z, 801 + index) * amount) / 2));
     let placed = 0;

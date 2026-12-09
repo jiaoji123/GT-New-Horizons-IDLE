@@ -537,3 +537,8 @@ input:focus-visible {
   grid-column: 1 / -1;
   min-width: 0;
 }
+
+.factory-flow-board .nether-portal-card { width: 220px; grid-template-columns: minmax(0, 1fr); }
+.nether-portal-body { grid-column: 1 / -1; display: grid; justify-items: center; gap: 6px; padding: 10px; }
+.nether-portal-body img { width: 100px; height: 125px; object-fit: contain; image-rendering: pixelated; }
+.nether-portal-body img.pending { opacity: .45; }

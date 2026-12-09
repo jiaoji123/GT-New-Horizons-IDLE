@@ -1,3 +1,4 @@
+import { NETHER_PORTAL_ITEM } from "../factory/machines/nether-portal";
 import { hatchTopology, ownsMaterialInput } from "../factory/machines/construction/hatch-topology";
 import { getInventory, setInventory } from "../inventory/store";
 import { boundMining } from "../factory/resource-cards/veins/bound-vein";
@@ -466,7 +467,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const free = command.free === true && typeof command.itemId === "string";
       const itemId = free ? command.itemId : held?.resource.id;
       const source = itemId && !command.itemId ? powerChoiceForItem(itemId, data.powerChoices) : undefined;
-      const profile = itemId && (itemId === WATER_TANK_WALL_ITEM
+      const profile = itemId && (itemId === NETHER_PORTAL_ITEM ? { itemId, label: "下界传送门", structureArt: undefined } : itemId === WATER_TANK_WALL_ITEM
         ? { itemId: WATER_TANK_WALL_ITEM, label: "集水器", structureArt: undefined }
         : machineProfile(itemId));
       const manager = cropManagerDevice(itemId || undefined);
@@ -480,6 +481,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       } } : { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: profile!.label, machineItemId: itemId }),
         paidDevices,
+        ...(itemId === NETHER_PORTAL_ITEM ? { netherPortal: "pending" as const } : {}),
         ...(requiresConstruction(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt) ? { pendingConstruction: true } : {}),
       } };
       if (command.adjacentTo !== undefined) {

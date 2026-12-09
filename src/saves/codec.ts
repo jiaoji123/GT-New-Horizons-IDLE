@@ -55,7 +55,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
   if (position !== null &&
     (!object(position) || !Number.isFinite(position.x) || !Number.isFinite(position.y)))
     throw new Error("背包窗口位置无效");
-  const board = pruneBoundVeins(parsedBoard, inventory.expedition?.miningId);
+  const board = pruneBoundVeins(parsedBoard, inventory.expedition?.miningId, inventory.expedition);
   const ids = new Set(board.nodes.map((node) => node.id)),
     edges = board.edges || [];
   if (

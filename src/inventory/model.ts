@@ -122,6 +122,19 @@ export function parseInventory(value: unknown): Inventory | null {
           }) || !world.gear || Array.isArray(world.gear) ||
           !Object.entries(world.gear).every(([slot, stack]) => !!stack && valid(stack) &&
             stack.count === 1 && fitsEquipmentSlot(slot, stack)))) return null;
+        if (world && ((world.dimension !== undefined && !["overworld", "nether"].includes(world.dimension)) ||
+          (world.netherUnlocked !== undefined && world.netherUnlocked !== true) ||
+          (world.dimension === "nether" && !world.netherUnlocked))) return null;
+        if (world?.inactiveDimensions !== undefined) {
+          const archived = world.inactiveDimensions;
+          if (!archived || typeof archived !== "object" || Array.isArray(archived)) return null;
+          for (const [dimension, terrain] of Object.entries(archived)) {
+            if (!terrain) continue;
+            if (!["overworld", "nether"].includes(dimension) || dimension === (world.dimension ?? "overworld") ||
+                !parseInventory({ ...candidate, expedition: { ...terrain, gear: {}, inactiveDimensions: undefined,
+                  dimension: undefined, netherUnlocked: undefined } })) return null;
+          }
+        }
         if (world && (world.gear.tool || world.gear.spare3)) {
           const gear = { ...world.gear };
           const slots = candidate.slots.slice();

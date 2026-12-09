@@ -1,3 +1,4 @@
+import { NetherPortalCard } from "./NetherPortalCard";
 import { energyPortMembers, installedEnergyPorts, ownsMaterialInput } from "./construction/hatch-topology";
 import { WorldHatchTopology } from "../board/world-nodes";
 import { hatchEnergyView, independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputEditFits } from "./construction/hatch-runtime";
@@ -122,6 +123,7 @@ export type MachineNode = Node<
     machineItemId?: string;
     paidDevices?: MachinePayments;
     paidParts?: MachinePayments;
+    netherPortal?: "pending" | "built";
     machineRecipe?: MachineRecipeState;
     automatic?: AutomaticMachine;
     hatchContents?: Record<string, Record<string, number>>;
@@ -198,6 +200,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
 }
 
 export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNode>) {
+  if (props.data.netherPortal) return <NetherPortalCard {...props} />;
   if (props.data.awaitingDevice) return <AwaitingDeviceCard {...props} />;
   if (isManualWorkbench(props.data.machineItemId)) return <WorkbenchCard {...props} />;
   if (props.data.pendingConstruction) return <ConstructionCard {...props} />;

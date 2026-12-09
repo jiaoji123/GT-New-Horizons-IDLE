@@ -123,8 +123,8 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
   ctx.stroke();
 }
 
-export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMiners, onChunkClick, onTeleport, chunkInfo }: {
-  world: Expedition; selected: Chunk; chunkInfo: ReactNode; focus?: Chunk; onSelect: (chunk: Chunk) => void;
+export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMiners, onChunkClick, onTeleport, chunkInfo, dimensionControl }: {
+  world: Expedition; selected: Chunk; chunkInfo: ReactNode; dimensionControl?: ReactNode; focus?: Chunk; onSelect: (chunk: Chunk) => void;
   miners?: readonly MapMiner[]; onChunkClick?: (chunk: Chunk) => boolean; onTeleport: (chunk: Chunk) => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -281,6 +281,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
       }}
     />
     {chunkInfo}
+    {dimensionControl}
     {menu && <ChromeMenu anchor={{ left: menu.x, top: menu.y, bottom: menu.y }}
       label="区块菜单" zIndex={60} onClose={() => setMenu(undefined)}
       entries={[{ label: "传送", onSelect: () => onTeleport(menu.chunk) }]} />}

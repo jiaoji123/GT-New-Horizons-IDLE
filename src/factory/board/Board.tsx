@@ -1,3 +1,4 @@
+import { NETHER_PORTAL_ITEM } from "../machines/nether-portal";
 import { emptyDrawerData } from "../smeltery/drawer-deposit";
 import { automaticDrawerResource, automaticInputKind } from "../machines/automatic";
 import { GameMenu } from "../../app/shell/GameMenu";
@@ -1266,7 +1267,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       };
       if (chest)
         guest({ type: "place-chest", chestId: chest.id, fromHand: !!click, ...boardField(), x, y }, focus);
-      else if (choice.itemId && (choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
+      else if (choice.itemId && (choice.itemId === NETHER_PORTAL_ITEM || choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
         if (adjacentTo) pendingSpatialPlacement.current = { id: adjacentTo, previous: new Set(nodes.map(({ id }) => id)) };
         guest({ type: "place", ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y, ...(adjacentTo ? { adjacentTo } : {}) }, (ok) => {
           if (!ok && adjacentTo) pendingSpatialPlacement.current = undefined;
@@ -1328,6 +1329,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       card = { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: choice.label, machineItemId: choice.itemId }),
         paidDevices,
+        ...(choice.itemId === NETHER_PORTAL_ITEM ? { netherPortal: "pending" as const } : {}),
         ...(requiresConstruction(choice.itemId, source ? getPowerStructureArt(source.id) : choice.art) ? { pendingConstruction: true as const } : {}),
       } };
     } else return;
@@ -2212,6 +2214,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     addPlacedCard(opened.node, true);
                     setInventory(opened.inventory);
                   }
+                  return;
+                }
+                if (held.resource.id === NETHER_PORTAL_ITEM) {
+                  placeMachine({ id: NETHER_PORTAL_ITEM, itemId: NETHER_PORTAL_ITEM, label: "下界传送门" }, { x: event.clientX, y: event.clientY });
                   return;
                 }
                 const chest = chestForItem(held.resource.id);

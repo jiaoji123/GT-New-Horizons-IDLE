@@ -14,7 +14,13 @@ export type GearSlot = ToolSlot | "offhand" | "tool" | "weapon" | "helm" | "body
 export type AccessorySlot = "amulet" | "ringLeft" | "ringRight" | "belt";
 export type EquipmentSlot = GearSlot | AccessorySlot;
 
+export type Dimension = "overworld" | "nether";
+export type DimensionTerrain = Pick<Expedition, "seed" | "miningId" | "machineMined" | "structureChests" |
+  "worldgenVersion" | "resourceMultipliers" | "mapLit" | "position" | "chunks">;
 export type Expedition = {
+  dimension?: Dimension;
+  netherUnlocked?: true;
+  inactiveDimensions?: Partial<Record<Dimension, DimensionTerrain>>;
   seed: number;
   miningId?: string;
   machineMined?: Record<string, Record<string, number>>;
@@ -80,6 +86,26 @@ export const MAX_VISITED_CHUNKS = 10_000;
 
 export function newExpedition(seed: number, resourceMultipliers?: ResourceMultipliers): Expedition {
   return { seed, resourceMultipliers, miningId: crypto.randomUUID(), worldgenVersion: 3, position: origin, chunks: { [chunkKey(origin)]: {} }, gear: {} };
+}
+
+export const dimensionOf = (world: Expedition): Dimension => world.dimension ?? "overworld";
+export function terrainSnapshot(world: Expedition): DimensionTerrain {
+  const { seed, miningId, machineMined, structureChests, worldgenVersion, resourceMultipliers, mapLit, position, chunks } = world;
+  return { seed, miningId, machineMined, structureChests, worldgenVersion, resourceMultipliers, mapLit, position, chunks };
+}
+export function switchDimension(world: Expedition, target: Dimension): Expedition {
+  const current = dimensionOf(world);
+  if (current === target || (target === "nether" && !world.netherUnlocked)) return world;
+  const terrain = world.inactiveDimensions?.[target] ??
+    terrainSnapshot(newExpedition((world.seed ^ 0x6e657468) >>> 0, world.resourceMultipliers));
+  return { ...world, ...terrain, dimension: target, inactiveDimensions: {
+    ...world.inactiveDimensions, [current]: terrainSnapshot(world), [target]: undefined,
+  } };
+}
+export function terrainForMining(world: Expedition, id: string): Expedition | undefined {
+  if (world.miningId === id) return world;
+  const target = (["overworld", "nether"] as const).find((dimension) => world.inactiveDimensions?.[dimension]?.miningId === id);
+  return target ? { ...world, ...world.inactiveDimensions![target]!, dimension: target } : undefined;
 }
 
 export function randomAt(seed: number, x: number, z: number, salt: number) {
@@ -228,8 +254,37 @@ function bopPatch(seed: number, x: number, z: number) {
   return patch;
 }
 
-export function chunkBiome(world: Pick<Expedition, "seed" | "worldgenVersion">, chunk: Chunk) {
+// BOP's BiomeLayerHellBiomes adds Hell (weight 10) before the configured entries.
+const netherBiomes = [
+  { weight: 10, biome: style("8", "地狱", "#793b35") },
+  { weight: 10, biome: style("136", "腐化沙地", "#6e5140") },
+  { weight: 10, biome: style("137", "幻影炼狱", "#8c4140") },
+  { weight: 10, biome: style("128", "白骨荒原", "#a49b80") },
+  { weight: 10, biome: style("117", "血肉堆", "#a24b4a") },
+  { weight: 10, biome: style("138", "地下花园", "#604b5f") },
+  { weight: 3, biome: style("94", "极地裂谷", "#a9bfce") },
+];
+const netherWeight = netherBiomes.reduce((sum, entry) => sum + entry.weight, 0);
+function netherBiome(seed: number, chunk: Chunk) {
+  const size = 4;
+  let best = Infinity;
+  let selected = netherBiomes[0].biome;
+  const cx = Math.floor(chunk.x / size), cz = Math.floor(chunk.z / size);
+  for (let z = cz - 1; z <= cz + 1; z++) for (let x = cx - 1; x <= cx + 1; x++) {
+    const dx = chunk.x - (x + randomAt(seed, x, z, 18001)) * size;
+    const dz = chunk.z - (z + randomAt(seed, x, z, 18002)) * size;
+    const distance = dx * dx + dz * dz;
+    if (distance >= best) continue;
+    best = distance;
+    let weight = Math.floor(randomAt(seed, x, z, 18003) * Math.floor(netherWeight / 10)) * 10;
+    selected = netherBiomes.find((entry) => (weight -= entry.weight) < 0)!.biome;
+  }
+  return selected;
+}
+
+export function chunkBiome(world: Pick<Expedition, "seed" | "worldgenVersion" | "dimension">, chunk: Chunk) {
   const { seed, worldgenVersion } = world;
+  if (world.dimension === "nether") return netherBiome(seed, chunk);
   const terrain = baseBiome(seed, chunk);
   if (!worldgenVersion || worldgenVersion === 1 || !terrain.land) return terrain.biome;
   const minX = Math.floor((chunk.x - 12) / regionSize), maxX = Math.floor((chunk.x + 12) / regionSize);

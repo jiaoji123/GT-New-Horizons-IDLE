@@ -1,3 +1,4 @@
+import { dimensionOf, switchDimension, type Dimension } from "./world/world";
 import { stopManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { performanceScene } from "../performance/PerformanceMonitor";
 import { ExploreMenuButton, GameMenu } from "../app/shell/GameMenu";
@@ -32,7 +33,7 @@ import type { BoardNode } from "../factory/board/node-types";
 import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../saves/store";
 import { chunkOres, compareOreStock } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
-import { lootDungeonAt } from "./world/structures";
+import { lootDungeonAt, netherFortressAt } from "./world/structures";
 import { dungeonResultKey, dungeonReward, dungeonRewardsKey } from "./world/dungeon-rewards";
 import { sortStorageSlots, type Inventory, type Stack } from "../inventory/model";
 import { ChestWindow } from "../factory/containers/chests/ChestCard";
@@ -113,6 +114,22 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const [seedInput, setSeedInput] = useState("");
   const waterRequest = useRef<number | undefined>(undefined);
   const [multiplierInputs, setMultiplierInputs] = useState<Partial<Record<ResourceCategoryMultiplier, string>>>({});
+  const [dimensionMenu, setDimensionMenu] = useState(false);
+  const [dimensionSearch, setDimensionSearch] = useState("");
+  function changeDimension(target: Dimension) {
+    const bag = getInventory();
+    if (!bag.expedition) return;
+    const next = switchDimension(bag.expedition, target);
+    if (next === bag.expedition) return;
+    stop();
+    setInventory({ ...bag, expedition: next });
+    setSelected(next.position);
+    setMapFocus(undefined);
+    setPanel(undefined);
+    setMessage("");
+    setDimensionMenu(false);
+    setWorldRevision((revision) => revision + 1);
+  }
   const [worldRevision, setWorldRevision] = useState(0);
   const [mapFocus, setMapFocus] = useState<Chunk>();
   const [selected, setSelected] = useState<Chunk>(origin);
@@ -186,7 +203,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     const bag = getInventory();
     const previous = bag.expedition;
     const current = previous?.worldgenVersion ? previous :
-      { ...newExpedition(randomSeed()), gear: previous?.gear ?? {} };
+      { ...newExpedition(randomSeed()), gear: previous?.gear ?? {}, netherUnlocked: previous?.netherUnlocked };
     if (current !== previous) stop();
     setInventory((latest) => latest.expedition === current && !latest.exploration ? latest :
       { ...latest, exploration: undefined, expedition: current });
@@ -194,6 +211,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     setMapFocus(undefined);
     setPanel(undefined);
     setMessage("");
+    setDimensionMenu(false);
     setOpen(true);
   }
 
@@ -213,7 +231,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     const previous = getInventory().expedition;
     updateBackgroundFactories((plan) => pruneBoundVeins(plan.board, fresh.miningId, previous));
     setInventory((bag) => ({ ...bag, exploration: undefined,
-      expedition: { ...fresh, gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
+      expedition: { ...fresh, dimension: bag.expedition?.dimension, netherUnlocked: bag.expedition?.netherUnlocked, inactiveDimensions: bag.expedition?.inactiveDimensions, gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
     setSelected(origin);
     setMapFocus(undefined);
     setWorldRevision((revision) => revision + 1);
@@ -476,6 +494,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const knowsSelected = world && (world.mapLit || isChunkRevealed(world, selected));
   const here = world && chunkDistance(world.position, selected) === 0;
   const biome = world && knowsSelected ? chunkBiome(world, selected) : undefined;
+  const fortress = open && world && visited && detailTab === "structures" ? netherFortressAt(world, selected) : undefined;
   const dungeon = open && world && visited && detailTab === "structures" ? lootDungeonAt(world, selected) : undefined;
   const dungeonState = world?.chunks[chunkKey(selected)];
   function settleDungeon(stages: number) {
@@ -659,7 +678,22 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
           </div>
         </GameMenu>
         <div className="expedition-layout">
-          <ExpeditionMap key={worldRevision} world={world} selected={selected} focus={mapFocus} onSelect={setSelected} miners={miners}
+          <ExpeditionMap key={world.miningId ?? worldRevision} world={world} selected={selected} focus={mapFocus} onSelect={setSelected} miners={miners}
+            dimensionControl={<div className="expedition-dimension">
+              <button type="button" aria-expanded={dimensionMenu} onClick={() => {
+                setDimensionMenu(!dimensionMenu); setDimensionSearch("");
+              }}>{dimensionOf(world) === "nether" ? "下界" : "主世界"} ▾</button>
+              {dimensionMenu && <div className="expedition-dimension-menu">
+                <input aria-label="搜索维度" placeholder="搜索维度" value={dimensionSearch}
+                  onChange={(event) => setDimensionSearch(event.target.value)} />
+                {([["overworld", "主世界"], ["nether", "下界"]] as const).filter(([key, name]) =>
+                  (key + name + (key === "nether" ? "下届" : "")).includes(dimensionSearch.trim().toLowerCase())).map(([key, name]) =>
+                  <button key={key} type="button" disabled={key === "nether" && !world.netherUnlocked}
+                    aria-pressed={dimensionOf(world) === key} onClick={() => changeDimension(key)}>
+                    {name}{key === "nether" && !world.netherUnlocked ? " · 未解锁" : ""}
+                  </button>)}
+              </div>}
+            </div>}
             chunkInfo={
             <div className="expedition-location">
               <h2>区块 {selected.x}, {selected.z}</h2>
@@ -691,7 +725,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                 tabIndex={detailTab === key ? 0 : -1} aria-selected={detailTab === key}
                 onClick={() => setDetailTab(key)}>{label}</button>)}
             </div>
-            <div key={detailTab} id={`${tabId}-content`} className="expedition-tab-content"
+            <div key={(world.miningId ?? world.seed) + ":" + detailTab} id={`${tabId}-content`} className="expedition-tab-content"
               role="tabpanel" aria-labelledby={`${tabId}-${detailTab}`} tabIndex={0}>
               {detailTab === "character" ? <>
                 <h3>装备</h3>
@@ -789,7 +823,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                         })}
                     </Fragment>;
                   })}
-                  {!dungeon && !meteorite && <p>未发现结构。</p>}
+                  {fortress && <h3>{fortress.name}</h3>}
+                  {!dungeon && !meteorite && !fortress && <p>未发现结构。</p>}
                   </>
                 ) : <>
                   <h3>常见方块</h3>

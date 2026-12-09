@@ -1,3 +1,4 @@
+import { netherGatherables, netherTrees } from "./nether-gathering";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
 import { scaledResourceCount } from "../world/resource-multipliers";
 
@@ -40,6 +41,7 @@ const palm = { ...oak, id: "biomesoplenty:logs2@3", name: "棕榈木", max: 54 }
 const redwood = { ...oak, id: "biomesoplenty:logs3", name: "红杉木", max: 210 };
 const trees: Readonly<Record<string, { sapling: string; leaves: string; logs: number; apples?: boolean }>> = {
   ...thaumcraftTrees,
+  ...netherTrees,
   [RUBBER_LOG]: { sapling: RUBBER_SAPLING, leaves: "ic2:blockrubleaves", logs: RUBBER_LOGS_PER_TREE },
   ...Object.fromEntries(naturaTrees.map((tree) => [tree.id, tree])),
   [oak.id]: { sapling: "minecraft:sapling", leaves: "minecraft:leaves", logs: 5, apples: true },
@@ -106,16 +108,17 @@ function terrain(id: string, tags: readonly string[]): readonly ResourceRule[] {
 export function chunkGatherables(world: Expedition, chunk: Chunk, category: "surface" | "blocks") {
   const biome = chunkBiome(world, chunk);
   const tags: readonly string[] = biome.climate.tags;
-  const rules = category === "surface"
+  const nether = world.dimension === "nether";
+  const rules = nether ? netherGatherables(world, chunk, biome.id, category) : category === "surface"
     ? [...(plants[biome.id] ?? []), ...modPlants(world.seed, chunk, biome), ...thaumcraftPlants(world, chunk, biome)]
     : [...terrain(biome.id, tags)];
-  if (category === "blocks") {
+  if (!nether && category === "blocks") {
     const waterway = tags.includes("OCEAN") || tags.includes("RIVER");
     if (waterway) rules.push(water);
     const lavaChance = waterway ? 0.02 : 0.08;
     if (randomAt(world.seed, chunk.x, chunk.z, 12501) < lavaChance) rules.push(lava, obsidian);
   }
-  if (world.worldgenVersion === 3) {
+  if (!nether && world.worldgenVersion === 3) {
     const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
     if (category === "surface" && biome.id === "43") {
       const stalks: number[] = [];
@@ -136,7 +139,7 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
         min: quicksand, max: quicksand, shovel: "faster" });
     }
   }
-  if (category === "surface") {
+  if (!nether && category === "surface") {
     const chance = tags.includes("SWAMP") ? 0.45 : tags.includes("JUNGLE") ? 0.25
       : tags.includes("FOREST") && !tags.includes("SNOWY") ? 0.18 : 0;
     if (chance && randomAt(world.seed, chunk.x, chunk.z, 15501) < chance) {

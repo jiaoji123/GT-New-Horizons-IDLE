@@ -41,6 +41,7 @@ export function meteoriteSupplies(stoneCount: number, state: Record<string, numb
 }
 
 export function meteoriteAt(world: Expedition, chunk: Chunk) {
+  if (world.dimension === "nether") return;
   const { seed } = world;
   const regionX = Math.floor(chunk.x * 16 / regionBlocks);
   const regionZ = Math.floor(chunk.z * 16 / regionBlocks);

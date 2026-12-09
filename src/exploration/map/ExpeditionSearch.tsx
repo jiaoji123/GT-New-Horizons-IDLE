@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { lootDungeonAt } from "../world/structures";
+import { lootDungeonAt, netherFortressAt } from "../world/structures";
 import { meteoriteAt, meteoriteChest, meteoriteStone, meteoriteSupplies } from "../world/meteorites";
 import { chunkAnimals } from "../animals/animals";
 import { chunkMonsters } from "../combat/combat";
@@ -53,7 +53,8 @@ function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, 
   record("structures", "structures", () => {
     const dungeon = lootDungeonAt(world, chunk);
     const meteorite = meteoriteAt(world, chunk);
-    const found = dungeon ? [{ id: dungeon.id, name: dungeon.name, remaining: dungeon.instances }] : [];
+    const fortress = netherFortressAt(world, chunk);
+    const found = fortress ? [fortress] : dungeon ? [{ id: dungeon.id, name: dungeon.name, remaining: dungeon.instances }] : [];
     if (meteorite) {
       const stocks = Array.from({ length: meteorite.instances }, (_, instance) =>
         meteoriteSupplies(meteorite.stoneCount, world.chunks[chunkKey(chunk)], instance));
@@ -86,7 +87,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
   const [query, setQuery] = useState<SearchQuery>();
   const [results, setResults] = useState<Match[]>();
   const [busy, setBusy] = useState(false);
-  const { seed, worldgenVersion } = world;
+  const { seed, worldgenVersion, dimension } = world;
   const position = world.position;
 
   useEffect(() => {
@@ -119,7 +120,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     const keyOf = (chunk: Chunk) => (chunk.z - top) * width + chunk.x - left;
     const chunkAt = (key: number) => ({ x: left + key % width, z: top + Math.floor(key / width) });
     const biomeAt = (key: number, chunk: Chunk) =>
-      biomes[key] ?? (biomes[key] = chunkBiome({ seed, worldgenVersion }, chunk));
+      biomes[key] ?? (biomes[key] = chunkBiome({ seed, worldgenVersion, dimension }, chunk));
     function visitNeighbor(active: NonNullable<typeof region>, key: number) {
       if (checked[key]) return;
       const chunk = chunkAt(key);
@@ -185,7 +186,7 @@ export function ExpeditionSearch({ world, onFocus, onClose }: {
     }
     timer = window.setTimeout(scan, 0);
     return () => window.clearTimeout(timer);
-  }, [query, seed, worldgenVersion, world.miningId, position]);
+  }, [query, seed, worldgenVersion, dimension, world.miningId, position]);
 
   return <section className="expedition-menu" aria-label="区块搜索">
     <header><strong>区块搜索</strong><button type="button" onClick={onClose}>关闭</button></header>
