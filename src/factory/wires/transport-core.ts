@@ -1,3 +1,4 @@
+import { tankRoom, depositTank, drainTank } from "../machines/rc-tank/model";
 import { hatchTopology, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput } from "../machines/construction/hatch-topology";
 import { debitMaterialHatch, depositMaterialHatch, independentHatchCount, materialHatchKind, materialHatchOutputs, persistMaterialHatches, reachableSharedOutputs, sharedInputRoom } from "../machines/construction/hatch-runtime";
 import { recipeVirtualCircuit } from "../machines/virtual-circuit";
@@ -60,6 +61,7 @@ function availableFrom(node: BoardNode, port: { key: string; resource: { kind: s
     return node.data.pack.outputs[flowKey(port.resource.kind, port.key)] ?? 0;
   if (node.type === "tank" || node.type === "buffer") return node.data.debugUnlimited ? Infinity : node.data.count;
   if (node.type === "machine") {
+    if (node.data.rcTank) return node.data.rcTank.count;
     if (node.data.automatic && Object.hasOwn(node.data.automatic.outputs, port.key)) return node.data.automatic.outputs[port.key].count;
     if (node.data.smeltery) return smelteryFluidAvailable(node, port.resource.id);
     if (node.data.caster) return node.data.caster.output?.count ?? 0;
@@ -78,11 +80,12 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const itemPort = target && farmItemPort(target.key);
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
-    (to.type === "trash" || (target?.unassignedDrawer || target?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX)
+    (to.type === "trash" || (target?.recipe.startsWith("rc-tank:") || target?.unassignedDrawer || target?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX)
       ? target.resource.kind === resource.kind : matches(target!.resource, resource))) &&
     (to.type !== "machine" || !target || target.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) || !repeatsMachineInput(to.data, target.key, resource)) &&
     (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource, to.data.uniqueItemInputs) > 0) &&
     (to.type !== "machine" || !smelteryKind(to.data.machineItemId) || !!target && smelteryInputRoom(to, target.key, resource) > 0) &&
+    (to.type !== "machine" || !to.data.rcTank || tankRoom(to, resource) > 0) &&
     (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
     (to.type !== "chest" || !to.data.routing?.input.length || to.data.routing.input.includes(resource.id));
   if (from.type === "machine" && from.data.automatic && autoOutputKind(port.key)) {
@@ -191,6 +194,7 @@ function takeFrom(
       },
     };
   if (node.type === "machine") {
+    if (node.data.rcTank) return drainTank(node, amount);
     if (node.data.automatic && Object.hasOwn(node.data.automatic.outputs, port.key))
       return { ...node, data: { ...node.data, automatic: takeAutomaticOutput(node.data.automatic, port.key, amount) } };
     if (node.data.powerDevice?.kind === "generator") return { ...node, data: { ...node.data,
@@ -599,6 +603,19 @@ export function createTransportStepper(request = fetch) {
           if (!upstream) continue;
           byId.set(from.id, upstream);
           byId.set(to.id, { ...to, data: { ...to.data, automatic: depositAutomatic(to.data.automatic, source.resource, count, to.data.uniqueItemInputs) } });
+          changed = true;
+          continue;
+        }
+        if (to.type === "machine" && to.data.rcTank) {
+          claimOutput();
+          const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
+          const count = Math.floor(Math.min(budget + 1e-9, sharedAvailable, availableFrom(from, source), tankRoom(to, source.resource)));
+          credit.set(edge.id, budget - Math.floor(budget));
+          if (count <= 0) continue;
+          const upstream = debit(count);
+          if (!upstream) continue;
+          byId.set(from.id, upstream);
+          byId.set(to.id, depositTank(to, source.resource, count));
           changed = true;
           continue;
         }

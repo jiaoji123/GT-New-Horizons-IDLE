@@ -5,6 +5,7 @@ import { autoOutputPort } from "../machines/automatic-drawers";
 import { AUTO_FLUID, AUTO_ITEM } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
+import { tankPorts } from "../machines/rc-tank/model";
 import { smelteryKind } from "../smeltery/model";
 import { drawerResourceKey, smelteryPorts } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
@@ -39,6 +40,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
     ...Object.keys(side === "input" ? node.data.inputs : node.data.outputs).map((key) => portId(side, key)),
     ...(side === "input" ? [portId(side, LINK_ADD)] : []),
   ];
+  if (node.type === "machine" && node.data.rcTank) return tankPorts(node.data.rcTank, side === "input" ? "inputs" : "outputs").map(key => portId(side, key));
   if (node.type === "machine" && smelteryKind(node.data.machineItemId))
     return smelteryPorts(node, side === "input" ? "inputs" : "outputs").map((key) => portId(side, key));
   if (node.type === "machine" && node.data.debugPower)

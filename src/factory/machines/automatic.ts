@@ -34,6 +34,8 @@ export const automaticInputKind = (key: string): Kind | undefined =>
 export const automaticOutputKey = (resource: IndexedResource) => AUTO_OUT + JSON.stringify([resource.kind, resource.id, resource.nbt ?? ""]);
 export const automaticInputKey = (kind: Kind) => kind === "item" ? AUTO_ITEM : AUTO_FLUID;
 export function automaticDrawerResource(port: { key: string; resource: ResourceAmount; side?: "inputs" | "outputs" }) {
+  if (port.key.startsWith("rc-valve:") && port.resource.id === "special:rc-tank-fluid")
+    return { ...port.resource, id: "auto-drawer-" + (port.side === "inputs" ? "in-" : "out-") + "fluid" };
   if (port.key.startsWith(MATERIAL_HATCH_PORT_PREFIX))
     return { ...port.resource, id: "auto-drawer-" + (port.side === "inputs" ? "in-" : "out-") + port.resource.kind };
   const input = automaticInputKind(port.key);

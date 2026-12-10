@@ -1,3 +1,4 @@
+import { rcTankMaterial } from "./rc-tank/model";
 import { isConfigurationCircuit, suppliesVirtualCircuit, validVirtualCircuit } from "./virtual-circuit";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { BLAST_FURNACE_ITEM, BLAST_FURNACE_MAP } from "./furnace/furnace-fuels";
@@ -32,6 +33,8 @@ export function machineProfile(
   itemId = DEFAULT_MACHINE_ITEM,
   catalog?: MachineProfile[],
 ): MachineProfile | undefined {
+  const rc = rcTankMaterial(itemId);
+  if (rc) return { itemId, label: rc.name, recipeMaps: [] };
   if (isCraftingStation(itemId)) return { itemId: CRAFTING_STATION_ITEM, label: "合成站", recipeMaps: [] };
   if (itemId === BLAST_FURNACE_ITEM) return { itemId, label: "高炉", recipeMaps: [BLAST_FURNACE_MAP] };
   if (itemId === WORKBENCH_ITEM) return { itemId, label: "工作台", recipeMaps: [] };

@@ -1,3 +1,4 @@
+import { tankCapacity as rcCapacity, tankPorts } from "../machines/rc-tank/model";
 import { fluidInContainer, fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
 import type { Inventory } from "../../inventory/model";
 import type { BoardNode } from "../board/node-types";
@@ -14,6 +15,15 @@ export function transferBoardFluid(node: BoardNode | undefined, side: "inputs" |
   const transfer = (resource: Parameters<typeof transferFluidContainer>[2], stored: number, capacity: number) =>
     transferFluidContainer(bag, fluidTransferSide(side, stored, right), resource, stored, capacity);
 
+  if (node.type === "machine" && node.data.rcTank) {
+    const state = node.data.rcTank;
+    if (!tankPorts(state, side).includes(key)) return;
+    const resource = state.resource ?? fluidInContainer(bag.held.resource);
+    if (!resource) return;
+    const result = transfer(resource, state.count, rcCapacity(state, node.data.machineItemId));
+    if (result) return { node: { ...node, data: { ...node.data, rcTank: { ...state, count: result.volume, resource: result.volume ? resource : undefined } } }, inventory: result.inventory };
+    return;
+  }
   if (node.type === "tank") {
     const data = node.data;
     if (isSmelteryDrawerKey(data.resource.id) || side !== "inputs" || key !== data.resource.id) return;

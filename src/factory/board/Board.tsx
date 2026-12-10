@@ -92,6 +92,8 @@ import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
 import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
 import { hatchTopology, ownsMaterialInput } from "../machines/construction/hatch-topology";
+import { newRcTank, rcTankMaterial } from "../machines/rc-tank/model";
+import { RcTankConstructionPanel } from "../machines/rc-tank/RcTankConstructionPanel";
 import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
@@ -1380,8 +1382,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       card = { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: choice.label, machineItemId: choice.itemId }),
         paidDevices,
+        ...(rcTankMaterial(choice.itemId) ? { rcTank: newRcTank() } : {}),
         ...(choice.itemId === NETHER_PORTAL_ITEM ? { netherPortal: "pending" as const } : {}),
-        ...(requiresConstruction(choice.itemId, source ? getPowerStructureArt(source.id) : choice.art) ? { pendingConstruction: true as const } : {}),
+        ...(!rcTankMaterial(choice.itemId) && requiresConstruction(choice.itemId, source ? getPowerStructureArt(source.id) : choice.art) ? { pendingConstruction: true as const } : {}),
       } };
     } else return;
     if (adjacentTo) {
@@ -1396,6 +1399,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       setStructureId(card.id);
     }
     addPlacedCard(card, !!click);
+    if (card.type === "machine" && card.data.rcTank) setStructureId(card.id);
     if (nextInventory !== inventory) {
       window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
       setInventory(nextInventory);
@@ -1955,7 +1959,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     (side !== "input" || ownsMaterialInput(sharedHatches, machine.id, originPort.resource.kind)) &&
                     originPort.resource.kind !== "power" &&
                     ![CHEST_PORT, FURNACE_OUTPUT].includes(originPort.resource.id) &&
-                    !machine.data.debugPower && !smelteryKind(machine.data.machineItemId) &&
+                    !machine.data.debugPower && !machine.data.rcTank && !smelteryKind(machine.data.machineItemId) &&
                     machine.id !== dragOrigin.nodeId &&
                     (side === "input" || side === "output")
                   ) {
@@ -2272,6 +2276,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   placeMachine({ id: NETHER_PORTAL_ITEM, itemId: NETHER_PORTAL_ITEM, label: "下界传送门" }, { x: event.clientX, y: event.clientY });
                   return;
                 }
+                const rc = rcTankMaterial(held.resource.id);
+                if (rc) { placeMachine({ id: held.resource.id, itemId: held.resource.id, label: rc.name }, { x: event.clientX, y: event.clientY }); return; }
                 const chest = chestForItem(held.resource.id);
                 if (chest) {
                   placeMachine({ id: chest.id, itemId: held.resource.id, label: chest.label },
@@ -2532,7 +2538,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         />
       )}
       {structureNode?.type === "machine" && (
-        (supportsSpatialBuild(structureNode.data.machineItemId) && (structureNode.data.aePatterns?.copies ?? 1) === 1
+        (structureNode.data.rcTank ? <RcTankConstructionPanel key={structureNode.id} node={structureNode} onClose={closeStructure} /> : supportsSpatialBuild(structureNode.data.machineItemId) && (structureNode.data.aePatterns?.copies ?? 1) === 1
           ? <SpatialConstructionPanel key={structureNode.id} node={structureNode} all={nodes} onClose={closeStructure} />
           : <StructurePanel key={structureNode.id} node={structureNode} worldNodes={nodes} onClose={closeStructure} />)
       )}

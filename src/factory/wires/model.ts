@@ -4,6 +4,7 @@ import { autoOutputKind } from "../machines/automatic-drawers";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
+import { tankPorts } from "../machines/rc-tank/model";
 import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
 import { CASTING_INPUT, CASTING_ITEM_INPUT, drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
@@ -96,6 +97,7 @@ export const isDynamicOutput = (port: ResourcePort) =>
 const canLink = (input: ResourcePort, output: ResourcePort) => {
   if (input.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) || output.key.startsWith(MATERIAL_HATCH_PORT_PREFIX))
     return input.resource.kind === output.resource.kind;
+  if (input.recipe.startsWith("rc-tank:") || output.recipe.startsWith("rc-tank:")) return input.resource.kind === output.resource.kind;
   if (input.unassignedDrawer || output.unassignedDrawer) return input.resource.kind === output.resource.kind;
   if (autoOutputKind(output.key)) return input.resource.kind === output.resource.kind;
   if (isSmelteryDrawerKey(output.resource.id))
@@ -104,7 +106,7 @@ const canLink = (input: ResourcePort, output: ResourcePort) => {
   return isDynamicOutput(output) ? input.resource.kind === "item" : matches(input.resource, output.resource);
 };
 const blocksSelfLink = (node: BoardNode | undefined, handle: string | null | undefined) =>
-  (node?.type === "machine" && (!!node.data.automatic || !!smelteryKind(node.data.machineItemId))) || node?.type === "buffer" || node?.type === "tank" || node?.type === "chest" ||
+  (node?.type === "machine" && (!!node.data.rcTank || !!node.data.automatic || !!smelteryKind(node.data.machineItemId))) || node?.type === "buffer" || node?.type === "tank" || node?.type === "chest" ||
   (node?.type === "plant" && !!node.data.industrialFarm) || handle === portId("output", ENERGY_SLOT);
 
 export interface ResourcePort {
@@ -135,6 +137,11 @@ export function readPort(
   if (handle === CRAFTING_STATION_PORT && node.type === "machine" && isCraftingStation(node.data.machineItemId))
     return { key, side, resource: { id: key, kind: "item", amount: 1, recipeCount: 0 },
       recipe: `crafting-station:${node.id}` };
+  if (node.type === "machine" && node.data.rcTank) {
+    const tank = node.data.rcTank;
+    if (!tankPorts(tank, side).includes(key)) return;
+    return { key, side, resource: { ...(tank.resource ?? { kind: "fluid", id: "special:rc-tank-fluid", recipeCount: 0 }), amount: 1 }, recipe: `rc-tank:${node.id}:${key}`, unassignedDrawer: !tank.count };
+  }
   if (node.type === "machine" && smelteryKind(node.data.machineItemId)) return readSmelteryPort(node, key, side);
   if (node.type === "machine" && node.data.nonRecipe) {
     const model = sourceFlows(node.data);
@@ -429,7 +436,7 @@ export function normalizeConnection(
       targetHandle = portId("input", AUTO_FURNACE_INPUT);
   }
   if (targetNode?.type === "factoryLink" && targetHandle === portId("input", LINK_ADD) &&
-    from?.side === "outputs" && ["item", "fluid"].includes(from.resource.kind) && ![CHEST_PORT, FURNACE_OUTPUT].includes(from.resource.id))
+    from?.side === "outputs" && ["item", "fluid"].includes(from.resource.kind) && ![CHEST_PORT, FURNACE_OUTPUT, "special:rc-tank-fluid"].includes(from.resource.id))
     return { source, target, sourceHandle, targetHandle };
   const to = readPort(targetNode, targetHandle);
   if (

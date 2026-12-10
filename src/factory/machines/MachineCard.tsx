@@ -107,6 +107,8 @@ export interface NonRecipeInfo {
 }
 import { addMachinePayment, type MachinePayments } from "./machine-payments";
 
+import { RcTankCard } from "./rc-tank/RcTankCard";
+import type { RcTankState } from "./rc-tank/model";
 import { smelteryKind, type Furnace as SmelteryState, type Caster } from "../smeltery/model";
 import { CAULDRON_ITEM, type CauldronFill } from "../containers/cauldron/cauldron";
 import { CauldronCard } from "../containers/cauldron/CauldronCard";
@@ -128,6 +130,7 @@ export type MachineNode = Node<
     stationWiresHidden?: boolean;
     paidDevices?: MachinePayments;
     paidParts?: MachinePayments;
+    rcTank?: RcTankState;
     netherPortal?: "pending" | "built";
     machineRecipe?: MachineRecipeState;
     automatic?: AutomaticMachine;
@@ -208,6 +211,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
 }
 
 export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNode>) {
+  if (props.data.rcTank) return <RcTankCard {...props} />;
   if (props.data.netherPortal) return <NetherPortalCard {...props} />;
   if (props.data.awaitingDevice) return <AwaitingDeviceCard {...props} />;
   if (isManualWorkbench(props.data.machineItemId)) return <WorkbenchCard {...props} />;

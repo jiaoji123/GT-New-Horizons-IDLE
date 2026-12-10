@@ -1,0 +1,11 @@
+.rc-tank-card { width: 420px; }
+.rc-tank-body { grid-column:1/-1;grid-row:2;display:grid;grid-template-columns: 1fr 120px 1fr;gap:6px;padding:8px; }
+.rc-tank-body .cc-pic { grid-row:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;text-align:center;font-size:12px;gap:6px; }
+.rc-tank-body .cc-pic img { width:72px;height:72px;object-fit:contain;image-rendering:pixelated; }
+.rc-tank-body progress { width:90%; }
+.rc-tank-rail { grid-row:1;position:relative;max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:4px;min-width:0; }
+.rc-tank-empty-slot { position:relative;display:flex;align-items:center;justify-content:center;height:50px;background:#282b31;border:1px solid #42464e;border-radius:3px;font-size:24px;cursor:pointer; }
+.factory-flow-board .rc-tank-empty-slot .resource-slot-handle { width:100%;height:100%;border:0;border-radius:0;background:transparent;left:0;top:0;transform:none; }
+.rc-tank-part { display:flex;align-items:center;gap:8px;margin:6px 0; }
+.rc-tank-part img { width:32px;height:32px;object-fit:contain;image-rendering:pixelated; }
+.rc-tank-part span { flex:1; }

@@ -52,7 +52,7 @@ export const emptyMachinePatterns = (): MachinePatterns => ({
   slots: Array(PATTERNS_PER_INTERFACE).fill(null),
 });
 export const isPatternMachine = (node: MachineNode) =>
-  !node.data.nonRecipe && !node.data.debugPower && !powerDeviceKind(node.data.machineItemId);
+  !node.data.rcTank && !node.data.nonRecipe && !node.data.debugPower && !powerDeviceKind(node.data.machineItemId);
 
 export function machineWork(
   recipe: Recipe,

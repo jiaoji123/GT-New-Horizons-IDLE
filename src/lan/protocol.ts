@@ -103,6 +103,7 @@ export type LanCommand =
   | { type: "drawer-switch-kind"; id: string }
   | { type: "buffer-overflow"; id: string; enabled: boolean }
   | { type: "buffer-slot"; id: string; right: boolean }
+  | { type: "rc-tank-build"; id: string; draft: import("../factory/machines/rc-tank/model").RcTankState }
   | { type: "construction"; id: string; choices: Record<string, string> }
   | { type: "structure"; id: string; key: string; oldId: string; replacementId: string }
   | { type: "buffer-upgrade" | "machine-stack"; id: string }

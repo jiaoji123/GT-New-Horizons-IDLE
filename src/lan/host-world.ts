@@ -1,3 +1,4 @@
+import { newRcTank, rcTankMaterial, buildRcTank } from "../factory/machines/rc-tank/model";
 import { bindHatchRecipeLimits } from "../factory/machines/construction/hatch-capacity";
 import { NETHER_PORTAL_ITEM } from "../factory/machines/nether-portal";
 import { hatchTopology, ownsMaterialInput } from "../factory/machines/construction/hatch-topology";
@@ -482,8 +483,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       } } : { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: profile!.label, machineItemId: itemId }),
         paidDevices,
+        ...(rcTankMaterial(itemId) ? { rcTank: newRcTank() } : {}),
         ...(itemId === NETHER_PORTAL_ITEM ? { netherPortal: "pending" as const } : {}),
-        ...(requiresConstruction(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt) ? { pendingConstruction: true } : {}),
+        ...(!rcTankMaterial(itemId) && requiresConstruction(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt) ? { pendingConstruction: true } : {}),
       } };
       if (command.adjacentTo !== undefined) {
         if (free || command.itemId || held?.resource.kind !== "item" || node.type !== "machine") break;
@@ -823,6 +825,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (typeof next === "string") throw new Error(next);
       return { ...board, nodes: board.nodes.map((entry) => next.nodes.find(({ id }) => id === entry.id) ?? entry),
         inventory: next.inventory };
+    }
+    case "rc-tank-build": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !command.draft) break;
+      const next = buildRcTank(node, bag, command.draft);
+      if (typeof next === "string") throw new Error(next);
+      return replace(next.node, next.inventory);
     }
     case "construction": {
       const node = find(command.id);

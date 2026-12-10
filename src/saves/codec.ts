@@ -131,6 +131,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               spatialBuild: node.data.spatialBuild,
               paidDevices: node.data.paidDevices,
               paidParts: node.data.paidParts,
+              rcTank: node.data.rcTank,
               aePatterns: node.data.aePatterns,
               furnace: node.data.furnace,
               smeltery: node.data.smeltery && { ...node.data.smeltery, drains: undefined },

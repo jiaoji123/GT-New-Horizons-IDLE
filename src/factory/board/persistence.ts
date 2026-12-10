@@ -20,6 +20,7 @@ import { validFurnace } from "../machines/furnace/furnace";
 import { CAULDRON_ITEM, validCauldronFill } from "../containers/cauldron/cauldron";
 import { VENDING_ITEM, validVendingSlots } from "../machines/vending/vending";
 import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-rack";
+import { validRcTank } from "../machines/rc-tank/model";
 import { CASTING_BASIN_NAME, DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
 import { migrateBrickSpatialLayout, validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
@@ -270,6 +271,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             : n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
               (n.data.stationWiresHidden === undefined || (isCraftingStation(n.data.machineItemId) && typeof n.data.stationWiresHidden === "boolean")) &&
+              (n.data.rcTank === undefined || validRcTank(n.data.rcTank, n.data.machineItemId)) &&
               (n.data.netherPortal === undefined || (n.data.machineItemId === "minecraft:obsidian" && ["pending", "built"].includes(n.data.netherPortal))) &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&
