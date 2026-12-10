@@ -7,6 +7,7 @@ import { PortHandle } from "../../wires/PortHandle";
 import { portId } from "../../wires/model";
 import { loadResource, useMachinePicture } from "../useMachinePicture";
 import { ResourceArt } from "../../../items/ResourceArt";
+import { McFloatingTip, type McTipLine } from "../../../items/nei/McTip";
 import { fluidSwatchColor } from "../../../original/clean/fluid-swatch";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
 import { getInventory, setInventory, useInventory } from "../../../inventory/store";
@@ -69,16 +70,24 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
   const transfer=useCardFluidSlot(id);
   const update=useUpdateNodeInternals();
   const [loaded,setLoaded]=useState<IndexedResource>();
+  const [hover,setHover]=useState<{x:number;y:number}>();
   useEffect(()=>{let alive=true;if(tank.resource)void loadResource("fluid",tank.resource.id).then(r=>{if(alive)setLoaded(r);},()=>{});return()=>{alive=false;};},[tank.resource?.id]);
   const resource=loaded?.id===tank.resource?.id?loaded:tank.resource;
   const capacity=tankCapacity(tank,data.machineItemId);
   const colour=resource?fluidSwatchColor(resource):"#555960";
+  const stored=`${tank.count.toLocaleString()} / ${capacity.toLocaleString()} L`;
+  const lines:McTipLine[]=[
+    {text:"流体缓存",tone:"name"},
+    {text:resource?resourceLabel(resource):"空蓄水器"},
+    {text:stored},
+    {text:`基础输出速率 · ${(tankOutputValves(tank)*1000).toLocaleString()} L/t`},
+  ];
   useEffect(()=>{update(id);},[id,update]);
   function rail(side:"inputs"|"outputs"){
     const dir=side==="inputs"?"input":"output";
     return <div className="cc-rail rc-tank-rail" data-side={dir}>{tankPorts(tank,side).map(key=>
-      <div className="rc-tank-empty-slot nodrag" key={key} title={side==="inputs"?"流体输入":`流体输出 · ${(tankOutputValves(tank)*1000).toLocaleString()} L/t`} onClick={()=>transfer(side,key,false)} onContextMenu={e=>{e.preventDefault();e.stopPropagation();transfer(side,key,true);}}>
-        <PortHandle side={dir} id={portId(dir,key)}/><span>＋</span>
+      <div className="cc-row machine-recipe-picker nodrag" data-side={dir} data-port="" key={key} title={side==="inputs"?"流体输入":`流体输出 · ${(tankOutputValves(tank)*1000).toLocaleString()} L/t`} onClick={()=>transfer(side,key,false)} onContextMenu={e=>{e.preventDefault();e.stopPropagation();transfer(side,key,true);}}>
+        <span className="machine-recipe-plus" aria-hidden>＋</span><PortHandle side={dir} id={portId(dir,key)}/>
       </div>)}</div>;
   }
   return <div className="cc-card base-empty-card rc-tank-card" data-node-glance-root="" data-selected={selected?"":undefined}>
@@ -87,8 +96,12 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
       {picture?.iconPath?<ResourceArt resource={picture}/>:<img src={"/structure-blocks/rc-"+material.key+"-wall.png"} alt={material.name} draggable={false}/>}
       <div>{tank.size} × {tank.size} × {tank.height}</div>
     </div>{rail("outputs")}</div>
-    <div className="cc-foot cc-row energy-bar rc-tank-capacity" title={resource?resourceLabel(resource):"空蓄水器"} style={{"--fill":`calc((100% - 4px) * ${capacity?tank.count/capacity:0})`,"--tone":colour,"--cc-foot-fill":colour} as CSSProperties}>
-      <span>{resource?resourceLabel(resource):"流体容量"}</span><span>{tank.count.toLocaleString()} / {capacity.toLocaleString()} L</span>
+    <div className="cc-foot cc-row energy-bar rc-tank-capacity nodrag"
+      role="progressbar" aria-label="流体缓存" aria-valuemin={0} aria-valuemax={capacity} aria-valuenow={tank.count}
+      onPointerMove={event=>{if(event.buttons===0)setHover({x:event.clientX,y:event.clientY});}}
+      onPointerLeave={()=>setHover(undefined)} onPointerDown={()=>setHover(undefined)} style={{"--fill":`calc((100% - 4px) * ${capacity?tank.count/capacity:0})`,"--tone":colour,"--cc-foot-fill":colour} as CSSProperties}>
+      <span>{resource?resourceLabel(resource):"流体容量"}</span><span>{stored}</span>
+      {hover&&<McFloatingTip lines={lines} x={hover.x} y={hover.y}/>}
     </div>
   </div>;
 }

@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 统一 RC 蓄水器视觉：RcTankCard 复用机器加号槽 cc-row/machine-recipe-picker 与电量条 McFloatingTip 悬停显示，rc-tank.css 删除自定义槽背景/边框；保留流体容器操作、连线及缓存逻辑，无存档变化。源码核对和差异检查；未运行测试、类型检查或浏览器，待手验两侧槽位及容量条悬停。提交见本条所在版本。
+
 - RC 蓄水器改用普通清单搭建，移除专用三维面板；RcTankCard/model 调规格、量计、阀门数量并计算材料，最少两个阀门，一入其余出；固定加号槽与流体色容量条。Board、wires/model/transport-devices、LAN 新建/拉抽屉/重连使用每个输出阀门 1000 L/t 与管道速度的较大值；persistence 迁移旧坐标端口，旧单阀成型罐保留材料并兼容最低速率。存档沿用已有字段；规则及 HANDOFF 更新。源码对照与差异检查，未运行测试、类型检查或浏览器；待手验清单、扣料、固定端口、管道升级、容量颜色和旧档。提交见本条所在版本。
 
 - 接入 RC 十材质蓄水器：rc-tank/model、Card、ConstructionPanel 统一结构/用料/容量、实际阀门位置与单库存；Board、MachineCard、machine-recipes 接入放置和三维界面；wires/model/snap/transport-core/card-fluid-slots 接入流体端口、管线、容器；存档 codec/persistence 保存紧凑结构，LAN protocol/host-world 提交；提取本机 JAR 30 张方块贴图。默认要求底层至少一阀门，已付壁板计入用料，成型后只读预览，不做罐体堆叠。旧档无 rcTank 字段无需迁移。仅源码对照和 git diff --check，未运行测试、类型检查或浏览器；待手验十类摆放、不同规格、材料扣除、多阀共享、管线、容器、拆除返还及重载。提交见本条所在版本。
