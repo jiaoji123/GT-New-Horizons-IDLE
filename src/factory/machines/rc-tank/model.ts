@@ -68,12 +68,12 @@ export function drainTank(node:MachineNode,count:number):MachineNode {
   const s=node.data.rcTank!, remaining=s.count-count;
   return {...node,data:{...node.data,rcTank:{...s,count:remaining,resource:remaining?s.resource:undefined}}};
 }
-export function buildRcTank(node:MachineNode,inventory:Inventory,draft:RcTankState) {
+export function buildRcTank(node:MachineNode,inventory:Inventory,draft:RcTankState,debug=false) {
   const m=rcTankMaterial(node.data.machineItemId);
   if(!draft || !m || !node.data.rcTank || node.data.rcTank.built || !validRcTank({...draft,built:true,count:0,resource:undefined},node.data.machineItemId) || draft.valves.length<2) return "结构无效：至少需要两个阀门";
-  const slots=inventory.slots.slice(), paidParts:Record<string,number>={};
+  const slots=inventory.slots.slice(), paidParts:Record<string,number>={...node.data.paidParts};
   const required=tankQuantities(draft);
-  for(let role=0;role<3;role++){
+  for(let role=0;role<3&&!debug;role++){
     let left=required[role]-(role===0?Object.entries(node.data.paidDevices??{}).reduce((n,[id,c])=>n+(canonical(id)===canonical(m.ids[0])?c:0),0):0);
     for(let i=0;i<slots.length&&left>0;i++){
       const item=slots[i]; if(!item||item.resource.kind!=="item"||canonical(item.resource.id)!==canonical(m.ids[role])) continue;

@@ -5,8 +5,8 @@ import { openCardActions } from "../../board/BoardContextMenu";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { PortHandle } from "../../wires/PortHandle";
 import { portId } from "../../wires/model";
-import { loadResource, useMachinePicture } from "../useMachinePicture";
-import { ResourceArt } from "../../../items/ResourceArt";
+import { loadResource } from "../useMachinePicture";
+import { useDebugMode } from "../../board/debug-mode";
 import { McFloatingTip, type McTipLine } from "../../../items/nei/McTip";
 import { fluidSwatchColor } from "../../../original/clean/fluid-swatch";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
@@ -20,6 +20,7 @@ import "./rc-tank.css";
 
 function RcTankConstruction({id,data,selected}:NodeProps<MachineNode>){
   const guest=useContext(LanGuestActions);
+  const debug=useDebugMode()&&!guest;
   const {getNode,updateNode}=useReactFlow<MachineNode>();
   const {inventory}=useInventory();
   const [draft,setDraft]=useState(()=>tankWithCounts(data.rcTank!,data.rcTank!.size,data.rcTank!.height,data.rcTank!.gauges.length,data.rcTank!.valves.length));
@@ -40,7 +41,7 @@ function RcTankConstruction({id,data,selected}:NodeProps<MachineNode>){
   function submit(){
     if(guest){guest({type:"rc-tank-build",id,draft});return;}
     const node=getNode(id);if(!node)return;
-    const next=buildRcTank(node,getInventory(),draft);
+    const next=buildRcTank(node,getInventory(),draft,debug);
     if(typeof next==="string"){setMessage(next);return;}
     updateNode(id,next.node);setInventory(next.inventory);
   }
@@ -59,14 +60,14 @@ function RcTankConstruction({id,data,selected}:NodeProps<MachineNode>){
         <div className="construction-row"><strong>所需部件</strong><span>背包 / 剩余需求</span></div>
         {rows.map(row=><ConstructionPartRow key={row.id} {...row} locked onSelect={()=>{}}/>)}
       </div>
-      <div className="construction-footer">{message&&<small role="status">{message}</small>}<button type="button" disabled={rows.some(row=>row.owned<row.remaining)} onClick={submit}>提交搭建</button></div>
+      <div className="construction-footer">{message&&<small role="status">{message}</small>}<button type="button" disabled={!debug&&rows.some(row=>row.owned<row.remaining)} onClick={submit}>提交搭建</button></div>
     </div>
   </div>;
 }
 
 function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
-  const tank=data.rcTank!,material=rcTankMaterial(data.machineItemId)!;
-  const picture=useMachinePicture(data.machineItemId??material.ids[0]);
+  const tank=data.rcTank!;
+  const art="/power-art/railcraft-reservoir.png";
   const transfer=useCardFluidSlot(id);
   const update=useUpdateNodeInternals();
   const [loaded,setLoaded]=useState<IndexedResource>();
@@ -93,7 +94,7 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
   return <div className="cc-card base-empty-card rc-tank-card" data-node-glance-root="" data-selected={selected?"":undefined}>
     <div className="cc-head card-drag"><button className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作" onClick={e=>openCardActions(id,e.currentTarget)}/><CardTitle id={id}>{data.title}</CardTitle></div>
     <div className="rc-tank-body">{rail("inputs")}<div className="cc-pic">
-      {picture?.iconPath?<ResourceArt resource={picture}/>:<img src={"/structure-blocks/rc-"+material.key+"-wall.png"} alt={material.name} draggable={false}/>}
+      <img className="cc-art" src={art} alt={data.title} draggable={false}/>
       <div>{tank.size} × {tank.size} × {tank.height}</div>
     </div>{rail("outputs")}</div>
     <div className="cc-foot cc-row energy-bar rc-tank-capacity nodrag"
@@ -103,6 +104,7 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
       <span>{resource?resourceLabel(resource):"流体容量"}</span><span>{stored}</span>
       {hover&&<McFloatingTip lines={lines} x={hover.x} y={hover.y}/>}
     </div>
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden style={{backgroundImage:`url(${art})`}}/>
   </div>;
 }
 export function RcTankCard(props:NodeProps<MachineNode>){
