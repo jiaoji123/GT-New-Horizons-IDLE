@@ -34,7 +34,7 @@ export function useLanHost(
         if (!outbound) {
           const board = { ...read(), quests: getQuestProgress() };
           const changed = !sent || sent.nodes !== board.nodes || sent.edges !== board.edges ||
-            sent.background !== board.background || sent.stationWiresHidden !== board.stationWiresHidden || sent.quests !== board.quests;
+            sent.background !== board.background || sent.stationWiresHidden !== board.stationWiresHidden || sent.hiddenWireKinds !== board.hiddenWireKinds || sent.quests !== board.quests;
           const publish = changed && (!sent || results.length > 0 || performance.now() - sentAt >= 120);
           const delta = publish && sent ? diffWorld({ ...sent, version: 1 }, { ...board, version: 1 }) : undefined;
           const world = publish && !sent ? shareWorld(board) : undefined;

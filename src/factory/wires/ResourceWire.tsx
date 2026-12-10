@@ -65,18 +65,10 @@ function wavyPath(points: Array<{ x: number; y: number }>, amplitude = 3.2, step
 }
 export const ResourceWire = memo(function ResourceWire(props: EdgeProps<Wire>) {
   const visible = useWireVisible(props.id);
-  const { hiddenWires } = useBoardDisplay();
-  const { getNode } = useReactFlow<BoardNode, Wire>();
   if (props.sourceHandleId === groupOutput || props.targetHandleId === groupInput) {
     if (!visible && !props.selected) return null;
     const [path] = getSmoothStepPath(props);
     return <BaseEdge id={props.id} path={path} style={{ stroke: props.data?.paused ? "#d65c5c" : "#8797ae", strokeWidth: 2 }} />;
-  }
-  if (hiddenWires.length) {
-    const source = readPort(getNode(props.source), props.sourceHandleId);
-    const target = readPort(getNode(props.target), props.targetHandleId);
-    const kind = source?.resource.kind ?? target?.resource.kind;
-    if (hiddenWires.some((entry) => entry === kind)) return null;
   }
   return visible || props.selected ? <DrawnResourceWire {...props} /> : null;
 });

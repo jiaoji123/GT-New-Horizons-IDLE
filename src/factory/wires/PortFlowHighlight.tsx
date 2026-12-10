@@ -1,13 +1,10 @@
 import { useEffect, type RefObject } from "react";
 import { useReactFlow } from "@xyflow/react";
 import type { BoardNode } from "../board/node-types";
-import { readPort, type Wire } from "./model";
-import { useBoardDisplay } from "../board/display-settings";
+import type { Wire } from "./model";
 
 export function PortFlowHighlight({ boardRef }: { boardRef: RefObject<HTMLDivElement | null> }) {
   const { getEdges, getNode } = useReactFlow<BoardNode, Wire>();
-
-  const { hiddenWires } = useBoardDisplay();
 
   useEffect(() => {
     const board = boardRef.current;
@@ -32,6 +29,7 @@ export function PortFlowHighlight({ boardRef }: { boardRef: RefObject<HTMLDivEle
       const upstream = row.getAttribute("data-side") === "input";
       const edgesByNode = new Map<string, Wire[]>();
       for (const edge of getEdges()) {
+        if (edge.hidden) continue;
         const id = upstream ? edge.target : edge.source;
         const edges = edgesByNode.get(id);
         if (edges) edges.push(edge);
@@ -48,11 +46,6 @@ export function PortFlowHighlight({ boardRef }: { boardRef: RefObject<HTMLDivEle
       for (let index = 0; index < queue.length; index++) {
         for (const edge of edgesByNode.get(queue[index]) ?? []) {
           if (index === 0 && (upstream ? edge.targetHandle : edge.sourceHandle) !== handle) continue;
-          if (hiddenWires.length) {
-            const kind = readPort(getNode(edge.source), edge.sourceHandle)?.resource.kind
-              ?? readPort(getNode(edge.target), edge.targetHandle)?.resource.kind;
-            if (hiddenWires.some((entry) => entry === kind)) continue;
-          }
           mark(row);
           mark(board.querySelector('.react-flow__edge[data-id="' + CSS.escape(edge.id) + '"]'));
           const farId = upstream ? edge.source : edge.target;
@@ -82,7 +75,7 @@ export function PortFlowHighlight({ boardRef }: { boardRef: RefObject<HTMLDivEle
       board.removeEventListener("pointerout", leave);
       board.removeEventListener("pointerdown", clear);
     };
-  }, [boardRef, getEdges, getNode, hiddenWires]);
+  }, [boardRef, getEdges, getNode]);
 
   return null;
 }

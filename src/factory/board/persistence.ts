@@ -102,6 +102,7 @@ const validBoiler = (value: unknown) => {
   );
 };
 import { validBackground, type BoardBackground } from "./background";
+import { validHiddenWireKinds, type SavedWireCategory } from "./wire-display";
 export type BoardSave = {
   version: 1;
   nodes: BoardNode[];
@@ -109,6 +110,7 @@ export type BoardSave = {
   viewport: Viewport;
   background?: BoardBackground;
   stationWiresHidden?: boolean;
+  hiddenWireKinds?: SavedWireCategory[];
 };
 export function loadBoard(): BoardSave | null {
   try {
@@ -120,6 +122,7 @@ export function loadBoard(): BoardSave | null {
 export function parseBoardSave(data: unknown, removeInvalidEntries = false): BoardSave | null {
   try {
     let value = data as BoardSave;
+    if (value?.hiddenWireKinds !== undefined && !validHiddenWireKinds(value.hiddenWireKinds)) return null;
     if (value?.stationWiresHidden !== undefined && typeof value.stationWiresHidden !== "boolean") return null;
     if (value?.background !== undefined && !validBackground(value.background)) return null;
     if (value?.version !== 1 || !Array.isArray(value.nodes) || value.nodes.length > 2000)

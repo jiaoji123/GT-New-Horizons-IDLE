@@ -1,14 +1,9 @@
-/* Scoped to the two crafting-station visibility controls. */
-.station-wire-view-key {
-  display: inline-grid;
-  place-items: center;
-}
+/* Use the original card glyph mask, not an SVG over the default pseudo-element. */
 .cc-head > .station-wire-view-key {
   margin-left: auto;
+  --cc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7 .5l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-4 4a5 5 0 0 0 7 7l2-2'/%3E%3C/svg%3E");
 }
-.station-wire-view-key[aria-pressed="true"] {
+.cc-head > .station-wire-view-key[aria-pressed="true"] {
   color: #90949c;
-}
-.station-wire-view-key.cc-key::before {
-  content: none;
+  --cc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M14 5l2-2a5 5 0 0 1 7 7l-2 2M10 19l-2 2a5 5 0 0 1-7-7l2-2M8 3v4M3 8h4M21 16h-4M16 21v-4M3 3l18 18'/%3E%3C/svg%3E");
 }

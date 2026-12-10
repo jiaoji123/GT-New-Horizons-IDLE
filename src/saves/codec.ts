@@ -98,6 +98,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
       viewport: { ...board.viewport },
       ...(board.background ? { background: { ...board.background } } : {}),
       ...(board.stationWiresHidden ? { stationWiresHidden: true } : {}),
+      ...(board.hiddenWireKinds?.length ? { hiddenWireKinds: [...board.hiddenWireKinds] } : {}),
       nodes: board.nodes.map((node) => {
         // A card's board puts it in a pack card's sub-canvas; the main board stores no field at all.
         const base = {

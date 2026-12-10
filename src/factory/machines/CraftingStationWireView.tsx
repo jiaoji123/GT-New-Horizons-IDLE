@@ -1,5 +1,4 @@
 import { createContext } from "react";
-import { Link2, Unlink2 } from "lucide-react";
 import "./crafting-station-wire-view.css";
 
 export const CraftingStationWireView = createContext({
@@ -8,15 +7,14 @@ export const CraftingStationWireView = createContext({
   toggle: (_id: string) => {},
 });
 
-export function StationWireToggle({ hidden, global = false, disabled, onToggle }: {
-  hidden: boolean; global?: boolean; disabled?: boolean; onToggle: () => void;
+export function StationWireToggle({ hidden, disabled, onToggle }: {
+  hidden: boolean; disabled?: boolean; onToggle: () => void;
 }) {
-  const label = (hidden ? "显示" : "隐藏") + (global ? "全部合成站连线" : "合成站连线");
-  const Icon = hidden ? Unlink2 : Link2;
-  return <button type="button" className={`${global ? "mb-key" : "cc-key nodrag nopan"} station-wire-view-key`}
+  const label = (hidden ? "显示" : "隐藏") + "合成站连线";
+  return <button type="button" className="cc-key nodrag nopan station-wire-view-key"
     aria-label={label} title={label} aria-pressed={hidden} disabled={disabled}
     onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}
     onClick={(event) => { event.stopPropagation(); onToggle(); }}>
-    <Icon size={global ? 16 : 14} aria-hidden />
+    <span className="cc-key-glyph" aria-hidden />
   </button>;
 }

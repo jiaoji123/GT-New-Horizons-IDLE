@@ -13,9 +13,7 @@ export const POWER_UNITS = [
   { label: "EU/t", title: "每刻电量" },
   { label: "A", title: "按设备自身电压显示等效电流" },
 ] as const;
-export const WIRE_CATEGORIES = [["item", "物品"], ["fluid", "流体"], ["power", "电力"]] as const;
-type WireCategory = (typeof WIRE_CATEGORIES)[number][0];
-let settings = { showCounts: true, rateUnit: 1, powerUnit: 0, hiddenWires: [] as WireCategory[] };
+let settings = { showCounts: true, rateUnit: 1, powerUnit: 0 };
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
   listeners.add(listener);

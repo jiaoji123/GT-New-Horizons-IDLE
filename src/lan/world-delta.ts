@@ -7,6 +7,7 @@ export type WorldDelta = {
   edges?: Changes<NonNullable<LanWorld["edges"]>[number]>;
   background?: LanWorld["background"] | null;
   stationWiresHidden?: boolean;
+  hiddenWireKinds?: LanWorld["hiddenWireKinds"];
   quests?: LanWorld["quests"] | null;
 };
 
@@ -54,6 +55,7 @@ export function diffWorld(previous: LanWorld, next: LanWorld): WorldDelta | unde
   const edges = diffEntries(previous.edges ?? [], next.edges ?? [], cleanEdge);
   if (nodes) delta.nodes = nodes;
   if (edges) delta.edges = edges;
+  if (previous.hiddenWireKinds !== next.hiddenWireKinds) delta.hiddenWireKinds = next.hiddenWireKinds ?? [];
   if (previous.stationWiresHidden !== next.stationWiresHidden) delta.stationWiresHidden = next.stationWiresHidden ?? false;
   if (previous.background !== next.background) delta.background = next.background ?? null;
   if (previous.quests !== next.quests) delta.quests = next.quests ?? null;
@@ -103,6 +105,7 @@ export function applyWorldDelta(world: LanWorld, delta: WorldDelta): LanWorld {
     ...world,
     nodes: applyEntries(world.nodes, delta.nodes),
     edges: applyEntries(world.edges ?? [], delta.edges),
+    ...(delta.hiddenWireKinds !== undefined ? { hiddenWireKinds: delta.hiddenWireKinds } : {}),
     ...(delta.stationWiresHidden !== undefined ? { stationWiresHidden: delta.stationWiresHidden } : {}),
     ...(delta.background !== undefined ? { background: delta.background ?? undefined } : {}),
     ...(delta.quests !== undefined ? { quests: delta.quests ?? undefined } : {}),
