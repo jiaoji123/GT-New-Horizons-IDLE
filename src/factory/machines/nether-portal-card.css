@@ -1,0 +1,36 @@
+/* Match the formed vending card while using the portal image's own ratio. */
+.nether-portal-card {
+  width: 160px;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 40px auto;
+}
+.nether-portal-card .cc-pic {
+  grid-column: 1;
+  min-height: 0;
+  aspect-ratio: 640 / 800;
+  cursor: grab;
+}
+.nether-portal-card .cc-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.nether-portal-card[data-pending] .cc-art {
+  opacity: .45;
+}
+.nether-portal-materials {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+}
+.nether-portal-materials button {
+  max-width: 100%;
+}

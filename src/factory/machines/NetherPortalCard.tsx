@@ -6,6 +6,9 @@ import { getInventory, setInventory, useInventory } from "../../inventory/store"
 import { LanGuestActions } from "../../lan/guest-actions";
 import type { MachineNode } from "./MachineCard";
 import { buildNetherPortal, portalMaterials } from "./nether-portal";
+import "./nether-portal-card.css";
+
+const PORTAL_ART = "/power-art/Nether_Portal.png";
 
 export function NetherPortalCard({ id, data, selected }: NodeProps<MachineNode>) {
   const { getNode, updateNode } = useReactFlow<MachineNode>();
@@ -23,21 +26,23 @@ export function NetherPortalCard({ id, data, selected }: NodeProps<MachineNode>)
     setInventory(result.inventory);
     setMessage("");
   }
-  return <div className="cc-card base-empty-card construction-card nether-portal-card" data-node-glance-root="" data-selected={selected ? "" : undefined}>
+  return <div className="cc-card base-empty-card nether-portal-card" data-pending={pending ? "" : undefined} data-node-glance-root="" data-selected={selected ? "" : undefined}>
     <div className="cc-head card-drag">
       <button className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)} />
       <CardTitle id={id}>{data.title}{pending ? " · 待搭建" : ""}</CardTitle>
     </div>
-    <div className="nether-portal-body">
-      <img src="/power-art/Nether_Portal.png" draggable={false} alt="下界传送门" className={pending ? "pending" : ""} />
-      {pending ? <><div>已提交黑曜石 ×1</div>
-        {portalMaterials.map(({ id, name, count }) => <div key={id}>{name} {inventory.slots.reduce((n, stack) =>
-          n + (stack?.resource.id === id ? stack.count : 0), 0)} / {count}</div>)}
-        <button className="nodrag" onClick={submit}>提交材料并激活</button></> : <div>下界已解锁</div>}
-      {message && <small>{message}</small>}
+    <div className="cc-pic" title={pending ? "下界传送门 · 待搭建" : "下界已解锁"}>
+      <img className="cc-art" src={PORTAL_ART} alt="下界传送门" draggable={false} />
     </div>
+    {pending && <div className="nether-portal-materials nodrag">
+      <div>已提交黑曜石 ×1</div>
+      {portalMaterials.map(({ id, name, count }) => <div key={id}>{name} {inventory.slots.reduce((n, stack) =>
+        n + (stack?.resource.id === id ? stack.count : 0), 0)} / {count}</div>)}
+      <button type="button" className="nodrag" onClick={submit}>提交材料并激活</button>
+      {message && <small>{message}</small>}
+    </div>}
     <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden
-      style={{ backgroundImage: "url(/power-art/Nether_Portal.png)" }} />
+      style={{ backgroundImage: `url(${PORTAL_ART})` }} />
   </div>;
 }
