@@ -26,7 +26,6 @@ import {
   SAVE_FORMAT,
   DATASET,
   packWorld,
-  expandExportWorld,
   unpackWorld,
   worldChecksum,
   type PackedWorld,
@@ -500,7 +499,7 @@ export const exportWorld = (id: string) =>
 
 async function downloadSave(record: Pick<WorldRecord, "name" | "savedAt" | "data">) {
   const { name, savedAt } = record;
-  const data = expandExportWorld(record.data);
+  const data = record.data;
   const file = {
     format: SAVE_FORMAT,
     version: 1,

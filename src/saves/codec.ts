@@ -265,24 +265,16 @@ export function packWorld(snapshot: WorldSnapshot): PackedWorld {
     return Object.fromEntries(
       Object.entries(value)
         .filter(([, v]) => v !== undefined)
-        .map(([key, v]) => [key, compact(key === "spatialBuild" ? packStructure(v) : v)]),
+        .map(([key, v]) => [key, compact(key === "spatialBuild"
+          ? packStructure(v, typeof value.machineItemId === "string" ? value.machineItemId : undefined,
+            value.pendingConstruction === undefined)
+          : v)]),
     );
   };
   const packed = compact(clean) as PackedWorld;
   finishPerformance("save", performanceStart);
   return packed;
 }
-export function expandExportWorld(data: PackedWorld): PackedWorld {
-  const expand = (value: unknown): unknown => {
-    if (Array.isArray(value)) return value.map(expand);
-    if (!object(value)) return value;
-    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [
-      key, key === "spatialBuild" && object(entry) ? unpackStructure(entry) : expand(entry),
-    ]));
-  };
-  return expand(data) as PackedWorld;
-}
-
 export async function worldChecksum(data: PackedWorld) {
   const digest = await crypto.subtle.digest(
     "SHA-256",
@@ -349,7 +341,6 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
         : items.filter((item) => item !== removed);
     }
     if (!object(value)) return value;
-    if (field === "spatialBuild") return unpackStructure(value);
     if (typeof value.$recipe === "string") {
       const recipe = recipeById.get(value.$recipe);
       return recipe ? prepareSteamRecipe(structuredClone(recipe),
@@ -371,7 +362,9 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
     }
     const entries: [string, unknown][] = [];
     for (const [key, item] of Object.entries(value)) {
-      const next = hydrate(item, key);
+      const next = key === "spatialBuild" && object(item)
+        ? unpackStructure(item, typeof value.machineItemId === "string" ? value.machineItemId : undefined, value.pendingConstruction)
+        : hydrate(item, key);
       if (next !== removed) entries.push([key, next]);
       else if (key === "resource" || key === "recipe" || key === "machineRecipe" || key === "data") return removed;
       else if (key === "held" || key === "trash" || key === "drive" || key === "fuel") entries.push([key, null]);
