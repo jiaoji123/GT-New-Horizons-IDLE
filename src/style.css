@@ -542,3 +542,16 @@ input:focus-visible {
 .nether-portal-body { grid-column: 1 / -1; display: grid; justify-items: center; gap: 6px; padding: 10px; }
 .nether-portal-body img { width: 100px; height: 125px; object-fit: contain; image-rendering: pixelated; }
 .nether-portal-body img.pending { opacity: .45; }
+
+/* Constructed multiblock rails: five standard 40px rows, independently scrollable. */
+.factory-flow-board .production-machine-card[data-hatch-scroll] .cc-rail {
+  min-height: 200px;
+  max-height: 200px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #646871 #24262b;
+}
+.factory-flow-board .production-machine-card[data-hatch-scroll] .cc-rail > .machine-buffer-rows {
+  flex: none;
+}

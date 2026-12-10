@@ -4,6 +4,7 @@ import { recipeVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { repeatsMachineInput } from "../machines/machine-transfer";
 import { isSmelteryDrawerKey } from "../smeltery/ports";
+import { bindHatchRecipeLimits } from "../machines/construction/hatch-capacity";
 import { automaticInputKind, automaticRoom, createAutomaticLookup, depositAutomatic, resizeAutomatic, settleAutomatic, stageAutomatic, takeAutomaticOutput } from "../machines/automatic";
 import { advanceCasting, advanceSmeltery, smelteryKind } from "../smeltery/model";
 import { depositSmeltery, drainSmeltery, smelteryFluidAvailable, smelteryInputRoom } from "../smeltery/ports";
@@ -277,7 +278,7 @@ export function createTransportStepper(request = fetch) {
         if (!data.automatic && data.aePatterns?.mode !== "ae" && data.machineRecipe) {
           const attach = (state: NonNullable<typeof data.machineRecipe>) => {
             const virtualCircuit = recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, data.virtualCircuit) ?? data.virtualCircuit;
-            return state.virtualCircuit === virtualCircuit ? state : { ...state, virtualCircuit };
+            return bindHatchRecipeLimits(data,state.virtualCircuit === virtualCircuit ? state : { ...state, virtualCircuit });
           };
           const machineRecipe = attach(data.machineRecipe);
           const shared = data.sharedRecipes;
@@ -637,7 +638,7 @@ export function createTransportStepper(request = fetch) {
                 ? tankInputRoom(to.data) + to.data.count
                 : to.type === "buffer"
                   ? bufferInputRoom(to.data) + to.data.count
-                  : machineInputCapacity(target.resource, to.type === "machine" && to.data.liquidAirHatch);
+                  : machineInputCapacity(target.resource, to.type === "machine" && to.data.liquidAirHatch, to.type === "machine" ? machineSection(to.data,target.key).state : undefined);
         const targetSection = to.type === "machine" ? machineSection(to.data, target.key) : undefined;
         const runtime = targetSection?.state;
         const sourceTarget = to.type === "machine" && !!sourceFlows(to.data)?.inputs.some((flow) =>

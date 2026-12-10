@@ -1,3 +1,4 @@
+import { machineInputCapacity } from "./liquid-air-hatch";
 import { sharedSlot } from "./shared-recipes";
 import type { MachineNode } from "./MachineCard";
 import type { Stack } from "../../inventory/model";
@@ -28,7 +29,7 @@ export function transferMachineSlot(
   if (side === "inputs" && held) {
     if (batteryCharge(held) > 0) return null;
     if (!accepts(slot, held.resource) || (count > 0 && !same(actual, held.resource))) return null;
-    const moved = Math.min(right ? 1 : held.count, Math.max(0, 64 - count));
+    const moved = Math.min(right ? 1 : held.count, Math.max(0, machineInputCapacity(slot,false,state) - count));
     if (!moved) return null;
     return {
       state: {

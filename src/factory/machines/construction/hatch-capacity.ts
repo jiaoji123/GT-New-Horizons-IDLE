@@ -1,0 +1,66 @@
+import { structureCells, distillationOutputLevels } from "./spatial";
+import { usableHatch } from "./hatch-data";
+import { constructionHatchParts } from "./construction";
+import type { HatchRole } from "./hatch-data";
+import type { MachineNode } from "../MachineCard";
+import { machinePorts, machineSlotKey, isSteamFuelSlot, type MachineRecipeState } from "../machine-recipes";
+import { isConfigurationCircuit } from "../virtual-circuit";
+type Data=MachineNode["data"];
+const cache=new WeakMap<object,Map<string,number[]|undefined>>();
+export function materialHatchLimits(data: Data, role: HatchRole): number[] | undefined {
+  if (!data.machineItemId || data.pendingConstruction || !data.installedStructure && !data.spatialBuild) return;
+  const identity=data.spatialBuild ? data.paidParts ?? data.spatialBuild : data.installedStructure!;
+  const key=data.machineItemId+":"+role;
+  let byRole=cache.get(identity);
+  if(!byRole){byRole=new Map();cache.set(identity,byRole);}
+  if(byRole.has(key)) return byRole.get(key);
+  const parts=constructionHatchParts(data.machineItemId,data.installedStructure,data.spatialBuild ? data.paidParts : undefined);
+  const limits=parts.some(({hatch})=>hatch.slots>0)
+    ? parts.filter(({hatch})=>hatch.role===role).flatMap(({hatch,count})=>
+      Array.from({length: Math.min(20000,hatch.slots*count)},()=>hatch.capacity)).sort((a,b)=>b-a)
+    : undefined;
+  byRole.set(key,limits);
+  return limits;
+}
+export function bindHatchRecipeLimits(data: Data, state: MachineRecipeState): MachineRecipeState {
+  const limits: NonNullable<MachineRecipeState["hatchLimits"]>={inputs:{},outputs:{}};
+  let known=false;
+  for(const side of ["inputs","outputs"] as const) for(const kind of ["item","fluid"] as const){
+    const role=(kind+(side==="inputs"?"Input":"Output")) as HatchRole;
+    const slots=materialHatchLimits(data,role);
+    if(!slots) continue;
+    known=true;
+    const ports=machinePorts(state.recipe[side]).filter(r=>r.kind===kind &&
+      !(side==="inputs" && r.consumed===false && isConfigurationCircuit(r)));
+    // Steam fuel has its own fixed 64k tank and is kept separate from generic fluid slots.
+    const regular=ports.filter(port=>!(side==="inputs" && isSteamFuelSlot(state.recipe,port)));
+    const levels=side==="outputs" && kind==="fluid" ? distillationOutputLevels(data,state.recipe.outputs) : undefined;
+    if(levels && data.spatialBuild) {
+      const cells=structureCells(data.machineItemId,data.spatialBuild);
+      for(const port of regular) limits[side][machineSlotKey(port)]=cells.reduce((sum,cell)=>{
+        if(cell.y+1!==levels.get(port.id)) return sum;
+        const hatch=usableHatch(data.spatialBuild!.cells[cell.key]);
+        return hatch?.role==="fluidOutput"?sum+hatch.capacity*hatch.slots:sum;
+      },0);
+      continue;
+    }
+    const remaining=[...slots];
+    if(side==="inputs" && ports.some(port=>isSteamFuelSlot(state.recipe,port))) {
+      const steamIndex=remaining.indexOf(64000);
+      if(steamIndex>=0) remaining.splice(steamIndex,1);
+      for(const port of ports.filter(port=>isSteamFuelSlot(state.recipe,port)))
+        limits[side][machineSlotKey(port)]=64000;
+    }
+    for(const port of regular) limits[side][machineSlotKey(port)]=remaining.shift()??0;
+    // A selected recipe has one logical buffer per resource; additional physical slots
+    // contribute to that buffer instead of being silently discarded.
+    let index=0;
+    for(const capacity of remaining) {
+      if(!regular.length) break;
+      const key=machineSlotKey(regular[index++%regular.length]);
+      limits[side][key]=Math.min(Number.MAX_SAFE_INTEGER,limits[side][key]+capacity);
+    }
+  }
+  const next=known?limits:undefined;
+  return JSON.stringify(state.hatchLimits)===JSON.stringify(next)?state:{...state,hatchLimits:next};
+}

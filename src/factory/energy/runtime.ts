@@ -137,7 +137,7 @@ export function electricStatus(
     return "炉温不足";
   if (originalMachineRun(runtime.recipe, energy, itemId, coilId)?.report.state === "over-tier") return "电压或结构等级不足";
   if (!originalMachineRun(runtime.recipe, energy, itemId, coilId) && stats.eut > recipeVoltageLimit(energy, itemId)) return "电压不足";
-  if (machinePorts(runtime.recipe.inputs).some((x) => x.amount > machineInputCapacity(x, liquidAirHatch)))
+  if (machinePorts(runtime.recipe.inputs).some((x) => x.amount > machineInputCapacity(x, liquidAirHatch, runtime)))
     return "单批材料超过缓存容量";
   if (machinePorts(runtime.recipe.outputs).some((x) => x.amount > machineOutputCapacity(runtime, x)))
     return "单批产出超过缓存容量";

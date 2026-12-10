@@ -39,7 +39,7 @@ export function transferCardFluid(
   const stored = state[side][section.key] ?? 0;
   const result = transferFluidContainer(
     inventory, fluidTransferSide(side, stored, right), slot, stored,
-    side === "inputs" ? machineInputCapacity(slot, data.liquidAirHatch) : stored,
+    side === "inputs" ? machineInputCapacity(slot, data.liquidAirHatch, state) : stored,
   );
   if (!result) return;
   return {

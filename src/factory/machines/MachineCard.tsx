@@ -1,3 +1,6 @@
+import { materialHatchLimits } from "./construction/hatch-capacity";
+import { machineInputCapacity } from "./liquid-air-hatch";
+import { machineOutputCapacity } from "./machine-recipes";
 import { CraftingStationWireView, StationWireToggle } from "./CraftingStationWireView";
 import { NetherPortalCard } from "./NetherPortalCard";
 import { energyPortMembers, installedEnergyPorts, ownsMaterialInput } from "./construction/hatch-topology";
@@ -448,7 +451,7 @@ const ProductionCard = memo(function ProductionCard({
     setInventory((bag) => ({ ...bag, held: held.count > 1 ? { ...held, count: held.count - 1 } : null }));
     setInstallMessage("");
   };
-  const transfer = (side: "inputs" | "outputs", key: string, right: boolean, targetId = id) => {
+  const transfer = (side: "inputs" | "outputs", key: string, right: boolean, targetId = id, outputLimit?: number) => {
     if (targetId === id && side === "outputs" && hatchLayout && groupRow) {
       const current = getNode(id);
       const runtime = current?.data.machineRecipe;
@@ -461,7 +464,7 @@ const ProductionCard = memo(function ProductionCard({
       }
     }
     if (guest) {
-      guest({ type: "slot", id: targetId, side, key, right });
+      guest({ type: "slot", id: targetId, side, key, right, outputLimit });
       return;
     }
     const current = getNode(targetId);
@@ -469,7 +472,7 @@ const ProductionCard = memo(function ProductionCard({
     const accepts = (patch: Partial<MachineNode["data"]>) =>
       side !== "inputs" || !current.data.spatialBuild?.group || sharedInputEditFits(current, patch, getNodes());
     if (current.data.automatic) {
-      const result = transferAutomaticSlot(current.data.automatic, side, key, getInventory(), right, current.data.uniqueItemInputs);
+      const result = transferAutomaticSlot(current.data.automatic, side, key, getInventory(), right, current.data.uniqueItemInputs, outputLimit);
       if (result && accepts({ automatic: result.state })) {
         updateNodeData(targetId, { automatic: result.state });
         setInventory(result.inventory);
@@ -585,9 +588,9 @@ const ProductionCard = memo(function ProductionCard({
   const closeAutomaticSlotMenu = () => setAutomaticSlotMenu(undefined);
   const automaticRows = (side: "inputs" | "outputs") => {
     if (!automatic) return null;
-    const rows: { key: string; kind: string; stack?: Stack; lock?: IndexedResource; circuit?: true; overflow?: true; handle?: string }[] =
+    let rows: { key: string; displayKey?: string; capacity?: number; kind: string; stack?: Stack; lock?: IndexedResource; circuit?: true; overflow?: true; handle?: string }[] =
       side === "inputs" ? automatic.inputs.map((slot, i) => ({
-      key: String(i), stack: slot.stack, lock: slot.lock, kind: slot.kind, circuit: slot.circuit, overflow: slot.overflow,
+      key: String(i), capacity:slot.capacity, stack: slot.stack, lock: slot.lock, kind: slot.kind, circuit: slot.circuit, overflow: slot.overflow,
       handle: !slot.overflow && automatic.inputs.findIndex((entry) => !entry.overflow && entry.kind === slot.kind) === i ? automaticInputKey(slot.kind) : undefined,
     })) : Object.entries(automatic.outputs)
       .filter(([key, stack]) => stack.count > 0 ||
@@ -599,6 +602,31 @@ const ProductionCard = memo(function ProductionCard({
     if (side === "outputs") {
       const [, , , itemSlots, fluidSlots] = automaticLayout(data);
       for (const [kind, limit] of [["item", itemSlots], ["fluid", fluidSlots]] as const) {
+        const physical=materialHatchLimits(data,kind==="item"?"itemOutput":"fluidOutput");
+        if(physical) {
+          const original=rows.filter(row=>row.kind===kind);
+          rows=rows.filter(row=>row.kind!==kind);
+          const slots=physical.slice(0,limit);
+          let cursor=0;
+          for(const row of original){
+            const stock=row.stack!;
+            let left=stock.count, part=0;
+            // One logical transfer key can occupy several physical slots. Keep its existing wire ID
+            // on the first visible portion and make every portion individually inspectable.
+            while(left>0 && cursor<slots.length){
+              const cap=slots[cursor++], count=Math.min(left,cap);
+              if(count<=0) break;
+              rows.push({...row,displayKey:row.key+":"+part,capacity:cap,stack:{...stock,count},handle:part===0?row.handle:undefined});
+              left-=count;part++;
+            }
+            if(left>0 || !part) rows.push({...row,displayKey:row.key+":remaining",stack:{...stock,count:left},
+              overflow:left>0?true:undefined,handle:part===0?row.handle:undefined});
+          }
+          const first=cursor;
+          for(;cursor<slots.length;cursor++) rows.push({key:kind+":empty:"+cursor,kind,
+            capacity:slots[cursor],handle:cursor===first?autoOutputPort(kind):undefined});
+          continue;
+        }
         const used = rows.filter((row) => row.kind === kind).length;
         for (let i = used; i < Math.max(limit, used + Number(limit > 0)); i++)
           rows.push({ key: kind + ":empty:" + i, kind, stack: undefined, lock: undefined,
@@ -606,7 +634,7 @@ const ProductionCard = memo(function ProductionCard({
       }
     }
     return <div className="machine-buffer-rows nodrag nopan">
-      {rows.map(({ key, stack, lock, kind, circuit, overflow, handle }) => <div key={key}
+      {rows.map(({ key, displayKey, capacity, stack, lock, kind, circuit, overflow, handle }) => <div key={displayKey ?? key}
         className={(side === "inputs" || !stack?.count) && !ownsVisibleHatch(side, kind, stack?.resource.id ?? lock?.id) ? "machine-hidden-shared-slot" : undefined}
         onContextMenuCapture={side === "inputs" && !overflow ? (event) => {
           event.preventDefault();
@@ -621,7 +649,7 @@ const ProductionCard = memo(function ProductionCard({
         } : undefined}>
         {!stack && !lock ? <div className="cc-row machine-recipe-picker nodrag" data-side={direction}
           data-port={handle ? "" : undefined}
-          title={circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽"}
+          title={circuit ? "集成电路" : (kind === "fluid" ? "流体槽" : "物品槽") + (capacity!==undefined ? " · 容量 "+capacity.toLocaleString()+(kind==="fluid"?" L":"") : "")}
           onPointerDown={side === "inputs" ? (event) => {
             if (event.button !== 0 || (event.target as HTMLElement).closest(".resource-slot-handle")) return;
             event.stopPropagation();
@@ -635,7 +663,8 @@ const ProductionCard = memo(function ProductionCard({
           { id: "special:empty-auto-slot", kind, recipeCount: 0, displayName: circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽" }), amount: 1 }}
           amount={{ text: kind === "fluid" ? formatStoredLitres(stack?.count ?? 0) : stack?.count.toLocaleString() ?? "0" }} handlers={handlers} keyboardBrowseOnly
           handleId={handle ? portId(direction, handle) : undefined}
-          onSlotTransfer={side === "inputs" || stack ? (right) => transfer(side, key, right) : undefined} />}
+          tip={capacity!==undefined ? "缓存上限 "+capacity.toLocaleString()+(kind==="fluid"?" L":"") : undefined}
+          onSlotTransfer={side === "inputs" || stack ? (right) => transfer(side, key, right,id,side==="outputs"&&capacity!==undefined?stack?.count:undefined) : undefined} />}
         {overflow && <small>旧槽库存 · 仅取出</small>}
       </div>)}
       {side === "inputs" && automaticSlotMenu && menuSlot && !menuSlot.overflow && (
@@ -724,7 +753,7 @@ const ProductionCard = memo(function ProductionCard({
             handleId={portId(side === "inputs" ? "input" : "output", furnaceMachine && index === 0 ? (side === "outputs" ? FURNACE_OUTPUT : AUTO_FURNACE_INPUT) : sharedSlot(section, machineSlotKey(resource)))}
             giantOutputSlot={side === "outputs" && resource.kind === "fluid"
               ? sharedSlot(section, machineSlotKey(resource)) : undefined}
-            tip={side === "inputs" && isSteamFuelSlot(state.recipe, resource)
+            tip={state.hatchLimits?.[side][machineSlotKey(resource)] !== undefined ? `缓存上限 ${(side==="inputs"?machineInputCapacity(resource,data.liquidAirHatch,state):machineOutputCapacity(state,resource)).toLocaleString()}${resource.kind==="fluid"?" L":""}` : side === "inputs" && isSteamFuelSlot(state.recipe, resource)
               ? `每次配方消耗 ${formatRecipeLitres(resource.amount)} L 蒸汽`
               : side === "outputs" && resource.kind === "fluid"
               ? levels?.has(resource.id)
@@ -1037,6 +1066,8 @@ const ProductionCard = memo(function ProductionCard({
   return (
     <div
       className="cc-card base-empty-card production-machine-card"
+      data-hatch-scroll={data.installedStructure || data.spatialBuild ? "" : undefined}
+      onScrollCapture={(event)=>{if((event.target as HTMLElement).classList.contains("cc-rail")) updateInternals(id);}}
       data-hatch-group-row={groupRow ? (groupRow.index === 0 ? "first" :
         groupRow.index === groupRow.members.length - 1 ? "last" : "middle") : undefined}
       data-node-glance-root=""
@@ -1092,17 +1123,17 @@ const ProductionCard = memo(function ProductionCard({
                       disabled={hasMachineBuffers(state)} onClick={() => deleteRecipe(section)}><X size={12} /></button>
                   </div>
                 </div>
-                <div className="cc-rail" data-side="input">
+                <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="input">
                   {slots("inputs", state, section)}
                 </div>
                 {position === 0 && machinePicture}
-                <div className="cc-rail" data-side="output">{slots("outputs", state, section)}</div>
+                <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="output">{slots("outputs", state, section)}</div>
               </section>
             );
           })}
         </div>
       ) : (<>
-        <div className="cc-rail" data-side="input">
+        <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="input">
           {materialHatchAnchors("input")}
           {automatic ? automaticRows("inputs") : sourceModel ? sourceSlots("inputs") : runtime ? (
             <div className="machine-buffer-rows nodrag">{!furnace.autoRecipe && slots("inputs")}</div>
@@ -1147,7 +1178,7 @@ const ProductionCard = memo(function ProductionCard({
           )}
         </div>
         {machinePicture}
-        <div className="cc-rail" data-side="output">
+        <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="output">
           {sourceModel && sourceSlots("outputs")}
           {generator && (
             <div className="cc-row" data-power="" data-side="output" data-port="">

@@ -118,6 +118,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               stationWiresHidden: node.data.stationWiresHidden,
               machineRecipe: node.data.machineRecipe,
               automatic: node.data.automatic,
+              hatchContents: node.data.hatchContents,
               uniqueItemInputs: node.data.uniqueItemInputs,
               virtualCircuit: node.data.virtualCircuit,
               sharedRecipes: node.data.sharedRecipes,

@@ -68,7 +68,7 @@ export function timedStatus(runtime: MachineRecipeState | undefined, liquidAirHa
   if (!supported(runtime)) return "配方暂不支持加工";
   const inputs = machinePorts(runtime.recipe.inputs),
     outputs = machinePorts(runtime.recipe.outputs);
-  if (inputs.some((item) => !isSteamFuelSlot(runtime.recipe, item) && item.amount > machineInputCapacity(item, liquidAirHatch))) return "单批材料超过缓存容量";
+  if (inputs.some((item) => !isSteamFuelSlot(runtime.recipe, item) && item.amount > machineInputCapacity(item, liquidAirHatch, runtime))) return "单批材料超过缓存容量";
   if (outputs.some((item) => item.amount > machineOutputCapacity(runtime, item))) return "单批产出超过缓存容量";
   const finished = !!runtime.processing &&
     runtime.processing.progressSeconds + 1e-9 >= runtime.recipe.durationTicks / 20;

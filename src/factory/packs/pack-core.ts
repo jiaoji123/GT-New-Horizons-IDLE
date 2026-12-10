@@ -133,7 +133,7 @@ export function packedMachineRate(
   const base = electricRecipeStats({ ...machineRecipe, processing: undefined }, machineItemId);
   if (base.durationTicks <= 0) return;
   const slotLimit = (items: typeof recipe.inputs, upgrade = false) => Math.min(Infinity, ...machinePorts(items).map((item) =>
-    Math.floor(machineInputCapacity(item, upgrade) / item.amount),
+    Math.floor(machineInputCapacity(item, upgrade, machineRecipe) / item.amount),
   ));
   const batches = Math.min(
     machineParallelLimit(machineItemId, energy.tier, copies, recipe, energy, blastCoilId),

@@ -96,7 +96,7 @@ export function diagnoseProduction(nodes: BoardNode[], edges: Wire[], world: Boa
         if (!state) continue;
         const inputs = machinePorts(state.recipe.inputs);
         const outputs = machinePorts(state.recipe.outputs);
-        const oversized = inputs.some((item) => item.amount > machineInputCapacity(item, data.liquidAirHatch)) ||
+        const oversized = inputs.some((item) => item.amount > machineInputCapacity(item, data.liquidAirHatch, state)) ||
           outputs.some((item) => item.amount > machineOutputCapacity(state, item));
         if (oversized) issues.add("capacity");
         else if (outputs.some((item) => (state.outputs[machineSlotKey(item)] ?? 0) +

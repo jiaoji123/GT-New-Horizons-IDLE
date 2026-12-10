@@ -155,6 +155,14 @@ export function findConnectionSnap(
       h = geometry.measured?.height || 200;
     if (point.x < at.x || point.x > at.x + w || point.y < at.y || point.y > at.y + h) continue;
     for (const handleId of nodePorts(node, side)) {
+      if (node.type === "machine" && (node.data.installedStructure || node.data.spatialBuild) && typeof document !== "undefined") {
+        const element=document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(node.id)}"] .react-flow__handle[data-handleid="${CSS.escape(handleId)}"]`);
+        const rail=element?.closest(".cc-rail");
+        if(element && rail) {
+          const bounds=element.getBoundingClientRect(), viewport=rail.getBoundingClientRect();
+          if(bounds.bottom<=viewport.top || bounds.top>=viewport.bottom) continue;
+        }
+      }
       const connection = normalizeConnection(
         {
           source: origin.nodeId,

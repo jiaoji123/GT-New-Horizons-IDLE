@@ -79,11 +79,14 @@ export function machinePorts(resources: ResourceAmount[]) {
 }
 export const GIANT_OUTPUT_CAPACITY = 100_000_000;
 export function machineOutputCapacity(state: MachineRecipeState, resource: ResourceAmount) {
+  if(resource.kind==="fluid" && state.giantOutputs?.includes(machineSlotKey(resource))) return GIANT_OUTPUT_CAPACITY;
+  if (state.hatchLimits?.outputs[machineSlotKey(resource)] !== undefined) return state.hatchLimits.outputs[machineSlotKey(resource)];
   if (resource.kind !== "fluid") return 64;
   return state.giantOutputs?.includes(machineSlotKey(resource)) ? GIANT_OUTPUT_CAPACITY : 64_000;
 }
 
 export interface MachineRecipeState {
+  hatchLimits?: { inputs: Record<string,number>; outputs: Record<string,number> };
   giantOutputs?: string[];
   virtualCircuit?: number;
   recipe: Recipe;
@@ -191,6 +194,10 @@ export function hasMachineBuffers(state: MachineRecipeState | undefined) {
 export function isMachineRecipeState(value: unknown): value is MachineRecipeState {
   if (!value || typeof value !== "object") return false;
   const state = value as MachineRecipeState;
+  if (state.hatchLimits !== undefined && (!state.hatchLimits || !["inputs","outputs"].every(side => {
+    const limits=state.hatchLimits![side as "inputs"|"outputs"];
+    return !!limits && typeof limits==="object" && !Array.isArray(limits) && Object.values(limits).every(n=>Number.isSafeInteger(n)&&n>=0);
+  }))) return false;
   if (state.virtualCircuit !== undefined && !validVirtualCircuit(state.virtualCircuit)) return false;
   const recipe = state.recipe;
   if (

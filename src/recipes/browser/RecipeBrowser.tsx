@@ -1,3 +1,4 @@
+import { bindHatchRecipeLimits } from "../../factory/machines/construction/hatch-capacity";
 import { useReactFlow } from "@xyflow/react";
 import type { BoardNode } from "../../factory/board/node-types";
 import {
@@ -247,7 +248,7 @@ function BrowserWindow() {
       );
       return;
     }
-    const prepared = createMachineRecipe(recipe, machineId);
+    const prepared = bindHatchRecipeLimits(owner.data,createMachineRecipe(recipe, machineId));
     const virtualCircuit = recipeVirtualCircuit(machineId, recipe, owner.data.virtualCircuit) ?? owner.data.virtualCircuit;
     let pendingEdge: Wire | undefined;
     if (machineTarget.pendingWire) {

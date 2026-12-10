@@ -1,3 +1,4 @@
+import { HATCH_DEFINITIONS, hatchLabel, hatchCapacityText, usableHatch, type HatchRole } from "./hatch-data";
 import { VENDING_CASING, VENDING_ITEM } from "../vending/vending";
 import { BRICK, DRAIN, TANK, brickCount, smelteryKind, smelteryLayout } from "../../smeltery/model";
 import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
@@ -77,13 +78,19 @@ const energyHatch = tiered("能源仓", 40, 2, 0, [
   [12, 11302],
   [13, 11303],
 ]);
+function advanced(part: BuildPart, role: HatchRole) {
+  const options = [...(part.options ?? [part]), ...HATCH_DEFINITIONS.filter(h => h.role === role && h.operational !== false &&
+    !h.family.startsWith("蒸汽") && !(part.options ?? [part]).some(option => option.id === h.id))
+    .map(h => ({ id: h.id, label: hatchLabel(h) }))];
+  return { ...part, options };
+}
 const standardPorts: Record<string, BuildPart> = {
-  inputHatch,
-  outputHatch,
-  inputHatch2: { ...inputHatch, count: 2 },
-  outputHatch2: { ...outputHatch, count: 2 },
-  inputBus: tiered("输入总线", 70, 1),
-  outputBus: tiered("输出总线", 80, 1),
+  inputHatch: advanced(inputHatch,"fluidInput"),
+  outputHatch: advanced(outputHatch,"fluidOutput"),
+  inputHatch2: { ...advanced(inputHatch,"fluidInput"), count: 2 },
+  outputHatch2: { ...advanced(outputHatch,"fluidOutput"), count: 2 },
+  inputBus: advanced(tiered("输入总线", 70, 1),"itemInput"),
+  outputBus: advanced(tiered("输出总线", 80, 1),"itemOutput"),
   maintenance: { id: "gregtech:gt.blockmachines@90", label: "维护仓", count: 1 },
   muffler: tiered("消声仓", 90, 1, 1),
   steamHatch: { id: "gregtech:gt.blockmachines@31040", label: "蒸汽仓", count: 1 },
@@ -100,7 +107,7 @@ const blastFurnaceParts: readonly BuildPart[] = [
   standardPorts.inputBus,
   standardPorts.outputBus,
   standardPorts.maintenance,
-  energyHatch,
+  advanced(energyHatch,"energy"),
   standardPorts.muffler,
 ];
 
@@ -143,7 +150,7 @@ for (const [id, layout] of Object.entries(layouts)) {
     ...layout.ports.map((port) => standardPorts[port]),
     ...("electric" in layout && layout.electric === false ? [] : [
       standardPorts.maintenance,
-      { ...energyHatch, ...energy },
+      { ...advanced(energyHatch,"energy"), ...energy },
     ]),
     ...(id === "gregtech:gt.blockmachines@1126" ? [{ ...standardPorts.inputBus, count: 0 }] : []),
   ]);
@@ -178,9 +185,13 @@ for (const [id, layout] of Object.entries(expansion.machines as Record<string, E
     ];
     parts.push(...extensionParts.map(([id, label]) => ({ id, label, count: 0 })));
   }
-  constructionByMachine.set(id, parts);
+  constructionByMachine.set(id, parts.map(part => {
+    const role=usableHatch(part.id)?.role;
+    return part.options?.length && role && ["itemInput","itemOutput","fluidInput","fluidOutput","energy"].includes(role) ? advanced(part,role) : part;
+  }));
 }
 
+const describedParts = new WeakMap<readonly BuildPart[],readonly BuildPart[]>();
 export const constructionParts = (itemId?: string, copies = 1, settings?: Readonly<Record<string, string>>) => {
   if (itemId === VENDING_ITEM) return [{ id: VENDING_CASING, label: "自动售货机机械方块", count: 5 * copies }];
   if (smelteryKind(itemId) === "furnace") {
@@ -209,26 +220,26 @@ export const constructionParts = (itemId?: string, copies = 1, settings?: Readon
     return parts;
   }
   const parts = itemId ? constructionByMachine.get(itemId) : undefined;
-  return copies === 1 ? parts : parts?.map((part) => ({ ...part, count: part.count * copies }));
+  if(!parts) return;
+  let described=describedParts.get(parts);
+  if(!described){described=parts.map(part=>({...part,label:hatchCapacityText(part.id)?part.label+" · "+hatchCapacityText(part.id):part.label,options:part.options?.map(option=>({
+    ...option,label:hatchCapacityText(option.id)?option.label+" · "+hatchCapacityText(option.id):option.label}))}));describedParts.set(parts,described);}
+  return copies===1?described:described.map(part=>({...part,count:part.count*copies}));
+
 };
 
+export function constructionHatchParts(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>) {
+  return (actual ? Object.entries(actual).map(([id,count]) => ({id,count})) :
+    (constructionParts(itemId) ?? []).map(part => ({id: structure?.[part.id] ?? part.id, count: part.count})))
+    .flatMap(({id,count}) => { const hatch=usableHatch(id); return hatch ? [{hatch,count}] : []; });
+}
 export function constructionMaterialSlots(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>) {
-  const slots = [0, 0, 0, 0];
-  let known = false;
-  const parts = actual ? Object.entries(actual).map(([id, count]) => ({ id, count }))
-    : (constructionParts(itemId) ?? []).map((part) => ({ ...part, id: structure?.[part.id] ?? part.id }));
-  for (const part of parts) {
-    const meta = Number(part.id.match(/^gregtech:gt\.blockmachines@(\d+)$/)?.[1]);
-    if (meta >= 70 && meta < 80) slots[0] += (meta - 69) ** 2 * part.count;
-    else if (meta >= 80 && meta < 90) slots[2] += (meta - 79) ** 2 * part.count;
-    else if ((meta >= 50 && meta < 60) || [12097, 12098, 12099, 12100, 12102, 31040].includes(meta))
-      slots[1] += part.count;
-    else if ((meta >= 60 && meta < 70) || [12103, 12104, 12105, 12106, 12108].includes(meta))
-      slots[3] += part.count;
-    else if (meta === 31046) slots[0] += 4 * part.count;
-    else if (meta === 31047) slots[2] += 4 * part.count;
-    else continue;
-    known = true;
+  const slots = [0,0,0,0], roles = ["itemInput","fluidInput","itemOutput","fluidOutput"];
+  const parts=constructionHatchParts(itemId,structure,actual);
+  let known=false;
+  for(const {hatch,count} of parts) {
+    const index=roles.indexOf(hatch.role);
+    if(index>=0){slots[index]+=hatch.slots*count;known=true;}
   }
   return known ? slots : undefined;
 }

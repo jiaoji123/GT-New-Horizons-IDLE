@@ -1,3 +1,4 @@
+import { bindHatchRecipeLimits } from "../factory/machines/construction/hatch-capacity";
 import { NETHER_PORTAL_ITEM } from "../factory/machines/nether-portal";
 import { hatchTopology, ownsMaterialInput } from "../factory/machines/construction/hatch-topology";
 import { getInventory, setInventory } from "../inventory/store";
@@ -647,7 +648,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         command.side !== "inputs" || sharedInputEditFits(node, patch, board.nodes);
       if (command.side === "inputs" || command.side === "outputs") {
         if (node.data.automatic) {
-          const result = transferAutomaticSlot(node.data.automatic, command.side, command.key, bag, command.right === true, node.data.uniqueItemInputs);
+          const result = transferAutomaticSlot(node.data.automatic, command.side, command.key, bag, command.right === true, node.data.uniqueItemInputs, typeof command.outputLimit==="number" && Number.isFinite(command.outputLimit) && command.outputLimit>=0 ? command.outputLimit : undefined);
           if (result && acceptsShared({ automatic: result.state }))
             return replace({ ...node, data: { ...node.data, automatic: result.state } }, result.inventory);
           break;
@@ -689,7 +690,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node.data.machineRecipe?.recipe.id === data.recipe.id)
         return replace({ ...node, data: { ...node.data, virtualCircuit } });
       if (hasMachineBuffers(node.data.machineRecipe)) throw new Error("请先完成加工并取出机器缓存");
-      const machineRecipe = createMachineRecipe(data.recipe, node.data.machineItemId);
+      const machineRecipe = bindHatchRecipeLimits(node.data,createMachineRecipe(data.recipe, node.data.machineItemId));
       const next = replace({ ...node, data: { ...node.data, machineRecipe, virtualCircuit } });
       const lookup = (id: string) => next.nodes.find((item) => item.id === id);
       const edges = next.edges.filter((edge) => (edge.source !== node.id && edge.target !== node.id) || wireStillFits(edge, lookup));

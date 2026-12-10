@@ -4,7 +4,7 @@
 
 - 真源：本机 PrismLauncher 的 GTNH 2.9.0，`gregtech-5.09.54.264.jar`（Java 17 多版本类）。
 - 通过 `javap --multi-release 17 -c -p` 对照实际注册器、MetaTileEntityIDs、GTValues 和仓室实现。注册 ID 与具体实现分开核对，避免把理论等级误当作已有物品。
-- 中文名采用本地汉化及通用称谓；未逐条核对汉化的专用仓室采用功能描述。本文为数据调研，不改变 FZGTNH 数值。
+- 中文名采用本地汉化及通用称谓；未逐条核对汉化的专用仓室采用功能描述。本文保留 GTNH 真源参数，FZGTNH 已按下文接入通用实体仓室，特殊接口待开发。
 - 物品 ID 的元数据列均对应 `gregtech:gt.blockmachines@数字`。容量按单个仓室计算；L 对应游戏内部流体单位 mB，1 桶 = 1,000 L。
 - 原始注册参考：[GT5U 5.09.54.264 LoaderMetaTileEntities](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.264/src/main/java/gregtech/loaders/preload/LoaderMetaTileEntities.java)。
 
@@ -221,7 +221,7 @@ TecTech 的 MTEHatchEnergyMulti / MTEHatchDynamoMulti 使用统一缓存公式�
 
 ## 6. 与 FZGTNH 当前数据的差异
 
-| 内容 | GTNH 真源 | 当前 FZGTNH |
+| 内容 | GTNH 真源 | 接入前 FZGTNH |
 |---|---|---|
 | 普通物品格 | 按等级及型号计算 | AUTO 格容量 64，仓室槽数需按实际型号统一 |
 | 普通流体仓 | 8,000 × 2^t，每仓一种 | AUTO 与部分共用仓物料槽固定 64,000 L |
@@ -235,3 +235,12 @@ TecTech 的 MTEHatchEnergyMulti / MTEHatchDynamoMulti 使用统一缓存公式�
 能量缓存如果沿用放置版 10 秒缓冲则明确区分真源容量与游戏规则，不要在未确认的情况下替换现有数据。
 
 核对入口：MTEHatch、MTEHatchInput/Output、MTEHatchInputBus/OutputBus、MTEHatchEnergy/Dynamo、MTEHatchMultiInput、MTEHatchQuadrupleHumongous、压缩总线 BusInventory.getAESlotLimit、GTValues、LoaderMetaTileEntities、GregtechCustomHatches、TecTech MachineLoader。FZGTNH 对照入口：src/factory/energy/model.ts、src/factory/machines/automatic.ts、src/factory/machines/construction/hatch-runtime.ts、shared-hatches.ts。
+
+## 7. FZGTNH 接入记录
+
+- `hatch-data.ts` 为实体普通、超级、压缩、量子、四重、巨型、蒸汽及多安培仓的统一 ID 定义；`hatch-special-data.json` 记录已核对的激光、无线、ME 和专用仓定义，尚未实现其专属接口者不得当成普通仓使用。
+- 搭建菜单由定义提供容量、槽数和电流；已确认可普通使用的变体参与已有仓室角色选择。手选配方按资源分配物理槽位并合计剩余容量，AUTO 按实际仓位显示、缓存，蒸馏塔流体输出按层。共用仓按物理仓室类型计算；既有缓存不会因降低容量被丢弃，旧电量按新上限裁剪。
+- 普通机器沿用旧容量，已成型格雷多方块的实体仓容量按真源表。虚拟电路不占真实物品容量。五行高的输入/输出区域各自滚动，滚动后重新测量连线端点。
+- 数值仍采用 JS 安全整数。UXV 量子总线的真实精确值以十进制字符串保存，不开放通用加工选择；激光、无线、ME、专用仓数据已记录但其网络/专属运行接口不属于本轮。压缩总线普通 64 堆叠物品容量已接入，非 64 堆叠上限及原版 AE 专用自动化限制仍待核对。超大型结构 AUTO 物品和流体输入各最多 10,000 槽，输出每种最多 20,000 槽，限制防止超出存档数组上限。
+- 新可选存档字段为 recipe.hatchLimits、automatic.inputs[].capacity、hatchContents（既有运行字段补存）；旧档取实际结构重算，不改变存档版本。旧配方缓存超限后只准消耗/取出，后续不得继续填充。
+- 本轮未经游戏内测试，需检查 LV/MV/HV 流体仓、共享仓与拆除更换、4A/16A/64A、蒸馏塔、多槽滚动及重新载入。

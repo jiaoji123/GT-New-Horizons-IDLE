@@ -1,7 +1,8 @@
 import { validAnnotation, validColorTag } from "./annotations/annotation-save";
 import { boardId, groupMinimum, groupParents, isGroup } from "./groups/group-model";
 import { validVirtualCircuit } from "../machines/virtual-circuit";
-import { validAutomaticMachine } from "../machines/automatic";
+import { bindHatchRecipeLimits } from "../machines/construction/hatch-capacity";
+import { validAutomaticMachine, resizeAutomatic } from "../machines/automatic";
 import { adaptSavedSteamRecipe, isCraftingStation } from "../machines/machine-recipes";
 import { validMachineSettingPins } from "../machines/machine-setting-pins";
 import { validBreedingField } from "../agriculture/breeding/core";
@@ -433,6 +434,13 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
       const height = Math.ceil((drains + tanks + 1) / 12);
       const layout = smelteryLayout({ drains: String(drains), tanks: String(tanks), height: String(height) }, true);
       return { ...node, data: { ...node.data, smeltery: newSmeltery(layout) } };
+    }) };
+    value = { ...value, nodes: value.nodes.map(node => {
+      if(node.type!=="machine" || node.data.pendingConstruction) return node;
+      let data=resizeAutomatic(node.data);
+      if(data.machineRecipe) data={...data,machineRecipe:bindHatchRecipeLimits(data,data.machineRecipe)};
+      if(data.sharedRecipes) data={...data,sharedRecipes:{...data.sharedRecipes,extra:data.sharedRecipes.extra.map(state=>bindHatchRecipeLimits(data,state))}};
+      return data===node.data?node:{...node,data};
     }) };
     const owners = factoryOwners(value.nodes);
     const addresses = new Set<string>(), aeTargets = new Set<string>();
