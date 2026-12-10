@@ -21,14 +21,15 @@ export function replaceInventory(inventory: Inventory) {
 export function heldInventoryItem() {
   return state.inventory.held;
 }
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 export function useInventory() {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => state,
-  );
+  return useSyncExternalStore(subscribe, () => state);
+}
+export function useHasHeldItem() {
+  return useSyncExternalStore(subscribe, () => !!state.inventory.held);
 }
 
 export const getInventory = () => state.inventory;

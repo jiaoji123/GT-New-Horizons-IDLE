@@ -20,6 +20,8 @@ const geometryFields = (state: ReactFlowState) => {
   }
   return fields;
 };
+const emptyGeometry: GeometryField[] = [];
+const noGeometry = () => emptyGeometry;
 const sameFields = (a: GeometryField[], b: GeometryField[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 function sameRouteInput(a: RouteInput, b: RouteInput) {
   if (a === b) return true;
@@ -43,7 +45,7 @@ export const WireRoutes = createContext<{ routes: Map<string, Route>; obstacles:
 });
 export const useWireRoutes = () => useContext(WireRoutes);
 export function useRoutes(edges: Wire[], preview = false, cached?: SettledRoutes) {
-  const geometry = useStore(geometryFields, sameFields);
+  const geometry = useStore(edges.length ? geometryFields : noGeometry, sameFields);
   const previousEdges = useRef<RouteEdge[]>([]);
   if (edges.length !== previousEdges.current.length || !edges.every((edge, i) => {
     const previous = previousEdges.current[i];
@@ -79,9 +81,9 @@ export function useRoutes(edges: Wire[], preview = false, cached?: SettledRoutes
   }, []);
   useEffect(() => {
     if (matching) settled.current = matching;
-    if (preview || matching) client.current?.cancel();
+    if (!requests.length || preview || matching) client.current?.cancel();
     else client.current?.request(input);
-  }, [input, preview, matching]);
+  }, [input, preview, matching, requests.length]);
   return useMemo(() => {
     if (matching) return { routes: matching.routes, obstacles, preview: false, settled: matching };
     const started = startPerformance();

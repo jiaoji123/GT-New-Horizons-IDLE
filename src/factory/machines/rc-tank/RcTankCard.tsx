@@ -70,19 +70,6 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
   const art="/power-art/railcraft-reservoir.png";
   const transfer=useCardFluidSlot(id);
   const update=useUpdateNodeInternals();
-  const [loaded,setLoaded]=useState<IndexedResource>();
-  const [hover,setHover]=useState<{x:number;y:number}>();
-  useEffect(()=>{let alive=true;if(tank.resource)void loadResource("fluid",tank.resource.id).then(r=>{if(alive)setLoaded(r);},()=>{});return()=>{alive=false;};},[tank.resource?.id]);
-  const resource=loaded?.id===tank.resource?.id?loaded:tank.resource;
-  const capacity=tankCapacity(tank,data.machineItemId);
-  const colour=resource?fluidSwatchColor(resource):"#555960";
-  const stored=`${tank.count.toLocaleString()} / ${capacity.toLocaleString()} L`;
-  const lines:McTipLine[]=[
-    {text:"流体缓存",tone:"name"},
-    {text:resource?resourceLabel(resource):"空蓄水器"},
-    {text:stored},
-    {text:`基础输出速率 · ${(tankOutputValves(tank)*1000).toLocaleString()} L/t`},
-  ];
   useEffect(()=>{update(id);},[id,update]);
   function rail(side:"inputs"|"outputs"){
     const dir=side==="inputs"?"input":"output";
@@ -97,6 +84,25 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
       <img className="cc-art" src={art} alt={data.title} draggable={false}/>
       <div>{tank.size} × {tank.size} × {tank.height}</div>
     </div>{rail("outputs")}</div>
+    <RcTankCapacityBar tank={tank} itemId={data.machineItemId}/>
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden style={{backgroundImage:`url(${art})`}}/>
+  </div>;
+}
+export function RcTankCapacityBar({tank,itemId}:{tank:import("./model").RcTankState;itemId?:string}) {
+  const [loaded,setLoaded]=useState<IndexedResource>();
+  const [hover,setHover]=useState<{x:number;y:number}>();
+  useEffect(()=>{let alive=true;if(tank.resource)void loadResource("fluid",tank.resource.id).then(r=>{if(alive)setLoaded(r);},()=>{});return()=>{alive=false;};},[tank.resource?.id]);
+  const resource=loaded?.id===tank.resource?.id?loaded:tank.resource;
+  const capacity=tankCapacity(tank,itemId);
+  const colour=resource?fluidSwatchColor(resource):"#555960";
+  const stored=`${tank.count.toLocaleString()} / ${capacity.toLocaleString()} L`;
+  const lines:McTipLine[]=[
+    {text:"流体缓存",tone:"name"},
+    {text:resource?resourceLabel(resource):"空蓄水器"},
+    {text:stored},
+    {text:`基础输出速率 · ${(tankOutputValves(tank)*1000).toLocaleString()} L/t`},
+  ];
+  return (
     <div className="cc-foot cc-row energy-bar rc-tank-capacity nodrag"
       data-node-energy=""
       role="progressbar" aria-label="流体缓存" aria-valuemin={0} aria-valuemax={capacity} aria-valuenow={tank.count}
@@ -105,8 +111,7 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
       <span>{resource?resourceLabel(resource):"流体容量"}</span><span>{stored}</span>
       {hover&&<McFloatingTip lines={lines} x={hover.x} y={hover.y}/>}
     </div>
-    <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden style={{backgroundImage:`url(${art})`}}/>
-  </div>;
+  );
 }
 export function RcTankCard(props:NodeProps<MachineNode>){
   return props.data.rcTank?.built?<BuiltRcTankCard {...props}/>:<RcTankConstruction {...props}/>;

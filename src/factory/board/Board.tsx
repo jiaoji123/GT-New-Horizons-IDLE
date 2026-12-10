@@ -150,6 +150,16 @@ import {
   type PackState,
 } from "../packs/pack-core";
 import type { BoardNode } from "./node-types";
+import type { BufferNode } from "../wires/BufferCard";
+import type { TankNode } from "../containers/fluids/FluidBufferCard";
+import type { VeinNode } from "../resource-cards/veins/VeinCard";
+import type { PlantNode } from "../agriculture/PlantCard";
+import type { OilNode } from "../resource-cards/oil/OilCard";
+import type { PowerBufferNode } from "../power/PowerBufferCard";
+import type { WaterNode } from "../resource-cards/water/WaterCard";
+import type { PackNode } from "../packs/PackCard";
+import type { TrashNode } from "../containers/trash/TrashCard";
+import type { ChestNode } from "../containers/chests/ChestCard";
 import { InventoryPanel } from "../../inventory/InventoryPanel";
 import { CanvasChestView, ChestCard } from "../containers/chests/ChestCard";
 import { CHESTS, chestForItem } from "../containers/chests/chests";
@@ -164,25 +174,26 @@ import { aeRouteWires, AECableController } from "../../ae/networks/cables";
 import { AERecoveryPanel } from "../../ae/storage/AERecoveryPanel";
 import { createAE, type AENode } from "../../ae/storage/model";
 import { archiveCores } from "../../ae/storage/recovery";
+import { MachineGlance, supportsMachineGlance, BufferGlance, TankGlance, supportsDrawerGlance } from "./virtual/CardGlances";
 import { withOffscreenShell } from "../../original/virtual/OffscreenCard";
 import { canOpenLootBag } from "../../inventory/loot-bag";
 import { LootCard } from "../containers/loot/LootCard";
 import { openHeldLootBag, takeSelectedLoot, type LootNode } from "../containers/loot/loot-card";
 
 const nodeTypes = {
-  machine: withOffscreenShell<MachineNode>(MachineCard, ({ data }) => !!data.aePatterns?.installed),
-  vein: VeinCard,
-  buffer: BufferCard,
-  plant: PlantCard,
-  oil: OilCard,
-  tank: FluidBufferCard,
-  power: PowerBufferCard,
-  water: WaterCard,
-  pack: PackCard,
+  machine: withOffscreenShell<MachineNode>(MachineCard, ({ data }) => !!data.aePatterns?.installed, { Card: MachineGlance, supports: supportsMachineGlance }),
+  vein: withOffscreenShell<VeinNode>(VeinCard),
+  buffer: withOffscreenShell<BufferNode>(BufferCard, undefined, { Card: BufferGlance, supports: supportsDrawerGlance }),
+  plant: withOffscreenShell<PlantNode>(PlantCard),
+  oil: withOffscreenShell<OilNode>(OilCard),
+  tank: withOffscreenShell<TankNode>(FluidBufferCard, undefined, { Card: TankGlance, supports: supportsDrawerGlance }),
+  power: withOffscreenShell<PowerBufferNode>(PowerBufferCard),
+  water: withOffscreenShell<WaterNode>(WaterCard),
+  pack: withOffscreenShell<PackNode>(PackCard),
   factoryLink: FactoryLinkCard,
-  trash: TrashCard,
-  chest: ChestCard,
-  loot: LootCard,
+  trash: withOffscreenShell<TrashNode>(TrashCard),
+  chest: withOffscreenShell<ChestNode>(ChestCard),
+  loot: withOffscreenShell<LootNode>(LootCard),
   ae: AECard,
   assembler: AssemblerCard,
   annotation: AnnotationCard,
@@ -598,12 +609,25 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     [allRouteEdges, loading.running, loading.wireLimit]);
   // Keep hidden physical connections in the flow store for crafting, machine settings
   // and duplicate checks. Only their presentation and route requests are omitted.
+  const hiddenEdgeCache = useRef(new WeakMap<Wire, Wire>());
+  const previousRenderedEdges = useRef<Wire[]>([]);
   const renderedEdges = useMemo(() => {
     const shown = loading.wireLimit < previewEdges.length ? previewEdges.slice(0, loading.wireLimit) : previewEdges;
     const visibleIds = new Set(previewEdges.map(({ id }) => id));
     const concealed = boardEdges.filter((edge) => !visibleIds.has(edge.id))
-      .map((edge) => ({ ...edge, hidden: true, selected: false }));
-    return [...shown.map((edge) => edge.hidden ? { ...edge, hidden: false } : edge), ...concealed];
+      .map((edge) => {
+        if (edge.hidden && !edge.selected) return edge;
+        const old = hiddenEdgeCache.current.get(edge);
+        if (old) return old;
+        const next = { ...edge, hidden: true, selected: false };
+        hiddenEdgeCache.current.set(edge, next);
+        return next;
+      });
+    const next = [...shown.map((edge) => edge.hidden ? { ...edge, hidden: false } : edge), ...concealed];
+    const previous = previousRenderedEdges.current;
+    if (previous.length === next.length && next.every((edge, index) => edge === previous[index])) return previous;
+    previousRenderedEdges.current = next;
+    return next;
   }, [previewEdges, boardEdges, loading.wireLimit]);
   const routed = useRoutes(routedEdges, dragging, cachedRoutes);
   useEffect(() => {
