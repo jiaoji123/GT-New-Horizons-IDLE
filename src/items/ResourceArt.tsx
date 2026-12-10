@@ -10,11 +10,13 @@ export function ResourceArt({
   iconPixelSize = 40,
   showBeforeFit = false,
   fillSprite = false,
+  onIconError,
 }: {
   resource: IndexedResource;
   iconPixelSize?: number;
   showBeforeFit?: boolean;
   fillSprite?: boolean;
+  onIconError?: (path: string) => void;
 }) {
   const [toolArt, setToolArt] = useState<{ key: string; url: string }>();
   const artKey = resource.id + (resource.nbt ?? "");
@@ -86,7 +88,10 @@ export function ResourceArt({
       )}
       onLoad={(e) => setFit({ path: path!, value: getSpriteFitScale(e.currentTarget) })}
       onError={() => {
-        if (path) setFailed((paths) => (paths.includes(path) ? paths : [...paths, path]));
+        if (path) {
+          setFailed((paths) => (paths.includes(path) ? paths : [...paths, path]));
+          onIconError?.(path);
+        }
       }}
     />
   );

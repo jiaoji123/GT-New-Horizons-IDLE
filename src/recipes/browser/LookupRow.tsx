@@ -1,3 +1,4 @@
+import { useMachinePicture } from "../../factory/machines/useMachinePicture";
 import { cancelNativeResourceDrag, setResourceDragImage, stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
 import {
   useCallback,
@@ -291,6 +292,10 @@ export function LookupRow({
 
 /** A row's picture, as the card draws it: an item's sprite, a fluid's flat square in its own colour. */
 function RowIcon({ resource }: { resource: ResourceAmount }) {
+  const [failedPath, setFailedPath] = useState<string>();
+  const needsIcon = resource.kind === "item" && (!resource.iconPath || resource.iconPath === failedPath);
+  const indexed = useMachinePicture(needsIcon ? resource.id : null);
+  const display = indexed?.iconPath && needsIcon ? { ...resource, iconPath: indexed.iconPath } : resource;
   if (resource.kind === "fluid")
     return (
       <span
@@ -302,7 +307,7 @@ function RowIcon({ resource }: { resource: ResourceAmount }) {
     );
   return (
     <span className="cc-icon recipe-resource-art">
-      <ResourceArt resource={resource} />
+      <ResourceArt resource={display} showBeforeFit onIconError={() => setFailedPath(resource.iconPath)} />
     </span>
   );
 }
