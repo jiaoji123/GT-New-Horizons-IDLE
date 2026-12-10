@@ -1,14 +1,14 @@
-/* Match the formed vending card while using the portal image's own ratio. */
-.nether-portal-card {
+/* Vending and portal share the same compact shell; the portal art is contained. */
+.factory-flow-board .cc-card.nether-portal-card {
   width: 160px;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 40px auto;
 }
-.nether-portal-card .cc-pic {
+.factory-flow-board .nether-portal-card .cc-pic {
   grid-column: 1;
   min-height: 0;
-  aspect-ratio: 640 / 800;
+  aspect-ratio: 304 / 501;
   cursor: grab;
 }
 .nether-portal-card .cc-art {
