@@ -98,6 +98,7 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
       <div>{tank.size} × {tank.size} × {tank.height}</div>
     </div>{rail("outputs")}</div>
     <div className="cc-foot cc-row energy-bar rc-tank-capacity nodrag"
+      data-node-energy=""
       role="progressbar" aria-label="流体缓存" aria-valuemin={0} aria-valuemax={capacity} aria-valuenow={tank.count}
       onPointerMove={event=>{if(event.buttons===0)setHover({x:event.clientX,y:event.clientY});}}
       onPointerLeave={()=>setHover(undefined)} onPointerDown={()=>setHover(undefined)} style={{"--fill":`calc((100% - 4px) * ${capacity?tank.count/capacity:0})`,"--tone":colour,"--cc-foot-fill":colour} as CSSProperties}>
