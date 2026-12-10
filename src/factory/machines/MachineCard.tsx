@@ -4,7 +4,7 @@ import { machineOutputCapacity } from "./machine-recipes";
 import { CraftingStationWireView, StationWireToggle } from "./CraftingStationWireView";
 import { NetherPortalCard } from "./NetherPortalCard";
 import { energyPortMembers, installedEnergyPorts, ownsMaterialInput } from "./construction/hatch-topology";
-import { WorldHatchTopology } from "../board/world-nodes";
+import { useHatchTopologyView } from "../board/world-nodes";
 import { hatchEnergyView, independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputEditFits } from "./construction/hatch-runtime";
 import { distillationOutputLevels } from "./construction/spatial";
 import { switchMachineRecipeMode } from "./switch-recipe-mode";
@@ -67,11 +67,11 @@ import {
 } from "../power/generator";
 import { boilerFlowFor, defaultBoilerState, type BoilerFuelSelection, type BoilerState } from "../power/boiler";
 import { ModPick } from "../../items/chrome/ModPick";
-import { memo, useContext, useState, useLayoutEffect, type PointerEvent } from "react";
+import { memo, useContext, useState, useMemo, useLayoutEffect, type PointerEvent } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { getInventory, heldInventoryItem, setInventory } from "../../inventory/store";
 import { transferCardFluid } from "./card-fluid-transfer";
-import { useReactFlow, useStore, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
+import { useReactFlow, useStore, useUpdateNodeInternals, type Node, type NodeProps, type ReactFlowState } from "@xyflow/react";
 import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
@@ -271,7 +271,7 @@ const ProductionCard = memo(function ProductionCard({
   data,
   selected,
 }: NodeProps<MachineNode>) {
-  const hatchLayout = useContext(WorldHatchTopology);
+  const hatchLayout = useHatchTopologyView(data.spatialBuild?.group ? id : undefined);
   const groupRow = hatchLayout?.rows.get(id);
   const hatchEnergy = hatchLayout && hatchEnergyView(hatchLayout, id);
   const hiddenEnergyPorts = installedEnergyPorts(data.machineItemId, data.spatialBuild)
@@ -353,13 +353,26 @@ const ProductionCard = memo(function ProductionCard({
     !!runtime && !electric && !furnaceMachine && !data.powerDevice && !data.debugPower;
   const fuelResource = furnace.fuel?.resource;
   const coalPicture = useMachinePicture(fuelResource?.id ?? furnace.fuelId ?? "minecraft:coal");
-  const legacyEnergyGroups = useStore((state) => !data.spatialBuild?.group ? "" : state.edges.map((edge) => {
-    if (edge.target !== id || !edge.targetHandle?.startsWith("i:")) return "";
-    try {
-      const key = decodeURIComponent(edge.targetHandle.slice(2));
-      return (energyPortMembers(key)?.length ?? 0) > 1 && !visibleEnergyKeys.includes(key) ? key : "";
-    } catch { return ""; }
-  }).filter(Boolean).join("\n"));
+  const visibleEnergySignature=JSON.stringify(visibleEnergyKeys);
+  const legacyEnergySelector=useMemo(()=>{
+    let previous:ReactFlowState["edges"]|undefined;
+    let result="";
+    const shown=new Set(visibleEnergyKeys);
+    return (state:ReactFlowState)=>{
+      if(!data.spatialBuild?.group)return "";
+      if(state.edges===previous)return result;
+      previous=state.edges;
+      result=state.edges.map(edge=>{
+        if(edge.target!==id||!edge.targetHandle?.startsWith("i:"))return "";
+        try{
+          const key=decodeURIComponent(edge.targetHandle.slice(2));
+          return (energyPortMembers(key)?.length??0)>1&&!shown.has(key)?key:"";
+        }catch{return "";}
+      }).filter(Boolean).join("\n");
+      return result;
+    };
+  },[id,data.spatialBuild?.group,visibleEnergySignature]);
+  const legacyEnergyGroups=useStore(legacyEnergySelector);
   const energyPortLayout = JSON.stringify([hiddenEnergyPorts.map(({ key }) => key), visibleEnergyKeys, legacyEnergyGroups]);
   const updateInternals = useUpdateNodeInternals();
   useLayoutEffect(() => {

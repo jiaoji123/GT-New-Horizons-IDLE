@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type PointerEvent } from "react";
+import { useContext, useEffect, useMemo, useState, type CSSProperties, type PointerEvent } from "react";
 import { Handle, Position, useReactFlow, type NodeProps } from "@xyflow/react";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
@@ -14,7 +14,7 @@ import { groupInput, groupMembers, groupMinimum, groupOutput, groupStrip, groupS
   type GroupNode } from "./group-model";
 import "./group.css";
 
-export const GroupCanvas = createContext<{ nodes: readonly BoardNode[]; edges: readonly Wire[] }>({ nodes: [], edges: [] });
+import { useGroupCanvas } from "./group-view";
 const sides = ["n", "e", "s", "w", "nw", "ne", "sw", "se"] as const;
 type Frame = { x: number; y: number; width: number; height: number };
 
@@ -36,7 +36,7 @@ export function GroupCard({ id, data, selected }: NodeProps<GroupNode>) {
   const guest = useContext(LanGuestActions);
   const flow = useReactFlow<BoardNode, Wire>();
   const [preview, setPreview] = useState<Frame>();
-  const { nodes, edges } = useContext(GroupCanvas);
+  const { nodes, edges } = useGroupCanvas(id);
   const family = useMemo(() => groupMembers(nodes, [id]), [nodes, id]);
   const members = useMemo(() => nodes.filter((node) => family.has(node.id)), [nodes, family]);
   const machines = members.reduce((sum, node) => sum + (node.type === "machine"

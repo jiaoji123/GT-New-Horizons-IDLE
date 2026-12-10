@@ -52,12 +52,27 @@ export function TransportController({
       }
       if (nodes === world.nodes) return;
       if (mining.world !== inventory.expedition) setInventory({ ...inventory, expedition: mining.world });
-      const before = new Map(world.nodes.map((node) => [node.id, node]));
-      const after = new Map(nodes.map((node) => [node.id, node]));
-      pendingNodes = world.nodes;
-      setNodes((current) => current.map((node) =>
-        before.get(node.id) === node ? after.get(node.id) ?? node : node,
-      ));
+      const before = new Map(world.nodes.map(node=>[node.id,node]));
+      const changes = new Map(nodes.flatMap(node=>{
+        const old=before.get(node.id);
+        return old && (old.data!==node.data || old.productionMeter!==node.productionMeter)
+          ? [[node.id,{old,next:node}] as const] : [];
+      }));
+      if(!changes.size)return;
+      pendingNodes=world.nodes;
+      setNodes(current=>{
+        let changed=false;
+        const next=current.map(node=>{
+          const delta=changes.get(node.id);
+          // Position, selection and measurements are presentation fields. Concurrent edits to
+          // the actual device or inventory still win rather than being overwritten by a stale tick.
+          if(!delta||node.type!==delta.old.type||node.board!==delta.old.board||
+            node.data!==delta.old.data||node.productionMeter!==delta.old.productionMeter)return node;
+          changed=true;
+          return node===delta.old?delta.next:{...node,data:delta.next.data,productionMeter:delta.next.productionMeter} as BoardNode;
+        });
+        return changed?next:current;
+      });
     }, TRANSPORT_INTERVAL_MS * STEPS_PER_PAINT_UPDATE);
     return () => {
       window.clearInterval(timer);

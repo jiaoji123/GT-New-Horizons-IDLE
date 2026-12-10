@@ -121,7 +121,8 @@ import { useUiScale } from "../../original/ui-scale";
 import { BoardContextMenu, BOARD_CONTEXT_EVENT, type ContextTarget } from "./BoardContextMenu";
 import { AnnotationCard, annotationPresentation, createAnnotation } from "./annotations/annotation-node";
 import { requestNoteEdit } from "./annotations/note-model";
-import { GroupCard, GroupCanvas } from "./groups/GroupCard";
+import { GroupCard } from "./groups/GroupCard";
+import { GroupCanvas, useGroupViews } from "./groups/group-view";
 import { useDecorationHistory } from "./groups/useDecorationHistory";
 import { collapsedOwners, createGroup, fitGroups, groupInput, groupMembers, groupOutput, groupParents, groupUnder, groupSwatch, isGroup,
   keepGroupMembersTogether, nodeSize, projectGroupWires } from "./groups/group-model";
@@ -150,6 +151,7 @@ import {
   type PackState,
 } from "../packs/pack-core";
 import type { BoardNode } from "./node-types";
+import { useStableRows, sameMembership, sameGeometry, samePortData, sameAERouteData } from "./presentation-selectors";
 import type { BufferNode } from "../wires/BufferCard";
 import type { TankNode } from "../containers/fluids/FluidBufferCard";
 import type { VeinNode } from "../resource-cards/veins/VeinCard";
@@ -163,7 +165,7 @@ import type { ChestNode } from "../containers/chests/ChestCard";
 import { InventoryPanel } from "../../inventory/InventoryPanel";
 import { CanvasChestView, ChestCard } from "../containers/chests/ChestCard";
 import { CHESTS, chestForItem } from "../containers/chests/chests";
-import { WorldHatchTopology, WorldNodeAccess, WorldNodes } from "./world-nodes";
+import { WorldHatchTopology, WorldNodeAccess, WorldNodes, WorldHatchViewsProvider, useHatchViews } from "./world-nodes";
 import { aeTargetIds } from "../../ae/networks/factory-links";
 import { LocateBoardNode } from "./locate-node";
 import { AssemblerCard } from "../../ae/crafting/AssemblerCard";
@@ -432,48 +434,61 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const stationWireView = useMemo(() => ({ hidden: stationWiresHidden, toggle: toggleStationWires, disabled: !!guest }),
     [stationWiresHidden, toggleStationWires, guest]);
   const boardOf = useCallback((item: { board?: string }) => item.board ?? MAIN_BOARD, []);
-  const boardNodes = useMemo(
-    () => nodes.filter((node) => boardOf(node) === activeBoard),
-    [nodes, activeBoard, boardOf],
-  );
-  const hiddenByGroup = useMemo(() => collapsedOwners(boardNodes), [boardNodes]);
-  const visibleNodes = useMemo(() => boardNodes.filter((node) => !hiddenByGroup.has(node.id)), [boardNodes, hiddenByGroup]);
-  const sharedHatches = useMemo(() => hatchTopology(boardNodes), [boardNodes]);
-  const presentedNodes = useMemo(() => boardNodes.map((node): BoardNode => {
+  const boardNodes = useStableRows(useMemo(()=>nodes.filter((node) => boardOf(node) === activeBoard),[nodes,boardOf,activeBoard]));
+  const membership = useStableRows(boardNodes, sameMembership);
+  const hiddenByGroup = useMemo(() => collapsedOwners(membership), [membership]);
+  const visibleNodes = useStableRows(useMemo(()=>boardNodes.filter((node) => !hiddenByGroup.has(node.id)),[boardNodes,hiddenByGroup]));
+  const hatchNodes = useStableRows(useMemo(()=>boardNodes.filter((node) => node.type === "machine" && !!node.data.spatialBuild?.group),[boardNodes]),
+    (a,b)=>samePortData(a,b)&&sameGeometry(a,b)&&a.measured?.height===b.measured?.height);
+  const sharedHatches = useMemo(() => hatchTopology(hatchNodes), [hatchNodes]);
+  const hatchViews = useHatchViews(sharedHatches,hatchNodes);
+  const geometry = useStableRows(useMemo(()=>nodes.some(isGroup)?nodes:[],[nodes]),sameGeometry);
+  const portNodes = useStableRows(boardNodes,samePortData);
+  const allPortNodes = useStableRows(nodes,samePortData);
+  const aeRouteNodes = useStableRows(nodes,sameAERouteData);
+  const hasAENetwork=useMemo(()=>aeRouteNodes.some(node=>node.type==="ae"),[aeRouteNodes]);
+  const presentationCache=useRef(new WeakMap<BoardNode,{key:string;node:BoardNode}>());
+  const presentedNodes = useStableRows(useMemo(() => boardNodes.map((node): BoardNode => {
     const hidden = hiddenByGroup.has(node.id);
-    if (node.type === "annotation") return { ...node, ...annotationPresentation(node), hidden, draggable: !guest,
-      selected: hidden ? false : node.selected };
-    if (node.type === "group-frame") return { ...node, hidden, draggable: !guest, selected: hidden ? false : node.selected,
-      dragHandle: node.data.collapsed ? ".cg-sum" : ".cg-strip",
-      zIndex: node.data.collapsed ? 0 : node.selected ? -1006 : -6,
-      style: { pointerEvents: node.data.collapsed ? "auto" : "none" } };
-    const row = sharedHatches.rows.get(node.id);
-    if (row && row.index > 0 && !hidden && !hiddenByGroup.has(row.root)) {
-      const head = row.members[0];
-      const y = row.members.slice(0, row.index).reduce((offset, above) => offset + (above.measured?.height ?? 210), head.position.y);
-      return { ...node, position: { x: head.position.x, y }, draggable: false };
+    const row=sharedHatches.rows.get(node.id);
+    let x:number|undefined,y:number|undefined;
+    if(row&&row.index>0&&!hidden&&!hiddenByGroup.has(row.root)){
+      const head=row.members[0];
+      x=head.position.x;y=row.members.slice(0,row.index).reduce((offset,above)=>offset+(above.measured?.height??210),head.position.y);
     }
-    return hidden || node.hidden ? { ...node, hidden, selected: hidden ? false : node.selected } : node;
-  }), [boardNodes, hiddenByGroup, guest, sharedHatches]);
+    if(node.type!=="annotation"&&!isGroup(node)&&x===undefined&&!hidden&&!node.hidden)return node;
+    const key=JSON.stringify([hidden,!!guest,x,y]);
+    const old=presentationCache.current.get(node);
+    if(old?.key===key)return old.node;
+    let presented:BoardNode;
+    if(node.type==="annotation")presented={...node,...annotationPresentation(node),hidden,draggable:!guest,selected:hidden?false:node.selected};
+    else if(isGroup(node))presented={...node,hidden,draggable:!guest,selected:hidden?false:node.selected,
+      dragHandle:node.data.collapsed?".cg-sum":".cg-strip",zIndex:node.data.collapsed?0:node.selected?-1006:-6,
+      style:{pointerEvents:node.data.collapsed?"auto":"none"}};
+    else if(x!==undefined&&y!==undefined)presented={...node,position:{x,y},draggable:false};
+    else presented={...node,hidden,selected:hidden?false:node.selected};
+    presentationCache.current.set(node,{key,node:presented});
+    return presented;
+  }), [boardNodes, hiddenByGroup, guest, sharedHatches]));
   const boardEdges = useMemo(() => {
-    const visibleIds = new Set(boardNodes.map((node) => node.id));
+    const visibleIds = new Set(membership.map((node) => node.id));
     return edges.filter((edge) =>
       boardOf(edge) === activeBoard && visibleIds.has(edge.source) && visibleIds.has(edge.target),
     );
-  }, [edges, boardNodes, activeBoard, boardOf]);
+  }, [edges, membership, activeBoard, boardOf]);
   const visibleEdges = useMemo(() => {
-    const hiddenStations = new Set(boardNodes.filter((node) => node.type === "machine" &&
+    const hiddenStations = new Set(portNodes.filter((node) => node.type === "machine" &&
       isCraftingStation(node.data.machineItemId) && (node.data.stationWiresHidden ?? stationWiresHidden)).map(({ id }) => id));
     const hiddenKinds = new Set<WireCategory>(hiddenWireKinds);
-    const byId = new Map(boardNodes.map((node) => [node.id, node]));
+    const byId = new Map(portNodes.map((node) => [node.id, node]));
     const shown = hiddenStations.size || hiddenKinds.size ? boardEdges.filter((edge) => {
       if (isCraftingStationWire(edge)) return !hiddenStations.has(edge.target);
       const kind = wireDisplayCategory(edge, (id) => byId.get(id));
       return !kind || !hiddenKinds.has(kind);
     }) : boardEdges;
     return hiddenByGroup.size ? projectGroupWires(shown, hiddenByGroup) : shown;
-  }, [boardEdges, boardNodes, hiddenByGroup, stationWiresHidden, hiddenWireKinds]);
-  const groupCanvas = useMemo(() => ({ nodes: boardNodes, edges: boardEdges }), [boardNodes, boardEdges]);
+  }, [boardEdges, portNodes, hiddenByGroup, stationWiresHidden, hiddenWireKinds]);
+  const groupCanvas = useGroupViews(boardNodes,boardEdges);
   /** Cards and wires made while a sub-canvas is open belong to that board. */
   const boardField = useCallback(
     () => (activeBoard === MAIN_BOARD ? {} : { board: activeBoard }),
@@ -535,8 +550,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   // Keep the settled routes while cards are moving and re-route once they are dropped.
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
-    if (!guest && !dragging && nodes.some(isGroup)) setNodes(fitGroups);
-  }, [guest, dragging, nodes, setNodes]);
+    if (!guest && !dragging && geometry.length) setNodes(fitGroups);
+  }, [guest, dragging, geometry, setNodes]);
   const guestDragging = useRef(false);
   const dragStartPositions = useRef<Map<string, BoardNode["position"]> | undefined>(undefined);
   const pendingGuestMoves = useRef(new Map<string, BoardNode["position"]>());
@@ -564,11 +579,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     setStationWiresHidden(remoteWorld.stationWiresHidden ?? false);
     setHiddenWireKinds(remoteWorld.hiddenWireKinds ?? []);
   }, [remoteWorld, writeNodes, writeEdges]);
+  const waitingIds=useStableRows(useMemo(()=>visibleNodes.filter((node)=>node.type==="machine"&&
+    (node.data.awaitingDevice||node.data.pendingConstruction)).map(node=>node.id),[visibleNodes]));
   const previewSources = useRef<Wire[]>([]);
   const previousPreviewEdges = useRef<Wire[]>([]);
   const previewEdges = useMemo(() => {
-    const waiting = new Set(visibleNodes.filter((node) => node.type === "machine" &&
-      (node.data.awaitingDevice || node.data.pendingConstruction)).map((node) => node.id));
+    const waiting = new Set(waitingIds);
     const previous = previousPreviewEdges.current;
     const next = visibleEdges.map((edge, index) => {
       if (!edge.data || (!waiting.has(edge.source) && !waiting.has(edge.target))) return edge;
@@ -583,10 +599,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     if (previous.length === next.length && next.every((edge, index) => edge === previous[index])) return previous;
     previousPreviewEdges.current = next;
     return next;
-  }, [visibleEdges, visibleNodes]);
+  }, [visibleEdges, waitingIds]);
   const allRouteEdges = useMemo(() => [
-    ...previewEdges, ...(hiddenWireKinds.includes("ae") ? [] : projectGroupWires(aeRouteWires(nodes, activeBoard), hiddenByGroup)),
-  ], [previewEdges, nodes, activeBoard, hiddenByGroup, hiddenWireKinds]);
+    ...previewEdges, ...(hiddenWireKinds.includes("ae") ? [] : projectGroupWires(aeRouteWires(aeRouteNodes, activeBoard), hiddenByGroup)),
+  ], [previewEdges, aeRouteNodes, activeBoard, hiddenByGroup, hiddenWireKinds]);
   const [viewport] = useState<Viewport>(saved?.viewport ?? { x: 0, y: 0, zoom: 1 });
   const cameraViewport = useRef(viewport);
   const [warmCanvas] = useState(() => !!factoryId && !!canvasCache?.has(factoryId));
@@ -599,7 +615,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const arrangeMeter = useRef<HTMLDivElement>(null);
   const arrangeScoreCount = useRef<HTMLSpanElement>(null);
   const canvasLocked = loading.running || !!arrangeStage;
-  useDecorationHistory(boardNodes, activeBoard, !!guest || canvasLocked, dragging, setNodes);
+  const decorationNodes=useStableRows(boardNodes,(a,b)=>sameMembership(a,b)&&a.position.x===b.position.x&&a.position.y===b.position.y&&
+    ((a.type!=="annotation"&&a.type!=="group-frame")||a.data===b.data));
+  useDecorationHistory(decorationNodes, activeBoard, !!guest || canvasLocked, dragging, setNodes);
   useCanvasKeyboardLock(canvasLocked);
   useEffect(() => () => {
     arrangeJob.current?.terminate();
@@ -953,9 +971,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [minimapOpen, setMinimapOpen] = useState(true);
   const [powerPickerOpen, setPowerPickerOpen] = useState(false);
+  const selectedNodes=useStableRows(useMemo(()=>visibleNodes.filter(node=>node.selected),[visibleNodes]));
   const selectedMachines = useMemo(() => guest || activeBoard !== MAIN_BOARD ? undefined :
-    combineCandidates(visibleNodes.filter((node) => node.selected), aeTargetIds(nodes)),
-    [guest, activeBoard, visibleNodes, nodes]);
+    combineCandidates(selectedNodes, aeTargetIds(aeRouteNodes)),
+    [guest, activeBoard, selectedNodes, aeRouteNodes]);
   const combineSelection = () => {
     if (!selectedMachines) return;
     const result = combineMachineCards(selectedMachines, edges, getInventory());
@@ -1061,19 +1080,22 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const validatedNodes = useRef<BoardNode[]>([]);
   useEffect(() => {
     const previous = validatedNodes.current;
-    const same =
-      previous.length === nodes.length &&
-      nodes.every(
-        (node, index) => previous[index]?.id === node.id && previous[index]?.data === node.data,
-      );
-    validatedNodes.current = nodes;
-    if (same) return;
-    const byId = new Map(nodes.map((node) => [node.id, node]));
+    const before = new Map(previous.map(node=>[node.id,node]));
+    const byId = new Map(allPortNodes.map(node=>[node.id,node]));
+    const changed = new Set<string>();
+    for(const node of allPortNodes){
+      const old=before.get(node.id);
+      if(!old||!samePortData(old,node))changed.add(node.id);
+    }
+    for(const node of previous)if(!byId.has(node.id))changed.add(node.id);
+    validatedNodes.current = allPortNodes;
+    if(!changed.size)return;
     setEdges((current) => {
-      const valid = current.filter((edge) => wireStillFits(edge, (id) => byId.get(id)));
+      const valid = current.filter((edge) =>
+        (!changed.has(edge.source)&&!changed.has(edge.target)) || wireStillFits(edge,(id)=>byId.get(id)));
       return valid.length === current.length ? current : valid;
     });
-  }, [nodes, setEdges]);
+  }, [allPortNodes, setEdges]);
   useEffect(() => {
     const menu = (event: Event) => {
       setBoardMenu(undefined);
@@ -1185,7 +1207,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       }));
     });
   };
-  const aeTargetKey = JSON.stringify([...aeTargetIds(nodes)].sort());
+  const aeTargetKey = useMemo(() => JSON.stringify([...aeTargetIds(aeRouteNodes)].sort()),[aeRouteNodes]);
   const previousAETargetKey = useRef(aeTargetKey);
   useEffect(() => {
     if (previousAETargetKey.current === aeTargetKey) return;
@@ -1793,6 +1815,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           <WorldNodeAccess.Provider value={worldNodeAccess}>
           <WorldNodes.Provider value={nodes}>
           <WorldHatchTopology.Provider value={sharedHatches}>
+          <WorldHatchViewsProvider value={hatchViews}>
           <LocateBoardNode.Provider value={locateNode}>
           {!guest &&
             <TransportController readWorld={readWorld} activeBoard={activeBoard} setNodes={setNodes} />}
@@ -2339,7 +2362,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               onSelectionContextMenu={(event) => showMenu(event, "pane")}
               proOptions={FLOW_PRO_OPTIONS}
             >
-              {(!loading.running || loading.wireLimit > previewEdges.length) && <AEOverlay nodes={nodes} board={activeBoard} folded={hiddenByGroup} />}
+              {hasAENetwork && (!loading.running || loading.wireLimit > previewEdges.length) && <AEOverlay nodes={nodes} board={activeBoard} folded={hiddenByGroup} />}
               <AECableController />
               <NodeDetailController boardRef={boardRef} />
               <SelectionHandoffController signal={selectionEpoch} />
@@ -2366,6 +2389,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             </WireVisibilityProvider>
           </WireRoutes.Provider>
           </LocateBoardNode.Provider>
+          </WorldHatchViewsProvider>
           </WorldHatchTopology.Provider>
           </WorldNodes.Provider>
           </WorldNodeAccess.Provider>
