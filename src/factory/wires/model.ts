@@ -4,7 +4,7 @@ import { autoOutputKind } from "../machines/automatic-drawers";
 import { automaticInputKind, automaticPort } from "../machines/automatic";
 import { chestById } from "../containers/chests/chests";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
-import { tankPorts } from "../machines/rc-tank/model";
+import { tankPorts, tankPortRecipe } from "../machines/rc-tank/model";
 import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
 import { CASTING_INPUT, CASTING_ITEM_INPUT, drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
@@ -140,7 +140,7 @@ export function readPort(
   if (node.type === "machine" && node.data.rcTank) {
     const tank = node.data.rcTank;
     if (!tankPorts(tank, side).includes(key)) return;
-    return { key, side, resource: { ...(tank.resource ?? { kind: "fluid", id: "special:rc-tank-fluid", recipeCount: 0 }), amount: 1 }, recipe: `rc-tank:${node.id}:${key}`, unassignedDrawer: !tank.count };
+    return { key, side, resource: { ...(tank.resource ?? { kind: "fluid", id: "special:rc-tank-fluid", recipeCount: 0 }), amount: 1 }, recipe: tankPortRecipe(node,side), unassignedDrawer: !tank.count };
   }
   if (node.type === "machine" && smelteryKind(node.data.machineItemId)) return readSmelteryPort(node, key, side);
   if (node.type === "machine" && node.data.nonRecipe) {

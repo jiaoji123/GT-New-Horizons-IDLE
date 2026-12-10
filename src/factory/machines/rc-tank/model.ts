@@ -15,7 +15,7 @@ export const rcTankMaterials = [
 export type RcTankState = { size: number; height: number; gauges: string[]; valves: string[]; built: boolean; resource?: IndexedResource; count: number };
 export const canonical = (id?: string) => id?.toLowerCase().replace(/@0$/, "");
 export const rcTankMaterial = (id?: string) => rcTankMaterials.find(m => canonical(m.ids[0]) === canonical(id));
-export const newRcTank = (): RcTankState => ({size:3,height:4,gauges:[],valves:["1,0,1"],built:false,count:0});
+export const newRcTank = (): RcTankState => ({size:3,height:4,gauges:[],valves:["1,0,1","0,1,1"],built:false,count:0});
 export function tankCells(s: RcTankState) {
   const cells: {key:string;x:number;y:number;z:number;edge:boolean}[] = [];
   for(let y=0;y<s.height;y++) for(let z=0;z<s.size;z++) for(let x=0;x<s.size;x++) {
@@ -35,8 +35,26 @@ export function validRcTank(s:RcTankState,id?:string) {
     (!s.built || s.valves.some(k=>k.split(",")[1]==="0")) &&
     (!s.count || s.built && s.resource?.kind==="fluid" && typeof s.resource.id==="string");
 }
+export const RC_TANK_INPUT = "rc-valve:input";
+export const RC_TANK_OUTPUT = "rc-valve:output";
+export const tankOutputValves = (s:RcTankState) => Math.max(1,s.valves.length-1);
 export function tankPorts(s:RcTankState,side:"inputs"|"outputs") {
-  return s.built ? s.valves.filter(k=>Number(k.split(",")[1]) <= (side==="inputs"?0:1)).map(k=>"rc-valve:"+k) : [];
+  return s.built ? [side==="inputs"?RC_TANK_INPUT:RC_TANK_OUTPUT] : [];
+}
+export function tankPortRecipe(node:MachineNode,side:"inputs"|"outputs") {
+  return side==="inputs"?`rc-tank:${node.id}:input`:`rc-tank:${node.id}:output:${tankOutputValves(node.data.rcTank!)}`;
+}
+// Wire rates are stored in L/s; one output valve delivers 1000 L/t.
+export function rcTankWireRate(recipe?:string) {
+  const match=/^rc-tank:.*:output:(\d+)$/.exec(recipe??"");
+  return match?Number(match[1])*20_000:0;
+}
+export function tankWithCounts(s:RcTankState,size:number,height:number,gauges:number,valves:number):RcTankState {
+  const next={...s,size,height};
+  const available=tankCells(next).filter(c=>!c.edge).map(c=>c.key);
+  const v=Math.min(available.length,Math.max(2,Math.floor(valves)));
+  const q=Math.min(available.length-v,Math.max(0,Math.floor(gauges)));
+  return {...next,valves:available.slice(0,v),gauges:available.slice(v,v+q)};
 }
 export function tankRoom(node:MachineNode,r:IndexedResource) {
   const s=node.data.rcTank;
@@ -52,7 +70,7 @@ export function drainTank(node:MachineNode,count:number):MachineNode {
 }
 export function buildRcTank(node:MachineNode,inventory:Inventory,draft:RcTankState) {
   const m=rcTankMaterial(node.data.machineItemId);
-  if(!draft || !m || !node.data.rcTank || node.data.rcTank.built || !validRcTank({...draft,built:true,count:0,resource:undefined},node.data.machineItemId)) return "结构无效：至少需要一个底层阀门";
+  if(!draft || !m || !node.data.rcTank || node.data.rcTank.built || !validRcTank({...draft,built:true,count:0,resource:undefined},node.data.machineItemId) || draft.valves.length<2) return "结构无效：至少需要两个阀门";
   const slots=inventory.slots.slice(), paidParts:Record<string,number>={};
   const required=tankQuantities(draft);
   for(let role=0;role<3;role++){

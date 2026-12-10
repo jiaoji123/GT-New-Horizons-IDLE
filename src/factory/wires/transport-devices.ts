@@ -1,4 +1,5 @@
 // GregTech main pipe registry, matching docs/GTNH管道与电线传输参数表.md.
+import { rcTankWireRate } from "../machines/rc-tank/model";
 import { FAUCET, FAUCET_RATE } from "../smeltery/model";
 import catalog from "./transport-catalog.json";
 import type { IndexedResource } from "../../items/types";
@@ -52,6 +53,14 @@ export function transportDevice(resource: IndexedResource): TransportDevice | un
   const match = /^gregtech:gt\.blockmachines@(\d+)$/.exec(resource.id);
   return match ? devices.get(Number(match[1])) : undefined;
 }
+// When the source changes, keep the installed pipe but recalculate the tank's built-in speed.
+export function rcTankReconnectRate(wire: Wire | undefined, sourceRecipe: string): { rate: number; unit: "/t" | "/s" } | undefined {
+  if (wire?.data?.sourceRecipe === sourceRecipe) return;
+  const next = rcTankWireRate(sourceRecipe);
+  if (!next && !rcTankWireRate(wire?.data?.sourceRecipe)) return;
+  const pipe = wire?.data?.transport && transportDevice(wire.data.transport.resource);
+  return { rate: Math.max(next, pipe?.rate ?? 0), unit: next ? "/t" : "/s" };
+}
 export function validWirePower(value: unknown): value is WirePowerLimit {
   const limit = value as WirePowerLimit | undefined;
   return !!limit && Number.isInteger(limit.voltage) && limit.voltage >= 0 && limit.voltage <= MAX_WIRE_VOLTAGE &&
@@ -84,8 +93,8 @@ export function installWireTransport(wire: Wire, bag: Inventory, kind: string | 
   if (!stack || !device) throw new Error("请从背包拿起或拖入可用的传输设备");
   if (device.kind !== kind) throw new Error("传输设备与连线类型不匹配");
   if (wire.data.transport?.resource.id === stack.resource.id) return {
-    wire: { ...wire, data: { ...wire.data, rate: device.rate,
-      unit: device.kind === "power" ? "/t" as const : "/s" as const, powerLimit: device.powerLimit } },
+    wire: { ...wire, data: { ...wire.data, rate: Math.max(device.rate, rcTankWireRate(wire.data.sourceRecipe)),
+      unit: device.kind === "power" || rcTankWireRate(wire.data.sourceRecipe) ? "/t" as const : "/s" as const, powerLimit: device.powerLimit } },
     inventory: bag,
   };
   const remaining = stack.count > 1 ? { ...stack, count: stack.count - 1 } : null;
@@ -104,7 +113,7 @@ export function installWireTransport(wire: Wire, bag: Inventory, kind: string | 
     slots = returned.slots;
   }
   return {
-    wire: { ...wire, data: { ...wire.data, rate: device.rate, unit: device.kind === "power" ? "/t" as const : "/s" as const,
+    wire: { ...wire, data: { ...wire.data, rate: Math.max(device.rate, rcTankWireRate(wire.data.sourceRecipe)), unit: device.kind === "power" || rcTankWireRate(wire.data.sourceRecipe) ? "/t" as const : "/s" as const,
       transport: { resource: structuredClone(stack.resource), count: 1 }, powerLimit: device.powerLimit } },
     inventory: { ...bag, slots, held },
   };

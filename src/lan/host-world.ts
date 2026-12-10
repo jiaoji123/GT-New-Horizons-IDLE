@@ -1,4 +1,4 @@
-import { newRcTank, rcTankMaterial, buildRcTank } from "../factory/machines/rc-tank/model";
+import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate } from "../factory/machines/rc-tank/model";
 import { bindHatchRecipeLimits } from "../factory/machines/construction/hatch-capacity";
 import { NETHER_PORTAL_ITEM } from "../factory/machines/nether-portal";
 import { hatchTopology, ownsMaterialInput } from "../factory/machines/construction/hatch-topology";
@@ -28,7 +28,7 @@ import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } fro
 import { getPowerStructureArt } from "../factory/power/structure-art";
 import { configureSource, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
-import { installWireTransport, refundRemovedWirePipes, validWirePower } from "../factory/wires/transport-devices";
+import { installWireTransport, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
 import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
 import { removeSharedRecipe } from "../factory/machines/remove-shared-recipe";
@@ -1280,9 +1280,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const targetRecipe = target.type === "trash" ? `trash:${target.id}` : to!.recipe;
       const edge: Wire = { ...connection, id: old ? old.id : crypto.randomUUID(), board: source.board, type: "resource", data: {
         sourceRecipe: from.recipe, targetRecipe,
-        rate: old?.data?.rate ?? 0,
+        rate: Math.max(old?.data?.rate ?? 0, rcTankWireRate(from.recipe)),
         transport: old?.data?.transport, powerLimit: old?.data?.powerLimit, paused: old?.data?.paused,
-        unit: old?.data?.unit ?? (kind === "power" ? "/t" : "/s"),
+        unit: old?.data?.unit ?? (kind === "power" || rcTankWireRate(from.recipe) ? "/t" : "/s"),
+        ...rcTankReconnectRate(old, from.recipe),
       } };
       edge.data!.rate = Math.min(edge.data!.rate, wireRateLimit(edge, kind));
       const nodes = target.type === "trash" ? board.nodes.map((node) => node.id === target.id

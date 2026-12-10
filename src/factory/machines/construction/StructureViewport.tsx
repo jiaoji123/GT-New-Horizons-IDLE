@@ -116,7 +116,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
         transparent: passive || !solid || glass,
         depthWrite: !passive && solid && !glass,
         alphaTest: cutout || overlay ? 0.08 : 0 });
-      if (textures.has(art) || art.startsWith("rc-") || art.startsWith("coil-") || overlay) {
+      if (textures.has(art) || art.startsWith("coil-") || overlay) {
         const map = maps.load("/structure-blocks/" + art + ".png", render);
         map.colorSpace = SRGBColorSpace;
         map.magFilter = map.minFilter = NearestFilter;

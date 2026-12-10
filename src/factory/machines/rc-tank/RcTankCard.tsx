@@ -1,44 +1,97 @@
-import { useEffect, useState } from "react";
-import { useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { useContext, useEffect, useState, type CSSProperties } from "react";
+import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import { CardTitle } from "../../board/CardTitle";
 import { openCardActions } from "../../board/BoardContextMenu";
-import { OPEN_SPATIAL_CONSTRUCTION } from "../construction/spatial";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { PortHandle } from "../../wires/PortHandle";
 import { portId } from "../../wires/model";
-import { LookupRow, type LookupHandlers } from "../../../recipes/browser/LookupRow";
 import { loadResource, useMachinePicture } from "../useMachinePicture";
 import { ResourceArt } from "../../../items/ResourceArt";
-import type { IndexedResource } from "../../../items/types";
+import { fluidSwatchColor } from "../../../original/clean/fluid-swatch";
+import { resourceLabel, type IndexedResource } from "../../../items/types";
+import { getInventory, setInventory, useInventory } from "../../../inventory/store";
+import { LanGuestActions } from "../../../lan/guest-actions";
+import { ConstructionPartRow } from "../construction/ConstructionPartRow";
 import type { MachineNode } from "../MachineCard";
-import { rcTankMaterial, tankCapacity, tankPorts } from "./model";
+import { buildRcTank, canonical, rcTankMaterial, tankCapacity, tankPorts, tankCells, tankQuantities, tankWithCounts, tankOutputValves } from "./model";
+import "../construction/construction.css";
 import "./rc-tank.css";
-const handlers: LookupHandlers={onBrowseResource:()=>{},onHoverSlot:()=>{},onChipMenu:e=>{e.preventDefault();e.stopPropagation();}};
-export function RcTankCard({id,data,selected}:NodeProps<MachineNode>){
-  const tank=data.rcTank!, material=rcTankMaterial(data.machineItemId)!;
-  const picture=useMachinePicture(data.machineItemId ?? material.ids[0]);
+
+function RcTankConstruction({id,data,selected}:NodeProps<MachineNode>){
+  const guest=useContext(LanGuestActions);
+  const {getNode,updateNode}=useReactFlow<MachineNode>();
+  const {inventory}=useInventory();
+  const [draft,setDraft]=useState(()=>tankWithCounts(data.rcTank!,data.rcTank!.size,data.rcTank!.height,data.rcTank!.gauges.length,data.rcTank!.valves.length));
+  const [message,setMessage]=useState("");
+  const material=rcTankMaterial(data.machineItemId)!;
+  const maxParts=tankCells(draft).filter(c=>!c.edge).length;
+  const quantities=tankQuantities(draft);
+  function change(size:number,height:number,gauges:number,valves:number){
+    const next=tankWithCounts(draft,size,height,gauges,valves);
+    setDraft(next);setMessage("");
+    if(!guest){const node=getNode(id);if(node&&!node.data.rcTank?.built)updateNode(id,{data:{...node.data,rcTank:next}});}
+  }
+  const rows=material.ids.map((itemId,i)=>{
+    const owned=inventory.slots.reduce((n,item)=>n+(item?.resource.kind==="item"&&canonical(item.resource.id)===canonical(itemId)?item.count:0),0);
+    const paid=i===0?Object.entries(data.paidDevices??{}).reduce((n,[key,value])=>n+(canonical(key)===canonical(itemId)?value:0),0):0;
+    return {id:itemId,label:material.name+["壁板","量计","阀门"][i],owned,remaining:Math.max(0,quantities[i]-paid)};
+  });
+  function submit(){
+    if(guest){guest({type:"rc-tank-build",id,draft});return;}
+    const node=getNode(id);if(!node)return;
+    const next=buildRcTank(node,getInventory(),draft);
+    if(typeof next==="string"){setMessage(next);return;}
+    updateNode(id,next.node);setInventory(next.inventory);
+  }
+  return <div className="cc-card base-empty-card construction-card rc-tank-construction-card" data-selected={selected?"":undefined}>
+    <div className="cc-head card-drag"><button className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作" onClick={e=>openCardActions(id,e.currentTarget)}/><CardTitle id={id}>{data.title} · 待搭建</CardTitle></div>
+    <div className="construction-body nodrag">
+      <div className="railcraft-construction-options">
+        <label htmlFor={id+"-size"}>底面规格</label><select id={id+"-size"} value={draft.size} onChange={e=>change(+e.target.value,draft.height,draft.gauges.length,draft.valves.length)}>{[3,5,7,9].map(n=><option key={n} value={n}>{n} × {n}</option>)}</select>
+        <label htmlFor={id+"-height"}>高度</label><select id={id+"-height"} value={draft.height} onChange={e=>change(draft.size,+e.target.value,draft.gauges.length,draft.valves.length)}>{[4,5,6,7,8].map(n=><option key={n} value={n}>{n}</option>)}</select>
+        <label htmlFor={id+"-gauge"}>量计数量</label><input id={id+"-gauge"} type="number" min={0} max={maxParts-draft.valves.length} value={draft.gauges.length} onChange={e=>change(draft.size,draft.height,Math.min(maxParts-draft.valves.length,+e.target.value),draft.valves.length)}/>
+        <label htmlFor={id+"-valve"}>阀门数量</label><input id={id+"-valve"} type="number" min={2} max={maxParts-draft.gauges.length} value={draft.valves.length} onChange={e=>change(draft.size,draft.height,draft.gauges.length,Math.min(maxParts-draft.gauges.length,+e.target.value))}/>
+        <span>流体容量</span><span>{tankCapacity(draft,data.machineItemId).toLocaleString()} L</span>
+        <span>输出速率</span><span>{(tankOutputValves(draft)*1000).toLocaleString()} L/t</span>
+      </div>
+      <div className="construction-list">
+        <div className="construction-row"><strong>所需部件</strong><span>背包 / 剩余需求</span></div>
+        {rows.map(row=><ConstructionPartRow key={row.id} {...row} locked onSelect={()=>{}}/>)}
+      </div>
+      <div className="construction-footer">{message&&<small role="status">{message}</small>}<button type="button" disabled={rows.some(row=>row.owned<row.remaining)} onClick={submit}>提交搭建</button></div>
+    </div>
+  </div>;
+}
+
+function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
+  const tank=data.rcTank!,material=rcTankMaterial(data.machineItemId)!;
+  const picture=useMachinePicture(data.machineItemId??material.ids[0]);
   const transfer=useCardFluidSlot(id);
   const update=useUpdateNodeInternals();
   const [loaded,setLoaded]=useState<IndexedResource>();
   useEffect(()=>{let alive=true;if(tank.resource)void loadResource("fluid",tank.resource.id).then(r=>{if(alive)setLoaded(r);},()=>{});return()=>{alive=false;};},[tank.resource?.id]);
   const resource=loaded?.id===tank.resource?.id?loaded:tank.resource;
-  const inputs=tankPorts(tank,"inputs"),outputs=tankPorts(tank,"outputs"),capacity=tankCapacity(tank,data.machineItemId);
-  useEffect(()=>{update(id);},[id,update,inputs.join(";"),outputs.join(";")]);
-  const open=()=>window.dispatchEvent(new CustomEvent(OPEN_SPATIAL_CONSTRUCTION,{detail:id}));
-  function rail(side:"inputs"|"outputs",keys:string[]){
+  const capacity=tankCapacity(tank,data.machineItemId);
+  const colour=resource?fluidSwatchColor(resource):"#555960";
+  useEffect(()=>{update(id);},[id,update]);
+  function rail(side:"inputs"|"outputs"){
     const dir=side==="inputs"?"input":"output";
-    return <div className="cc-rail rc-tank-rail nowheel" data-side={dir} onScroll={()=>update(id)}>{keys.map(key=><div className="nodrag" key={key}>
-      {resource?<LookupRow side={dir} resource={{...resource,amount:1}} amount={{text:tank.count.toLocaleString(),unit:"L"}} tip={`阀门 ${key.slice(9)} · 共用缓存 ${capacity.toLocaleString()} L`} handleId={portId(dir,key)} onSlotTransfer={right=>transfer(side,key,right)} keyboardBrowseOnly handlers={handlers}/>
-      :<div className="rc-tank-empty-slot" title="空阀门 · 共用流体缓存" onClick={()=>transfer(side,key,false)} onContextMenu={e=>{e.preventDefault();e.stopPropagation();transfer(side,key,true);}}>
-        <PortHandle side={dir} id={portId(dir,key)}/><span>＋</span></div>}
-    </div>)}</div>;
+    return <div className="cc-rail rc-tank-rail" data-side={dir}>{tankPorts(tank,side).map(key=>
+      <div className="rc-tank-empty-slot nodrag" key={key} title={side==="inputs"?"流体输入":`流体输出 · ${(tankOutputValves(tank)*1000).toLocaleString()} L/t`} onClick={()=>transfer(side,key,false)} onContextMenu={e=>{e.preventDefault();e.stopPropagation();transfer(side,key,true);}}>
+        <PortHandle side={dir} id={portId(dir,key)}/><span>＋</span>
+      </div>)}</div>;
   }
   return <div className="cc-card base-empty-card rc-tank-card" data-node-glance-root="" data-selected={selected?"":undefined}>
-    <div className="cc-head card-drag"><button className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作" onClick={e=>openCardActions(id,e.currentTarget)}/><button className="cc-key nodrag" data-glyph="gear" aria-label="三维搭建" onClick={open}/><CardTitle id={id}>{data.title}</CardTitle></div>
-    <div className="rc-tank-body">{rail("inputs",inputs)}<div className="cc-pic">
+    <div className="cc-head card-drag"><button className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作" onClick={e=>openCardActions(id,e.currentTarget)}/><CardTitle id={id}>{data.title}</CardTitle></div>
+    <div className="rc-tank-body">{rail("inputs")}<div className="cc-pic">
       {picture?.iconPath?<ResourceArt resource={picture}/>:<img src={"/structure-blocks/rc-"+material.key+"-wall.png"} alt={material.name} draggable={false}/>}
-      <div>{tank.size} × {tank.size} × {tank.height}</div><div>{tank.count.toLocaleString()} / {capacity.toLocaleString()} L</div>
-      <progress max={capacity} value={tank.count}/>{!tank.built&&<button className="nodrag" onClick={open}>三维搭建</button>}
-    </div>{rail("outputs",outputs)}</div>
+      <div>{tank.size} × {tank.size} × {tank.height}</div>
+    </div>{rail("outputs")}</div>
+    <div className="cc-foot cc-row energy-bar rc-tank-capacity" title={resource?resourceLabel(resource):"空蓄水器"} style={{"--fill":`calc((100% - 4px) * ${capacity?tank.count/capacity:0})`,"--tone":colour,"--cc-foot-fill":colour} as CSSProperties}>
+      <span>{resource?resourceLabel(resource):"流体容量"}</span><span>{tank.count.toLocaleString()} / {capacity.toLocaleString()} L</span>
+    </div>
   </div>;
+}
+export function RcTankCard(props:NodeProps<MachineNode>){
+  return props.data.rcTank?.built?<BuiltRcTankCard {...props}/>:<RcTankConstruction {...props}/>;
 }

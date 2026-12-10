@@ -20,7 +20,7 @@ import { validFurnace } from "../machines/furnace/furnace";
 import { CAULDRON_ITEM, validCauldronFill } from "../containers/cauldron/cauldron";
 import { VENDING_ITEM, validVendingSlots } from "../machines/vending/vending";
 import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-rack";
-import { validRcTank } from "../machines/rc-tank/model";
+import { validRcTank, RC_TANK_INPUT, RC_TANK_OUTPUT, tankPortRecipe, rcTankWireRate } from "../machines/rc-tank/model";
 import { CASTING_BASIN_NAME, DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
 import { migrateBrickSpatialLayout, validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
@@ -224,6 +224,13 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
               data: edge.data && { ...edge.data, sourceRecipe: `furnace-output:${source.id}` } };
         }
         const target = byId.get(edge.target);
+        if (source?.type === "machine" && source.data.rcTank?.built && edge.data?.sourceRecipe?.startsWith("rc-tank:")) {
+          const sourceRecipe = tankPortRecipe(source,"outputs");
+          if (edge.data.sourceRecipe !== sourceRecipe || edge.sourceHandle !== portId("output",RC_TANK_OUTPUT))
+            edge = {...edge,sourceHandle:portId("output",RC_TANK_OUTPUT),data:{...edge.data,sourceRecipe,rate:Math.max(edge.data.rate,rcTankWireRate(sourceRecipe)),unit:"/t"}};
+        }
+        if (target?.type === "machine" && target.data.rcTank?.built && edge.data?.targetRecipe?.startsWith("rc-tank:"))
+          edge = {...edge,targetHandle:portId("input",RC_TANK_INPUT),data:{...edge.data,targetRecipe:tankPortRecipe(target,"inputs")}};
         if (target?.type === "machine" && isFurnace(target.data.machineItemId)) {
           const first = machinePorts(target.data.machineRecipe?.recipe.inputs ?? [])[0];
           if (first && edge.targetHandle === portId("input", machineSlotKey(first)))

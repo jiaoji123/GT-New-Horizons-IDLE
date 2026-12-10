@@ -21,7 +21,7 @@ import { wireDisplayCategory, type WireCategory, type SavedWireCategory } from "
 import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
 import type { ArrangeInput, ArrangeResult } from "../../original/routing/board-arrange";
 import type { ArrangePhase, ArrangeReply, ArrangeRequest } from "./arrange.worker.ts";
-import { refundRemovedWirePipes } from "../wires/transport-devices";
+import { refundRemovedWirePipes, rcTankReconnectRate } from "../wires/transport-devices";
 import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
@@ -92,8 +92,7 @@ import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
 import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
 import { hatchTopology, ownsMaterialInput } from "../machines/construction/hatch-topology";
-import { newRcTank, rcTankMaterial } from "../machines/rc-tank/model";
-import { RcTankConstructionPanel } from "../machines/rc-tank/RcTankConstructionPanel";
+import { newRcTank, rcTankMaterial, rcTankWireRate } from "../machines/rc-tank/model";
 import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
@@ -682,8 +681,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               id: crypto.randomUUID(),
               type: "resource",
               data: {
-                rate: 0,
-                unit: from.resource.kind === "power" ? "/t" : "/s",
+                rate: rcTankWireRate(from.recipe),
+                unit: from.resource.kind === "power" || rcTankWireRate(from.recipe) ? "/t" : "/s",
                 sourceRecipe: from.recipe,
                 targetRecipe: recipe,
               },
@@ -705,7 +704,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         setEdges((current) => current.some((edge) => edge.source === connection.source && edge.target === connection.target &&
           edge.sourceHandle === connection.sourceHandle && edge.targetHandle === connection.targetHandle) ? current : [
           ...current, { ...connection, id: crypto.randomUUID(), type: "resource",
-            data: { rate: 0, unit: "/s", sourceRecipe: from.recipe, targetRecipe: targetPort.recipe },
+            data: { rate: rcTankWireRate(from.recipe), unit: rcTankWireRate(from.recipe) ? "/t" : "/s", sourceRecipe: from.recipe, targetRecipe: targetPort.recipe },
             ...boardField() },
         ]);
         return;
@@ -719,8 +718,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             id: crypto.randomUUID(),
             type: "resource",
             data: {
-              rate: 0,
-              unit: from.resource.kind === "power" ? "/t" : "/s",
+              rate: rcTankWireRate(from.recipe),
+              unit: from.resource.kind === "power" || rcTankWireRate(from.recipe) ? "/t" : "/s",
               sourceRecipe: from.recipe,
               targetRecipe: to.recipe,
             },
@@ -1399,7 +1398,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       setStructureId(card.id);
     }
     addPlacedCard(card, !!click);
-    if (card.type === "machine" && card.data.rcTank) setStructureId(card.id);
     if (nextInventory !== inventory) {
       window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
       setInventory(nextInventory);
@@ -1917,8 +1915,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                           ? portId("input", handleKey)
                           : dragOrigin.handleId,
                         data: {
-                          rate: 0,
-                          unit: kind === "power" ? "/t" : "/s",
+                          rate: output ? rcTankWireRate(dropOriginPort.recipe) : 0,
+                          unit: kind === "power" || (output && rcTankWireRate(dropOriginPort.recipe)) ? "/t" : "/s",
                           sourceRecipe: output ? dropOriginPort.recipe : recipe,
                           targetRecipe: output ? recipe : dropOriginPort.recipe,
                         },
@@ -2125,7 +2123,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   edge.id === old.id ? {
                     ...edge,
                     ...connection,
-                    data: { ...edge.data!, sourceRecipe: from.recipe, targetRecipe: to.recipe },
+                    data: { ...edge.data!, ...rcTankReconnectRate(edge, from.recipe), sourceRecipe: from.recipe, targetRecipe: to.recipe },
                   } : edge,
                 ));
               }}
@@ -2538,7 +2536,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         />
       )}
       {structureNode?.type === "machine" && (
-        (structureNode.data.rcTank ? <RcTankConstructionPanel key={structureNode.id} node={structureNode} onClose={closeStructure} /> : supportsSpatialBuild(structureNode.data.machineItemId) && (structureNode.data.aePatterns?.copies ?? 1) === 1
+        (supportsSpatialBuild(structureNode.data.machineItemId) && (structureNode.data.aePatterns?.copies ?? 1) === 1
           ? <SpatialConstructionPanel key={structureNode.id} node={structureNode} all={nodes} onClose={closeStructure} />
           : <StructurePanel key={structureNode.id} node={structureNode} worldNodes={nodes} onClose={closeStructure} />)
       )}
