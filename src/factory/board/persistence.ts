@@ -2,7 +2,7 @@ import { validAnnotation, validColorTag } from "./annotations/annotation-save";
 import { boardId, groupMinimum, groupParents, isGroup } from "./groups/group-model";
 import { validVirtualCircuit } from "../machines/virtual-circuit";
 import { validAutomaticMachine } from "../machines/automatic";
-import { adaptSavedSteamRecipe } from "../machines/machine-recipes";
+import { adaptSavedSteamRecipe, isCraftingStation } from "../machines/machine-recipes";
 import { validMachineSettingPins } from "../machines/machine-setting-pins";
 import { validBreedingField } from "../agriculture/breeding/core";
 import { validCropManager } from "../agriculture/breeding/crop-manager";
@@ -108,6 +108,7 @@ export type BoardSave = {
   edges?: Wire[];
   viewport: Viewport;
   background?: BoardBackground;
+  stationWiresHidden?: boolean;
 };
 export function loadBoard(): BoardSave | null {
   try {
@@ -119,6 +120,7 @@ export function loadBoard(): BoardSave | null {
 export function parseBoardSave(data: unknown, removeInvalidEntries = false): BoardSave | null {
   try {
     let value = data as BoardSave;
+    if (value?.stationWiresHidden !== undefined && typeof value.stationWiresHidden !== "boolean") return null;
     if (value?.background !== undefined && !validBackground(value.background)) return null;
     if (value?.version !== 1 || !Array.isArray(value.nodes) || value.nodes.length > 2000)
       return null;
@@ -263,6 +265,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
               Number.isFinite(n.data.height) && n.data.height >= groupMinimum.height
             : n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
+              (n.data.stationWiresHidden === undefined || (isCraftingStation(n.data.machineItemId) && typeof n.data.stationWiresHidden === "boolean")) &&
               (n.data.netherPortal === undefined || (n.data.machineItemId === "minecraft:obsidian" && ["pending", "built"].includes(n.data.netherPortal))) &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&

@@ -1,0 +1,14 @@
+/* Scoped to the two crafting-station visibility controls. */
+.station-wire-view-key {
+  display: inline-grid;
+  place-items: center;
+}
+.cc-head > .station-wire-view-key {
+  margin-left: auto;
+}
+.station-wire-view-key[aria-pressed="true"] {
+  color: #90949c;
+}
+.station-wire-view-key.cc-key::before {
+  content: none;
+}

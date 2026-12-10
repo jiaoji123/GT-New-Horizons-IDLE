@@ -16,6 +16,7 @@ import { createPortal, flushSync } from "react-dom";
 import { useCanvasKeyboardLock, useFactoryCanvasLoad } from "./useFactoryCanvasLoad";
 import { tuneProductionPower } from "../energy/production-power";
 import { Combine } from "lucide-react";
+import { CraftingStationWireView, StationWireToggle } from "../machines/CraftingStationWireView";
 import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
 import type { ArrangeInput, ArrangeResult } from "../../original/routing/board-arrange";
 import type { ArrangePhase, ArrangeReply, ArrangeRequest } from "./arrange.worker.ts";
@@ -47,7 +48,7 @@ import { WireVisibilityProvider } from "../wires/WireVisibility";
 import type { FactoryCanvasCache } from "../wires/factory-canvas-cache";
 import { WireRoutes, useRoutes } from "../wires/routes";
 import { ResourceWire, ResourceConnectionLine } from "../wires/ResourceWire";
-import { CHEST_PORT, PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, isAccessWire, isPatternChestWire, normalizeConnection, readPort, wireStillFits, portId, type Wire } from "../wires/model";
+import { CHEST_PORT, PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, isAccessWire, isCraftingStationWire, isPatternChestWire, normalizeConnection, readPort, wireStillFits, portId, type Wire } from "../wires/model";
 import { TransportController } from "../wires/transport";
 import { WireMenu, type WireMenuTarget } from "../wires/WireMenu";
 import { BufferCard } from "../wires/BufferCard";
@@ -77,7 +78,7 @@ import {
 import { useMachineCatalog } from "../machines/useMachineCatalog";
 import { PART_BUILDER, STENCIL_TABLE } from "../../recipes/tinkers/tinkers-stations";
 import { TOOL_FORGE, TOOL_STATION, tinkersStationLabel } from "../../recipes/tinkers/assembly";
-import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, machineProfile } from "../machines/machine-recipes";
+import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, isCraftingStation, machineProfile } from "../machines/machine-recipes";
 import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
 import { MachineCard, type MachineNode } from "../machines/MachineCard";
 import { AUTO_FURNACE_INPUT, furnaceDrawerResource, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
@@ -389,6 +390,22 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     const current = chestViews.get(activeBoard);
     return { expanded: current?.expanded ?? false, overrides: current?.overrides ?? new Map<string, boolean>(), toggle: toggleChest };
   }, [chestViews, activeBoard, toggleChest]);
+  // The factory default applies to new stations too; individual cards may override it.
+  const [stationWiresHidden, setStationWiresHidden] = useState(initial.stationWiresHidden ?? false);
+  const toggleStationWires = useCallback((id?: string) => {
+    if (guest) return;
+    if (id === undefined) setStationWiresHidden((hidden) => !hidden);
+    setNodes((current) => current.map((node) => {
+      if (node.type !== "machine" || !isCraftingStation(node.data.machineItemId) ||
+          (id !== undefined && node.id !== id)) return node;
+      const hidden = id === undefined ? undefined : !(node.data.stationWiresHidden ?? stationWiresHidden);
+      return node.data.stationWiresHidden === hidden ? node : { ...node, data: { ...node.data, stationWiresHidden: hidden } };
+    }));
+    setEdges((current) => current.map((edge) => edge.selected && isCraftingStationWire(edge) &&
+      (id === undefined || edge.target === id) ? { ...edge, selected: false } : edge));
+  }, [guest, setNodes, setEdges, stationWiresHidden]);
+  const stationWireView = useMemo(() => ({ hidden: stationWiresHidden, toggle: toggleStationWires, disabled: !!guest }),
+    [stationWiresHidden, toggleStationWires, guest]);
   const boardOf = useCallback((item: { board?: string }) => item.board ?? MAIN_BOARD, []);
   const boardNodes = useMemo(
     () => nodes.filter((node) => boardOf(node) === activeBoard),
@@ -419,8 +436,13 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       boardOf(edge) === activeBoard && visibleIds.has(edge.source) && visibleIds.has(edge.target),
     );
   }, [edges, boardNodes, activeBoard, boardOf]);
-  const visibleEdges = useMemo(() => hiddenByGroup.size ? projectGroupWires(boardEdges, hiddenByGroup) : boardEdges,
-    [boardEdges, hiddenByGroup]);
+  const visibleEdges = useMemo(() => {
+    const hiddenStations = new Set(boardNodes.filter((node) => node.type === "machine" &&
+      isCraftingStation(node.data.machineItemId) && (node.data.stationWiresHidden ?? stationWiresHidden)).map(({ id }) => id));
+    const shown = hiddenStations.size ? boardEdges.filter((edge) =>
+      !isCraftingStationWire(edge) || !hiddenStations.has(edge.target)) : boardEdges;
+    return hiddenByGroup.size ? projectGroupWires(shown, hiddenByGroup) : shown;
+  }, [boardEdges, boardNodes, hiddenByGroup, stationWiresHidden]);
   const groupCanvas = useMemo(() => ({ nodes: boardNodes, edges: boardEdges }), [boardNodes, boardEdges]);
   /** Cards and wires made while a sub-canvas is open belong to that board. */
   const boardField = useCallback(
@@ -509,6 +531,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     });
     writeEdges(remoteWorld.edges ?? []);
     setBackground(remoteWorld.background ?? DEFAULT_BACKGROUND);
+    setStationWiresHidden(remoteWorld.stationWiresHidden ?? false);
   }, [remoteWorld, writeNodes, writeEdges]);
   const previewSources = useRef<Wire[]>([]);
   const previousPreviewEdges = useRef<Wire[]>([]);
@@ -1021,8 +1044,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       window.removeEventListener("keydown", cancel);
     };
   }, [flowStore]);
-  const saveSnapshot = useRef({ nodes, edges, viewport, background });
-  saveSnapshot.current = { nodes, edges, viewport: cameraViewport.current, background };
+  const saveSnapshot = useRef({ nodes, edges, viewport, background, stationWiresHidden });
+  saveSnapshot.current = { nodes, edges, viewport: cameraViewport.current, background, stationWiresHidden };
   const rememberViewport = useCallback((_event: unknown, view: Viewport) => {
     const previous = cameraViewport.current;
     if (previous.x === view.x && previous.y === view.y && previous.zoom === view.zoom) return;
@@ -1137,7 +1160,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   // Marks the world dirty for the autosave, which then skips packing an unchanged board on its two-second check.
   useEffect(() => {
     bumpWorldRevision();
-  }, [nodes, edges, background]);
+  }, [nodes, edges, background, stationWiresHidden]);
   useEffect(
     () =>
       registerWorldReader(saveId, () => {
@@ -1153,6 +1176,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             edges: current.edges,
             viewport: current.viewport,
             background: current.background,
+            stationWiresHidden: current.stationWiresHidden,
           },
           inventory: getInventory(),
           lanInventories: lanInventories === undefined ? undefined : guestBags.current,
@@ -1723,6 +1747,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             <WireVisibilityProvider edges={routedEdges}>
             <RenderBoundary section="reactFlow">
             <GroupCanvas.Provider value={groupCanvas}>
+            <CraftingStationWireView.Provider value={stationWireView}>
             <CanvasChestView.Provider value={chestView}>
             <ReactFlow<BoardNode, Wire>
               nodes={loading.renderedNodes}
@@ -2280,6 +2305,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 maskColor="rgba(0,0,0,.55)" />}
             </ReactFlow>
             </CanvasChestView.Provider>
+            </CraftingStationWireView.Provider>
             </GroupCanvas.Provider>
             </RenderBoundary>
             </WireVisibilityProvider>
@@ -2428,6 +2454,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 title={chestView.expanded ? "收起画布全部箱子格子" : "展开画布全部箱子格子"}
                 aria-pressed={chestView.expanded} disabled={!boardNodes.some((node) => node.type === "chest")}
                 onClick={() => toggleChest()} />
+              <StationWireToggle hidden={stationWiresHidden} global disabled={!!guest}
+                onToggle={() => toggleStationWires()} />
               <WireDisplayMenu />
               <BoardDisplayTools />
               <button type="button" className="mb-key" aria-pressed={minimapOpen}

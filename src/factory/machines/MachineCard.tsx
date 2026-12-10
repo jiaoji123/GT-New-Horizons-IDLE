@@ -1,3 +1,4 @@
+import { CraftingStationWireView, StationWireToggle } from "./CraftingStationWireView";
 import { NetherPortalCard } from "./NetherPortalCard";
 import { energyPortMembers, installedEnergyPorts, ownsMaterialInput } from "./construction/hatch-topology";
 import { WorldHatchTopology } from "../board/world-nodes";
@@ -121,6 +122,7 @@ export type MachineNode = Node<
     vendingSlots?: VendingSlots;
     cauldron?: CauldronFill;
     machineItemId?: string;
+    stationWiresHidden?: boolean;
     paidDevices?: MachinePayments;
     paidParts?: MachinePayments;
     netherPortal?: "pending" | "built";
@@ -157,6 +159,7 @@ export type MachineNode = Node<
 // Original card structure; recipe slots read physical buffers, independently of planner rates.
 function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
   const station = isCraftingStation(data.machineItemId);
+  const stationWireView = useContext(CraftingStationWireView);
   const tinkers = tinkersStationLabel(data.machineItemId);
   const [assemblyOpen, setAssemblyOpen] = useState(false);
   const picture = useMachinePicture(tinkers ? data.machineItemId! : station ? CRAFTING_STATION_ITEM : WORKBENCH_ITEM);
@@ -175,6 +178,8 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
         <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
           aria-haspopup="menu" onClick={(event) => openCardActions(id, event.currentTarget)} />
         <CardTitle id={id}>{data.title}</CardTitle>
+        {station && <StationWireToggle hidden={data.stationWiresHidden ?? stationWireView.hidden}
+          disabled={stationWireView.disabled} onToggle={() => stationWireView.toggle(id)} />}
       </div>
       <div className="cc-pic" role="button" tabIndex={0} aria-label={tinkers ? "打开" + tinkers : station ? "打开合成站配方" : "打开工作台配方"}
         onKeyDown={(event) => {

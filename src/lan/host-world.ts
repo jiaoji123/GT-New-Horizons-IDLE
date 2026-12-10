@@ -89,9 +89,9 @@ import type { LanCommand, LanWorld } from "./protocol";
 
 type Board = { nodes: BoardNode[]; edges: Wire[]; quests: QuestProgress };
 
-export function shareWorld({ nodes, edges, viewport, background, quests }: Omit<LanWorld, "version">): LanWorld {
+export function shareWorld({ nodes, edges, viewport, background, stationWiresHidden, quests }: Omit<LanWorld, "version">): LanWorld {
   return {
-    version: 1, viewport, background, quests,
+    version: 1, viewport, background, stationWiresHidden, quests,
     nodes: nodes.map(({ id, type, position, data, board, productionMeter }) => ({ id, type, position, data, board, productionMeter }) as BoardNode),
     edges: (edges ?? []).map(({ selected: _selected, ...edge }) => edge),
   };
