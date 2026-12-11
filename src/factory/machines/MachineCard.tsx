@@ -388,7 +388,7 @@ const ProductionCard = memo(function ProductionCard({
     furnace.autoRecipe,
     !!data.automatic,
     data.virtualCircuit,
-    Object.keys(data.automatic?.outputs ?? {}).length,
+    JSON.stringify(Object.entries(data.automatic?.outputs ?? {}).map(([key, stack]) => [key, stack.count > 0])),
     aeMode,
     electric,
     nonRecipe?.settings,
@@ -605,7 +605,7 @@ const ProductionCard = memo(function ProductionCard({
   const closeAutomaticSlotMenu = () => setAutomaticSlotMenu(undefined);
   const automaticRows = (side: "inputs" | "outputs") => {
     if (!automatic) return null;
-    let rows: { key: string; displayKey?: string; capacity?: number; kind: string; stack?: Stack; lock?: IndexedResource; circuit?: true; overflow?: true; handle?: string }[] =
+    let rows: { key: string; displayKey?: string; capacity?: number; kind: string; stack?: Stack; lock?: IndexedResource; circuit?: true; overflow?: true; handle?: string; anchorHandles?: string[] }[] =
       side === "inputs" ? automatic.inputs.map((slot, i) => ({
       key: String(i), capacity:slot.capacity, stack: slot.stack, lock: slot.lock, kind: slot.kind, circuit: slot.circuit, overflow: slot.overflow,
       handle: !slot.overflow && automatic.inputs.findIndex((entry) => !entry.overflow && entry.kind === slot.kind) === i ? automaticInputKey(slot.kind) : undefined,
@@ -644,14 +644,28 @@ const ProductionCard = memo(function ProductionCard({
             capacity:slots[cursor],handle:cursor===first?autoOutputPort(kind):undefined});
           continue;
         }
-        const used = rows.filter((row) => row.kind === kind).length;
-        for (let i = used; i < Math.max(limit, used + Number(limit > 0)); i++)
-          rows.push({ key: kind + ":empty:" + i, kind, stack: undefined, lock: undefined,
-            circuit: undefined, overflow: undefined, handle: i === used ? autoOutputPort(kind) : undefined });
+        // A linked resource at zero count needs an anchor, not an additional
+        // physical slot. Existing generic outputs likewise keep their anchor
+        // on the real occupied slot when no empty slot remains.
+        const emptyLinked = limit > 0 ? rows.filter((row) => row.kind === kind && !row.stack?.count)
+          .flatMap((row) => row.handle ? [row.handle] : []) : [];
+        if (limit > 0) rows = rows.filter((row) => row.kind !== kind || !!row.stack?.count);
+        const occupied = rows.filter((row) => row.kind === kind);
+        const used = occupied.length;
+        let anchor = occupied[0];
+        for (let i = used; i < limit; i++) {
+          const row = { key: kind + ":empty:" + i, kind, handle: i === used ? autoOutputPort(kind) : undefined };
+          rows.push(row);
+          anchor ??= row;
+        }
+        if (anchor && limit > 0) {
+          const aliases = [...emptyLinked, ...(used >= limit ? [autoOutputPort(kind)] : [])];
+          if (aliases.length) anchor.anchorHandles = aliases;
+        }
       }
     }
     return <div className="machine-buffer-rows nodrag nopan">
-      {rows.map(({ key, displayKey, capacity, stack, lock, kind, circuit, overflow, handle }) => <div key={displayKey ?? key}
+      {rows.map(({ key, displayKey, capacity, stack, lock, kind, circuit, overflow, handle, anchorHandles }) => <div key={displayKey ?? key}
         className={(side === "inputs" || !stack?.count) && !ownsVisibleHatch(side, kind, stack?.resource.id ?? lock?.id) ? "machine-hidden-shared-slot" : undefined}
         onContextMenuCapture={side === "inputs" && !overflow ? (event) => {
           event.preventDefault();
@@ -674,12 +688,14 @@ const ProductionCard = memo(function ProductionCard({
           } : undefined}
           onContextMenu={side === "inputs" ? (event) => event.preventDefault() : undefined}>
           <span className="machine-recipe-plus" aria-hidden>＋</span>
+          {anchorHandles?.map((anchor) => <PortHandle key={anchor} side={direction} id={portId(direction, anchor)} anchorOnly />)}
           {handle && <PortHandle side={direction} id={portId(direction, handle)} />}
         </div> : <LookupRow side={direction} resource={{ ...(stack?.resource ?? lock ??
           automaticPort(automatic, side, handle ?? "") ??
           { id: "special:empty-auto-slot", kind, recipeCount: 0, displayName: circuit ? "集成电路" : kind === "fluid" ? "流体槽" : "物品槽" }), amount: 1 }}
           amount={{ text: kind === "fluid" ? formatStoredLitres(stack?.count ?? 0) : stack?.count.toLocaleString() ?? "0" }} handlers={handlers} keyboardBrowseOnly
           handleId={handle ? portId(direction, handle) : undefined}
+          anchorIds={anchorHandles?.map((anchor) => portId(direction, anchor))}
           tip={capacity!==undefined ? "缓存上限 "+capacity.toLocaleString()+(kind==="fluid"?" L":"") : undefined}
           onSlotTransfer={side === "inputs" || stack ? (right) => transfer(side, key, right,id,side==="outputs"&&capacity!==undefined?stack?.count:undefined) : undefined} />}
         {overflow && <small>旧槽库存 · 仅取出</small>}

@@ -54,6 +54,7 @@ export function LookupRow({
   keyboardBrowseOnly = false,
   onSlotTransfer,
   handleId,
+  anchorIds,
   placeholderIcon,
 }: {
   side: "input" | "output";
@@ -71,6 +72,7 @@ export function LookupRow({
   keyboardBrowseOnly?: boolean;
   onSlotTransfer?: (right: boolean) => void;
   handleId?: string;
+  anchorIds?: string[];
   placeholderIcon?: ReactNode;
 }) {
   const { onBrowseResource, onChipMenu, onChipDragStart, onHoverSlot } = handlers;
@@ -285,6 +287,7 @@ export function LookupRow({
         {name}
       </span>
       {lines && hover ? <McFloatingTip x={hover.x} y={hover.y} lines={lines} /> : null}
+      {anchorIds?.map((id) => <PortHandle key={id} id={id} side={side} anchorOnly />)}
       {handleId && <PortHandle id={handleId} side={side} />}
     </div>
   );
