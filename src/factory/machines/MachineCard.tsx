@@ -30,7 +30,6 @@ import { SourceSettings } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
 import { tunedMachineItem, type MachineTuning } from "../energy/machine-tuning";
-import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { editMachineRecipes } from "./edit-machine-recipes";
 import { activateImportedStack } from "./imported-stack";
 import { machineSection, moveSharedRecipe, patchMachineSection, sharedRecipeOrder, sharedSlot, type SharedRecipes } from "./shared-recipes";
@@ -1181,13 +1180,13 @@ const ProductionCard = memo(function ProductionCard({
                     <VirtualCircuitSlot value={circuit} />
                   </span>}
                   <div className="machine-shared-controls nodrag nopan">
-                    <button type="button" title="上移配方" aria-label="上移配方"
-                      disabled={position === 0} onClick={event => { event.stopPropagation(); moveRecipe(section, -1); }}><ChevronUp size={14} /></button>
-                    <button type="button" title="下移配方" aria-label="下移配方"
-                      disabled={last} onClick={event => { event.stopPropagation(); moveRecipe(section, 1); }}><ChevronDown size={14} /></button>
-                    <button type="button" className="machine-shared-remove" aria-label="移除配方"
+                    <button type="button" data-kind="up" title="上移配方" aria-label="上移配方"
+                      disabled={position === 0} onClick={event => { event.stopPropagation(); moveRecipe(section, -1); }} />
+                    <button type="button" data-kind="down" title="下移配方" aria-label="下移配方"
+                      disabled={last} onClick={event => { event.stopPropagation(); moveRecipe(section, 1); }} />
+                    <button type="button" data-kind="off" aria-label="移除配方"
                       title={state.processing ? "请先完成当前批次" : "移除配方及其连线，缓存变为掉落物"}
-                      disabled={!!state.processing} onClick={event => { event.stopPropagation(); deleteRecipe(section); }}><X size={12} /></button>
+                      disabled={!!state.processing} onClick={event => { event.stopPropagation(); deleteRecipe(section); }} />
                   </div>
                 </div>
                 <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="input">

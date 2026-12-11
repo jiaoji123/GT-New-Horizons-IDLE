@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 多配方规则行样式修正：对照原项目 clean special 规则行，MachineCard/style.css 改为20px电路与16px裸按钮同排右对齐，6px间距、移除键额外2px，复用10px实心三角及等粗对称叉号遮罩；禁用/悬停沿用原样。无玩法或存档变更，源码及差异核对，未运行游戏，待手验。提交见本条所在版本。
+
 - 多配方界面：MachineCard/style.css 对照原项目 RecipeNode 的配方规则行，电路图标移至输出栏左上、22px透明底，上下移动/移除统一16px灰色裸按钮、箭头紧邻、叉号间隔8px，阻止点击传播。无玩法或存档变化；源码及差异检查，未运行游戏/测试/类型检查，待手验不同配方的电路位置、按钮悬停与操作。提交见本条所在版本。
 
 - 手动多配方：BoardContextMenu/RecipeBrowser 接三横线追加与区域右键替换、实际电压过滤；edit-machine-recipes/switch-recipe-mode 统一缓存、管道掉落、AUTO切换、保留其他区域；MachineCard/virtual-circuit/port 显示及连接按段，shared-recipes/runtime/transport-core 分配实际机器份数、共用电源/蒸汽，持久化可选 reservedCopies，旧档可读；LAN 主机复用事务，概览/缩略图总耗电与布局顺序适配。专用机器及物理共用仓室不开放；待手验单/堆叠、AUTO、各段电路及连线、替换/移除、前后台与重载。源码和差异检查，未运行游戏或测试/类型检查。提交见本条所在版本。
