@@ -1,3 +1,5 @@
+多方块仓室预检：hatch-capacity 统一已知物理四类槽数/单槽容量检查、按容量配对并缓存结果，三维共用按本机实际结构细胞计数，蒸汽与可用虚拟电路排除，蒸馏塔按层；RecipeBrowser/RecipeCard 灰显不可选项，HatchIssueTooltip 红色当前/需求明细，MachineCard 状态提示；手动编辑及 LAN 确认、AUTO 候选、electric/timed 和 AE 新批次统一校验。旧配方保留，在途批次按原结算；未知/内建规格不强制，无存档变化。源码及差异检查，游戏待手验。
+
 堆叠机器取出：BoardContextMenu 两个入口复用 WithdrawMachineDialog；machine-stacking 原子校验可返还支付数量、至少1台、背包空间、当前加工占用及 AE 订单；同步扣减 copies/paidDevices 并更新容量，蒸汽超量拒绝，EU 超量清除有提示。LAN machine-withdraw 由主机复用校验，内部打包刷新。Board 原顶栏 notice 移为合成同款底部6秒提示。未新增存档字段。源码及差异检查，待刷新手验。
 
 批量机器堆叠：machine-stacking 共用普通机器判定和剩余64台容量，MachineCard/Board 的 Shift+左键同类卡/空白批量扣除手持数量、累计 copies 与 paidDevices，原加工/连线不变；多方块和专用卡不批量，LAN place/machine-stack bulk 标记由主机校验。Board 只在空手 Shift 拖动空白区启用框选，固定禁用 ReactFlow 独立 Shift 选择键监听，手持变化/取消指针清残余矩形，保留正常空手多选。无存档格式变化，源码差异检查，待刷新手验。

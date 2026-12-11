@@ -1,6 +1,7 @@
 import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
 import { energyPortMembers, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
 import { sharedAutomaticInputs, sharedDebugChargeRoom, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
+import { hatchRecipeIssue } from "../machines/construction/hatch-capacity";
 import { spatialRecipeFits } from "../machines/construction/spatial";
 import { machineInputAmount } from "../machines/machine-recipes";
 import { captureProduction } from "../overview/production-meter";
@@ -615,7 +616,7 @@ export function stepEnergy(
             const amps = Math.min(remainingAmps, Math.max(1, Math.floor(energyAmps(supply) * copies / totalCopies)));
             if (partitioned && amps <= 0) return { runtime, energy: remaining, shutdown: prior?.shutdown };
             const scoped = partitioned ? { ...remaining, amps } : remaining;
-            if (prior?.shutdown || (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe))))
+            if (prior?.shutdown || (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe) || !!hatchRecipeIssue(node.data, runtime.recipe, runtime))))
               return { runtime, energy: prior?.energy ?? available, shutdown: prior?.shutdown };
             const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
             const result = advanceElectric(loan?.runtime ?? runtime, scoped, Math.random, node.data.machineItemId,

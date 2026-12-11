@@ -415,6 +415,15 @@
   flex: 1;
   min-width: 0;
 }
+.nrw-hatch-choose {
+  display: inline-flex;
+  flex: none;
+  cursor: not-allowed;
+}
+.nrw-hatch-choose > .cc-key:disabled {
+  opacity: .42;
+  pointer-events: none;
+}
 .nrw-card-time {
   flex: none;
   color: var(--cc-muted);

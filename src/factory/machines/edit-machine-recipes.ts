@@ -6,7 +6,7 @@ import { readPort } from "../wires/model";
 import { electricRecipeStats, isElectricMachine, TIER_NAMES } from "../energy/model";
 import { productionEnergy } from "../energy/production-power";
 import { recipeVoltageLimit } from "../energy/overclock";
-import { bindHatchRecipeLimits } from "./construction/hatch-capacity";
+import { bindHatchRecipeLimits, hatchRecipeIssue, hatchRecipeIssueText } from "./construction/hatch-capacity";
 import { isFurnace } from "./furnace/furnace-fuels";
 import { createMachineRecipe, machinePorts, machineProfile, machineSlotKey, recipeFitsMachine, type MachineRecipeState } from "./machine-recipes";
 import { GIANT_OUTPUT_HATCH } from "./giant-output-hatch";
@@ -57,6 +57,10 @@ function sectionPrizes(state: MachineRecipeState, wires: Wire[]) {
 export function editMachineRecipes(node: Machine, edit: RecipeEdit, recipe: Recipe | undefined, edges: Wire[], nodes: BoardNode[]) {
   if (!canEditMachineRecipes(node)) return "该机器不支持手动多配方";
   if (edit.mode !== "remove" && (!recipe || !allowedMachineRecipe(node, recipe))) return "配方不适用于当前机器或电压不足";
+  if (edit.mode !== "remove" && recipe) {
+    const issue = hatchRecipeIssue({ ...node.data, automatic: undefined }, recipe);
+    if (issue) return hatchRecipeIssueText(issue);
+  }
   let data = node.data;
   if (edit.mode === "add") {
     if ((data.sharedRecipes?.extra.length ?? 0) >= 63) return "最多可添加64个配方";

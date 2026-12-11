@@ -310,6 +310,7 @@
   font-style: italic;
   text-shadow: 2px 2px 0 #151540;
 }
+.mc-tip-line[data-tone="error"] { color: #ff6666; }
 .mc-tip-line[data-tone="hint"] {
   color: #555555;
   text-shadow: 2px 2px 0 #151515;

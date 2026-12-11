@@ -1,3 +1,4 @@
+import { hatchRecipeIssue, hatchRecipeIssueText } from "../../factory/machines/construction/hatch-capacity";
 import { spatialRecipeFits } from "../../factory/machines/construction/spatial";
 import { originalMachineRun } from "../../factory/energy/machine-rules";
 import {
@@ -148,6 +149,8 @@ export function replaceMachinePattern(node: BoardNode | undefined, index: number
   if (node.data.pendingConstruction) return "请先完成机器搭建";
   const settings = node.data.aePatterns;
   if (index < 0 || index >= settings.slots.length) return "样板格已不存在";
+  const issue = recipe && hatchRecipeIssue(node.data,recipe);
+  if (issue) return hatchRecipeIssueText(issue);
   if (recipe && !acceptsMachinePattern(node, recipe))
     return "当前样板支持本机可执行的确定性物品配方";
   const slots = settings.slots.slice();
@@ -157,6 +160,8 @@ export function replaceMachinePattern(node: BoardNode | undefined, index: number
 
 export function machineBatchLimit(node: MachineNode, work: MachineWork, seconds: number) {
   if (node.data.nonRecipePaused || node.data.powerShutdown || machineHeatShortage(node, work)) return 0;
+  const currentRecipe = node.data.aePatterns?.slots.find(r => r?.id === work.recipeId) ?? node.data.machineRecipe?.recipe;
+  if (currentRecipe && hatchRecipeIssue(node.data,currentRecipe)) return 0;
   const copies = node.data.aePatterns?.copies ?? 1;
   if (work.eut > 0) {
     const energy = productionEnergy(node.data);

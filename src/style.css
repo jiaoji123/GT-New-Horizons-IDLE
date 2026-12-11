@@ -300,6 +300,7 @@ input:focus-visible {
   color: #d6c58e;
   line-height: 11px;
 }
+.furnace-status[data-hatch-issue] { color: #ff7777; cursor: help; }
 .furnace-burn {
   font-size: 7px;
   color: #9bbad7;

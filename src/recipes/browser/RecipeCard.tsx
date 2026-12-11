@@ -1,3 +1,5 @@
+import { HatchIssueTooltip } from "../../factory/machines/construction/HatchIssueTooltip";
+import type { HatchRecipeIssue } from "../../factory/machines/construction/hatch-capacity";
 import { workbenchPreview } from "./workbench-preview";
 import { tierChipColors } from "../../original/clean/tokens";
 import { useState, type CSSProperties } from "react";
@@ -100,6 +102,7 @@ export function RecipeCard({
   handlers,
   onChoose,
   chooseLabel,
+  hatchIssue,
   hideCraft,
   craftingStation,
   inputVariants,
@@ -109,6 +112,7 @@ export function RecipeCard({
   handlers: LookupHandlers;
   onChoose?: (recipe: Recipe) => void;
   chooseLabel?: string;
+  hatchIssue?: HatchRecipeIssue;
   hideCraft?: boolean;
   craftingStation?: string;
   inputVariants?: readonly IndexedResource[];
@@ -186,22 +190,15 @@ export function RecipeCard({
       />
     );
   };
+  const chooseButton = <button
+    type="button" className="cc-key" data-glyph="plus" disabled={!!hatchIssue}
+    aria-label={hatchIssue?.message ?? chooseLabel ?? (onChoose ? "为当前机器设置此配方" : "放置配方卡片（暂未实装）")}
+    title={hatchIssue ? undefined : chooseLabel ?? (onChoose ? "设置为当前机器的配方" : "放置功能暂未实装")}
+    onClick={event => { event.stopPropagation(); if (!hatchIssue) onChoose?.(sourceRecipe); }} />;
   return (
     <article data-recipe="" className="cc-card nrw-card" style={{ width: 260 }}>
       <div className="cc-head">
-        <button
-          type="button"
-          className="cc-key"
-          data-glyph="plus"
-          aria-label={
-            chooseLabel ?? (onChoose ? "为当前机器设置此配方" : "放置配方卡片（暂未实装）")
-          }
-          title={chooseLabel ?? (onChoose ? "设置为当前机器的配方" : "放置功能暂未实装")}
-          onClick={(e) => {
-            e.stopPropagation();
-            onChoose?.(sourceRecipe);
-          }}
-        />
+        {hatchIssue ? <HatchIssueTooltip issue={hatchIssue} className="nrw-hatch-choose">{chooseButton}</HatchIssueTooltip> : chooseButton}
         <div className={`cc-name ${powerCard || tinkers ? "nrw-card-named" : "nrw-card-time"}`}>
           {tinkers ? recipe.outputs[0]?.translatedName ?? recipe.name
             : powerCard ? recipe.name : `${formatRate(recipe.durationTicks / 20, 1)} 秒`}

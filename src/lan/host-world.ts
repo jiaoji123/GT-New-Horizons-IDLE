@@ -1,7 +1,7 @@
 import { fluidInContainer } from "../inventory/fluid-containers";
 import { STEAM_INPUT, isSteamConsumer } from "../factory/machines/steam-buffer";
 import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate } from "../factory/machines/rc-tank/model";
-import { bindHatchRecipeLimits } from "../factory/machines/construction/hatch-capacity";
+import { bindHatchRecipeLimits, hatchRecipeIssue, hatchRecipeIssueText } from "../factory/machines/construction/hatch-capacity";
 import { isPortalItem, portalTitle } from "../factory/machines/nether-portal";
 import { hatchTopology, ownsMaterialInput } from "../factory/machines/construction/hatch-topology";
 import { getInventory, setInventory } from "../inventory/store";
@@ -724,6 +724,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         if (!fuel) throw new Error("该发电配方尚未接入");
         return setFuel(node, fuel.inputId);
       }
+      const hatchIssue = hatchRecipeIssue({ ...node.data, automatic: undefined }, data.recipe);
+      if (hatchIssue) throw new Error(hatchRecipeIssueText(hatchIssue));
       if (node.data.furnace?.autoRecipe) throw new Error("请先切换为手动配方");
       if (!recipeFitsMachine(data.recipe, node.data.machineItemId)) break;
       if (machineRecipeMaxTier(node) && !allowedMachineRecipe(node, data.recipe)) throw new Error("配方超过当前机器电压");

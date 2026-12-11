@@ -6,7 +6,7 @@ import { recipeVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
 import { repeatsMachineInput } from "../machines/machine-transfer";
 import { isSmelteryDrawerKey } from "../smeltery/ports";
-import { bindHatchRecipeLimits } from "../machines/construction/hatch-capacity";
+import { bindHatchRecipeLimits, hatchRecipeIssue } from "../machines/construction/hatch-capacity";
 import { automaticInputKind, automaticRoom, createAutomaticLookup, depositAutomatic, resizeAutomatic, settleAutomatic, stageAutomatic, takeAutomaticOutput } from "../machines/automatic";
 import { advanceCasting, advanceSmeltery, smelteryKind } from "../smeltery/model";
 import { depositSmeltery, drainSmeltery, smelteryFluidAvailable, smelteryInputRoom } from "../smeltery/ports";
@@ -452,12 +452,13 @@ export function createTransportStepper(request = fetch) {
             let stored = steamStored(node.data);
             const auto = staged.has(node.id);
             const result = advanceSharedRecipe(node.data, (runtime, _index, copies) => {
-              if ((stopping && !runtime?.processing) ||
+              const hatchIssue = runtime && hatchRecipeIssue(node.data, runtime.recipe, runtime);
+              if (((stopping || hatchIssue) && !runtime?.processing) ||
                   (steam && steam.pressure !== "pump" && !runtime?.recipe.metadata?.steamFuelPerTick)) return { runtime };
               const fuel = !auto && steamFuelKey(runtime);
               const supplied = fuel ? steamRuntime(runtime, stored) : runtime;
               const advanced = advanceTimed(supplied, dt, Math.random, copies,
-                stopping || !!node.data.sharedRecipes || auto, node.data.liquidAirHatch, staged.get(node.id)?.canFinish);
+                stopping || !!hatchIssue || !!node.data.sharedRecipes || auto, node.data.liquidAirHatch, staged.get(node.id)?.canFinish);
               if (!fuel || !advanced) return { runtime: advanced };
               stored = advanced.inputs[fuel] ?? 0;
               return { runtime: advanced === supplied ? runtime : steamRuntime(advanced, 0) };

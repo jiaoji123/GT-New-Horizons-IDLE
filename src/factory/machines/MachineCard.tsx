@@ -2,7 +2,8 @@ import { fluidInContainer } from "../../inventory/fluid-containers";
 import { STEAM_INPUT, isSteamBufferSlot, isSteamConsumer, steamStored, steamRuntime } from "./steam-buffer";
 import { SteamBufferBar } from "./SteamBufferBar";
 import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
-import { materialHatchLimits } from "./construction/hatch-capacity";
+import { HatchIssueTooltip } from "./construction/HatchIssueTooltip";
+import { materialHatchLimits, hatchRecipeIssue } from "./construction/hatch-capacity";
 import { machineInputCapacity } from "./liquid-air-hatch";
 import { machineOutputCapacity } from "./machine-recipes";
 import { CraftingStationWireView, StationWireToggle } from "./CraftingStationWireView";
@@ -321,6 +322,7 @@ const ProductionCard = memo(function ProductionCard({
   const copies = data.aePatterns?.copies ?? 1;
   const runtime = aeMode ? undefined : data.machineRecipe;
   const activeRuntime = data.sharedRecipes?.extra.find((state) => state.processing) ?? runtime;
+  const currentHatchIssue = activeRuntime && !data.automatic ? hatchRecipeIssue(data,activeRuntime.recipe,activeRuntime) : undefined;
   const finishesCurrentBatch = data.machineItemId?.startsWith("gregtech:") === true;
   const pausedStatus = data.nonRecipePaused
     ? finishesCurrentBatch && activeRuntime?.processing ? "完成当前批次后关闭" : "已关闭"
@@ -1089,9 +1091,9 @@ const ProductionCard = memo(function ProductionCard({
                 {((electricStats.durationTicks ?? 0) / 20).toFixed(1)} 秒
               </span>
             </div>
-            <span className="furnace-status">
-              {data.powerShutdown ? "电量不足，已关机" : pausedStatus ?? (automaticAwaitingOutput(data) ? "输出缓存已满" : electricStatus(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch))}
-            </span>
+            <HatchIssueTooltip className="furnace-status" issue={currentHatchIssue}>
+              {currentHatchIssue?.message ?? (data.powerShutdown ? "电量不足，已关机" : pausedStatus ?? (automaticAwaitingOutput(data) ? "输出缓存已满" : electricStatus(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)))}
+            </HatchIssueTooltip>
           </div>
         )}
         {sharedProgress}
@@ -1124,7 +1126,7 @@ const ProductionCard = memo(function ProductionCard({
                 {((activeRuntime?.recipe.durationTicks ?? 0) / 20).toFixed(1)} 秒
               </span>
             </div>
-            <span className="furnace-status">{(finishesCurrentBatch ? pausedStatus : undefined) ?? (automaticAwaitingOutput(data) ? "输出缓存已满" : timedStatus(steamRuntime(activeRuntime, steamStored(data)), data.liquidAirHatch))}</span>
+            <HatchIssueTooltip className="furnace-status" issue={currentHatchIssue}>{currentHatchIssue?.message ?? ((finishesCurrentBatch ? pausedStatus : undefined) ?? (automaticAwaitingOutput(data) ? "输出缓存已满" : timedStatus(steamRuntime(activeRuntime, steamStored(data)), data.liquidAirHatch)))}</HatchIssueTooltip>
             <span className="furnace-burn">按配方时间 · 不耗电</span>
           </div>
         )}
@@ -1197,6 +1199,7 @@ const ProductionCard = memo(function ProductionCard({
               : !state.processing && occupied >= copies ? "等待空闲机器"
               : electric ? electricStatus(state, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)
                 : timedStatus(steamRuntime(state, steamStored(data)), data.liquidAirHatch);
+            const issue = hatchRecipeIssue(data,state.recipe,state);
             const sharedProgress = (
               <div className="furnace-work nodrag nopan nowheel">
                 <div className="furnace-progress" role="progressbar" aria-label="配方加工进度" aria-valuemin={0}
@@ -1204,7 +1207,7 @@ const ProductionCard = memo(function ProductionCard({
                   <span className="furnace-progress-fill" style={{ width: `${duration > 0 ? Math.min(100, progress / duration * 100) : 0}%` }} />
                   <span className="furnace-progress-time">{progress.toFixed(1)} / {duration.toFixed(1)} 秒</span>
                 </div>
-                <span className="furnace-status">{status}</span>
+                <HatchIssueTooltip className="furnace-status" issue={issue}>{issue?.message ?? status}</HatchIssueTooltip>
               </div>
             );
             return (

@@ -1,5 +1,5 @@
 import { isSteamConsumer, isSteamBufferSlot, STEAM_RESOURCE, steamRuntime, steamStored, steamFuelKey, normalizeSteamBuffer } from "./steam-buffer";
-import { materialHatchLimits, bindHatchRecipeLimits } from "./construction/hatch-capacity";
+import { materialHatchLimits, bindHatchRecipeLimits, hatchRecipeIssue } from "./construction/hatch-capacity";
 import { MATERIAL_HATCH_PORT_PREFIX } from "./construction/shared-hatches";
 import { isConfigurationCircuit, recipeVirtualCircuit, suppliesVirtualCircuit, virtualCircuitResource } from "./virtual-circuit";
 import { autoOutputKind } from "./automatic-drawers";
@@ -360,7 +360,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
   const candidates: Candidate[] = [];
   for (const recipe of recipes) {
     if (recipe.metadata?.automaticIncomplete || !active && !spatialRecipeFits(data, recipe)) continue;
-    if (!active && (!recipeFitsMachine(recipe, itemId) || !recipe.inputs.some((slot) => slot.consumed !== false))) continue;
+    if (!active && (!recipeFitsMachine(recipe, itemId) || hatchRecipeIssue(data,recipe) || !recipe.inputs.some((slot) => slot.consumed !== false))) continue;
     const runtime = bindHatchRecipeLimits(data,active ?? automaticCandidate(recipe, itemId, data.virtualCircuit));
     const first = allocate(state, runtime, !!active, 1);
     if (!first) continue;
@@ -387,7 +387,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
     // Keep the existing protection against prematurely consuming material for
     // a genuinely larger incomplete recipe, but do not block unrelated stacks.
     if (!active && recipes.some((recipe) =>
-      recipe.id !== runtime.recipe.id && extendsIngredients(runtime.recipe, recipe) &&
+      recipe.id !== runtime.recipe.id && spatialRecipeFits(data,recipe) && !hatchRecipeIssue(data,recipe) && extendsIngredients(runtime.recipe, recipe) &&
       (recipe.metadata?.automaticIncomplete || !allocate(state, automaticCandidate(recipe, itemId, data.virtualCircuit), false, 1)))) continue;
     if (!active) {
       const outputs = [...Object.values(state.outputs).filter((slot) => slot.count > 0).map((slot) => slot.resource),

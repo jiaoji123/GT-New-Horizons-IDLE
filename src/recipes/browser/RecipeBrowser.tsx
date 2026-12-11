@@ -1,5 +1,5 @@
 import { editMachineRecipes, allowedMachineRecipe } from "../../factory/machines/edit-machine-recipes";
-import { bindHatchRecipeLimits } from "../../factory/machines/construction/hatch-capacity";
+import { bindHatchRecipeLimits, hatchRecipeIssue, hatchRecipeIssueText } from "../../factory/machines/construction/hatch-capacity";
 import { useReactFlow } from "@xyflow/react";
 import type { BoardNode } from "../../factory/board/node-types";
 import {
@@ -165,10 +165,15 @@ function BrowserWindow() {
   const recipeMap = explicitCropMap || explicitLoot || explicitToolMaterials ? undefined : query.map;
   const ordinaryPage = explicitCropMap || explicitLoot || explicitToolMaterials ? 0 : query.page;
   const { getNode, getNodes, getEdges, setNodes, setEdges } = useReactFlow<BoardNode, Wire>();
+  const selectionNode = machineTarget ? getNode(machineTarget.nodeId) : undefined;
+  const selectionData = selectionNode?.type === "machine" ? { ...selectionNode.data, automatic: undefined } : undefined;
   const [selectionError, setSelectionError] = useState("");
   const [dropRole, setDropRole] = useState<Role | null>(null);
   const chooseForMachine = (recipe: Recipe) => {
     if (!machineTarget) return;
+    const target = getNode(machineTarget.nodeId);
+    const issue = target?.type === "machine" ? hatchRecipeIssue({ ...target.data, automatic: undefined }, recipe) : undefined;
+    if (issue) { setSelectionError(hatchRecipeIssueText(issue)); return; }
     if (guest) {
       guest({ type: "recipe", id: machineTarget.nodeId, recipeId: recipe.id, pendingWire: machineTarget.pendingWire, recipeEdit: machineTarget.recipeEdit },
         (accepted) => {
@@ -980,6 +985,7 @@ function BrowserWindow() {
                       handlers={handlers}
                       inputVariants={inputVariants}
                       chooseLabel={patternTarget ? "登记此合成样板" : undefined}
+                      hatchIssue={selectionData ? hatchRecipeIssue(selectionData, r) : undefined}
                       hideCraft={!!patternTarget}
                       craftingStation={craftingStation}
                       onChoose={

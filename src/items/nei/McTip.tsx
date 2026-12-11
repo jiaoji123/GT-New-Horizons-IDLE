@@ -14,7 +14,7 @@ import { modDisplayName } from "../../localization/mod-names";
 export interface McTipLine {
   text: string;
   inlineIcon?: { src: string; prefix: string };
-  tone?: "name" | "grey" | "mod" | "hint";
+  tone?: "name" | "grey" | "mod" | "hint" | "error";
 }
 
 export function McTipLines({ lines }: { lines: readonly McTipLine[] }) {
