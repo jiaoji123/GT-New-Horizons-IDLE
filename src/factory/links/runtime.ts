@@ -8,6 +8,9 @@ export function registerFactoryLinkWorld(id: string, access: { read: () => Board
   active = entry;
   return () => { if (active === entry) active = undefined; };
 }
+export function hasLiveFactoryLinks() {
+  return !!active?.read().some((node) => node.type === "factoryLink");
+}
 /** Both endpoints are updated in one tick, including the currently displayed factory. */
 export function exchangeFactoryLinks(plans: readonly FactoryPlan[]): FactoryPlan[] {
   const live = active;

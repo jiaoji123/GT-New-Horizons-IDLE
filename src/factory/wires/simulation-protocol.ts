@@ -77,9 +77,8 @@ export function applyNodeDeltas(nodes: BoardNode[], changes: NodeDelta[]) {
   });
 }
 
-export type SimulationRequest = {
-  id: number;
-  acceptPrevious: boolean;
+export type SimulationScope = {
+  scope: string;
   order?: string[];
   nodes: BoardNode[];
   edges?: Wire[];
@@ -87,8 +86,20 @@ export type SimulationRequest = {
   dt: number;
   steps: number;
   activeBoard: string;
+  background: boolean;
+};
+export type SimulationRequest = {
+  id: number;
+  acceptPrevious: boolean;
+  jobs: SimulationScope[];
+  mining?: RuntimePatch;
+};
+export type SimulationResult = {
+  scope: string;
+  changes: NodeDelta[];
+  checkpoint: TransportCheckpoint;
+  flows: Map<string, PowerFlow>;
 };
 export type SimulationReply = { id: number; error: string } | {
-  id: number; changes: NodeDelta[]; checkpoint: TransportCheckpoint;
-  flows: Map<string, PowerFlow>; milliseconds: number;
+  id: number; results: SimulationResult[]; mining?: RuntimePatch; milliseconds: number;
 };

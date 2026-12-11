@@ -2,24 +2,27 @@ import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { flushSync } from "react-dom";
 import { getInventory, setInventory } from "../../inventory/store";
 import { boundMining } from "../resource-cards/veins/bound-vein";
-import { isWorldPaused } from "../../saves/store";
+import { isWorldPaused, readSaveState } from "../../saves/store";
 import { publishPowerFlows } from "../energy/network-status";
 import type { BoardNode } from "../board/node-types";
 import type { Wire } from "./model";
+import type { Expedition } from "../../exploration/world/world";
 import { markTransportPaused, recordTransportStep, TRANSPORT_INTERVAL_MS } from "./transport-clock";
 import { createTransportStepper } from "./transport-core";
 import { createSimulationClient } from "./simulation-client";
-import { applyNodeDeltas, sameRuntimeNodes, sameRuntimeEdges } from "./simulation-protocol";
+import { applyNodeDeltas, applyRuntimePatch, sameRuntimeNodes, sameRuntimeEdges } from "./simulation-protocol";
 import { manualVeinJob } from "../resource-cards/veins/manual-vein";
+import { acquireMiningTransaction, releaseMiningTransaction, hasBoundMining, miningSnapshot,
+  sameMiningSnapshot, mergeMiningLedger } from "./mining-transaction";
 
 const STEPS_PER_PAINT_UPDATE = 4;
 const WORKER_MIN_NODES = 24;
+const SCOPE = "foreground";
 
-// Shared exploration ledger and manual mining progress still belong to the main
-// thread. Do not split one item's production and its debit across two authorities.
 function workerEligible(nodes: BoardNode[]) {
-  return nodes.length >= WORKER_MIN_NODES && !manualVeinJob() &&
-    !nodes.some((node) => node.type === "vein" && node.data.vein.binding);
+  const manual = manualVeinJob();
+  return (nodes.length >= WORKER_MIN_NODES || hasBoundMining(nodes)) &&
+    (!manual || !nodes.some((node) => node.id === manual.id));
 }
 
 export function TransportController({
@@ -34,6 +37,7 @@ export function TransportController({
   useEffect(() => {
     const transport = createTransportStepper();
     const client = createSimulationClient();
+    const token = {};
     let last = performance.now();
     let pausedBefore = true;
     let disposed = false, forceLocalNext = false;
@@ -43,8 +47,10 @@ export function TransportController({
       const dt = pausedBefore ? 0 : Math.min(1, (now - last) / 1000);
       if (isWorldPaused()) {
         if (!pausedBefore || client.pending) client.cancel();
+        releaseMiningTransaction(token);
         last = now;
         pausedBefore = true;
+        forceLocalNext = false;
         transport.pause();
         markTransportPaused();
         publishPowerFlows(new Map());
@@ -53,10 +59,23 @@ export function TransportController({
       pausedBefore = false;
       if (client.pending) return;
       if (!dt) { last = now; return; }
-      const world = readWorld();
-      // Let React commit the previous tick before allocating a new batch for the same snapshot.
+      let world = readWorld();
       if (pendingNodes === world.nodes) return;
       pendingNodes = undefined;
+      let usesMining = hasBoundMining(world.nodes);
+      let sharesWorld = usesMining || world.nodes.some((node) => node.type === "factoryLink");
+      // A pending foreground/background ledger operation owns the shared stock.
+      // Do not advance the clock until this batch can run.
+      if (sharesWorld && !acquireMiningTransaction(token)) return;
+      if (!sharesWorld) releaseMiningTransaction(token);
+      else {
+        flushSync(() => {});
+        if (disposed || isWorldPaused()) { releaseMiningTransaction(token); return; }
+        world = readWorld();
+        usesMining = hasBoundMining(world.nodes);
+        sharesWorld = usesMining || world.nodes.some((node) => node.type === "factoryLink");
+        if (!sharesWorld) releaseMiningTransaction(token);
+      }
       const previousLast = last;
       last = now;
       const eligible = workerEligible(world.nodes);
@@ -64,79 +83,100 @@ export function TransportController({
       const tryWorker = !forceLocalNext && client.available && eligible;
       forceLocalNext = false;
       if (tryWorker) {
-        const sent = client.request(world, transport.checkpoint(), dt, STEPS_PER_PAINT_UPDATE, activeBoard, (reply) => {
-          if (disposed || isWorldPaused()) return;
-          const reject = () => {
-            last = previousLast;
-            forceLocalNext = true;
-            return undefined;
-          };
-          // Flush earlier queued user edits before checking the entire transaction.
-          // A stale source, target, recipe or edge rejects ALL debits and credits.
-          flushSync(() => {});
-          const current = readWorld();
-          if (disposed || isWorldPaused()) return;
-          if (!workerEligible(current.nodes) || !sameRuntimeNodes(world.nodes, current.nodes) ||
-              !sameRuntimeEdges(world.edges, current.edges)) return reject();
-          let applied: BoardNode[] | undefined;
-          if (reply.changes.length) {
-            flushSync(() => setNodes((latest) => {
-              if (disposed || isWorldPaused() || !workerEligible(latest) ||
-                  !sameRuntimeNodes(world.nodes, latest) || !sameRuntimeEdges(world.edges, readWorld().edges)) {
-                applied = undefined;
-                return latest;
-              }
-              applied = applyNodeDeltas(latest, reply.changes);
-              return applied;
-            }));
+        const savedWorld = readSaveState();
+        const terrain = usesMining ? miningSnapshot(getInventory().expedition) : undefined;
+        const sent = client.request([{ ...world, scope: SCOPE, checkpoint: transport.checkpoint(),
+          dt, steps: STEPS_PER_PAINT_UPDATE, activeBoard, background: false }], terrain, (reply) => {
+          try {
             if (disposed || isWorldPaused()) return;
-            if (!applied) return reject();
-          } else applied = current.nodes;
-          transport.restore(reply.checkpoint);
-          publishPowerFlows(reply.flows);
-          for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) recordTransportStep();
-          return applied;
-        }, () => { last = previousLast; });
+            const reject = () => {
+              last = previousLast;
+              forceLocalNext = true;
+              return undefined;
+            };
+            // Flush earlier queued player edits, then validate cards, wires and stock
+            // together. Do not accept only one side of a material transfer.
+            flushSync(() => {});
+            const current = readWorld(), save = readSaveState();
+            const expedition = getInventory().expedition;
+            if (disposed || isWorldPaused() || save.id !== savedWorld.id || save.revision !== savedWorld.revision || save.factoryId !== savedWorld.factoryId) return;
+            if (!workerEligible(current.nodes) || !sameRuntimeNodes(world.nodes, current.nodes) ||
+                !sameRuntimeEdges(world.edges, current.edges) ||
+                (usesMining && !sameMiningSnapshot(terrain, miningSnapshot(expedition)))) return reject();
+            const result = reply.results[0];
+            if (reply.results.length !== 1 || result.scope !== SCOPE) throw new Error("前台模拟范围无效");
+            const applied = applyNodeDeltas(current.nodes, result.changes);
+            const proposed = reply.mining ? applyRuntimePatch(terrain, reply.mining) as Expedition | undefined : terrain;
+            if (reply.mining && (!usesMining || !expedition || !proposed)) throw new Error("矿储事务缺少世界");
+            const nextExpedition = expedition && proposed ? mergeMiningLedger(expedition, proposed) : expedition;
+            // Both writes are issued in the same synchronous commit, after all
+            // fallible computation and all checks. Keep UI-only node fields.
+            if (applied !== current.nodes || nextExpedition !== expedition) flushSync(() => {
+              if (applied !== current.nodes) setNodes(applied);
+              if (nextExpedition !== expedition) setInventory((bag) => ({ ...bag, expedition: nextExpedition }));
+            });
+            transport.restore(result.checkpoint);
+            publishPowerFlows(result.flows);
+            for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) recordTransportStep();
+            return { nodes: new Map([[SCOPE, applied]]), mining: proposed };
+          } finally { releaseMiningTransaction(token); }
+        }, () => { last = previousLast; releaseMiningTransaction(token); });
         if (sent) return;
-        // A synchronous Worker creation/clone failure falls through to the old path.
+        // A synchronous Worker creation/clone failure can release the ledger;
+        // acquire it again before invoking the original simulation.
+        if (sharesWorld && !acquireMiningTransaction(token)) { last = previousLast; return; }
         last = now;
       }
-      let nodes = world.nodes;
-      const inventory = getInventory();
-      const mining = boundMining(inventory.expedition);
-      // Run the normal logical steps together before a single canvas update.
-      for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) {
-        nodes = transport.step({ ...world, nodes, expedition: inventory.expedition, boundMining: mining.apply }, dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
-        recordTransportStep();
-      }
-      if (nodes === world.nodes) return;
-      if (mining.world !== inventory.expedition) setInventory({ ...inventory, expedition: mining.world });
-      const before = new Map(world.nodes.map(node=>[node.id,node]));
-      const changes = new Map(nodes.flatMap(node=>{
-        const old=before.get(node.id);
-        return old && (old.data!==node.data || old.productionMeter!==node.productionMeter)
-          ? [[node.id,{old,next:node}] as const] : [];
-      }));
-      if(!changes.size)return;
-      pendingNodes=world.nodes;
-      setNodes(current=>{
-        let changed=false;
-        const next=current.map(node=>{
-          const delta=changes.get(node.id);
-          // Position, selection and measurements are presentation fields. Concurrent edits to
-          // the actual device or inventory still win rather than being overwritten by a stale tick.
-          if(!delta||node.type!==delta.old.type||node.board!==delta.old.board||
-            node.data!==delta.old.data||node.productionMeter!==delta.old.productionMeter)return node;
-          changed=true;
-          return node===delta.old?delta.next:{...node,data:delta.next.data,productionMeter:delta.next.productionMeter} as BoardNode;
+      try {
+        if (sharesWorld) {
+          flushSync(() => {});
+          if (disposed || isWorldPaused()) return;
+          world = readWorld();
+        }
+        let nodes = world.nodes;
+        const inventory = getInventory();
+        const mining = boundMining(inventory.expedition);
+        for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) {
+          nodes = transport.step({ ...world, nodes, expedition: inventory.expedition, boundMining: mining.apply },
+            dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
+          recordTransportStep();
+        }
+        if (sharesWorld) {
+          // Synchronous fallback still commits the card buffers and ledger together.
+          const nextExpedition = mining.world;
+          if (nodes !== world.nodes || nextExpedition !== inventory.expedition) flushSync(() => {
+            if (nodes !== world.nodes) setNodes(nodes);
+            if (nextExpedition !== inventory.expedition) setInventory((bag) => ({ ...bag, expedition: nextExpedition }));
+          });
+          return;
+        }
+        if (nodes === world.nodes) return;
+        const before = new Map(world.nodes.map((node) => [node.id, node]));
+        const changes = new Map(nodes.flatMap((node) => {
+          const old = before.get(node.id);
+          return old && (old.data !== node.data || old.productionMeter !== node.productionMeter)
+            ? [[node.id, { old, next: node }] as const] : [];
+        }));
+        if (!changes.size) return;
+        pendingNodes = world.nodes;
+        setNodes((current) => {
+          let changed = false;
+          const next = current.map((node) => {
+            const delta = changes.get(node.id);
+            if (!delta || node.type !== delta.old.type || node.board !== delta.old.board ||
+                node.data !== delta.old.data || node.productionMeter !== delta.old.productionMeter) return node;
+            changed = true;
+            return node === delta.old ? delta.next : { ...node, data: delta.next.data, productionMeter: delta.next.productionMeter } as BoardNode;
+          });
+          return changed ? next : current;
         });
-        return changed?next:current;
-      });
+      } finally { releaseMiningTransaction(token); }
     }, TRANSPORT_INTERVAL_MS * STEPS_PER_PAINT_UPDATE);
     return () => {
       disposed = true;
       window.clearInterval(timer);
       client.dispose();
+      releaseMiningTransaction(token);
       markTransportPaused();
       publishPowerFlows(new Map());
     };

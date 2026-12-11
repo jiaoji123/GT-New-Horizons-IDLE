@@ -1,8 +1,6 @@
 import { acceptsPattern } from "../recipes/tinkers/pattern-chest";
 import { chestById } from "../factory/containers/chests/chests";
 import { performanceScene } from "../performance/PerformanceMonitor";
-import { startPerformance, finishPerformance } from "../performance/metrics";
-import { transferBetweenFactories } from "../saves/store";
 import { inventoryTipLines } from "../inventory/stack-tip";
 import { McFloatingTip } from "../items/nei/McTip";
 import { matchesPinyinSearch } from "../localization/pinyin-search";
@@ -24,15 +22,10 @@ import { transferChestSlot, putInto } from "../factory/containers/chests/chest-t
 import { tankCapacity } from "../factory/containers/fluids/tank-upgrades";
 import { bufferCapacity } from "../factory/wires/buffer-upgrades";
 import { RecipeBrowser } from "../recipes/browser/RecipeBrowser";
-import { MAIN_BOARD } from "../factory/packs/pack-core";
 import { InventoryPanel } from "../inventory/InventoryPanel";
 import { sameItem, type Stack } from "../inventory/model";
 import { getInventory, setInventory, useInventory } from "../inventory/store";
-import { createTransportStepper } from "../factory/wires/transport-core";
-import { TRANSPORT_INTERVAL_MS } from "../factory/wires/transport-clock";
-import { changeFactory, createFactory, editFactory, exportFactory, exportWorld, importFactory, importCommunityFactory, message, setFactoryIcon, isWorldPaused, openFactory, readSaveState, updateBackgroundFactories, useSaveSelection, useSaves } from "../saves/store";
-import { stopManualVein } from "../factory/resource-cards/veins/manual-vein";
-import { boundMining } from "../factory/resource-cards/veins/bound-vein";
+import { changeFactory, createFactory, editFactory, exportFactory, exportWorld, importFactory, importCommunityFactory, message, setFactoryIcon, isWorldPaused, openFactory, useSaves } from "../saves/store";
 import { ExplorationButton } from "../exploration/ExplorationButton";
 import { FactoryRename } from "./FactoryRename";
 import { GameMenu } from "../app/shell/GameMenu";
@@ -40,46 +33,7 @@ import { GameMenu } from "../app/shell/GameMenu";
 const isStorage = (node: BoardNode) =>
   node.type === "chest" || node.type === "ae" || node.type === "buffer" || node.type === "tank";
 
-export function FactoryClock() {
-  const id = useSaveSelection(state => state.id);
-  useEffect(() => {
-    const steppers = new Map<string, ReturnType<typeof createTransportStepper>>();
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(1, (now - last) / 1000);
-      last = now;
-      if (isWorldPaused() || document.hidden) {
-        for (const stepper of steppers.values()) stepper.pause();
-        return;
-      }
-      const performanceStart = startPerformance();
-      transferBetweenFactories();
-      const { factories, factoryId } = readSaveState();
-      const backgroundIds = new Set(factories.filter((plan) => plan.id !== factoryId).map((plan) => plan.id));
-      for (const key of steppers.keys()) if (!backgroundIds.has(key)) steppers.delete(key);
-      const expedition = getInventory().expedition;
-      const mining = boundMining(expedition);
-      updateBackgroundFactories((plan) => {
-        let stepper = steppers.get(plan.id);
-        if (!stepper) {
-          stepper = createTransportStepper();
-          steppers.set(plan.id, stepper);
-        }
-        const { board } = plan;
-        const edges = board.edges ?? [];
-        let nodes = board.nodes;
-        for (let i = 0; i < 2; i++)
-          nodes = stepper.step({ nodes, edges, expedition, boundMining: mining.apply }, dt / 2, MAIN_BOARD, true);
-        return nodes === board.nodes ? board : { ...board, nodes };
-      });
-      if (mining.world !== getInventory().expedition) setInventory((bag) => ({ ...bag, expedition: mining.world }));
-      finishPerformance("background", performanceStart);
-    }, TRANSPORT_INTERVAL_MS * 2);
-    return () => { window.clearInterval(timer); stopManualVein(); };
-  }, [id]);
-  return null;
-}
+export { FactoryClock } from "./FactoryClock";
 
 const storageCategories = { buffer: "抽屉", tank: "流体抽屉", chest: "箱子", ae: "AE" } as const;
 
