@@ -32,6 +32,7 @@ let state = {
   back: [] as BrowserQuery[],
   forward: [] as BrowserQuery[],
 };
+let ordinaryMaxTier = "all";
 const listeners = new Set<() => void>();
 function publish() {
   for (const listener of listeners) listener();
@@ -48,7 +49,7 @@ export function useRecipeBrowser() {
 export const isRecipeBrowserOpen = () => state.open;
 
 export function openBookmarkedRecipe(recipeId: string, map: string, resource: IndexedResource) {
-  state = { ...state, query: { ...empty, maxTier: state.machineTarget?.maxTier ?? "all", recipeId, map, clauses: [{ ...resource, role: "makes" }],
+  state = { ...state, query: { ...empty, maxTier: state.machineTarget?.maxTier ?? "all", exactTier: state.machineTarget?.maxTier ? state.query.exactTier : undefined, recipeId, map, clauses: [{ ...resource, role: "makes" }],
     preferWorkbench: state.query.preferWorkbench },
     back: [...state.back, state.query].slice(-60), forward: [] };
   publish();
@@ -74,7 +75,8 @@ export function openRecipeBrowser(
   window.dispatchEvent(new Event("fzgtnh-resource-history"));
   const next: BrowserQuery = {
     ...empty,
-    maxTier: state.query.maxTier,
+    maxTier: !keepMachine && state.machineTarget?.maxTier ? ordinaryMaxTier : state.query.maxTier,
+    exactTier: keepMachine && state.machineTarget?.maxTier ? state.query.exactTier : undefined,
     preferWorkbench,
     clauses: [{ ...resource, role }],
   };
@@ -100,6 +102,7 @@ export function browseFromResourceIndex(resource: IndexedResource, mode: BrowseM
   openRecipeBrowser(resource, mode, state.open && state.craftingStation !== undefined);
 }
 export function openMachineRecipeBrowser(target: MachineTarget, clause?: Clause) {
+  if (!state.machineTarget?.maxTier) ordinaryMaxTier = state.query.maxTier;
   state = {
     open: true,
     workbench: false,
@@ -122,7 +125,7 @@ export function openPatternRecipeBrowser(
     craftingStation: undefined,
     machineTarget: machine,
     patternTarget: select,
-    query: { ...empty, map: machine?.recipeMaps[0] ?? "Shaped Crafting" },
+    query: { ...empty, maxTier: machine?.maxTier ?? "all", map: machine?.recipeMaps[0] ?? "Shaped Crafting" },
     back: [],
     forward: [],
   };
@@ -134,27 +137,27 @@ export function openWorkbenchRecipeBrowser(craftingStation?: string) {
   publish();
 }
 export function patchBrowserQuery(patch: Partial<BrowserQuery>) {
-  state = { ...state, query: { ...state.query, recipeId: undefined, page: 0, ...patch, ...(state.machineTarget?.maxTier ? { maxTier: state.machineTarget.maxTier } : {}) } };
+  state = { ...state, query: { ...state.query, recipeId: undefined, page: 0, ...patch, ...(state.machineTarget?.maxTier ? { maxTier: state.machineTarget.maxTier } : { exactTier: undefined }) } };
   publish();
 }
 export function browseAllInRecipeMap(map: string) {
   if (state.query.map === map && !state.query.clauses.length && !state.query.query && state.query.maxTier === "all") return;
   state = {
     ...state,
-    query: { ...empty, map, maxTier: state.machineTarget?.maxTier ?? "all", preferWorkbench: state.query.preferWorkbench },
+    query: { ...empty, map, maxTier: state.machineTarget?.maxTier ?? "all", exactTier: state.machineTarget?.maxTier ? state.query.exactTier : undefined, preferWorkbench: state.query.preferWorkbench },
     back: [...state.back, state.query].slice(-60),
     forward: [],
   };
   publish();
 }
 export function closeRecipeBrowser() {
-  state = { ...state, open: false, workbench: false, craftingStation: undefined, machineTarget: undefined, patternTarget: undefined };
+  state = { ...state, query: state.machineTarget?.maxTier ? { ...state.query, maxTier: ordinaryMaxTier, exactTier: undefined } : state.query, open: false, workbench: false, craftingStation: undefined, machineTarget: undefined, patternTarget: undefined };
   publish();
 }
 export function navigateBrowser(direction: "back" | "forward") {
   const source = state[direction];
   if (!source.length) return;
-  const query = { ...source[source.length - 1], ...(state.machineTarget?.maxTier ? { maxTier: state.machineTarget.maxTier } : {}) };
+  const query = { ...source[source.length - 1], ...(state.machineTarget?.maxTier ? { maxTier: state.machineTarget.maxTier, exactTier: state.query.exactTier } : { exactTier: undefined }) };
   state =
     direction === "back"
       ? { ...state, query, back: source.slice(0, -1), forward: [...state.forward, state.query] }

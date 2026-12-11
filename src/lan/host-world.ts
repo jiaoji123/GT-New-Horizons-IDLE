@@ -33,7 +33,7 @@ import { isDebugMode } from "../factory/board/debug-mode";
 import { installWireTransport, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
 import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
-import { editMachineRecipes } from "../factory/machines/edit-machine-recipes";
+import { editMachineRecipes, allowedMachineRecipe, machineRecipeMaxTier } from "../factory/machines/edit-machine-recipes";
 import { machineSection, moveSharedRecipe, patchMachineSection, setSharedRecipePriority } from "../factory/machines/shared-recipes";
 import { validChestRouting } from "../factory/containers/chests/chest-routing";
 import { furnaceDrawerResource, AUTO_FURNACE_INPUT, transferFurnaceInput } from "../factory/machines/furnace/furnace-auto";
@@ -713,6 +713,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }
       if (node.data.furnace?.autoRecipe) throw new Error("请先切换为手动配方");
       if (!recipeFitsMachine(data.recipe, node.data.machineItemId)) break;
+      if (machineRecipeMaxTier(node) && !allowedMachineRecipe(node, data.recipe)) throw new Error("配方超过当前机器电压");
       if (node.data.automatic) break;
       const virtualCircuit = recipeVirtualCircuit(node.data.machineItemId, data.recipe, node.data.virtualCircuit) ?? node.data.virtualCircuit;
       if (node.data.machineRecipe?.recipe.id === data.recipe.id)

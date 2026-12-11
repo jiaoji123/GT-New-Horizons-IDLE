@@ -79,7 +79,7 @@ export function BoardContextMenu({
     if (canEditMachineRecipes(node) && node.data.machineRecipe)
       openMachineRecipeBrowser({ nodeId: node.id, ...profile, maxTier: machineRecipeMaxTier(node),
         recipeEdit: { mode: "replace", section: target.section ?? 0, expectedRecipe: target.section ? node.data.sharedRecipes?.extra[target.section - 1]?.recipe.id : node.data.machineRecipe.recipe.id } });
-    else openMachineRecipeBrowser({ nodeId: node.id, ...profile });
+    else openMachineRecipeBrowser({ nodeId: node.id, ...profile, maxTier: machineRecipeMaxTier(node) });
   };
   if (node?.type === "group-frame")
     return guest ? null : <GroupMenu group={node} x={target.x} y={target.y} onClose={onClose} />;

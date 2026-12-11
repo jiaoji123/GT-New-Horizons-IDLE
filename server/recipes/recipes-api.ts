@@ -338,13 +338,15 @@ export async function handleRecipeRequest(
   const q = parseSearchQuery(text.replace(/\p{Script=Han}+/gu, " "));
   const han = text.match(/\p{Script=Han}+/gu) || [];
   const max = TIERS.indexOf(url.searchParams.get("maxTier") || "all");
+  const exactTier = !!profile && max >= 0 && url.searchParams.get("exactTier") === "1";
   // The Generators tab is client-side in the original; here its cards are synthesized from the extracted power flows.
   const powerRecipes = powerRecipeCache.get(data) ?? buildPowerRecipes(data.resources, GENERATORS_MAP);
   powerRecipeCache.set(data, powerRecipes);
   const powerMatches =
     !automatic && !workbench && (clauses.length || text || requested === GENERATORS_MAP)
       ? powerRecipes.filter((recipe) =>
-          exactRecipe ? recipe.id === exactRecipe : powerRecipeMatches(recipe, clauses, takesOp, makesOp, text, max),
+          (!exactTier || TIERS.indexOf(recipe.minimumTier ?? "") === max) &&
+          (exactRecipe ? recipe.id === exactRecipe : powerRecipeMatches(recipe, clauses, takesOp, makesOp, text, max)),
         )
       : [];
   const restrictedMaps = workbench ? ["Shaped Crafting", "Shapeless Crafting"] :
@@ -385,7 +387,7 @@ export async function handleRecipeRequest(
     .filter((i) => {
       if (allowedMaps && !allowedMaps.has(mapIndexes[i])) return false;
       if (blockedWorkbenchIds.has(lookup.recipeIds[i])) return false;
-      if (max >= 0 && lookup.tierIndexes[i] > max) return false;
+      if (max >= 0 && (exactTier ? lookup.tierIndexes[i] !== max : lookup.tierIndexes[i] > max)) return false;
       const search = (lookup.searchText[i] || "").toLowerCase();
       if (hanNames.some((names) => !names.some((name) => search.includes(name)))) return false;
       if (phraseNames.some((name) => search.includes(name))) return true;

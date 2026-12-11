@@ -39,6 +39,7 @@ export interface BrowserQuery {
   makesOp: SideOp;
   query: string;
   maxTier: string;
+  exactTier?: boolean;
   map?: string;
   page: number;
 }

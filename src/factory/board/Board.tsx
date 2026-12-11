@@ -79,6 +79,7 @@ import { useMachineCatalog } from "../machines/useMachineCatalog";
 import { PART_BUILDER, STENCIL_TABLE } from "../../recipes/tinkers/tinkers-stations";
 import { TOOL_FORGE, TOOL_STATION, tinkersStationLabel } from "../../recipes/tinkers/assembly";
 import { CRAFTING_STATION_ITEM, DEFAULT_MACHINE_ITEM, WORKBENCH_ITEM, isCraftingStation, machineProfile } from "../machines/machine-recipes";
+import { machineRecipeMaxTier } from "../machines/edit-machine-recipes";
 import { openMachineRecipeBrowser } from "../../recipes/browser/browser-state";
 import { MachineCard, type MachineNode } from "../machines/MachineCard";
 import { AUTO_FURNACE_INPUT, furnaceDrawerResource, FURNACE_OUTPUT } from "../machines/furnace/furnace-auto";
@@ -2028,6 +2029,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                       {
                         ...profile,
                         nodeId: machine.id,
+                        maxTier: machineRecipeMaxTier(machine),
                         // Same-direction drops still select/filter recipes, but cannot carry stock.
                         pendingWire:
                           (side === "input" && originPort.side === "outputs") ||

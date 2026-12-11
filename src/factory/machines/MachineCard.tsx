@@ -31,7 +31,7 @@ import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatc
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
 import { tunedMachineItem, type MachineTuning } from "../energy/machine-tuning";
 import { RecipePriorityInput } from "./RecipePriorityInput";
-import { editMachineRecipes } from "./edit-machine-recipes";
+import { editMachineRecipes, machineRecipeMaxTier } from "./edit-machine-recipes";
 import { activateImportedStack } from "./imported-stack";
 import { machineSection, moveSharedRecipe, patchMachineSection, setSharedRecipePriority, sharedRecipeOrder, sharedSlot, type SharedRecipes } from "./shared-recipes";
 import { BlueprintPorts } from "./BlueprintPorts";
@@ -597,8 +597,9 @@ const ProductionCard = memo(function ProductionCard({
     if (furnace.autoRecipe) return;
     if (!profile || runtime || aeMode) return;
     const held = heldInventoryItem();
+    const current = getNode(id);
     openMachineRecipeBrowser(
-      { nodeId: id, ...profile },
+      { nodeId: id, ...profile, maxTier: current?.type === "machine" ? machineRecipeMaxTier(current) : undefined },
       held ? { ...held.resource, role: side === "input" ? "takes" : "makes" } : undefined,
     );
   };

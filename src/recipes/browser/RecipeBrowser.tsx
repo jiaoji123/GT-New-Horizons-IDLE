@@ -1,4 +1,4 @@
-import { editMachineRecipes } from "../../factory/machines/edit-machine-recipes";
+import { editMachineRecipes, allowedMachineRecipe } from "../../factory/machines/edit-machine-recipes";
 import { bindHatchRecipeLimits } from "../../factory/machines/construction/hatch-capacity";
 import { useReactFlow } from "@xyflow/react";
 import type { BoardNode } from "../../factory/board/node-types";
@@ -15,7 +15,7 @@ import { normalizeConnection, readPort, portId, type Wire } from "../../factory/
 import { defaultPowerDevice, fuelDefinition, powerDeviceKind } from "../../factory/energy/power-devices";
 import type { Recipe } from "../types";
 import { useUiScale } from "../../original/ui-scale";
-import { Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, Search, X, Plus, ArrowLeftRight } from "lucide-react";
+import { Bookmark as BookmarkIcon, ChevronLeft, ChevronRight, Search, X, Plus, ArrowLeftRight, Eye, EyeOff } from "lucide-react";
 import { BookmarkPane } from "./BookmarkPane";
 import { activateDefaultBookmarkGroup, deleteBookmark, setBookmark, toggleBookmarkPane, useBookmarks, type Bookmark } from "./bookmarks";
 import { ModPick } from "../../items/chrome/ModPick";
@@ -243,7 +243,7 @@ function BrowserWindow() {
       closeRecipeBrowser();
       return;
     }
-    if (machineId !== machineTarget.itemId || !recipeFitsMachine(recipe, machineId)) {
+    if (machineId !== machineTarget.itemId || !recipeFitsMachine(recipe, machineId) || (machineTarget.maxTier && !allowedMachineRecipe(owner, recipe))) {
       setSelectionError("该配方不能用于当前机器。");
       return;
     }
@@ -410,6 +410,7 @@ function BrowserWindow() {
     clausesKey,
     query.recipeId ? "" : debounced,
     query.maxTier,
+    !!query.exactTier,
     recipeMap,
     ordinaryPage,
     query.takesOp,
@@ -434,6 +435,7 @@ function BrowserWindow() {
       clauses: clausesKey,
       query: query.recipeId ? "" : debounced,
       maxTier: query.maxTier,
+      exactTier: query.exactTier ? "1" : "",
       map: recipeMap || "",
       offset: String(ordinaryPage * PAGE_SIZE),
       limit: String(PAGE_SIZE),
@@ -465,6 +467,7 @@ function BrowserWindow() {
               clausesKey,
               query.recipeId ? "" : debounced,
               query.maxTier,
+              !!query.exactTier,
               recipeMap,
               ordinaryPage + 1,
               query.takesOp,
@@ -1032,7 +1035,14 @@ function BrowserWindow() {
                 </button>
               ))}
             </div>
-            <div className="nrw-tier">
+            <div className="nrw-tier" data-machine-tier={machineTarget?.maxTier ? "" : undefined}>
+              {machineTarget?.maxTier && (
+                <button type="button" className="nei-btn nrw-tier-hide" aria-pressed={!!query.exactTier}
+                  title={query.exactTier ? "显示当前电压及以下配方" : "隐藏低于当前机器电压的配方"}
+                  onClick={() => patchBrowserQuery({ exactTier: !query.exactTier })}>
+                  {query.exactTier ? <EyeOff size={14} /> : <Eye size={14} />}
+                </button>
+              )}
               <ModPick
                 value={query.maxTier}
                 options={machineTarget?.maxTier ? [{ value: machineTarget.maxTier, label: machineTarget.maxTier }] : [
