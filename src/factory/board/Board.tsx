@@ -56,6 +56,7 @@ import { BufferCard } from "../wires/BufferCard";
 import { setWiringConnection, markWireDrop, WIRING_BOARD_CLASS } from "../../original/connection-drag";
 import { PortFlowHighlight } from "../wires/PortFlowHighlight";
 import "../wires/wires.css";
+import "../../recipes/crafting/crafting.css";
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
 import {
   MiniMap,
@@ -88,7 +89,8 @@ import type { BoardSave } from "./persistence";
 import { registerWorldReader } from "../../saves/store";
 import { bumpWorldRevision } from "../../saves/world-revision";
 import { emptyMachinePatterns } from "../../ae/crafting/machine-patterns";
-import { machineStackAmount, supportsBatchMachineStack } from "../machines/machine-stacking";
+import { WithdrawMachineDialog } from "../machines/WithdrawMachineDialog";
+import { machineStackAmount, supportsBatchMachineStack, removableMachineCopies, withdrawMachineCopies } from "../machines/machine-stacking";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
@@ -297,6 +299,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   );
   const [boardMenu, setBoardMenu] = useState<ContextTarget>();
   const [structureId, setStructureId] = useState<string>();
+  const [withdrawMachineId, setWithdrawMachineId] = useState<string>();
   const pendingSpatialPlacement = useRef<{ id: string; previous: Set<string> } | undefined>(undefined);
   const closeStructure = useCallback(() => setStructureId(undefined), []);
   useEffect(() => {
@@ -990,7 +993,13 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       ),
     );
   };
-  const [boardNotice, setBoardNotice] = useState("");
+  const [boardNotice, setBoardNoticeState] = useState<{ message: string }>();
+  const setBoardNotice = useCallback((message: string) => setBoardNoticeState(message ? { message } : undefined), []);
+  useEffect(() => {
+    if (!boardNotice) return;
+    const timer = window.setTimeout(() => setBoardNoticeState(undefined), 6000);
+    return () => window.clearTimeout(timer);
+  }, [boardNotice]);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const overviewSnapshot=useRef({nodes:boardNodes,worldNodes:nodes,edges:boardEdges});
   overviewSnapshot.current={nodes:boardNodes,worldNodes:nodes,edges:boardEdges};
@@ -1804,7 +1813,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         readScene={() => performanceScene("画布 · 当前工厂（含打包内部）", [readWorld()])}>
         <div className="game-menu-group">
           {activeBoard !== MAIN_BOARD && <button onClick={exitPack}>← 返回上级</button>}
-          {boardNotice && <small role="status">{boardNotice}</small>}
           <span className="game-menu-stat" role="status">{nodes.length} 张卡片</span>
           {lanControl}
         </div>
@@ -2593,6 +2601,29 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         </div>
         <RenderBoundary section="reactResources"><ResourceIndexPane open={resourcesOpen} onToggle={toggleResources} /></RenderBoundary>
       </div>
+      {boardNotice && createPortal(<div className="craft-notice" role="status">{boardNotice.message}</div>, document.body)}
+      {withdrawMachineId && (() => {
+        const node = nodes.find(entry => entry.id === withdrawMachineId);
+        if (node?.type !== "machine") return null;
+        return <WithdrawMachineDialog key={node.id} title={node.data.title} maximum={removableMachineCopies(node)}
+          onClose={() => setWithdrawMachineId(undefined)}
+          onConfirm={(amount, done) => {
+            if (guest) {
+              guest({ type: "machine-withdraw", id: node.id, amount }, accepted => {
+                if (accepted) setBoardNotice(`已取出 ${amount} 台机器`);
+                done(accepted);
+              });
+              return;
+            }
+            const current = nodes.find(entry => entry.id === node.id);
+            const result = withdrawMachineCopies(current, getInventory(), amount, nodes);
+            if (typeof result === "string") { setBoardNotice(result); done(false); return; }
+            setNodes(entries => entries.map(entry => entry.id === node.id ? result.node : entry));
+            setInventory(result.inventory);
+            setBoardNotice(result.message);
+            done(true);
+          }} />;
+      })()}
       {boardMenu && (
         <BoardContextMenu
           key={`${boardMenu.kind}:${boardMenu.x}:${boardMenu.y}`}
@@ -2601,6 +2632,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           background={background}
           onBackgroundChange={setBackground}
           onAdjustStructure={setStructureId}
+          onWithdrawMachine={setWithdrawMachineId}
           onGroupSelection={groupSelection}
           onAddAnnotation={(kind) => {
             if (guest || nodes.length >= 2000) return;

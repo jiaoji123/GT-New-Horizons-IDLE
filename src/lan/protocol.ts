@@ -110,6 +110,7 @@ export type LanCommand =
   | { type: "structure"; id: string; key: string; oldId: string; replacementId: string }
   | { type: "buffer-upgrade"; id: string }
   | { type: "machine-stack"; id: string; bulk?: boolean }
+  | { type: "machine-withdraw"; id: string; amount: number }
   | { type: "debug-power"; id: string; patch: { tier?: number; amps?: number; enabled?: boolean; globalSupply?: boolean } }
   | { type: "boiler-fuel"; id: string; fuel: string }
   | { type: "power-device-toggle"; id: string; setting: "enabled" | "stepUp" }

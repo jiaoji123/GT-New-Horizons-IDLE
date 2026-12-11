@@ -1,3 +1,5 @@
+堆叠机器取出：BoardContextMenu 两个入口复用 WithdrawMachineDialog；machine-stacking 原子校验可返还支付数量、至少1台、背包空间、当前加工占用及 AE 订单；同步扣减 copies/paidDevices 并更新容量，蒸汽超量拒绝，EU 超量清除有提示。LAN machine-withdraw 由主机复用校验，内部打包刷新。Board 原顶栏 notice 移为合成同款底部6秒提示。未新增存档字段。源码及差异检查，待刷新手验。
+
 批量机器堆叠：machine-stacking 共用普通机器判定和剩余64台容量，MachineCard/Board 的 Shift+左键同类卡/空白批量扣除手持数量、累计 copies 与 paidDevices，原加工/连线不变；多方块和专用卡不批量，LAN place/machine-stack bulk 标记由主机校验。Board 只在空手 Shift 拖动空白区启用框选，固定禁用 ReactFlow 独立 Shift 选择键监听，手持变化/取消指针清残余矩形，保留正常空手多选。无存档格式变化，源码差异检查，待刷新手验。
 
 框选合并普通机器：combine-machines 按实际堆叠台数累加（64上限）、保留已支付设备账本；空配方普通堆叠，相同配方合一段，不同配方合多段，映射原连线；同配方双运行拒绝避免丢失批次，其他批次保留；重复升级及超出原缓存的物品/流体转5分钟掉落物。production-power/steam-buffer 单方块缓存按份数计算，pack-core 避免重复乘容量；电力机器同电压合并保留EU。多方块、专用、AUTO/AE 不显示框选合并入口。存档沿用现有 copies、paidDevices、energy 字段，无版本迁移。源码与差异检查，游戏待手验。

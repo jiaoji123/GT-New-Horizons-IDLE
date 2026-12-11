@@ -1,3 +1,4 @@
+import { removableMachineCopies } from "../machines/machine-stacking";
 import { canEditMachineRecipes, machineRecipeMaxTier } from "../machines/edit-machine-recipes";
 import { switchEmptyDrawer } from "../smeltery/drawer-deposit";
 import { isSmelteryDrawerKey } from "../smeltery/ports";
@@ -28,6 +29,7 @@ export function BoardContextMenu({
   background,
   onBackgroundChange,
   onAdjustStructure,
+  onWithdrawMachine,
   onCreateEmptyDrawer,
   onAddAnnotation,
   onGroupSelection,
@@ -37,6 +39,7 @@ export function BoardContextMenu({
   background: BoardBackground;
   onBackgroundChange: (value: BoardBackground) => void;
   onAdjustStructure: (id: string) => void;
+  onWithdrawMachine: (id: string) => void;
   onCreateEmptyDrawer: () => void;
   onAddAnnotation: (kind: AnnotationKind) => void;
   onGroupSelection: () => void;
@@ -142,6 +145,8 @@ export function BoardContextMenu({
       ) : (
         <>
           <MenuRow label="复制节点" onClick={onClose} />
+          {node?.type === "machine" && removableMachineCopies(node) > 0 && <MenuRow label="取出堆叠机器"
+            onClick={() => { onClose(); onWithdrawMachine(node.id); }} />}
           {canEditMachineRecipes(node) && <MenuRow label="添加另一个配方" disabled={(node.data.sharedRecipes?.extra.length ?? 0) >= 63}
             onClick={() => {
               onClose();

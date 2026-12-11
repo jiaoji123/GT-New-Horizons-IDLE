@@ -56,7 +56,7 @@ import { takePart } from "../recipes/tinkers/part-builder";
 import { takeStencil } from "../recipes/tinkers/tinkers-stations";
 import { takeAssembly } from "../recipes/tinkers/assembly";
 import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, isManualWorkbench, machineProfile, recipeFitsMachine } from "../factory/machines/machine-recipes";
-import { machineStackAmount, supportsBatchMachineStack } from "../factory/machines/machine-stacking";
+import { machineStackAmount, supportsBatchMachineStack, withdrawMachineCopies } from "../factory/machines/machine-stacking";
 import { requiresConstruction } from "../factory/machines/construction/construction";
 import { preserveSharedHatchWires, retainSharedMachineBuffers, sharedInputEditFits } from "../factory/machines/construction/hatch-runtime";
 import { applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
@@ -895,6 +895,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (chestLevel(held.resource) <= chestLevel(node.data.upgrade?.resource))
         throw new Error("需要更高等级箱子");
       return replace({ ...node, data: { ...node.data, upgrade: { resource: held.resource } } }, consumeHeld());
+    }
+    case "machine-withdraw": {
+      const result = withdrawMachineCopies(find(command.id), bag, command.amount, board.nodes);
+      if (typeof result === "string") throw new Error(result);
+      return replace(result.node, result.inventory);
     }
     case "machine-stack": {
       const node = find(command.id);
