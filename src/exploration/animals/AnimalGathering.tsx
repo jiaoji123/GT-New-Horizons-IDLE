@@ -49,11 +49,11 @@ export function AnimalGathering({ world, chunk, onMessage, onStartHunt, onDeath 
     const group = chunkAnimals(current, chunk).find((entry) => entry.id === id);
     if (!state || !group?.remaining) return;
     const time = Date.now();
-    const collection = id === "cow" || id === "chicken" || id === "sheep" ? animalCollection[id] : undefined;
+    const collection = id === "cow" || id === "chicken" || (id === "sheep" || id === "bighorn") ? animalCollection[id] : undefined;
     const individual = action === "kill" ? group.killed :
       Array.from({ length: group.remaining }, (_, index) => group.killed + index)
         .find((index) => (state[collectKey(id, index)] ?? 0) <= time);
-    if (individual === undefined || (action === "collect" && (!collection || (id === "sheep" && !canShear)))) return;
+    if (individual === undefined || (action === "collect" && (!collection || ((id === "sheep" || id === "bighorn") && !canShear)))) return;
     const update = { ...state };
     if (action === "kill") {
       const animal = animalCombat(current, chunk, id, individual);
@@ -81,7 +81,7 @@ export function AnimalGathering({ world, chunk, onMessage, onStartHunt, onDeath 
     }
     const milking = action === "collect" && id === "cow";
     const loot = action === "kill" ? animalDrops(current, chunk, id, individual, time) :
-      [{ id: collection!.item, count: id === "sheep" ? 1 + Math.floor(randomAt(current.seed, chunk.x, chunk.z, 12300 + individual + time % 8191) * 3) : 1 }];
+      [{ id: collection!.item, count: (id === "sheep" || id === "bighorn") ? 1 + Math.floor(randomAt(current.seed, chunk.x, chunk.z, 12300 + individual + time % 8191) * 3) : 1 }];
     const token = ++request.current;
     setBusy(true);
     onMessage("");
@@ -93,7 +93,7 @@ export function AnimalGathering({ world, chunk, onMessage, onStartHunt, onDeath 
       const latest = bag.expedition;
       if (!active.current || request.current !== token || !latest || latest.seed !== current.seed ||
         chunkKey(latest.position) !== key || latest.chunks[key] !== state ||
-        (action === "collect" && id === "sheep" && !equippedGatheringTool(latest.gear, "shears"))) return;
+        (action === "collect" && (id === "sheep" || id === "bighorn") && !equippedGatheringTool(latest.gear, "shears"))) return;
       let slots = bag.slots;
       if (milking) {
         const filled = fillExplorationBucket(slots, stacks[0]);
@@ -181,7 +181,7 @@ export function AnimalGathering({ world, chunk, onMessage, onStartHunt, onDeath 
 
   if (!groups.length) return <p>这个区块没有发现中立生物。</p>;
   return <>{groups.map(({ id, name, remaining, killed }) => {
-    const collection = id === "cow" || id === "chicken" || id === "sheep" ? animalCollection[id] : undefined;
+    const collection = id === "cow" || id === "chicken" || (id === "sheep" || id === "bighorn") ? animalCollection[id] : undefined;
     const state = world.chunks[key];
     const ready = Array.from({ length: remaining }, (_, index) => killed + index)
       .filter((individual) => (state?.[collectKey(id, individual)] ?? 0) <= now).length;
@@ -193,8 +193,8 @@ export function AnimalGathering({ world, chunk, onMessage, onStartHunt, onDeath 
       <div className="expedition-gather-actions">
         {hunt === id ? <button type="button" onClick={cancelHunt}>取消攻击</button>
           : <button type="button" disabled={!here || busy || !!hunt || !remaining} onClick={() => startHunt(id)}>攻击</button>}
-        {collection && <button type="button" disabled={!here || busy || !!hunt || !ready || (id === "sheep" && !canShear)}
-          title={id === "sheep" && !canShear ? "请在工具栏装备剪刀" : undefined}
+        {collection && <button type="button" disabled={!here || busy || !!hunt || !ready || ((id === "sheep" || id === "bighorn") && !canShear)}
+          title={(id === "sheep" || id === "bighorn") && !canShear ? "请在工具栏装备剪刀" : undefined}
           onClick={() => void act(id, "collect")}>{collection.label}</button>}
       </div>
       {hunt === id && <progress className="expedition-hunt-progress" ref={huntProgress}

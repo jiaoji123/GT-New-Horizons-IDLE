@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 暮色森林阶段1–4：world/ExplorationButton、inventory、mining-transaction 扩展第三维度归档及 Worker；nether-portal/NetherPortalCard、Board、persistence、host-world 复用搭建，激活水晶及材料、桶返还、永久解锁；twilight-biomes/ores/gathering/structures 接入19群系、18主矿18散矿、采集及主要结构，地图/搜索与 animals/combat 复用普通战斗、狩猎和事件。源数据核对 JAR、配置、biome.csv、矿表；区块地形与投点数量为放置版近似，Boss/宝箱/进度保护及精确装饰/实体校准待后续。存档新增可选字段，不改版本；旧档不需迁移。源码和数据核对、差异检查，未运行游戏/测试/类型检查。待手验传送门、三维度来回、采集、矿机后台、结构搜索及重启。提交见本条所在版本。
+
 - 暮色森林规则研究：本地 TwilightForest-2.7.45.jar javap、TwilightForest.cfg、biome.csv 及现有矿表核对 19 群系、层级、区域结构及成就门槛；新增 docs/暮色森林地图生成与接入方案.md，明确维度存档、矿物、资源、结构和 Boss 的分阶段接入，未改玩法代码或存档，未运行游戏/测试。待确认方案和补齐装饰、实体、战利品数据。提交见本条所在版本。
 
 - 蒸汽轮机设置：MachineCard/EnergyControls 复用普通机器右上角单电压控件（仅本机 DEBUG 切 LV/MV/HV），source-buffers 同步变体ID、中文名、发电模型及缓存等级，保留供汽库存、管线和原支付账本；SourceSettings 移除轮机等级下拉，保留运行数据、加入普通可置顶开关，host-world 兼容联机停机和置顶；旧 settings.tier 仍识别、下次切换归并到 nonRecipe.tier，无存档版本变化。源码与本地变体映射核对、差异检查，未运行游戏/测试/类型检查；待手验三档图片名称、功率、开关及保存重载。提交见本条所在版本。

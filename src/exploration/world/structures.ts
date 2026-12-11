@@ -5,7 +5,7 @@ import type { LootGameKind } from "../../loot-games/LootGamesButton";
 const regionSize = 16;
 
 export function lootDungeonAt(world: Expedition, chunk: Chunk) {
-  if (world.dimension === "nether") return;
+  if (world.dimension && world.dimension !== "overworld") return;
   const { seed } = world;
   const regionX = Math.floor(chunk.x / regionSize);
   const regionZ = Math.floor(chunk.z / regionSize);

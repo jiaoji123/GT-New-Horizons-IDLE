@@ -1,5 +1,5 @@
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
-import { NETHER_PORTAL_ITEM, restoreNetherPortal } from "../machines/nether-portal";
+import { isPortalItem, restoreNetherPortal } from "../machines/nether-portal";
 import { validAnnotation, validColorTag } from "./annotations/annotation-save";
 import { boardId, groupMinimum, groupParents, isGroup } from "./groups/group-model";
 import { validVirtualCircuit } from "../machines/virtual-circuit";
@@ -142,7 +142,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
     if (!migrated) return null;
     const now = Date.now();
     value = { ...migrated, nodes: migrated.nodes.flatMap<BoardNode>((node) => {
-      if (node.type === "machine" && node.data?.machineItemId === NETHER_PORTAL_ITEM) node = restoreNetherPortal(node);
+      if (node.type === "machine" && isPortalItem(node.data?.machineItemId)) node = restoreNetherPortal(node);
       if (node.type === "machine" && node.data?.spatialBuild) node = migrateBrickSpatialLayout(node);
       if (node.type === "machine" && node.data?.automatic) {
         const { locked: _locked, ...automatic } = node.data.automatic as typeof node.data.automatic & { locked?: unknown };
@@ -294,7 +294,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
               (n.data.rcTank === undefined || validRcTank(n.data.rcTank, n.data.machineItemId)) &&
               (n.data.steamBuffer === undefined || (isSteamConsumer(n.data.machineItemId) &&
                 Number.isSafeInteger(n.data.steamBuffer) && n.data.steamBuffer >= 0)) &&
-              (n.data.netherPortal === undefined || (n.data.machineItemId === NETHER_PORTAL_ITEM && ["pending", "built"].includes(n.data.netherPortal))) &&
+              (n.data.netherPortal === undefined || (isPortalItem(n.data.machineItemId) && ["pending", "built"].includes(n.data.netherPortal))) &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&
               (n.data.vendingSlots === undefined || (n.data.machineItemId === VENDING_ITEM && validVendingSlots(n.data.vendingSlots))) &&

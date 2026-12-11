@@ -1,8 +1,7 @@
-import { dimensionOf, origin, type Dimension, type DimensionTerrain, type Expedition } from "../../exploration/world/world";
+import { DIMENSIONS, dimensionOf, origin, type DimensionTerrain, type Expedition } from "../../exploration/world/world";
 import type { BoardNode } from "../board/node-types";
 
 const EMPTY_GEAR: Expedition["gear"] = {};
-const DIMENSIONS: readonly Dimension[] = ["overworld", "nether"];
 function miningTerrain(terrain: DimensionTerrain): DimensionTerrain {
   const { seed, miningId, worldgenVersion, resourceMultipliers, chunks, machineMined } = terrain;
   return { seed, miningId, worldgenVersion, resourceMultipliers, chunks, machineMined, position: origin };

@@ -1,9 +1,10 @@
+import twilightData from "./twilight-ores.json";
 import netherData from "./nether-ores.json";
 import data from "./overworld-ores.json";
 import { scaledResourceCount } from "./resource-multipliers";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "./world";
 
-const datasets = [data, netherData];
+const datasets = [data, netherData, twilightData];
 const weightTotals = datasets.map((source) => source.veins.reduce((sum, vein) => sum + vein.weight, 0));
 const layerRoles = [[1], [1], [1], [2, 1], [2], [0, 2], [0, 2], [0], [0]];
 type Vein = typeof data.veins[number];
@@ -31,10 +32,18 @@ function rockCeiling(seed: number, chunk: Chunk) {
   return (hills ? 94 : 66) + Math.floor(relief ** 3 * (hills ? 142 : 120));
 }
 
-function pickVein(seed: number, x: number, z: number, nether: boolean) {
-  const source = nether ? netherData : data;
-  const weightTotal = weightTotals[nether ? 1 : 0];
-  const ceiling = nether ? 127 : rockCeiling(seed, { x, z });
+function oreCeiling(world: Expedition, chunk: Chunk) {
+  if (world.dimension === "nether") return 127;
+  if (world.dimension !== "twilight") return rockCeiling(world.seed, chunk);
+  const biome = chunkBiome(world, chunk).id;
+  const base = biome === "178" ? 190 : biome === "177" || biome === "186" ? 100 : biome === "179" ? 28 : 35;
+  return base + Math.floor(randomAt(world.seed, Math.floor(chunk.x / 4), Math.floor(chunk.z / 4), 53201) * 9);
+}
+function pickVein(world: Expedition, x: number, z: number, dataset: number) {
+  const seed = world.seed;
+  const source = datasets[dataset];
+  const weightTotal = weightTotals[dataset];
+  const ceiling = oreCeiling(world, { x, z });
   for (let attempt = 0; attempt < 64; attempt++) {
     let weight = randomAt(seed, x, z, 1001 + attempt) * weightTotal;
     const vein = source.veins.find((entry) => (weight -= entry.weight) < 0)!;
@@ -50,8 +59,8 @@ export function chunkOres(world: Expedition, chunk: Chunk, includeSmall = true) 
   const { seed } = world;
   const key = chunkKey(chunk);
   const mined = world.chunks[key], machineMined = world.machineMined?.[key];
-  const nether = world.dimension === "nether";
-  const ceiling = nether ? 127 : rockCeiling(seed, chunk);
+  const dataset = world.dimension === "nether" ? 1 : world.dimension === "twilight" ? 2 : 0;
+  const ceiling = oreCeiling(world, chunk);
   const deposits = new Map<string, { key: string; id: string; name: string; tier: number; amount: number; small: boolean }>();
   function add(ore: Ore, amount: number, small = false) {
     if (amount <= 0) return;
@@ -67,7 +76,7 @@ export function chunkOres(world: Expedition, chunk: Chunk, includeSmall = true) 
   const centerZ = Math.floor(chunk.z / 3) * 3 + 1;
   for (let z = centerZ - 3; z <= centerZ + 3; z += 3) {
     for (let x = centerX - 3; x <= centerX + 3; x += 3) {
-      const placement = pickVein(seed, x, z, nether);
+      const placement = pickVein(world, x, z, dataset);
       if (!placement || placement.y - 1 >= ceiling) continue;
       const { vein, y } = placement;
       const west = x * 16 - Math.floor(randomAt(seed, x, z, 501) * vein.size);
@@ -105,7 +114,7 @@ export function chunkOres(world: Expedition, chunk: Chunk, includeSmall = true) 
     }
   }
 
-  if (includeSmall) (nether ? netherData : data).smallOres.forEach(({ minY, maxY, amount, ore }, index) => {
+  if (includeSmall) datasets[dataset].smallOres.forEach(({ minY, maxY, amount, ore }, index) => {
     const attempts = Math.max(1, Math.floor(amount / 2) +
       Math.floor(Math.floor(randomAt(seed, chunk.x, chunk.z, 801 + index) * amount) / 2));
     let placed = 0;

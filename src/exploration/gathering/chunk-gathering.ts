@@ -1,3 +1,4 @@
+import { twilightGatherables, twilightTrees } from "./twilight-gathering";
 import { netherGatherables, netherTrees } from "./nether-gathering";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
 import { scaledResourceCount } from "../world/resource-multipliers";
@@ -42,6 +43,7 @@ const redwood = { ...oak, id: "biomesoplenty:logs3", name: "红杉木", max: 210
 const trees: Readonly<Record<string, { sapling: string; leaves: string; logs: number; apples?: boolean }>> = {
   ...thaumcraftTrees,
   ...netherTrees,
+  ...twilightTrees,
   [RUBBER_LOG]: { sapling: RUBBER_SAPLING, leaves: "ic2:blockrubleaves", logs: RUBBER_LOGS_PER_TREE },
   ...Object.fromEntries(naturaTrees.map((tree) => [tree.id, tree])),
   [oak.id]: { sapling: "minecraft:sapling", leaves: "minecraft:leaves", logs: 5, apples: true },
@@ -109,16 +111,17 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
   const biome = chunkBiome(world, chunk);
   const tags: readonly string[] = biome.climate.tags;
   const nether = world.dimension === "nether";
-  const rules = nether ? netherGatherables(world, chunk, biome.id, category) : category === "surface"
+  const twilight = world.dimension === "twilight";
+  const rules = twilight ? twilightGatherables(world,chunk,biome.id,category) : nether ? netherGatherables(world, chunk, biome.id, category) : category === "surface"
     ? [...(plants[biome.id] ?? []), ...modPlants(world.seed, chunk, biome), ...thaumcraftPlants(world, chunk, biome)]
     : [...terrain(biome.id, tags)];
-  if (!nether && category === "blocks") {
+  if (!nether && !twilight && category === "blocks") {
     const waterway = tags.includes("OCEAN") || tags.includes("RIVER");
     if (waterway) rules.push(water);
     const lavaChance = waterway ? 0.02 : 0.08;
     if (randomAt(world.seed, chunk.x, chunk.z, 12501) < lavaChance) rules.push(lava, obsidian);
   }
-  if (!nether && world.worldgenVersion === 3) {
+  if (!nether && !twilight && world.worldgenVersion === 3) {
     const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
     if (category === "surface" && biome.id === "43") {
       const stalks: number[] = [];
@@ -139,7 +142,7 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
         min: quicksand, max: quicksand, shovel: "faster" });
     }
   }
-  if (!nether && category === "surface") {
+  if (!nether && !twilight && category === "surface") {
     const chance = tags.includes("SWAMP") ? 0.45 : tags.includes("JUNGLE") ? 0.25
       : tags.includes("FOREST") && !tags.includes("SNOWY") ? 0.18 : 0;
     if (chance && randomAt(world.seed, chunk.x, chunk.z, 15501) < chance) {
@@ -148,6 +151,7 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
       rules.push({ id: RUBBER_LOG, name: "橡胶树", min: logs, max: logs });
     }
   }
+  if (twilight && category === "surface") rules.push(...modPlants(world.seed,chunk,biome).filter(rule=>rule.id.includes("garden")));
   const used = world.chunks[chunkKey(chunk)];
   return rules.map((rule, index) => {
     const key = `gather/${rule.id}`;

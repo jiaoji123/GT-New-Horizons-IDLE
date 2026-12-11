@@ -2,7 +2,7 @@ import { fluidInContainer } from "../inventory/fluid-containers";
 import { STEAM_INPUT, isSteamConsumer } from "../factory/machines/steam-buffer";
 import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate } from "../factory/machines/rc-tank/model";
 import { bindHatchRecipeLimits } from "../factory/machines/construction/hatch-capacity";
-import { NETHER_PORTAL_ITEM } from "../factory/machines/nether-portal";
+import { isPortalItem, portalTitle } from "../factory/machines/nether-portal";
 import { hatchTopology, ownsMaterialInput } from "../factory/machines/construction/hatch-topology";
 import { getInventory, setInventory } from "../inventory/store";
 import { boundMining } from "../factory/resource-cards/veins/bound-vein";
@@ -471,7 +471,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const free = command.free === true && typeof command.itemId === "string";
       const itemId = free ? command.itemId : held?.resource.id;
       const source = itemId && !command.itemId ? powerChoiceForItem(itemId, data.powerChoices) : undefined;
-      const profile = itemId && (itemId === NETHER_PORTAL_ITEM ? { itemId, label: "下界传送门", structureArt: undefined } : itemId === WATER_TANK_WALL_ITEM
+      const profile = itemId && (isPortalItem(itemId) ? { itemId, label: portalTitle(itemId), structureArt: undefined } : itemId === WATER_TANK_WALL_ITEM
         ? { itemId: WATER_TANK_WALL_ITEM, label: "集水器", structureArt: undefined }
         : machineProfile(itemId));
       const manager = cropManagerDevice(itemId || undefined);
@@ -486,7 +486,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         ...(source ? powerPlacementData(source) : { title: profile!.label, machineItemId: itemId }),
         paidDevices,
         ...(rcTankMaterial(itemId) ? { rcTank: newRcTank() } : {}),
-        ...(itemId === NETHER_PORTAL_ITEM ? { netherPortal: "pending" as const } : {}),
+        ...(isPortalItem(itemId) ? { netherPortal: "pending" as const } : {}),
         ...(!rcTankMaterial(itemId) && requiresConstruction(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt) ? { pendingConstruction: true } : {}),
       } };
       if (command.adjacentTo !== undefined) {

@@ -33,6 +33,26 @@ const netherMonsters: Monster[] = [
   { id: "Natura.FlameSpiderBaby", name: "幼年烈焰蜘蛛", hp: 16, armor: 0, attack: 2, xp: 5, weight: 7, infernalHp: 16, loot: [["natura:barleyfood@7", 4, 2]] },
 ] satisfies Monster[];
 
+const twilightMonsters: Monster[] = [
+  {id:"TwilightForest.Twilight Kobold",name:"地精",hp:13,armor:0,attack:4,xp:5,weight:10,infernalHp:13,loot:[["minecraft:wheat",2]]},
+  {id:"TwilightForest.Mist Wolf",name:"迷雾狼",hp:30,armor:0,attack:6,xp:5,weight:10,infernalHp:30,loot:[]},
+  {id:"TwilightForest.Skeleton Druid",name:"骷髅德鲁伊",hp:20,armor:0,attack:4,xp:5,weight:10,infernalHp:20,loot:[["twilightforest:item.torchberries",2],["minecraft:bone",2]]},
+  {id:"TwilightForest.King Spider",name:"国王蜘蛛",hp:30,armor:0,attack:6,xp:5,weight:10,infernalHp:30,loot:[["minecraft:string",2],["minecraft:spider_eye",1]]},
+  {id:"TwilightForest.Yeti",name:"雪人",hp:20,armor:0,attack:4,xp:5,weight:20,infernalHp:20,loot:[["twilightforest:item.arcticfur",2]]},
+  {id:"TwilightForest.WinterWolf",name:"寒冬狼",hp:30,armor:0,attack:6,xp:5,weight:5,infernalHp:30,loot:[["twilightforest:item.arcticfur",2]]},
+  {id:"TwilightForest.Mosquito Swarm",name:"成群的蚊子",hp:12,armor:0,attack:3,xp:5,weight:10,infernalHp:12,loot:[]},
+  {id:"TwilightForest.Troll",name:"洞穴巨魔",hp:30,armor:0,attack:7,xp:5,weight:10,infernalHp:30,loot:[["twilightforest:item.magicbeans",1]]},
+];
+function twilightPool(id:string):Monster[]{
+ const t=(name:string)=>twilightMonsters.find(m=>m.id==="TwilightForest."+name)!;
+ const v=(name:string,weight:number)=>({...monsters.find(m=>m.id===name)!,weight});
+ const base=[v("Spider",10),v("Zombie",10),v("Skeleton",10),v("Creeper",1),v("Slime",10),v("Enderman",1),t("Twilight Kobold")];
+ if(id==="171"||id==="172")return [v("Enderman",1),v("Zombie",5),v("Skeleton",5),t("Mist Wolf"),t("Skeleton Druid"),t("King Spider"),t("Twilight Kobold"),v("Witch",1)];
+ if(id==="196")return [t("Yeti"),t("WinterWolf")];
+ if(id==="185"||id==="175")return [t("Mosquito Swarm"),v("Creeper",10),v("Zombie",10)];
+ if(id==="177")return [...base,t("Troll")];
+ return base;
+}
 const affixes = ["狂暴", "壁垒", "复仇", "重生", "再生", "饥饿", "剧毒", "燃烧", "虚弱", "凋零",
   "炼金", "雷暴", "窒息", "蛛网", "冲刺"] as const;
 type Affix = typeof affixes[number];
@@ -44,9 +64,10 @@ export function chunkMonsters(world: Expedition, chunk: Chunk) {
   const slimeChunk = randomAt(world.seed, chunk.x, chunk.z, 12999) < .1;
   const nether = world.dimension === "nether";
   const fortress = !!netherFortressAt(world, chunk);
-  const pool = nether ? netherMonsters.filter((mob) => fortress || !["Blaze", "Skeleton"].includes(mob.id)) : monsters.filter((monster) => monster.id !== "Slime" || tags.includes("SWAMP") || slimeChunk);
+  const twilight=world.dimension==="twilight";
+  const pool = twilight ? twilightPool(chunkBiome(world,chunk).id) : nether ? netherMonsters.filter((mob) => fortress || !["Blaze", "Skeleton"].includes(mob.id)) : monsters.filter((monster) => monster.id !== "Slime" || tags.includes("SWAMP") || slimeChunk);
   const water = tags.includes("OCEAN") || tags.includes("RIVER");
-  const chance = nether ? .65 : water ? .10 : tags.includes("FOREST") || tags.includes("JUNGLE") ? .55 : .40;
+  const chance = twilight ? (water ? .10 : .55) : nether ? .65 : water ? .10 : tags.includes("FOREST") || tags.includes("JUNGLE") ? .55 : .40;
   const roll = (salt: number) => randomAt(world.seed, chunk.x, chunk.z, salt);
   const spawned = [0, 1, 2].flatMap((index) => {
     const salt = 13000 + index * 128;

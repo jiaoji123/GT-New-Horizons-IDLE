@@ -1,3 +1,4 @@
+import { twilightBiomeId } from "./twilight-biomes";
 import { assembledTool } from "../../recipes/tinkers/assembly";
 import type { Survival } from "../survival/survival";
 import type { Stack } from "../../inventory/model";
@@ -14,12 +15,15 @@ export type GearSlot = ToolSlot | "offhand" | "tool" | "weapon" | "helm" | "body
 export type AccessorySlot = "amulet" | "ringLeft" | "ringRight" | "belt";
 export type EquipmentSlot = GearSlot | AccessorySlot;
 
-export type Dimension = "overworld" | "nether";
+export const DIMENSIONS = ["overworld", "nether", "twilight"] as const;
+export type Dimension = typeof DIMENSIONS[number];
+export const dimensionNames: Record<Dimension,string> = { overworld:"主世界", nether:"下界", twilight:"暮色森林" };
 export type DimensionTerrain = Pick<Expedition, "seed" | "miningId" | "machineMined" | "structureChests" |
   "worldgenVersion" | "resourceMultipliers" | "mapLit" | "position" | "chunks">;
 export type Expedition = {
   dimension?: Dimension;
   netherUnlocked?: true;
+  twilightUnlocked?: true;
   inactiveDimensions?: Partial<Record<Dimension, DimensionTerrain>>;
   seed: number;
   miningId?: string;
@@ -93,18 +97,19 @@ export function terrainSnapshot(world: Expedition): DimensionTerrain {
   const { seed, miningId, machineMined, structureChests, worldgenVersion, resourceMultipliers, mapLit, position, chunks } = world;
   return { seed, miningId, machineMined, structureChests, worldgenVersion, resourceMultipliers, mapLit, position, chunks };
 }
+export const dimensionUnlocked = (world: Expedition, dimension: Dimension) => dimension === "overworld" || (dimension === "nether" ? !!world.netherUnlocked : !!world.twilightUnlocked);
 export function switchDimension(world: Expedition, target: Dimension): Expedition {
   const current = dimensionOf(world);
-  if (current === target || (target === "nether" && !world.netherUnlocked)) return world;
+  if (current === target || !dimensionUnlocked(world, target)) return world;
   const terrain = world.inactiveDimensions?.[target] ??
-    terrainSnapshot(newExpedition((world.seed ^ 0x6e657468) >>> 0, world.resourceMultipliers));
+    terrainSnapshot(newExpedition(((world.dimension === "overworld" || !world.dimension ? world.seed : world.inactiveDimensions?.overworld?.seed ?? world.seed) ^ (target === "twilight" ? 0x7477696c : 0x6e657468)) >>> 0, world.resourceMultipliers));
   return { ...world, ...terrain, dimension: target, inactiveDimensions: {
     ...world.inactiveDimensions, [current]: terrainSnapshot(world), [target]: undefined,
   } };
 }
 export function terrainForMining(world: Expedition, id: string): Expedition | undefined {
   if (world.miningId === id) return world;
-  const target = (["overworld", "nether"] as const).find((dimension) => world.inactiveDimensions?.[dimension]?.miningId === id);
+  const target = DIMENSIONS.find((dimension) => world.inactiveDimensions?.[dimension]?.miningId === id);
   return target ? { ...world, ...world.inactiveDimensions![target]!, dimension: target } : undefined;
 }
 
@@ -282,9 +287,23 @@ function netherBiome(seed: number, chunk: Chunk) {
   return selected;
 }
 
+const twilightStyles = {
+ "170":style("170","暮色空地","#759751"), "171":style("171","黑暗森林","#253e2b"),
+ "172":style("172","黑暗森林中心","#182d20"), "173":style("173","深蘑菇森林","#805647"),
+ "175":style("175","火焰沼泽","#a34b36"), "176":style("176","暮色冰川","#a3d4e9"),
+ "177":style("177","暮色高地","#58674e"), "178":style("178","高地中心","#a19b91"),
+ "179":style("179","暮色湖泊","#3b6b9e"), "180":style("180","萤火虫森林","#71934b"),
+ "181":style("181","蘑菇森林","#796744"), "182":style("182","橡树草原","#9eaa59"),
+ "184":style("184","暮色溪流","#5996ba"), "185":style("185","暮色沼泽","#4c7044"),
+ "186":style("186","荆棘之地","#76634e"), "187":style("187","暮色森林","#476b38"),
+ "188":style("188","茂密暮色森林","#355d38"), "189":style("189","魔法森林","#6f8d8b"),
+ "196":style("196","雪林","#b2cad0"),
+} as const;
+
 export function chunkBiome(world: Pick<Expedition, "seed" | "worldgenVersion" | "dimension">, chunk: Chunk) {
   const { seed, worldgenVersion } = world;
   if (world.dimension === "nether") return netherBiome(seed, chunk);
+  if (world.dimension === "twilight") return twilightStyles[twilightBiomeId(seed, chunk) as keyof typeof twilightStyles];
   const terrain = baseBiome(seed, chunk);
   if (!worldgenVersion || worldgenVersion === 1 || !terrain.land) return terrain.biome;
   const minX = Math.floor((chunk.x - 12) / regionSize), maxX = Math.floor((chunk.x + 12) / regionSize);

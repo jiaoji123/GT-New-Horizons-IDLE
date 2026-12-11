@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { ChromeMenu } from "../../items/chrome/ChromeMenu";
 import type { IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
+import { twilightStructureForRegion } from "../world/twilight-structures";
 import { chunkMonsters } from "../combat/combat";
 import { oreFinderMarkers } from "../ore-finder";
 import { chunkBiome, chunkKey, MAP_MARKER_RADIUS, RevealIndex, validChunk, type Chunk, type Expedition } from "../world/world";
@@ -93,6 +94,17 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
     ctx.fillRect(left + chunk.x * step + 3, top + chunk.z * step + 3, 4, 4);
   }
 
+  if (world.dimension === "twilight" && step >= 6) {
+    for(let rz=Math.floor((z0+8)/16);rz<=Math.floor((z1+8)/16);rz++) for(let rx=Math.floor((x0+8)/16);rx<=Math.floor((x1+8)/16);rx++){
+      const structure=twilightStructureForRegion(world,rx,rz);
+      if(!structure)continue;
+      const {x,z}=structure.chunk;
+      if(x<x0||x>=x1||z<z0||z>=z1||!(reveal.row(x>>5,z)&(1<<(x&31))))continue;
+      const px=left+(x+.5)*step,py=top+(z+.5)*step,r=Math.min(5,step*.32);
+      ctx.fillStyle="#f4c36a";ctx.strokeStyle="#392c1d";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(px,py-r);ctx.lineTo(px+r,py);ctx.lineTo(px,py+r);ctx.lineTo(px-r,py);ctx.closePath();ctx.fill();ctx.stroke();
+    }
+  }
   ctx.strokeStyle = "#e9d689";
   ctx.lineWidth = 2;
   ctx.strokeRect(left + selected.x * step + 1, top + selected.z * step + 1, step - 2, step - 2);

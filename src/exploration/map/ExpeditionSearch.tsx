@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { twilightStructureAt } from "../world/twilight-structures";
 import { lootDungeonAt, netherFortressAt } from "../world/structures";
 import { meteoriteAt, meteoriteChest, meteoriteStone, meteoriteSupplies } from "../world/meteorites";
 import { chunkAnimals } from "../animals/animals";
@@ -55,6 +56,8 @@ function matchingResources(world: Expedition, chunk: Chunk, query: SearchQuery, 
     const meteorite = meteoriteAt(world, chunk);
     const fortress = netherFortressAt(world, chunk);
     const found = fortress ? [fortress] : dungeon ? [{ id: dungeon.id, name: dungeon.name, remaining: dungeon.instances }] : [];
+    const twilight=twilightStructureAt(world,chunk);
+    if(twilight) found.push(twilight);
     if (meteorite) {
       const stocks = Array.from({ length: meteorite.instances }, (_, instance) =>
         meteoriteSupplies(meteorite.stoneCount, world.chunks[chunkKey(chunk)], instance));

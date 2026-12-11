@@ -1,4 +1,4 @@
-import { dimensionOf, switchDimension, type Dimension } from "./world/world";
+import { DIMENSIONS, dimensionOf, dimensionNames, dimensionUnlocked, switchDimension, type Dimension } from "./world/world";
 import { stopManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { performanceScene } from "../performance/PerformanceMonitor";
 import { ExploreMenuButton, GameMenu } from "../app/shell/GameMenu";
@@ -33,6 +33,7 @@ import type { BoardNode } from "../factory/board/node-types";
 import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../saves/store";
 import { chunkOres, compareOreStock } from "./world/overworld-ores";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
+import { twilightStructureAt } from "./world/twilight-structures";
 import { lootDungeonAt, netherFortressAt } from "./world/structures";
 import { dungeonResultKey, dungeonReward, dungeonRewardsKey } from "./world/dungeon-rewards";
 import { sortStorageSlots, type Inventory, type Stack } from "../inventory/model";
@@ -126,6 +127,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     setSelected(next.position);
     setMapFocus(undefined);
     setPanel(undefined);
+    setRewardChest(undefined);
     setMessage("");
     setDimensionMenu(false);
     setWorldRevision((revision) => revision + 1);
@@ -203,13 +205,14 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     const bag = getInventory();
     const previous = bag.expedition;
     const current = previous?.worldgenVersion ? previous :
-      { ...newExpedition(randomSeed()), gear: previous?.gear ?? {}, netherUnlocked: previous?.netherUnlocked };
+      { ...newExpedition(randomSeed()), gear: previous?.gear ?? {}, netherUnlocked: previous?.netherUnlocked, twilightUnlocked: previous?.twilightUnlocked };
     if (current !== previous) stop();
     setInventory((latest) => latest.expedition === current && !latest.exploration ? latest :
       { ...latest, exploration: undefined, expedition: current });
     setSelected(current.position);
     setMapFocus(undefined);
     setPanel(undefined);
+    setRewardChest(undefined);
     setMessage("");
     setDimensionMenu(false);
     setOpen(true);
@@ -231,7 +234,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     const previous = getInventory().expedition;
     updateBackgroundFactories((plan) => pruneBoundVeins(plan.board, fresh.miningId, previous));
     setInventory((bag) => ({ ...bag, exploration: undefined,
-      expedition: { ...fresh, dimension: bag.expedition?.dimension, netherUnlocked: bag.expedition?.netherUnlocked, inactiveDimensions: bag.expedition?.inactiveDimensions, gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
+      expedition: { ...fresh, dimension: bag.expedition?.dimension, netherUnlocked: bag.expedition?.netherUnlocked, twilightUnlocked: bag.expedition?.twilightUnlocked, inactiveDimensions: bag.expedition?.inactiveDimensions, gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
     setSelected(origin);
     setMapFocus(undefined);
     setWorldRevision((revision) => revision + 1);
@@ -494,6 +497,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const knowsSelected = world && (world.mapLit || isChunkRevealed(world, selected));
   const here = world && chunkDistance(world.position, selected) === 0;
   const biome = world && knowsSelected ? chunkBiome(world, selected) : undefined;
+  const twilightStructure = open && world && visited && detailTab === "structures" ? twilightStructureAt(world,selected) : undefined;
   const fortress = open && world && visited && detailTab === "structures" ? netherFortressAt(world, selected) : undefined;
   const dungeon = open && world && visited && detailTab === "structures" ? lootDungeonAt(world, selected) : undefined;
   const dungeonState = world?.chunks[chunkKey(selected)];
@@ -682,15 +686,15 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
             dimensionControl={<div className="expedition-dimension">
               <button type="button" aria-expanded={dimensionMenu} onClick={() => {
                 setDimensionMenu(!dimensionMenu); setDimensionSearch("");
-              }}>{dimensionOf(world) === "nether" ? "下界" : "主世界"} ▾</button>
+              }}>{dimensionNames[dimensionOf(world)]} ▾</button>
               {dimensionMenu && <div className="expedition-dimension-menu">
                 <input aria-label="搜索维度" placeholder="搜索维度" value={dimensionSearch}
                   onChange={(event) => setDimensionSearch(event.target.value)} />
-                {([["overworld", "主世界"], ["nether", "下界"]] as const).filter(([key, name]) =>
+                {DIMENSIONS.map(key=>[key,dimensionNames[key]] as const).filter(([key, name]) =>
                   (key + name + (key === "nether" ? "下届" : "")).includes(dimensionSearch.trim().toLowerCase())).map(([key, name]) =>
-                  <button key={key} type="button" disabled={key === "nether" && !world.netherUnlocked}
+                  <button key={key} type="button" disabled={!dimensionUnlocked(world, key)}
                     aria-pressed={dimensionOf(world) === key} onClick={() => changeDimension(key)}>
-                    {name}{key === "nether" && !world.netherUnlocked ? " · 未解锁" : ""}
+                    {name}{!dimensionUnlocked(world, key) ? " · 未解锁" : ""}
                   </button>)}
               </div>}
             </div>}
@@ -824,7 +828,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                     </Fragment>;
                   })}
                   {fortress && <h3>{fortress.name}</h3>}
-                  {!dungeon && !meteorite && !fortress && <p>未发现结构。</p>}
+                  {twilightStructure && <><h3>{twilightStructure.name} ×{twilightStructure.remaining}</h3><p>已发现结构 · 挑战与战利品将在后续阶段开放。</p></>}
+                  {!dungeon && !meteorite && !fortress && !twilightStructure && <p>未发现结构。</p>}
                   </>
                 ) : <>
                   <h3>常见方块</h3>
