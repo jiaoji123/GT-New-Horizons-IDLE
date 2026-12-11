@@ -353,7 +353,9 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
       (data.nonRecipePaused && !(active && itemId.startsWith("gregtech:")))) return;
   const recipes = active ? [active.recipe] : lookup(itemId, state, data.virtualCircuit);
   if (!recipes?.length) return;
-  let chosen: { runtime: MachineRecipeState; allocations: Allocation[] } | undefined;
+  type Candidate = { runtime: MachineRecipeState; allocations: Allocation[]; firstSlot: number;
+    circuit: boolean; specificity: number };
+  const candidates: Candidate[] = [];
   for (const recipe of recipes) {
     if (recipe.metadata?.automaticIncomplete || !active && !spatialRecipeFits(data, recipe)) continue;
     if (!active && (!recipeFitsMachine(recipe, itemId) || !recipe.inputs.some((slot) => slot.consumed !== false))) continue;
@@ -362,42 +364,57 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
     if (!first) continue;
     const candidate = loadAllocations(state, runtime, first);
     if (!active && !eligible(candidate)) continue;
-    if (chosen && chosen.runtime.recipe.id !== recipe.id) return;
-    chosen = { runtime, allocations: first };
+    const inputs = machinePorts(runtime.recipe.inputs);
+    const consumed = inputs.filter((slot) => slot.consumed !== false && !isSteamFuelSlot(runtime.recipe, slot));
+    const keys = new Set(consumed.map(machineSlotKey));
+    let firstSlot = Infinity;
+    for (const entry of first) if (keys.has(entry.key)) firstSlot = Math.min(firstSlot, entry.source);
+    candidates.push({ runtime, allocations: first, firstSlot,
+      circuit: inputs.some((slot) => suppliesVirtualCircuit(runtime.virtualCircuit, slot)),
+      specificity: consumed.length });
   }
-  if (chosen && !active && recipes.some((recipe) =>
-    recipe.id !== chosen!.runtime.recipe.id && extendsIngredients(chosen!.runtime.recipe, recipe) &&
-    (recipe.metadata?.automaticIncomplete || !allocate(state, automaticCandidate(recipe, itemId, data.virtualCircuit), false, 1)))) return;
-  if (!chosen) return;
-  const { runtime } = chosen;
-  if (!active) {
-    const [, , , itemSlots, fluidSlots] = automaticLayout(data);
-    const outputs = [...Object.values(state.outputs).filter((slot) => slot.count > 0).map((slot) => slot.resource),
-      ...machinePorts(runtime.recipe.outputs)];
-    const occupied = (kind: Kind) => new Set(outputs.filter((slot) => slot.kind === kind).map(automaticOutputKey)).size;
-    if (occupied("item") > itemSlots || occupied("fluid") > fluidSlots) return;
-  }
-  const worstCaseOutputs = automaticOutputRequirements(runtime,data);
-  let room = active?.processing?.batches ?? Math.max(1, Math.floor(parallel(runtime)));
-  for (const [key, { amount, capacity: limit }] of worstCaseOutputs)
-    room = Math.min(room, Math.floor((limit - (state.outputs[key]?.count ?? 0)) / amount));
-  if (!active && room < 1) return;
-  let allocations = chosen.allocations;
-  if (!active) {
-    let low = 2;
-    while (low <= room) {
-      const count = Math.floor((low + room) / 2);
-      const next = allocate(state, runtime, false, count);
-      if (next) {
-        allocations = next;
-        low = count + 1;
-      } else room = count - 1;
+  if (!candidates.length) return;
+  // Independent input stacks may both match valid recipes. Prefer the earliest
+  // consumed input slot; for the same slot prefer the configured circuit and
+  // the more specific multi-input recipe. Stable sort preserves catalog order.
+  candidates.sort((a, b) => (a.firstSlot === b.firstSlot ? 0 : a.firstSlot - b.firstSlot) ||
+    Number(b.circuit) - Number(a.circuit) || b.specificity - a.specificity);
+  const [, , , itemSlots, fluidSlots] = active ? [0, 0, 0, 0, 0] : automaticLayout(data);
+  for (const chosen of candidates) {
+    const { runtime } = chosen;
+    // Keep the existing protection against prematurely consuming material for
+    // a genuinely larger incomplete recipe, but do not block unrelated stacks.
+    if (!active && recipes.some((recipe) =>
+      recipe.id !== runtime.recipe.id && extendsIngredients(runtime.recipe, recipe) &&
+      (recipe.metadata?.automaticIncomplete || !allocate(state, automaticCandidate(recipe, itemId, data.virtualCircuit), false, 1)))) continue;
+    if (!active) {
+      const outputs = [...Object.values(state.outputs).filter((slot) => slot.count > 0).map((slot) => slot.resource),
+        ...machinePorts(runtime.recipe.outputs)];
+      const occupied = (kind: Kind) => new Set(outputs.filter((slot) => slot.kind === kind).map(automaticOutputKey)).size;
+      if (occupied("item") > itemSlots || occupied("fluid") > fluidSlots) continue;
     }
+    const worstCaseOutputs = automaticOutputRequirements(runtime,data);
+    let room = active?.processing?.batches ?? Math.max(1, Math.floor(parallel(runtime)));
+    for (const [key, { amount, capacity: limit }] of worstCaseOutputs)
+      room = Math.min(room, Math.floor((limit - (state.outputs[key]?.count ?? 0)) / amount));
+    if (!active && room < 1) continue;
+    let allocations = chosen.allocations;
+    if (!active) {
+      let low = 2;
+      while (low <= room) {
+        const count = Math.floor((low + room) / 2);
+        const next = allocate(state, runtime, false, count);
+        if (next) {
+          allocations = next;
+          low = count + 1;
+        } else room = count - 1;
+      }
+    }
+    const canFinish = (batch: MachineRecipeState) =>
+      [...worstCaseOutputs].every(([key, output]) =>
+        (state.outputs[key]?.count ?? 0) + output.amount * (batch.processing?.batches ?? 1) <= output.capacity);
+    return { state, allocations, canFinish, data: { ...data, machineRecipe: loadAllocations(state, runtime, allocations) } };
   }
-  const canFinish = (batch: MachineRecipeState) =>
-    [...worstCaseOutputs].every(([key, output]) =>
-      (state.outputs[key]?.count ?? 0) + output.amount * (batch.processing?.batches ?? 1) <= output.capacity);
-  return { state, allocations, canFinish, data: { ...data, machineRecipe: loadAllocations(state, runtime, allocations) } };
 }
 
 function extendsIngredients(base: Recipe, other: Recipe) {
