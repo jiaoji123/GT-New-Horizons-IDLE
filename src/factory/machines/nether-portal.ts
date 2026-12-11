@@ -8,6 +8,15 @@ export const portalMaterials = [
   { id: "minecraft:flint_and_steel", name: "打火石", count: 1 },
 ] as const;
 
+/** Older normalized saves dropped netherPortal but retained machineItemId and
+ * actual construction payments. Obsidian machine cards are exclusively portals.
+ * The permanent world unlock is not evidence that this individual card was built. */
+export function restoreNetherPortal(node: MachineNode): MachineNode {
+  if (node.data.machineItemId !== NETHER_PORTAL_ITEM || node.data.netherPortal !== undefined) return node;
+  const built = portalMaterials.every(({ id, count }) => (node.data.paidParts?.[id] ?? 0) >= count);
+  return { ...node, data: { ...node.data, netherPortal: built ? "built" : "pending" } };
+}
+
 export function buildNetherPortal(node: MachineNode, inventory: Inventory) {
   if (node.data.netherPortal !== "pending") return "下界传送门已成型";
   const slots = inventory.slots.slice();

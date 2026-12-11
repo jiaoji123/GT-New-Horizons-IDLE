@@ -1,3 +1,4 @@
+import { NETHER_PORTAL_ITEM, restoreNetherPortal } from "../machines/nether-portal";
 import { validAnnotation, validColorTag } from "./annotations/annotation-save";
 import { boardId, groupMinimum, groupParents, isGroup } from "./groups/group-model";
 import { validVirtualCircuit } from "../machines/virtual-circuit";
@@ -140,6 +141,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
     if (!migrated) return null;
     const now = Date.now();
     value = { ...migrated, nodes: migrated.nodes.flatMap<BoardNode>((node) => {
+      if (node.type === "machine" && node.data?.machineItemId === NETHER_PORTAL_ITEM) node = restoreNetherPortal(node);
       if (node.type === "machine" && node.data?.spatialBuild) node = migrateBrickSpatialLayout(node);
       if (node.type === "machine" && node.data?.automatic) {
         const { locked: _locked, ...automatic } = node.data.automatic as typeof node.data.automatic & { locked?: unknown };
@@ -279,7 +281,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
               (n.data.stationWiresHidden === undefined || (isCraftingStation(n.data.machineItemId) && typeof n.data.stationWiresHidden === "boolean")) &&
               (n.data.rcTank === undefined || validRcTank(n.data.rcTank, n.data.machineItemId)) &&
-              (n.data.netherPortal === undefined || (n.data.machineItemId === "minecraft:obsidian" && ["pending", "built"].includes(n.data.netherPortal))) &&
+              (n.data.netherPortal === undefined || (n.data.machineItemId === NETHER_PORTAL_ITEM && ["pending", "built"].includes(n.data.netherPortal))) &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&
               (n.data.vendingSlots === undefined || (n.data.machineItemId === VENDING_ITEM && validVendingSlots(n.data.vendingSlots))) &&

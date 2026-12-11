@@ -132,6 +132,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
               paidDevices: node.data.paidDevices,
               paidParts: node.data.paidParts,
               rcTank: node.data.rcTank,
+              netherPortal: node.data.netherPortal,
               aePatterns: node.data.aePatterns,
               furnace: node.data.furnace,
               smeltery: node.data.smeltery && { ...node.data.smeltery, drains: undefined },
