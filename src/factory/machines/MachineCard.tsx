@@ -30,9 +30,10 @@ import { SourceSettings } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
 import { tunedMachineItem, type MachineTuning } from "../energy/machine-tuning";
+import { RecipePriorityInput } from "./RecipePriorityInput";
 import { editMachineRecipes } from "./edit-machine-recipes";
 import { activateImportedStack } from "./imported-stack";
-import { machineSection, moveSharedRecipe, patchMachineSection, sharedRecipeOrder, sharedSlot, type SharedRecipes } from "./shared-recipes";
+import { machineSection, moveSharedRecipe, patchMachineSection, setSharedRecipePriority, sharedRecipeOrder, sharedSlot, type SharedRecipes } from "./shared-recipes";
 import { BlueprintPorts } from "./BlueprintPorts";
 import { useDebugMode } from "../board/debug-mode";
 import { submitImportedDevice } from "../../saves/community-import";
@@ -438,7 +439,7 @@ const ProductionCard = memo(function ProductionCard({
       }
       return;
     }
-    if (target.closest("button, input, select, .cc-row")) return;
+    if (target.closest("button, input, select, .cc-row, .machine-shared-priority")) return;
     if (!held || node?.type !== "machine" || !profile || !isPatternMachine(node)) return;
     const itemId = node.data.machineItemId ?? DEFAULT_MACHINE_ITEM;
     const installingInterface = held.resource.id === ME_INTERFACE_ID;
@@ -836,6 +837,15 @@ const ProductionCard = memo(function ProductionCard({
     const next = moveSharedRecipe(current, section, direction);
     if (next) updateNodeData(id, { sharedRecipes: next });
   };
+  const changePriority = (section: number, priority: number, expectedRecipe: string) => {
+    if (guest) {
+      guest({ type: "shared-recipe-priority", id, section, priority, expectedRecipe });
+      return;
+    }
+    const current = getNode(id);
+    const next = current && setSharedRecipePriority(current.data, section, priority, expectedRecipe);
+    if (next && next !== current?.data) updateNodeData(id, next);
+  };
   const emptyAutoSlot = (side: "input" | "output") => (
     <div className="cc-row machine-recipe-picker nodrag" data-side={side} data-port=""
       onPointerDown={side === "input" ? (event) => {
@@ -1171,10 +1181,12 @@ const ProductionCard = memo(function ProductionCard({
                 : timedStatus(steamRuntime(state, steamStored(data)), data.liquidAirHatch);
             return (
               <section key={section} className="machine-shared-section" onContextMenuCapture={event => {
-                if (heldInventoryItem() || (event.target as HTMLElement).closest(".virtual-circuit-slot, .resource-slot-handle, .machine-shared-controls")) return;
+                if (heldInventoryItem() || (event.target as HTMLElement).closest(".virtual-circuit-slot, .resource-slot-handle, .machine-shared-controls, .machine-shared-priority")) return;
                 event.preventDefault(); event.stopPropagation();
                 openRecipeSectionActions(id, section, event.clientX, event.clientY);
               }}>
+                <RecipePriorityInput key={state.recipe.id} value={state.priority ?? 0}
+                  onCommit={priority => changePriority(section, priority, state.recipe.id)} />
                 <div className="machine-shared-heading">
                   {supportsVirtualCircuit(data.machineItemId, state.recipe) && <span className="machine-shared-circuit">
                     <VirtualCircuitSlot value={circuit} />

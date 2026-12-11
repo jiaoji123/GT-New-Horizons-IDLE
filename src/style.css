@@ -459,6 +459,40 @@ input:focus-visible {
   padding: 2px 3px;
   min-width: 0;
 }
+/* Compact editable priority tile above the input rail; same palette/inset rule as the card. */
+.machine-shared-priority {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  height: 20px;
+  min-width: 0;
+  padding: 0 4px;
+  gap: 4px;
+  color: var(--cc-muted);
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+.machine-shared-priority > input {
+  box-sizing: border-box;
+  width: 49px;
+  height: 16px;
+  padding: 0 3px;
+  margin: 0;
+  border: 1px solid var(--cc-edge);
+  border-radius: 0;
+  background: #15171c;
+  box-shadow: inset 1px 1px #101215;
+  color: var(--cc-ink);
+  font: inherit;
+  text-align: center;
+  outline: none;
+}
+.machine-shared-priority > input:focus {
+  border-color: var(--cc-muted);
+}
 .machine-shared-section > .cc-rail[data-side="input"] { grid-area: 2 / 1; }
 .machine-shared-section > .cc-rail[data-side="output"] { grid-area: 2 / 3; }
 /* Original clean special card rule row, scoped to manual recipe sections. */

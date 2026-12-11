@@ -1,3 +1,5 @@
+多配方优先级：RecipePriorityInput 在每段输入栏左上方，默认0、整数、回车/失焦提交、Esc取消；shared-recipes 按数值降序、同值视觉顺序调度空闲机器，保留正在加工批次，缺条件跳过；MachineRecipeState.priority 可选字段随区域移动/保存，替换保留、旧档0；LAN主机同样校验。未改变连线或实际机器数；源码及差异检查，游戏待手验。
+
 多配方样式：按原项目 clean/special/special.css 规则行复用20px电路、16px裸按钮、10px实心三角与对称叉号遮罩、6px项间距及叉号额外2px，整个控制组右对齐且垂直居中。未改行为或存档，待手验。
 
 手动多配方：BoardContextMenu/RecipeBrowser 使用机器及最高电压固定筛选，edit-machine-recipes 统一添加/替换/移除、AUTO切换和缓存/管道5分钟掉落，段右键及上下顺序、独立电路/端口/进度；shared-recipes 以实际堆叠份数和显示顺序分配运行槽，保存可选 reservedCopies，电力/蒸汽共用，前后台及LAN同一算法。专用燃料熔炉/高炉、AE接口、物理共用仓室、发电不开放此入口。运行中待完成批次后替换/删除。源码及差异检查，游戏待手验；见 docs/通用游戏规则.md。

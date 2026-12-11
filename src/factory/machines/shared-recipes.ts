@@ -1,5 +1,5 @@
 import type { MachineNode } from "./MachineCard";
-import { isMachineRecipeState, type MachineRecipeState } from "./machine-recipes";
+import { isMachineRecipeState, validRecipePriority, type MachineRecipeState } from "./machine-recipes";
 
 type MachineData = MachineNode["data"];
 export type SharedRecipes = { extra: MachineRecipeState[]; next: number; order?: number[] };
@@ -52,8 +52,16 @@ export function patchMachineSection(data: MachineData, index: number, state: Mac
   };
 }
 
+export function setSharedRecipePriority(data: MachineData, section: number, priority: number, expectedRecipe?: string) {
+  if (!data.sharedRecipes || data.automatic || !Number.isInteger(section) || section < 0 || !validRecipePriority(priority)) return;
+  const state = section ? data.sharedRecipes.extra[section - 1] : data.machineRecipe;
+  if (!state || (expectedRecipe !== undefined && state.recipe.id !== expectedRecipe)) return;
+  if ((state.priority ?? 0) === priority) return data;
+  return patchMachineSection(data, section, { ...state, priority: priority || undefined });
+}
+
 // Each active section reserves physical copies for the entire tick. Existing
-// work goes first; free copies are assigned in visual order, without borrowing
+// work goes first; free copies are assigned by priority, then visual order, without borrowing
 // time from a completed section during the same tick.
 export function advanceSharedRecipe<T extends { runtime: MachineRecipeState | undefined }>(
   data: MachineData,
@@ -71,7 +79,12 @@ export function advanceSharedRecipe<T extends { runtime: MachineRecipeState | un
   const active = order.filter(index => !!states[index].processing);
   const occupied = (state: MachineRecipeState) => Math.min(total, Math.max(1, state.processing?.reservedCopies ?? usedCopies(state)));
   let free = Math.max(0, total - active.reduce((sum, index) => sum + occupied(states[index]), 0));
-  for (const index of [...active, ...order.filter(index => !states[index].processing)]) {
+  // Stable sort preserves the visible top-to-bottom order for equal priorities.
+  // The run callback checks actual materials, output space, power and other
+  // requirements; an ineligible priority section does not reserve free copies.
+  const idle = order.filter(index => !states[index].processing)
+    .sort((a, b) => (states[b].priority ?? 0) - (states[a].priority ?? 0));
+  for (const index of [...active, ...idle]) {
     const state = states[index];
     const running = !!state.processing;
     const copies = running ? occupied(state) : free;

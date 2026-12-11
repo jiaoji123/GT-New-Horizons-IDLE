@@ -34,7 +34,7 @@ import { installWireTransport, refundRemovedWirePipes, validWirePower, rcTankRec
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
 import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
 import { editMachineRecipes } from "../factory/machines/edit-machine-recipes";
-import { machineSection, moveSharedRecipe, patchMachineSection } from "../factory/machines/shared-recipes";
+import { machineSection, moveSharedRecipe, patchMachineSection, setSharedRecipePriority } from "../factory/machines/shared-recipes";
 import { validChestRouting } from "../factory/containers/chests/chest-routing";
 import { furnaceDrawerResource, AUTO_FURNACE_INPUT, transferFurnaceInput } from "../factory/machines/furnace/furnace-auto";
 import { withdrawHarvest } from "../factory/wires/harvest-output";
@@ -551,6 +551,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (typeof result === "string") throw new Error(result);
       return { ...replace(result.node), edges: result.edges,
         nodes: [...board.nodes.map(entry => entry.id === node.id ? result.node : entry), ...result.drops] };
+    }
+    case "shared-recipe-priority": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || node.data.awaitingDevice || node.data.pendingConstruction ||
+          typeof command.expectedRecipe !== "string") break;
+      const data = setSharedRecipePriority(node.data, command.section, command.priority, command.expectedRecipe);
+      if (!data) break;
+      return replace({ ...node, data });
     }
     case "shared-recipe-move": {
       const node = find(command.id);
