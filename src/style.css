@@ -483,21 +483,26 @@ input:focus-visible {
   line-height: 14px;
 }
 .machine-shared-priority > input {
+  appearance: none;
   box-sizing: border-box;
   width: 25px;
   height: 16px;
-  padding: 0 1px;
+  padding: 0;
   margin: 0;
   border: 1px solid var(--cc-edge);
   border-radius: 0;
   background: #15171c;
-  box-shadow: inset 1px 1px #101215;
+  box-shadow: inset 0 1px #101215;
   color: var(--cc-ink);
   font: inherit;
   line-height: 14px;
   align-self: center;
   flex: none;
   text-align: center;
+  text-indent: 0;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
   outline: none;
 }
 .machine-shared-priority > input:focus {
