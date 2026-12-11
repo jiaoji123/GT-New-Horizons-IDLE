@@ -7,7 +7,7 @@ import { useContext, useRef, useState } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
-import { getInventory, setInventory, useInventory } from "../../inventory/store";
+import { getInventory, setInventory, useInventorySlots } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
 import { OPEN_SPATIAL_CONSTRUCTION, structureCells, supportsSpatialBuild } from "./construction/spatial";
@@ -27,7 +27,7 @@ import "./construction/construction.css";
 export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>) {
   const guest = useContext(LanGuestActions);
   const { getNode, updateNode } = useReactFlow<BoardNode>();
-  const { inventory } = useInventory();
+  const slots = useInventorySlots();
   const [message, setMessage] = useState("");
   const [choices, setChoices] = useState<Record<string, string>>({});
   const submitted = useRef(false);
@@ -50,7 +50,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const canSubmit = (debug && !!rows?.length) || rows?.some(
     ({ part }) =>
       submittedPartCount(data.pendingConstruction, part.id) < part.count &&
-      constructionStock(inventory, part.id) > 0,
+      constructionStock({slots}, part.id) > 0,
   );
   const picture = useMachinePicture(data.machineItemId);
   const picturePath = data.machineItemId === WATER_TANK_WALL_ITEM ? WATER_TANK_ART : picture?.iconPath;
@@ -121,7 +121,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
                 <ConstructionPartRow
                   key={key}
                   {...part}
-                  owned={constructionStock(inventory, part.id)}
+                  owned={constructionStock({slots}, part.id)}
                   remaining={part.count - submittedPartCount(data.pendingConstruction, part.id)}
                   onSelect={(id) => setChoices((previous) => ({ ...previous, [key]: id }))}
                 />

@@ -1,6 +1,6 @@
 import { withdrawHarvest } from "../../wires/harvest-output";
 import { LanGuestActions } from "../../../lan/guest-actions";
-import { getInventory, heldInventoryItem, setInventory, useInventory } from "../../../inventory/store";
+import { getInventory, heldInventoryItem, setInventory, useHeldResource } from "../../../inventory/store";
 import { miningDevice, miningSpeed } from "./mining-devices";
 import { PortHandle } from "../../wires/PortHandle";
 import { ChromeMenu, type ChromeAnchor } from "../../../items/chrome/ChromeMenu";
@@ -34,7 +34,7 @@ const outputHandlers: LookupHandlers = {
 };
 export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps<VeinNode>) {
   const { setNodes, getNode, updateNodeData } = useReactFlow<BoardNode>();
-  const { inventory } = useInventory();
+  const heldResource = useHeldResource();
   const connections = useNodeConnections({ handleType: "source" });
   const guest = useContext(LanGuestActions);
   const [settings, setSettings] = useState<MenuAnchor>();
@@ -46,7 +46,7 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
   const [upgradeMessage, setUpgradeMessage] = useState("");
   const installedAt = useRef(0);
   const device = miningDevice(data.vein.miner?.resource);
-  const heldDevice = miningDevice(inventory.held?.resource);
+  const heldDevice = miningDevice(heldResource);
   const installMiner = (event: PointerEvent) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest(".vein-miner-switch")) return;
     const held = heldInventoryItem();

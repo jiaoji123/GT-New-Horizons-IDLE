@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 阶段2第二轮：inventory/store 与资源/建造/背包卡缩小库存订阅，InventoryPanel 按帧合并有效指针，Board/OverviewRail/ProductionDiagnosticsMenu 稳定快照按需采样、定位引用及高亮依赖；routes 跳过纯相机几何扫描，WireVisibility 无线时停止相机订阅。无生产/存档变化；更新性能台账及交接。仅源码核对与差异检查，未运行测试/类型检查/浏览器；待手验背包、建造、概览与连线。提交见本条所在版本。
+
 - 导出 20261211 Windows x64 本地便携包（代码 8b43011）：校验 1120 项数据，构建前后端并压缩 2063 个文件，ZIP CRC 与 SHA-256 完成，确认蓄水器图片入包；无代码或存档变更，启动待手验。产物位于 portable，Git 忽略，不推送。提交见本条所在版本。
 
 - 画布性能第二轮：presentation-selectors/Board 拆分成员、几何、端口与AE路由依赖及稳定卡面引用；group-view/world-nodes 按组订阅；MachineCard 缓存旧能源端口；transport 发布运行增量并保留同期位置/选择。动态端口仍保守按 data 更新验证；无模拟频率、配方、电力或存档格式变化。更新性能路线状态与交接；仅源码核对、差异检查，未做测试/类型检查/浏览器，待手验群组、共享仓、AE、拖卡及报告；第三轮缓存实际拓扑和匹配数据。提交见本条所在版本。

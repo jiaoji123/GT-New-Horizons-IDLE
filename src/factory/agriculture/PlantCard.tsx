@@ -13,7 +13,7 @@ import type { BoardNode } from "../board/node-types";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
 import { loadItemResource } from "../machines/useMachinePicture";
-import { getInventory, heldInventoryItem, setInventory, useInventory } from "../../inventory/store";
+import { getInventory, heldInventoryItem, setInventory, useHeldResource } from "../../inventory/store";
 import { ResourceArt } from "../../items/ResourceArt";
 import { chromeAnchorOf, ChromeMenu, type ChromeAnchor } from "../../items/chrome/ChromeMenu";
 import { ModPick } from "../../items/chrome/ModPick";
@@ -55,7 +55,7 @@ export const PlantCard = memo(function PlantCard(props: NodeProps<PlantNode>) {
 
 const HarvestPlantCard = memo(function HarvestPlantCard({ id, data, selected }: NodeProps<PlantNode>) {
   const { setNodes, getNode, updateNodeData } = useReactFlow<BoardNode>();
-  const { inventory } = useInventory();
+  const heldResource = useHeldResource();
   const guest = useContext(LanGuestActions);
   const [message, setMessage] = useState("");
   const [menuAnchor, setMenuAnchor] = useState<ChromeAnchor>();
@@ -64,7 +64,7 @@ const HarvestPlantCard = memo(function HarvestPlantCard({ id, data, selected }: 
   const definition = plantDefinition(data.plant.plantId);
   const dimension = definition.dimension;
   const device = harvestDevice(data.plant.harvester?.resource);
-  const heldDevice = harvestDevice(inventory.held?.resource);
+  const heldDevice = harvestDevice(heldResource);
 
   const [pictures, setPictures] = useState<Record<string, IndexedResource>>({});
   // Every plant's sapling is loaded up front: the tree menu draws all of them, not only the current one.

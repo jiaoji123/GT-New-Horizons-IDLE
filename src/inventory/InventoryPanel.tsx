@@ -1,6 +1,6 @@
 import { readResourceDrag, resourceDropEvent, type ResourceDrop } from "../items/resource-drag";
 import { inventoryTipLines } from "./stack-tip";
-import { memo, useContext, useEffect, useRef, useState, type DragEvent } from "react";
+import { memo, useCallback, useContext, useEffect, useRef, useState, type DragEvent } from "react";
 import { LanGuestActions } from "../lan/guest-actions";
 import { createPortal } from "react-dom";
 import { useStackDisplay } from "./useStackDisplay";
@@ -13,7 +13,7 @@ import { getUiScale } from "../original/ui-scale";
 import { clickSlot, clickTrash, sameItem, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
 import { StorageSortIcon } from "./StorageSortIcon";
 import { useInventoryPosition } from "./useInventoryPosition";
-import { getInventory, useInventory, setInventory } from "./store";
+import { getInventory, useInventoryBagView, setInventory } from "./store";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { debugCropSeed } from "../factory/agriculture/breeding/core";
 import { OreFinderDialog } from "../exploration/OreFinderDialog";
@@ -36,20 +36,32 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const [showHotbar, setShowHotbar] = useState(hotbarVisible);
   const [selectedHotbar, setSelectedHotbar] = useState(hotbarSelection);
   const placement = useInventoryPosition(open, targetDocument);
-  const { inventory, saveError } = useInventory();
+  const { inventory, saveError } = useInventoryBagView();
   const displayResource = useStackDisplay([
     ...(open ? [...inventory.slots, inventory.trash] : !embedded && showHotbar ? inventory.slots.slice(HOTBAR_START) : []),
     inventory.held,
   ]);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const pointerFrame=useRef<number|undefined>(undefined);
+  const nextPointer=useRef(pointer);
+  const schedulePointer=useCallback((point:{x:number;y:number})=>{
+    nextPointer.current=point;
+    if(pointerFrame.current!==undefined)return;
+    pointerFrame.current=targetWindow.requestAnimationFrame(()=>{
+      pointerFrame.current=undefined;
+      const next=nextPointer.current;
+      setPointer(previous=>previous.x===next.x&&previous.y===next.y?previous:next);
+    });
+  },[targetWindow]);
+  useEffect(()=>()=>{if(pointerFrame.current!==undefined)targetWindow.cancelAnimationFrame(pointerFrame.current);pointerFrame.current=undefined;},[targetWindow]);
   useEffect(() => {
     const update = (event: Event) => {
       const point = (event as CustomEvent<{ x: number; y: number }>).detail;
-      if (Number.isFinite(point?.x) && Number.isFinite(point?.y)) setPointer(point);
+      if ((getInventory().held || hoverRef.current!==null) && Number.isFinite(point?.x) && Number.isFinite(point?.y)) schedulePointer(point);
     };
     targetWindow.addEventListener("fzgtnh-base:inventory-pointer", update);
     return () => targetWindow.removeEventListener("fzgtnh-base:inventory-pointer", update);
-  }, []);
+  }, [targetWindow,schedulePointer]);
   const [hover, setHover] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [ghost, setGhost] = useState<{ stack: Stack; x: number; y: number } | null>(null);
@@ -211,7 +223,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     };
     const move = (event: PointerEvent) => {
       if (placement.dragInProgress.current) return;
-      setPointer({ x: event.clientX, y: event.clientY });
+      if (getInventory().held || hoverRef.current!==null) schedulePointer({ x: event.clientX, y: event.clientY });
       const pending = pendingDrag.current;
       if (!pending) return;
       if (!pending.moved) {
@@ -245,7 +257,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       targetWindow.removeEventListener("pointercancel", cancel);
       targetWindow.removeEventListener("blur", cancel);
     };
-  }, [open, !!inventory.held, browser.open, guest, targetWindow, targetDocument, onEquip]);
+  }, [open, !!inventory.held, browser.open, guest, targetWindow, targetDocument, onEquip, schedulePointer]);
   const applyResourceDrop = (payload: ResourceDrop | undefined, index: number) => {
     setHover(null);
     if (!payload) {
@@ -396,7 +408,8 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
                   if (event.button !== 0 && event.button !== 2) return;
                   event.preventDefault();
                   event.stopPropagation();
-                  setPointer({ x: event.clientX, y: event.clientY });
+                  nextPointer.current={x:event.clientX,y:event.clientY};
+                  setPointer(nextPointer.current);
                   if (event.shiftKey) {
                     if (onWarehouseShift && targetDocument.querySelector("[data-fzgtnh-warehouse]")) {
                       onWarehouseShift(index);

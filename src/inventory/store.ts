@@ -32,4 +32,25 @@ export function useHasHeldItem() {
   return useSyncExternalStore(subscribe, () => !!state.inventory.held);
 }
 
+// Read-only display slices: exploration/resource generation updates do not invalidate bag UI.
+export function useHeldResource() {
+  return useSyncExternalStore(subscribe,()=>state.inventory.held?.resource);
+}
+const EMPTY_SLOTS:Inventory["slots"]=[];
+export function useInventorySlots(enabled=true) {
+  return useSyncExternalStore(subscribe,()=>enabled?state.inventory.slots:EMPTY_SLOTS);
+}
+type BagView = Pick<Inventory,"slots"|"held"|"trash">;
+let bagView:{inventory:BagView;saveError:boolean}|undefined;
+function readBagView() {
+  const {slots,held,trash}=state.inventory;
+  if(!bagView||bagView.inventory.slots!==slots||bagView.inventory.held!==held||
+    bagView.inventory.trash!==trash||bagView.saveError!==state.saveError)
+    bagView={inventory:{slots,held,trash},saveError:state.saveError};
+  return bagView;
+}
+export function useInventoryBagView() {
+  return useSyncExternalStore(subscribe,readBagView);
+}
+
 export const getInventory = () => state.inventory;

@@ -2,7 +2,7 @@ import { sharedHatchLabels } from "./shared-hatches";
 import { lazy, Suspense, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow } from "@xyflow/react";
-import { getInventory, setInventory, useInventory } from "../../../inventory/store";
+import { getInventory, setInventory, useInventorySlots } from "../../../inventory/store";
 import { isEditableKeyboardTarget } from "../../../original/keyboard";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { BoardMembership, BoardNode } from "../../board/node-types";
@@ -64,7 +64,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
 }) {
   const guest = useContext(LanGuestActions);
   const { getNodes, getNode, setNodes } = useReactFlow<BoardNode>();
-  const { inventory } = useInventory();
+  const slots = useInventorySlots();
   const [layer, setLayer] = useState(-1);
   const [previewLevel, setLevel] = useState<number>();
   const [selected, setSelected] = useState("");
@@ -313,7 +313,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             })}
           </div>}
           {nano && pending && <ConstructionPartRow id={nanoCatalyst(state)} label="该等级所需纳米蜂群"
-            remaining={1} owned={constructionStock(inventory, nanoCatalyst(state))} locked onSelect={() => {}} />}
+            remaining={1} owned={constructionStock({slots}, nanoCatalyst(state))} locked onSelect={() => {}} />}
           {!!hatchCandidates.length && <details>
             <summary>可匹配的共用仓室位置（{hatchCandidates.length}）</summary>
             <small>已重合的标准仓室只计一次搭建材料。</small>
@@ -340,7 +340,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const remove = adjustable && targetFor(role, false);
               return <div className="spatial-part" key={item.id}>
                 <ConstructionPartRow id={id} label={label} options={item.options} locked={busy || conflict || pending && placedByRole.has(role)}
-                  remaining={required} owned={constructionStock(inventory, id)} total={matching.length}
+                  remaining={required} owned={constructionStock({slots}, id)} total={matching.length}
                   onSelect={(value) => {
                     if (role === 1 && coilOptions) {
                       setLevel(coilOptions.findIndex((option) => option.id === value) + 1);
@@ -353,7 +353,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                   </>}
                 </span>
                 {pending
-                  ? <button type="button" disabled={!required || conflict || busy || !constructionStock(inventory, id)}
+                  ? <button type="button" disabled={!required || conflict || busy || !constructionStock({slots}, id)}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
                   : <button type="button" disabled={!matching.length || id === installed || busy}
                     onClick={() => sharedCoil ? apply({ kind: "upgrade-shared-coils", itemId: id }) : replacePart(item, id)}>

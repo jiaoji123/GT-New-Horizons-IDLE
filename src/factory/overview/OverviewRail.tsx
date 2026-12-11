@@ -10,7 +10,7 @@ import { machineProfile } from "../machines/machine-recipes";
 import { tierChipColors } from "../../original/clean/tokens";
 import { matchesPinyinSearch } from "../../localization/pinyin-search";
 import { displayRate, powerText, useBoardDisplay } from "../board/display-settings";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { BoardNode } from "../board/node-types";
 import { loadResource, useMachinePicture } from "../machines/useMachinePicture";
 import { activeAssemblyDraws, productionEnergy, productionInputAmps } from "../energy/production-power";
@@ -144,13 +144,12 @@ function machinePower(node: BoardNode, active?: { eut: number }) {
  * in and hands out plus the cards that do it, a filter, and a fold to a named strip. A resource row walks the camera
  * to the card that makes or uses it; a machine row walks to that card.
  */
-export function OverviewRail(
+type OverviewSnapshot={nodes:readonly BoardNode[];worldNodes:readonly BoardNode[];edges:readonly Wire[]};
+export const OverviewRail=memo(function OverviewRail(
   props: {
     open: boolean;
     onToggle: () => void;
-    nodes: readonly BoardNode[];
-    worldNodes: readonly BoardNode[];
-    edges: readonly Wire[];
+    readSnapshot:()=>OverviewSnapshot;
     onLocate: (nodeId: string) => void;
     onTuneMachine?: TuneMachine;
     onHoverResource: (kind: "item" | "fluid", id: string) => void;
@@ -166,12 +165,12 @@ export function OverviewRail(
       return OVERVIEW_DEFAULT_WIDTH;
     }
   });
-  const saveWidth = (next: number) => {
+  const saveWidth = useCallback((next: number) => {
     setWidth(next);
     try {
       localStorage.setItem(OVERVIEW_WIDTH_KEY, String(next));
     } catch {}
-  };
+  },[]);
   if (!props.open)
     return (
       <div
@@ -191,15 +190,13 @@ export function OverviewRail(
       </div>
     );
   return <OpenRail {...props} width={width} setWidth={saveWidth} productionSampler={productionSampler} />;
-}
+});
 
 /** The open column. Its sums only run while it is open, so a folded rail can never slow or break a load. */
 function OpenRail({
   productionSampler,
   onToggle,
-  nodes,
-  worldNodes,
-  edges,
+  readSnapshot,
   onLocate,
   onTuneMachine,
   width,
@@ -210,9 +207,7 @@ function OpenRail({
 }: {
   open: boolean;
   onToggle: () => void;
-  nodes: readonly BoardNode[];
-  worldNodes: readonly BoardNode[];
-  edges: readonly Wire[];
+  readSnapshot:()=>OverviewSnapshot;
   onLocate: (nodeId: string) => void;
   onTuneMachine?: TuneMachine;
   width: number;
@@ -232,26 +227,22 @@ function OpenRail({
   const [meanDraw, setMeanDraw] = useState({ total: 0, byId: new Map<string, number>() });
   const rail = useRef<HTMLElement>(null);
   const lastLocated = useRef(new Map<string, string>());
-  const latestWorld = useRef(worldNodes);
-  latestWorld.current = worldNodes;
   const [filter, setFilter] = useState("");
   const [folded, setFolded] = useState<Record<string, boolean>>({});
   const [names, setNames] = useState<Record<string, string>>({});
-  const latest = useRef({ nodes, edges });
-  if (latest.current.nodes !== nodes || latest.current.edges !== edges) latest.current = { nodes, edges };
-  const [statistics, setStatistics] = useState(latest.current);
+  const [statistics, setStatistics] = useState(readSnapshot);
   useEffect(() => {
     const samples: Array<Map<string, number>> = [];
     const sampleProduction = productionSampler;
     const timer = window.setInterval(() => {
       const performanceStart = startPerformance();
-      const snapshot = latest.current;
+      const snapshot = readSnapshot();
       setStatistics(snapshot);
       const production = sampleProduction.sample(snapshot.nodes, performance.now());
       setActualFlows(production.realtime);
       setRecentFlows(production.recent);
       setProductionStatus(production.status);
-      const draws = activeAssemblyDraws(latestWorld.current);
+      const draws = activeAssemblyDraws(snapshot.worldNodes);
       const sample = new Map<string, number>();
       for (const node of snapshot.nodes) {
         const power = machinePowerCurrent(node, draws.get(node.id));
@@ -271,7 +262,7 @@ function OpenRail({
       finishPerformance("overview", performanceStart);
     }, 250);
     return () => window.clearInterval(timer);
-  }, [productionSampler]);
+  }, [productionSampler,readSnapshot]);
   const summary = useMemo(
     () => summarizePack(statistics.nodes, collectTrashSinks(statistics.nodes, statistics.edges), { useRunningRound: true }),
     [statistics.nodes, statistics.edges],
@@ -310,7 +301,7 @@ function OpenRail({
   const terms = filter.trim().toLocaleLowerCase();
   const shown = (text: string) => matchesPinyinSearch(text, terms);
 
-  const assemblyDraws = activeAssemblyDraws(worldNodes);
+  const assemblyDraws = activeAssemblyDraws(statistics.worldNodes);
   const resourceRows = (flows: PackFlow[]): Row[] =>
     flows
       .filter((flow) => shown(names[flowKeyOf(flow)] ?? flow.resourceId))
@@ -324,7 +315,7 @@ function OpenRail({
   const modeLabels = { theory: "理论", realtime: "实时", recent: "近期实际" };
   const modeNext = { theory: "realtime", realtime: "recent", recent: "theory" } as const;
   const resetProduction = () => {
-    productionSampler.reset(latest.current.nodes, performance.now());
+    productionSampler.reset(readSnapshot().nodes, performance.now());
     setActualFlows([]); setRecentFlows([]); setProductionStatus(new Map());
   };
   const section = (id: "inputs" | "outputs", title: string, rows: Row[], count: number) => {

@@ -55,6 +55,7 @@ export function WireVisibilityProvider({ edges, children }: { edges: Wire[]; chi
   const boxes = useMemo(() => new Map(obstacles.map(({ id, left, top, right, bottom }) =>
     [id, { x: left, y: top, w: right - left, h: bottom - top }] as const)), [obstacles]);
   useLayoutEffect(() => {
+    if(!edges.length){visibility.publish(undefined);return;}
     const alwaysIds = new Set(edges.filter(({ source, target }) => !boxes.has(source) || !boxes.has(target)).map(edge => edge.id));
     let frame = 0;
     const update = () => {

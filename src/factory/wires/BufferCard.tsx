@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
-import { setInventory, heldInventoryItem, useInventory } from "../../inventory/store";
+import { setInventory, heldInventoryItem, useHeldResource } from "../../inventory/store";
 import { bufferCapacity, bufferCountAfterDeposit, bufferInputRoom, chestLevel } from "./buffer-upgrades";
 import type { IndexedResource } from "../../items/types";
 import { resourceLabel } from "../../items/types";
@@ -42,10 +42,10 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
   const resource = picture ? { ...data.resource, ...picture } : data.resource;
   const { getNode, updateNodeData } = useReactFlow<BufferNode>();
   const { open } = useRecipeBrowser();
-  const { inventory } = useInventory();
+  const heldResource = useHeldResource();
   const capacity = bufferCapacity(data.upgrade?.resource, data.debugUnlimited),
     level = chestLevel(data.upgrade?.resource);
-  const heldLevel = chestLevel(inventory.held?.resource);
+  const heldLevel = chestLevel(heldResource);
   const upgradedAt = useRef(0);
   const installChest = (event: PointerEvent) => {
     if (event.button !== 0) return;

@@ -3,7 +3,7 @@ import { formatStoredLitres } from "../../../items/fluid-amount";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { useContext, useEffect, useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
-import { getInventory, setInventory, heldInventoryItem, useInventory } from "../../../inventory/store";
+import { getInventory, setInventory, heldInventoryItem, useHeldResource } from "../../../inventory/store";
 import { tankCapacity, tankLevel, tankUpgrade } from "./tank-upgrades";
 import type { IndexedResource } from "../../../items/types";
 import { resourceLabel } from "../../../items/types";
@@ -46,7 +46,7 @@ export function FluidBufferCard(props: NodeProps<TankNode>) {
 function ConfiguredDrawer({ id, data, selected }: NodeProps<TankNode>) {
   const transferFluid = useCardFluidSlot(id);
   const { getNode, updateNodeData } = useReactFlow<TankNode>();
-  const { inventory } = useInventory();
+  const heldResource = useHeldResource();
   const guest = useContext(LanGuestActions);
   const [message, setMessage] = useState("");
   // The wire only knows the fluid's id, so the container reads its own name and artwork from the local index.
@@ -92,7 +92,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<TankNode>) {
   const capacity = tankCapacity(data.upgrade?.resource, data.debugUnlimited),
     level = tankLevel(data.upgrade?.resource),
     upgrade = tankUpgrade(data.upgrade?.resource);
-  const heldUpgrade = tankUpgrade(inventory.held?.resource);
+  const heldUpgrade = tankUpgrade(heldResource);
   const upgradedAt = useRef(0);
   const installTank = (event: PointerEvent) => {
     if (event.button !== 0) return;

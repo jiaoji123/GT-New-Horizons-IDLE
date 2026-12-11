@@ -45,7 +45,26 @@ export const WireRoutes = createContext<{ routes: Map<string, Route>; obstacles:
 });
 export const useWireRoutes = () => useContext(WireRoutes);
 export function useRoutes(edges: Wire[], preview = false, cached?: SettledRoutes) {
-  const geometry = useStore(edges.length ? geometryFields : noGeometry, sameFields);
+  const hasRoutes=edges.length>0;
+  const selectGeometry=useMemo(()=>{
+    let previous:ReactFlowState|undefined;
+    let fields:GeometryField[]=emptyGeometry;
+    return (state:ReactFlowState)=>{
+      if(previous===state)return fields;
+      // React Flow publishes camera transforms separately from setNodes and updateNodeInternals.
+      // Measurements can mutate nodeLookup in place, so do not skip other notifications.
+      const cameraOnly=previous&&state.transform!==previous.transform&&
+        state.nodes===previous.nodes&&state.nodeLookup===previous.nodeLookup&&
+        state.parentLookup===previous.parentLookup&&state.nodeOrigin===previous.nodeOrigin&&
+        state.nodeExtent===previous.nodeExtent&&state.nodesInitialized===previous.nodesInitialized;
+      previous=state;
+      if(cameraOnly)return fields;
+      const next=geometryFields(state);
+      if(!sameFields(fields,next))fields=next;
+      return fields;
+    };
+  },[hasRoutes]);
+  const geometry = useStore(hasRoutes ? selectGeometry : noGeometry, sameFields);
   const previousEdges = useRef<RouteEdge[]>([]);
   if (edges.length !== previousEdges.current.length || !edges.every((edge, i) => {
     const previous = previousEdges.current[i];

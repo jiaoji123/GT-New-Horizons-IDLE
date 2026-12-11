@@ -10,7 +10,7 @@ import type { LanCommand } from "../lan/protocol";
 import { configureOreFinder, oreFinderSample, oreSampleTarget } from "./ore-finder";
 
 export function OreFinderDialog({ inventory, guest }: {
-  inventory: Inventory; guest?: ((command: LanCommand, complete: (accepted: boolean) => void) => void) | null;
+  inventory: Pick<Inventory,"slots"|"held">; guest?: ((command: LanCommand, complete: (accepted: boolean) => void) => void) | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);

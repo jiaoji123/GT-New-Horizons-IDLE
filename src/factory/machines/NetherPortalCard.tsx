@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { CardTitle } from "../board/CardTitle";
 import { openCardActions } from "../board/BoardContextMenu";
-import { getInventory, setInventory, useInventory } from "../../inventory/store";
+import { getInventory, setInventory, useInventorySlots } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
 import type { MachineNode } from "./MachineCard";
 import { buildNetherPortal, portalMaterials } from "./nether-portal";
@@ -13,7 +13,7 @@ const PORTAL_ART = "/power-art/Nether_Portal.png";
 export function NetherPortalCard({ id, data, selected }: NodeProps<MachineNode>) {
   const { getNode, updateNode } = useReactFlow<MachineNode>();
   const guest = useContext(LanGuestActions);
-  const { inventory } = useInventory();
+  const slots = useInventorySlots(data.netherPortal==="pending");
   const [message, setMessage] = useState("");
   const pending = data.netherPortal === "pending";
   function submit() {
@@ -37,7 +37,7 @@ export function NetherPortalCard({ id, data, selected }: NodeProps<MachineNode>)
     </div>
     {pending && <div className="nether-portal-materials nodrag">
       <div>已提交黑曜石 ×1</div>
-      {portalMaterials.map(({ id, name, count }) => <div key={id}>{name} {inventory.slots.reduce((n, stack) =>
+      {portalMaterials.map(({ id, name, count }) => <div key={id}>{name} {slots.reduce((n, stack) =>
         n + (stack?.resource.id === id ? stack.count : 0), 0)} / {count}</div>)}
       <button type="button" className="nodrag" onClick={submit}>提交材料并激活</button>
       {message && <small>{message}</small>}

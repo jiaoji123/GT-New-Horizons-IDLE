@@ -10,7 +10,7 @@ import { useDebugMode } from "../../board/debug-mode";
 import { McFloatingTip, type McTipLine } from "../../../items/nei/McTip";
 import { fluidSwatchColor } from "../../../original/clean/fluid-swatch";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
-import { getInventory, setInventory, useInventory } from "../../../inventory/store";
+import { getInventory, setInventory, useInventorySlots } from "../../../inventory/store";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { ConstructionPartRow } from "../construction/ConstructionPartRow";
 import type { MachineNode } from "../MachineCard";
@@ -22,7 +22,7 @@ function RcTankConstruction({id,data,selected}:NodeProps<MachineNode>){
   const guest=useContext(LanGuestActions);
   const debug=useDebugMode()&&!guest;
   const {getNode,updateNode}=useReactFlow<MachineNode>();
-  const {inventory}=useInventory();
+  const slots=useInventorySlots();
   const [draft,setDraft]=useState(()=>tankWithCounts(data.rcTank!,data.rcTank!.size,data.rcTank!.height,data.rcTank!.gauges.length,data.rcTank!.valves.length));
   const [message,setMessage]=useState("");
   const material=rcTankMaterial(data.machineItemId)!;
@@ -34,7 +34,7 @@ function RcTankConstruction({id,data,selected}:NodeProps<MachineNode>){
     if(!guest){const node=getNode(id);if(node&&!node.data.rcTank?.built)updateNode(id,{data:{...node.data,rcTank:next}});}
   }
   const rows=material.ids.map((itemId,i)=>{
-    const owned=inventory.slots.reduce((n,item)=>n+(item?.resource.kind==="item"&&canonical(item.resource.id)===canonical(itemId)?item.count:0),0);
+    const owned=slots.reduce((n,item)=>n+(item?.resource.kind==="item"&&canonical(item.resource.id)===canonical(itemId)?item.count:0),0);
     const paid=i===0?Object.entries(data.paidDevices??{}).reduce((n,[key,value])=>n+(canonical(key)===canonical(itemId)?value:0),0):0;
     return {id:itemId,label:material.name+["壁板","量计","阀门"][i],owned,remaining:Math.max(0,quantities[i]-paid)};
   });

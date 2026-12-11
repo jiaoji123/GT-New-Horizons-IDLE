@@ -476,7 +476,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       boardOf(edge) === activeBoard && visibleIds.has(edge.source) && visibleIds.has(edge.target),
     );
   }, [edges, membership, activeBoard, boardOf]);
-  const visibleEdges = useMemo(() => {
+  const visibleEdges = useStableRows(useMemo(() => {
     const hiddenStations = new Set(portNodes.filter((node) => node.type === "machine" &&
       isCraftingStation(node.data.machineItemId) && (node.data.stationWiresHidden ?? stationWiresHidden)).map(({ id }) => id));
     const hiddenKinds = new Set<WireCategory>(hiddenWireKinds);
@@ -487,7 +487,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       return !kind || !hiddenKinds.has(kind);
     }) : boardEdges;
     return hiddenByGroup.size ? projectGroupWires(shown, hiddenByGroup) : shown;
-  }, [boardEdges, portNodes, hiddenByGroup, stationWiresHidden, hiddenWireKinds]);
+  }, [boardEdges, portNodes, hiddenByGroup, stationWiresHidden, hiddenWireKinds]));
   const groupCanvas = useGroupViews(boardNodes,boardEdges);
   /** Cards and wires made while a sub-canvas is open belong to that board. */
   const boardField = useCallback(
@@ -772,10 +772,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     },
     [guest, getNode, getEdges, deleteElements, edges, setEdges, activeBoard, setNodes, boardField, sharedHatches],
   );
+  const latestBoardNodes=useRef(nodes);
+  latestBoardNodes.current=nodes;
+  const latestVisibleNodes=useRef(visibleNodes);
+  latestVisibleNodes.current=visibleNodes;
   /** Walks the camera to a card and selects it, which is what an overview row does. */
   const locateNode = useCallback(
     (nodeId: string) => {
-      const lookup = new Map(nodes.map((item) => [item.id, item]));
+      const lookup = new Map(latestBoardNodes.current.map((item) => [item.id, item]));
       const target = lookup.get(nodeId);
       if (!target) return;
       const collapsed = groupParents(target, lookup).filter((group) => group.data.collapsed);
@@ -784,10 +788,17 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       const width = node.measured?.width ?? 200,
         height = node.measured?.height ?? 140;
       const open = new Set(collapsed.map((group) => group.id));
-      writeNodes((current) => current.map((item) => ({
-        ...item, selected: item.id === node.id,
-        ...(item.type === "group-frame" && !guest && open.has(item.id) ? { data: { ...item.data, collapsed: false } } : {}),
-      }) as BoardNode));
+      writeNodes(current=>{
+        let changed=false;
+        const next=current.map(item=>{
+          const selected=item.id===node.id;
+          const expand=item.type==="group-frame"&&!guest&&open.has(item.id)&&item.data.collapsed;
+          if(!!item.selected===selected&&!expand)return item;
+          changed=true;
+          return {...item,selected,...(expand?{data:{...item.data,collapsed:false}}:{})} as BoardNode;
+        });
+        return changed?next:current;
+      });
       const center = () => void setCenter(node.position.x + width / 2, node.position.y + height / 2, {
         zoom: 1,
         duration: 300,
@@ -798,7 +809,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         requestAnimationFrame(center);
       }
     },
-    [nodes, writeNodes, setCenter, activeBoard, boardOf, guest],
+    [writeNodes, setCenter, activeBoard, boardOf, guest],
   );
   const [diagnosticFocus, setDiagnosticFocus] = useState<{ id: string }>();
   useEffect(() => {
@@ -820,8 +831,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   }, []);
   const resourceNodes = useCallback(
     (kind: string, id: string) =>
-      visibleNodes.filter((node) => nodeCarries(node, kind, id)).map((node) => node.id),
-    [visibleNodes, nodeCarries],
+      latestVisibleNodes.current.filter((node) => nodeCarries(node, kind, id)).map((node) => node.id),
+    [nodeCarries],
   );
   const [hoverResource, setHoverResource] = useState<{
     kind: "item" | "fluid";
@@ -845,6 +856,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   );
   // The board lights every slot, wire and holder of the hovered resource, drawn as one generated rule set so a
   // hover never re-renders the cards.
+  const visiblePortNodes=useStableRows(useMemo(()=>portNodes.filter(node=>!hiddenByGroup.has(node.id)),[portNodes,hiddenByGroup]),samePortData);
   const highlightCss = useMemo(() => {
     if (!hoverResource) return "";
     const rules: string[] = [],
@@ -857,7 +869,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         `{ outline:2px solid #ffd166; outline-offset:2px; }`;
     // Card slots: a machine keys its slots by recipe row, a container by its resource, so the matching handles
     // are read off the card rather than rebuilt from the resource id.
-    for (const node of visibleNodes) {
+    for (const node of visiblePortNodes) {
       if (node.type === "trash") continue;
       const handles = [...nodePorts(node, "input"), ...nodePorts(node, "output")].filter((handle) => {
         const port = readPort(node, handle);
@@ -878,7 +890,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         nodeRing(node.id),
       );
     }
-    const nodeById = new Map(visibleNodes.map((node) => [node.id, node]));
+    const nodeById = new Map(visiblePortNodes.map((node) => [node.id, node]));
     for (const edge of visibleEdges) {
       const from = nodeById.get(edge.source),
         to = nodeById.get(edge.target);
@@ -897,7 +909,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       if (to.type === "trash") rules.push(nodeRing(to.id));
     }
     return rules.join("\n");
-  }, [hoverResource, visibleNodes, visibleEdges, nodeCarries]);
+  }, [hoverResource, visiblePortNodes, visibleEdges, nodeCarries]);
   const insertBuffer = (edge: Wire, screen: { x: number; y: number }) => {
     if (guest) {
       const at = screenToFlowPosition(screen);
@@ -969,6 +981,17 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   };
   const [boardNotice, setBoardNotice] = useState("");
   const [overviewOpen, setOverviewOpen] = useState(false);
+  const overviewSnapshot=useRef({nodes:boardNodes,worldNodes:nodes,edges:boardEdges});
+  overviewSnapshot.current={nodes:boardNodes,worldNodes:nodes,edges:boardEdges};
+  const readOverview=useCallback(()=>overviewSnapshot.current,[]);
+  const toggleOverview=useCallback(()=>setOverviewOpen(open=>!open),[]);
+  const tuneOverviewMachine=useCallback((id:string,part:"tier"|"amps",value?:number)=>{
+    setNodes(current=>current.map(node=>{
+      if(node.id!==id||node.type!=="machine")return node;
+      const patch=tuneProductionPower(node.data,part,value);
+      return patch?{...node,data:{...node.data,...patch}}:node;
+    }));
+  },[setNodes]);
   const [minimapOpen, setMinimapOpen] = useState(true);
   const [powerPickerOpen, setPowerPickerOpen] = useState(false);
   const selectedNodes=useStableRows(useMemo(()=>visibleNodes.filter(node=>node.selected),[visibleNodes]));
@@ -1773,18 +1796,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         <RenderBoundary section="reactOverview">
         <OverviewRail
           open={overviewOpen}
-          onToggle={() => setOverviewOpen((open) => !open)}
-          nodes={boardNodes}
-          worldNodes={nodes}
-          edges={boardEdges}
+          onToggle={toggleOverview}
+          readSnapshot={readOverview}
           onLocate={locateNode}
-          onTuneMachine={debugMode && !guest ? (id, part, value) => {
-            setNodes((current) => current.map((node) => {
-              if (node.id !== id || node.type !== "machine") return node;
-              const patch = tuneProductionPower(node.data, part, value);
-              return patch ? { ...node, data: { ...node.data, ...patch } } : node;
-            }));
-          } : undefined}
+          onTuneMachine={debugMode&&!guest?tuneOverviewMachine:undefined}
           onHoverResource={hoverResourceOn}
           onClearHover={hoverResourceOff}
           onPickResource={pickResource}
@@ -2527,7 +2542,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               )}
               {!guest && <button type="button" className="mb-key" disabled={visibleNodes.filter((node) => !node.groupId && node.type !== "annotation").length < 2}
                 onClick={arrangeVisible}>整理</button>}
-              {!loading.running && <ProductionDiagnosticsMenu nodes={boardNodes} edges={boardEdges} world={nodes} onLocate={locateDiagnosticNode} />}
+              {!loading.running && <ProductionDiagnosticsMenu readSnapshot={readOverview} onLocate={locateDiagnosticNode} />}
               <button type="button" className="mb-key canvas-chest-view-key" data-icon data-glyph="chest-inline"
                 aria-label={chestView.expanded ? "收起画布全部箱子格子" : "展开画布全部箱子格子"}
                 title={chestView.expanded ? "收起画布全部箱子格子" : "展开画布全部箱子格子"}

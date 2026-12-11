@@ -1,13 +1,11 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { MenuPortal, anchorOf, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { diagnoseProduction, PRODUCTION_ISSUES } from "./production-diagnostics";
 import type { BoardNode } from "./node-types";
 import type { Wire } from "../wires/model";
 
-export function ProductionDiagnosticsMenu({ nodes, edges, world, onLocate }: {
-  nodes: BoardNode[];
-  edges: Wire[];
-  world: BoardNode[];
+export const ProductionDiagnosticsMenu=memo(function ProductionDiagnosticsMenu({ readSnapshot, onLocate }: {
+  readSnapshot:()=>{nodes:BoardNode[];edges:Wire[];worldNodes:BoardNode[]};
   onLocate: (id: string) => void;
 }) {
   const [menu, setMenu] = useState<{ anchor: MenuAnchor; results: ReturnType<typeof diagnoseProduction> }>();
@@ -16,7 +14,8 @@ export function ProductionDiagnosticsMenu({ nodes, edges, world, onLocate }: {
     <button type="button" className="mb-key" data-menu-anchor="" aria-haspopup="menu" aria-expanded={!!menu}
       onClick={(event) => {
         setLast(undefined);
-        setMenu(menu ? undefined : { anchor: anchorOf(event.currentTarget), results: diagnoseProduction(nodes, edges, world) });
+        const {nodes,edges,worldNodes}=readSnapshot();
+        setMenu(menu ? undefined : { anchor: anchorOf(event.currentTarget), results: diagnoseProduction(nodes, edges, worldNodes) });
       }}>排查 ▾</button>
     {menu && <MenuPortal anchor={menu.anchor} width={268} maxHeight={430} label="生产排查"
       className="cm-actions cm-board" ignoreCameraMove onClose={() => setMenu(undefined)}>
@@ -40,4 +39,4 @@ export function ProductionDiagnosticsMenu({ nodes, edges, world, onLocate }: {
       </div>
     </MenuPortal>}
   </>;
-}
+});

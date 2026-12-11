@@ -300,7 +300,7 @@ export function replaceConstructionPart(
 export const requiresConstruction = (itemId: string | undefined, structureArt?: string) =>
   !!structureArt || !!constructionParts(itemId) || electricMachineDefinition(itemId)?.kind === "multiblock";
 
-export function constructionStock(inventory: Inventory, id: string) {
+export function constructionStock(inventory: Pick<Inventory,"slots">, id: string) {
   return inventory.slots.reduce(
     (sum, item) => sum + (item?.resource.id === id ? item.count : 0),
     0,

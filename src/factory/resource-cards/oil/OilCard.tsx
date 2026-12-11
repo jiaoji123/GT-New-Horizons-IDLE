@@ -6,7 +6,7 @@ import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
 import { loadResource } from "../../machines/useMachinePicture";
-import { heldInventoryItem, setInventory, useInventory } from "../../../inventory/store";
+import { heldInventoryItem, setInventory, useHeldResource } from "../../../inventory/store";
 import { getFallbackFluidColor } from "../../../original/clean/fluid-colors";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
@@ -37,13 +37,13 @@ const outputHandlers: LookupHandlers = {
 export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<OilNode>) {
   const transferFluid = useCardFluidSlot(id);
   const { setNodes, getNode, updateNodeData } = useReactFlow<BoardNode>();
-  const { inventory } = useInventory();
+  const heldResource = useHeldResource();
   const guest = useContext(LanGuestActions);
   const [message, setMessage] = useState("");
   const installedAt = useRef(0);
   const updateInternals = useUpdateNodeInternals();
   const device = pumpDevice(data.oil.pump?.resource);
-  const heldDevice = pumpDevice(inventory.held?.resource);
+  const heldDevice = pumpDevice(heldResource);
   const [resource, setResource] = useState<IndexedResource>({
     id: OIL_ID,
     kind: "fluid",
