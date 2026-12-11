@@ -40,7 +40,7 @@ import {
 } from "../energy/power-devices";
 import type { BoardMembership, BoardNode } from "../board/node-types";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
-import { isCraftingStation, machinePorts, machineSlotKey } from "../machines/machine-recipes";
+import { isCraftingStation, machinePortByKey, machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { selectedVeinOre, VEIN_MERGED_OUTPUT } from "../resource-cards/veins/vein-core";
 import { OIL_ID } from "../resource-cards/oil/oil-core";
 import { WATER_ID } from "../resource-cards/water/water-core";
@@ -360,9 +360,7 @@ export function readPort(
   }
   const section = machineSection(node.data, key);
   if (!section.state) return;
-  const resource = machinePorts(section.state.recipe[side]).find(
-    (resource) => machineSlotKey(resource) === section.key,
-  );
+  const resource = machinePortByKey(section.state.recipe[side], section.key);
   if (!resource || resource.kind === "power") return;
   if (side === "inputs" && suppliesVirtualCircuit(
     recipeVirtualCircuit(node.data.machineItemId ?? "", section.state.recipe, node.data.virtualCircuit), resource,
@@ -474,7 +472,7 @@ export function validWire(value: Wire) {
         value.data.waypoints.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))))
   );
 }
-export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | undefined) {
+export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | undefined, resolvePort = readPort) {
   if (wire.sourceHandle === CROP_FIELD_SOURCE || wire.targetHandle === CROP_FIELD_TARGET)
     return wire.data?.sourceRecipe === CROP_FIELD_LINK && wire.data.targetRecipe === CROP_FIELD_LINK &&
       !!normalizeConnection({ ...wire, sourceHandle: wire.sourceHandle ?? null, targetHandle: wire.targetHandle ?? null }, getNode);
@@ -489,9 +487,9 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
   const drainHandle = wire.sourceHandle && isSmelteryDrain(wire.sourceHandle) ? wire.sourceHandle : undefined;
   const from = drainHandle && sourceNode?.type === "machine"
       ? readSmelteryPort(sourceNode, drainHandle.slice(2), "outputs", true)
-      : readPort(sourceNode, wire.sourceHandle),
+      : resolvePort(sourceNode, wire.sourceHandle),
     targetNode = getNode(wire.target),
-    to = readPort(targetNode, wire.targetHandle);
+    to = resolvePort(targetNode, wire.targetHandle);
   // A trash card has one wildcard input: its wire is valid when what it carries is material or power.
   if (targetNode?.type === "trash")
     return (

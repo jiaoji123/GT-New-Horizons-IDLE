@@ -95,7 +95,7 @@ export const aeItemKey = (item: Stack) =>
     (item.resource.tooltip ?? []).filter((line) => /NBT|GT\./i.test(line)),
   ]);
 // Each virtual cell tracks a byte budget during packing. Only the core owns items.
-function cellBudgets(state: AEState) {
+function calculateCellBudgets(state: AEState) {
   return aeDrives(state).flatMap(({ cells }) =>
     cells.flatMap((item) => {
       if (!item) return [];
@@ -106,6 +106,17 @@ function cellBudgets(state: AEState) {
       return legacy ? [{ bytes: legacy.capacity / 8, perType: 0, maxTypes: Infinity }] : [];
     }),
   );
+}
+
+const budgetCache = new WeakMap<object, ReturnType<typeof calculateCellBudgets>>();
+function cellBudgets(state: AEState) {
+  const identity = state.drives ?? state.components;
+  let budgets = budgetCache.get(identity);
+  if (!budgets) {
+    budgets = calculateCellBudgets(state);
+    budgetCache.set(identity, budgets);
+  }
+  return budgets;
 }
 
 function pack(budgets: ReturnType<typeof cellBudgets>, items: Stack[]) {
@@ -135,7 +146,18 @@ function pack(budgets: ReturnType<typeof cellBudgets>, items: Stack[]) {
   };
 }
 
-export const aeStorage = (state: AEState) => pack(cellBudgets(state), state.items);
+type Packing = ReturnType<typeof pack>;
+const packingCache = new WeakMap<Stack[], WeakMap<ReturnType<typeof cellBudgets>, Packing>>();
+function rememberPacking(items: Stack[], budgets: ReturnType<typeof cellBudgets>, result: Packing) {
+  let variants = packingCache.get(items);
+  if (!variants) packingCache.set(items, variants = new WeakMap());
+  variants.set(budgets, result);
+  return result;
+}
+function storedPacking(budgets: ReturnType<typeof cellBudgets>, items: Stack[]) {
+  return packingCache.get(items)?.get(budgets) ?? rememberPacking(items, budgets, pack(budgets, items));
+}
+export const aeStorage = (state: AEState) => storedPacking(cellBudgets(state), state.items);
 
 export function deposit(state: AEState, stack: Stack, maximum = stack.count) {
   let limit = Math.floor(Math.min(stack.count, maximum));
@@ -147,12 +169,20 @@ export function deposit(state: AEState, stack: Stack, maximum = stack.count) {
   limit = Math.min(limit, Number.MAX_SAFE_INTEGER - count);
   if (limit <= 0) return { state, moved: 0 };
   const budgets = cellBudgets(state);
-  if (!budgets.length || pack(budgets, state.items).overflow) return { state, moved: 0 };
+  if (!budgets.length) return { state, moved: 0 };
+  let trial = storedPacking(budgets, state.items);
+  if (trial.overflow) return { state, moved: 0 };
   const fits = (amount: number) => {
     items[target] = { ...(state.items[target] ?? stack), count: count + amount };
-    return pack(budgets, items).overflow === 0;
+    trial = pack(budgets, items);
+    return trial.overflow === 0;
   };
-  if (fits(limit)) return { state: { ...state, items }, moved: limit };
+  const finish = (moved: number) => {
+    // Only the final immutable inventory snapshot may enter the cache.
+    rememberPacking(items, budgets, trial);
+    return { state: { ...state, items }, moved };
+  };
+  if (fits(limit)) return finish(limit);
   let moved = 0;
   while (moved < limit) {
     const middle = moved + Math.ceil((limit - moved) / 2);
@@ -161,7 +191,7 @@ export function deposit(state: AEState, stack: Stack, maximum = stack.count) {
   }
   if (!moved) return { state, moved: 0 };
   fits(moved);
-  return { state: { ...state, items }, moved };
+  return finish(moved);
 }
 export function moveAEStockIntoBag(slots: Array<Stack | null>, item: Stack) {
   const next = slots.slice();

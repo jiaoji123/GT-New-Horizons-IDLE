@@ -9,7 +9,7 @@ type Data=MachineNode["data"];
 const cache=new WeakMap<object,Map<string,number[]|undefined>>();
 export function materialHatchLimits(data: Data, role: HatchRole): number[] | undefined {
   if (!data.machineItemId || data.pendingConstruction || !data.installedStructure && !data.spatialBuild) return;
-  const identity=data.spatialBuild ? data.paidParts ?? data.spatialBuild : data.installedStructure!;
+  const identity=data.spatialBuild ? data.paidParts ?? data.installedStructure ?? data.spatialBuild : data.installedStructure!;
   const key=data.machineItemId+":"+role;
   let byRole=cache.get(identity);
   if(!byRole){byRole=new Map();cache.set(identity,byRole);}
@@ -22,7 +22,26 @@ export function materialHatchLimits(data: Data, role: HatchRole): number[] | und
   byRole.set(key,limits);
   return limits;
 }
-export function bindHatchRecipeLimits(data: Data, state: MachineRecipeState): MachineRecipeState {
+type Limits = MachineRecipeState["hatchLimits"];
+type CachedLimits = {
+  spatial: Data["spatialBuild"];
+  installed: Data["installedStructure"];
+  paid: Data["paidParts"];
+  pending: Data["pendingConstruction"];
+  value: Limits;
+};
+const recipeLimits = new WeakMap<MachineRecipeState["recipe"], WeakMap<object, Map<string, CachedLimits>>>();
+const serializedLimits = new WeakMap<NonNullable<Limits>, string>();
+function limitsSignature(limits: Limits) {
+  if (!limits) return undefined;
+  let value = serializedLimits.get(limits);
+  if (value === undefined) {
+    value = JSON.stringify(limits);
+    serializedLimits.set(limits, value);
+  }
+  return value;
+}
+function calculateHatchRecipeLimits(data: Data, state: MachineRecipeState): Limits {
   const limits: NonNullable<MachineRecipeState["hatchLimits"]>={inputs:{},outputs:{}};
   let known=false;
   for(const side of ["inputs","outputs"] as const) for(const kind of ["item","fluid"] as const){
@@ -36,12 +55,13 @@ export function bindHatchRecipeLimits(data: Data, state: MachineRecipeState): Ma
     const regular=ports.filter(port=>!(side==="inputs" && isSteamFuelSlot(state.recipe,port)));
     const levels=side==="outputs" && kind==="fluid" ? distillationOutputLevels(data,state.recipe.outputs) : undefined;
     if(levels && data.spatialBuild) {
-      const cells=structureCells(data.machineItemId,data.spatialBuild);
-      for(const port of regular) limits[side][machineSlotKey(port)]=cells.reduce((sum,cell)=>{
-        if(cell.y+1!==levels.get(port.id)) return sum;
-        const hatch=usableHatch(data.spatialBuild!.cells[cell.key]);
-        return hatch?.role==="fluidOutput"?sum+hatch.capacity*hatch.slots:sum;
-      },0);
+      const capacityByLevel = new Map<number, number>();
+      for (const cell of structureCells(data.machineItemId,data.spatialBuild)) {
+        const hatch = usableHatch(data.spatialBuild.cells[cell.key]);
+        if (hatch?.role === "fluidOutput") capacityByLevel.set(cell.y + 1,
+          (capacityByLevel.get(cell.y + 1) ?? 0) + hatch.capacity * hatch.slots);
+      }
+      for(const port of regular) limits[side][machineSlotKey(port)] = capacityByLevel.get(levels.get(port.id) ?? -1) ?? 0;
       continue;
     }
     const remaining=[...slots];
@@ -61,6 +81,27 @@ export function bindHatchRecipeLimits(data: Data, state: MachineRecipeState): Ma
       limits[side][key]=Math.min(Number.MAX_SAFE_INTEGER,limits[side][key]+capacity);
     }
   }
-  const next=known?limits:undefined;
-  return JSON.stringify(state.hatchLimits)===JSON.stringify(next)?state:{...state,hatchLimits:next};
+  return known ? limits : undefined;
+}
+export function bindHatchRecipeLimits(data: Data, state: MachineRecipeState): MachineRecipeState {
+  const identity = data.spatialBuild ?? data.installedStructure;
+  let next: Limits;
+  if (!identity || !data.machineItemId || data.pendingConstruction) {
+    next = undefined;
+  } else {
+    let structures = recipeLimits.get(state.recipe);
+    if (!structures) recipeLimits.set(state.recipe, structures = new WeakMap());
+    let variants = structures.get(identity);
+    if (!variants) structures.set(identity, variants = new Map());
+    let cached = variants.get(data.machineItemId);
+    if (!cached || cached.spatial !== data.spatialBuild || cached.installed !== data.installedStructure ||
+        cached.paid !== data.paidParts || cached.pending !== data.pendingConstruction) {
+      cached = { spatial: data.spatialBuild, installed: data.installedStructure, paid: data.paidParts,
+        pending: data.pendingConstruction, value: calculateHatchRecipeLimits(data, state) };
+      variants.set(data.machineItemId, cached);
+    }
+    next = cached.value;
+  }
+  return state.hatchLimits === next || limitsSignature(state.hatchLimits) === limitsSignature(next)
+    ? state : { ...state, hatchLimits: next };
 }

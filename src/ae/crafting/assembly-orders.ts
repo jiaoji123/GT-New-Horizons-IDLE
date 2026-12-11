@@ -142,6 +142,16 @@ export function startAssembly(
   };
 }
 
+const assemblyTargetCache = new WeakMap<AEState["links"], ReadonlySet<string>>();
+function assemblyTargets(links: AEState["links"]) {
+  let targets = assemblyTargetCache.get(links);
+  if (!targets) {
+    targets = new Set(links.map((link) => link.target));
+    assemblyTargetCache.set(links, targets);
+  }
+  return targets;
+}
+
 export function stepAssembly(
   state: AEState,
   getNode: (id: string) => BoardNode | undefined,
@@ -152,6 +162,7 @@ export function stepAssembly(
   if (!state.enabled || !state.orders?.length) return state;
   let next = state;
   const busy = new Set<string>();
+  const targets = assemblyTargets(state.links);
   const groupKey = (target: string, group: number) => JSON.stringify([target, group]);
   const running = new Map<string, string>();
   for (const order of state.orders)
@@ -164,7 +175,7 @@ export function stepAssembly(
     const active = running.get(key);
     if (busy.has(key) || (active !== undefined && active !== owner)) return 0;
     const target = getNode(targetId);
-    if (!target || !state.links.some((link) => link.target === targetId)) return 0;
+    if (!target || !targets.has(targetId)) return 0;
     const lanes =
       target.type === "assembler"
         ? assemblyLanes(target.data.assembler.groups[group])

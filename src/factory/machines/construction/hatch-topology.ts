@@ -46,18 +46,35 @@ function materialHatchPort(group: string, position: ReturnType<typeof spatialPos
   return MATERIAL_HATCH_PORT_PREFIX + JSON.stringify([group, position, item]);
 }
 
+const materialPorts = new WeakMap<SpatialBuild, Map<string | undefined, { key: string; kind: HatchKind }[]>>();
+const energyPorts = new WeakMap<SpatialBuild, Map<string | undefined, { key: string; item: string }[]>>();
+
 export function installedMaterialPorts(itemId?: string, state?: SpatialBuild) {
   if (!state?.group) return [];
   const group = state.group;
-  return installedHatches(itemId, state).flatMap(({ kind, position, item }) =>
-    kind !== "energy" ? [{ key: materialHatchPort(group, position, item), kind }] : []);
+  let variants = materialPorts.get(state);
+  if (!variants) materialPorts.set(state, variants = new Map());
+  let ports = variants.get(itemId);
+  if (!ports) {
+    ports = installedHatches(itemId, state).flatMap(({ kind, position, item }) =>
+      kind !== "energy" ? [{ key: materialHatchPort(group, position, item), kind }] : []);
+    variants.set(itemId, ports);
+  }
+  return ports;
 }
 
 export function installedEnergyPorts(itemId?: string, state?: SpatialBuild) {
   if (!state?.group) return [];
   const group = state.group;
-  return installedHatches(itemId, state).flatMap(({ kind, position, item }) =>
-    kind === "energy" ? [{ key: energyHatchPort(group, position, item), item }] : []);
+  let variants = energyPorts.get(state);
+  if (!variants) energyPorts.set(state, variants = new Map());
+  let ports = variants.get(itemId);
+  if (!ports) {
+    ports = installedHatches(itemId, state).flatMap(({ kind, position, item }) =>
+      kind === "energy" ? [{ key: energyHatchPort(group, position, item), item }] : []);
+    variants.set(itemId, ports);
+  }
+  return ports;
 }
 
 const ENERGY_GROUP_PREFIX = "special:energy-group:";

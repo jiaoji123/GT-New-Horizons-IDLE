@@ -80,6 +80,15 @@ export function machinePorts(resources: ResourceAmount[]) {
   portsByRecipeSide.set(resources, result);
   return result;
 }
+const portIndexes = new WeakMap<ResourceAmount[], ReadonlyMap<string, ResourceAmount>>();
+export function machinePortByKey(resources: ResourceAmount[], key: string) {
+  let index = portIndexes.get(resources);
+  if (!index) {
+    index = new Map(machinePorts(resources).map((resource) => [machineSlotKey(resource), resource]));
+    portIndexes.set(resources, index);
+  }
+  return index.get(key);
+}
 export const GIANT_OUTPUT_CAPACITY = 100_000_000;
 export function machineOutputCapacity(state: MachineRecipeState, resource: ResourceAmount) {
   if(resource.kind==="fluid" && state.giantOutputs?.includes(machineSlotKey(resource))) return GIANT_OUTPUT_CAPACITY;

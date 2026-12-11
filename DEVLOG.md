@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 阶段3第二轮：hatch-capacity 缓存配方仓室容量及蒸馏塔分层汇总；hatch-topology、machine-recipes 缓存实体仓室端口及槽位索引；wires/model、transport-core 按实时节点版本复用单步端口解析；AE runtime、assembly-orders、storage 缓存白名单、合成目标、盘组预算及原装箱结果，无启用核心跳过索引。保留动态匹配、任务优先级、字节/类型容量及物流顺序；无存档变更/迁移。源码核对、差异检查通过，未运行游戏/测试/类型检查；待手验仓室、分层、动态换料及 AE 存储/调度，实测报告后决定是否追加缓存或阶段4。提交见本条所在版本。
+
 - 阶段3第一轮：hatch-topology/Board/energy/runtime 缓存真实仓室结构与共用组 ID，实时绑定节点；transport-core 缓存边分类、运行边和 AE 目标/工厂归属；automatic 复用配方模板与端口索引，运行缓冲独立。仅按结构引用与相关身份变更失效，不缓存实时匹配结论；无存档变更或迁移。已做源码核对和差异检查，未运行游戏/测试/类型检查；待手验共用仓、自动配方、物料线、作物线、跨工厂AE及报告。后续动态端口/容量、AE深层图缓存。提交见本条所在版本。
 
 - 阶段2第二轮：inventory/store 与资源/建造/背包卡缩小库存订阅，InventoryPanel 按帧合并有效指针，Board/OverviewRail/ProductionDiagnosticsMenu 稳定快照按需采样、定位引用及高亮依赖；routes 跳过纯相机几何扫描，WireVisibility 无线时停止相机订阅。无生产/存档变化；更新性能台账及交接。仅源码核对与差异检查，未运行测试/类型检查/浏览器；待手验背包、建造、概览与连线。提交见本条所在版本。

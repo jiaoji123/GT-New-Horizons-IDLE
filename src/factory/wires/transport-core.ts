@@ -72,8 +72,8 @@ function availableFrom(node: BoardNode, port: { key: string; resource: { kind: s
   }
   return 0;
 }
-function transportSource(from: BoardNode, handle: string | null | undefined, to: BoardNode, target: ResourcePort | undefined) {
-  const port = readPort(from, handle);
+function transportSource(from: BoardNode, handle: string | null | undefined, to: BoardNode, target: ResourcePort | undefined, resolvePort = readPort) {
+  const port = resolvePort(from, handle);
   if (!port || port.unassignedDrawer || (to.type !== "trash" && !target)) return;
   if (to.type === "machine" && target?.key === AUTO_FURNACE_INPUT &&
     (!to.data.furnace?.autoRecipe || legacyAutomaticInput(to.data.machineRecipe))) return;
@@ -343,7 +343,7 @@ export function createTransportStepper(request = fetch) {
       }
       const aeStart = startPerformance();
       const staged = new Map<string, NonNullable<ReturnType<typeof stageAutomatic>>>();
-      const aeNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes);
+      const aeNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes, cores);
       const hatchGroups = resolveHatches(aeNodes);
       const stagedNodes = aeNodes.map((node) => {
         if (node.type !== "machine" || !node.data.automatic) return node;
@@ -550,25 +550,35 @@ export function createTransportStepper(request = fetch) {
       });
       const mergedIds = new Set(mergedEdges.map((edge) => edge.id));
       const mergedClaimed = new Set<string>();
+      // Each immutable node version gets one lookup per handle. A transfer that
+      // changes a node installs a new version in byId and cannot reuse stale ports.
+      const portCache = new WeakMap<BoardNode, Map<string, ResourcePort | undefined>>();
+      const resolvePort: typeof readPort = (node, handle) => {
+        if (!node || !handle) return;
+        let ports = portCache.get(node);
+        if (!ports) portCache.set(node, ports = new Map());
+        if (!ports.has(handle)) ports.set(handle, readPort(node, handle));
+        return ports.get(handle);
+      };
       for (let n = 0; n < mergedEdges.length + edges.length; n++) {
         const priority = n < mergedEdges.length;
         const edge = priority ? mergedEdges[n] : edges[(n - mergedEdges.length + turn) % edges.length];
         if ((!priority && mergedIds.has(edge.id)) || (priority && mergedClaimed.has(edge.source))) continue;
         const claimOutput = () => { if (priority) mergedClaimed.add(edge.source); };
-        if (edge.data?.paused || !edge.data?.rate || !wireStillFits(edge, (id) => byId.get(id))) {
+        if (edge.data?.paused || !edge.data?.rate || !wireStillFits(edge, (id) => byId.get(id), resolvePort)) {
           credit.delete(edge.id);
           continue;
         }
         let from = byId.get(edge.source)!;
         const to = byId.get(edge.target)!;
-        const targetPort = readPort(to, edge.targetHandle);
+        const targetPort = resolvePort(to, edge.targetHandle);
         if (targetPort && !ownsMaterialInput(sharedHatches, to.id, targetPort.resource.kind)) {
           credit.delete(edge.id);
           continue;
         }
         const scopedTarget = targetPort?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) ? targetPort : undefined;
-        let source = transportSource(from, edge.sourceHandle, to, targetPort);
-        const originalPort = readPort(from, edge.sourceHandle);
+        let source = transportSource(from, edge.sourceHandle, to, targetPort, resolvePort);
+        const originalPort = resolvePort(from, edge.sourceHandle);
         const kind = originalPort && materialHatchKind("outputs", originalPort.resource.kind);
         let sharedAvailable = Infinity;
         const scopedSource = originalPort?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) ? originalPort : undefined;
@@ -576,7 +586,7 @@ export function createTransportStepper(request = fetch) {
           source = undefined;
           for (const { owner, key, count } of materialHatchOutputs(from.id, scopedSource.key, sharedHatches, byId)) {
             if (owner.id === to.id || typeof key !== "string") continue;
-            const candidate = transportSource(owner, portId("output", key), to, targetPort);
+            const candidate = transportSource(owner, portId("output", key), to, targetPort, resolvePort);
             if (!candidate || (scopedTarget &&
                 !depositMaterialHatch(to.id, scopedTarget.key, candidate.resource, 1, sharedHatches, byId, owner.id))) continue;
             source = candidate;
@@ -588,7 +598,7 @@ export function createTransportStepper(request = fetch) {
             (!source || !availableFrom(from, source)) && !independentHatchCount(sharedHatches, from.id, kind)) {
           for (const { owner, key, count } of reachableSharedOutputs(from.id, kind, sharedHatches, byId)) {
             if (owner.id === to.id) continue;
-            const candidate = transportSource(owner, portId("output", key), to, targetPort);
+            const candidate = transportSource(owner, portId("output", key), to, targetPort, resolvePort);
             if (!candidate || !(autoOutputKind(originalPort.key) ? candidate.resource.kind === originalPort.resource.kind
               : matches(originalPort.resource, candidate.resource))) continue;
             source = candidate;

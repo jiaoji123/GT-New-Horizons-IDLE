@@ -17,15 +17,30 @@ import { emptyFurnace } from "../../factory/machines/furnace/furnace";
 import { powerDeviceKind, defaultPowerDevice, fuelDefinition } from "../../factory/energy/power-devices";
 import { stepAssembly } from "../crafting/assembly-orders";
 
+type Core = Extract<BoardNode, { type: "ae" }>;
+const whitelistSets = new WeakMap<readonly string[], ReadonlySet<string>>();
+function whitelistIndex(ids: readonly string[]) {
+  let index = whitelistSets.get(ids);
+  if (!index) {
+    index = new Set(ids);
+    whitelistSets.set(ids, index);
+  }
+  return index;
+}
+
 // Item logistics run on the existing clock. Fractional time stays outside the save and never accumulates while paused.
-export function stepAE(nodes: BoardNode[], credits: Map<string, number>, dt: number, lookupFurnace?: FurnaceRecipeLookup): BoardNode[] {
+export function stepAE(nodes: BoardNode[], credits: Map<string, number>, dt: number, lookupFurnace?: FurnaceRecipeLookup,
+  cores: readonly Core[] = nodes.filter((node): node is Core => node.type === "ae")): BoardNode[] {
+  if (!cores.some((node) => node.data.ae.enabled)) {
+    credits.clear();
+    return nodes;
+  }
   const byId = new Map(nodes.map((node) => [node.id, node]));
-  const owners = factoryOwners(nodes);
+  let owners: ReturnType<typeof factoryOwners> | undefined;
   const claimed = new Set<string>(),
     alive = new Set<string>();
   let changed = false;
-  for (const original of nodes) {
-    if (original.type !== "ae") continue;
+  for (const original of cores) {
     let state = original.data.ae;
     if (!state.enabled) continue;
     for (const link of state.links) {
@@ -44,8 +59,9 @@ export function stepAE(nodes: BoardNode[], credits: Map<string, number>, dt: num
       alive.add(key);
       const budget = Math.min(10000, (credits.get(key) ?? 0) + link.rate * dt);
       let remaining = Math.floor(budget);
+      const whitelist = whitelistIndex(link.whitelist);
       const allowed = (item: Stack) =>
-        !link.whitelist.length || link.whitelist.includes(item.resource.id);
+        !whitelist.size || whitelist.has(item.resource.id);
       const collect = (item: Stack, apply: (count: number) => void) => {
         if (!link.receive || !allowed(item) || remaining <= 0) return;
         const result = deposit(state, item, remaining);
@@ -291,7 +307,7 @@ export function stepAE(nodes: BoardNode[], credits: Map<string, number>, dt: num
       },
       (machine, step, ready, seconds) => {
         const local = productionEnergy(machine.data);
-        const next = spendFactoryEnergy(machine, local, byId, owners, (energy) => {
+        const next = spendFactoryEnergy(machine, local, byId, owners ??= factoryOwners(nodes), (energy) => {
           const funded = energy === local ? machine : { ...machine, data: { ...machine.data, energy } };
           const advanced = advanceElectricAssembly(funded, step, ready, seconds);
           return { ...advanced, energy: productionEnergy(advanced.node.data) };
