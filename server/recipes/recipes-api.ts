@@ -338,7 +338,7 @@ export async function handleRecipeRequest(
   const q = parseSearchQuery(text.replace(/\p{Script=Han}+/gu, " "));
   const han = text.match(/\p{Script=Han}+/gu) || [];
   const max = TIERS.indexOf(url.searchParams.get("maxTier") || "all");
-  const exactTier = !!profile && max >= 0 && url.searchParams.get("exactTier") === "1";
+  const exactTier = max >= 0 && url.searchParams.get("exactTier") === "1";
   // The Generators tab is client-side in the original; here its cards are synthesized from the extracted power flows.
   const powerRecipes = powerRecipeCache.get(data) ?? buildPowerRecipes(data.resources, GENERATORS_MAP);
   powerRecipeCache.set(data, powerRecipes);

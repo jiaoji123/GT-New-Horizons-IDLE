@@ -135,32 +135,33 @@ function BrowserWindow() {
   const inputVariants = query.clauses
     .filter((clause) => clause.role === "takes" && !isRecipeResourceGroup(clause))
     .map(displayResource);
+  const exactTier = !!query.exactTier && query.maxTier !== "all";
   const cropQuery = useMemo(() => {
     const [clause] = query.clauses;
     if (query.clauses.length !== 1 || !clause?.alternatives?.length || !isRecipeResourceGroup(clause)) return query;
     return { ...query, takesOp: "any" as const, makesOp: "any" as const,
       clauses: clause.alternatives.map((member) => ({ ...member, role: clause.role })) };
   }, [query]);
-  const breedingResults = useMemo(() => machineTarget || patternTarget || workbench ? [] : findCropBreedingRecipes(cropQuery),
-    [machineTarget, patternTarget, cropQuery, workbench]);
+  const breedingResults = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findCropBreedingRecipes(cropQuery),
+    [exactTier, machineTarget, patternTarget, cropQuery, workbench]);
   const allAlternateSeeds = query.map === ALTERNATE_SEED_MAP && query.clauses.length === 0;
-  const alternateSeedResults = useMemo(() => machineTarget || patternTarget || workbench ? [] :
-    findAlternateSeedRecipes(cropQuery, allAlternateSeeds), [allAlternateSeeds, machineTarget, patternTarget, cropQuery, workbench]);
+  const alternateSeedResults = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] :
+    findAlternateSeedRecipes(cropQuery, allAlternateSeeds), [exactTier, allAlternateSeeds, machineTarget, patternTarget, cropQuery, workbench]);
   const showBreedingTab = breedingResults.length > 0;
-  const showAlternateSeedTab = allAlternateSeeds || alternateSeedResults.length > 0;
-  const pools = useMemo(() => machineTarget || patternTarget || workbench ? [] : findCropPools(cropQuery),
-    [machineTarget, patternTarget, cropQuery, workbench]);
-  const harvests = useMemo(() => machineTarget || patternTarget || workbench ? [] : findCropHarvests(cropQuery),
-    [machineTarget, patternTarget, cropQuery, workbench]);
+  const showAlternateSeedTab = !exactTier && (allAlternateSeeds || alternateSeedResults.length > 0);
+  const pools = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findCropPools(cropQuery),
+    [exactTier, machineTarget, patternTarget, cropQuery, workbench]);
+  const harvests = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findCropHarvests(cropQuery),
+    [exactTier, machineTarget, patternTarget, cropQuery, workbench]);
   const explicitCropMap = query.map === CROP_BREEDING_MAP || query.map === ALTERNATE_SEED_MAP ||
     query.map === CROP_POOL_MAP || query.map === CROP_HARVEST_MAP;
-  const lootTabs = useMemo(() => machineTarget || patternTarget || workbench ? [] : findLootTabs(cropQuery),
-    [machineTarget, patternTarget, workbench, cropQuery]);
+  const lootTabs = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findLootTabs(cropQuery),
+    [exactTier, machineTarget, patternTarget, workbench, cropQuery]);
   const explicitLoot = isLootMap(query.map);
   const explicitToolMaterials = query.map === TOOL_MATERIAL_MAP;
-  const toolMaterials = useMemo(() => machineTarget || patternTarget || workbench ? [] : findToolMaterials(query),
-    [machineTarget, patternTarget, query, workbench]);
-  const showToolMaterials = explicitToolMaterials || toolMaterials.length > 0;
+  const toolMaterials = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findToolMaterials(query),
+    [exactTier, machineTarget, patternTarget, query, workbench]);
+  const showToolMaterials = !exactTier && (explicitToolMaterials || toolMaterials.length > 0);
   const recipeMap = explicitCropMap || explicitLoot || explicitToolMaterials ? undefined : query.map;
   const ordinaryPage = explicitCropMap || explicitLoot || explicitToolMaterials ? 0 : query.page;
   const { getNode, getNodes, getEdges, setNodes, setEdges } = useReactFlow<BoardNode, Wire>();
@@ -339,9 +340,9 @@ function BrowserWindow() {
   const noOrdinaryMap = !query.recipeId && !query.map && !loading && !error && answer.maps.length === 0;
   const breedingPreview = showBreedingTab && (query.map === CROP_BREEDING_MAP || noOrdinaryMap);
   const alternateSeedView = showAlternateSeedTab && (query.map === ALTERNATE_SEED_MAP || (noOrdinaryMap && !showBreedingTab));
-  const poolView = query.map === CROP_POOL_MAP || (noOrdinaryMap && !breedingPreview && !alternateSeedView && pools.length > 0);
-  const harvestView = query.map === CROP_HARVEST_MAP ||
-    (noOrdinaryMap && !breedingPreview && !alternateSeedView && !poolView && harvests.length > 0);
+  const poolView = !exactTier && (query.map === CROP_POOL_MAP || (noOrdinaryMap && !breedingPreview && !alternateSeedView && pools.length > 0));
+  const harvestView = !exactTier && (query.map === CROP_HARVEST_MAP ||
+    (noOrdinaryMap && !breedingPreview && !alternateSeedView && !poolView && harvests.length > 0));
   const cropMap = breedingPreview ? CROP_BREEDING_MAP : alternateSeedView ? ALTERNATE_SEED_MAP :
     poolView ? CROP_POOL_MAP : harvestView ? CROP_HARVEST_MAP : undefined;
   const [tabPage, setTabPage] = useState(0),
@@ -491,8 +492,8 @@ function BrowserWindow() {
   }, [requestKey, retry]);
   const loot = lootTabs.find((tab) => tab.id === query.map) ??
     (noOrdinaryMap && !cropMap ? lootTabs.find((tab) => tab.count > 0) : undefined);
-  const toolMaterialView = explicitToolMaterials ||
-    (noOrdinaryMap && !cropMap && !loot && toolMaterials.length > 0);
+  const toolMaterialView = !exactTier && (explicitToolMaterials ||
+    (noOrdinaryMap && !cropMap && !loot && toolMaterials.length > 0));
   const specialMap = toolMaterialView ? TOOL_MATERIAL_MAP : loot?.id ?? cropMap;
   const lootSize = toolMaterialView ? 1 : loot ? lootPageSize(loot.id) : PAGE_SIZE;
   const resultCount = toolMaterialView ? toolMaterials.length : loot ? loot.count : breedingPreview ? breedingResults.length : alternateSeedView ? alternateSeedResults.length :
@@ -1035,10 +1036,11 @@ function BrowserWindow() {
                 </button>
               ))}
             </div>
-            <div className="nrw-tier" data-machine-tier={machineTarget?.maxTier ? "" : undefined}>
-              {machineTarget?.maxTier && (
+            <div className="nrw-tier" data-machine-tier={!machineTarget || machineTarget.maxTier ? "" : undefined}>
+              {(!machineTarget || machineTarget.maxTier) && (
                 <button type="button" className="nei-btn nrw-tier-hide" aria-pressed={!!query.exactTier}
-                  title={query.exactTier ? "显示当前电压及以下配方" : "隐藏低于当前机器电压的配方"}
+                  disabled={query.maxTier === "all"}
+                  title={query.maxTier === "all" ? "请先选择电压等级" : query.exactTier ? "显示所选电压及以下配方" : "仅显示所选电压等级的配方"}
                   onClick={() => patchBrowserQuery({ exactTier: !query.exactTier })}>
                   {query.exactTier ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
