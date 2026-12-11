@@ -283,6 +283,7 @@ export function quantityChange(itemId:string|undefined, counts:ConstructionQuant
   return validQuantities(itemId,next)?next:undefined;
 }
 export function adjustableQuantity(itemId:string|undefined,partId:string) {
+  if(quantityRole(partId)==="maintenance") return false;
   const range=itemId ? rules[itemId]?.roles[quantityRole(partId)] : undefined;
   return !!range&&range[0]!==range[1];
 }

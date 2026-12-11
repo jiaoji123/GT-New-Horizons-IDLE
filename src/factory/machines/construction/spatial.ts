@@ -181,8 +181,8 @@ export function spatialQuantityControls(itemId: string | undefined, layout: Stru
     return roles;
   };
   const casingRole = (entry: StructureCell) => entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0;
-  const adjustable = (role: number) => nano ? role >= 2 && role <= 6 : tower ? role >= 1 :
-    itemId === EBF_ITEM && role >= 2 && role <= 7;
+  const adjustable = (role: number) => nano ? role >= 2 && role <= 6 && role !== 3 : tower ? role >= 1 && role !== 4 :
+    itemId === EBF_ITEM && role >= 2 && role <= 7 && role !== 6;
   const targetFor = (role: number, add: boolean) => {
     const fits = (entry: StructureCell) => {
       const shell = casingRole(entry);
