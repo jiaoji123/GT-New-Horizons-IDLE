@@ -1,6 +1,6 @@
 import type { Recipe } from "../../recipes/types";
 import { originalMachineRun } from "./machine-rules";
-import { EBF_ITEM, electricMachineDefinition, VOLTAGES, type EnergyState } from "./model";
+import { EBF_ITEM, electricMachineDefinition, energyAmps, VOLTAGES, type EnergyState } from "./model";
 import { machineBehavior, machineProcessingAmps } from "./machine-behavior";
 
 export interface ElectricRound {
@@ -52,6 +52,13 @@ export function electricBatchLimit(
     const original = originalMachineRun(recipe, energy, itemId, coilId);
     if (original) {
       if (original.report.state !== "ok") return 0;
+      if (electricMachineDefinition(itemId)?.kind === "single") {
+        // Use the actual overclocked per-operation draw, with the aggregate
+        // amperage of the copies assigned to this section.
+        const single = originalMachineRun(recipe, energy, itemId, coilId, 1)!;
+        const draw = Math.max(1, Math.ceil(Math.abs(single.stats.eut)));
+        return Math.max(0, Math.floor(Math.min(energy.stored + 1e-8, VOLTAGES[energy.tier] * energyAmps(energy)) / draw));
+      }
       return Math.max(0, Math.floor(Math.min(energy.stored + 1e-8, original.report.poolEuT) * Math.max(1, Math.round(1 / original.stats.durationTicks)) / Math.max(1, original.report.singleDrawEuT)));
     }
   }
@@ -96,7 +103,10 @@ export function calculateElectricRound(
   if (base.recipe) {
     const initial = originalMachineRun(base.recipe, energy, itemId, coilId);
     if (initial) {
-      const paid = Math.min(batches, Math.max(1, initial.structural * copies));
+      // Independent single-block machines overclock independently. Never
+      // pass their combined batch count to the one-machine solver.
+      const paid = electricMachineDefinition(itemId)?.kind === "single"
+        ? 1 : Math.min(batches, Math.max(1, initial.structural * copies));
       const actual = originalMachineRun(base.recipe, energy, itemId, coilId, paid)!;
       const stats = actual.stats;
       // Bank sub-tick speed into a one-tick batch, charging only completed work.

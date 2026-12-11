@@ -110,6 +110,12 @@ export function originalMachineLimit(recipe: Recipe, energy: EnergyState, itemId
   const at = originalMachineRun(recipe, energy, itemId, coilId);
   if (!at || at.report.state !== "ok") return at ? 0 : undefined;
   const native = Math.max(1, Math.floor(at.structural * copies));
+  // The imported single-block report describes ONE physical machine, not the
+  // stacked card. Its power pool must not cap the entire stack at one recipe.
+  if (definitions.get(itemId ?? "")?.kind === "single") {
+    const perMachine = Math.min(at.structural, Math.floor(at.report.poolEuT / Math.max(1, at.report.singleDrawEuT)));
+    return Math.max(0, Math.floor(perMachine * copies));
+  }
   const paid = Math.max(1, Math.min(native, Math.floor(at.report.poolEuT / Math.max(1, at.report.singleDrawEuT))));
   const full = originalMachineRun(recipe, energy, itemId, coilId, paid)!;
   const subTicks = definitions.get(itemId ?? "")?.kind === "multiblock" ? Math.max(1, Math.round(1 / full.stats.durationTicks)) : 1;
