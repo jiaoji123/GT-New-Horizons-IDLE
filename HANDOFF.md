@@ -1,3 +1,5 @@
+最新便携包：20261211 Windows x64 本地版，代码 2bfcc9b，portable/FZGTNH-Portable-local-20261211-2bfcc9b-windows-x64.zip（294,210,194字节，2064文件），SHA-256 d401a088ec59132af28606eca173eda0074ff3a05199770d3c2805028b1ab72a。数据1120项校验、前后端构建、ZIP CRC、Worker及传送门图文件确认完成；浏览器实际启动及游戏玩法待手验。旧包保留，portable 已忽略，不推送。
+
 画布性能阶段2第二轮：资源卡只订阅手持资源、建造只订阅物品槽、背包/魔杖只订阅物品显示字段；鼠标位置按帧合并且无显示需求时跳过。概览按250ms原采样读取稳定快照，折叠不采样；生产排查点击时取最新数据；定位和高亮依赖收窄。纯相机 transform 更新跳过路由几何扫描，无可见线不订阅线可见性相机更新。生产、物流、20TPS、存档不变；阶段3拓扑缓存后续开发。待手验背包/魔杖/建造、概览、路由及性能。更新 docs/画布大量卡片卡顿分析.md。
 
 基础卷板机 AUTO 修复：独立线程不共享 React 主线程 machine-recipes 的机器目录注册表，导致 recipeFitsMachine 拒绝候选。load-machine-catalog 统一从 /api/machines 加载并注册，simulation.worker 在首次模拟前等待目录，FactoryClock 在 HOME 主线程也初始化；每个线程仅一次成功请求，失败仍走既有降级机制。核对基础卷板机 @221、Bending Machine 配方及铁锭+电路1→铁板（24 EU/t），数据无缺失；运行待手验。
