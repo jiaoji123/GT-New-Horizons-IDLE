@@ -1,5 +1,5 @@
 import { tankRoom, depositTank, drainTank } from "../machines/rc-tank/model";
-import { hatchTopology, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput } from "../machines/construction/hatch-topology";
+import { createHatchTopologyCache, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput } from "../machines/construction/hatch-topology";
 import { debitMaterialHatch, depositMaterialHatch, independentHatchCount, materialHatchKind, materialHatchOutputs, persistMaterialHatches, reachableSharedOutputs, sharedInputRoom } from "../machines/construction/hatch-runtime";
 import { recipeVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
@@ -235,6 +235,16 @@ type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; expedition?: Expediti
 
 export function createTransportStepper(request = fetch) {
   const automaticLookup = createAutomaticLookup(request);
+  const resolveHatches = createHatchTopologyCache();
+  let previousCores: Extract<BoardNode, { type: "ae" }>[] = [];
+  let linked = new Set<string>();
+  let previousOwners: Extract<BoardNode, { type: "pack" }>[] = [];
+  let owners = factoryOwners([]);
+  let previousEdges: Wire[] | undefined;
+  let materialEdges: Wire[] = [];
+  let cropLinks = new Map<string, Set<string>>();
+  let previousOperational = new Set<string>();
+  let edges: Wire[] = [];
   const furnaceRecipes = createFurnaceRecipeLookup(request);
   const blastRecipes = createFurnaceRecipeLookup(request, BLAST_FURNACE_ITEM);
   const credit = new Map<string, number>();
@@ -253,8 +263,19 @@ export function createTransportStepper(request = fetch) {
       energyRemainder += dt * 20;
       const energyTicks = Math.floor(energyRemainder + 1e-9);
       energyRemainder = Math.max(0, energyRemainder - energyTicks);
-      const linked = aeTargetIds(world.nodes);
-      const owners = factoryOwners(world.nodes);
+      const cores = world.nodes.filter((node): node is Extract<BoardNode, { type: "ae" }> => node.type === "ae");
+      if (cores.length !== previousCores.length || cores.some((node, i) =>
+        node.id !== previousCores[i].id || node.data.ae.links !== previousCores[i].data.ae.links)) {
+        linked = aeTargetIds(cores);
+        previousCores = cores;
+      }
+      const packs = world.nodes.filter((node): node is Extract<BoardNode, { type: "pack" }> => node.type === "pack");
+      if (packs.length !== previousOwners.length || packs.some((node, i) =>
+        node.id !== previousOwners[i].id || node.board !== previousOwners[i].board ||
+        node.data.pack.boardId !== previousOwners[i].data.pack.boardId)) {
+        owners = factoryOwners(packs);
+        previousOwners = packs;
+      }
       const live = new Set(world.nodes.filter((node) =>
         (node.board ?? MAIN_BOARD) === activeBoard || node.type === "ae" ||
         linked.has(node.id) || node.type === "power",
@@ -295,11 +316,23 @@ export function createTransportStepper(request = fetch) {
         return { ...node, data };
       });
       const operationalIds = new Set(originalNodes.map((node) => node.id));
-      const cropLinks = new Map<string, Set<string>>();
-      for (const edge of world.edges) if (isCropFieldWire(edge)) {
-        const list = cropLinks.get(edge.source) ?? new Set<string>();
-        list.add(edge.target);
-        cropLinks.set(edge.source, list);
+      const changedEdges = previousEdges !== world.edges;
+      if (changedEdges) {
+        previousEdges = world.edges;
+        cropLinks = new Map();
+        materialEdges = [];
+        for (const edge of world.edges) {
+          if (isCropFieldWire(edge)) {
+            const list = cropLinks.get(edge.source) ?? new Set<string>();
+            list.add(edge.target);
+            cropLinks.set(edge.source, list);
+          } else if (!isAccessWire(edge)) materialEdges.push(edge);
+        }
+      }
+      if (changedEdges || operationalIds.size !== previousOperational.size ||
+          [...operationalIds].some((id) => !previousOperational.has(id))) {
+        previousOperational = operationalIds;
+        edges = materialEdges.filter((edge) => operationalIds.has(edge.source) && operationalIds.has(edge.target));
       }
       const lockedFields = new Set<string>();
       for (const node of world.nodes) if (node.type === "plant" && node.data.cropManager?.running) {
@@ -308,11 +341,10 @@ export function createTransportStepper(request = fetch) {
           node.data.cropManager.fields.every((id) => linked.has(id)))
           for (const id of linked) lockedFields.add(id);
       }
-      const edges = world.edges.filter((edge) => !isCropFieldWire(edge) && !isAccessWire(edge) && operationalIds.has(edge.source) && operationalIds.has(edge.target));
       const aeStart = startPerformance();
       const staged = new Map<string, NonNullable<ReturnType<typeof stageAutomatic>>>();
       const aeNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes);
-      const hatchGroups = hatchTopology(aeNodes);
+      const hatchGroups = resolveHatches(aeNodes);
       const stagedNodes = aeNodes.map((node) => {
         if (node.type !== "machine" || !node.data.automatic) return node;
         const electricity = isElectricMachine(node.data.machineItemId);
@@ -339,7 +371,7 @@ export function createTransportStepper(request = fetch) {
       const poweredNodes = stepEnergy(suppliedNodes, edges, energyTicks, turn,
         activeAssemblyDraws(suppliedNodes), !background, globalSupply,
         staged.size ? new Map([...staged].map(([id, state]) => [id, state.canFinish])) : undefined,
-        automaticLookup);
+        automaticLookup, resolveHatches);
       finishPerformance("energy", energyStart);
       mined = resized || poweredNodes !== originalNodes;
       const localChanges = new Map<string, BoardNode>();
@@ -509,7 +541,7 @@ export function createTransportStepper(request = fetch) {
         byId.set(id, next);
         changed = true;
       }
-      const sharedHatches = hatchTopology(nodes);
+      const sharedHatches = resolveHatches(nodes);
       const active = new Set(edges.map((edge) => edge.id));
       for (const id of credit.keys()) if (!active.has(id)) credit.delete(id);
       const mergedEdges = edges.filter((edge) => {

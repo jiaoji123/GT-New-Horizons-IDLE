@@ -17,19 +17,21 @@ export type HatchTopology = {
   rows: ReadonlyMap<string, { root: string; index: number; members: readonly MachineNode[] }>;
 };
 const empty: HatchTopology = { byMachine: new Map(), groups: [], rows: new Map() };
-const locations = new WeakMap<SpatialBuild, Array<{
+const locations = new WeakMap<SpatialBuild, Map<string | undefined, Array<{
   position: ReturnType<typeof spatialPosition>; cell: string; layer: number; item: string; kind: HatchKind;
-}>>();
+}>>>();
 
 function installedHatches(itemId: string | undefined, state: SpatialBuild) {
-  let cached = locations.get(state);
+  let variants = locations.get(state);
+  if (!variants) locations.set(state, variants = new Map());
+  let cached = variants.get(itemId);
   if (!cached) {
     cached = structureCells(itemId, state).flatMap((cell) => {
       const item = state.cells[cell.key];
       const kind = item && hatchKind(item);
       return kind ? [{ position: spatialPosition(cell, state), cell: cell.key, layer: cell.y + 1, item, kind }] : [];
     });
-    locations.set(state, cached);
+    variants.set(itemId, cached);
   }
   return cached;
 }
@@ -73,12 +75,13 @@ export function energyPortMembers(key?: string): string[] | undefined {
   } catch { return; }
 }
 
-export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
-  const machines = nodes.filter((node): node is MachineNode => node.type === "machine" &&
+function eligibleMachines(nodes: readonly BoardNode[]) {
+  return nodes.filter((node): node is MachineNode => node.type === "machine" &&
     !!node.data.spatialBuild?.group && !node.data.pendingConstruction && !node.data.awaitingDevice);
-  if (!machines.length) return empty;
+}
+
+function buildHatchStructure(machines: readonly MachineNode[]) {
   const hatches = new Map<string, SpatialHatch>();
-  const byId = new Map(machines.map((node) => [node.id, node]));
   const order = new Map(machines.map(({ id }, index) => [id, index]));
   const byMachine = new Map<string, SpatialHatch[]>();
 
@@ -101,7 +104,7 @@ export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
     }
   }
   const visited = new Set<string>();
-  const groups: MachineNode[][] = [];
+  const groups: string[][] = [];
   for (const [id, hatches] of byMachine) {
     if (visited.has(id) || !hatches.some(({ members }) => members.length > 1)) continue;
     const queue = [id];
@@ -114,9 +117,17 @@ export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
           queue.push(member.id);
         }
     }
-    groups.push(queue.sort((a, b) => order.get(a)! - order.get(b)!).map((member) => byId.get(member)!));
+    groups.push(queue.sort((a, b) => order.get(a)! - order.get(b)!));
   }
 
+  return { groups, byMachine };
+}
+
+function hydrateHatches(structure: ReturnType<typeof buildHatchStructure>, machines: readonly MachineNode[]): HatchTopology {
+  if (!machines.length) return empty;
+  const byId = new Map(machines.map((node) => [node.id, node]));
+  const groups = structure.groups.map((ids) => ids.map((id) => byId.get(id)!));
+  const byMachine = structure.byMachine;
   const rows = new Map<string, { root: string; index: number; members: readonly MachineNode[] }>();
   for (const members of groups) members.forEach((member, index) => {
     rows.set(member.id, { root: members[0].id, index, members });
@@ -124,6 +135,30 @@ export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
   return { groups, byMachine, rows };
 }
 
+
+export function createHatchTopologyCache(): typeof hatchTopology {
+  let previous: MachineNode[] = [];
+  let structure = buildHatchStructure(previous);
+  let result = empty;
+  return (nodes) => {
+    const machines = eligibleMachines(nodes);
+    const sameStructure = machines.length === previous.length && machines.every((node, i) => {
+      const old = previous[i];
+      return node.id === old.id && node.board === old.board &&
+        node.data.machineItemId === old.data.machineItemId && node.data.spatialBuild === old.data.spatialBuild;
+    });
+    if (sameStructure && machines.every((node, i) => node === previous[i])) return result;
+    if (!sameStructure) structure = buildHatchStructure(machines);
+    previous = machines;
+    result = hydrateHatches(structure, machines);
+    return result;
+  };
+}
+
+export function hatchTopology(nodes: readonly BoardNode[]): HatchTopology {
+  const machines = eligibleMachines(nodes);
+  return hydrateHatches(buildHatchStructure(machines), machines);
+}
 
 export function ownsMaterialInput(topology: HatchTopology, id: string, kind: string) {
   const role = kind === "item" ? "itemInput" : kind === "fluid" ? "fluidInput" : undefined;

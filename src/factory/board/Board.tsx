@@ -91,7 +91,7 @@ import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
 import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
-import { hatchTopology, ownsMaterialInput } from "../machines/construction/hatch-topology";
+import { createHatchTopologyCache, ownsMaterialInput } from "../machines/construction/hatch-topology";
 import { newRcTank, rcTankMaterial, rcTankWireRate } from "../machines/rc-tank/model";
 import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory } from "../../inventory/store";
@@ -440,7 +440,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const visibleNodes = useStableRows(useMemo(()=>boardNodes.filter((node) => !hiddenByGroup.has(node.id)),[boardNodes,hiddenByGroup]));
   const hatchNodes = useStableRows(useMemo(()=>boardNodes.filter((node) => node.type === "machine" && !!node.data.spatialBuild?.group),[boardNodes]),
     (a,b)=>samePortData(a,b)&&sameGeometry(a,b)&&a.measured?.height===b.measured?.height);
-  const sharedHatches = useMemo(() => hatchTopology(hatchNodes), [hatchNodes]);
+  const resolveHatches = useMemo(createHatchTopologyCache, []);
+  const sharedHatches = useMemo(() => resolveHatches(hatchNodes), [hatchNodes, resolveHatches]);
   const hatchViews = useHatchViews(sharedHatches,hatchNodes);
   const geometry = useStableRows(useMemo(()=>nodes.some(isGroup)?nodes:[],[nodes]),sameGeometry);
   const portNodes = useStableRows(boardNodes,samePortData);

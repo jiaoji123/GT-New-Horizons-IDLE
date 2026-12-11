@@ -330,6 +330,20 @@ export function automaticAwaitingOutput(data: Data) {
     (data.automatic!.outputs[key]?.count ?? 0) + output.amount * (processing.batches ?? 1) > output.capacity);
 }
 
+// Candidate recipes are immutable lookup results. Reuse their prepared recipe and
+// port indexes, but allocate a fresh set of runtime buffers for every candidate.
+const automaticTemplates = new WeakMap<Recipe, Map<string, MachineRecipeState>>();
+function automaticCandidate(recipe: Recipe, itemId: string, circuit?: number): MachineRecipeState {
+  let variants = automaticTemplates.get(recipe);
+  if (!variants) automaticTemplates.set(recipe, variants = new Map());
+  let template = variants.get(itemId);
+  if (!template) {
+    template = createMachineRecipe(recipe, itemId);
+    variants.set(itemId, template);
+  }
+  return { ...template, inputs: { ...template.inputs }, outputs: { ...template.outputs }, virtualCircuit: circuit };
+}
+
 export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutomaticLookup>,
   eligible: (runtime: MachineRecipeState) => boolean, parallel: (runtime: MachineRecipeState) => number) {
   const state = data.automatic;
@@ -343,7 +357,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
   for (const recipe of recipes) {
     if (recipe.metadata?.automaticIncomplete || !active && !spatialRecipeFits(data, recipe)) continue;
     if (!active && (!recipeFitsMachine(recipe, itemId) || !recipe.inputs.some((slot) => slot.consumed !== false))) continue;
-    const runtime = bindHatchRecipeLimits(data,active ?? { ...createMachineRecipe(recipe, itemId), virtualCircuit: data.virtualCircuit });
+    const runtime = bindHatchRecipeLimits(data,active ?? automaticCandidate(recipe, itemId, data.virtualCircuit));
     const first = allocate(state, runtime, !!active, 1);
     if (!first) continue;
     const candidate = loadAllocations(state, runtime, first);
@@ -353,7 +367,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
   }
   if (chosen && !active && recipes.some((recipe) =>
     recipe.id !== chosen!.runtime.recipe.id && extendsIngredients(chosen!.runtime.recipe, recipe) &&
-    (recipe.metadata?.automaticIncomplete || !allocate(state, { ...createMachineRecipe(recipe, itemId), virtualCircuit: data.virtualCircuit }, false, 1)))) return;
+    (recipe.metadata?.automaticIncomplete || !allocate(state, automaticCandidate(recipe, itemId, data.virtualCircuit), false, 1)))) return;
   if (!chosen) return;
   const { runtime } = chosen;
   if (!active) {

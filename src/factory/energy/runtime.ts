@@ -216,10 +216,11 @@ export function stepEnergy(
   globalSupply = nodes.some((node) => node.type === "machine" && suppliesGlobalPower(node.data.debugPower)),
   finishChecks?: ReadonlyMap<string, (runtime: MachineRecipeState) => boolean>,
   automaticLookup?: ReturnType<typeof createAutomaticLookup>,
+  resolveHatches = hatchTopology,
 ): BoardNode[] {
   if (!ticks) return nodes;
   const byId = new Map(nodes.map((node) => [node.id, node]));
-  const topology = hatchTopology(nodes);
+  const topology = resolveHatches(nodes);
   const workOrder = topology.groups.length ? sharedWorkOrder(topology, byId) : [...byId.keys()];
   const owners = factoryOwners(nodes);
   const totals = new Map<
