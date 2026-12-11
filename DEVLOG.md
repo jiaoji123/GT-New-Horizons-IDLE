@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 暮色传送门图片更换：用户原PNG置于 public/power-art/Twilight_Portal.png，NetherPortalCard 普通卡及缩略图共用，移除旧SVG；保留原图片像素及卡片尺寸，不变更下界图片、搭建或存档。文件及引用核对、差异检查，未运行游戏；待手验刷新后的卡面。提交见本条所在版本。
+
 - 全维度结构菱形：structures/meteorites 提取共享区域候选，保持原区块查询输出和生成参数；ExpeditionMap 按可见区域遍历而非全部区块，主世界小游戏地牢、陨石、下界要塞及暮色共用金色菱形，已揭开才显示、要塞覆盖区任一格揭开即发现，重叠合一。地图点亮不解锁结构，无存档变更。源码及差异检查，未运行游戏/测试/类型检查；待手验缩放、三维度切换、地图点亮及结构搜索。提交见本条所在版本。
 
 - 暮色森林阶段1–4：world/ExplorationButton、inventory、mining-transaction 扩展第三维度归档及 Worker；nether-portal/NetherPortalCard、Board、persistence、host-world 复用搭建，激活水晶及材料、桶返还、永久解锁；twilight-biomes/ores/gathering/structures 接入19群系、18主矿18散矿、采集及主要结构，地图/搜索与 animals/combat 复用普通战斗、狩猎和事件。源数据核对 JAR、配置、biome.csv、矿表；区块地形与投点数量为放置版近似，Boss/宝箱/进度保护及精确装饰/实体校准待后续。存档新增可选字段，不改版本；旧档不需迁移。源码和数据核对、差异检查，未运行游戏/测试/类型检查。待手验传送门、三维度来回、采集、矿机后台、结构搜索及重启。提交见本条所在版本。

@@ -17,7 +17,7 @@ export function NetherPortalCard({ id, data, selected }: NodeProps<MachineNode>)
   const [message, setMessage] = useState("");
   const twilight = data.machineItemId === TWILIGHT_PORTAL_ITEM;
   const materials = twilight ? twilightMaterials : portalMaterials;
-  const art = twilight ? "/power-art/Twilight_Portal.svg" : PORTAL_ART;
+  const art = twilight ? "/power-art/Twilight_Portal.png" : PORTAL_ART;
   const name = portalTitle(data.machineItemId);
   const pending = data.netherPortal === "pending";
   function submit() {
