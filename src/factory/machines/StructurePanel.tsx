@@ -7,7 +7,7 @@ import { swapMachinePart } from "./construction/construction-actions";
 import { getInventory, setInventory } from "../../inventory/store";
 import { ResourceArt } from "../../items/ResourceArt";
 import type { MachineNode } from "./MachineCard";
-import { constructionParts, installedVariant } from "./construction/construction";
+import { quantityParts, installedVariant } from "./construction/construction";
 import { loadItemResource, useMachinePicture } from "./useMachinePicture";
 import "./construction/construction.css";
 
@@ -46,7 +46,7 @@ export function StructurePanel({ node, worldNodes, onClose }: { node: MachineNod
       window.removeEventListener("keydown", escape);
     };
   }, [onClose]);
-  const parts = constructionParts(node.data.machineItemId, node.data.aePatterns?.copies);
+  const parts = quantityParts(node.data.machineItemId, node.data.aePatterns?.copies,undefined,node.data.constructionQuantities);
   if (!parts) return null;
 
   const swap = async (key: string, oldId: string, newId: string) => {

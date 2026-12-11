@@ -19,7 +19,7 @@ export function energyHatchTier(id: string | undefined) {
 }
 function installedHatchCounts(data: MachineNode["data"]) {
   if (!data.machineItemId || data.pendingConstruction || !data.installedStructure && !data.spatialBuild) return [];
-  return constructionHatchParts(data.machineItemId,data.installedStructure,data.spatialBuild ? data.paidParts : undefined)
+  return constructionHatchParts(data.machineItemId,data.installedStructure,data.spatialBuild ? data.paidParts : undefined,data.constructionQuantities)
     .filter(({hatch}) => hatch.role === "energy").map(({hatch,count})=>({tier:hatch.tier,count,capacity:hatch.capacity,amps:hatch.ratedAmps??2,maxAmps:hatch.maxAmps??2}));
 }
 
@@ -46,7 +46,7 @@ export function productionEnergy(data: MachineNode["data"]) {
   const tier = tuning?.tier ?? (source === "machine" ? definition!.tier :
     source === "hatch" ? installedEnergyTier(data)! : tuning?.baseTier ?? saved.tier);
   const installedHatches = source === "hatch" ? installedHatchCounts(data) : [];
-  const blastHatchAmps = (data.machineItemId === EBF_ITEM || installedHatches.some(hatch=>hatch.amps>2)) && installedHatches.length
+  const blastHatchAmps = (data.machineItemId === EBF_ITEM || installedHatches.some(hatch=>hatch.amps>2) || (data.constructionQuantities && installedHatches.reduce((sum,hatch)=>sum+hatch.count,0)>1)) && installedHatches.length
     ? installedHatches.reduce((sum, hatch) => sum + hatch.count * hatch.amps, 0) : undefined;
   const amps = tuning?.amps ?? (source === "machine" ? (data.aePatterns?.copies ?? 1) * machineRuleAmps(data.machineItemId) :
     source === "hatch" ? (blastHatchAmps ?? (machineRuleFullPool(data.machineItemId) ? 2 : 1)) : tuning?.baseAmps ?? saved.amps);

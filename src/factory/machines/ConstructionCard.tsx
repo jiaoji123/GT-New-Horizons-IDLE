@@ -12,7 +12,7 @@ import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
 import { applySpatialAction, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
 import {
-  constructionParts,
+  quantityParts, adjustableQuantity, quantityChange, type ConstructionQuantities,
   constructionStock,
   resolveConstructionPart,
   submittedPartCount,
@@ -38,9 +38,11 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const structure = railcraft ? railcraftLayout(locked ? data.nonRecipe?.settings : choices) : undefined;
   const smeltery = smelteryKind(data.machineItemId) === "furnace"
     ? data.smeltery?.layout ?? smelteryLayout(choices) : undefined;
-  const parts = constructionParts(data.machineItemId, copies, smeltery ? smelteryChoices(smeltery) : structure && {
+  const [draftQuantities,setDraftQuantities]=useState<ConstructionQuantities>();
+  const quantities=data.constructionQuantities??draftQuantities;
+  const parts = quantityParts(data.machineItemId, copies, smeltery ? smelteryChoices(smeltery) : structure && {
     size: structure.size.key, pressure: structure.pressure.key,
-  });
+  }, quantities);
   const useSpatialList = copies === 1 && supportsSpatialBuild(data.machineItemId) &&
     (data.machineItemId !== BRICKED_FURNACE || !!data.spatialBuild);
   // Neighbor changes only invalidate grouped pending lists, never every
@@ -62,8 +64,9 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const rows = parts?.map((part, role) => {
     if (!plan) {
       const resolved = resolveConstructionPart(part,data.pendingConstruction,choices[part.id]);
+      const adjustable=copies===1 && adjustableQuantity(data.machineItemId,part.id);
       return {key:part.id,role,part:resolved,remaining:resolved.count-submittedPartCount(data.pendingConstruction,resolved.id),
-        add:undefined,remove:undefined,adjustable:false};
+        add:undefined,remove:undefined,adjustable};
     }
     const matching = plan.layout.filter(cell=>cell.part===role);
     const installed = matching.map(cell=>plan.cells[cell.key]).find(Boolean);
@@ -109,11 +112,12 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
       applySpatial({kind:"fill",choices:Object.fromEntries((rows??[]).map(({key,part})=>[key,part.id]))});
       return;
     }
+    const submissionChoices={...choices,...Object.fromEntries(Object.entries(quantities??{}).map(([key,value])=>[`quantity:${key}`,String(value)]))};
     if (guest) {
-      guest({ type: "construction", id, choices });
+      guest({ type: "construction", id, choices:submissionChoices });
       return;
     }
-    const next = buildMachine(current, getInventory(), choices, debug);
+    const next = buildMachine(current, getInventory(), submissionChoices, debug);
     if (typeof next === "string") {
       setMessage(next);
       return;
@@ -176,6 +180,12 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
               }} />
           </div>
         )}
+        {plan && data.machineItemId === "gregtech:gt.blockmachines@1126" && <div className="railcraft-construction-options">
+          <label>结构高度</label><ModPick label="蒸馏塔结构高度" value={String(plan.state.height??3)}
+            options={Array.from({length:10},(_,i)=>({value:String(i+3),label:`${i+3} 层`}))}
+            disabled={busy || Object.keys(plan.state.cells).length>0}
+            onChange={height=>applySpatial({kind:"height",height:Number(height)})}/>
+        </div>}
         {rows ? (
           <>
             <div className="construction-list">
@@ -190,13 +200,17 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
                   locked={part.locked || busy || conflict}
                   owned={constructionStock({slots},part.id)}
                   remaining={remaining}
-                  total={plan ? part.count : undefined}
+                  total={plan || quantities ? part.count : undefined}
                   onSelect={(id) => setChoices((previous) => ({ ...previous, [key]:id }))}
                   quantityControl={adjustable && plan ? <span className="construction-quantity">
                     <button type="button" aria-label={`减少${part.label}`} disabled={!remove || busy || conflict}
                       onClick={()=>remove && changeQuantity(remove,plan.controls.casingRole(remove))}>−</button>
                     <button type="button" aria-label={`增加${part.label}`} disabled={!add || busy || conflict}
                       onClick={()=>add && changeQuantity(add,role)}>＋</button>
+                  </span> : adjustable ? <span className="construction-quantity">
+                    {[-1,1].map(delta=><button key={delta} type="button" aria-label={`${delta<0?"减少":"增加"}${part.label}`}
+                      disabled={locked || busy || !quantityChange(data.machineItemId,quantities,key,delta)}
+                      onClick={()=>setDraftQuantities(quantityChange(data.machineItemId,quantities,key,delta))}>{delta<0?"−":"＋"}</button>)}
                   </span> : undefined}
                 />
               ))}

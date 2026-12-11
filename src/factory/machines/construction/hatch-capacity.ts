@@ -17,7 +17,7 @@ export function materialHatchLimits(data: Data, role: HatchRole): number[] | und
   let byRole=cache.get(identity);
   if(!byRole){byRole=new Map();cache.set(identity,byRole);}
   if(byRole.has(key)) return byRole.get(key);
-  const parts=constructionHatchParts(data.machineItemId,data.installedStructure,data.spatialBuild ? data.paidParts : undefined);
+  const parts=constructionHatchParts(data.machineItemId,data.installedStructure,data.spatialBuild ? data.paidParts : undefined,data.constructionQuantities);
   // A known machine with no installed material hatches has zero slots,
   // not an unknown/unlimited layout. Machines with built-in IO remain unknown.
   const material = ({ hatch }: { hatch: { role: HatchRole; slots: number } }) =>

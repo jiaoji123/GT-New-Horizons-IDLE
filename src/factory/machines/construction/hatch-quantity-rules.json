@@ -1,0 +1,1570 @@
+{
+  "gregtech:gt.blockmachines@1001": {
+    "shell": "gregtech:gt.blockcasings2",
+    "minimum": 16,
+    "roles": {
+      "energy": [
+        1,
+        5
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        5
+      ],
+      "outputBus": [
+        1,
+        5
+      ]
+    },
+    "groups": [],
+    "source": "MTEImplosionCompressor"
+  },
+  "gregtech:gt.blockmachines@1002": {
+    "shell": "gregtech:gt.blockcasings2@1",
+    "minimum": 16,
+    "roles": {
+      "energy": [
+        1,
+        6
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        6
+      ],
+      "inputHatch": [
+        0,
+        6
+      ],
+      "outputBus": [
+        0,
+        6
+      ],
+      "outputHatch": [
+        0,
+        6
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEVacuumFreezer"
+  },
+  "gregtech:gt.blockmachines@1169": {
+    "shell": "gregtech:gt.blockcasings8",
+    "minimum": 8,
+    "roles": {
+      "energy": [
+        1,
+        15
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        15
+      ],
+      "inputHatch": [
+        0,
+        15
+      ],
+      "outputBus": [
+        0,
+        15
+      ],
+      "outputHatch": [
+        0,
+        15
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTELargeChemicalReactor"
+  },
+  "gregtech:gt.blockmachines@686": {
+    "shell": "gregtech:gt.blockcasings2",
+    "minimum": 42,
+    "roles": {
+      "energy": [
+        1,
+        14
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        14
+      ],
+      "outputBus": [
+        1,
+        14
+      ]
+    },
+    "groups": [],
+    "source": "MTEMultiLathe"
+  },
+  "gregtech:gt.blockmachines@687": {
+    "shell": "gregtech:gt.blockcasings10@3",
+    "minimum": 128,
+    "roles": {
+      "energy": [
+        1,
+        21
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        21
+      ],
+      "inputHatch": [
+        0,
+        21
+      ],
+      "outputBus": [
+        0,
+        21
+      ],
+      "outputHatch": [
+        0,
+        21
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEMultiAutoclave"
+  },
+  "gregtech:gt.blockmachines@15511": {
+    "shell": "miscutils:miscutils.blockcasings@6",
+    "minimum": 14,
+    "roles": {
+      "energy": [
+        1,
+        22
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        22
+      ],
+      "outputBus": [
+        1,
+        22
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialWireMill"
+  },
+  "gregtech:gt.blockmachines@15550": {
+    "shell": "miscutils:gtplusplus.blockcasings.2@4",
+    "minimum": 70,
+    "roles": {
+      "energy": [
+        1,
+        16
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        16
+      ],
+      "inputHatch": [
+        1,
+        16
+      ],
+      "outputBus": [
+        1,
+        16
+      ]
+    },
+    "groups": [],
+    "source": "MTEOreWashingPlant"
+  },
+  "gregtech:gt.blockmachines@15551": {
+    "shell": "miscutils:gtplusplus.blockcasings.2@4",
+    "minimum": 30,
+    "roles": {
+      "energy": [
+        1,
+        10
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        9
+      ],
+      "inputHatch": [
+        1,
+        10
+      ],
+      "outputBus": [
+        0,
+        10
+      ],
+      "outputHatch": [
+        0,
+        10
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEIndustrialChemicalBath"
+  },
+  "gregtech:gt.blockmachines@360": {
+    "shell": "gregtech:gt.blockcasings2",
+    "minimum": 85,
+    "roles": {
+      "energy": [
+        1,
+        9
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        9
+      ],
+      "inputHatch": [
+        0,
+        9
+      ],
+      "outputBus": [
+        0,
+        9
+      ],
+      "outputHatch": [
+        0,
+        9
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEMultiCanner"
+  },
+  "gregtech:gt.blockmachines@810": {
+    "shell": "miscutils:miscutils.blockcasings@15",
+    "minimum": 3,
+    "roles": {
+      "energy": [
+        1,
+        10
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        10
+      ],
+      "inputHatch": [
+        0,
+        9
+      ],
+      "outputHatch": [
+        1,
+        10
+      ]
+    },
+    "groups": [],
+    "source": "MTEAlloyBlastSmelter"
+  },
+  "gregtech:gt.blockmachines@3010": {
+    "shell": "gregtech:gt.blockcasings4@1",
+    "minimum": 45,
+    "roles": {
+      "energy": [
+        1,
+        13
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        13
+      ],
+      "outputBus": [
+        1,
+        13
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialExtractor"
+  },
+  "gregtech:gt.blockmachines@3011": {
+    "shell": "gregtech:gt.blockcasings10@15",
+    "minimum": 14,
+    "roles": {
+      "energy": [
+        1,
+        9
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        9
+      ],
+      "inputHatch": [
+        1,
+        9
+      ],
+      "outputHatch": [
+        1,
+        9
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialBrewery"
+  },
+  "gregtech:gt.blockmachines@15538": {
+    "shell": "miscutils:gtplusplus.blockcasings.2",
+    "minimum": 85,
+    "roles": {
+      "energy": [
+        1,
+        8
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        8
+      ],
+      "outputBus": [
+        1,
+        8
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialThermalCentrifuge"
+  },
+  "gregtech:gt.blockmachines@15554": {
+    "shell": "miscutils:gtplusplus.blockcasings.5@5",
+    "minimum": 40,
+    "roles": {
+      "energy": [
+        1,
+        9
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "outputBus": [
+        1,
+        9
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialChisel"
+  },
+  "gregtech:gt.blockmachines@15565": {
+    "shell": "miscutils:gtplusplus.blockcasings.3@10",
+    "minimum": 46,
+    "roles": {
+      "energy": [
+        1,
+        11
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        11
+      ],
+      "inputHatch": [
+        0,
+        11
+      ],
+      "outputBus": [
+        0,
+        11
+      ],
+      "outputHatch": [
+        0,
+        11
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTECryogenicFreezer"
+  },
+  "gregtech:gt.blockmachines@15543": {
+    "shell": "miscutils:miscutils.blockcasings@1",
+    "minimum": 35,
+    "roles": {
+      "energy": [
+        1,
+        14
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        14
+      ],
+      "inputHatch": [
+        0,
+        14
+      ],
+      "outputBus": [
+        0,
+        14
+      ],
+      "outputHatch": [
+        0,
+        14
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEIndustrialCokeOven"
+  },
+  "gregtech:gt.blockmachines@998": {
+    "shell": "miscutils:gtplusplus.blockspecialcasings.2",
+    "minimum": 70,
+    "roles": {
+      "energy": [
+        1,
+        22
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        22
+      ],
+      "inputHatch": [
+        0,
+        22
+      ],
+      "outputBus": [
+        0,
+        22
+      ],
+      "outputHatch": [
+        0,
+        22
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEChemicalPlant"
+  },
+  "gregtech:gt.blockmachines@31027": {
+    "shell": "miscutils:gtplusplus.blockcasings.5",
+    "minimum": 40,
+    "roles": {
+      "energy": [
+        1,
+        4
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        4
+      ],
+      "outputBus": [
+        1,
+        4
+      ]
+    },
+    "groups": [],
+    "source": "MTEIsaMill"
+  },
+  "gregtech:gt.blockmachines@15756": {
+    "shell": "gregtech:gt.blockcasings.bec@1",
+    "minimum": 1444,
+    "roles": {
+      "energy": [
+        1,
+        15
+      ]
+    },
+    "groups": [],
+    "source": "MTEBECAssembler"
+  },
+  "gregtech:gt.blockmachines@1004": {
+    "shell": "gregtech:gt.blockcasings@13",
+    "minimum": 1250,
+    "roles": {
+      "inputBus": [
+        0,
+        21
+      ],
+      "inputHatch": [
+        0,
+        21
+      ],
+      "outputBus": [
+        0,
+        21
+      ],
+      "outputHatch": [
+        0,
+        21
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEPlasmaForge"
+  },
+  "gregtech:gt.blockmachines@9403": {
+    "shell": "gregtech:gt.blockcasings9@5",
+    "minimum": 123,
+    "roles": {
+      "inputBus": [
+        1,
+        6
+      ],
+      "inputHatch": [
+        1,
+        6
+      ],
+      "outputBus": [
+        0,
+        5
+      ],
+      "outputHatch": [
+        1,
+        6
+      ]
+    },
+    "groups": [],
+    "source": "MTEPurificationUnitClarifier"
+  },
+  "gregtech:gt.blockmachines@963": {
+    "shell": "miscutils:gtplusplus.blockcasings.3@11",
+    "minimum": 6,
+    "roles": {
+      "energy": [
+        1,
+        8
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        8
+      ],
+      "inputHatch": [
+        0,
+        8
+      ],
+      "outputBus": [
+        0,
+        8
+      ],
+      "outputHatch": [
+        0,
+        8
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEAdvEBF"
+  },
+  "gregtech:gt.blockmachines@876": {
+    "shell": "miscutils:gtplusplus.blockcasings.2@12",
+    "minimum": 10,
+    "roles": {
+      "energy": [
+        1,
+        11
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        11
+      ],
+      "inputHatch": [
+        0,
+        10
+      ],
+      "outputBus": [
+        1,
+        11
+      ]
+    },
+    "groups": [],
+    "source": "MTEAutoCrafter"
+  },
+  "gregtech:gt.blockmachines@15558": {
+    "shell": "miscutils:gtplusplus.blockspecialcasings.1@11",
+    "minimum": 95,
+    "roles": {
+      "energy": [
+        1,
+        10
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        10
+      ],
+      "outputBus": [
+        1,
+        10
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialMolecularTransformer"
+  },
+  "gregtech:gt.blockmachines@31050": {
+    "shell": "miscutils:gtplusplus.blockcasings.5@3",
+    "minimum": 120,
+    "roles": {
+      "energy": [
+        1,
+        20
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputHatch": [
+        1,
+        20
+      ],
+      "outputBus": [
+        0,
+        20
+      ],
+      "outputHatch": [
+        0,
+        20
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEElementalDuplicator"
+  },
+  "gregtech:gt.blockmachines@835": {
+    "shell": "miscutils:gtplusplus.blockcasings.2@2",
+    "minimum": 7,
+    "roles": {
+      "energy": [
+        1,
+        1
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputHatch": [
+        2,
+        6
+      ],
+      "outputHatch": [
+        1,
+        5
+      ]
+    },
+    "groups": [],
+    "source": "MTERefinery"
+  },
+  "gregtech:gt.blockmachines@15517": {
+    "shell": "gregtech:gt.blockcasings14@3",
+    "minimum": 1800,
+    "roles": {
+      "energy": [
+        1,
+        119
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        119
+      ],
+      "inputHatch": [
+        0,
+        119
+      ],
+      "outputBus": [
+        0,
+        119
+      ],
+      "outputHatch": [
+        0,
+        119
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEExothermicHearth"
+  },
+  "gregtech:gt.blockmachines@3004": {
+    "shell": "gregtech:gt.blockcasings10@1",
+    "minimum": 35,
+    "roles": {
+      "energy": [
+        1,
+        24
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        24
+      ],
+      "inputHatch": [
+        0,
+        24
+      ],
+      "outputBus": [
+        0,
+        24
+      ],
+      "outputHatch": [
+        0,
+        24
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEIndustrialLaserEngraver"
+  },
+  "gregtech:gt.blockmachines@15560": {
+    "shell": "miscutils:gtplusplus.blockcasings.3@1",
+    "minimum": 110,
+    "roles": {
+      "energy": [
+        1,
+        11
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        11
+      ],
+      "inputHatch": [
+        1,
+        11
+      ],
+      "outputHatch": [
+        1,
+        11
+      ]
+    },
+    "groups": [],
+    "source": "MTEFrothFlotationCell"
+  },
+  "gregtech:gt.blockmachines@15556": {
+    "shell": "miscutils:gtplusplus.blockcasings.2",
+    "minimum": 50,
+    "roles": {
+      "energy": [
+        1,
+        6
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        5
+      ],
+      "outputBus": [
+        1,
+        6
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialRockBreaker"
+  },
+  "gregtech:gt.blockmachines@14201": {
+    "shell": "gregtech:gt.blockcasings2",
+    "minimum": 35,
+    "roles": {
+      "energy": [
+        1,
+        12
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        11
+      ],
+      "outputBus": [
+        0,
+        12
+      ],
+      "outputHatch": [
+        0,
+        12
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEExtremeEntityCrusher"
+  },
+  "gregtech:gt.blockmachines@15547": {
+    "shell": "gregtech:gt.blockcasings4",
+    "minimum": 50,
+    "roles": {
+      "energy": [
+        1,
+        11
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        11
+      ],
+      "outputBus": [
+        1,
+        11
+      ]
+    },
+    "groups": [],
+    "source": "MTEAdvImplosionCompressor"
+  },
+  "gregtech:gt.blockmachines@1033": {
+    "shell": "gregtech:gt.blockcasings12@9",
+    "minimum": 550,
+    "roles": {
+      "energy": [
+        1,
+        163
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        163
+      ],
+      "inputHatch": [
+        0,
+        163
+      ],
+      "outputBus": [
+        0,
+        163
+      ],
+      "outputHatch": [
+        0,
+        163
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTESpinmatron"
+  },
+  "gregtech:gt.blockmachines@10501": {
+    "shell": "gregtech:gt.blockcasings4@1",
+    "minimum": 30,
+    "roles": {
+      "energy": [
+        1,
+        15
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        15
+      ],
+      "inputHatch": [
+        0,
+        15
+      ],
+      "outputBus": [
+        0,
+        15
+      ],
+      "outputHatch": [
+        0,
+        15
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEDissolutionTank"
+  },
+  "gregtech:gt.blockmachines@3015": {
+    "shell": "gtnhlanth:casing.shielded_accelerator",
+    "minimum": 224,
+    "roles": {
+      "energy": [
+        1,
+        4
+      ],
+      "inputBus": [
+        0,
+        4
+      ],
+      "inputHatch": [
+        0,
+        4
+      ],
+      "outputBus": [
+        1,
+        4
+      ],
+      "outputHatch": [
+        0,
+        3
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEBeamCrafter"
+  },
+  "gregtech:gt.blockmachines@863": {
+    "shell": "miscutils:gtplusplus.blockspecialcasings.1@6",
+    "minimum": 229,
+    "roles": {
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputHatch": [
+        1,
+        22
+      ],
+      "outputHatch": [
+        1,
+        22
+      ]
+    },
+    "groups": [],
+    "source": "MTESolarTower"
+  },
+  "gregtech:gt.blockmachines@799": {
+    "shell": "miscutils:miscutils.blockcasings@9",
+    "minimum": 35,
+    "roles": {
+      "energy": [
+        1,
+        10
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        9
+      ],
+      "inputHatch": [
+        0,
+        9
+      ],
+      "outputBus": [
+        0,
+        10
+      ],
+      "outputHatch": [
+        0,
+        10
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEMassFabricator"
+  },
+  "gregtech:gt.blockmachines@15518": {
+    "shell": "gregtech:gt.blockcasings14@4",
+    "minimum": 750,
+    "roles": {
+      "energy": [
+        1,
+        24
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        24
+      ],
+      "inputHatch": [
+        0,
+        24
+      ],
+      "outputBus": [
+        0,
+        24
+      ],
+      "outputHatch": [
+        0,
+        24
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEEndothermicFridge"
+  },
+  "gregtech:gt.blockmachines@15513": {
+    "shell": "miscutils:gtplusplus.blockcasings.3@9",
+    "minimum": 4,
+    "roles": {
+      "energy": [
+        1,
+        12
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        1,
+        12
+      ],
+      "outputBus": [
+        1,
+        12
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialPackager"
+  },
+  "gregtech:gt.blockmachines@995": {
+    "shell": "miscutils:gtplusplus.blockcasings.4@10",
+    "minimum": 5,
+    "roles": {
+      "energy": [
+        1,
+        8
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        8
+      ],
+      "inputHatch": [
+        0,
+        8
+      ],
+      "outputBus": [
+        0,
+        8
+      ],
+      "outputHatch": [
+        0,
+        8
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEIndustrialDehydrator"
+  },
+  "gregtech:gt.blockmachines@3007": {
+    "shell": "gregtech:gt.blockcasings10@6",
+    "minimum": 220,
+    "roles": {
+      "energy": [
+        1,
+        23
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        23
+      ],
+      "inputHatch": [
+        0,
+        23
+      ],
+      "outputBus": [
+        1,
+        23
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTENeutroniumCompressor"
+  },
+  "gregtech:gt.blockmachines@15544": {
+    "shell": "miscutils:gtplusplus.blockcasings.3",
+    "minimum": 160,
+    "roles": {
+      "energy": [
+        1,
+        8
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        7
+      ],
+      "inputHatch": [
+        0,
+        7
+      ],
+      "outputBus": [
+        1,
+        8
+      ]
+    },
+    "groups": [],
+    "source": "MTEIndustrialFishingPond"
+  },
+  "gregtech:gt.blockmachines@10500": {
+    "shell": "gregtech:gt.blockcasings4",
+    "minimum": 40,
+    "roles": {
+      "energy": [
+        1,
+        15
+      ],
+      "maintenance": [
+        1,
+        1
+      ],
+      "muffler": [
+        1,
+        1
+      ],
+      "inputBus": [
+        0,
+        15
+      ],
+      "inputHatch": [
+        0,
+        15
+      ],
+      "outputBus": [
+        0,
+        15
+      ],
+      "outputHatch": [
+        0,
+        15
+      ]
+    },
+    "groups": [
+      {
+        "roles": [
+          "inputBus",
+          "inputHatch"
+        ],
+        "min": 1
+      },
+      {
+        "roles": [
+          "outputBus",
+          "outputHatch"
+        ],
+        "min": 1
+      }
+    ],
+    "source": "MTEDigester"
+  }
+}

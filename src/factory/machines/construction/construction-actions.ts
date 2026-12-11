@@ -10,7 +10,7 @@ import { orderUses } from "../../../ae/crafting/assembler";
 import { isBlastCoil } from "../../energy/blast-heat";
 import { energyHatchTier, productionEnergy } from "../../energy/production-power";
 import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
-import { constructionParts, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
+import { constructionParts, quantityParts, validQuantities, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
 import { addMachinePayment } from "../machine-payments";
 import { sharedInstalledPart, structureCells } from "./spatial";
 import type { MachineNode } from "../MachineCard";
@@ -29,8 +29,12 @@ export function buildMachine(node: MachineNode, inventory: Inventory, choices: R
     : undefined;
   const smeltery = smelteryKind(node.data.machineItemId) === "furnace"
     ? node.data.smeltery ?? newSmeltery(smelteryLayout(choices)) : undefined;
-  const requirements = constructionParts(node.data.machineItemId, node.data.importedCopies,
-    smeltery ? smelteryChoices(smeltery.layout) : settings);
+  const requested=Object.fromEntries(Object.entries(choices).filter(([key])=>key.startsWith("quantity:")).map(([key,value])=>[key.slice(9),Number(value)]));
+  const quantities=node.data.constructionQuantities ?? (Object.keys(requested).length?requested:undefined);
+  if(progress!==true && !node.data.constructionQuantities && quantities) return "已提交材料，不能调整仓室数量";
+  if(quantities&&!validQuantities(node.data.machineItemId,quantities,node.data.importedCopies)) return "仓室数量不符合搭建规则";
+  const requirements = quantityParts(node.data.machineItemId, node.data.importedCopies,
+    smeltery ? smelteryChoices(smeltery.layout) : settings, quantities);
   if (!progress || !requirements) return "这张卡片无法提交搭建";
   const selected = requirements.map((part) => resolveConstructionPart(part, progress,
     Object.hasOwn(choices, part.id) ? choices[part.id] : undefined));
@@ -45,9 +49,9 @@ export function buildMachine(node: MachineNode, inventory: Inventory, choices: R
     (paid, [id, count]) => addMachinePayment(paid, id, count), node.data.paidDevices ?? {});
   const built: BoardNode = !next.progress && node.data.machineItemId === WATER_TANK_WALL_ITEM
     ? { ...node, type: "water", data: { title: node.data.title, water: createWater(), paidDevices: paidWaterParts() } }
-    : { ...node, data: activateImportedStack({ ...node.data, paidParts, ...(smeltery ? { smeltery } : {}), ...(settings && info ? { nonRecipe: { ...info, settings } } : {}), pendingConstruction: next.progress, ...(next.progress ? {} : {
+    : { ...node, data: activateImportedStack({ ...node.data, constructionQuantities:quantities, paidParts, ...(smeltery ? { smeltery } : {}), ...(settings && info ? { nonRecipe: { ...info, settings } } : {}), pendingConstruction: next.progress, ...(next.progress ? {} : {
       blastCoilId: node.data.machineItemId === EBF_ITEM ? Object.keys(next.submitted).find(isBlastCoil) : undefined,
-      installedStructure: layout ? undefined : Object.fromEntries(requirements.map((part, index) => [part.id, selected[index].id])),
+      installedStructure: layout ? undefined : Object.fromEntries(requirements.flatMap((part, index) => part.count>0 ? [[part.id, selected[index].id]] : [])),
     }) }) };
   return { node: built, inventory: next.inventory, complete: next.progress === undefined };
 }
@@ -72,7 +76,7 @@ export function debugSubmitBlueprint(node: MachineNode, inventory: Inventory): B
 
 export function swapMachinePart(node: MachineNode, inventory: Inventory, world: readonly BoardNode[],
   key: string, replacementId: string, old: IndexedResource) {
-  const parts = constructionParts(node.data.machineItemId, node.data.aePatterns?.copies);
+  const parts = quantityParts(node.data.machineItemId, node.data.aePatterns?.copies, undefined,node.data.constructionQuantities);
   const index = parts?.findIndex((entry) => entry.id === key) ?? -1;
   const currentPart = parts?.[index];
   const part = currentPart && node.data.spatialBuild ? { ...currentPart,

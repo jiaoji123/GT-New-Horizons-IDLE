@@ -3,6 +3,7 @@ import { VENDING_CASING, VENDING_ITEM } from "../vending/vending";
 import { BRICK, DRAIN, TANK, brickCount, smelteryKind, smelteryLayout } from "../../smeltery/model";
 import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
 import layouts from "../multiblock-layouts.json";
+import quantityRules from "./hatch-quantity-rules.json";
 import expansion from "../multiblock-expansion.json";
 import { EBF_ITEM, TIER_NAMES, electricMachineDefinition } from "../../energy/model";
 import { sameItem, type Inventory, type Stack } from "../../../inventory/model";
@@ -18,6 +19,7 @@ interface BuildPart extends BuildVariant {
 }
 export type PendingConstruction = true | Record<string, number>;
 export type InstalledStructure = Record<string, string>;
+export type ConstructionQuantities = Record<string, number>;
 
 const coils: BuildVariant[] = [
   "白铜",
@@ -228,14 +230,70 @@ export const constructionParts = (itemId?: string, copies = 1, settings?: Readon
 
 };
 
-export function constructionHatchParts(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>) {
-  return (actual ? Object.entries(actual).map(([id,count]) => ({id,count})) :
-    (constructionParts(itemId) ?? []).map(part => ({id: structure?.[part.id] ?? part.id, count: part.count})))
-    .flatMap(({id,count}) => { const hatch=usableHatch(id); return hatch ? [{hatch,count}] : []; });
+type QuantityRule = { shell: string; minimum: number; roles: Record<string, number[]>; groups: {roles:string[];min:number}[] };
+const rules = quantityRules as Record<string, QuantityRule>;
+// Add explicitly allowed optional standard warehouse types without changing legacy material bills.
+for (const [id,rule] of Object.entries(rules)) {
+  const parts=constructionByMachine.get(id);
+  if (!parts) continue;
+  const extra=Object.entries(rule.roles).flatMap(([role,range])=> {
+    const port=role==="energy"?advanced(energyHatch,"energy"):standardPorts[role];
+    return range[0]===0 && port && !parts.some(part=>quantityRole(part.id)===role) ? [{...port,count:0}] : [];
+  });
+  if(extra.length) constructionByMachine.set(id,[...parts,...extra]);
 }
-export function constructionMaterialSlots(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>) {
+function quantityRole(id:string) {
+  if(id===standardPorts.steamInput.id) return "steamInput";
+  if(id===standardPorts.steamOutput.id) return "steamOutput";
+  if(id===standardPorts.steamHatch.id) return "steamHatch";
+  return ({itemInput:"inputBus",itemOutput:"outputBus",fluidInput:"inputHatch",fluidOutput:"outputHatch",energy:"energy",dynamo:"dynamo",maintenance:"maintenance",muffler:"muffler",special:"special"} as const)[usableHatch(id)?.role ?? "special"];
+}
+export function quantityParts(itemId: string | undefined, copies=1, settings?: Readonly<Record<string,string>>, counts?: ConstructionQuantities) {
+  const parts=constructionParts(itemId,copies,settings);
+  if (!parts || !counts || !itemId || !rules[itemId]) return parts;
+  return parts.map(part=>({...part,count:counts[part.id] ?? part.count}));
+}
+export function validQuantities(itemId: string | undefined, value: unknown, copies=1) {
+  if (!itemId || copies!==1 || !value || typeof value!=="object" || Array.isArray(value)) return false;
+  const rule=rules[itemId], parts=constructionParts(itemId);
+  if(!rule || !parts) return false;
+  const counts=value as ConstructionQuantities;
+  const shell=parts.find(p=>p.id===rule.shell);
+  if(!shell || Object.keys(counts).some(id=>!parts.some(p=>p.id===id))) return false;
+  let delta=0;
+  const groupCount:Record<string,number>={};
+  for(const part of parts) {
+    const count=counts[part.id]??part.count;
+    if(!Number.isSafeInteger(count)||count<0) return false;
+    if(part.id===shell.id) continue;
+    const role=quantityRole(part.id), range=rule.roles[role];
+    if(range ? count<range[0] || count>range[1] : count!==part.count) return false;
+    groupCount[role]=(groupCount[role]??0)+count;
+    delta+=count-part.count;
+  }
+  return (counts[shell.id]??shell.count)===shell.count-delta && shell.count-delta>=rule.minimum &&
+    rule.groups.every(g=>g.roles.reduce((n,r)=>n+(groupCount[r]??0),0)>=g.min);
+}
+export function quantityChange(itemId:string|undefined, counts:ConstructionQuantities|undefined, partId:string, change:number) {
+  if(!itemId) return;
+  const rule=rules[itemId],parts=constructionParts(itemId);
+  const part=parts?.find(p=>p.id===partId),shell=parts?.find(p=>p.id===rule?.shell);
+  if(!rule||!part||!shell||partId===shell.id||!rule.roles[quantityRole(partId)]||Math.abs(change)!==1) return;
+  const next={...counts,[partId]:(counts?.[partId]??part.count)+change,[shell.id]:(counts?.[shell.id]??shell.count)-change};
+  return validQuantities(itemId,next)?next:undefined;
+}
+export function adjustableQuantity(itemId:string|undefined,partId:string) {
+  const range=itemId ? rules[itemId]?.roles[quantityRole(partId)] : undefined;
+  return !!range&&range[0]!==range[1];
+}
+export function constructionHatchParts(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>, counts?:ConstructionQuantities) {
+  return (actual ? Object.entries(actual).map(([id,count]) => ({id,count})) :
+    (quantityParts(itemId,1,undefined,counts) ?? []).map(part => ({id: structure?.[part.id] ?? part.id, count: part.count})))
+    .flatMap(({id,count}) => { const hatch=usableHatch(id); return hatch && count>0 ? [{hatch,count}] : []; });
+}
+export function constructionMaterialSlots(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>, counts?:ConstructionQuantities) {
   const slots = [0,0,0,0], roles = ["itemInput","fluidInput","itemOutput","fluidOutput"];
-  const parts=constructionHatchParts(itemId,structure,actual);
+  const parts=constructionHatchParts(itemId,structure,actual,counts);
   let known=false;
   for(const {hatch,count} of parts) {
     if (hatch.id === "gregtech:gt.blockmachines@31040") continue;
@@ -322,10 +380,10 @@ export function resolveConstructionPart(
   return { ...part, ...variant, locked: !!locked };
 }
 
-export function validConstruction(progress: unknown, itemId: string, copies = 1, settings?: Readonly<Record<string, string>>) {
+export function validConstruction(progress: unknown, itemId: string, copies = 1, settings?: Readonly<Record<string, string>>, counts?:ConstructionQuantities) {
   if (progress === true) return true;
   if (!progress || typeof progress !== "object" || Array.isArray(progress)) return false;
-  const parts = constructionParts(itemId, copies, settings);
+  const parts = quantityParts(itemId, copies, settings, counts);
   const entries = Object.entries(progress);
   return (
     !!parts &&

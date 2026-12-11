@@ -96,6 +96,7 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
             pendingConstruction: node.data.pendingConstruction,
             blastCoilId: node.data.blastCoilId,
             installedStructure: node.data.installedStructure,
+            constructionQuantities: node.data.constructionQuantities,
             spatialBuild: node.data.spatialBuild,
             paidDevices: node.data.paidDevices,
             paidParts: node.data.paidParts,

@@ -46,7 +46,7 @@ import { displayPower, displayRate, useBoardDisplay } from "../board/display-set
 import { packedMachineRate } from "../packs/pack-core";
 import type { BoardNode } from "../board/node-types";
 import { ConstructionCard } from "./ConstructionCard";
-import { constructionParts, requiresConstruction, type PendingConstruction, type InstalledStructure } from "./construction/construction";
+import { constructionParts, requiresConstruction, type PendingConstruction, type InstalledStructure, type ConstructionQuantities } from "./construction/construction";
 import { MachineAEProgress, MachinePatternPanel } from "../../ae/crafting/MachinePatternPanel";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, type MachinePatterns } from "../../ae/crafting/machine-patterns";
 import { ME_INTERFACE_ID } from "../../ae/crafting/assembler";
@@ -150,6 +150,7 @@ export type MachineNode = Node<
     pendingConstruction?: PendingConstruction;
     blastCoilId?: string;
     installedStructure?: InstalledStructure;
+    constructionQuantities?: ConstructionQuantities;
     spatialBuild?: import("./construction/spatial").SpatialBuild;
     aePatterns?: MachinePatterns;
     furnace?: FurnaceState;
