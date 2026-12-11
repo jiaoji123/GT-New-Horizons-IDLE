@@ -1175,6 +1175,8 @@ const ProductionCard = memo(function ProductionCard({
               ? electricRoundPreview(state, energy, data.machineItemId, data.blastCoilId, 1).round.durationTicks
               : state.recipe.durationTicks)) / 20;
             const progress = state.processing?.progressSeconds ?? 0;
+            const usedCopies = state.processing ? Math.min(copies, Math.max(1, state.processing.reservedCopies ?? 1)) : 0;
+            const usedPct = copies > 0 ? Math.round(usedCopies / copies * 100) : 0;
             const occupied = [runtime!, ...shared.extra].reduce((sum, entry) => sum + (entry.processing ? entry.processing.reservedCopies ?? 1 : 0), 0);
             const status = data.powerShutdown ? "电量不足，已关机" : data.nonRecipePaused && !state.processing ? "已关闭"
               : !state.processing && occupied >= copies ? "等待空闲机器"
@@ -1186,8 +1188,13 @@ const ProductionCard = memo(function ProductionCard({
                 event.preventDefault(); event.stopPropagation();
                 openRecipeSectionActions(id, section, event.clientX, event.clientY);
               }}>
-                <RecipePriorityInput key={state.recipe.id} value={state.priority ?? 0}
-                  onCommit={priority => changePriority(section, priority, state.recipe.id)} />
+                <div className="machine-shared-input-heading">
+                  <span className="machine-shared-usage" title={`当前加工占用 ${usedCopies} / ${copies} 台机器（${usedPct}%）`}>
+                    <span>{usedPct}%</span><i aria-hidden /><span>×{usedCopies}</span>
+                  </span>
+                  <RecipePriorityInput key={state.recipe.id} value={state.priority ?? 0}
+                    onCommit={priority => changePriority(section, priority, state.recipe.id)} />
+                </div>
                 <div className="machine-shared-heading">
                   {supportsVirtualCircuit(data.machineItemId, state.recipe) && <span className="machine-shared-circuit">
                     <VirtualCircuitSlot value={circuit} />

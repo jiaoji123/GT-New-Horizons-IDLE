@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 多配方占用显示：MachineCard/RecipePriorityInput/style.css 在输入规则行左侧显示本配方当前占用百分比与台数，参照原项目分隔式读数板；优先级去标签、输入框靠右，保留原大小、编辑和优先级调度。占用取运行批次实际预留台数，未加工为0。无存档变化；源码与差异检查，待刷新手验。提交见本条所在版本。
+
 - 普通 R/U 电压过滤：RecipeBrowser/browser-state/recipes-api 扩展同级眼睛按钮，以手选电压为准；所有级别禁用并取消精确模式，普通与机器状态分离，精确模式排除非电压特殊类别。无存档变化。源码及差异检查，未运行游戏或测试；待重启手验。提交见本条所在版本。
 
 - 机器配方电压过滤：MachineCard/BoardContextMenu/Board 统一当前实际电压；browser-state/RecipeBrowser/nei-recipe.css 增加仅同级眼睛开关、与普通查询隔离；recipes-api 过滤最低等级并区分分页缓存；LAN及本地确认校验电压。无存档或数据迁移。仅源码及差异检查，未运行游戏/测试/类型检查；待重启手验三个入口、翻页、开关和普通R/U。提交见本条所在版本。

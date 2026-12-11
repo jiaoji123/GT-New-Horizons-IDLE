@@ -9,7 +9,6 @@ export function RecipePriorityInput({ value, onCommit }: { value: number; onComm
   return <label className="machine-shared-priority nodrag nopan nowheel"
     title="数值越大优先度越高；相同则从上到下。当前批次不会被中断。"
     onContextMenu={event => event.stopPropagation()}>
-    <span>优先级</span>
     <input type="text" inputMode="numeric" aria-label="配方优先级" value={draft ?? String(value)}
       onFocus={event => { cancelled.current = false; setDraft(String(value)); event.currentTarget.select(); }}
       onChange={event => setDraft(event.currentTarget.value)}
