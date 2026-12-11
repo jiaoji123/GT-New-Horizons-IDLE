@@ -1,3 +1,4 @@
+import { STEAM_INPUT, isSteamConsumer } from "../machines/steam-buffer";
 import type { HatchTopology } from "../machines/construction/hatch-topology";
 import { hasVeinOre, selectedVeinOre, veinOreEnabled, VEIN_MERGED_OUTPUT } from "../resource-cards/veins/vein-core";
 import { isRoutingObstacle } from "../board/groups/group-model";
@@ -109,7 +110,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (isCraftingStation(node.data.machineItemId)) return side === "input" ? [CRAFTING_STATION_PORT] : [];
   if (node.data.automatic && node.data.aePatterns?.mode !== "ae") return side === "input"
     ? [...(node.data.automatic.inputs.some((slot) => !slot.overflow && slot.kind === "item") ? [AUTO_ITEM] : []),
-      ...(node.data.automatic.inputs.some((slot) => !slot.overflow && slot.kind === "fluid") ? [AUTO_FLUID] : []), ...(isElectricMachine(node.data.machineItemId) ? [ENERGY_SLOT] : [])].map((key) => portId(side, key))
+      ...(node.data.automatic.inputs.some((slot) => !slot.overflow && slot.kind === "fluid") ? [AUTO_FLUID] : []), ...(isElectricMachine(node.data.machineItemId) ? [ENERGY_SLOT] : []), ...(isSteamConsumer(node.data.machineItemId) ? [STEAM_INPUT] : [])].map((key) => portId(side, key))
     : [...Object.keys(node.data.automatic.outputs), autoOutputPort("item"), autoOutputPort("fluid")].map((key) => portId(side, key));
   const runtime = node.data.aePatterns?.mode === "ae" ? undefined : node.data.machineRecipe;
   const furnace = isFurnace(node.data.machineItemId) && node.data.aePatterns?.mode !== "ae";
@@ -129,6 +130,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (furnace) {
     ports.unshift(portId(side, side === "output" ? FURNACE_OUTPUT : AUTO_FURNACE_INPUT));
   }
+  if (side === "input" && isSteamConsumer(node.data.machineItemId)) ports.push(portId(side, STEAM_INPUT));
   if (side === "input" && isElectricMachine(node.data.machineItemId))
     ports.push(portId(side, ENERGY_SLOT));
   if (side === "input" && isFurnace(node.data.machineItemId)) {

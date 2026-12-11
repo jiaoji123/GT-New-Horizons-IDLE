@@ -1,3 +1,5 @@
+import { fluidInContainer } from "../inventory/fluid-containers";
+import { STEAM_INPUT, isSteamConsumer } from "../factory/machines/steam-buffer";
 import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate } from "../factory/machines/rc-tank/model";
 import { bindHatchRecipeLimits } from "../factory/machines/construction/hatch-capacity";
 import { NETHER_PORTAL_ITEM } from "../factory/machines/nether-portal";
@@ -649,7 +651,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const acceptsShared = (patch: Partial<MachineNode["data"]>) =>
         command.side !== "inputs" || sharedInputEditFits(node, patch, board.nodes);
       if (command.side === "inputs" || command.side === "outputs") {
+        if (command.side === "inputs" && command.key === STEAM_INPUT) {
+          const result = transferCardFluid(node.data, command.side, command.key, bag, command.right);
+          if (result) return replace({ ...node, data: { ...node.data, ...result.patch } }, result.inventory);
+          break;
+        }
         if (node.data.automatic) {
+          if (command.side === "inputs" && isSteamConsumer(node.data.machineItemId) && bag.held &&
+              fluidInContainer(bag.held.resource)?.id === "steam") break;
           const result = transferAutomaticSlot(node.data.automatic, command.side, command.key, bag, command.right === true, node.data.uniqueItemInputs, typeof command.outputLimit==="number" && Number.isFinite(command.outputLimit) && command.outputLimit>=0 ? command.outputLimit : undefined);
           if (result && acceptsShared({ automatic: result.state }))
             return replace({ ...node, data: { ...node.data, automatic: result.state } }, result.inventory);

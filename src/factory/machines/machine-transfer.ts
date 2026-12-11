@@ -67,11 +67,11 @@ const hasCache = (state: MachineRecipeState | undefined, side: CacheSide) =>
 function hasMachineSideCache(data: MachineNode["data"], side: CacheSide) {
   return data.aePatterns?.mode !== "ae" && !data.nonRecipe &&
     (hasCache(data.machineRecipe, side) || !!data.sharedRecipes?.extra.some((state) => hasCache(state, side)) ||
-      (side === "inputs" && !!(data.furnace?.autoInput || data.furnace?.fuel)));
+      (side === "inputs" && !!(data.furnace?.autoInput || data.furnace?.fuel || data.steamBuffer)));
 }
 
 export function clearMachineSideCache(data: MachineNode["data"], side: CacheSide): MachineNode["data"] | undefined {
-  if (data.automatic) return { ...data, automatic: side === "inputs"
+  if (data.automatic) return { ...data, ...(side === "inputs" && data.steamBuffer !== undefined ? { steamBuffer: 0 } : {}), automatic: side === "inputs"
     ? { ...data.automatic, inputs: data.automatic.inputs.map(({ stack: _stack, ...slot }) => slot) }
     : { ...data.automatic, outputs: Object.fromEntries(Object.entries(data.automatic.outputs).map(([key, slot]) => [key, { ...slot, count: 0 }])) } };
   if (!hasMachineSideCache(data, side)) return;
@@ -82,6 +82,7 @@ export function clearMachineSideCache(data: MachineNode["data"], side: CacheSide
   } : state;
   return {
     ...data,
+    ...(side === "inputs" && data.steamBuffer !== undefined ? { steamBuffer: 0 } : {}),
     machineRecipe: data.machineRecipe && clear(data.machineRecipe),
     sharedRecipes: data.sharedRecipes && { ...data.sharedRecipes, extra: data.sharedRecipes.extra.map(clear) },
     furnace: side === "inputs" && data.furnace

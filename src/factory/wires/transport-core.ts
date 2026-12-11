@@ -1,3 +1,4 @@
+import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamBufferCapacity, steamStored, steamRuntime, steamFuelKey } from "../machines/steam-buffer";
 import { tankRoom, depositTank, drainTank } from "../machines/rc-tank/model";
 import { createHatchTopologyCache, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput } from "../machines/construction/hatch-topology";
 import { debitMaterialHatch, depositMaterialHatch, independentHatchCount, materialHatchKind, materialHatchOutputs, persistMaterialHatches, reachableSharedOutputs, sharedInputRoom } from "../machines/construction/hatch-runtime";
@@ -447,12 +448,20 @@ export function createTransportStepper(request = fetch) {
           ) {
             const steam = steamMachine(node.data.machineItemId);
             const stopping = !!node.data.nonRecipePaused && !!node.data.machineItemId?.startsWith("gregtech:");
-            const { data } = advanceSharedRecipe(node.data, (runtime) => ({
-              runtime: (stopping && !runtime?.processing) ||
-                (steam && steam.pressure !== "pump" && !runtime?.recipe.metadata?.steamFuelPerTick)
-                ? runtime : advanceTimed(runtime, dt, Math.random, node.data.aePatterns?.copies,
-                  stopping || !!node.data.sharedRecipes || staged.has(node.id), node.data.liquidAirHatch, staged.get(node.id)?.canFinish),
-            }));
+            let stored = steamStored(node.data);
+            const auto = staged.has(node.id);
+            const result = advanceSharedRecipe(node.data, (runtime) => {
+              if ((stopping && !runtime?.processing) ||
+                  (steam && steam.pressure !== "pump" && !runtime?.recipe.metadata?.steamFuelPerTick)) return { runtime };
+              const fuel = !auto && steamFuelKey(runtime);
+              const supplied = fuel ? steamRuntime(runtime, stored) : runtime;
+              const advanced = advanceTimed(supplied, dt, Math.random, node.data.aePatterns?.copies,
+                stopping || !!node.data.sharedRecipes || auto, node.data.liquidAirHatch, staged.get(node.id)?.canFinish);
+              if (!fuel || !advanced) return { runtime: advanced };
+              stored = advanced.inputs[fuel] ?? 0;
+              return { runtime: advanced === supplied ? runtime : steamRuntime(advanced, 0) };
+            });
+            const data = !auto && stored !== steamStored(node.data) ? { ...result.data, steamBuffer: stored } : result.data;
             if (data === node.data) return node;
             mined = true;
             return { ...node, data };
@@ -651,7 +660,23 @@ export function createTransportStepper(request = fetch) {
           continue;
         }
         const target = targetPort ?? source;
+        if (to.type === "machine" && target.key === STEAM_INPUT && isSteamConsumer(to.data.machineItemId)) {
+          if (source.resource.kind !== "fluid" || source.resource.id !== STEAM_RESOURCE.id) continue;
+          claimOutput();
+          const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
+          const count = Math.floor(Math.min(budget + 1e-9, sharedAvailable, availableFrom(from, source),
+            Math.max(0, steamBufferCapacity(to.data) - steamStored(to.data))));
+          credit.set(edge.id, Math.max(0, budget - Math.floor(budget)));
+          if (count <= 0) continue;
+          const upstream = debit(count);
+          if (!upstream) continue;
+          byId.set(from.id, upstream);
+          byId.set(to.id, { ...to, data: { ...to.data, steamBuffer: steamStored(to.data) + count } });
+          changed = true;
+          continue;
+        }
         if (to.type === "machine" && to.data.automatic && automaticInputKind(target.key)) {
+          if (isSteamConsumer(to.data.machineItemId) && source.resource.kind === "fluid" && source.resource.id === STEAM_RESOURCE.id) continue;
           claimOutput();
           const budget = (credit.get(edge.id) || 0) + edge.data.rate * dt;
           const count = Math.floor(Math.min(budget + 1e-9, sharedAvailable, availableFrom(from, source),

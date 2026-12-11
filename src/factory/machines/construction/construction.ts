@@ -238,6 +238,7 @@ export function constructionMaterialSlots(itemId: string, structure?: InstalledS
   const parts=constructionHatchParts(itemId,structure,actual);
   let known=false;
   for(const {hatch,count} of parts) {
+    if (hatch.id === "gregtech:gt.blockmachines@31040") continue;
     const index=roles.indexOf(hatch.role);
     if(index>=0){slots[index]+=hatch.slots*count;known=true;}
   }

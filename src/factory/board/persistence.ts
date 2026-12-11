@@ -1,9 +1,10 @@
+import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
 import { NETHER_PORTAL_ITEM, restoreNetherPortal } from "../machines/nether-portal";
 import { validAnnotation, validColorTag } from "./annotations/annotation-save";
 import { boardId, groupMinimum, groupParents, isGroup } from "./groups/group-model";
 import { validVirtualCircuit } from "../machines/virtual-circuit";
 import { bindHatchRecipeLimits } from "../machines/construction/hatch-capacity";
-import { validAutomaticMachine, resizeAutomatic } from "../machines/automatic";
+import { validAutomaticMachine, resizeAutomatic, automaticLayout, AUTO_FLUID } from "../machines/automatic";
 import { adaptSavedSteamRecipe, isCraftingStation } from "../machines/machine-recipes";
 import { validMachineSettingPins } from "../machines/machine-setting-pins";
 import { validBreedingField } from "../agriculture/breeding/core";
@@ -26,7 +27,7 @@ import { CASTING_BASIN_NAME, DRAIN, TANK, newSmeltery, smelteryChoices, smeltery
 import { validConstruction, validInstalledStructure } from "../machines/construction/construction";
 import { migrateBrickSpatialLayout, validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
 import { isMachineRecipeState } from "../machines/machine-recipes";
-import { portId, validWire, type Wire } from "../wires/model";
+import { portId, readPort, validWire, type Wire } from "../wires/model";
 import { isVeinState } from "../resource-cards/veins/vein-core";
 import { isPlantState, repairPlantState, type PlantState } from "../agriculture/plant-core";
 import { isOilState } from "../resource-cards/oil/oil-core";
@@ -226,6 +227,16 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
               data: edge.data && { ...edge.data, sourceRecipe: `furnace-output:${source.id}` } };
         }
         const target = byId.get(edge.target);
+        if (target?.type === "machine" && isSteamConsumer(target.data.machineItemId) && edge.data) {
+          const oldSteam = portId("input", machineSlotKey(STEAM_RESOURCE));
+          const generic = edge.targetHandle === portId("input", AUTO_FLUID);
+          const from = readPort(source, edge.sourceHandle);
+          if (edge.targetHandle === oldSteam || (generic &&
+            (from?.resource.id === STEAM_RESOURCE.id || automaticLayout(target.data)[1] === 0))) {
+            edge = { ...edge, targetHandle: portId("input", STEAM_INPUT),
+              data: { ...edge.data, targetRecipe: steamPortRecipe(target.id) } };
+          }
+        }
         if (source?.type === "machine" && source.data.rcTank?.built && edge.data?.sourceRecipe?.startsWith("rc-tank:")) {
           const sourceRecipe = tankPortRecipe(source,"outputs");
           if (edge.data.sourceRecipe !== sourceRecipe || edge.sourceHandle !== portId("output",RC_TANK_OUTPUT))
@@ -281,6 +292,8 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
               (n.data.stationWiresHidden === undefined || (isCraftingStation(n.data.machineItemId) && typeof n.data.stationWiresHidden === "boolean")) &&
               (n.data.rcTank === undefined || validRcTank(n.data.rcTank, n.data.machineItemId)) &&
+              (n.data.steamBuffer === undefined || (isSteamConsumer(n.data.machineItemId) &&
+                Number.isSafeInteger(n.data.steamBuffer) && n.data.steamBuffer >= 0)) &&
               (n.data.netherPortal === undefined || (n.data.machineItemId === NETHER_PORTAL_ITEM && ["pending", "built"].includes(n.data.netherPortal))) &&
               (n.data.smeltery === undefined || (smelteryKind(n.data.machineItemId) === "furnace" && validSmelteryState(n.data.smeltery))) &&
               (n.data.cauldron === undefined || (n.data.machineItemId === CAULDRON_ITEM && validCauldronFill(n.data.cauldron))) &&

@@ -1,9 +1,10 @@
+import { isSteamBufferSlot, steamBufferCapacity, STEAM_HATCH } from "../steam-buffer";
 import { structureCells, distillationOutputLevels } from "./spatial";
 import { usableHatch } from "./hatch-data";
 import { constructionHatchParts } from "./construction";
 import type { HatchRole } from "./hatch-data";
 import type { MachineNode } from "../MachineCard";
-import { machinePorts, machineSlotKey, isSteamFuelSlot, type MachineRecipeState } from "../machine-recipes";
+import { machinePorts, machineSlotKey, type MachineRecipeState } from "../machine-recipes";
 import { isConfigurationCircuit } from "../virtual-circuit";
 type Data=MachineNode["data"];
 const cache=new WeakMap<object,Map<string,number[]|undefined>>();
@@ -16,7 +17,7 @@ export function materialHatchLimits(data: Data, role: HatchRole): number[] | und
   if(byRole.has(key)) return byRole.get(key);
   const parts=constructionHatchParts(data.machineItemId,data.installedStructure,data.spatialBuild ? data.paidParts : undefined);
   const limits=parts.some(({hatch})=>hatch.slots>0)
-    ? parts.filter(({hatch})=>hatch.role===role).flatMap(({hatch,count})=>
+    ? parts.filter(({hatch})=>hatch.role===role && hatch.id!==STEAM_HATCH).flatMap(({hatch,count})=>
       Array.from({length: Math.min(20000,hatch.slots*count)},()=>hatch.capacity)).sort((a,b)=>b-a)
     : undefined;
   byRole.set(key,limits);
@@ -51,8 +52,8 @@ function calculateHatchRecipeLimits(data: Data, state: MachineRecipeState): Limi
     known=true;
     const ports=machinePorts(state.recipe[side]).filter(r=>r.kind===kind &&
       !(side==="inputs" && r.consumed===false && isConfigurationCircuit(r)));
-    // Steam fuel has its own fixed 64k tank and is kept separate from generic fluid slots.
-    const regular=ports.filter(port=>!(side==="inputs" && isSteamFuelSlot(state.recipe,port)));
+    // Steam fuel has its own dedicated tank and is kept separate from generic fluid slots.
+    const regular=ports.filter(port=>!(side==="inputs" && isSteamBufferSlot(state.recipe,port)));
     const levels=side==="outputs" && kind==="fluid" ? distillationOutputLevels(data,state.recipe.outputs) : undefined;
     if(levels && data.spatialBuild) {
       const capacityByLevel = new Map<number, number>();
@@ -65,11 +66,9 @@ function calculateHatchRecipeLimits(data: Data, state: MachineRecipeState): Limi
       continue;
     }
     const remaining=[...slots];
-    if(side==="inputs" && ports.some(port=>isSteamFuelSlot(state.recipe,port))) {
-      const steamIndex=remaining.indexOf(64000);
-      if(steamIndex>=0) remaining.splice(steamIndex,1);
-      for(const port of ports.filter(port=>isSteamFuelSlot(state.recipe,port)))
-        limits[side][machineSlotKey(port)]=64000;
+    if(side==="inputs" && ports.some(port=>isSteamBufferSlot(state.recipe,port))) {
+      for(const port of ports.filter(port=>isSteamBufferSlot(state.recipe,port)))
+        limits[side][machineSlotKey(port)]=steamBufferCapacity(data);
     }
     for(const port of regular) limits[side][machineSlotKey(port)]=remaining.shift()??0;
     // A selected recipe has one logical buffer per resource; additional physical slots

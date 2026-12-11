@@ -1,3 +1,6 @@
+import { fluidInContainer } from "../../inventory/fluid-containers";
+import { STEAM_INPUT, isSteamBufferSlot, isSteamConsumer, steamStored, steamRuntime } from "./steam-buffer";
+import { SteamBufferBar } from "./SteamBufferBar";
 import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
 import { materialHatchLimits } from "./construction/hatch-capacity";
 import { machineInputCapacity } from "./liquid-air-hatch";
@@ -77,7 +80,7 @@ import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
 import { ResourceArt } from "../../items/ResourceArt";
-import { formatRecipeLitres, formatStoredLitres } from "../../items/fluid-amount";
+import { formatStoredLitres } from "../../items/fluid-amount";
 import { useMachineCatalog } from "./useMachineCatalog";
 import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "./machine-transfer";
 import { useMachinePicture } from "./useMachinePicture";
@@ -91,7 +94,6 @@ import {
   CRAFTING_STATION_ITEM,
   isCraftingStation,
   isManualWorkbench,
-  isSteamFuelSlot,
   machineProfile,
   GIANT_OUTPUT_CAPACITY,
   hasMachineBuffers,
@@ -135,6 +137,7 @@ export type MachineNode = Node<
     netherPortal?: "pending" | "built";
     machineRecipe?: MachineRecipeState;
     automatic?: AutomaticMachine;
+    steamBuffer?: number;
     hatchContents?: Record<string, Record<string, number>>;
     uniqueItemInputs?: boolean;
     virtualCircuit?: number;
@@ -489,7 +492,14 @@ const ProductionCard = memo(function ProductionCard({
     if (current?.type !== "machine" || current.data.aePatterns?.mode === "ae") return;
     const accepts = (patch: Partial<MachineNode["data"]>) =>
       side !== "inputs" || !current.data.spatialBuild?.group || sharedInputEditFits(current, patch, getNodes());
+    if (side === "inputs" && key === STEAM_INPUT) {
+      const result = transferCardFluid(current.data, side, key, getInventory(), right);
+      if (result) { updateNodeData(targetId, result.patch); setInventory(result.inventory); }
+      return;
+    }
     if (current.data.automatic) {
+      const held = getInventory().held?.resource;
+      if (side === "inputs" && isSteamConsumer(current.data.machineItemId) && held && fluidInContainer(held)?.id === "steam") return;
       const result = transferAutomaticSlot(current.data.automatic, side, key, getInventory(), right, current.data.uniqueItemInputs, outputLimit);
       if (result && accepts({ automatic: result.state })) {
         updateNodeData(targetId, { automatic: result.state });
@@ -760,7 +770,7 @@ const ProductionCard = memo(function ProductionCard({
     if (!state) return null;
     const levels = side === "outputs" ? distillationOutputLevels(data, state.recipe.outputs) : undefined;
     const circuit = section ? recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, data.virtualCircuit) : requiredCircuit;
-    return machinePorts(state.recipe[side]).filter((resource) => side !== "inputs" || !suppliesVirtualCircuit(circuit, resource))
+    return machinePorts(state.recipe[side]).filter((resource) => side !== "inputs" || (!isSteamBufferSlot(state.recipe, resource) && !suppliesVirtualCircuit(circuit, resource)))
         .map((resource, index) => (
           <div key={machineSlotKey(resource)} className={(side === "inputs" || !state[side][machineSlotKey(resource)]) && !ownsVisibleHatch(side, resource.kind, resource.id)
             ? "machine-hidden-shared-slot" : "machine-hatch-slot"}>
@@ -787,9 +797,7 @@ const ProductionCard = memo(function ProductionCard({
             handleId={portId(side === "inputs" ? "input" : "output", furnaceMachine && index === 0 ? (side === "outputs" ? FURNACE_OUTPUT : AUTO_FURNACE_INPUT) : sharedSlot(section, machineSlotKey(resource)))}
             giantOutputSlot={side === "outputs" && resource.kind === "fluid"
               ? sharedSlot(section, machineSlotKey(resource)) : undefined}
-            tip={state.hatchLimits?.[side][machineSlotKey(resource)] !== undefined ? `缓存上限 ${(side==="inputs"?machineInputCapacity(resource,data.liquidAirHatch,state):machineOutputCapacity(state,resource)).toLocaleString()}${resource.kind==="fluid"?" L":""}` : side === "inputs" && isSteamFuelSlot(state.recipe, resource)
-              ? `每次配方消耗 ${formatRecipeLitres(resource.amount)} L 蒸汽`
-              : side === "outputs" && resource.kind === "fluid"
+            tip={state.hatchLimits?.[side][machineSlotKey(resource)] !== undefined ? `缓存上限 ${(side==="inputs"?machineInputCapacity(resource,data.liquidAirHatch,state):machineOutputCapacity(state,resource)).toLocaleString()}${resource.kind==="fluid"?" L":""}` : side === "outputs" && resource.kind === "fluid"
               ? levels?.has(resource.id)
                 ? `第 ${levels.get(resource.id)} 层流体输出仓`
                 : state.giantOutputs?.includes(machineSlotKey(resource))
@@ -1091,7 +1099,7 @@ const ProductionCard = memo(function ProductionCard({
                 {((activeRuntime?.recipe.durationTicks ?? 0) / 20).toFixed(1)} 秒
               </span>
             </div>
-            <span className="furnace-status">{(finishesCurrentBatch ? pausedStatus : undefined) ?? (automaticAwaitingOutput(data) ? "输出缓存已满" : timedStatus(activeRuntime, data.liquidAirHatch))}</span>
+            <span className="furnace-status">{(finishesCurrentBatch ? pausedStatus : undefined) ?? (automaticAwaitingOutput(data) ? "输出缓存已满" : timedStatus(steamRuntime(activeRuntime, steamStored(data)), data.liquidAirHatch))}</span>
             <span className="furnace-burn">按配方时间 · 不耗电</span>
           </div>
         )}
@@ -1240,7 +1248,7 @@ const ProductionCard = memo(function ProductionCard({
         className="cc-glance"
         data-node-detail="glance"
         data-count={`×${copies}`}
-        data-count-on-energy={electric || generator || undefined}
+        data-count-on-energy={electric || generator || isSteamConsumer(data.machineItemId) || undefined}
         data-name={title}
         aria-hidden
         style={
@@ -1249,6 +1257,8 @@ const ProductionCard = memo(function ProductionCard({
             : undefined
         }
       />
+      {isSteamConsumer(data.machineItemId) && <SteamBufferBar data={data} runtime={activeRuntime}
+        transfer={(right) => transfer("inputs", STEAM_INPUT, right)} />}
       {electric && !hatchEnergy && <EnergyBar energy={energy} inputAmps={inputAmps}
         recipeDraw={activeRuntime ? electricStats.eut : null}>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
@@ -1270,7 +1280,7 @@ const ProductionCard = memo(function ProductionCard({
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
       {generator && <EnergyBar energy={generatorEnergy} />}
-      {(electric || generator) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
+      {(electric || generator || isSteamConsumer(data.machineItemId)) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}
       </span>}
       {pins.length > 0 && <PinnedMachineSettings controls={controls} pins={pins} />}

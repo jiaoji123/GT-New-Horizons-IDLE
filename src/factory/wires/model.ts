@@ -1,3 +1,4 @@
+import { STEAM_INPUT, STEAM_RESOURCE, isSteamBufferSlot, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
 import { energyPortMembers, installedEnergyPorts, installedMaterialPorts, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput, type HatchTopology } from "../machines/construction/hatch-topology";
 import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../machines/virtual-circuit";
 import { autoOutputKind } from "../machines/automatic-drawers";
@@ -137,6 +138,11 @@ export function readPort(
   if (handle === CRAFTING_STATION_PORT && node.type === "machine" && isCraftingStation(node.data.machineItemId))
     return { key, side, resource: { id: key, kind: "item", amount: 1, recipeCount: 0 },
       recipe: `crafting-station:${node.id}` };
+  if (node.type === "machine" && key === STEAM_INPUT) {
+    if (side !== "inputs" || !isSteamConsumer(node.data.machineItemId) || node.data.pendingConstruction ||
+        node.data.awaitingDevice || node.data.aePatterns?.mode === "ae") return;
+    return { key, side, resource: STEAM_RESOURCE, recipe: steamPortRecipe(node.id) };
+  }
   if (node.type === "machine" && node.data.rcTank) {
     const tank = node.data.rcTank;
     if (!tankPorts(tank, side).includes(key)) return;
@@ -361,7 +367,7 @@ export function readPort(
   const section = machineSection(node.data, key);
   if (!section.state) return;
   const resource = machinePortByKey(section.state.recipe[side], section.key);
-  if (!resource || resource.kind === "power") return;
+  if (!resource || resource.kind === "power" || (side === "inputs" && isSteamBufferSlot(section.state.recipe, resource))) return;
   if (side === "inputs" && suppliesVirtualCircuit(
     recipeVirtualCircuit(node.data.machineItemId ?? "", section.state.recipe, node.data.virtualCircuit), resource,
   )) return;

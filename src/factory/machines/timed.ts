@@ -1,5 +1,6 @@
 import { machineInputAmount } from "./machine-recipes";
 import { recordProduction } from "../overview/production-meter";
+import { isSteamBufferSlot } from "./steam-buffer";
 import { STEAM_FUEL_ID } from "./steam-machines";
 import { machineInputCapacity } from "./liquid-air-hatch";
 import {
@@ -74,7 +75,7 @@ export function timedStatus(runtime: MachineRecipeState | undefined, liquidAirHa
     runtime.processing.progressSeconds + 1e-9 >= runtime.recipe.durationTicks / 20;
   if ((!runtime.processing || finished) && !hasOutputRoom(runtime)) return "输出缓存已满";
   if (finished) return "正在加工";
-  if (!runtime.processing && !hasInputs(runtime)) return "等待材料";
+  if (!runtime.processing && !hasInputs(runtime)) return inputs.some((item) => isSteamBufferSlot(runtime.recipe, item) && machineInputAmount(runtime, item) < item.amount) ? "等待蒸汽" : "等待材料";
   const steam = steamSupply(runtime);
   if (steam && (runtime.processing ? steam.workLimit <= 1e-9 : steam.available < Math.ceil(steam.rate))) return "等待蒸汽";
   return "正在加工";

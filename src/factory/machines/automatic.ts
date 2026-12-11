@@ -1,3 +1,4 @@
+import { isSteamConsumer, isSteamBufferSlot, STEAM_RESOURCE, steamRuntime, steamStored, steamFuelKey, normalizeSteamBuffer } from "./steam-buffer";
 import { materialHatchLimits, bindHatchRecipeLimits } from "./construction/hatch-capacity";
 import { MATERIAL_HATCH_PORT_PREFIX } from "./construction/shared-hatches";
 import { isConfigurationCircuit, recipeVirtualCircuit, suppliesVirtualCircuit, virtualCircuitResource } from "./virtual-circuit";
@@ -67,14 +68,13 @@ export function automaticLayout(data: Data) {
   const single = basic[meta];
   const steam = steamMachine(itemId);
   const counts = [0, 0, 0, 0, 0];
-  for (const map of machineProfile(itemId)?.recipeMaps ?? []) {
+  for (const map of machineProfile(itemId)?.recipeMaps ?? steam?.maps ?? []) {
     const layout = layouts[map] ?? [1, 1, 0, 1, 1];
     counts.forEach((count, i) => { counts[i] = Math.max(count, layout[i] ?? 0); });
   }
   if (single) return [single[0], single[1], counts[2], single[2], single[3]];
   if (steam && steam.pressure !== "multi" && steam.pressure !== "pump")
-    return [meta === "118" || meta === "119" ? 2 : 1, 1, 0, 1, 0];
-  if (steam?.pressure === "multi") counts[1]++;
+    return [meta === "118" || meta === "119" ? 2 : 1, 0, 0, 1, 0];
   const fitted = constructionMaterialSlots(itemId, data.installedStructure, data.spatialBuild ? data.paidParts : undefined);
   if (!fitted) return counts;
   return [Math.min(10000,fitted[0]), Math.min(10000,fitted[1]),
@@ -91,8 +91,10 @@ function inputSlots(data: Data): Slot[] {
 }
 
 export function resizeAutomatic(data: Data): Data {
+  data = normalizeSteamBuffer(data);
   const state = data.automatic;
-  if (!state || data.machineRecipe?.processing || !machineProfile(data.machineItemId)?.recipeMaps.length) return data;
+  if (!state || (data.machineRecipe?.processing && !isSteamConsumer(data.machineItemId)) ||
+      !(machineProfile(data.machineItemId)?.recipeMaps.length || steamMachine(data.machineItemId)?.maps.length)) return data;
   const expected = inputSlots(data);
   const current = state.inputs.filter((slot) => !slot.overflow);
   const sameType = (a: Slot, b: Slot) => a.kind === b.kind && !!a.circuit === !!b.circuit;
@@ -225,7 +227,7 @@ function matchesIngredient(ingredient: IndexedResource, resource: IndexedResourc
 type Allocation = { key: string; source: number; amount: number };
 function allocate(state: AutomaticMachine, runtime: MachineRecipeState, ongoing: boolean, batches: number) {
   const inputs = machinePorts(runtime.recipe.inputs).filter((slot) =>
-    !suppliesVirtualCircuit(runtime.virtualCircuit, slot) && (!ongoing || isSteamFuelSlot(runtime.recipe, slot)));
+    !suppliesVirtualCircuit(runtime.virtualCircuit, slot) && !isSteamBufferSlot(runtime.recipe, slot) && !ongoing);
   const groups = inputs.map((ingredient) => ({ ingredient,
     options: state.inputs.flatMap((slot, i) => !slot.overflow && slot.stack && matchesIngredient(ingredient, slot.stack.resource) ? [i] : []),
   })).sort((a, b) => a.options.length - b.options.length);
@@ -237,16 +239,15 @@ function allocate(state: AutomaticMachine, runtime: MachineRecipeState, ongoing:
     if (++attempts > 2048) return false;
     const { ingredient, options } = groups[index];
     const key = machineSlotKey(ingredient);
-    const fuel = isSteamFuelSlot(runtime.recipe, ingredient);
     const reusableCircuit = ingredient.consumed === false && isConfigurationCircuit(ingredient);
-    const amount = fuel ? 1 : ingredient.amount * (reusableCircuit ? 1 : batches);
+    const amount = ingredient.amount * (reusableCircuit ? 1 : batches);
     for (const option of options) {
       const resource = state.inputs[option].stack!.resource;
       const sources = options.filter((i) => same(resource, state.inputs[i].stack!.resource));
       const available = sources.reduce((sum, i) => sum + left[i], 0);
       if (available < amount) continue;
       const start = allocations.length;
-      let need = fuel ? available : amount;
+      let need = amount;
       for (const source of sources) {
         const moved = Math.min(need, left[source]);
         if (moved > 0) allocations.push({ key, source, amount: moved });
@@ -266,6 +267,7 @@ export function createAutomaticLookup(request: typeof fetch) {
   let pending = 0;
   return (itemId: string, state: AutomaticMachine, circuit?: number) => {
     const materials = state.inputs.flatMap((slot) => slot.stack && !slot.overflow ? [slot.stack.resource] : []);
+    if (steamMachine(itemId)?.pressure === "pump") materials.push(STEAM_RESOURCE);
     if (!materials.length) return [];
     if (circuit) materials.push(virtualCircuitResource(circuit));
     const resources = [...new Map(materials.map((resource) => [resource.kind + ":" + resource.id, resource])).values()];
@@ -362,7 +364,7 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
     const runtime = bindHatchRecipeLimits(data,active ?? automaticCandidate(recipe, itemId, data.virtualCircuit));
     const first = allocate(state, runtime, !!active, 1);
     if (!first) continue;
-    const candidate = loadAllocations(state, runtime, first);
+    const candidate = steamRuntime(loadAllocations(state, runtime, first), steamStored(data));
     if (!active && !eligible(candidate)) continue;
     const inputs = machinePorts(runtime.recipe.inputs);
     const consumed = inputs.filter((slot) => slot.consumed !== false && !isSteamFuelSlot(runtime.recipe, slot));
@@ -413,13 +415,13 @@ export function stageAutomatic(data: Data, lookup: ReturnType<typeof createAutom
     const canFinish = (batch: MachineRecipeState) =>
       [...worstCaseOutputs].every(([key, output]) =>
         (state.outputs[key]?.count ?? 0) + output.amount * (batch.processing?.batches ?? 1) <= output.capacity);
-    return { state, allocations, canFinish, data: { ...data, machineRecipe: loadAllocations(state, runtime, allocations) } };
+    return { state, allocations, canFinish, data: { ...data, machineRecipe: steamRuntime(loadAllocations(state, runtime, allocations), steamStored(data)) } };
   }
 }
 
 function extendsIngredients(base: Recipe, other: Recipe) {
-  const inputs = machinePorts(base.inputs).filter((slot) => !isSteamFuelSlot(base, slot));
-  const extended = machinePorts(other.inputs);
+  const inputs = machinePorts(base.inputs).filter((slot) => !isSteamBufferSlot(base, slot));
+  const extended = machinePorts(other.inputs).filter((slot) => !isSteamBufferSlot(other, slot));
   return extended.length >= inputs.length &&
     inputs.every((slot) => extended.some((entry) => machineSlotKey(entry) === machineSlotKey(slot) && entry.amount >= slot.amount)) &&
     (extended.length > inputs.length || extended.some((entry) =>
@@ -466,5 +468,7 @@ export function settleAutomatic(data: Data, staged: NonNullable<ReturnType<typeo
     inputs: Object.fromEntries(Object.keys(current.inputs).map((key) => [key, 0])),
     outputs: Object.fromEntries(Object.keys(current.outputs).map((key) => [key, 0])),
   } : undefined;
-  return { ...data, automatic, machineRecipe };
+  const fuelKey = steamFuelKey(current);
+  const steamBuffer = fuelKey ? Math.max(0, current.inputs[fuelKey] ?? 0) : data.steamBuffer;
+  return { ...data, automatic, machineRecipe, ...(fuelKey ? { steamBuffer } : {}) };
 }

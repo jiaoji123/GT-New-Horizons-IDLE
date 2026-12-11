@@ -1,3 +1,4 @@
+import { STEAM_RESOURCE, steamStored } from "./steam-buffer";
 import type { Stack } from "../../inventory/model";
 import type { Wire } from "../wires/model";
 import { LOOT_CARD_LIFETIME_MS, type LootNode } from "../containers/loot/loot-card";
@@ -41,6 +42,7 @@ export function switchMachineRecipeMode(node: Extract<BoardNode, { type: "machin
       count: runtime.giantOutputs.length,
     });
   }
+  if (previous.steamBuffer !== undefined) { collect({ resource: STEAM_RESOURCE, count: steamStored(previous) }); data.steamBuffer = 0; }
   collect(furnace?.autoInput);
   collect(furnace?.fuel);
   previous.automatic?.inputs.forEach(({ stack }) => collect(stack));

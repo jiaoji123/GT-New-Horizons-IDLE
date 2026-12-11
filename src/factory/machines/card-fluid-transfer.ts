@@ -1,3 +1,4 @@
+import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamStored, steamBufferCapacity } from "./steam-buffer";
 import type { Inventory } from "../../inventory/model";
 import { fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
 import { defaultBoilerState } from "../power/boiler";
@@ -16,6 +17,12 @@ export function transferCardFluid(
   right: boolean,
 ) {
   if (data.awaitingDevice || data.pendingConstruction || data.aePatterns?.mode === "ae") return;
+  if (key === STEAM_INPUT && side === "inputs" && isSteamConsumer(data.machineItemId)) {
+    const stored = steamStored(data);
+    const result = transferFluidContainer(inventory, fluidTransferSide(side, stored, right), STEAM_RESOURCE, stored, steamBufferCapacity(data));
+    if (!result) return;
+    return { inventory: result.inventory, patch: { steamBuffer: result.volume } };
+  }
   if (data.nonRecipe) {
     const flow = sourceFlows(data)?.[side].find((entry) =>
       entry.unit === "L" && generatorSlotKey(entry.resource) === key);

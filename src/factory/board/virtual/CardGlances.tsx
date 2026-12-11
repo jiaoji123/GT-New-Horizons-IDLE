@@ -1,3 +1,5 @@
+import { isSteamConsumer } from "../../machines/steam-buffer";
+import { SteamBufferBar } from "../../machines/SteamBufferBar";
 import { memo, useEffect, useState, type CSSProperties } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { MachineNode } from "../../machines/MachineCard";
@@ -53,10 +55,11 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
   const energy=electric?productionEnergy(data):undefined;
   const draw=energy&&runtime?electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut:null;
   return <div className="cc-card base-empty-card production-machine-card" data-node-glance-root="" data-selected={selected?"":undefined}>
-    <div className="cc-glance" data-node-detail="glance" data-count={`×${copies}`} data-count-on-energy={electric||undefined}
+    <div className="cc-glance" data-node-detail="glance" data-count={`×${copies}`} data-count-on-energy={electric||isSteamConsumer(data.machineItemId)||undefined}
       data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
+    {isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
     {energy&&<EnergyBar energy={energy} inputAmps={data.debugTuning?.amps??productionInputAmps(data)} recipeDraw={draw}/>}
-    {energy&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}
+    {(energy||isSteamConsumer(data.machineItemId))&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}
   </div>;
 });
 export const supportsDrawerGlance = ({data}:NodeProps<BufferNode>|NodeProps<TankNode>)=>!isSmelteryDrawerKey(data.resource.id);
