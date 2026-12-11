@@ -69,3 +69,6 @@ export function usePowerFlow(id: string) {
     () => flows.get(id) ?? EMPTY,
   );
 }
+
+/** Snapshot for the simulation worker; callers never mutate its entries. */
+export function readPowerFlows() { return flows; }

@@ -1,6 +1,6 @@
 export type RenderSection = "reactCanvas" | "reactFlow" | "reactOverview" | "reactResources" | "reactPlans";
 export type WorkSection = "simulation" | "ae" | "energy" | "background" | "routes" | "overview" | "save" |
-  "nodeChanges" | "edgeChanges" | "publication" | "monitor" | "routeWorker" | "visibility" | RenderSection;
+  "nodeChanges" | "edgeChanges" | "publication" | "monitor" | "routeWorker" | "simulationWorker" | "simulationMessage" | "visibility" | RenderSection;
 export const WORK_LABELS: Record<WorkSection, string> = {
   simulation: "生产与运输（含 AE、电力）", ae: "AE 处理", energy: "电力与电力机器",
   background: "后台工厂（含模拟、互联）", routes: "连线路由", overview: "概览采样", save: "存档编码",
@@ -8,7 +8,8 @@ export const WORK_LABELS: Record<WorkSection, string> = {
   reactOverview: "React：概览面板", reactResources: "React：资源索引", reactPlans: "React：PLAN 页面",
   nodeChanges: "卡片位置/选择状态处理", edgeChanges: "连线状态处理", publication: "画布状态合并（含加工更新）",
   monitor: "监测采样自身（不含渲染）",
-  routeWorker: "路由后台计算（独立线程）", visibility: "连线可见性更新",
+  routeWorker: "路由后台计算（独立线程）",
+  simulationWorker: "生产运输后台计算（独立线程）", simulationMessage: "生产线程消息与增量合并", visibility: "连线可见性更新",
 };
 type Bucket = { calls: number; total: number; max: number };
 const work = new Map<WorkSection, Bucket>();

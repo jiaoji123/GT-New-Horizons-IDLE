@@ -233,6 +233,13 @@ function takeFrom(
 /** An output wired to storage must have somewhere to send its next complete batch. */
 type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; expedition?: Expedition; boundMining?: (vein: VeinState, dt: number, manual?: (state: VeinState, eligibleStock?: Record<string, number>) => VeinState) => VeinState };
 
+export type TransportCheckpoint = {
+  credit: Map<string, number>;
+  aeCredit: Map<string, number>;
+  energyRemainder: number;
+  turn: number;
+};
+
 export function createTransportStepper(request = fetch) {
   const automaticLookup = createAutomaticLookup(request);
   const resolveHatches = createHatchTopologyCache();
@@ -252,6 +259,17 @@ export function createTransportStepper(request = fetch) {
   let energyRemainder = 0;
   let turn = 0;
   return {
+    checkpoint(): TransportCheckpoint {
+      return { credit: new Map(credit), aeCredit: new Map(aeCredit), energyRemainder, turn };
+    },
+    restore(state: TransportCheckpoint) {
+      credit.clear();
+      aeCredit.clear();
+      for (const [key, amount] of state.credit) credit.set(key, amount);
+      for (const [key, amount] of state.aeCredit) aeCredit.set(key, amount);
+      energyRemainder = state.energyRemainder;
+      turn = state.turn;
+    },
     pause() {
       energyRemainder = 0;
       aeCredit.clear();
