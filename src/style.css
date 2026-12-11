@@ -471,9 +471,16 @@ input:focus-visible {
   padding: 0 4px;
   gap: 4px;
   color: var(--cc-muted);
+  font-family: "Microsoft YaHei", Arial, sans-serif;
   font-size: 10px;
-  line-height: 12px;
+  line-height: 14px;
   white-space: nowrap;
+}
+.machine-shared-priority > span {
+  display: flex;
+  align-items: center;
+  height: 16px;
+  line-height: 14px;
 }
 .machine-shared-priority > input {
   box-sizing: border-box;
@@ -487,6 +494,9 @@ input:focus-visible {
   box-shadow: inset 1px 1px #101215;
   color: var(--cc-ink);
   font: inherit;
+  line-height: 14px;
+  align-self: center;
+  flex: none;
   text-align: center;
   outline: none;
 }

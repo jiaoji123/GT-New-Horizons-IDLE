@@ -1,4 +1,4 @@
-多配方优先级：RecipePriorityInput 在每段输入栏左上方，默认0、常显25px宽整数框、回车/失焦提交、Esc取消；shared-recipes 按数值降序、同值视觉顺序调度空闲机器，保留正在加工批次，缺条件跳过；MachineRecipeState.priority 可选字段随区域移动/保存，替换保留、旧档0；LAN主机同样校验。未改变连线或实际机器数；源码及差异检查，游戏待手验。
+多配方优先级：RecipePriorityInput 在每段输入栏左上方，默认0、常显25px宽整数框，标签/输入框统一16px高度与14px行高、字体和垂直居中、回车/失焦提交、Esc取消；shared-recipes 按数值降序、同值视觉顺序调度空闲机器，保留正在加工批次，缺条件跳过；MachineRecipeState.priority 可选字段随区域移动/保存，替换保留、旧档0；LAN主机同样校验。未改变连线或实际机器数；源码及差异检查，游戏待手验。
 
 多配方样式：按原项目 clean/special/special.css 规则行复用20px电路、16px裸按钮、10px实心三角与对称叉号遮罩、6px项间距及叉号额外2px，整个控制组右对齐且垂直居中。未改行为或存档，待手验。
 
