@@ -6,7 +6,7 @@ import { useState, type CSSProperties } from "react";
 import type { ResourceAmount, Recipe, RateView } from "../types";
 import { LookupRow, type LookupHandlers, type ChipAmount } from "./LookupRow";
 import { formatRecipeLitres } from "../../items/fluid-amount";
-import { blastHeatRequired } from "../../factory/energy/blast-heat";
+import { recipeHeatRequirement } from "../../factory/energy/blast-heat";
 import { isWorkbench, matchesIngredient } from "../crafting/craft";
 import type { IndexedResource } from "../../items/types";
 import { CraftButton } from "../crafting/CraftButton";
@@ -148,7 +148,7 @@ export function RecipeCard({
       eut: activeVariant.euPerTick,
       minimumTier: activeVariant.tier,
     };
-  const requiredHeat = blastHeatRequired(sourceRecipe);
+  const requiredHeat = recipeHeatRequirement(sourceRecipe);
   const chip = recipe.minimumTier ? tierChipColors(recipe.minimumTier) : undefined;
   const inputs = mergeChipResources(recipe.inputs),
     outputs = mergeChipResources(recipe.outputs);
@@ -197,14 +197,14 @@ export function RecipeCard({
     onClick={event => { event.stopPropagation(); if (!hatchIssue) onChoose?.(sourceRecipe); }} />;
   return (
     <article data-recipe="" className="cc-card nrw-card" style={{ width: 260 }}>
-      <div className="cc-head">
+      <div className="cc-head" data-heat={requiredHeat !== undefined ? "" : undefined}>
         {hatchIssue ? <HatchIssueTooltip issue={hatchIssue} className="nrw-hatch-choose">{chooseButton}</HatchIssueTooltip> : chooseButton}
         <div className={`cc-name ${powerCard || tinkers ? "nrw-card-named" : "nrw-card-time"}`}>
           {tinkers ? recipe.outputs[0]?.translatedName ?? recipe.name
             : powerCard ? recipe.name : `${formatRate(recipe.durationTicks / 20, 1)} 秒`}
         </div>
         {requiredHeat !== undefined && (
-          <span className="nrw-card-time" title="最低炉温">
+          <span className="nrw-card-time nrw-card-heat" title="最低炉温">
             炉温 {requiredHeat.toLocaleString()} K
           </span>
         )}

@@ -428,6 +428,21 @@
   flex: none;
   color: var(--cc-muted);
 }
+.nrw-card-heat {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  height: 20px;
+  line-height: 20px;
+  font-size: var(--cc-name-size, 10px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.nrw .cc-head[data-heat] > .cc-name {
+  flex: 0 1 auto;
+  max-width: calc(50% - 56px);
+}
 .nrw-card-named {
   flex: 0 1 auto;
 }

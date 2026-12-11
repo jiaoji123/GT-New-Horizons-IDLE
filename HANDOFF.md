@@ -1,3 +1,5 @@
+配方炉温显示：blast-heat.recipeHeatRequirement 按源码已核实的 map ID/名称解释原始 specialValue，RecipeCard 头部炉温独立居中、字号同加工时间。审计高炉2029、DTPF84、真空炉17、消解器40条正温度完整；合金冶炼/合金炉无逐条最低K值，神锻熔融独立池缺失列待办。未重写数据包或改变机器运行公式，源码/数据与差异检查，游戏待手验；见 docs/配方炉温数据核对.md。
+
 待搭建仓室调节：ConstructionCard/ConstructionPartRow 在工业高炉、蒸馏塔、纳米锻炉单台清单显示−/＋与总需求；spatialQuantityControls 复用三维合法位置、最低角色和共用约束；清单 change-site/fill 用既有 SpatialAction，真实材料交换、DEBUG 主机免费填充、LAN 主机提交一致。调整保存 spatialBuild，三维打开同布局；其余无空间角色数据的机器固定清单不变。源码与差异检查，游戏待手验。
 
 多方块仓室预检：hatch-capacity 统一已知物理四类槽数/单槽容量检查、按容量配对并缓存结果，三维共用按本机实际结构细胞计数，蒸汽与可用虚拟电路排除，蒸馏塔按层；RecipeBrowser/RecipeCard 灰显不可选项，HatchIssueTooltip 红色当前/需求明细，MachineCard 状态提示；手动编辑及 LAN 确认、AUTO 候选、electric/timed 和 AE 新批次统一校验。旧配方保留，在途批次按原结算；未知/内建规格不强制，无存档变化。源码及差异检查，游戏待手验。

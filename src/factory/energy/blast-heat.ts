@@ -14,7 +14,33 @@ const coilHeat = new Map(
 
 export const isBlastCoil = (id: string) => coilHeat.has(id);
 
+// Verified GT5-Unofficial recipe maps where mSpecialValue is a kelvin requirement.
+// Do not treat the same overloaded field in other maps as temperature.
+const heatRecipeMapIds = new Set([
+  "gt.recipe.blastfurnace",
+  "gt.recipe.plasmaforge",
+  "gt.recipe.vacfurnace",
+  "gtnhlanth.recipe.digester",
+  "gt.recipe.multidehydrator",
+  "gt.recipe.fog_molten",
+]);
+const heatRecipeMaps = new Set([
+  "Blast Furnace", "DTPF", "Vacuum Furnace", "Digester", "Multiblock Dehydrator",
+  "Godforge Molten",
+]);
+export function recipeHeatRequirement(recipe?: Recipe) {
+  if (!recipe) return;
+  const sourceId = recipe.metadata?.recipeMapId;
+  const map = recipe.source?.recipeMap ?? recipe.machineType;
+  if (!(typeof sourceId === "string" && heatRecipeMapIds.has(sourceId)) && !heatRecipeMaps.has(map)) return;
+  const heat = recipe.specialValue ?? recipe.metadata?.specialValue;
+  // Zero means no recipe-specific minimum: e.g. chemical dehydration and
+  // alloy smelting may still benefit from coils without a heat gate.
+  if (typeof heat === "number" && Number.isSafeInteger(heat) && heat > 0) return heat;
+}
+
 export function blastHeatRequired(recipe?: Recipe, itemId?: string) {
+  if (!itemId) return recipeHeatRequirement(recipe);
   if (!recipe || (!getMachineBehaviour(machineRuleName(itemId))?.heat && (recipe.source?.recipeMap ?? recipe.machineType) !== "Blast Furnace")) return;
   const heat = recipe.specialValue ?? recipe.metadata?.specialValue;
   if (typeof heat === "number" && Number.isSafeInteger(heat) && heat >= 0) return heat;

@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 配方炉温：RecipeCard/nei-recipe.css 将炉温独立居中、同时间字号；blast-heat 按核实 map 读取原始温度，新增DTPF84、真空炉17、消解器40条显示，原高炉2029条继续显示。核对合金炉/合金冶炼无逐配方温度、神锻熔融池缺失列待办；数据分片和运行公式未改。新增炉温核对文档。源码/本地分片统计及差异检查，未运行游戏/测试；待刷新手验。提交见本条所在版本。
+
 - 待搭建仓室增减：ConstructionCard/ConstructionPartRow/construction.css 增加数量控件、总数与剩余需求；spatial/SpatialConstructionPanel 共用角色候选和空间提交，已提交换件守恒，主机 DEBUG 填充与 LAN 同步；工业高炉、蒸馏塔、纳米锻炉单台启用，其他未有规则的固定清单不改。复用 spatialBuild 无存档版本变化。源码及差异检查，未运行游戏/测试，待手验增减、最低限制、提交、三维同步及重载。提交见本条所在版本。
 
 - 多方块仓室预检：hatch-capacity 统一物理四类槽数及单槽需求，按容量排序分配，三维共用按本机有权使用的仓计，蒸汽/虚拟电路排除，蒸馏层与已装扩容兼容；RecipeCard/RecipeBrowser/HatchIssueTooltip/MachineCard 提供置灰按钮和红色明细/状态；手动、LAN、AUTO、electric/timed、AE 新批次接入。未知仓室规格不强判，旧档及在途批次保留，无新存档字段。仅源码与差异检查，未运行游戏/测试；待手验仓室不足、升级恢复、共用、层级、自动过滤及联机。提交见本条所在版本。
