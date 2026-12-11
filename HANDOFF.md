@@ -1,3 +1,5 @@
+待搭建仓室调节：ConstructionCard/ConstructionPartRow 在工业高炉、蒸馏塔、纳米锻炉单台清单显示−/＋与总需求；spatialQuantityControls 复用三维合法位置、最低角色和共用约束；清单 change-site/fill 用既有 SpatialAction，真实材料交换、DEBUG 主机免费填充、LAN 主机提交一致。调整保存 spatialBuild，三维打开同布局；其余无空间角色数据的机器固定清单不变。源码与差异检查，游戏待手验。
+
 多方块仓室预检：hatch-capacity 统一已知物理四类槽数/单槽容量检查、按容量配对并缓存结果，三维共用按本机实际结构细胞计数，蒸汽与可用虚拟电路排除，蒸馏塔按层；RecipeBrowser/RecipeCard 灰显不可选项，HatchIssueTooltip 红色当前/需求明细，MachineCard 状态提示；手动编辑及 LAN 确认、AUTO 候选、electric/timed 和 AE 新批次统一校验。旧配方保留，在途批次按原结算；未知/内建规格不强制，无存档变化。源码及差异检查，游戏待手验。
 
 堆叠机器取出：BoardContextMenu 两个入口复用 WithdrawMachineDialog；machine-stacking 原子校验可返还支付数量、至少1台、背包空间、当前加工占用及 AE 订单；同步扣减 copies/paidDevices 并更新容量，蒸汽超量拒绝，EU 超量清除有提示。LAN machine-withdraw 由主机复用校验，内部打包刷新。Board 原顶栏 notice 移为合成同款底部6秒提示。未新增存档字段。源码及差异检查，待刷新手验。

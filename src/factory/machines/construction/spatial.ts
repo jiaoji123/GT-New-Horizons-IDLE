@@ -160,6 +160,40 @@ export function replaceableRoles(layout: StructureCell[], cell: StructureCell) {
     valid(layout.map((entry) => entry.key === cell.key ? { ...entry, part } : entry)));
 }
 
+/** The checklist and the 3D editor use exactly the same role/site selection.
+ * Collapse equivalent positions to avoid repeatedly checking a large nano structure. */
+export function spatialQuantityControls(itemId: string | undefined, layout: StructureCell[],
+  shared: Readonly<Record<string,string>>, preferred?: StructureCell) {
+  const tower = itemId === DISTILLATION_TOWER, nano = itemId === NANO_FORGE;
+  const candidates = new Map<string,StructureCell>(), eligibility = new Map<string,number[]>();
+  const roleKey = (entry: StructureCell) => `${entry.zone}:${entry.part}:${tower ? entry.y : 0}`;
+  const unshared = (entry: StructureCell) => !Object.hasOwn(shared,entry.key);
+  for (const entry of layout) {
+    if (!entry.zone || entry.part < 0 || !unshared(entry)) continue;
+    const key = roleKey(entry);
+    if (!candidates.has(key)) candidates.set(key,entry);
+  }
+  const eligibleRoles = (entry: StructureCell) => {
+    if (!entry.zone || !unshared(entry)) return [];
+    const key = roleKey(entry);
+    let roles = eligibility.get(key);
+    if (!roles) { roles = replaceableRoles(layout,entry); eligibility.set(key,roles); }
+    return roles;
+  };
+  const casingRole = (entry: StructureCell) => entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0;
+  const adjustable = (role: number) => nano ? role >= 2 && role <= 6 : tower ? role >= 1 :
+    itemId === EBF_ITEM && role >= 2 && role <= 7;
+  const targetFor = (role: number, add: boolean) => {
+    const fits = (entry: StructureCell) => {
+      const shell = casingRole(entry);
+      return (add ? entry.part === shell : entry.part === role) && eligibleRoles(entry).includes(add ? role : shell);
+    };
+    if (preferred && fits(preferred)) return preferred;
+    for (const entry of candidates.values()) if (fits(entry)) return entry;
+  };
+  return { eligibleRoles, casingRole, adjustable, targetFor };
+}
+
 export function spatialSnapshot(node: MachineNode): SpatialBuild {
   if (node.data.spatialBuild) return node.data.spatialBuild;
   const parts = constructionParts(node.data.machineItemId) ?? [];
@@ -441,10 +475,11 @@ function setConstruction(node: StructureMachine, state: SpatialBuild, completed:
   }) };
 }
 
-function finishSpatialFill(node: StructureMachine, state: SpatialBuild, bag: Inventory, size: number) {
+function finishSpatialFill(node: StructureMachine, state: SpatialBuild, bag: Inventory, size: number, debug = false) {
   const completed = Object.keys(state.cells).length === size;
   if (!completed || node.data.machineItemId !== NANO_FORGE)
     return { nodes: [setConstruction(node, state, completed)], inventory: bag };
+  if (debug) return { nodes: [setConstruction(node, { ...state, nanoCatalyst: true }, true)], inventory: bag };
   const id = nanoCatalyst(state);
   const slots = bag.slots.slice();
   const index = slots.findIndex((stack) => stack?.resource.id === id);
@@ -495,7 +530,7 @@ function upgradeSharedCoils(node: StructureMachine, all: readonly BoardNode[], i
   return typeof next === "string" ? next : { nodes: updated, inventory: next };
 }
 
-export function applySpatialAction(node: StructureMachine, all: readonly BoardNode[], bag: Inventory, action: SpatialAction) {
+export function applySpatialAction(node: StructureMachine, all: readonly BoardNode[], bag: Inventory, action: SpatialAction, debug = false) {
   const itemId = node.data.machineItemId;
   if (!supportsSpatialBuild(itemId) || node.data.awaitingDevice || (node.data.importedCopies ?? node.data.aePatterns?.copies ?? 1) !== 1 ||
     node.data.sharedRecipes || !action || typeof action !== "object") return "该机器无法使用三维搭建";
@@ -607,6 +642,12 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     const selected = action.kind === "place" ? action.itemId : installed ?? action.choices[part.id] ?? part.id;
     if (typeof selected !== "string" || (part.id !== selected && !part.options?.some((option) => option.id === selected)) ||
       installed && installed !== selected) continue;
+    if (debug && action.kind === "fill") {
+      state.cells[cell.key] = selected;
+      installedByRole.set(cell.part,selected);
+      changed = true;
+      continue;
+    }
     const index = slots.findIndex((stack) => stack?.resource.id === selected);
     const hand = bag.held?.resource.id === selected && action.kind === "place" ? bag.held : null;
     const stack = hand ?? slots[index];
@@ -622,5 +663,5 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     changed = true;
   }
   if (!changed) return "背包里没有适合该位置的材料";
-  return finishSpatialFill(node, state, { ...bag, slots }, layout.length - 1);
+  return finishSpatialFill(node, state, { ...bag, slots }, layout.length - 1, debug && action.kind === "fill");
 }

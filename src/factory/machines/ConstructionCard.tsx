@@ -3,14 +3,14 @@ import { ModPick } from "../../items/chrome/ModPick";
 import { moltenCapacity, smelteryChoices, smelteryComponentLimit, smelteryKind, smelteryLayout, slotCount } from "../smeltery/model";
 import { railcraftFirebox, railcraftLayout, RAILCRAFT_BOILER_SIZES, RAILCRAFT_PRESSURES } from "../power/railcraft-structure";
 import { useDebugMode } from "../board/debug-mode";
-import { useContext, useRef, useState } from "react";
-import { useReactFlow, type NodeProps } from "@xyflow/react";
+import { useContext, useMemo, useRef, useState } from "react";
+import { useReactFlow, useStore, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
 import { getInventory, setInventory, useInventorySlots } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
-import { OPEN_SPATIAL_CONSTRUCTION, structureCells, supportsSpatialBuild } from "./construction/spatial";
+import { applySpatialAction, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
 import {
   constructionParts,
   constructionStock,
@@ -26,11 +26,12 @@ import "./construction/construction.css";
 
 export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>) {
   const guest = useContext(LanGuestActions);
-  const { getNode, updateNode } = useReactFlow<BoardNode>();
+  const { getNode, getNodes, updateNode, setNodes } = useReactFlow<BoardNode>();
   const slots = useInventorySlots();
   const [message, setMessage] = useState("");
   const [choices, setChoices] = useState<Record<string, string>>({});
   const submitted = useRef(false);
+  const [busy, setBusy] = useState(false);
   const copies = data.importedCopies ?? 1;
   const railcraft = !!railcraftFirebox(data.machineItemId);
   const locked = data.pendingConstruction !== true;
@@ -40,23 +41,74 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const parts = constructionParts(data.machineItemId, copies, smeltery ? smelteryChoices(smeltery) : structure && {
     size: structure.size.key, pressure: structure.pressure.key,
   });
-  const spatial = data.spatialBuild && structureCells(data.machineItemId, data.spatialBuild);
-  const rows = parts?.map((part, index) => ({
-    key: part.id,
-    part: resolveConstructionPart(spatial ? { ...part, count: spatial.filter((cell) => cell.part === index).length } : part,
-      data.pendingConstruction, choices[part.id]),
-  })).filter(({ part }) => part.count > 0);
+  const useSpatialList = copies === 1 && supportsSpatialBuild(data.machineItemId) &&
+    (data.machineItemId !== BRICKED_FURNACE || !!data.spatialBuild);
+  // Neighbor changes only invalidate grouped pending lists, never every
+  // construction card when unrelated machines transport resources.
+  const groupGeometry = useStore(state => data.spatialBuild?.group ?
+    (state.nodes as BoardNode[]).flatMap(node => node.type==="machine" && node.data.spatialBuild?.group===data.spatialBuild?.group
+      ? [{id:node.id,build:node.data.spatialBuild,pending:!!node.data.pendingConstruction}] : []) : [],
+    (a,b)=>a.length===b.length && a.every((entry,i)=>entry.id===b[i].id && entry.build===b[i].build && entry.pending===b[i].pending));
+  const plan = useMemo(() => {
+    if (!useSpatialList) return;
+    const node = getNode(id);
+    if (node?.type !== "machine") return;
+    const state = spatialSnapshot(node), layout = structureCells(data.machineItemId,state);
+    const overlap = spatialOverlap(node,state,state.group ? getNodes() : [], choices[parts?.[1]?.id ?? ""]);
+    const cells = { ...state.cells, ...overlap.shared };
+    const controls = spatialQuantityControls(data.machineItemId,layout,overlap.shared);
+    return { state,layout,overlap,cells,controls };
+  }, [useSpatialList,id,data,choices,parts,getNode,getNodes,groupGeometry]);
+  const rows = parts?.map((part, role) => {
+    if (!plan) {
+      const resolved = resolveConstructionPart(part,data.pendingConstruction,choices[part.id]);
+      return {key:part.id,role,part:resolved,remaining:resolved.count-submittedPartCount(data.pendingConstruction,resolved.id),
+        add:undefined,remove:undefined,adjustable:false};
+    }
+    const matching = plan.layout.filter(cell=>cell.part===role);
+    const installed = matching.map(cell=>plan.cells[cell.key]).find(Boolean);
+    const resolved = resolveConstructionPart({...part,count:matching.length},true,installed ?? choices[part.id]);
+    const adjustable = plan.controls.adjustable(role);
+    return {key:part.id,role,part:{...resolved,locked:!!installed},
+      remaining:matching.filter(cell=>!plan.cells[cell.key]).length,adjustable,
+      add:adjustable ? plan.controls.targetFor(role,true) : undefined,
+      remove:adjustable ? plan.controls.targetFor(role,false) : undefined};
+  }).filter(({part,adjustable})=>part.count>0 || adjustable);
   const debug = useDebugMode() && !guest;
-  const canSubmit = (debug && !!rows?.length) || rows?.some(
-    ({ part }) =>
-      submittedPartCount(data.pendingConstruction, part.id) < part.count &&
-      constructionStock({slots}, part.id) > 0,
-  );
+  const conflict = !!plan && (!!plan.overlap.blocked.size || plan.overlap.cavityConflict);
+  const sharedUnsubmitted = !!plan && Object.keys(plan.overlap.shared).some(key=>!plan.state.cells[key]);
+  const canSubmit = !busy && !conflict && ((debug && !!rows?.length) || sharedUnsubmitted || rows?.some(
+    ({ part,remaining }) => remaining > 0 && constructionStock({slots},part.id) > 0,
+  ));
+  const applySpatial = (action:SpatialAction) => {
+    if (busy) return;
+    const current = getNode(id);
+    if (current?.type !== "machine" || !current.data.pendingConstruction) return;
+    if (guest) {
+      setBusy(true);
+      guest({type:"spatial-construction",id,action},ok=>{setBusy(false);setMessage(ok?"":"无法提交此操作");});
+      return;
+    }
+    const next = applySpatialAction(current,getNodes(),getInventory(),action,debug);
+    if (typeof next === "string") {setMessage(next);return;}
+    setNodes(nodes=>nodes.map(node=>next.nodes.find(entry=>entry.id===node.id)??node));
+    setInventory(next.inventory);
+    setMessage("");
+  };
+  const changeQuantity = (cell:StructureCell,role:number) => {
+    const item = rows?.find(row=>row.role===role)?.part ?? parts?.[role];
+    if (!item) return;
+    applySpatial({kind:"change-site",key:cell.key,part:role,itemId:item.id});
+  };
   const picture = useMachinePicture(data.machineItemId);
   const picturePath = data.machineItemId === WATER_TANK_WALL_ITEM ? WATER_TANK_ART : picture?.iconPath;
   const finish = () => {
     const current = getNode(id);
     if (submitted.current || current?.type !== "machine" || !current.data.pendingConstruction) return;
+    if (plan) {
+      applySpatial({kind:"fill",choices:Object.fromEntries((rows??[]).map(({key,part})=>[key,part.id]))});
+      return;
+    }
     if (guest) {
       guest({ type: "construction", id, choices });
       return;
@@ -74,6 +126,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   return (
     <div
       className="cc-card base-empty-card construction-card"
+      data-variable-hatches={rows?.some(row=>row.adjustable) ? "" : undefined}
       data-node-glance-root=""
       data-selected={selected ? "" : undefined}
     >
@@ -117,21 +170,32 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
                 <strong>所需部件</strong>
                 <span>背包 / 剩余需求</span>
               </div>
-              {rows.map(({ key, part }) => (
+              {rows.map(({key,part,role,remaining,adjustable,add,remove}) => (
                 <ConstructionPartRow
                   key={key}
                   {...part}
-                  owned={constructionStock({slots}, part.id)}
-                  remaining={part.count - submittedPartCount(data.pendingConstruction, part.id)}
-                  onSelect={(id) => setChoices((previous) => ({ ...previous, [key]: id }))}
+                  locked={part.locked || busy || conflict}
+                  owned={constructionStock({slots},part.id)}
+                  remaining={remaining}
+                  total={plan ? part.count : undefined}
+                  onSelect={(id) => setChoices((previous) => ({ ...previous, [key]:id }))}
+                  quantityControl={adjustable && plan ? <span className="construction-quantity">
+                    <button type="button" aria-label={`减少${part.label}`} disabled={!remove || busy || conflict}
+                      onClick={()=>remove && changeQuantity(remove,plan.controls.casingRole(remove))}>−</button>
+                    <button type="button" aria-label={`增加${part.label}`} disabled={!add || busy || conflict}
+                      onClick={()=>add && changeQuantity(add,role)}>＋</button>
+                  </span> : undefined}
                 />
               ))}
+              {plan && data.machineItemId===NANO_FORGE && <ConstructionPartRow id={nanoCatalyst(plan.state)}
+                label="该等级所需纳米蜂群" remaining={1} owned={constructionStock({slots},nanoCatalyst(plan.state))}
+                locked onSelect={()=>{}} /> }
             </div>
             <div className="construction-footer">
               {message && <small role="status">{message}</small>}
               {supportsSpatialBuild(data.machineItemId) && copies === 1 &&
                 <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SPATIAL_CONSTRUCTION, { detail: id }))}>三维搭建</button>}
-              {!data.spatialBuild && <button type="button" disabled={!canSubmit} onClick={finish}>
+              {(plan || !data.spatialBuild) && <button type="button" disabled={!canSubmit} onClick={finish}>
                 提交搭建
               </button>}
             </div>

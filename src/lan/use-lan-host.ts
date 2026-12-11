@@ -71,7 +71,7 @@ export function useLanHost(
               throw new Error("这个存档的联机玩家记录已达上限");
             // Recalculate the closed factory's summary when a guest changes its internal layout.
             if (!refreshPacks && (command.type === "place" || command.type === "recipe" ||
-              command.type === "construction" || command.type === "rc-tank-build" || command.type === "structure" || command.type === "machine-stack" || command.type === "machine-withdraw" ||
+              command.type === "construction" || command.type === "spatial-construction" || command.type === "rc-tank-build" || command.type === "structure" || command.type === "machine-stack" || command.type === "machine-withdraw" ||
               command.type === "special-place" || command.type === "special-action" ||
               command.type === "boiler-fuel" || command.type === "ae-machine-mode")) {
               const previous = new Set(nextBoard.nodes);

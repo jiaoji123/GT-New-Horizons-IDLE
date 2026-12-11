@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel } from "../../../items/types";
@@ -16,6 +17,7 @@ export function ConstructionPartRow({
   options,
   locked,
   onSelect,
+  quantityControl,
 }: {
   id: string;
   label: string;
@@ -25,6 +27,7 @@ export function ConstructionPartRow({
   options?: ReadonlyArray<{ id: string; label: string }>;
   locked: boolean;
   onSelect: (id: string) => void;
+  quantityControl?: ReactNode;
 }) {
   const resource = useMachinePicture(id);
   const { open: browserOpen } = useRecipeBrowser();
@@ -85,6 +88,7 @@ export function ConstructionPartRow({
           <option value={id}>{resource ? resourceLabel(resource) : label}</option>
         )}
       </select>
+      {quantityControl}
       <span title={total === undefined ? undefined : `结构共需 ${total} 个`}>
         {owned} / {remaining}{total === undefined ? "" : ` · 共 ${total}`}
       </span>

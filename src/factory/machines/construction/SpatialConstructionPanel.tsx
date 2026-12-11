@@ -11,7 +11,7 @@ import { EBF_ITEM, TIER_NAMES } from "../../energy/model";
 import { energyHatchTier } from "../../energy/production-power";
 import { constructionParts, constructionStock, installedVariant } from "./construction";
 import { swapMachinePart } from "./construction-actions";
-import { allowsSpatialOrientation, applySpatialAction, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, replaceableRoles, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
+import { allowsSpatialOrientation, applySpatialAction, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
@@ -139,37 +139,9 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const part = cell && parts[cell.part];
   const current = cell && visible.cells[cell.key];
   const choice = cell && part && plannedItem(part, cell.part);
-  // Within a zone, positions with the same role and layer have identical quantity rules.
-  // Keep a representative of each such group instead of validating every casing.
-  const candidates = new Map<string, StructureCell>();
-  const eligibility = new Map<string, number[]>();
-  const roleKey = (entry: StructureCell) => `${entry.zone}:${entry.part}:${tower ? entry.y : 0}`;
-  const unshared = (entry: StructureCell) => !Object.hasOwn(overlap.shared, entry.key);
-  for (const entry of layout) {
-    if (!entry.zone || entry.part < 0 || !unshared(entry)) continue;
-    const key = roleKey(entry);
-    if (!candidates.has(key)) candidates.set(key, entry);
-  }
-  const eligibleRoles = (entry: StructureCell) => {
-    if (!entry.zone || !unshared(entry)) return [];
-    const key = roleKey(entry);
-    let roles = eligibility.get(key);
-    if (!roles) {
-      roles = replaceableRoles(layout, entry);
-      eligibility.set(key, roles);
-    }
-    return roles;
-  };
+  const { eligibleRoles, casingRole, adjustable: isAdjustable, targetFor } =
+    spatialQuantityControls(itemId, layout, overlap.shared, cell);
   const alternatives = cell ? eligibleRoles(cell) : [];
-  const casingRole = (entry: StructureCell) => entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0;
-  const targetFor = (role: number, add: boolean) => {
-    const fits = (entry: StructureCell) => {
-      const shell = casingRole(entry);
-      return (add ? entry.part === shell : entry.part === role) && eligibleRoles(entry).includes(add ? role : shell);
-    };
-    if (cell && fits(cell)) return cell;
-    for (const entry of candidates.values()) if (fits(entry)) return entry;
-  };
   const changeRole = (entry: StructureCell, role: number) =>
     apply({ kind: "change-site", key: entry.key, part: role, itemId: plannedItem(parts[role], role) });
 
@@ -334,7 +306,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
               const installed = placedByRole.get(role) ?? node.data.installedStructure?.[item.id] ?? item.id;
               const sharedCoil = !!coilOptions && !pending && role === 1 && sharedInstalledPart(node, role, all);
-              const adjustable = nano ? role >= 2 && role <= 6 : tower ? role >= 1 : role >= 2 && role <= 7;
+              const adjustable = isAdjustable(role);
               if (!matching.length && !adjustable) return null;
               const add = adjustable && targetFor(role, true);
               const remove = adjustable && targetFor(role, false);

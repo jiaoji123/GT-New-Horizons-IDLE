@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 待搭建仓室增减：ConstructionCard/ConstructionPartRow/construction.css 增加数量控件、总数与剩余需求；spatial/SpatialConstructionPanel 共用角色候选和空间提交，已提交换件守恒，主机 DEBUG 填充与 LAN 同步；工业高炉、蒸馏塔、纳米锻炉单台启用，其他未有规则的固定清单不改。复用 spatialBuild 无存档版本变化。源码及差异检查，未运行游戏/测试，待手验增减、最低限制、提交、三维同步及重载。提交见本条所在版本。
+
 - 多方块仓室预检：hatch-capacity 统一物理四类槽数及单槽需求，按容量排序分配，三维共用按本机有权使用的仓计，蒸汽/虚拟电路排除，蒸馏层与已装扩容兼容；RecipeCard/RecipeBrowser/HatchIssueTooltip/MachineCard 提供置灰按钮和红色明细/状态；手动、LAN、AUTO、electric/timed、AE 新批次接入。未知仓室规格不强判，旧档及在途批次保留，无新存档字段。仅源码与差异检查，未运行游戏/测试；待手验仓室不足、升级恢复、共用、层级、自动过滤及联机。提交见本条所在版本。
 
 - 堆叠机器取出：BoardContextMenu/WithdrawMachineDialog/Board 统一两菜单、数量确认及底部 craft-notice（6秒）；machine-stacking 原子校验真实付款、背包、在途批次和订单，保留1台，扣减机器账本与容量，蒸汽超量拒绝、EU超量清除提示；LAN 主机复用事务。无存档格式变化。源码及差异检查，未运行游戏/测试；待手验菜单、满背包、剩余加工、缩容、重载与联机。提交见本条所在版本。
