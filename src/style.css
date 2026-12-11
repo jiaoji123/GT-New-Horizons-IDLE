@@ -449,15 +449,14 @@ input:focus-visible {
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  justify-content: center;
 }
 .machine-shared-center > .cc-pic {
   flex: 1;
 }
-.machine-shared-run {
-  position: relative;
-  padding: 2px 3px;
+.machine-shared-center > .furnace-work {
   min-width: 0;
+  margin: 0 8px;
 }
 /* Shared recipe usage reading and priority occupy the input rule row. */
 .machine-shared-input-heading {

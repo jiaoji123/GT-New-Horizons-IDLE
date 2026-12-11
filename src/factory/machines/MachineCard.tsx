@@ -71,7 +71,7 @@ import {
 } from "../power/generator";
 import { boilerFlowFor, defaultBoilerState, type BoilerFuelSelection, type BoilerState } from "../power/boiler";
 import { ModPick } from "../../items/chrome/ModPick";
-import { memo, useContext, useState, useMemo, useLayoutEffect, type PointerEvent } from "react";
+import { memo, useContext, useState, useMemo, useLayoutEffect, type PointerEvent, type ReactNode } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { getInventory, heldInventoryItem, setInventory } from "../../inventory/store";
 import { transferCardFluid } from "./card-fluid-transfer";
@@ -969,7 +969,7 @@ const ProductionCard = memo(function ProductionCard({
     updateNodeData(id, { pinnedSettings: existing.includes(setting)
       ? existing.filter((entry) => entry !== setting) : [...existing, setting] });
   };
-  const machinePicture = (
+  const machinePicture = (sharedProgress?: ReactNode) => (
       <div className="cc-pic">
         {!shared && !aeMode && supportsVirtualCircuit(data.machineItemId, runtime?.recipe) && (
           <VirtualCircuitSlot value={requiredCircuit ?? data.virtualCircuit} onChange={requiredCircuit ? undefined : (value) => {
@@ -1081,6 +1081,7 @@ const ProductionCard = memo(function ProductionCard({
             </span>
           </div>
         )}
+        {sharedProgress}
         {data.machineItemId === EBF_ITEM && (
           <div className="furnace-work">
             <span>{availableHeat === undefined ? "线圈未记录" : `可用炉温 ${availableHeat.toLocaleString()} K`}</span>
@@ -1182,6 +1183,16 @@ const ProductionCard = memo(function ProductionCard({
               : !state.processing && occupied >= copies ? "等待空闲机器"
               : electric ? electricStatus(state, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)
                 : timedStatus(steamRuntime(state, steamStored(data)), data.liquidAirHatch);
+            const sharedProgress = (
+              <div className="furnace-work nodrag nopan nowheel">
+                <div className="furnace-progress" role="progressbar" aria-label="配方加工进度" aria-valuemin={0}
+                  aria-valuemax={duration} aria-valuenow={progress}>
+                  <span className="furnace-progress-fill" style={{ width: `${duration > 0 ? Math.min(100, progress / duration * 100) : 0}%` }} />
+                  <span className="furnace-progress-time">{progress.toFixed(1)} / {duration.toFixed(1)} 秒</span>
+                </div>
+                <span className="furnace-status">{status}</span>
+              </div>
+            );
             return (
               <section key={section} className="machine-shared-section" onContextMenuCapture={event => {
                 if (heldInventoryItem() || (event.target as HTMLElement).closest(".virtual-circuit-slot, .resource-slot-handle, .machine-shared-controls, .machine-shared-priority")) return;
@@ -1213,15 +1224,7 @@ const ProductionCard = memo(function ProductionCard({
                   {slots("inputs", state, section)}
                 </div>
                 <div className="machine-shared-center">
-                  {position === 0 && machinePicture}
-                  <div className="machine-shared-run furnace-work nodrag nopan">
-                    <div className="furnace-progress" role="progressbar" aria-label="配方加工进度" aria-valuemin={0}
-                      aria-valuemax={duration} aria-valuenow={progress}>
-                      <span className="furnace-progress-fill" style={{ width: `${duration > 0 ? Math.min(100, progress / duration * 100) : 0}%` }} />
-                      <span className="furnace-progress-time">{progress.toFixed(1)} / {duration.toFixed(1)} 秒</span>
-                    </div>
-                    <span className="furnace-status">{status}</span>
-                  </div>
+                  {position === 0 ? machinePicture(sharedProgress) : sharedProgress}
                 </div>
                 <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="output">{slots("outputs", state, section)}</div>
               </section>
@@ -1273,7 +1276,7 @@ const ProductionCard = memo(function ProductionCard({
             </div>
           )}
         </div>
-        {machinePicture}
+        {machinePicture()}
         <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="output">
           {sourceModel && sourceSlots("outputs")}
           {generator && (
