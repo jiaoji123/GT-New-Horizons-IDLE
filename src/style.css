@@ -456,7 +456,9 @@ input:focus-visible {
 }
 .machine-shared-center > .furnace-work {
   min-width: 0;
-  margin: 0 8px;
+  /* Balance the 11px status line and 4px gap below the bar so
+     the bar itself, rather than the entire group, is centred. */
+  margin: 15px 8px 0;
 }
 /* Shared recipe usage reading and priority occupy the input rule row. */
 .machine-shared-input-heading {
