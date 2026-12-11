@@ -3,14 +3,13 @@ import {
 } from "react";
 import { useStoreApi, type Node, type NodeProps } from "@xyflow/react";
 import { useBatchedNodeInternals } from "./batched-node-internals";
-import { isWiringConnection } from "../connection-drag";
 import "./card-shell.css";
 
 export const CARD_VISIBILITY_EVENT = "fzgtnh:card-visibility";
 export const CARD_GLANCE_ATTRIBUTE = "data-lightweight-card";
 let checkedAt = -1;
 let dialogOpen = false;
-function hasOpenCardDialog() {
+export function hasOpenCardDialog() {
   const frame = Math.floor(performance.now() / 16);
   if (frame !== checkedAt) {
     checkedAt = frame;
@@ -28,12 +27,12 @@ export function withOffscreenShell<N extends Node>(
     const store = useStoreApi();
     const update = useBatchedNodeInternals();
     const anchor = useRef<HTMLSpanElement>(null);
-    const [phase, setPhase] = useState<0 | 1 | 2>(2);
+    const [{ phase }, setPhase] = useState<{phase:0|1|2}>({phase:2});
     useLayoutEffect(() => {
       const wrapper = anchor.current?.closest(".react-flow__node");
       if (!wrapper) return;
-      const sync = () => setPhase(wrapper.hasAttribute("data-offscreen-card") ? 0 :
-        wrapper.hasAttribute(CARD_GLANCE_ATTRIBUTE) ? 1 : 2);
+      const sync = () => setPhase({phase:wrapper.hasAttribute("data-offscreen-card") ? 0 :
+        wrapper.hasAttribute(CARD_GLANCE_ATTRIBUTE) ? 1 : 2});
       wrapper.addEventListener(CARD_VISIBILITY_EVENT, sync);
       sync();
       return () => wrapper.removeEventListener(CARD_VISIBILITY_EVENT, sync);
@@ -43,28 +42,28 @@ export function withOffscreenShell<N extends Node>(
     const width = internal?.measured?.width;
     const height = internal?.measured?.height;
     const wasShell = useRef(false);
-    // Keep in-use cards alive: their dialogs, name editing and in-flight transfers own local state.
-    // Only inspect DOM when a full card is about to be released.
+    // The visibility controller pins focused, dragged and otherwise in-use cards.
+
     const canGlance = phase === 1 && !!glance?.supports(props);
     const wantsShell = phase === 0 || canGlance;
-    const busy = wantsShell && !wasShell.current && (
-      !!anchor.current?.closest(".react-flow__node")?.contains(document.activeElement) ||
-      isWiringConnection() || hasOpenCardDialog()
-    );
-    const shell = wantsShell && !props.selected && !props.dragging &&
-      !!width && !!height && !keepMounted(props) && !busy;
+    const shell = wantsShell &&
+      !!width && !!height && !keepMounted(props);
     useLayoutEffect(() => {
       if (wasShell.current && !shell) update(props.id);
       wasShell.current = shell;
-    }, [props.id, shell, update]);
+      const wrapper = anchor.current?.closest(".react-flow__node");
+      wrapper?.toggleAttribute("data-virtual-far", shell && phase === 0);
+      wrapper?.toggleAttribute("data-virtual-shell", shell);
+      return () => { wrapper?.removeAttribute("data-virtual-far"); wrapper?.removeAttribute("data-virtual-shell"); };
+    }, [props.id, phase, shell, update]);
     const handles = internal?.internals.handleBounds;
     return <>
       <span ref={anchor} hidden />
       {shell ? (
-        <div className={canGlance ? "virtual-glance-shell" : "virtual-offscreen-shell"}
+        <div className={canGlance ? "virtual-glance-shell card-drag" : "virtual-offscreen-shell"}
           style={{ position: "relative", width, height }} data-virtual-card={canGlance ? "glance" : "far"}>
           {canGlance && glance && <glance.Card {...props} />}
-          <HandleMarkers handles={handles} />
+          {canGlance && <HandleMarkers handles={handles} />}
         </div>
       ) : <Card {...props} />}
     </>;

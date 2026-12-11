@@ -10,7 +10,7 @@ import { clearPerformanceInteractions, markPerformanceInteraction, measurePerfor
 import { performanceScene } from "../../performance/PerformanceMonitor";
 import { WireTransportInstaller } from "../wires/WireTransportInstaller";
 import { FactoryLinkCard } from "../links/FactoryLinkCard";
-import { LINK_ADD, linkKey } from "../links/model";
+import { LINK_ADD, linkKey, type FactoryLinkNode } from "../links/model";
 import { registerFactoryLinkWorld } from "../links/runtime";
 import { createPortal, flushSync } from "react-dom";
 import { useCanvasKeyboardLock, useFactoryCanvasLoad } from "./useFactoryCanvasLoad";
@@ -169,35 +169,35 @@ import { WorldHatchTopology, WorldNodeAccess, WorldNodes, WorldHatchViewsProvide
 import { aeTargetIds } from "../../ae/networks/factory-links";
 import { LocateBoardNode } from "./locate-node";
 import { AssemblerCard } from "../../ae/crafting/AssemblerCard";
-import { emptyAssemblyGroup, orderUses } from "../../ae/crafting/assembler";
+import { emptyAssemblyGroup, orderUses, type AssemblerNode } from "../../ae/crafting/assembler";
 import { AECard } from "../../ae/networks/AECard";
 import { AEOverlay } from "../../ae/networks/AEOverlay";
 import { aeRouteWires, AECableController } from "../../ae/networks/cables";
 import { AERecoveryPanel } from "../../ae/storage/AERecoveryPanel";
 import { createAE, type AENode } from "../../ae/storage/model";
 import { archiveCores } from "../../ae/storage/recovery";
-import { MachineGlance, supportsMachineGlance, BufferGlance, TankGlance, supportsDrawerGlance } from "./virtual/CardGlances";
+import { MachineGlance, supportsMachineGlance, SimpleCardGlance, PowerBufferGlance, BufferGlance, TankGlance, supportsDrawerGlance } from "./virtual/CardGlances";
 import { withOffscreenShell } from "../../original/virtual/OffscreenCard";
 import { canOpenLootBag } from "../../inventory/loot-bag";
 import { LootCard } from "../containers/loot/LootCard";
 import { openHeldLootBag, takeSelectedLoot, type LootNode } from "../containers/loot/loot-card";
 
 const nodeTypes = {
-  machine: withOffscreenShell<MachineNode>(MachineCard, ({ data }) => !!data.aePatterns?.installed, { Card: MachineGlance, supports: supportsMachineGlance }),
-  vein: withOffscreenShell<VeinNode>(VeinCard),
+  machine: withOffscreenShell<MachineNode>(MachineCard, undefined, { Card: MachineGlance, supports: supportsMachineGlance }),
+  vein: withOffscreenShell<VeinNode>(VeinCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   buffer: withOffscreenShell<BufferNode>(BufferCard, undefined, { Card: BufferGlance, supports: supportsDrawerGlance }),
-  plant: withOffscreenShell<PlantNode>(PlantCard),
-  oil: withOffscreenShell<OilNode>(OilCard),
+  plant: withOffscreenShell<PlantNode>(PlantCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  oil: withOffscreenShell<OilNode>(OilCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   tank: withOffscreenShell<TankNode>(FluidBufferCard, undefined, { Card: TankGlance, supports: supportsDrawerGlance }),
-  power: withOffscreenShell<PowerBufferNode>(PowerBufferCard),
-  water: withOffscreenShell<WaterNode>(WaterCard),
-  pack: withOffscreenShell<PackNode>(PackCard),
-  factoryLink: FactoryLinkCard,
-  trash: withOffscreenShell<TrashNode>(TrashCard),
-  chest: withOffscreenShell<ChestNode>(ChestCard),
-  loot: withOffscreenShell<LootNode>(LootCard),
-  ae: AECard,
-  assembler: AssemblerCard,
+  power: withOffscreenShell<PowerBufferNode>(PowerBufferCard, undefined, { Card: PowerBufferGlance, supports: () => true }),
+  water: withOffscreenShell<WaterNode>(WaterCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  pack: withOffscreenShell<PackNode>(PackCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  factoryLink: withOffscreenShell<FactoryLinkNode>(FactoryLinkCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  trash: withOffscreenShell<TrashNode>(TrashCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  chest: withOffscreenShell<ChestNode>(ChestCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  loot: withOffscreenShell<LootNode>(LootCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  ae: withOffscreenShell<AENode>(AECard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  assembler: withOffscreenShell<AssemblerNode>(AssemblerCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   annotation: AnnotationCard,
   "group-frame": GroupCard,
 };
@@ -405,6 +405,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     const current = chestViews.get(activeBoard);
     return { expanded: current?.expanded ?? false, overrides: current?.overrides ?? new Map<string, boolean>(), toggle: toggleChest };
   }, [chestViews, activeBoard, toggleChest]);
+  useEffect(() => { window.dispatchEvent(new CustomEvent("fzgtnh:virtual-layout", { detail: { type: "chest" } })); }, [chestView]);
   // The factory default applies to new stations too; individual cards may override it.
   const [stationWiresHidden, setStationWiresHidden] = useState(initial.stationWiresHidden ?? false);
   const [hiddenWireKinds, setHiddenWireKinds] = useState<SavedWireCategory[]>(initial.hiddenWireKinds ?? []);

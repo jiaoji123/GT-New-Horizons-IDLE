@@ -1,7 +1,7 @@
 import { memo, useEffect } from "react";
 import { useStoreApi } from "@xyflow/react";
-import { CARD_VISIBILITY_EVENT, CARD_GLANCE_ATTRIBUTE } from "./virtual/OffscreenCard";
-import { applyZoomTo, releaseZoomTarget, setZoomTargets, writeBoardZoom } from "./virtual/zoom-var";
+import { installCardVisibility } from "./virtual/card-visibility";
+import { writeBoardZoom } from "./virtual/zoom-var";
 import { subscribeDeviceSettings } from "./device-settings";
 import {
   NODE_DETAIL_FULL,
@@ -43,98 +43,10 @@ export const NodeDetailController = memo(function NodeDetailController({
     const nodes = pane?.querySelector(".react-flow__nodes");
     let cleanupVisibility: (() => void) | undefined;
     let refreshGlance = () => {};
-    if (pane && nodes && typeof IntersectionObserver !== "undefined") {
-      const wrappers = new Set<HTMLElement>();
-      const near = new Set<HTMLElement>();
-      const queued = new Map<HTMLElement, number>();
-      let frame = 0;
-      let releaseTimer: number | undefined;
-      const batch = () => {
-        frame = 0;
-        const now = performance.now();
-        // Restore near cards before releasing distant ones. Limit mounts/unmounts per paint.
-        let remaining = 12;
-        for (const target of queued.keys()) {
-          if (remaining <= 0) break;
-          if (!near.has(target)) continue;
-          queued.delete(target);
-          if (!target.isConnected) continue;
-          const glance = getPublishedNodeDetailLevel() === NODE_DETAIL_GLANCE;
-          const changed = target.hasAttribute("data-offscreen-card") || target.hasAttribute(CARD_GLANCE_ATTRIBUTE) !== glance;
-          if (changed) {
-            target.removeAttribute("data-offscreen-card");
-            target.toggleAttribute(CARD_GLANCE_ATTRIBUTE, glance);
-            target.dispatchEvent(new Event(CARD_VISIBILITY_EVENT));
-            remaining--;
-          }
-          applyZoomTo(target);
-        }
-        for (const [target, at] of queued) {
-          if (remaining <= 0) break;
-          if (near.has(target) || at > now) continue;
-          queued.delete(target);
-          if (!target.isConnected) continue;
-          if (!target.hasAttribute("data-offscreen-card")) {
-            target.setAttribute("data-offscreen-card", "");
-            target.dispatchEvent(new Event(CARD_VISIBILITY_EVENT));
-            remaining--;
-          }
-          releaseZoomTarget(target);
-        }
-        if (queued.size) {
-          let due = Infinity;
-          for (const [target, at] of queued) due = Math.min(due, near.has(target) ? now : at);
-          if (due <= now) frame = requestAnimationFrame(batch);
-          else releaseTimer = window.setTimeout(() => { releaseTimer = undefined; if (!frame) frame = requestAnimationFrame(batch); }, due - now);
-        }
-      };
-      const queue = (target: HTMLElement, delay = 0) => {
-        queued.set(target, performance.now() + delay);
-        window.clearTimeout(releaseTimer);
-        releaseTimer = undefined;
-        if (!frame) frame = requestAnimationFrame(batch);
-      };
-      const observer = new IntersectionObserver((entries) => {
-        for (const { target, isIntersecting } of entries) {
-          if (!(target instanceof HTMLElement) || !wrappers.has(target)) continue;
-          const visible = isIntersecting || target.contains(document.activeElement);
-          if (visible) near.add(target);
-          else near.delete(target);
-          queue(target, visible ? 0 : 250);
-        }
-      }, { root: pane, rootMargin: "160px" });
-      const observe = (element: Node) => {
-        if (element instanceof HTMLElement && element.matches(".react-flow__node")) {
-          wrappers.add(element);
-          near.add(element); // Until IntersectionObserver publishes its initial measurement.
-          observer.observe(element);
-          if (getPublishedNodeDetailLevel() === NODE_DETAIL_GLANCE) queue(element);
-        }
-      };
-      nodes.childNodes.forEach(observe);
-      const changes = new MutationObserver((records) => {
-        for (const record of records) {
-          record.removedNodes.forEach((element) => {
-            if (element instanceof HTMLElement) {
-              observer.unobserve(element); wrappers.delete(element); near.delete(element); queued.delete(element);
-              releaseZoomTarget(element);
-            }
-          });
-          record.addedNodes.forEach(observe);
-        }
-      });
-      changes.observe(nodes, { childList: true });
-      setZoomTargets(() => near);
-      refreshGlance = () => { for (const target of near) queue(target); };
-      cleanupVisibility = () => {
-        observer.disconnect(); changes.disconnect(); cancelAnimationFrame(frame); window.clearTimeout(releaseTimer);
-        setZoomTargets(undefined);
-        for (const target of wrappers) {
-          target.removeAttribute("data-offscreen-card");
-          target.removeAttribute(CARD_GLANCE_ATTRIBUTE);
-          target.dispatchEvent(new Event(CARD_VISIBILITY_EVENT));
-        }
-      };
+    if (pane instanceof HTMLElement && nodes) {
+      const visibility = installCardVisibility(pane, nodes, flowStore);
+      refreshGlance = visibility.refresh;
+      cleanupVisibility = visibility.dispose;
     }
 
     let level: NodeDetailLevel = NODE_DETAIL_FULL;

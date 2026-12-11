@@ -44,9 +44,10 @@ function applyToBoard(board: HTMLElement) {
   if (targetsOf) {
     if (board.style.getPropertyValue(NAME) !== "") board.style.removeProperty(NAME);
     const next = new Set<HTMLElement>();
-    if (glance) {
+    {
       const value = String(lastZoom);
       for (const element of targetsOf()) {
+        if (!glance && !element.hasAttribute("data-lightweight-card")) continue;
         if (element.style.getPropertyValue(NAME) !== value) element.style.setProperty(NAME, value);
         next.add(element);
       }
@@ -64,7 +65,7 @@ function applyToBoard(board: HTMLElement) {
 
 /** A wrapper that has just been shown at the glance step takes the zoom at once, not at the next step. */
 export function applyZoomTo(element: HTMLElement): void {
-  if (!targetsOf || getPublishedNodeDetailLevel() !== NODE_DETAIL_GLANCE) return;
+  if (!targetsOf || (getPublishedNodeDetailLevel() !== NODE_DETAIL_GLANCE && !element.hasAttribute("data-lightweight-card"))) return;
   const value = String(lastZoom);
   if (element.style.getPropertyValue(NAME) !== value) element.style.setProperty(NAME, value);
   written.add(element);

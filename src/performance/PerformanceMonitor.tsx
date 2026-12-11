@@ -28,7 +28,7 @@ type Point = { seconds: number; clockMs: number; sceneScope: string; cards: numb
 type Snapshot = {
   point: Point; heap: Heap | null; tps: number | null; lag: number;
   longTasks: { count: number; total: number; peak: number };
-  scene: Scene; dom: { elements: number; cards: number; offscreen: number; virtualGlance: number; virtualFar: number; edges: number; images: number };
+  scene: Scene; dom: { elements: number; cards: number; offscreen: number; virtualGlance: number; virtualFar: number; virtualFull: number; edges: number; images: number };
   work: ReturnType<typeof readPerformance>; caches: ReturnType<typeof readPerformanceGauges>;
   slowFrames: SlowFrame[];
   menuDismissals: ReturnType<typeof readMenuDismissals>;
@@ -163,7 +163,8 @@ function MonitorPanel({ reader, guest, onClose }: {
         dom: { elements: document.getElementsByTagName("*").length, cards: document.querySelectorAll(".react-flow__node").length,
           offscreen: document.querySelectorAll(".react-flow__node[data-offscreen-card]").length,
           virtualGlance: document.querySelectorAll('[data-virtual-card="glance"]').length,
-          virtualFar: document.querySelectorAll('[data-virtual-card="far"]').length,
+          virtualFar: document.querySelectorAll('.react-flow__node[data-virtual-far]').length,
+          virtualFull: document.querySelectorAll('.react-flow__node:not([data-virtual-shell]):not(.react-flow__node-annotation):not(.react-flow__node-group-frame)').length,
           edges: document.querySelectorAll(".react-flow__edge").length, images: document.images.length },
         work, caches: readPerformanceGauges(),
         slowFrames: browserFrames.recent(),
@@ -245,7 +246,7 @@ function MonitorPanel({ reader, guest, onClose }: {
         <p>{Object.entries(snapshot.scene.types).map(([type, count]) => `${TYPE_NAMES[type] ?? type} ${count}`).join(" · ")}</p>
         <dl className="perf-values"><dt>页面 DOM / 图片元素</dt><dd>{snapshot.dom.elements} / {snapshot.dom.images}</dd>
           <dt>卡片外框 / 屏外标记</dt><dd>{snapshot.dom.cards} / {snapshot.dom.offscreen}</dd>
-          <dt>轻量缩略图 / 屏外壳</dt><dd>{snapshot.dom.virtualGlance} / {snapshot.dom.virtualFar}</dd>
+          <dt>完整卡片 / 轻量缩略图 / 隐藏外壳</dt><dd>{snapshot.dom.virtualFull} / {snapshot.dom.virtualGlance} / {snapshot.dom.virtualFar}</dd>
           <dt>连线元素 / 生产计数键</dt><dd>{snapshot.dom.edges} / {snapshot.scene.meterKeys}</dd>
           {snapshot.caches.map(cache => <div className="perf-pair" key={cache.label}><dt>{cache.label}</dt><dd>{cache.count}</dd></div>)}
         </dl><small>这些是数量，不能直接换算成内存大小。</small>

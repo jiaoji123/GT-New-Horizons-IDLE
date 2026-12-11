@@ -6,3 +6,14 @@
 .factory-flow-board .virtual-glance-shell [data-node-detail="glance"] { opacity: 1; visibility: visible; }
 .virtual-glance-shell > .cc-card > .energy-bar { position:absolute; left:4px; right:4px; bottom:0; z-index:5; }
 .virtual-glance-shell > .cc-card > .machine-glance-count { position:absolute; right:0; bottom:19px; z-index:6; }
+
+/* Budget glances can also appear at full camera zoom; use the same face rules. */
+.factory-flow-board .virtual-glance-shell .cc-glance[data-count-on-energy]::after { content: none; }
+.factory-flow-board .virtual-glance-shell .machine-glance-count {
+  display: flex; align-items: flex-end; pointer-events: none;
+  height: 0; margin-right: calc(2px + 6px / var(--board-zoom, 1));
+  font-size: min(calc(20px / var(--board-zoom, 1)), 90px);
+  font-weight: 600; line-height: 1; color: var(--cc-ink); text-shadow: 0 0 6px #000c;
+}
+.factory-flow-board .virtual-glance-shell .energy-bar[data-node-energy] { visibility: visible; opacity: 1; }
+.factory-flow-board .virtual-glance-shell .buffer-glance-count { visibility: visible; opacity: 1; display: block; }

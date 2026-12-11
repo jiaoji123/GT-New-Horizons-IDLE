@@ -7,33 +7,39 @@ import type { BufferNode } from "../../wires/BufferCard";
 import type { TankNode } from "../../containers/fluids/FluidBufferCard";
 import { useMachineCatalog } from "../../machines/useMachineCatalog";
 import { useMachinePicture, loadResource } from "../../machines/useMachinePicture";
-import { isManualWorkbench, machineProfile } from "../../machines/machine-recipes";
+import { machineProfile } from "../../machines/machine-recipes";
 import { tunedMachineItem } from "../../energy/machine-tuning";
 import { isElectricMachine } from "../../energy/model";
 import { productionEnergy, productionInputAmps } from "../../energy/production-power";
 import { electricRoundPreview } from "../../energy/runtime";
 import { EnergyBar } from "../../energy/EnergyBar";
-import { powerDeviceKind } from "../../energy/power-devices";
 import { CAULDRON_ITEM } from "../../containers/cauldron/cauldron";
-import { VENDING_ITEM } from "../../machines/vending/vending";
-import { isDryingRack } from "../../machines/drying-rack/drying-rack";
-import { smelteryKind } from "../../smeltery/model";
+import { VENDING_ART, VENDING_ITEM } from "../../machines/vending/vending";
 import { RcTankCapacityBar } from "../../machines/rc-tank/RcTankCard";
-import { isSmelteryDrawerKey } from "../../smeltery/ports";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { formatStoredLitres } from "../../../items/fluid-amount";
 import type { IndexedResource } from "../../../items/types";
 import { tankCapacity } from "../../containers/fluids/tank-upgrades";
+import { boilerFlowFor } from "../../power/boiler";
+import { nonRecipeEnergy, nonRecipeGenerator } from "../../power/generator";
+import { isSteamTurbine, steamTurbineItem } from "../../power/source-buffers";
+import { getPowerStructureArt } from "../../power/structure-art";
+import { railcraftBoilerArt } from "../../power/railcraft-art";
+import { TWILIGHT_PORTAL_ITEM } from "../../machines/nether-portal";
+import { chineseResourceName } from "../../../localization/resource-names";
+import type { BoardNode } from "../node-types";
+import { chestById } from "../../containers/chests/chests";
+import { remainingTotal } from "../../resource-cards/veins/vein-core";
+import { plantDefinition } from "../../agriculture/definitions";
+import { cropManagerDevice } from "../../agriculture/breeding/crop-manager";
+import { INDUSTRIAL_FARM_ART } from "../../agriculture/breeding/industrial-farm";
+import { CONTROLLER_ART, aeStorage } from "../../../ae/storage/model";
+import { ASSEMBLER_ART, assemblyLanes } from "../../../ae/crafting/assembler";
+import { WATER_TANK_ART } from "../../resource-cards/water/water-core";
+import { powerCapacity, type PowerBufferNode } from "../../power/PowerBufferCard";
+import { PixelBolt } from "../../../items/chrome/pixel-icons";
 
-export function supportsMachineGlance({data}:NodeProps<MachineNode>) {
-  if (data.rcTank) return data.rcTank.built;
-  const id=data.machineItemId;
-  // These cards have separate UI/state/energy layouts. Leave their existing glance renderer intact.
-  return !data.pendingConstruction && !data.awaitingDevice && !data.netherPortal &&
-    !data.spatialBuild?.group && !data.aePatterns?.installed && !data.nonRecipe &&
-    !data.debugPower && !powerDeviceKind(id) && !isManualWorkbench(id) &&
-    id!==CAULDRON_ITEM && id!==VENDING_ITEM && !isDryingRack(id) && !smelteryKind(id);
-}
+export const supportsMachineGlance = (_props:NodeProps<MachineNode>) => true;
 export const MachineGlance = memo(function MachineGlance(props:NodeProps<MachineNode>) {
   const {data,selected}=props;
   if(data.rcTank?.built) return <div className="cc-card base-empty-card rc-tank-card" data-node-glance-root="" data-selected={selected?"":undefined}>
@@ -44,25 +50,33 @@ export const MachineGlance = memo(function MachineGlance(props:NodeProps<Machine
 });
 const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProps<MachineNode>){
   useMachineCatalog();
-  const visualId=tunedMachineItem(data.machineItemId,data.debugTuning?.tier);
+  const turbine=isSteamTurbine(data);
+  const generator=data.nonRecipe && !boilerFlowFor(data.nonRecipe.sourceId,data.boilerFuel) && nonRecipeGenerator(data.nonRecipe);
+  const visualId=(turbine?steamTurbineItem(nonRecipeEnergy(data.nonRecipe,data.energy).tier):undefined)??tunedMachineItem(data.machineItemId,data.debugTuning?.tier);
   const profile=machineProfile(visualId);
-  const picture=useMachinePicture(visualId);
-  const art=profile?.structureArt??picture?.iconPath;
-  const title=visualId!==data.machineItemId?profile?.label??data.title:data.title==="机器"?profile?.label??"熔炉":data.title;
-  const electric=isElectricMachine(data.machineItemId);
-  const copies=data.aePatterns?.copies??1;
+  const picture=useMachinePicture(visualId??null);
+  const art=data.netherPortal?(data.machineItemId===TWILIGHT_PORTAL_ITEM?"/power-art/Twilight_Portal.png":"/power-art/Nether_Portal.png"):
+    data.machineItemId===CAULDRON_ITEM?"/power-art/Cauldron"+(data.cauldron?"_"+data.cauldron.fluid:"")+".png":
+    data.machineItemId===VENDING_ITEM?VENDING_ART:
+    data.rcTank?"/power-art/railcraft-reservoir.png":
+    turbine?picture?.iconPath:data.nonRecipe?
+      (data.nonRecipe.sourceId==="railcraft-boiler"?railcraftBoilerArt(data.machineItemId,{size:"3x3x4",...data.nonRecipe.settings}):undefined)??getPowerStructureArt(data.nonRecipe.sourceId)??profile?.structureArt??picture?.iconPath:
+      profile?.structureArt??picture?.iconPath;
+  const title=visualId!==data.machineItemId?profile?.label??(visualId&&chineseResourceName({kind:"item",id:visualId}))??data.title:data.title==="机器"?profile?.label??"熔炉":data.title;
+  const electric=isElectricMachine(data.machineItemId)&&!data.pendingConstruction;
+  const copies=data.dryingRack?.length??data.aePatterns?.copies??1;
   const runtime=data.sharedRecipes?.extra.find(state=>state.processing)??(data.aePatterns?.mode==="ae"?undefined:data.machineRecipe);
-  const energy=electric?productionEnergy(data):undefined;
-  const draw=energy&&runtime?electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut:null;
+  const energy=generator?nonRecipeEnergy(data.nonRecipe,data.energy):electric?productionEnergy(data):undefined;
+  const draw=electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
   return <div className="cc-card base-empty-card production-machine-card" data-node-glance-root="" data-selected={selected?"":undefined}>
-    <div className="cc-glance" data-node-detail="glance" data-count={`×${copies}`} data-count-on-energy={electric||isSteamConsumer(data.machineItemId)||undefined}
+    <div className="cc-glance" data-node-detail="glance" data-count={data.powerDevice ? Math.floor(data.powerDevice.stored).toLocaleString()+" EU" : `×${copies}`} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
       data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
-    {isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
-    {energy&&<EnergyBar energy={energy} inputAmps={data.debugTuning?.amps??productionInputAmps(data)} recipeDraw={draw}/>}
-    {(energy||isSteamConsumer(data.machineItemId))&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}
+    {!data.pendingConstruction&&isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
+    {energy&&<EnergyBar energy={energy} inputAmps={generator?undefined:data.debugTuning?.amps??productionInputAmps(data)} recipeDraw={draw}/>}
+    {(energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId)))&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}
   </div>;
 });
-export const supportsDrawerGlance = ({data}:NodeProps<BufferNode>|NodeProps<TankNode>)=>!isSmelteryDrawerKey(data.resource.id);
+export const supportsDrawerGlance = (_props:NodeProps<BufferNode>|NodeProps<TankNode>)=>true;
 
 function DrawerFace({resource,count,unlimited,selected,fluid,capacity}:{resource:IndexedResource;count:number;unlimited?:boolean;selected:boolean;fluid:boolean;capacity?:number}){
   const shown=unlimited?"∞":fluid?formatStoredLitres(count):count.toLocaleString();
@@ -86,4 +100,46 @@ export const TankGlance = memo(function TankGlance({data,selected}:NodeProps<Tan
   useEffect(()=>{let live=true;void loadResource("fluid",data.resource.id).then(r=>{if(live)setLoaded(r);},()=>{});return()=>{live=false;};},[data.resource.id]);
   const resource=loaded?.id===data.resource.id?{...data.resource,...loaded}:data.resource;
   return <DrawerFace resource={resource} count={data.count} unlimited={data.debugUnlimited} selected={selected} fluid capacity={tankCapacity(data.upgrade?.resource,data.debugUnlimited)}/>;
+});
+
+function SimpleFace({title,selected,art,itemId,count,color}:{title:string;selected:boolean;art?:string;itemId?:string;count?:string;color?:string}){
+  const picture=useMachinePicture(art?null:itemId??null);
+  const image=art??picture?.iconPath;
+  return <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected||undefined}>
+    <div className="cc-glance" data-node-detail="glance" data-name={title} data-count={count} aria-hidden
+      style={{...(image?{backgroundImage:`url(${JSON.stringify(image)})`}:{}),...(color?{backgroundColor:color}:{})}}/>
+  </div>;
+}
+// One cheap face for the remaining ordinary card families. Data is read only
+// from the current node; no dialogs, inventory subscriptions or slot components.
+export const SimpleCardGlance=memo(function SimpleCardGlance(props:NodeProps<BoardNode>){
+  const {selected}=props;
+  // NodeProps flattens the node union, but type and data came from the same node.
+  const node=props as unknown as BoardNode;
+  switch(node.type){
+    case "chest": return <SimpleFace title={node.data.title} selected={selected} art={chestById(node.data.chestId).art}/>;
+    case "vein": return <SimpleFace title={node.data.title} selected={selected} itemId={node.data.vein.coverId} count={remainingTotal(node.data.vein).toLocaleString()}/>;
+    case "plant": return <SimpleFace title={node.data.title} selected={selected} count={node.data.breeding||node.data.cropManager||node.data.industrialFarm?"×1":"∞"}
+      art={node.data.breeding?"/power-art/crop-breeding-field.png":node.data.industrialFarm?INDUSTRIAL_FARM_ART:cropManagerDevice(node.data.cropManager?.itemId)?.art}
+      itemId={node.data.cropManager?.itemId??plantDefinition(node.data.plant.plantId).seedId}/>;
+    case "oil": return <SimpleFace title={node.data.title} selected={selected} color="#3f3225" count={Math.floor(node.data.oil.remaining).toLocaleString()}/>;
+    case "water":return <SimpleFace title={node.data.title} selected={selected} art={WATER_TANK_ART} count={formatStoredLitres(node.data.water.buffer)}/>;
+    case "pack":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count={"×"+node.data.pack.machines}/>;
+    case "factoryLink":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count="×1"/>;
+    case "trash":return <SimpleFace title={node.data.title} selected={selected} itemId="extrautilities:trashcan"/>;
+    case "loot":return <SimpleFace title={node.data.title} selected={selected} art={node.data.prizes[0]?.resource.iconPath}
+      itemId={node.data.prizes[0]?.resource.kind==="item"?node.data.prizes[0].resource.id:undefined} count={"×"+node.data.prizes.length}/>;
+    case "ae":{const {bytes,used,overflow}=aeStorage(node.data.ae);return <SimpleFace title={node.data.title} selected={selected} art={CONTROLLER_ART} count={(overflow?100:bytes?100*used/bytes:0).toFixed(1)+"%"}/>;}
+    case "assembler":return <SimpleFace title={node.data.title} selected={selected} art={ASSEMBLER_ART} count={"×"+node.data.assembler.groups.reduce((sum,g)=>sum+assemblyLanes(g),0)}/>;
+    default:return <SimpleFace title={"设备"} selected={selected}/>;
+  }
+});
+export const PowerBufferGlance=memo(function PowerBufferGlance({data,selected}:NodeProps<PowerBufferNode>){
+ const count=Math.floor(data.stored).toLocaleString();
+ return <div className="cd-wrap wire-tank power-tank"><div className="cd" data-node-glance-root="" data-kind="power" data-selected={selected||undefined}>
+   <div className="cd-edge" aria-hidden data-rate={count} data-zero={data.stored<=0?"":undefined}/>
+   <span className="buffer-glance-count" data-node-detail="glance" data-zero={data.stored<=0?"":undefined}>{count}</span>
+   <div className="cd-fill" aria-hidden><span className="tank-level" style={{height:`${Math.min(100,100*data.stored/powerCapacity(data.tier))}%`}}/><div className="cd-bar"/></div>
+   <span className="cd-icon"><PixelBolt className="power-tank-bolt"/></span>
+ </div></div>;
 });

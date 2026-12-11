@@ -383,9 +383,8 @@ input:focus-visible {
 
 
 /* Keep node boxes and handles measurable while skipping offscreen painting. */
-.factory-flow-board .react-flow__node[data-offscreen-card]:not(.dragging):not(:focus-within) {
-  opacity: 0;
-  visibility: hidden;
+.factory-flow-board .react-flow__node[data-virtual-far]:not(:focus-within) {
+  display: none;
 }
 
 /* Keep paths and card geometry during camera motion. */
