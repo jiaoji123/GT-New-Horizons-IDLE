@@ -1,3 +1,5 @@
+纳米锻炉待搭建：ConstructionCard 增设 T1–T4 等级下拉，复用 nano-tier 空间事务，随等级重算结构、仓室数量、所需纳米蜂群；已有提交材料时锁定，保存与三维同步。LAN沿用空间命令，无新存档字段。源码与差异检查，待刷新手验。
+
 配方炉温显示：blast-heat.recipeHeatRequirement 按源码已核实的 map ID/名称解释原始 specialValue，RecipeCard 头部炉温独立居中、字号同加工时间。审计高炉2029、DTPF84、真空炉17、消解器40条正温度完整；合金冶炼/合金炉无逐条最低K值，神锻熔融独立池缺失列待办。未重写数据包或改变机器运行公式，源码/数据与差异检查，游戏待手验；见 docs/配方炉温数据核对.md。
 
 待搭建仓室调节：ConstructionCard/ConstructionPartRow 在工业高炉、蒸馏塔、纳米锻炉单台清单显示−/＋与总需求；spatialQuantityControls 复用三维合法位置、最低角色和共用约束；清单 change-site/fill 用既有 SpatialAction，真实材料交换、DEBUG 主机免费填充、LAN 主机提交一致。调整保存 spatialBuild，三维打开同布局；其余无空间角色数据的机器固定清单不变。源码与差异检查，游戏待手验。

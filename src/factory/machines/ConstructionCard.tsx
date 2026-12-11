@@ -163,6 +163,19 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             </label>)}
           <span>熔炼槽 {slotCount(smeltery)}</span><span>熔液 {moltenCapacity(smeltery).toLocaleString()} L</span>
         </div>}
+        {plan && data.machineItemId === NANO_FORGE && (
+          <div className="railcraft-construction-options">
+            <label>结构等级</label>
+            <ModPick label="纳米锻炉结构等级"
+              value={String(plan.state.nanoTier ?? 1)}
+              options={[1,2,3,4].map(tier=>({value:String(tier),label:`T${tier}`}))}
+              disabled={busy || Object.keys(plan.state.cells).length > 0}
+              title={Object.keys(plan.state.cells).length ? "已提交材料，不能更改等级" : "切换等级会更新结构及所需材料，并恢复该等级默认仓室配置"}
+              onChange={tier=>{
+                if (Number(tier)!==(plan.state.nanoTier??1)) applySpatial({kind:"nano-tier",tier:Number(tier)});
+              }} />
+          </div>
+        )}
         {rows ? (
           <>
             <div className="construction-list">
