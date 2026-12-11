@@ -1001,15 +1001,16 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     [guest, activeBoard, selectedNodes, aeRouteNodes]);
   const combineSelection = () => {
     if (!selectedMachines) return;
-    const result = combineMachineCards(selectedMachines, edges, getInventory());
+    const result = combineMachineCards(selectedMachines, edges, getInventory(), nodes.length);
     if ("error" in result) {
       setBoardNotice(result.error ?? "");
       return;
     }
     setInventory(result.inventory);
-    setNodes((current) => current.flatMap((node) => node.id === result.machine.id
-      ? [result.machine] : result.removed.has(node.id) ? [] : [node]));
+    setNodes((current) => [...current.flatMap((node) => node.id === result.machine.id
+      ? [result.machine] : result.removed.has(node.id) ? [] : [node]), ...result.drops]);
     setEdges(result.wires);
+    if (result.drops.length) setBoardNotice("合并成功，多余缓存与重复升级已转为机器掉落物");
     setSelectionEpoch((n) => n + 1);
   };
   const packSelection = useCallback(() => {
@@ -2526,7 +2527,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               <div className="canvas-combine-actions nodrag nopan">
                 {!guest && <button type="button" onClick={groupSelection} title="将选择包入分组（Ctrl+G）">创建分组</button>}
                 {selectedMachines && <button type="button" onClick={combineSelection}
-                  title="保留一台机器轮流执行所选配方，退回多余设备">
+                  title="合并相同机器并累计实际台数，保留配方、缓存和连线">
                   <Combine size={15} aria-hidden />
                   合并 {selectedMachines.length} 张卡片到一台机器
                 </button>}

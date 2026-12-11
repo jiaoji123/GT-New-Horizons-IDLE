@@ -52,8 +52,10 @@ export function productionEnergy(data: MachineNode["data"]) {
     source === "hatch" ? (blastHatchAmps ?? (machineRuleFullPool(data.machineItemId) ? 2 : 1)) : tuning?.baseAmps ?? saved.amps);
   const debugAmps = tuning?.amps !== undefined ? true : undefined;
   const hatchCounts = tuning?.tier === undefined ? installedHatches : [];
-  const hatchCapacity = hatchCounts.reduce((total, hatch) => total +
-    hatch.count * hatch.capacity, 0) || undefined;
+  const copies = data.aePatterns?.copies ?? 1;
+  const hatchCapacity = source === "machine" && copies > 1
+    ? energyCapacity({ tier, stored: 0 }) * copies
+    : hatchCounts.reduce((total, hatch) => total + hatch.count * hatch.capacity, 0) || undefined;
   if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps && hatchCapacity === saved.hatchCapacity)
     return bindRuleStructure(saved, data.installedStructure);
   const state: typeof saved = { tier, amps, stored: saved.stored, debugAmps, hatchCapacity, hatchStored: saved.hatchStored };

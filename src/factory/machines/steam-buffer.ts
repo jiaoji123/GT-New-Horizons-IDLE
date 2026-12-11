@@ -14,7 +14,7 @@ export const isSteamBufferSlot = (recipe: Recipe, slot: ResourceAmount) =>
   isSteamFuelSlot(recipe, slot) || ((recipe.source?.recipeMap ?? recipe.machineType) === STEAM_WATER_PUMP_MAP && slot.kind === "fluid" && slot.id === STEAM_FUEL_ID);
 export function steamBufferCapacity(data: Data) {
   if (!isSteamConsumer(data.machineItemId)) return 0;
-  if (["bronze", "steel"].includes(steamMachine(data.machineItemId!)!.pressure)) return 16_000;
+  if (["bronze", "steel"].includes(steamMachine(data.machineItemId!)!.pressure)) return 16_000 * (data.aePatterns?.copies ?? 1);
   return constructionHatchParts(data.machineItemId!, data.installedStructure, data.spatialBuild ? data.paidParts : undefined)
     .reduce((sum, { hatch, count }) => hatch.id === STEAM_HATCH ? sum + hatch.capacity * hatch.slots * count : sum, 0);
 }

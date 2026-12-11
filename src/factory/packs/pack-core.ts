@@ -1,6 +1,6 @@
 import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
 import { machineInputCapacity } from "../machines/liquid-air-hatch";
-import { energyCapacity, electricRecipeStats, isElectricMachine, VOLTAGES } from "../energy/model";
+import { energyCapacity, electricMachineDefinition, electricRecipeStats, isElectricMachine, VOLTAGES } from "../energy/model";
 import { productionEnergy } from "../energy/production-power";
 import { electricBatchLimit, calculateElectricRound } from "../energy/overclock";
 import { machineParallelLimit } from "../energy/machine-behavior";
@@ -187,7 +187,7 @@ function collect(nodes: readonly BoardNode[], totals: Totals, simulation: boolea
     const copies = node.data.aePatterns?.copies ?? 1;
     totals.machines += copies;
     const itemId = node.data.machineItemId;
-    if (isElectricMachine(itemId)) totals.energyCapacity += 2 * copies * energyCapacity(productionEnergy(node.data));
+    if (isElectricMachine(itemId)) totals.energyCapacity += 2 * (electricMachineDefinition(itemId)?.kind === "single" ? 1 : copies) * energyCapacity(productionEnergy(node.data));
     else if (!node.data.debugPower) {
       const capacity = Math.max(electricInput(node)?.capacity ?? 0, electricOutput(node)?.capacity ?? 0);
       totals.energyCapacity += 2 * copies * capacity;
