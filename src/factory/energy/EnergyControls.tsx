@@ -33,8 +33,8 @@ import "./power-panel.css";
 
 type Hover = { part: "amps" | "tier"; x: number; y: number };
 
-function VoltageTierInfo({ hover, energy, runtime, itemId, tunable }: {
-  hover: Hover; energy: EnergyState; runtime?: MachineRecipeState; itemId?: string; tunable: boolean;
+function VoltageTierInfo({ hover, energy, runtime, itemId, tunable, generatorOutput }: {
+  hover: Hover; energy: EnergyState; runtime?: MachineRecipeState; itemId?: string; tunable: boolean; generatorOutput?: number;
 }) {
   const bounds = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 225, height: 160 });
@@ -55,6 +55,7 @@ function VoltageTierInfo({ hover, energy, runtime, itemId, tunable }: {
   const stalled = original ? original.report.state === "over-tier" : minimum > energy.tier || base.eut > VOLTAGES[energy.tier];
   const rows = [
     { label: "配置电压", value: TIER_NAMES[energy.tier] },
+    ...(generatorOutput !== undefined ? [{ label: "每台机器发电", value: compact(generatorOutput) + " EU/t" }] : []),
     ...(recipeTier && recipeTier !== "NONE" ? [{ label: "配方等级", value: recipeTier }] : []),
     ...(duration !== undefined ? [{ label: "单次加工时间", value: compact(duration / 20) + " 秒" }] : []),
     ...(draw !== undefined ? [{ label: "每台机器耗电", value: compact(Math.abs(draw)) + " EU/t" }] : []),
@@ -184,7 +185,7 @@ function PowerInfo({
   );
 }
 
-export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, onTune, tierOnly, tierRange }: {
+export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, onTune, tierOnly, tierRange, generatorOutput }: {
   data: MachineNode["data"];
   energy: EnergyState;
   runtime?: MachineRecipeState;
@@ -193,6 +194,7 @@ export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, o
   onTune?: (part: Hover["part"], value: number | undefined) => void;
   tierOnly?: boolean;
   tierRange?: readonly [number, number];
+  generatorOutput?: number;
 }) {
   const [hover, setHover] = useState<Hover>();
   const [shown, setShown] = useState(false);
@@ -293,8 +295,8 @@ export function EnergyControls({ data, energy, runtime, inputAmps, activeDraw, o
           aria-label={`电压等级 ${TIER_NAMES[energy.tier]}`}
           onMouseEnter={(e) => chipHover("tier", e)}>{TIER_NAMES[energy.tier]}</span>
       )}
-      {hover && shown && !editing && (singleBlock
-        ? <VoltageTierInfo hover={hover} energy={energy} runtime={runtime} itemId={data.machineItemId} tunable={tunable} />
+      {hover && shown && !editing && (singleBlock || generatorOutput !== undefined
+        ? <VoltageTierInfo hover={hover} energy={energy} runtime={runtime} itemId={data.machineItemId} tunable={tunable} generatorOutput={generatorOutput} />
         : <PowerInfo hover={hover} energy={energy} runtime={runtime}
             itemId={data.machineItemId} coilId={data.blastCoilId} copies={data.aePatterns?.copies}
             inputAmps={inputAmps} activeDraw={activeDraw} source={source} tunable={tunable} tierOnly={tierOnly} />)}

@@ -28,7 +28,7 @@ import { createPlant } from "../factory/agriculture/plant-core";
 import { INDUSTRIAL_FARM_ITEM, INDUSTRIAL_FARM_NAME, createIndustrialFarm, editIndustrialFarm } from "../factory/agriculture/breeding/industrial-farm";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../factory/power/placement";
 import { getPowerStructureArt } from "../factory/power/structure-art";
-import { configureSource, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
+import { configureSource, isSteamTurbine, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { installWireTransport, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
@@ -563,9 +563,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const node = find(command.id);
       const setting = command.setting;
       if (node?.type !== "machine" || !validMachineSettingId(setting) || node.data.pendingConstruction ||
-        node.data.awaitingDevice || node.data.nonRecipe || isManualWorkbench(node.data.machineItemId)) break;
+        node.data.awaitingDevice || (node.data.nonRecipe && !(isSteamTurbine(node.data) && setting === "power")) || isManualWorkbench(node.data.machineItemId)) break;
       if (setting === "power" || setting === "energy") {
-        if (!isElectricMachine(node.data.machineItemId)) break;
+        if (!isElectricMachine(node.data.machineItemId) && !(isSteamTurbine(node.data) && setting === "power")) break;
       } else if ((setting === "automatic" || setting === "fuel") && !isFurnace(node.data.machineItemId)) break;
       if (node.data.aePatterns?.mode === "ae" && (setting === "inputs" || setting === "outputs" || setting === "automatic")) break;
       const pins = node.data.pinnedSettings ?? [];

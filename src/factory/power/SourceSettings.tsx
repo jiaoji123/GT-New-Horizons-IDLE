@@ -1,3 +1,5 @@
+import { Pin } from "lucide-react";
+import type { ReactNode } from "react";
 import { solidFuelByName } from "./solid-fuels";
 import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { ModPick } from "../../items/chrome/ModPick";
@@ -42,20 +44,29 @@ const optionLabel = (key: string, label: string) => {
   return (resource && chineseResourceName(resource)) || label;
 };
 
-export function SourceSettings({ anchor, info, onChange, onClose, message }: {
+export function SourceSettings({ anchor, info, onChange, onClose, message, powerControl, powerPinned, onTogglePowerPin }: {
   anchor: MenuAnchor;
   info: NonRecipeInfo;
   onChange: (id: string, value: string) => void;
   onClose: () => void;
   message?: string;
+  powerControl?: ReactNode;
+  powerPinned?: boolean;
+  onTogglePowerPin?: () => void;
 }) {
   const view = plannerModel(info);
   return <MenuPortal anchor={anchor} width={690} maxHeight={540} label="机器设置"
-    onClose={onClose} className="source-settings" keepOpenOn="[data-cm-child]">
+    onClose={onClose} className={powerControl ? "source-settings machine-settings-sheet" : "source-settings"} keepOpenOn="[data-cm-child]">
     <div className="source-setting-columns">
       <section className="source-setting-column">
         <h3>设置</h3>
+        {powerControl && <div className="machine-setting-control" data-setting="power">
+          <button type="button" className="machine-setting-pin" aria-pressed={!!powerPinned}
+            aria-label={(powerPinned ? "取消固定" : "固定") + "机器开关"} onClick={onTogglePowerPin}><Pin size={13} aria-hidden /></button>
+          <span className="machine-setting-label">机器开关</span>{powerControl}
+        </div>}
         {view?.source.settings.filter((setting) =>
+          (info.sourceId !== "steam-turbine" || setting.id !== "tier") &&
           (info.sourceId !== "solar-boiler" || setting.id === "waterKind") &&
           (info.sourceId !== "railcraft-boiler" || !info.settings?.firebox || setting.id === "fuel")
         ).map((setting) => {

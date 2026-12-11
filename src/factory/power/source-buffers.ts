@@ -4,7 +4,8 @@ import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
 import { generatorFlowFor } from "./generator";
 import type { MachineNode } from "../machines/MachineCard";
 import type { Stack } from "../../inventory/model";
-import { energyCapacity } from "../energy/model";
+import { chineseResourceName } from "../../localization/resource-names";
+import { energyCapacity, TIER_NAMES } from "../energy/model";
 import { meterResource } from "../overview/production-meter";
 import { boilerFlowFor, defaultBoilerState } from "./boiler";
 import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerator, type GeneratorFlow } from "./generator";
@@ -59,10 +60,23 @@ export function sourceSettingsInfo(data: MachineNode["data"]) {
     ?? setPlannerSetting(info, "fuel", legacy.key) ?? info;
 }
 
+export const isSteamTurbine = (data: MachineNode["data"]) => data.nonRecipe?.sourceId === "steam-turbine";
+export function steamTurbineItem(tier: number) {
+  return tier >= 1 && tier <= 3 && Number.isInteger(tier) ? "gregtech:gt.blockmachines@" + (1119 + tier) : undefined;
+}
+export function tuneSteamTurbine(data: MachineNode["data"], tier: number) {
+  const machineItemId = steamTurbineItem(tier);
+  if (!isSteamTurbine(data) || !data.nonRecipe || !machineItemId) return;
+  const title = chineseResourceName({ kind: "item", id: machineItemId }) ?? data.title;
+  const settings = { ...data.nonRecipe.settings };
+  delete settings.tier;
+  const nonRecipe = { ...data.nonRecipe, tier: TIER_NAMES[tier], settings };
+  return { ...data, machineItemId, title, nonRecipe, energy: nonRecipeEnergy(nonRecipe, data.energy) };
+}
 export function configureSource(data: MachineNode["data"], key: string, value: string) {
   const info = data.nonRecipe;
   const existing = sourceSettingsInfo(data);
-  if (!info || !existing) return;
+  if (!info || !existing || (isSteamTurbine(data) && key === "tier")) return;
   if (info.sourceId === "solar-boiler" && key !== "waterKind") return;
   const nonRecipe = setPlannerSetting(existing, key, value);
   if (!nonRecipe) return;

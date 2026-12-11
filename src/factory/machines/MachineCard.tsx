@@ -20,7 +20,7 @@ import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
 import { automaticAwaitingOutput, automaticLayout, automaticInputKey, automaticPort, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
-import { configureSource, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
+import { configureSource, isSteamTurbine, steamTurbineItem, tuneSteamTurbine, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
 import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
@@ -304,15 +304,16 @@ const ProductionCard = memo(function ProductionCard({
   };
   useMachineCatalog();
   const profile = machineProfile(data.machineItemId);
-  const visualItemId = tunedMachineItem(data.machineItemId, data.debugTuning?.tier);
+  const steamTurbine = isSteamTurbine(data);
+  const visualItemId = (steamTurbine ? steamTurbineItem(nonRecipeEnergy(data.nonRecipe, data.energy).tier) : undefined) ?? tunedMachineItem(data.machineItemId, data.debugTuning?.tier);
   const visualProfile = visualItemId === data.machineItemId ? profile : machineProfile(visualItemId);
-  const title = visualItemId !== data.machineItemId ? visualProfile?.label ?? data.title :
+  const title = visualItemId !== data.machineItemId ? visualProfile?.label ?? (visualItemId && chineseResourceName({ id: visualItemId, kind: "item" })) ?? data.title :
     data.title === "机器" ? profile?.label || "熔炉" : data.title;
   const [failedArt, setFailedArt] = useState<string>();
   const boilerArt = data.nonRecipe?.sourceId === "railcraft-boiler"
     ? railcraftBoilerArt(data.machineItemId, { size: "3x3x4", ...data.nonRecipe.settings })
     : undefined;
-  const structureArt = data.nonRecipe ? boilerArt ?? getPowerStructureArt(data.nonRecipe.sourceId) ?? visualProfile?.structureArt
+  const structureArt = steamTurbine ? undefined : data.nonRecipe ? boilerArt ?? getPowerStructureArt(data.nonRecipe.sourceId) ?? visualProfile?.structureArt
     : visualProfile?.structureArt;
   const art = structureArt === failedArt ? undefined : structureArt;
   const aeMode = data.aePatterns?.mode === "ae";
@@ -873,6 +874,15 @@ const ProductionCard = memo(function ProductionCard({
   const [panel, setPanel] = useState<MenuAnchor>();
   const pins = data.pinnedSettings ?? [];
   const controls: MachineSetting[] = [];
+  if ((panel || pins.length > 0) && (steamTurbine || (electric && !nonRecipe))) {
+      const paused = !!data.nonRecipePaused;
+      controls.push({ id: "power", label: "机器开关", control: <button type="button" className="machine-settings-action"
+        onClick={() => {
+          if (guest) guest({ type: "nonrecipe-toggle", id, paused: !paused });
+          else updateNodeData(id, { nonRecipePaused: !paused, powerShutdown: undefined });
+        }}><span className="machine-action-full">{paused ? "开启机器" : "关闭机器"}</span>
+        <span className="machine-action-value">{paused ? "开启" : "关闭"}</span></button> });
+    }
   if ((panel || pins.length > 0) && !nonRecipe) {
     if (data.machineItemId === EBF_ITEM) {
       const part = constructionParts(EBF_ITEM)?.find((entry) => isBlastCoil(entry.id));
@@ -887,19 +897,10 @@ const ProductionCard = memo(function ProductionCard({
             updateNodeData(id, { blastCoilId: value,
               installedStructure: { ...current.data.installedStructure, [part.id]: value } });
         } : undefined;
-        controls.push({ id: "heating-coil", label: "加热线圈",
+        controls.unshift({ id: "heating-coil", label: "加热线圈",
           control: <HeatingCoilPick value={selected} options={options} onChange={change} />,
           pinnedControl: <HeatingCoilPick value={selected} options={options} onChange={change} pinned /> });
       }
-    }
-    if (electric) {
-      const paused = !!data.nonRecipePaused;
-      controls.push({ id: "power", label: "机器开关", control: <button type="button" className="machine-settings-action"
-        onClick={() => {
-          if (guest) guest({ type: "nonrecipe-toggle", id, paused: !paused });
-          else updateNodeData(id, { nonRecipePaused: !paused, powerShutdown: undefined });
-        }}><span className="machine-action-full">{paused ? "开启机器" : "关闭机器"}</span>
-        <span className="machine-action-value">{paused ? "开启" : "关闭"}</span></button> });
     }
     if (!aeMode && !furnaceMachine && !nonRecipe && profile?.recipeMaps.length) {
       controls.push({ id: "unique-inputs", label: "输入去重", control: <button type="button" className="machine-settings-action"
@@ -983,6 +984,7 @@ const ProductionCard = memo(function ProductionCard({
           <div className="base-machine-placeholder" aria-label="加载机器图片" />
         )}
         <div className="cc-count base-machine-count" data-run={`×${copies}`} aria-label={`机器数量 ${copies}`} />
+        {steamTurbine && data.nonRecipePaused && <div className="furnace-work nodrag"><span className="furnace-status">已关闭</span></div>}
         {boiler && (
           <div className="furnace-work nodrag">
             {solidBoilerFuel && (
@@ -1137,12 +1139,20 @@ const ProductionCard = memo(function ProductionCard({
         <CardTitle id={id}>{title}{data.sharedRecipes ? ` · ${1 + data.sharedRecipes.extra.length} 个配方` : ""}</CardTitle>
         {data.aePatterns?.installed && <button className="cc-chip nodrag nopan" type="button"
           onClick={() => setPatternsOpen(true)} title="打开机器样板">样板</button>}
-        {electric && <EnergyControls data={data} energy={energy} runtime={activeRuntime} inputAmps={inputAmps}
+        {electric && !steamTurbine && <EnergyControls data={data} energy={energy} runtime={activeRuntime} inputAmps={inputAmps}
           activeDraw={activeDraw} onTune={canTunePower ? (part, value) => {
             const current = getNode(id);
             if (!current) return;
             const patch = tuneProductionPower(current.data, part, value);
             if (patch) updateNodeData(id, patch);
+          } : undefined} />}
+        {steamTurbine && <EnergyControls data={data} energy={generatorEnergy} inputAmps={1} tierOnly tierRange={[1, 3]}
+          generatorOutput={generator?.euPerTick ?? 0} onTune={canTunePower ? (part, value) => {
+            if (part !== "tier" || value === undefined) return;
+            const current = getNode(id);
+            const next = current && tuneSteamTurbine(current.data, value);
+            if (!current || !next) return;
+            updateNodeData(id, next);
           } : undefined} />}
         <span className="cc-head-divider" aria-hidden />
       </div>
@@ -1288,6 +1298,8 @@ const ProductionCard = memo(function ProductionCard({
       {panel && nonRecipe && !furnaceMachine ? (
         <SourceSettings anchor={panel} info={sourceSettingsInfo(data) ?? nonRecipe} onClose={() => setPanel(undefined)}
           message={installMessage}
+          powerControl={steamTurbine ? controls.find((control) => control.id === "power")?.control : undefined}
+          powerPinned={pins.includes("power")} onTogglePowerPin={() => togglePin("power")}
           onChange={(key, value) => {
             const current = getNode(id);
             if (!current) return;
