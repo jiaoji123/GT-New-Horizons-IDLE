@@ -1,3 +1,5 @@
+批量机器堆叠：machine-stacking 共用普通机器判定和剩余64台容量，MachineCard/Board 的 Shift+左键同类卡/空白批量扣除手持数量、累计 copies 与 paidDevices，原加工/连线不变；多方块和专用卡不批量，LAN place/machine-stack bulk 标记由主机校验。Board 只在空手 Shift 拖动空白区启用框选，固定禁用 ReactFlow 独立 Shift 选择键监听，手持变化/取消指针清残余矩形，保留正常空手多选。无存档格式变化，源码差异检查，待刷新手验。
+
 框选合并普通机器：combine-machines 按实际堆叠台数累加（64上限）、保留已支付设备账本；空配方普通堆叠，相同配方合一段，不同配方合多段，映射原连线；同配方双运行拒绝避免丢失批次，其他批次保留；重复升级及超出原缓存的物品/流体转5分钟掉落物。production-power/steam-buffer 单方块缓存按份数计算，pack-core 避免重复乘容量；电力机器同电压合并保留EU。多方块、专用、AUTO/AE 不显示框选合并入口。存档沿用现有 copies、paidDevices、energy 字段，无版本迁移。源码与差异检查，游戏待手验。
 
 多配方分配上限：新增 RecipeCopyLimitInput，实际占用百分比最大一位小数，数量格左键输入、滚轮增减、右键 AUTO；固定上限显示 ×实际/上限。MachineRecipeState.copyLimit 可选整数，缺省 AUTO，0 禁止新批次；shared-recipes 对空闲段按优先级限制，已有批次保留占用。LAN 主机检查当前份数及配方，换配方保留设置，保存兼容旧档。源码差异检查，待刷新手验。

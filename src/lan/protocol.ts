@@ -47,7 +47,7 @@ export type LanCommand =
   | { type: "pack-rename"; id: string; title: string }
   | { type: "delete-nodes"; ids: string[]; wireIds?: string[] }
   | { type: "move"; id: string; x: number; y: number }
-  | { type: "place"; itemId?: string; free?: boolean; adjacentTo?: string; board?: string; x: number; y: number }
+  | { type: "place"; itemId?: string; free?: boolean; bulk?: boolean; adjacentTo?: string; board?: string; x: number; y: number }
   | { type: "loot-open"; board?: string; x: number; y: number }
   | { type: "loot-take-selected"; ids: string[] }
   | { type: "loot-take-all"; id: string }
@@ -108,7 +108,8 @@ export type LanCommand =
   | { type: "rc-tank-build"; id: string; draft: import("../factory/machines/rc-tank/model").RcTankState }
   | { type: "construction"; id: string; choices: Record<string, string> }
   | { type: "structure"; id: string; key: string; oldId: string; replacementId: string }
-  | { type: "buffer-upgrade" | "machine-stack"; id: string }
+  | { type: "buffer-upgrade"; id: string }
+  | { type: "machine-stack"; id: string; bulk?: boolean }
   | { type: "debug-power"; id: string; patch: { tier?: number; amps?: number; enabled?: boolean; globalSupply?: boolean } }
   | { type: "boiler-fuel"; id: string; fuel: string }
   | { type: "power-device-toggle"; id: string; setting: "enabled" | "stepUp" }

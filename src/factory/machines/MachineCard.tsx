@@ -30,6 +30,7 @@ import { SourceSettings } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
 import { tunedMachineItem, type MachineTuning } from "../energy/machine-tuning";
+import { machineStackAmount, supportsBatchMachineStack } from "./machine-stacking";
 import { RecipeCopyLimitInput } from "./RecipeCopyLimitInput";
 import { RecipePriorityInput } from "./RecipePriorityInput";
 import { editMachineRecipes, machineRecipeMaxTier } from "./edit-machine-recipes";
@@ -450,7 +451,7 @@ const ProductionCard = memo(function ProductionCard({
     event.stopPropagation();
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
     if (guest) {
-      guest({ type: "machine-stack", id });
+      guest({ type: "machine-stack", id, bulk: event.shiftKey && !installingInterface && supportsBatchMachineStack(itemId) });
       return;
     }
     const settings = node.data.aePatterns ?? emptyMachinePatterns();
@@ -466,11 +467,13 @@ const ProductionCard = memo(function ProductionCard({
       setInstallMessage(installingInterface ? "已经安装 ME 接口" : "机器堆叠已达上限");
       return;
     }
+    const amount = installingInterface ? 1 :
+      machineStackAmount(held.count, settings.copies, event.shiftKey && supportsBatchMachineStack(itemId));
     updateNodeData(id, { aePatterns: installingInterface
-      ? { ...settings, installed: true } : { ...settings, copies: settings.copies + 1 },
-      ...(installingInterface ? {} : { paidDevices: addMachinePayment(node.data.paidDevices, itemId) }),
+      ? { ...settings, installed: true } : { ...settings, copies: settings.copies + amount },
+      ...(installingInterface ? {} : { paidDevices: addMachinePayment(node.data.paidDevices, itemId, amount) }),
     });
-    setInventory((bag) => ({ ...bag, held: held.count > 1 ? { ...held, count: held.count - 1 } : null }));
+    setInventory((bag) => ({ ...bag, held: held.count > amount ? { ...held, count: held.count - amount } : null }));
     setInstallMessage("");
   };
   const transfer = (side: "inputs" | "outputs", key: string, right: boolean, targetId = id, outputLimit?: number) => {

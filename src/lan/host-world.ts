@@ -56,6 +56,7 @@ import { takePart } from "../recipes/tinkers/part-builder";
 import { takeStencil } from "../recipes/tinkers/tinkers-stations";
 import { takeAssembly } from "../recipes/tinkers/assembly";
 import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, isManualWorkbench, machineProfile, recipeFitsMachine } from "../factory/machines/machine-recipes";
+import { machineStackAmount, supportsBatchMachineStack } from "../factory/machines/machine-stacking";
 import { requiresConstruction } from "../factory/machines/construction/construction";
 import { preserveSharedHatchWires, retainSharedMachineBuffers, sharedInputEditFits } from "../factory/machines/construction/hatch-runtime";
 import { applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
@@ -477,7 +478,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const manager = cropManagerDevice(itemId || undefined);
       if (!itemId || (!profile && !source && !manager && itemId !== INDUSTRIAL_FARM_ITEM) || board.nodes.length >= 2000) break;
       const base = { id: crypto.randomUUID(), position, ...boardField };
-      const paidDevices = free ? undefined : { [itemId]: 1 };
+      const amount = !free && !command.itemId && !command.adjacentTo && !source && held?.resource.kind === "item" &&
+        command.bulk === true && supportsBatchMachineStack(itemId, profile?.structureArt)
+        ? machineStackAmount(held.count, 0, true) : 1;
+      const paidDevices = free ? undefined : { [itemId]: amount };
       const node: BoardNode = manager ? { ...base, type: "plant", data: {
         title: manager.label, paidDevices, plant: createPlant(), cropManager: createCropManager(manager.id),
       } } : itemId === INDUSTRIAL_FARM_ITEM ? { ...base, type: "plant", data: {
@@ -485,6 +489,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       } } : { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: profile!.label, machineItemId: itemId }),
         paidDevices,
+        ...(amount > 1 ? { aePatterns: { ...emptyMachinePatterns(), copies: amount } } : {}),
         ...(rcTankMaterial(itemId) ? { rcTank: newRcTank() } : {}),
         ...(isPortalItem(itemId) ? { netherPortal: "pending" as const } : {}),
         ...(!rcTankMaterial(itemId) && requiresConstruction(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt) ? { pendingConstruction: true } : {}),
@@ -498,7 +503,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }
       if (free) return { ...board, nodes: [...board.nodes, node], inventory: bag };
       if (!held) break;
-      const remaining = held.count > 1 ? { ...held, count: held.count - 1 } : null;
+      const remaining = held.count > amount ? { ...held, count: held.count - amount } : null;
       const slots = bag.slots.slice();
       if (index >= 0) slots[index] = remaining;
       return { ...board, nodes: [...board.nodes, node],
@@ -905,7 +910,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }
       if (bag.held.resource.id !== itemId || requiresConstruction(itemId, profile.structureArt)) break;
       if (settings.copies >= MAX_MACHINE_COPIES) throw new Error("机器堆叠已达上限");
-      return replace({ ...node, data: { ...node.data, paidDevices: addMachinePayment(node.data.paidDevices, itemId), aePatterns: { ...settings, copies: settings.copies + 1 } } }, consumeHeld());
+      const amount = machineStackAmount(bag.held.count, settings.copies, command.bulk === true && supportsBatchMachineStack(itemId, profile.structureArt));
+      return replace({ ...node, data: { ...node.data, paidDevices: addMachinePayment(node.data.paidDevices, itemId, amount),
+        aePatterns: { ...settings, copies: settings.copies + amount } } },
+        { ...bag, held: bag.held.count > amount ? { ...bag.held, count: bag.held.count - amount } : null });
     }
     case "debug-power": {
       const node = find(command.id);

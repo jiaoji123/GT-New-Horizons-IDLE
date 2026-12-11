@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 批量堆叠与框选修正：machine-stacking/MachineCard/Board 统一 Shift 批量堆叠与空白放置，最多64、实际扣料和付费账本；LAN bulk 由主机校验，原单次操作不变。Board 以手持布尔状态控制空白拖框，取消内部 Shift 键独立触发，清理悬挂矩形；快捷键及通用规则更新。无存档迁移。源码及差异检查，未运行游戏/测试；待手验满堆叠、超出上限、松手后移动鼠标、空手框选和联机。提交见本条所在版本。
+
 - 框选合并：combine-machines/Board 支持无配方、相同及不同配方，累计实际份数及硬件账本，连线按段重映射，超缓存与重复升级生成掉落物；相同配方双批次在途拒绝。production-power/steam-buffer/pack-core 修正堆叠缓存和打包容量。多方块暂禁并列待办，专用及AUTO/AE排除；无存档版本变化。源码及差异检查，未运行游戏/测试；待手验电量满、空配方、同配方、异配方、溢出、重载和拆除返还。提交见本条所在版本。
 
 - 多配方数量分配：RecipeCopyLimitInput/MachineCard/style.css 数量格左键输入、滚轮调整、右键 AUTO，显示实际占用/上限；machine-recipes/shared-recipes/edit-machine-recipes 添加可选 copyLimit、空闲分配限额及替换保留；LAN protocol/host-world 复用校验。旧档 AUTO，无格式版本或迁移变化；已运行批次不抢占，空闲可分给其他配方。源码及差异检查，未运行游戏/测试；待手验8台3/2/AUTO、缺料、上限0、重载及联机。提交见本条所在版本。

@@ -87,6 +87,8 @@ import { coalPlaceholder, FURNACE_FUEL_RESOURCE } from "../machines/furnace/furn
 import type { BoardSave } from "./persistence";
 import { registerWorldReader } from "../../saves/store";
 import { bumpWorldRevision } from "../../saves/world-revision";
+import { emptyMachinePatterns } from "../../ae/crafting/machine-patterns";
+import { machineStackAmount, supportsBatchMachineStack } from "../machines/machine-stacking";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
@@ -94,7 +96,7 @@ import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machine
 import { createHatchTopologyCache, ownsMaterialInput } from "../machines/construction/hatch-topology";
 import { newRcTank, rcTankMaterial, rcTankWireRate } from "../machines/rc-tank/model";
 import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
-import { getInventory, setInventory } from "../../inventory/store";
+import { getInventory, setInventory, useHasHeldItem } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
 import { useBoardCameraControls } from "../../original/board-camera-controls";
 import { GrainBackground, TiledBackground, RuledBackground } from "../../original/board-pattern";
@@ -337,6 +339,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const boardRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<ReactFlowInstance<BoardNode, Wire> | null>(null);
   const shiftHeld = useKeyPress("Shift");
+  const hasHeldItem = useHasHeldItem();
+  // The pane drag starts only with an empty hand. Do not switch Flow's
+  // internal key watcher on/off: it can retain a pressed Shift across changes.
+  useLayoutEffect(() => {
+    const state = flowStore.getState();
+    if (state.userSelectionRect && (hasHeldItem || (!shiftHeld && !state.userSelectionActive)))
+      flowStore.setState({ userSelectionRect: null, userSelectionActive: false });
+  }, [hasHeldItem, shiftHeld, flowStore]);
   const [background, setBackground] = useState<BoardBackground>(
     initial.background ?? DEFAULT_BACKGROUND,
   );
@@ -1374,8 +1384,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     });
     return () => cancelAnimationFrame(frame);
   }, [visibleNodes, locateNode]);
-  const placeMachine = useCallback((choice: CardChoice, click?: { x: number; y: number }, free = false, source?: PickedPowerSource, adjacentTo?: string) => {
+  const placeMachine = useCallback((choice: CardChoice, click?: { x: number; y: number }, free = false, source?: PickedPowerSource, adjacentTo?: string, bulk = false) => {
     const chest = CHESTS.find((kind) => kind.id === choice.id);
+    const batchPlacement = !!click && !free && !source && !chest && !adjacentTo && bulk &&
+      !!choice.itemId && supportsBatchMachineStack(choice.itemId, choice.art);
     const adjacent = adjacentTo ? nodes.find((entry) => entry.id === adjacentTo) : undefined;
     const beside = adjacent && {
       x: adjacent.position.x + (adjacent.measured?.width ?? adjacent.width ?? 280) + 2 * BOARD_GRID,
@@ -1392,7 +1404,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         guest({ type: "place-chest", chestId: chest.id, fromHand: !!click, ...boardField(), x, y }, focus);
       else if (choice.itemId && (isPortalItem(choice.itemId) || choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
         if (adjacentTo) pendingSpatialPlacement.current = { id: adjacentTo, previous: new Set(nodes.map(({ id }) => id)) };
-        guest({ type: "place", ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y, ...(adjacentTo ? { adjacentTo } : {}) }, (ok) => {
+        guest({ type: "place", ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y, ...(adjacentTo ? { adjacentTo } : {}), ...(batchPlacement ? { bulk: true } : {}) }, (ok) => {
           if (!ok && adjacentTo) pendingSpatialPlacement.current = undefined;
           focus(ok);
         });
@@ -1405,13 +1417,15 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     }
     const inventory = getInventory();
     let nextInventory = inventory;
+    let amount = 1;
     if (choice.itemId && !free) {
       if (click) {
         const held = inventory.held;
         if (!held || held.resource.kind !== "item" || held.resource.id !== choice.itemId) return;
+        amount = machineStackAmount(held.count, 0, batchPlacement);
         nextInventory = {
           ...inventory,
-          held: held.count === 1 ? null : { ...held, count: held.count - 1 },
+          held: held.count === amount ? null : { ...held, count: held.count - amount },
         };
       } else {
         const index = inventory.slots.findIndex(
@@ -1433,7 +1447,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     const base = { id: crypto.randomUUID(), position: {
       x: Math.round(point.x / BOARD_GRID) * BOARD_GRID, y: Math.round(point.y / BOARD_GRID) * BOARD_GRID,
     }, ...boardField() };
-    const paidDevices = choice.itemId && !free ? { [choice.itemId]: 1 } : undefined;
+    const paidDevices = choice.itemId && !free ? { [choice.itemId]: amount } : undefined;
     let card: BoardNode;
     const manager = cropManagerDevice(choice.itemId);
     if (manager) {
@@ -1452,6 +1466,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       card = { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: choice.label, machineItemId: choice.itemId }),
         paidDevices,
+        ...(amount > 1 ? { aePatterns: { ...emptyMachinePatterns(), copies: amount } } : {}),
         ...(rcTankMaterial(choice.itemId) ? { rcTank: newRcTank() } : {}),
         ...(isPortalItem(choice.itemId) ? { netherPortal: "pending" as const } : {}),
         ...(!rcTankMaterial(choice.itemId) && requiresConstruction(choice.itemId, source ? getPowerStructureArt(source.id) : choice.art) ? { pendingConstruction: true as const } : {}),
@@ -1810,6 +1825,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         <div
           ref={boardRef}
           className="canvas factory-flow-board"
+          onPointerCancelCapture={() => {
+            if (flowStore.getState().userSelectionRect)
+              flowStore.setState({ userSelectionRect: null, userSelectionActive: false });
+          }}
           data-hover-resource={hoverResource ? "" : undefined}
           style={
             {
@@ -2241,9 +2260,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               onlyRenderVisibleElements={false}
               zIndexMode="manual"
               multiSelectionKeyCode={["Shift", "Control", "Meta"]}
-              selectionKeyCode="Shift"
+              selectionKeyCode={null}
               nodesConnectable
-              selectionOnDrag={shiftHeld}
+              selectionOnDrag={shiftHeld && !hasHeldItem}
               selectionMode={SelectionMode.Partial}
               panOnDrag={!shiftHeld}
               deleteKeyCode={["Backspace", "Delete"]}
@@ -2320,9 +2339,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               }}
               onPaneClick={(event) => {
                 closeBoardMenu();
-                if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+                if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey) return;
                 const held = getInventory().held;
                 if (!held || held.resource.kind !== "item") return;
+                if (event.shiftKey && !supportsBatchMachineStack(held.resource.id)) return;
                 if (canOpenLootBag(held.resource)) {
                   const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });
                   if (guest) {
@@ -2374,7 +2394,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 const source = powerChoiceForItem(held.resource.id, powerChoices);
                 const choice = machineChoices.find((item) => item.itemId === held.resource.id) ??
                   (source && { id: held.resource.id, itemId: held.resource.id, label: source.name });
-                if (choice) placeMachine(choice, { x: event.clientX, y: event.clientY }, false, source);
+                if (choice) placeMachine(choice, { x: event.clientX, y: event.clientY }, false, source, undefined, event.shiftKey);
               }}
               onPaneContextMenu={(event) => showMenu(event, "pane")}
               onNodeContextMenu={(event, node) => showMenu(event, "node", node.id)}
