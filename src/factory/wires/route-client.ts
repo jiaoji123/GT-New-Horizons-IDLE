@@ -1,3 +1,4 @@
+import { applyRuntimePatch, runtimePatch } from "./runtime-patch";
 import { IncrementalRouter } from "../../original/incremental-router";
 import { calculateRouteLayout, type Route, type RouteInput, type RouteReply } from "./route-layout";
 import { finishPerformance, performanceSession, recordPerformance, registerPerformanceGauge, startPerformance } from "../../performance/metrics";
@@ -11,6 +12,7 @@ type Job = { id: number; input: RouteInput; session: number | null };
 export function createRouteClient(accept: (input: RouteInput, routes: Map<string, Route>) => void) {
   let worker: Worker | undefined;
   let fallback: IncrementalRouter | undefined;
+  let mirrorInput: RouteInput | undefined, mirrorRoutes: Map<string, Route> | undefined;
   let queued: Job | undefined, running: Job | undefined;
   let sequence = 0, disposed = false, timer = 0;
   const finish = (job: Job, routes: Map<string, Route>, milliseconds: number, background: boolean) => {
@@ -25,6 +27,7 @@ export function createRouteClient(accept: (input: RouteInput, routes: Map<string
   const failWorker = () => {
     if (worker) { worker.terminate(); liveWorkers--; fallbacks++; }
     worker = undefined;
+    mirrorInput = mirrorRoutes = undefined;
     queued ??= running?.id === sequence ? running : undefined;
     running = undefined;
     pump();
@@ -34,7 +37,7 @@ export function createRouteClient(accept: (input: RouteInput, routes: Map<string
     const job = queued; queued = undefined; running = job;
     if (worker) {
       const started = startPerformance();
-      try { worker.postMessage({ id: job.id, input: job.input }); }
+      try { worker.postMessage({ id: job.id, input: runtimePatch(mirrorInput, job.input) }); mirrorInput = job.input; }
       catch { failWorker(); }
       finally { finishPerformance("routes", started); }
       return;
@@ -58,7 +61,13 @@ export function createRouteClient(accept: (input: RouteInput, routes: Map<string
       const job = running;
       if (disposed || !job || job.id !== data.id) return;
       if ("error" in data) { failWorker(); return; }
-      finish(job, data.routes, data.milliseconds, true);
+      try {
+        // Even stale results advance the wire-level mirror; only current results
+        // are published to the canvas by finish().
+        if (data.routes) mirrorRoutes = applyRuntimePatch(mirrorRoutes, data.routes) as Map<string, Route>;
+        if (!mirrorRoutes) throw new Error("路由结果基线缺失");
+      } catch { failWorker(); return; }
+      finish(job, mirrorRoutes, data.milliseconds, true);
     };
     worker.onerror = event => { event.preventDefault(); failWorker(); };
     worker.onmessageerror = failWorker;
@@ -73,6 +82,7 @@ export function createRouteClient(accept: (input: RouteInput, routes: Map<string
       disposed = true; window.clearTimeout(timer);
       if (worker) { worker.terminate(); liveWorkers--; }
       worker = undefined; queued = running = undefined; fallback = undefined;
+      mirrorInput = mirrorRoutes = undefined;
     },
   };
 }

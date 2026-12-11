@@ -1,3 +1,5 @@
+第七轮 Worker 通信：runtime-patch 提供记录、数组槽位和字符串 Map 差量，密集/结构变化回退完整值；simulation-client/worker 双向节点、连线记录、检查点与电力流差量，接受后复用线程检查点，拒绝及本地补算恢复原权威基线；route-client/worker 增量几何和路径，过期只推进通信镜像。保持原整批事务、生产、矿储、联机和存档规则，性能监测新增发送记录累计。源码及差异检查，游戏与性能待手验。见 docs/画布大量卡片卡顿分析.md。
+
 阶段1第二轮虚拟化：card-spatial-index/card-visibility 按网格查询相机范围，150张常规完整卡预算（选中、操作、测量另计）；近屏超预算及缩略状态使用实际轻壳、远处隐藏包装，不删除 ReactFlow 节点或端口几何。CardGlances 扩展专用机器/复杂容器/AE/互联；分组框和注释保持原样；card-layout-key 空闲分批重新测量变更布局，悬停或连线恢复完整卡。PerformanceMonitor 显示三态数量。生产、物流、存档不变，未经运行或性能验收，详见 docs/画布大量卡片卡顿分析.md。
 
 暮色森林传送门卡及缩略图使用用户提供的 public/power-art/Twilight_Portal.png，已去除棋盘格底色，使用透明 PNG，卡片尺寸不变。

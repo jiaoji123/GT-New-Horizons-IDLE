@@ -1,3 +1,4 @@
+import type { RuntimePatch } from "./runtime-patch";
 import { IncrementalRouter } from "../../original/incremental-router";
 import { DEFAULT_ROUTER_TUNING } from "../../original/router-tuning";
 import { cardRimDocks, type GridObstacle, type GridPoint, type GridRouteRequest } from "../../original/grid-edge-router";
@@ -6,8 +7,8 @@ import { buildHoppedPath, type HopCrossedSegment, type HopSpan } from "../../ori
 export type RouteEdge = { id: string; source: string; target: string; waypoints?: GridPoint[] };
 export type Route = { points: GridPoint[]; path: string; spans: HopSpan[]; width: number };
 export type RouteInput = { obstacles: GridObstacle[]; edges: RouteEdge[]; width: number };
-export type RouteReply = { id: number; routes: Map<string, Route>; milliseconds: number } | { id: number; error: string };
-export type RouteRequest = { id: number; input: RouteInput };
+export type RouteReply = { id: number; routes?: RuntimePatch; milliseconds: number } | { id: number; error: string };
+export type RouteRequest = { id: number; input?: RuntimePatch };
 
 /** The original solver, tuning, negotiation and hop order run together in either execution environment. */
 export function calculateRouteLayout(router: IncrementalRouter, input: RouteInput): Map<string, Route> {

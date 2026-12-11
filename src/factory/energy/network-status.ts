@@ -11,6 +11,8 @@ const listeners = new Set<() => void>();
 const EMPTY_NODE = { input: 0, output: 0 };
 let nodeFlows = new Map<string, typeof EMPTY_NODE>();
 export function publishPowerFlows(next: Map<string, PowerFlow>) {
+  // Unchanged worker flow deltas reuse this exact map. No node sum or notification is needed.
+  if (next === flows) return;
   let changed = next.size !== flows.size;
   for (const [id, value] of next) {
     const old = flows.get(id);
