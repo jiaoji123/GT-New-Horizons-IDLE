@@ -1,4 +1,5 @@
 import { createTransportStepper } from "./transport-core";
+import { loadMachineCatalog } from "../machines/load-machine-catalog";
 import { readPowerFlows } from "../energy/network-status";
 import type { BoardNode } from "../board/node-types";
 import type { Wire } from "./model";
@@ -15,8 +16,11 @@ type Engine = {
 };
 const engines = new Map<string, Engine>();
 let terrain: Expedition | undefined, proposedTerrain: Expedition | undefined;
-self.onmessage = ({ data }: MessageEvent<SimulationRequest>) => {
+self.onmessage = async ({ data }: MessageEvent<SimulationRequest>) => {
   try {
+    // The UI initializes its own machine registry; that registry is NOT shared
+    // with a module worker. Refuse to simulate until its catalog is ready.
+    await loadMachineCatalog();
     if (data.acceptPrevious) terrain = proposedTerrain;
     if (data.mining) terrain = applyRuntimePatch(terrain, data.mining) as Expedition | undefined;
     // All scopes in this batch debit the SAME ledger in factory order.

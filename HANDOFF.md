@@ -1,5 +1,7 @@
 画布性能阶段2第二轮：资源卡只订阅手持资源、建造只订阅物品槽、背包/魔杖只订阅物品显示字段；鼠标位置按帧合并且无显示需求时跳过。概览按250ms原采样读取稳定快照，折叠不采样；生产排查点击时取最新数据；定位和高亮依赖收窄。纯相机 transform 更新跳过路由几何扫描，无可见线不订阅线可见性相机更新。生产、物流、20TPS、存档不变；阶段3拓扑缓存后续开发。待手验背包/魔杖/建造、概览、路由及性能。更新 docs/画布大量卡片卡顿分析.md。
 
+基础卷板机 AUTO 修复：独立线程不共享 React 主线程 machine-recipes 的机器目录注册表，导致 recipeFitsMachine 拒绝候选。load-machine-catalog 统一从 /api/machines 加载并注册，simulation.worker 在首次模拟前等待目录，FactoryClock 在 HOME 主线程也初始化；每个线程仅一次成功请求，失败仍走既有降级机制。核对基础卷板机 @221、Bending Machine 配方及铁锭+电路1→铁板（24 EU/t），数据无缺失；运行待手验。
+
 阶段4两轮：simulation.worker/client/protocol 支持单前台及多后台工厂批次，前台24张节点起或存在绑定矿脉时启用，后台非空工厂共用一个 Worker；FactoryClock 已迁入 src/home/FactoryClock.tsx，FactoryPlans 保留导出。mining-transaction 仅发送维度生成参数和矿储账本增量，前后台共享顺序事务，校验节点、连线、存档及矿储快照后同步提交矿物扣减与全部卡片缓冲，保留其他探索状态。工厂互联仍由主线程执行，与共享事务协调；手动采掘的实时任务仍同步运行。检查点保留物流/AE余量及电力分数 tick、轮转；故障、超时或过期事务降级，切厂/暂停/卸载清理。独立前后台线程计数纳入性能报告；无存档变化，运行加载和实测收益待手验。见 docs/画布大量卡片卡顿分析.md。
 
 阶段3第二轮：hatch-capacity 按结构及配方缓存仓室容量分配，蒸馏塔分层汇总；hatch-topology 与 machine-recipes 缓存端口列表及槽ID索引；transport-core/model 每次运输步内按实时节点版本复用端口，不缓存动态库存/匹配结论；AE runtime、assembly-orders、storage 缓存白名单、任务目标、盘组预算及不可变库存装箱结果，无启用核心时跳过运行索引。原配方、物流、20TPS、存档格式不变。第三阶段两轮主体已实施，差异检查完成，游戏运行与实测收益待用户手验；后续根据报告细化；Worker 阶段已接入两轮。见 docs/画布大量卡片卡顿分析.md。

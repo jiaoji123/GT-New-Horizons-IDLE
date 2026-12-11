@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 基础卷板机自动配方修复：本地资料核对机器 @221、Bending Machine 3530条索引配方，铁锭+配置电路1（不消耗）→铁板24 EU/t 存在；第四阶段 Worker 未注册机器目录，recipeFitsMachine 无法匹配。load-machine-catalog 共享加载函数，useMachineCatalog/FactoryClock 初始化主线程，simulation.worker 计算前独立加载；失败按既有降级处理。无存档及配方数据变化，仅源码与数据核对、差异检查，未运行游戏/测试/类型检查；待手验前后台 AUTO、真实/虚拟电路及其他机器。提交见本条所在版本。
+
 - 阶段4第二轮：simulation.worker/client/protocol 多 scope 引擎及增量矿储快照、单在途批次；mining-transaction 串行化前后台共享矿储/互联，校验维度、世界种子、矿储及区块引用，合并仅机器开采账本；transport.tsx 支持绑定矿脉，原共享事务同步降级；FactoryClock 新文件批量后台工厂计算，FactoryPlans 保留入口，切厂主动取消并释放锁；links/runtime 提供实时互联判定、互联仍主线程。性能新增前后台工作线程独立计数。保留原目标20TPS、手动任务主线程、存档格式不变。源码核对和差异检查，未运行构建/游戏/测试/类型检查；待手验同区重叠矿脉、后台多工厂、互联、跳维度、切厂保存、手动任务和性能。提交见本条所在版本。
 
 - 阶段4第一轮：simulation.worker/client/protocol 建立增量前台模拟镜像，24节点起、无绑定矿脉及手动采掘启用；transport-core 保存/恢复余量和轮转检查点，transport.tsx 全批次运行状态校验、原子增量发布、过期拒绝同步补算及故障降级；network-status/metrics 传回已接受电力流并登记线程耗时、消息耗时与状态计数。暂不移后台/探索共享库存，不变更存档格式或目标20TPS。源码核对及差异检查，未运行构建、游戏、测试、类型检查；待手验实际加载、生产/AE/供电、运行中改线/切配方、手动/绑定矿脉回退、切厂保存及性能。后续共享矿储和后台事务迁移。提交见本条所在版本。

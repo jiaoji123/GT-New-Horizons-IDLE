@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useMachineCatalog } from "../factory/machines/useMachineCatalog";
 import { flushSync } from "react-dom";
 import { getInventory, setInventory } from "../inventory/store";
 import { isWorldPaused, readSaveState, transferBetweenFactories, updateBackgroundFactories, useSaveSelection } from "../saves/store";
@@ -34,6 +35,8 @@ function samePlans(before: FactoryPlan[], after: FactoryPlan[]) {
 /** One worker for all background factories; foreground retains its separate
  * worker. The shared mining gate serializes only batches touching the ledger. */
 export function FactoryClock() {
+  // HOME can simulate without ever mounting a canvas or machine card.
+  useMachineCatalog();
   const id = useSaveSelection((state) => state.id);
   useEffect(() => {
     const steppers = new Map<string, ReturnType<typeof createTransportStepper>>();
