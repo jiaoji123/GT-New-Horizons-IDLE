@@ -42,8 +42,20 @@ function packCompleted(value: Record<string, unknown>, id: string) {
   return { ...settings, templateCells: { version: 1, layout: layoutSignature(layout), materials } };
 }
 
-// A complete structure uses the template, incomplete structures list occupied coordinates.
+// Spatial construction publishes a new object on placement, replacement, sharing
+// or orientation changes. Weak keys avoid retaining demolished structures.
+const completedCache = new WeakMap<object, { id: string; packed: unknown }>();
 export function packStructure(value: unknown, id?: string, completed = false) {
+  if (!record(value) || !completed || !id) return encodeStructure(value, id, completed);
+  const cached = completedCache.get(value);
+  if (cached?.id === id) return cached.packed;
+  const packed = encodeStructure(value, id, completed);
+  completedCache.set(value, { id, packed });
+  return packed;
+}
+
+// A complete structure uses the template, incomplete structures list occupied coordinates.
+function encodeStructure(value: unknown, id?: string, completed = false) {
   if (!record(value) || !record(value.cells)) return value;
   if (completed && id) {
     const packed = packCompleted(value, id);

@@ -123,7 +123,17 @@ export function loadBoard(): BoardSave | null {
     return null;
   }
 }
-export function parseBoardSave(data: unknown, removeInvalidEntries = false): BoardSave | null {
+// Only the local packing path opts into this cache. Imports always validate
+// fresh data, and incomplete structures are never cached.
+const validatedCompleted = new WeakMap<object, string | undefined>();
+function validSavedSpatial(state: Parameters<typeof validSpatialProgress>[0],
+  progress: unknown, id: string | undefined, reuse: boolean) {
+  if (reuse && progress === undefined && validatedCompleted.has(state) && validatedCompleted.get(state) === id) return true;
+  const valid = validSpatialBuild(state, id) && validSpatialProgress(state, progress, id);
+  if (valid && reuse && progress === undefined) validatedCompleted.set(state, id);
+  return valid;
+}
+export function parseBoardSave(data: unknown, removeInvalidEntries = false, reuseCompletedStructures = false): BoardSave | null {
   try {
     let value = data as BoardSave;
     if (value?.hiddenWireKinds !== undefined && !validHiddenWireKinds(value.hiddenWireKinds)) return null;
@@ -282,8 +292,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false): Boa
           ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest") || validMachinePayments(n.data.paidDevices)) &&
           (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
           (n.type !== "machine" || n.data.spatialBuild === undefined ||
-            (validSpatialBuild(n.data.spatialBuild, n.data.machineItemId) &&
-              validSpatialProgress(n.data.spatialBuild, n.data.pendingConstruction, n.data.machineItemId))) &&
+            validSavedSpatial(n.data.spatialBuild, n.data.pendingConstruction, n.data.machineItemId, reuseCompletedStructures)) &&
           (n.type === "annotation" ? validAnnotation(n.data.annotation, n.id)
             : n.type === "group-frame" ? validColorTag(n.data.color) && typeof n.data.collapsed === "boolean" &&
               Number.isFinite(n.data.width) && n.data.width >= groupMinimum.width &&

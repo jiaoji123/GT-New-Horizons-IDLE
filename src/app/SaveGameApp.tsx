@@ -164,9 +164,9 @@ export function SaveGameApp() {
         </main>
       ) : state.hasFactories && !factory ? (
         <RenderBoundary section="reactPlans"><FactoryPlans key={"factory-plans:" + state.revision} /></RenderBoundary>
-      ) : state.initial ? (
+      ) : state.initial && (factory || state.initial.board) ? (
         <ErrorBoundary>
-          <Board canvasCache={canvasCache} key={`${state.revision}:${factory?.id ?? ""}`} initial={factory?.board ?? state.initial.board} saveId={state.id}
+          <Board canvasCache={canvasCache} key={`${state.revision}:${factory?.id ?? ""}`} initial={factory?.board ?? state.initial.board!} saveId={state.id}
             factoryId={factory?.id} factoryName={factory?.name}
             room={session && session.saveId === state.id ? session.room : undefined}
             onManageRoom={session && session.saveId === state.id ? () => setShowLan(true) : undefined}

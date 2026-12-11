@@ -62,7 +62,6 @@ import {
   ReactFlow,
   ReactFlowProvider,
   SelectionMode,
-  useNodesState,
   useEdgesState,
   applyNodeChanges,
   applyEdgeChanges,
@@ -343,7 +342,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const theme = getCanvasTheme(background.theme);
   useBoardCameraControls({ boardRef, instanceRef });
   const saved = initial;
-  const [initialNodes] = useState(() => {
+  const [nodes, writeNodes] = useState<BoardNode[]>(() => {
     const initialNodes = (saved?.nodes ?? INITIAL).map((node) => {
       const data = node.type === "ae" ? {
         ...node.data,
@@ -354,7 +353,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     });
     return guest ? initialNodes : refreshFactories(initialNodes, saved?.edges ?? [], aeTargetIds(initialNodes));
   });
-  const [nodes, writeNodes, applyNodes] = useNodesState<BoardNode>(initialNodes);
   const [edges, writeEdges, applyEdges] = useEdgesState<Wire>(saved?.edges ?? []);
   const setNodes = useCallback<typeof writeNodes>((update) => {
     if (!guest) writeNodes(current => measurePerformance("publication", () => typeof update === "function" ? update(current) : update));

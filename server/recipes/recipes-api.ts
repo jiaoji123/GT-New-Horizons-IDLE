@@ -27,7 +27,35 @@ import {
 const blockedWorkbenchIds = new Set(blockedWorkbenchRecipes);
 const unzip = promisify(gunzip);
 const root = resolve(datasetRoot, "recipes-shards");
-const shardCache = new Map<string, Promise<Recipe[]>>();
+// Decoded JSON bytes are a conservative cache weight, not the JS heap size.
+const SHARD_CACHE_BYTES = 64 * 1024 * 1024;
+const SHARD_CACHE_COUNT = 16;
+const SHARD_LOAD_CONCURRENCY = 4;
+const shardCache = new Map<string, { recipes: Recipe[]; bytes: number }>();
+const shardPending = new Map<string, Promise<Recipe[]>>();
+let shardBytes = 0, shardLoading = 0;
+const shardQueue: (() => void)[] = [];
+async function withShardSlot<T>(read: () => Promise<T>): Promise<T> {
+  if (shardLoading < SHARD_LOAD_CONCURRENCY) shardLoading++;
+  else await new Promise<void>(resolve => shardQueue.push(resolve));
+  try { return await read(); }
+  finally {
+    const next = shardQueue.shift();
+    if (next) next(); // transfer the existing slot, not an extra permit
+    else shardLoading--;
+  }
+}
+function rememberShard(name: string, recipes: Recipe[], bytes: number) {
+  if (bytes > SHARD_CACHE_BYTES) return;
+  shardCache.set(name, { recipes, bytes });
+  shardBytes += bytes;
+  while (shardBytes > SHARD_CACHE_BYTES || shardCache.size > SHARD_CACHE_COUNT) {
+    const oldest = shardCache.keys().next().value;
+    if (oldest === undefined) break;
+    shardBytes -= shardCache.get(oldest)!.bytes;
+    shardCache.delete(oldest);
+  }
+}
 const lookupCache = new WeakMap<LocalDataset, Map<string, Array<[number, number[]]>>>();
 const resourceCache = new WeakMap<LocalDataset, Map<string, ResourceAmount>>();
 const alternativeUsageCache = new WeakMap<LocalDataset, Map<string, Set<string>>>();
@@ -102,17 +130,21 @@ function hydrate(
 function loadShard(path: string) {
   const name = basename(path);
   if (!/^shard-\d+\.json\.gz$/.test(name)) throw new Error("本地分片路径无效");
-  let pending = shardCache.get(name);
+  const cached = shardCache.get(name);
+  if (cached) {
+    shardCache.delete(name);
+    shardCache.set(name, cached); // LRU; hot lookup pages remain resident
+    return Promise.resolve(cached.recipes);
+  }
+  let pending = shardPending.get(name);
   if (!pending) {
-    pending = readFile(resolve(root, name))
-      .then(unzip)
-      .then((b) => JSON.parse(b.toString("utf8")).recipes as Recipe[])
-      .catch((e) => {
-        shardCache.delete(name);
-        throw e;
-      });
-    shardCache.set(name, pending);
-    if (shardCache.size > 48) shardCache.delete(shardCache.keys().next().value!);
+    pending = withShardSlot(async () => {
+      const buffer = await unzip(await readFile(resolve(root, name)));
+      const recipes = JSON.parse(buffer.toString("utf8")).recipes as Recipe[];
+      rememberShard(name, recipes, buffer.byteLength);
+      return recipes;
+    }).finally(() => shardPending.delete(name));
+    shardPending.set(name, pending);
   }
   return pending;
 }

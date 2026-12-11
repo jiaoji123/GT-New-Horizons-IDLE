@@ -40,6 +40,7 @@ import {
   getWorld,
   listWorlds,
   putWorld,
+  readBackup,
   type Checkpoint,
   type WorldRecord,
 } from "./database";
@@ -53,7 +54,8 @@ let state = {
   savedAt: 0,
   error: "",
   revision: 0,
-  initial: null as WorldSnapshot | null,
+  // Single-player board data lives in factories; only LAN needs its initial board.
+  initial: null as Pick<Partial<WorldSnapshot>, "board" | "lanInventories"> | null,
   factoryId: null as string | null,
   factories: [] as FactoryPlan[],
   openedFactories: {} as Record<string, number>,
@@ -260,7 +262,7 @@ async function openRecord(record: WorldRecord, snapshot?: WorldSnapshot) {
     id: record.id,
     name: record.name,
     savedAt: record.savedAt,
-    initial,
+    initial: initial.lanInventories === undefined ? {} : { board: initial.board, lanInventories: initial.lanInventories },
     factoryId: null,
     openedFactories: {},
     factories: initial.lanInventories === undefined
@@ -272,16 +274,16 @@ async function openRecord(record: WorldRecord, snapshot?: WorldSnapshot) {
   // Loading a world replaces the board and the backpack; whatever revision that produced is already on disk.
   savedRevision = getWorldRevision();
 }
-async function saveUnlocked(forceBackup: boolean, importedFactories = state.factories, importedInventory?: ReturnType<typeof getInventory>) {
+async function saveUnlocked(forceBackup: boolean, importedFactories?: FactoryPlan[], importedInventory?: ReturnType<typeof getInventory>) {
   if (!active || (!state.factories.length && reader?.id !== active.id)) return active;
-  const revision = getWorldRevision();
   // Nothing in the world changed since the last write: no packing, no hashing, no transaction.
-  if (!forceBackup && revision === savedRevision) return active;
+  if (!forceBackup && getWorldRevision() === savedRevision) return active;
   // Commit queued slot/board edits before reading the hand and machines together.
   flushSync(() => {});
+  const revision = getWorldRevision();
   // Read the complete committed world in one synchronous pass, then write one IndexedDB transaction.
   const current = reader?.id === active.id ? reader.read() : undefined;
-  const factories = importedFactories.map((plan) =>
+  const factories = (importedFactories ?? state.factories).map((plan) =>
     plan.id === state.factoryId && current ? { ...plan, board: current.board } : plan,
   );
   const [primary, ...plans] = factories;
@@ -300,8 +302,7 @@ async function saveUnlocked(forceBackup: boolean, importedFactories = state.fact
     savedRevision = revision;
     if (forceBackup) {
       const record = { ...active, savedAt: Date.now(), updatedAt: Date.now() };
-      await putWorld(record);
-      active = record;
+      active = await putWorld(record);
       publish({ savedAt: record.savedAt, error: "" });
     }
     return active;
@@ -317,11 +318,10 @@ async function saveUnlocked(forceBackup: boolean, importedFactories = state.fact
         ].slice(0, 3)
       : active.backups;
     const record = { ...active, data, checksum, backups, savedAt: now, updatedAt: now };
-    await putWorld(record);
+    active = await putWorld(record);
     savedRevision = revision;
-    active = record;
     publish({ savedAt: now, error: "" });
-    return record;
+    return active;
   } finally {
     publish({ writing: false });
   }
@@ -393,8 +393,10 @@ export function initializeSaves() {
       } catch (original) {
         for (const checkpoint of record.backups || []) {
           try {
-            const initial = await decode(checkpoint),
-              recovered = await makeRecord(`${record.name}（自动恢复）`, checkpoint.data);
+            const backup = await readBackup(record.id, checkpoint);
+            if (!backup) continue;
+            const initial = await decode(backup),
+              recovered = await makeRecord(`${record.name}（自动恢复）`, backup.data);
             await putWorld(recovered, true);
             await openRecord(recovered, initial);
             publish({ error: "原存档无法读取，已从备份创建恢复副本" });
@@ -429,9 +431,9 @@ export const renameWorld = (id: string, name: string) =>
     const record = await getWorld(id);
     if (!record) throw new Error("存档不存在");
     const updated = { ...record, name: nameOf(name) };
-    await putWorld(updated);
+    const written = await putWorld(updated);
     if (active?.id === id) {
-      active = updated;
+      active = written;
       publish({ name: updated.name });
     }
   });
@@ -460,7 +462,8 @@ export const openLanWorldCopy = () =>
 export const restoreBackup = (id: string, checksum: string) =>
   busy(async () => {
     const source = await getWorld(id),
-      checkpoint = source?.backups.find((item) => item.checksum === checksum);
+      ref = source?.backups.find((item) => item.checksum === checksum);
+    const checkpoint = source && ref ? await readBackup(id, ref) : undefined;
     if (!source || !checkpoint) throw new Error("备份不存在");
     const initial = renewAEAddresses(await decode(checkpoint));
     await saveUnlocked(true);
@@ -489,15 +492,14 @@ export const removeWorld = (id: string) =>
   });
 export const exportWorld = (id: string) =>
   busy(async () => {
-    if (active?.id === id) await saveUnlocked(true);
-    const record = await getWorld(id);
+    const record = active?.id === id ? await saveUnlocked(true) : await getWorld(id);
     if (!record) throw new Error("存档不存在");
     if (record.checksum !== (await worldChecksum(record.data)))
       throw new Error("存档校验失败，请先恢复备份");
     await downloadSave(record);
   });
 
-async function downloadSave(record: Pick<WorldRecord, "name" | "savedAt" | "data">) {
+async function downloadSave(record: Pick<WorldRecord, "name" | "savedAt" | "data"> & { checksum?: string }) {
   const { name, savedAt } = record;
   const data = record.data;
   const file = {
@@ -507,7 +509,7 @@ async function downloadSave(record: Pick<WorldRecord, "name" | "savedAt" | "data
     name,
     savedAt,
     data,
-    checksum: await worldChecksum(data),
+    checksum: record.checksum ?? await worldChecksum(data),
   };
   const url = URL.createObjectURL(saveFileBlob(file));
   const link = document.createElement("a");

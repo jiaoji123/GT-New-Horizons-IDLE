@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { getWorld, listWorlds, type Checkpoint, type WorldInfo } from "../../saves/database";
+import { listBackupInfo, listWorlds, type BackupInfo, type WorldInfo } from "../../saves/database";
 import {
   copyWorld,
   createWorld,
@@ -57,7 +57,7 @@ export function SaveManager({ inGame = true }: { inGame?: boolean }) {
   const state = useSaveSelection(state => ({ manager: state.manager, busy: state.busy, error: state.error,
     savedAt: state.savedAt, id: state.id }), sameSaveFields);
   const [worlds, setWorlds] = useState<WorldInfo[]>([]),
-    [backups, setBackups] = useState<Record<string, Checkpoint[]>>({});
+    [backups, setBackups] = useState<Record<string, BackupInfo[]>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({}),
     [name, setName] = useState("新存档"),
     [error, setError] = useState(""),
@@ -229,8 +229,8 @@ export function SaveManager({ inGame = true }: { inGame?: boolean }) {
                   disabled={blocked}
                   onClick={() =>
                     void run(async () => {
-                      const record = await getWorld(world.id);
-                      setBackups((current) => ({ ...current, [world.id]: record?.backups || [] }));
+                      const entries = await listBackupInfo(world.id);
+                      setBackups((current) => ({ ...current, [world.id]: entries }));
                     }, false)
                   }
                 >

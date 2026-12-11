@@ -1,7 +1,7 @@
 import { packStructure, unpackStructure } from "./structure-cells";
 import { prepareSteamRecipe } from "../factory/machines/steam-machines";
 import { isSmelteryDrawerKey } from "../factory/smeltery/ports";
-import { startPerformance, finishPerformance } from "../performance/metrics";
+import { startPerformance, finishPerformance, registerPerformanceGauge } from "../performance/metrics";
 import { parseQuestProgress, type QuestProgress } from "../quests/progress";
 import { pruneBoundVeins } from "../factory/resource-cards/veins/bound-vein";
 import { parseBoardSave, type BoardSave } from "../factory/board/persistence";
@@ -46,15 +46,9 @@ export type PackedWorld = {
 type Obj = Record<string, unknown>;
 const object = (value: unknown): value is Obj =>
   !!value && typeof value === "object" && !Array.isArray(value);
-export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = false): WorldSnapshot {
-  const parsedBoard = parseBoardSave(value?.board, removeInvalidEntries),
-    inventory = parseInventory(value?.inventory),
-    position = value?.inventoryPosition;
+function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEntries: boolean, reuseCompletedStructures: boolean): BoardSave {
+  const parsedBoard = parseBoardSave(value, removeInvalidEntries, reuseCompletedStructures);
   if (!parsedBoard) throw new Error("画布状态无效");
-  if (!inventory) throw new Error("玩家背包或探索仓库状态无效");
-  if (position !== null &&
-    (!object(position) || !Number.isFinite(position.x) || !Number.isFinite(position.y)))
-    throw new Error("背包窗口位置无效");
   const board = pruneBoundVeins(parsedBoard, inventory.expedition?.miningId, inventory.expedition);
   const ids = new Set(board.nodes.map((node) => node.id)),
     edges = board.edges || [];
@@ -66,6 +60,151 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
   const byId = new Map(board.nodes.map((node) => [node.id, node]));
   // Older device layouts can leave wires pointing to removed slots. Keep the cards and their inventories.
   const connectedEdges = edges.filter((edge) => wireStillFits(edge, (id) => byId.get(id)));
+  return {
+    version: 1,
+    viewport: { ...board.viewport },
+    ...(board.background ? { background: { ...board.background } } : {}),
+    ...(board.stationWiresHidden ? { stationWiresHidden: true } : {}),
+    ...(board.hiddenWireKinds?.length ? { hiddenWireKinds: [...board.hiddenWireKinds] } : {}),
+    nodes: board.nodes.map((node) => {
+      // A card's board puts it in a pack card's sub-canvas; the main board stores no field at all.
+      const base = {
+        id: node.id,
+        type: node.type,
+        position: { ...node.position },
+        ...(node.board ? { board: node.board } : {}),
+        ...(node.groupId ? { groupId: node.groupId } : {}),
+      };
+      if (node.type === "annotation" || node.type === "group-frame") return { ...base, data: node.data };
+      if (node.type === "machine")
+        return {
+          ...base,
+          data: {
+            title: node.data.title,
+            machineItemId: node.data.machineItemId,
+            stationWiresHidden: node.data.stationWiresHidden,
+            machineRecipe: node.data.machineRecipe,
+            automatic: node.data.automatic,
+            steamBuffer: node.data.steamBuffer,
+            hatchContents: node.data.hatchContents,
+            uniqueItemInputs: node.data.uniqueItemInputs,
+            virtualCircuit: node.data.virtualCircuit,
+            sharedRecipes: node.data.sharedRecipes,
+            awaitingDevice: node.data.awaitingDevice,
+            importedTier: node.data.importedTier,
+            importedCopies: node.data.importedCopies,
+            pendingConstruction: node.data.pendingConstruction,
+            blastCoilId: node.data.blastCoilId,
+            installedStructure: node.data.installedStructure,
+            spatialBuild: node.data.spatialBuild,
+            paidDevices: node.data.paidDevices,
+            paidParts: node.data.paidParts,
+            rcTank: node.data.rcTank,
+            netherPortal: node.data.netherPortal,
+            aePatterns: node.data.aePatterns,
+            furnace: node.data.furnace,
+            smeltery: node.data.smeltery && { ...node.data.smeltery, drains: undefined },
+            caster: node.data.caster,
+            dryingRack: node.data.dryingRack,
+            vendingSlots: node.data.vendingSlots,
+            cauldron: node.data.cauldron,
+            energy: node.data.energy,
+            debugTuning: node.data.debugTuning,
+            liquidAirHatch: node.data.liquidAirHatch,
+            debugPower: node.data.debugPower,
+            powerDevice: node.data.powerDevice,
+            nonRecipe: node.data.nonRecipe,
+            nonRecipePaused: node.data.nonRecipePaused,
+            pinnedSettings: node.data.pinnedSettings,
+            powerShutdown: node.data.powerShutdown,
+            boiler: node.data.boiler,
+            boilerFuel: node.data.boilerFuel,
+          },
+        };
+      if (node.type === "vein")
+        return { ...base, data: { title: node.data.title, vein: node.data.vein } };
+      if (node.type === "plant")
+        return { ...base, data: { title: node.data.title, paidDevices: node.data.paidDevices, plant: node.data.plant, breeding: node.data.breeding,
+          cropManager: node.data.cropManager, industrialFarm: node.data.industrialFarm } };
+      if (node.type === "oil")
+        return { ...base, data: { title: node.data.title, oil: node.data.oil } };
+      if (node.type === "water")
+        return { ...base, data: { title: node.data.title, water: node.data.water, paidDevices: node.data.paidDevices } };
+      if (node.type === "factoryLink") return { ...base, data: node.data };
+      if (node.type === "pack")
+        return { ...base, data: { title: node.data.title, pack: node.data.pack } };
+      if (node.type === "trash")
+        return {
+          ...base,
+          data: {
+            title: node.data.title,
+            destroyed: node.data.destroyed,
+            destroyedEu: node.data.destroyedEu,
+            resources: node.data.resources,
+          },
+        };
+      if (node.type === "power")
+        return {
+          ...base,
+          data: { title: node.data.title, tier: node.data.tier, stored: node.data.stored },
+        };
+      if (node.type === "loot")
+        return { ...base, type: "loot", dragHandle: ".card-drag", data: node.data };
+      if (node.type === "chest")
+        return {
+          ...base,
+          data: { title: node.data.title, chestId: node.data.chestId, slots: node.data.slots, paidDevices: node.data.paidDevices },
+        };
+      if (node.type === "assembler")
+        return { ...base, data: { title: node.data.title, assembler: node.data.assembler } };
+      if (node.type === "ae")
+        return { ...base, data: { title: node.data.title, ae: node.data.ae } };
+      if (node.type === "tank")
+        return {
+          ...base,
+          data: {
+            title: node.data.title,
+            resource: node.data.resource,
+            smelteryDrawerKey: node.data.smelteryDrawerKey,
+            count: node.data.count,
+            debugUnlimited: node.data.debugUnlimited,
+            voidOverflow: node.data.voidOverflow,
+            upgrade: node.data.upgrade,
+          },
+        };
+      return {
+        ...base,
+        data: {
+          title: node.data.title,
+          resource: node.data.resource,
+          smelteryDrawerKey: node.data.smelteryDrawerKey,
+          count: node.data.count,
+          debugUnlimited: node.data.debugUnlimited,
+          voidOverflow: node.data.voidOverflow,
+          upgrade: node.data.upgrade,
+        },
+      };
+    }),
+    edges: connectedEdges.map((edge) => ({
+      id: edge.id,
+      type: "resource",
+      source: edge.source,
+      target: edge.target,
+      sourceHandle: edge.sourceHandle,
+      targetHandle: edge.targetHandle,
+      data: edge.data,
+      ...(edge.board ? { board: edge.board } : {}),
+    })),
+  };
+}
+export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = false, reuseCompletedStructures = false): WorldSnapshot {
+  const inventory = parseInventory(value?.inventory),
+    position = value?.inventoryPosition;
+  if (!inventory) throw new Error("玩家背包或探索仓库状态无效");
+  if (position !== null &&
+    (!object(position) || !Number.isFinite(position.x) || !Number.isFinite(position.y)))
+    throw new Error("背包窗口位置无效");
+  const board = normalizeBoard(value.board, inventory, removeInvalidEntries, reuseCompletedStructures);
   const quests = parseQuestProgress(value.quests);
   const guests = Object.entries(value.lanInventories ?? {});
   if ((value.lanInventories !== undefined && !object(value.lanInventories)) ||
@@ -83,7 +222,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
   const normalizedPlans = plans?.map(({ id, name, icon, board: planBoard }) => {
     try {
       return { id, name, icon: normalizeFactoryIcon(icon),
-        board: normalizeSnapshot({ board: planBoard, inventory, inventoryPosition: position }, removeInvalidEntries).board };
+        board: normalizeBoard(planBoard, inventory, removeInvalidEntries, reuseCompletedStructures) };
     } catch (error) {
       throw new Error(`工厂「${name}」：${error instanceof Error ? error.message : String(error)}`);
     }
@@ -93,142 +232,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
     ...(normalizedPlans?.length ? { plans: normalizedPlans } : {}),
     ...(value.lanInventories !== undefined ? { lanInventories: Object.fromEntries(guests) } : {}),
     ...(quests && (quests.completed.length || quests.claimed.length || Object.keys(quests.crafted).length || Object.keys(quests.confirmed ?? {}).length) ? { quests } : {}),
-    board: {
-      version: 1,
-      viewport: { ...board.viewport },
-      ...(board.background ? { background: { ...board.background } } : {}),
-      ...(board.stationWiresHidden ? { stationWiresHidden: true } : {}),
-      ...(board.hiddenWireKinds?.length ? { hiddenWireKinds: [...board.hiddenWireKinds] } : {}),
-      nodes: board.nodes.map((node) => {
-        // A card's board puts it in a pack card's sub-canvas; the main board stores no field at all.
-        const base = {
-          id: node.id,
-          type: node.type,
-          position: { ...node.position },
-          ...(node.board ? { board: node.board } : {}),
-          ...(node.groupId ? { groupId: node.groupId } : {}),
-        };
-        if (node.type === "annotation" || node.type === "group-frame") return { ...base, data: node.data };
-        if (node.type === "machine")
-          return {
-            ...base,
-            data: {
-              title: node.data.title,
-              machineItemId: node.data.machineItemId,
-              stationWiresHidden: node.data.stationWiresHidden,
-              machineRecipe: node.data.machineRecipe,
-              automatic: node.data.automatic,
-              steamBuffer: node.data.steamBuffer,
-              hatchContents: node.data.hatchContents,
-              uniqueItemInputs: node.data.uniqueItemInputs,
-              virtualCircuit: node.data.virtualCircuit,
-              sharedRecipes: node.data.sharedRecipes,
-              awaitingDevice: node.data.awaitingDevice,
-              importedTier: node.data.importedTier,
-              importedCopies: node.data.importedCopies,
-              pendingConstruction: node.data.pendingConstruction,
-              blastCoilId: node.data.blastCoilId,
-              installedStructure: node.data.installedStructure,
-              spatialBuild: node.data.spatialBuild,
-              paidDevices: node.data.paidDevices,
-              paidParts: node.data.paidParts,
-              rcTank: node.data.rcTank,
-              netherPortal: node.data.netherPortal,
-              aePatterns: node.data.aePatterns,
-              furnace: node.data.furnace,
-              smeltery: node.data.smeltery && { ...node.data.smeltery, drains: undefined },
-              caster: node.data.caster,
-              dryingRack: node.data.dryingRack,
-              vendingSlots: node.data.vendingSlots,
-              cauldron: node.data.cauldron,
-              energy: node.data.energy,
-              debugTuning: node.data.debugTuning,
-              liquidAirHatch: node.data.liquidAirHatch,
-              debugPower: node.data.debugPower,
-              powerDevice: node.data.powerDevice,
-              nonRecipe: node.data.nonRecipe,
-              nonRecipePaused: node.data.nonRecipePaused,
-              pinnedSettings: node.data.pinnedSettings,
-              powerShutdown: node.data.powerShutdown,
-              boiler: node.data.boiler,
-              boilerFuel: node.data.boilerFuel,
-            },
-          };
-        if (node.type === "vein")
-          return { ...base, data: { title: node.data.title, vein: node.data.vein } };
-        if (node.type === "plant")
-          return { ...base, data: { title: node.data.title, paidDevices: node.data.paidDevices, plant: node.data.plant, breeding: node.data.breeding,
-            cropManager: node.data.cropManager, industrialFarm: node.data.industrialFarm } };
-        if (node.type === "oil")
-          return { ...base, data: { title: node.data.title, oil: node.data.oil } };
-        if (node.type === "water")
-          return { ...base, data: { title: node.data.title, water: node.data.water, paidDevices: node.data.paidDevices } };
-        if (node.type === "factoryLink") return { ...base, data: node.data };
-        if (node.type === "pack")
-          return { ...base, data: { title: node.data.title, pack: node.data.pack } };
-        if (node.type === "trash")
-          return {
-            ...base,
-            data: {
-              title: node.data.title,
-              destroyed: node.data.destroyed,
-              destroyedEu: node.data.destroyedEu,
-              resources: node.data.resources,
-            },
-          };
-        if (node.type === "power")
-          return {
-            ...base,
-            data: { title: node.data.title, tier: node.data.tier, stored: node.data.stored },
-          };
-        if (node.type === "loot")
-          return { ...base, type: "loot", dragHandle: ".card-drag", data: node.data };
-        if (node.type === "chest")
-          return {
-            ...base,
-            data: { title: node.data.title, chestId: node.data.chestId, slots: node.data.slots, paidDevices: node.data.paidDevices },
-          };
-        if (node.type === "assembler")
-          return { ...base, data: { title: node.data.title, assembler: node.data.assembler } };
-        if (node.type === "ae")
-          return { ...base, data: { title: node.data.title, ae: node.data.ae } };
-        if (node.type === "tank")
-          return {
-            ...base,
-            data: {
-              title: node.data.title,
-              resource: node.data.resource,
-              smelteryDrawerKey: node.data.smelteryDrawerKey,
-              count: node.data.count,
-              debugUnlimited: node.data.debugUnlimited,
-              voidOverflow: node.data.voidOverflow,
-              upgrade: node.data.upgrade,
-            },
-          };
-        return {
-          ...base,
-          data: {
-            title: node.data.title,
-            resource: node.data.resource,
-            smelteryDrawerKey: node.data.smelteryDrawerKey,
-            count: node.data.count,
-            debugUnlimited: node.data.debugUnlimited,
-            voidOverflow: node.data.voidOverflow,
-            upgrade: node.data.upgrade,
-          },
-        };
-      }),
-      edges: connectedEdges.map((edge) => ({
-        id: edge.id,
-        type: "resource",
-        source: edge.source,
-        target: edge.target,
-        sourceHandle: edge.sourceHandle,
-        targetHandle: edge.targetHandle,
-        data: edge.data,
-        ...(edge.board ? { board: edge.board } : {}),
-      })),
-    },
+    board,
     inventory: {
       ...(inventory.vendingWallet ? { vendingWallet: inventory.vendingWallet } : {}),
       ...(inventory.lootClaims ? { lootClaims: inventory.lootClaims } : {}),
@@ -243,8 +247,16 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
 }
 export function packWorld(snapshot: WorldSnapshot): PackedWorld {
   const performanceStart = startPerformance();
-  const clean = normalizeSnapshot(snapshot);
+  const clean = normalizeSnapshot(snapshot, false, true);
+  const memo = new WeakMap<object, unknown>();
   const compact = (value: unknown): unknown => {
+    if (!value || typeof value !== "object") return value;
+    if (memo.has(value)) return memo.get(value);
+    const packed = compactObject(value);
+    memo.set(value, packed);
+    return packed;
+  };
+  const compactObject = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(compact);
     if (!object(value)) return value;
     if (
@@ -282,11 +294,14 @@ export function packWorld(snapshot: WorldSnapshot): PackedWorld {
   finishPerformance("save", performanceStart);
   return packed;
 }
+let lastPackedBytes = 0;
+registerPerformanceGauge("最近校验存档紧凑字节数", () => lastPackedBytes);
 export async function worldChecksum(data: PackedWorld) {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(JSON.stringify(data)),
-  );
+  const started = startPerformance();
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  lastPackedBytes = bytes.byteLength;
+  finishPerformance("save", started);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 export async function unpackWorld(data: PackedWorld, request = fetch): Promise<WorldSnapshot> {
