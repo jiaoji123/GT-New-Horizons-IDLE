@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 暮色森林规则研究：本地 TwilightForest-2.7.45.jar javap、TwilightForest.cfg、biome.csv 及现有矿表核对 19 群系、层级、区域结构及成就门槛；新增 docs/暮色森林地图生成与接入方案.md，明确维度存档、矿物、资源、结构和 Boss 的分阶段接入，未改玩法代码或存档，未运行游戏/测试。待确认方案和补齐装饰、实体、战利品数据。提交见本条所在版本。
+
 - 蒸汽轮机设置：MachineCard/EnergyControls 复用普通机器右上角单电压控件（仅本机 DEBUG 切 LV/MV/HV），source-buffers 同步变体ID、中文名、发电模型及缓存等级，保留供汽库存、管线和原支付账本；SourceSettings 移除轮机等级下拉，保留运行数据、加入普通可置顶开关，host-world 兼容联机停机和置顶；旧 settings.tier 仍识别、下次切换归并到 nonRecipe.tier，无存档版本变化。源码与本地变体映射核对、差异检查，未运行游戏/测试/类型检查；待手验三档图片名称、功率、开关及保存重载。提交见本条所在版本。
 
 - 蒸汽加工独立缓存：steam-buffer / SteamBufferBar 管理库存、真实仓室容量、底部及缩略条；MachineCard / automatic / timed / transport-core 统一按实际供汽状态显示、扣汽，水泵保留批次耗汽；wire model/snap、手动容器及联机入口接入独立端点。单方块16,000 L，多方块每已装蒸汽仓64,000 L；普通流体槽不再算供汽仓。codec/persistence 兼容旧库存及可识别旧连线，不提升存档版本，超容保留、无法识别的旧通用流体线需手动重连。源码核对和差异检查，未运行游戏、测试、类型检查；待手验单双方块、AUTO/手选、缺汽恢复、水泵、正常流体混合、旧档及前后台计算。提交见本条所在版本。
