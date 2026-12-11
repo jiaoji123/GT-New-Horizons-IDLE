@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { ChromeMenu } from "../../items/chrome/ChromeMenu";
 import type { IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
+import { lootDungeonForRegion, netherFortressForRegion } from "../world/structures";
+import { meteoriteForRegion, meteoriteRegionBlocks } from "../world/meteorites";
 import { twilightStructureForRegion } from "../world/twilight-structures";
 import { chunkMonsters } from "../combat/combat";
 import { oreFinderMarkers } from "../ore-finder";
@@ -94,15 +96,38 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
     ctx.fillRect(left + chunk.x * step + 3, top + chunk.z * step + 3, 4, 4);
   }
 
-  if (world.dimension === "twilight" && step >= 6) {
-    for(let rz=Math.floor((z0+8)/16);rz<=Math.floor((z1+8)/16);rz++) for(let rx=Math.floor((x0+8)/16);rx<=Math.floor((x1+8)/16);rx++){
-      const structure=twilightStructureForRegion(world,rx,rz);
-      if(!structure)continue;
-      const {x,z}=structure.chunk;
-      if(x<x0||x>=x1||z<z0||z>=z1||!(reveal.row(x>>5,z)&(1<<(x&31))))continue;
-      const px=left+(x+.5)*step,py=top+(z+.5)*step,r=Math.min(5,step*.32);
-      ctx.fillStyle="#f4c36a";ctx.strokeStyle="#392c1d";ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(px,py-r);ctx.lineTo(px+r,py);ctx.lineTo(px,py+r);ctx.lineTo(px-r,py);ctx.closePath();ctx.fill();ctx.stroke();
+  if (step >= 6) {
+    const drawn = new Set<string>();
+    const revealed = (x: number, z: number) => !!(reveal.row(x >> 5, z) & (1 << (x & 31)));
+    const marker = (chunk: Chunk, footprint = 0) => {
+      const { x, z } = chunk;
+      if (x < x0 || x >= x1 || z < z0 || z >= z1 || !validChunk(chunk)) return;
+      let discovered = false;
+      for (let dz = -footprint; dz <= footprint && !discovered; dz++)
+        for (let dx = -footprint; dx <= footprint && !discovered; dx++) discovered = revealed(x + dx, z + dz);
+      const key = chunkKey(chunk);
+      if (!discovered || drawn.has(key)) return;
+      drawn.add(key);
+      const px = left + (x + .5) * step, py = top + (z + .5) * step, r = Math.min(5, step * .32);
+      ctx.fillStyle = "#f4c36a"; ctx.strokeStyle = "#392c1d"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px, py-r); ctx.lineTo(px+r, py); ctx.lineTo(px, py+r);
+      ctx.lineTo(px-r, py); ctx.closePath(); ctx.fill(); ctx.stroke();
+    };
+    const twilight = world.dimension === "twilight", nether = world.dimension === "nether";
+    const offset = twilight ? 8 : 0;
+    for (let rz = Math.floor((z0+offset)/16); rz <= Math.floor((z1+offset)/16); rz++)
+      for (let rx = Math.floor((x0+offset)/16); rx <= Math.floor((x1+offset)/16); rx++) {
+        const structure = twilight ? twilightStructureForRegion(world, rx, rz) :
+          nether ? netherFortressForRegion(world, rx, rz) : lootDungeonForRegion(world, rx, rz);
+        if (structure) marker(structure.chunk, nether ? 1 : 0);
+      }
+    if (!twilight && !nether) {
+      const region = (coordinate: number) => Math.floor(coordinate * 16 / meteoriteRegionBlocks);
+      for (let rz = region(z0); rz <= region(z1); rz++)
+        for (let rx = region(x0); rx <= region(x1); rx++) {
+          const meteorite = meteoriteForRegion(world, rx, rz);
+          if (meteorite) marker(meteorite.chunk);
+        }
     }
   }
   ctx.strokeStyle = "#e9d689";

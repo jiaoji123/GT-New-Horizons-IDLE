@@ -6,7 +6,8 @@ import { chunkKey, equippedGatheringTool, miningTool, randomAt, structureChestKe
 import { structureInstanceCount, structureInstanceKey } from "./resource-multipliers";
 import lootTables from "./meteorite-loot.json";
 
-const regionBlocks = 707;
+export const meteoriteRegionBlocks = 707;
+const regionBlocks = meteoriteRegionBlocks;
 export const meteoriteMiningTier = 3;
 
 export function meteoriteMiningPeriod(tool: ReturnType<typeof miningTool>) {
@@ -40,19 +41,25 @@ export function meteoriteSupplies(stoneCount: number, state: Record<string, numb
   };
 }
 
-export function meteoriteAt(world: Expedition, chunk: Chunk) {
+export function meteoriteForRegion(world: Expedition, regionX: number, regionZ: number) {
   if (world.dimension && world.dimension !== "overworld") return;
   const { seed } = world;
-  const regionX = Math.floor(chunk.x * 16 / regionBlocks);
-  const regionZ = Math.floor(chunk.z * 16 / regionBlocks);
   if (randomAt(seed, regionX, regionZ, 16200) >= 0.3) return;
   const x = regionX * regionBlocks + margin + Math.floor(randomAt(seed, regionX, regionZ, 16201) * candidateWidth);
   const z = regionZ * regionBlocks + margin + Math.floor(randomAt(seed, regionX, regionZ, 16202) * candidateWidth);
-  if (Math.floor(x / 16) !== chunk.x || Math.floor(z / 16) !== chunk.z) return;
+  const chunk = { x: Math.floor(x / 16), z: Math.floor(z / 16) };
   const diameter = 8 + Math.floor(randomAt(seed, regionX, regionZ, 16203) * 9);
   const stoneCount = Math.round(Math.PI * diameter ** 3 / 6) - 1;
   const instances = structureInstanceCount(world, randomAt(seed, chunk.x, chunk.z, 16204));
-  if (instances) return { id: "appliedenergistics2:meteorite", name: "AE2 陨石", x, z, stoneCount, instances };
+  if (instances) return { id: "appliedenergistics2:meteorite", name: "AE2 陨石", x, z, stoneCount, instances, chunk };
+}
+
+export function meteoriteAt(world: Expedition, chunk: Chunk) {
+  const meteorite = meteoriteForRegion(world, Math.floor(chunk.x * 16 / regionBlocks), Math.floor(chunk.z * 16 / regionBlocks));
+  if (meteorite && meteorite.chunk.x === chunk.x && meteorite.chunk.z === chunk.z) {
+    const { chunk: _center, ...info } = meteorite;
+    return info;
+  }
 }
 
 function weighted<T>(entries: readonly T[], weight: (entry: T) => number, random: () => number): T {

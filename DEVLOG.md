@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 全维度结构菱形：structures/meteorites 提取共享区域候选，保持原区块查询输出和生成参数；ExpeditionMap 按可见区域遍历而非全部区块，主世界小游戏地牢、陨石、下界要塞及暮色共用金色菱形，已揭开才显示、要塞覆盖区任一格揭开即发现，重叠合一。地图点亮不解锁结构，无存档变更。源码及差异检查，未运行游戏/测试/类型检查；待手验缩放、三维度切换、地图点亮及结构搜索。提交见本条所在版本。
+
 - 暮色森林阶段1–4：world/ExplorationButton、inventory、mining-transaction 扩展第三维度归档及 Worker；nether-portal/NetherPortalCard、Board、persistence、host-world 复用搭建，激活水晶及材料、桶返还、永久解锁；twilight-biomes/ores/gathering/structures 接入19群系、18主矿18散矿、采集及主要结构，地图/搜索与 animals/combat 复用普通战斗、狩猎和事件。源数据核对 JAR、配置、biome.csv、矿表；区块地形与投点数量为放置版近似，Boss/宝箱/进度保护及精确装饰/实体校准待后续。存档新增可选字段，不改版本；旧档不需迁移。源码和数据核对、差异检查，未运行游戏/测试/类型检查。待手验传送门、三维度来回、采集、矿机后台、结构搜索及重启。提交见本条所在版本。
 
 - 暮色森林规则研究：本地 TwilightForest-2.7.45.jar javap、TwilightForest.cfg、biome.csv 及现有矿表核对 19 群系、层级、区域结构及成就门槛；新增 docs/暮色森林地图生成与接入方案.md，明确维度存档、矿物、资源、结构和 Boss 的分阶段接入，未改玩法代码或存档，未运行游戏/测试。待确认方案和补齐装饰、实体、战利品数据。提交见本条所在版本。
