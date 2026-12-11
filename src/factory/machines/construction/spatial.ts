@@ -6,7 +6,9 @@ import type { Inventory } from "../../../inventory/model";
 import { EBF_ITEM } from "../../energy/model";
 import { putInto } from "../../containers/chests/chest-transfer";
 import { activateImportedStack } from "../imported-stack";
-import { constructionParts, replaceConstructionPart } from "./construction";
+import { constructionParts, quantityParts, hasSteamStructureTier, steamStructureTier, steamStructureChoices, replaceConstructionPart } from "./construction";
+import sourceShapes from "./spatial-rule-data.json";
+import { countRoles, satisfiesCounts, type CountConstraint } from "./structure-constraints";
 import nanoShapes from "./nano-forge-shapes.json";
 import { orderUses } from "../../../ae/crafting/assembler";
 
@@ -32,11 +34,17 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM || id === DISTILLATION_TOWER || id === NANO_FORGE;
-export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" | "tower-base" | "tower-output" | "nano-port" | "nano-t4-port" };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[] };
+const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
+export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
+export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
+export function spatialStructureLevels(id?:string){return id===MACERATION_ARRAY?[1,2]:[];}
+const sourceVariantId=(id:string|undefined,state?:SpatialBuild)=>state?.structureTier&&state.structureTier>1?`${id}#${state.structureTier}`:id??"";
+export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM || id === DISTILLATION_TOWER || id === NANO_FORGE || !!sourceDefinitions[id??""];
+export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" | "tower-base" | "tower-output" | "nano-port" | "nano-t4-port" | `source:${string}` };
 export type SpatialVector = [number, number, number];
 export type SpatialPose = { offset: SpatialVector; turns: SpatialVector };
-export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number>; pose?: SpatialPose; brickLayout?: 2; height?: number; nanoTier?: number; nanoCatalyst?: boolean; lava?: string[] };
+export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number>; pose?: SpatialPose; brickLayout?: 2; height?: number; nanoTier?: number; steamTier?: number; structureTier?: number; tierUpgradePaid?: boolean; nanoCatalyst?: boolean; lava?: string[] };
 export type SpatialAction =
   | { kind: "place"; key: string; itemId: string }
   | { kind: "fill"; choices: Record<string, string>; part?: number }
@@ -44,6 +52,8 @@ export type SpatialAction =
   | { kind: "upgrade-shared-coils"; itemId: string }
   | { kind: "cavity"; key: string; fill: boolean }
   | { kind: "nano-tier"; tier: number }
+  | { kind: "steam-tier"; tier: number }
+  | { kind: "structure-tier"; tier: number }
   | { kind: "height"; height: number }
   | { kind: "pose"; pose: SpatialPose }
   | { kind: "swap-sites"; first: string; second: string };
@@ -108,9 +118,21 @@ export const nanoCatalyst = (state: SpatialBuild) => nanoCatalysts[(state.nanoTi
 const brickLavaSites = ["1,1,1", "1,2,1"];
 const validNanoTier = (tier: number) => Number.isInteger(tier) && tier >= 1 && tier <= nanoSizes.length;
 const validTowerHeight = (height: number) => Number.isInteger(height) && height >= 3 && height <= 12;
+const sourceTemplates = Object.fromEntries(Object.entries(sourceDefinitions).map(([id, def])=> {
+  const cells=def.layers.flatMap((layer,y)=>layer.flatMap((row,z)=>Array.from(row,(marker,x):StructureCell=>({x,y,z,key:[x,y,z].join(","),
+    part:marker==="~"?-1:marker==="-"?-2:marker===" "?-3:def.fixed[marker]??def.shellByMarker?.[marker]??0,
+    ...(def.zones[marker]?{zone:`source:${id}:${marker}` as const}:{})})))).filter(cell=>cell.part!==-3);
+  for(const role of def.default){
+    const cell=cells.find(entry=>entry.zone && entry.part===(def.shellByMarker?.[entry.zone.slice(-1)]??0) && def.zones[entry.zone.slice(-1)]?.includes(role));
+    if(cell)cell.part=role;
+  }
+  const controller=cells.find(cell=>cell.part===-1);
+  // The existing pose transform rotates around [1,0,0]; normalize to the controller.
+  return [id,controller?cells.map(cell=>{const x=cell.x-controller.x+1,y=cell.y-controller.y,z=cell.z-controller.z;return {...cell,x,y,z,key:[x,y,z].join(",")};}):cells];
+}));
 const template = (id?: string, state?: SpatialBuild) => id === DISTILLATION_TOWER
   ? towerSizes[(state?.height ?? 3) - 3] ?? [] : id === NANO_FORGE
-    ? nanoSizes[(state?.nanoTier ?? 1) - 1] ?? [] : templates[id ?? ""] ?? [];
+    ? nanoSizes[(state?.nanoTier ?? 1) - 1] ?? [] : templates[id ?? ""] ?? sourceTemplates[sourceVariantId(id,state)] ?? [];
 const geometry = (id?: string, state?: SpatialBuild) => template(id, state).filter(({ part }) => part !== -2);
 const own = (object: object, key: string) => Object.hasOwn(object, key);
 export function structureCells(id?: string, state?: SpatialBuild) {
@@ -119,6 +141,7 @@ export function structureCells(id?: string, state?: SpatialBuild) {
 }
 
 function roleOptions(cell: StructureCell) {
+  if(cell.zone?.startsWith("source:")){const zone=cell.zone.slice(7), split=zone.lastIndexOf(":");return sourceDefinitions[zone.slice(0,split)]?.zones[zone.slice(split+1)]??[];}
   switch (cell.zone) {
     case "nano-t4-port": return [15, 2, 4, 5, 6];
     case "nano-port": return [1, 2, 3, 4, 5, 6];
@@ -130,32 +153,37 @@ function roleOptions(cell: StructureCell) {
   }
 }
 const allowsRole = (cell: StructureCell, part: number) => cell.part !== -1 && roleOptions(cell).includes(part);
-function towerMinimums(layout: StructureCell[]) {
-  const height = 1 + Math.max(...layout.map(({ y }) => y));
-  return layout.filter(({ part }) => part === 0).length >= 7 * height - 5 &&
-    layout.some(({ part }) => part === 1) && layout.some(({ part }) => part === 5) &&
-    layout.filter(({ part }) => part === 4).length === 1 &&
-    Array.from({ length: height - 1 }, (_, i) => i + 1).every((level) =>
-      layout.some(({ y, part }) => y === level && part === 3));
+function spatialConstraints(id:string|undefined,layout:StructureCell[]):CountConstraint[] {
+  const variant=layout.find(cell=>cell.zone?.startsWith("source:"));
+  const def=sourceDefinitions[variant?layoutMachine(variant):id??""];
+  if(def) return def.constraints.map(([roles,min,max])=>({roles,range:[min,max]}));
+  if(id===DISTILLATION_TOWER){
+    const height=1+Math.max(...layout.map(cell=>cell.y));
+    return [{roles:[0],range:[7*height-5]},{roles:[1],range:[1]},{roles:[5],range:[1]},{roles:[4],range:[1,1]}];
+  }
+  if(id===NANO_FORGE){const tier4=layout.some(cell=>cell.zone==="nano-t4-port");
+    return [{roles:[tier4?15:3],range:tier4?[2780]:[1,1]},{roles:[2],range:[1]},{roles:[4],range:[1]},{roles:[5,6],range:[1]}];
+  }
+  if(id===EBF_ITEM) return [{roles:[1],range:[16,16]},{roles:[7],range:[1]},{roles:[2,4],range:[1]},{roles:[3,5],range:[1]},{roles:[6],range:[1,1]},{roles:[8],range:[1,1]}];
+  if(id===BRICKED_FURNACE) return [{roles:[0],range:[32,32]}];
+  return [];
 }
-function nanoMinimums(layout: StructureCell[]) {
-  const tier4 = layout.some(({ zone }) => zone === "nano-t4-port");
-  const casingOrMaintenance = tier4 ? layout.filter(({ part }) => part === 15).length >= 2780
-    : layout.filter(({ part }) => part === 3).length === 1;
-  return casingOrMaintenance && layout.some(({ part }) => part === 2) &&
-    layout.some(({ part }) => part === 4) && layout.some(({ part }) => part === 5 || part === 6);
+function validSpatialLayout(id:string|undefined, layout:StructureCell[]) {
+  if(!satisfiesCounts(countRoles(layout.map(cell=>cell.part)),spatialConstraints(id,layout))) return false;
+  if(id===DISTILLATION_TOWER){const height=1+Math.max(...layout.map(cell=>cell.y));
+    return Array.from({length:height-1},(_,i)=>i+1).every(y=>layout.some(cell=>cell.y===y&&cell.part===3));
+  }
+  return true;
 }
-// GT5U checkMachine requires energy, maintenance and any input/output.
-const meetsMinimums = (layout: StructureCell[]) =>
-  layout.some(({ part }) => part === 7) &&
-  layout.some(({ part }) => part === 2 || part === 4) &&
-  layout.some(({ part }) => part === 3 || part === 5) &&
-  layout.filter(({ part }) => part === 6).length === 1;
+function layoutMachine(cell:StructureCell){
+  if(cell.zone?.startsWith("source:")) return cell.zone.slice(7,cell.zone.lastIndexOf(":"));
+  return cell.zone?.startsWith("nano")?NANO_FORGE:cell.zone?.startsWith("tower")?DISTILLATION_TOWER:EBF_ITEM;
+}
 
 export function replaceableRoles(layout: StructureCell[], cell: StructureCell) {
   if (!cell.zone) return [];
   if (cell.part < 0) return [];
-  const valid = cell.zone.startsWith("nano") ? nanoMinimums : cell.zone.startsWith("tower") ? towerMinimums : meetsMinimums;
+  const valid = (next:StructureCell[])=>validSpatialLayout(layoutMachine(cell),next);
   return roleOptions(cell).filter((part) => part !== cell.part &&
     valid(layout.map((entry) => entry.key === cell.key ? { ...entry, part } : entry)));
 }
@@ -165,6 +193,8 @@ export function replaceableRoles(layout: StructureCell[], cell: StructureCell) {
 export function spatialQuantityControls(itemId: string | undefined, layout: StructureCell[],
   shared: Readonly<Record<string,string>>, preferred?: StructureCell) {
   const tower = itemId === DISTILLATION_TOWER, nano = itemId === NANO_FORGE;
+  const sourceVariant=layout.find(cell=>cell.zone?.startsWith("source:"));
+  const sourceDef=sourceDefinitions[sourceVariant?layoutMachine(sourceVariant):itemId??""];
   const candidates = new Map<string,StructureCell>(), eligibility = new Map<string,number[]>();
   const roleKey = (entry: StructureCell) => `${entry.zone}:${entry.part}:${tower ? entry.y : 0}`;
   const unshared = (entry: StructureCell) => !Object.hasOwn(shared,entry.key);
@@ -180,8 +210,9 @@ export function spatialQuantityControls(itemId: string | undefined, layout: Stru
     if (!roles) { roles = replaceableRoles(layout,entry); eligibility.set(key,roles); }
     return roles;
   };
-  const casingRole = (entry: StructureCell) => entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : 0;
-  const adjustable = (role: number) => nano ? role >= 2 && role <= 6 && role !== 3 : tower ? role >= 1 && role !== 4 :
+  const casingRole = (entry: StructureCell) => entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : entry.zone?.startsWith("source:") ? sourceDef?.shellByMarker?.[entry.zone.slice(-1)]??0 : 0;
+  const adjustable = (role: number) => sourceDef ? role>0 && !Object.values(sourceDef.shellByMarker??{}).includes(role) && Object.values(sourceDef.zones).some(roles=>roles.includes(role)) &&
+    constructionParts(itemId)?.[role]?.id!=="gregtech:gt.blockmachines@90" && !spatialConstraints(itemId,layout).some(c=>c.roles.length===1&&c.roles[0]===role&&c.range[0]===c.range[1]) : nano ? role >= 2 && role <= 6 && role !== 3 : tower ? role >= 1 && role !== 4 :
     itemId === EBF_ITEM && role >= 2 && role <= 7 && role !== 6;
   const targetFor = (role: number, add: boolean) => {
     const fits = (entry: StructureCell) => {
@@ -204,7 +235,18 @@ export function spatialSnapshot(node: MachineNode): SpatialBuild {
   const hasItemInput = node.data.machineItemId === NANO_FORGE && Object.keys(paid).some((key) =>
     [parts[5]?.id, ...(parts[5]?.options ?? []).map(({ id }) => id)].includes(key));
   const convertible = hasItemInput ? layout.find(({ zone, part }) => zone === "nano-port" && part === 1) : undefined;
-  const roles = convertible ? { [convertible.key]: 5 } : undefined;
+  let roles = convertible ? { [convertible.key]: 5 } : undefined;
+  if(sourceDefinitions[node.data.machineItemId??""] && node.data.constructionQuantities){
+    const requirements=quantityParts(node.data.machineItemId,1,undefined,node.data.constructionQuantities)??[];
+    const assigned=layout.map(cell=>({...cell}));
+    for(const cell of assigned)if(cell.zone?.startsWith("source:"))cell.part=sourceDefinitions[node.data.machineItemId??""].shellByMarker?.[cell.zone.slice(-1)]??0;
+    for(let role=1;role<requirements.length;role++){
+      let remaining=requirements[role].count-assigned.filter(cell=>cell.part===role).length;
+      for(const cell of assigned)if(remaining>0&&cell.zone?.startsWith("source:")&&cell.part===(sourceDefinitions[node.data.machineItemId??""].shellByMarker?.[cell.zone.slice(-1)]??0)&&roleOptions(cell).includes(role)){cell.part=role;remaining--;}
+    }
+    if(validSpatialLayout(node.data.machineItemId,assigned)&&requirements.every((part,index)=>assigned.filter(cell=>cell.part===index).length===part.count))
+      roles=Object.fromEntries(assigned.filter((cell,index)=>cell.part!==layout[index].part).map(cell=>[cell.key,cell.part]));
+  }
   for (const cell of structureCells(node.data.machineItemId, { cells, roles })) {
     const part = parts[cell.part];
     if (!part) continue;
@@ -214,7 +256,7 @@ export function spatialSnapshot(node: MachineNode): SpatialBuild {
       paid[id]--;
     }
   }
-  return { cells, roles, ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 as const } : {}) };
+  return { cells, roles, ...(hasSteamStructureTier(node.data.machineItemId)?{steamTier:steamStructureTier(node.data.machineItemId,node.data.pendingConstruction,node.data.installedStructure)??1}:{}), ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 as const } : {}) };
 }
 
 export function migrateBrickSpatialLayout(node: MachineNode): MachineNode {
@@ -234,11 +276,14 @@ export function migrateBrickSpatialLayout(node: MachineNode): MachineNode {
 
 export function validSpatialBuild(state: unknown, id?: string) {
   if (!state || typeof state !== "object" || Array.isArray(state) || !supportsSpatialBuild(id)) return false;
-  const { cells, roles, group, column, pose, brickLayout, height, nanoTier, nanoCatalyst: catalyst, lava } = state as SpatialBuild;
+  const { cells, roles, group, column, pose, brickLayout, height, nanoTier, steamTier, structureTier, tierUpgradePaid, nanoCatalyst: catalyst, lava } = state as SpatialBuild;
   if (!cells || typeof cells !== "object" || Array.isArray(cells)) return false;
   if (lava !== undefined && (id !== BRICKED_FURNACE || !Array.isArray(lava) || lava.length > brickLavaSites.length ||
     new Set(lava).size !== lava.length || lava.some((key) => !brickLavaSites.includes(key)))) return false;
   if (catalyst !== undefined && (id !== NANO_FORGE || catalyst !== true)) return false;
+  if(structureTier!==undefined&&!spatialStructureLevels(id).includes(structureTier))return false;
+  if(tierUpgradePaid!==undefined&&(id!==MACERATION_ARRAY||structureTier!==2||tierUpgradePaid!==true))return false;
+  if(steamTier!==undefined && (!hasSteamStructureTier(id)||![1,2].includes(steamTier)))return false;
   if (nanoTier !== undefined && (id !== NANO_FORGE || !validNanoTier(nanoTier))) return false;
   if (height !== undefined && (id !== DISTILLATION_TOWER || !validTowerHeight(height))) return false;
   if (brickLayout !== undefined && (id !== BRICKED_FURNACE || brickLayout !== 2)) return false;
@@ -246,7 +291,7 @@ export function validSpatialBuild(state: unknown, id?: string) {
   if (pose !== undefined && (!group || column !== undefined || !validPose(pose))) return false;
   if (pose === undefined && (group ? id !== BRICKED_FURNACE || !Number.isInteger(column) ||
     Math.abs(column!) > SHARING_SPAN || column! % 2 !== 0 : column !== undefined)) return false;
-  if (roles !== undefined && (id !== EBF_ITEM && id !== DISTILLATION_TOWER && id !== NANO_FORGE || !roles || typeof roles !== "object" || Array.isArray(roles))) return false;
+  if (roles !== undefined && (!supportsSpatialBuild(id) || id === BRICKED_FURNACE || !roles || typeof roles !== "object" || Array.isArray(roles))) return false;
   const base = geometry(id, state as SpatialBuild);
   if (roles && Object.entries(roles).some(([key, part]) => {
     const cell = base.find((entry) => entry.key === key);
@@ -254,15 +299,14 @@ export function validSpatialBuild(state: unknown, id?: string) {
   })) return false;
   const layout = structureCells(id, state as SpatialBuild);
   const parts = constructionParts(id) ?? [];
-  if (id === NANO_FORGE && !nanoMinimums(layout)) return false;
-  if (id === DISTILLATION_TOWER && !towerMinimums(layout)) return false;
-  if (id === EBF_ITEM && !meetsMinimums(layout)) return false;
+  if (!validSpatialLayout(id,layout)) return false;
+  const tierItems:Record<string,string>=hasSteamStructureTier(id)?steamStructureChoices(id,steamTier??1):{};
   const installed = new Map<number, string>();
   const positions = new Map(layout.map(({ key, part }) => [key, part]));
   return Object.entries(cells).every(([key, item]) => {
     const index = positions.get(key);
     const part = index === undefined ? undefined : parts[index];
-    if (!part || (part.id !== item && !part.options?.some((option) => option.id === item))) return false;
+    if (!part || (part.id !== item && !part.options?.some((option) => option.id === item)) || tierItems[part.id] && tierItems[part.id]!==item) return false;
     const previous = installed.get(index!);
     installed.set(index!, item);
     return previous === undefined || previous === item;
@@ -274,6 +318,7 @@ export function validSpatialProgress(state: SpatialBuild, progress: unknown, id?
   for (const item of Object.values(state.cells)) counts[item] = (counts[item] ?? 0) + 1;
   const installed = Object.keys(state.cells).length;
   if (state.nanoCatalyst && progress !== undefined) return false;
+  if(id===MACERATION_ARRAY && state.structureTier===2 && (progress===undefined)!==!!state.tierUpgradePaid)return false;
   if (progress === undefined) return installed === geometry(id, state).length - 1;
   if (installed >= geometry(id, state).length - 1) return false;
   if (progress === true) return installed === 0;
@@ -342,7 +387,7 @@ const sharedRoles: Record<string, readonly number[]> = {
   [NANO_FORGE]: [0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
 };
 const shareable = (id: string | undefined, cell: StructureCell, item?: string) =>
-  !!(sharedRoles[id ?? ""]?.includes(cell.part) || (item && hatchKind(item)));
+  !!((sharedRoles[id ?? ""] ?? [...(sourceDefinitions[id??""]?.shareable??[]),...(sourceDefinitions[`${id}#2`]?.shareable??[])]).includes(cell.part) || (item && hatchKind(item)));
 const blockKey = (node: StructureMachine, state: SpatialBuild, cell: StructureCell, item: string) =>
   JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), item]);
 
@@ -374,6 +419,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
   if (!neighbors.length) return { shared, blocked, cavityConflict, hatchCandidates };
   const layout = ruleCells(node.data.machineItemId, state);
   const parts = constructionParts(node.data.machineItemId) ?? [];
+  const tierItems:Record<string,string>=hasSteamStructureTier(node.data.machineItemId)?steamStructureChoices(node.data.machineItemId,state.steamTier??1):{};
   const installedCoil = node.data.machineItemId === EBF_ITEM ? layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean) : undefined;
   const occupied = new Map<string, Array<{ cell: StructureCell; item?: string; owner: string; lava: boolean; acceptsLava: boolean; shareable: boolean }>>();
   for (const peer of neighbors) {
@@ -401,7 +447,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
     }
     const part = parts[cell.part];
     const item = claims[0].item;
-    const matchesBlock = !!part && !!item && (part.id === item || part.options?.some((option) => option.id === item)) &&
+    const matchesBlock = !!part && !!item && (!tierItems[part.id]||tierItems[part.id]===item) && (part.id === item || part.options?.some((option) => option.id === item)) &&
       (!state.cells[cell.key] || state.cells[cell.key] === item) &&
       claims.every((claim) => claim.cell.part >= 0 && claim.item === item);
     if (matchesBlock && item) {
@@ -430,7 +476,7 @@ export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | u
     !supportsSpatialBuild(peer.data.machineItemId) || !sameBoard(node, peer) || peer.data.pendingConstruction ||
     peer.data.awaitingDevice || peer.data.sharedRecipes || (peer.data.aePatterns?.copies ?? 1) !== 1) return;
   const target = spatialSnapshot(peer);
-  if (!validSpatialProgress(target, undefined, peer.data.machineItemId)) return;
+  if (!validSpatialBuild(target,peer.data.machineItemId) || !validSpatialProgress(target, undefined, peer.data.machineItemId)) return;
   const group = target.group ?? peer.id;
   const attached = { ...peer, data: { ...peer.data, spatialBuild: target.group ? target :
     { ...target, group, pose: spatialPose(target) } } };
@@ -449,6 +495,8 @@ export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | u
     if (!validPose(pose)) continue;
     const state: SpatialBuild = { cells: {}, group, pose,
       ...(node.data.machineItemId === NANO_FORGE ? { nanoTier: target.nanoTier ?? 1 } : {}),
+      ...(spatialStructureLevels(node.data.machineItemId).length?{structureTier:peer.data.machineItemId===node.data.machineItemId?target.structureTier??1:1}:{}),
+      ...(hasSteamStructureTier(node.data.machineItemId)?{steamTier:target.steamTier??1}:{}),
       ...(node.data.machineItemId === DISTILLATION_TOWER ? { height: target.height ?? 3 } : {}),
       ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 } : {}) };
     const next = setConstruction(node, state, false);
@@ -468,7 +516,7 @@ function setConstruction(node: StructureMachine, state: SpatialBuild, completed:
     installedStructure[parts[cell.part].id] = item;
   }
   return { ...node, data: activateImportedStack({
-    ...node.data, spatialBuild: state, paidParts,
+    ...node.data, constructionQuantities: undefined, spatialBuild: state, paidParts,
     pendingConstruction: completed ? undefined : Object.keys(paidParts).length ? paidParts : true,
     installedStructure: completed ? installedStructure : undefined,
     blastCoilId: completed && node.data.machineItemId === EBF_ITEM ? installedStructure[parts[1].id] : undefined,
@@ -477,6 +525,13 @@ function setConstruction(node: StructureMachine, state: SpatialBuild, completed:
 
 function finishSpatialFill(node: StructureMachine, state: SpatialBuild, bag: Inventory, size: number, debug = false) {
   const completed = Object.keys(state.cells).length === size;
+  if(completed && node.data.machineItemId===MACERATION_ARRAY && state.structureTier===2){
+    if(debug)return {nodes:[setConstruction(node,{...state,tierUpgradePaid:true},true)],inventory:bag};
+    const slots=bag.slots.slice(), index=slots.findIndex(stack=>stack?.resource.id===MACERATION_UPGRADE), chip=slots[index];
+    if(!chip)return "背包缺少粉碎升级芯片，无法完成 T2 结构";
+    slots[index]=chip.count===1?null:{...chip,count:chip.count-1};
+    return {nodes:[setConstruction(node,{...state,tierUpgradePaid:true},true)],inventory:{...bag,slots}};
+  }
   if (!completed || node.data.machineItemId !== NANO_FORGE)
     return { nodes: [setConstruction(node, state, completed)], inventory: bag };
   if (debug) return { nodes: [setConstruction(node, { ...state, nanoCatalyst: true }, true)], inventory: bag };
@@ -535,6 +590,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
   if (!supportsSpatialBuild(itemId) || node.data.awaitingDevice || (node.data.importedCopies ?? node.data.aePatterns?.copies ?? 1) !== 1 ||
     node.data.sharedRecipes || !action || typeof action !== "object") return "该机器无法使用三维搭建";
   const current = spatialSnapshot(node);
+  if(!validSpatialBuild(current,itemId) || (sourceDefinitions[itemId??""] && !validSpatialProgress(current,node.data.pendingConstruction,itemId))) return "已有材料配置无法匹配该结构，请保留原卡片或重新搭建";
   const state: SpatialBuild = { ...current, cells: { ...current.cells } };
   if (action.kind === "upgrade-shared-coils") return upgradeSharedCoils(node, all, bag, action.itemId);
   if (action.kind === "cavity") {
@@ -559,6 +615,14 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
       ...bag, slots: stored.slots, held: { ...hand, count: hand.count - 1 },
     } };
   }
+  if(action.kind==="structure-tier"){
+    if(!spatialStructureLevels(itemId).includes(action.tier)||!node.data.pendingConstruction||Object.keys(state.cells).length)return "只能在提交前调整结构等级";
+    return {nodes:[setConstruction(node,{...state,structureTier:action.tier,roles:undefined},false)],inventory:bag};
+  }
+  if(action.kind==="steam-tier"){
+    if(!hasSteamStructureTier(itemId)||!node.data.pendingConstruction||Object.keys(state.cells).length||![1,2].includes(action.tier))return "只能在提交前调整蒸汽结构等级";
+    return {nodes:[setConstruction(node,{...state,steamTier:action.tier},false)],inventory:bag};
+  }
   if (action.kind === "nano-tier") {
     if (itemId !== NANO_FORGE || !node.data.pendingConstruction || Object.keys(state.cells).length ||
         !validNanoTier(action.tier)) return "只能在提交前调整纳米锻炉等级";
@@ -579,6 +643,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
   if (!allowsSpatialOrientation(itemId, spatialPose(state).turns)) return "请先调整为允许的控制器朝向";
   const layout = structureCells(itemId, state);
   const parts = constructionParts(itemId)!;
+  const tierItems:Record<string,string>=hasSteamStructureTier(itemId)?steamStructureChoices(itemId,state.steamTier??1):{};
   const requestedCoil = action.kind === "fill" ? action.choices?.[parts[1]?.id] :
     action.kind === "place" && layout.some((cell) => cell.key === action.key && cell.part === 1) ? action.itemId : undefined;
   const overlap = spatialOverlap(node, state, all, requestedCoil);
@@ -595,8 +660,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     if (!first?.zone || !second?.zone || first.key === second.key || isShared(first) || isShared(second) ||
       !allowsRole(first, second.part) || !allowsRole(second, first.part)) return "这两个位置无法交换";
     state.roles = { ...state.roles, [first.key]: second.part, [second.key]: first.part };
-    const valid = itemId === NANO_FORGE ? nanoMinimums : itemId === DISTILLATION_TOWER ? towerMinimums : meetsMinimums;
-    if (!valid(structureCells(itemId, state))) return "交换后无法满足最低仓室数量";
+    if (!validSpatialLayout(itemId,structureCells(itemId, state))) return "交换后无法满足最低仓室数量";
     const a = state.cells[first.key], b = state.cells[second.key];
     if (b) state.cells[first.key] = b; else delete state.cells[first.key];
     if (a) state.cells[second.key] = a; else delete state.cells[second.key];
@@ -606,7 +670,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     const cell = layout.find((entry) => entry.key === action.key);
     if (!cell || isShared(cell) || !replaceableRoles(layout, cell).includes(action.part)) return "该位置无法更换，或原部件已达最低数量";
     const part = parts[action.part];
-    if (action.itemId !== part.id && !part.options?.some(({ id }) => id === action.itemId)) return "不支持该部件型号";
+    if (tierItems[part.id]&&tierItems[part.id]!==action.itemId || action.itemId !== part.id && !part.options?.some(({ id }) => id === action.itemId)) return "不支持该部件型号";
     if (layout.some((entry) => entry.part === action.part && state.cells[entry.key] && state.cells[entry.key] !== action.itemId))
       return "同类部件须使用相同型号";
     let slots = bag.slots;
@@ -639,8 +703,8 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
       ? action.key !== cell.key : action.part !== undefined && action.part !== cell.part)) continue;
     const part = parts[cell.part];
     const installed = installedByRole.get(cell.part);
-    const selected = action.kind === "place" ? action.itemId : installed ?? action.choices[part.id] ?? part.id;
-    if (typeof selected !== "string" || (part.id !== selected && !part.options?.some((option) => option.id === selected)) ||
+    const selected = action.kind === "place" ? action.itemId : installed ?? tierItems[part.id] ?? action.choices[part.id] ?? part.id;
+    if (typeof selected !== "string" || tierItems[part.id]&&tierItems[part.id]!==selected || (part.id !== selected && !part.options?.some((option) => option.id === selected)) ||
       installed && installed !== selected) continue;
     if (debug && action.kind === "fill") {
       state.cells[cell.key] = selected;

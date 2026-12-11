@@ -200,14 +200,19 @@
     "name": "工业研磨阵列",
     "source": "MTEIndustrialMacerator",
     "parts": [
-      ["gregtech:gt.blockcasings4@2", "稳定钛机械方块", 44]
+      ["gregtech:gt.blockcasings4@2", "稳定钛机械方块", 44],
+      ["miscutils:miscutils.blockcasings@7", "研磨机械方块", 0],
+      ["gregtech:gt.blockframes@372", "高速钢-G框架", 0],
+      ["gregtech:gt.blockcasings2@3", "钢齿轮箱机械方块", 0],
+      ["glass", "硼硅玻璃", 0],
+      ["gregtech:gt.blockcasings3@10", "格栅机械方块", 0]
     ],
     "ports": [
       "inputBus",
       "outputBus",
       "muffler"
     ],
-    "note": "使用 T1 结构，T2 框架和升级芯片未接入。"
+    "note": "T1 与 T2 使用原版两套结构；T2 成型消耗粉碎升级芯片。"
   },
   "gregtech:gt.blockmachines@15540": {
     "name": "工业切割厂",
@@ -595,7 +600,7 @@
     "name": "蒸汽洗矿机",
     "source": "MTESteamWasher",
     "parts": [
-      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 55],
+      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 59],
       ["glass", "硼硅玻璃", 24],
       ["gregtech:gt.blockcasings2@12", "青铜管道方块", 12],
       ["gregtech:gt.blockcasings2@2", "青铜齿轮箱方块", 8]
@@ -607,7 +612,7 @@
     "name": "蒸汽锻造锤",
     "source": "MTESteamForgeHammer",
     "parts": [
-      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 35],
+      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 39],
       ["gregtech:gt.blockcasings2@12", "青铜管道方块", 2],
       ["minecraft:iron_block", "铁块", 2]
     ],
@@ -618,7 +623,7 @@
     "name": "蒸汽搅拌机",
     "source": "MTESteamMixer",
     "parts": [
-      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 25],
+      ["gregtech:gt.blockcasings@10", "青铜镀层砖", 35],
       ["gregtech:gt.blockframes@300", "青铜框架", 4],
       ["gregtech:gt.blockcasings2@2", "青铜齿轮箱方块", 2],
       ["gregtech:gt.blockcasings2@12", "青铜管道方块", 1]

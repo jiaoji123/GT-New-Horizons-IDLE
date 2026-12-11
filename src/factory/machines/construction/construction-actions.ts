@@ -10,15 +10,23 @@ import { orderUses } from "../../../ae/crafting/assembler";
 import { isBlastCoil } from "../../energy/blast-heat";
 import { energyHatchTier, productionEnergy } from "../../energy/production-power";
 import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
-import { constructionParts, quantityParts, validQuantities, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
+import { constructionParts, quantityParts, validQuantities, hasSteamStructureTier, steamStructureTier, steamStructureChoices, steamTierPart, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
 import { addMachinePayment } from "../machine-payments";
-import { sharedInstalledPart, structureCells } from "./spatial";
+import { applySpatialAction, supportsSpatialBuild, sharedInstalledPart, structureCells } from "./spatial";
 import type { MachineNode } from "../MachineCard";
 
 export function buildMachine(node: MachineNode, inventory: Inventory, choices: Record<string, string>, debug = false) {
   if (node.data.netherPortal) return buildNetherPortal(node, inventory);
   if (node.data.spatialBuild) return "请在三维搭建窗口提交结构";
   const progress = node.data.pendingConstruction;
+  // A direct checklist/LAN submission must not bypass positional and structural rules.
+  if(progress && supportsSpatialBuild(node.data.machineItemId) && (node.data.importedCopies??1)===1){
+    const result=applySpatialAction(node,[],inventory,{kind:"fill",choices},debug);
+    if(typeof result==="string") return result;
+    const built=result.nodes.find(entry=>entry.id===node.id);
+    if(!built || built.type!=="machine") return "未能提交结构";
+    return {node:built,inventory:result.inventory,complete:!built.data.pendingConstruction};
+  }
   const info = node.data.nonRecipe;
   const firebox = info && railcraftFirebox(node.data.machineItemId);
   const layout = firebox && railcraftLayout(progress === true
@@ -36,6 +44,12 @@ export function buildMachine(node: MachineNode, inventory: Inventory, choices: R
   const requirements = quantityParts(node.data.machineItemId, node.data.importedCopies,
     smeltery ? smelteryChoices(smeltery.layout) : settings, quantities);
   if (!progress || !requirements) return "这张卡片无法提交搭建";
+  if(hasSteamStructureTier(node.data.machineItemId)) {
+    const installedTier=steamStructureTier(node.data.machineItemId,progress);
+    const requestedTier=choices.structureTier===undefined?1:Number(choices.structureTier);
+    if(installedTier===0 || ![1,2].includes(requestedTier)) return "蒸汽结构材料等级不一致";
+    choices={...choices,...steamStructureChoices(node.data.machineItemId,installedTier??requestedTier)};
+  }
   const selected = requirements.map((part) => resolveConstructionPart(part, progress,
     Object.hasOwn(choices, part.id) ? choices[part.id] : undefined));
   const next = debug
@@ -76,6 +90,7 @@ export function debugSubmitBlueprint(node: MachineNode, inventory: Inventory): B
 
 export function swapMachinePart(node: MachineNode, inventory: Inventory, world: readonly BoardNode[],
   key: string, replacementId: string, old: IndexedResource) {
+  if(steamTierPart(node.data.machineItemId,key)) return "蒸汽结构等级需整套统一，不能单独更换该部件";
   const parts = quantityParts(node.data.machineItemId, node.data.aePatterns?.copies, undefined,node.data.constructionQuantities);
   const index = parts?.findIndex((entry) => entry.id === key) ?? -1;
   const currentPart = parts?.[index];

@@ -3,6 +3,8 @@ import { VENDING_CASING, VENDING_ITEM } from "../vending/vending";
 import { BRICK, DRAIN, TANK, brickCount, smelteryKind, smelteryLayout } from "../../smeltery/model";
 import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
 import layouts from "../multiblock-layouts.json";
+import { satisfiesCounts, type CountConstraint } from "./structure-constraints";
+import spatialExtraPorts from "./spatial-extra-ports.json";
 import quantityRules from "./hatch-quantity-rules.json";
 import expansion from "../multiblock-expansion.json";
 import { EBF_ITEM, TIER_NAMES, electricMachineDefinition } from "../../energy/model";
@@ -135,6 +137,31 @@ const materialVariants: Record<string, readonly BuildVariant[]> = {
     .map((tier) => `超导螺线管线圈（${tier}）`)),
 };
 
+const steamStructureIds=new Set([31041,31078,31080,31082,31083,31084,31085,31086,31087].map(meta=>`gregtech:gt.blockmachines@${meta}`));
+const steamSteel:Record<string,BuildVariant>={
+  "gregtech:gt.blockcasings@10":{id:"gregtech:gt.blockcasings2",label:"钢机械方块"},
+  "gregtech:gt.blockframes@300":{id:"gregtech:gt.blockframes@305",label:"钢框架"},
+  "gregtech:gt.blockcasings2@2":{id:"gregtech:gt.blockcasings2@3",label:"钢齿轮箱机械方块"},
+  "gregtech:gt.blockcasings2@12":{id:"gregtech:gt.blockcasings2@13",label:"钢管道方块"},
+  "gregtech:gt.blockcasings3@13":{id:"gregtech:gt.blockcasings3@14",label:"钢燃烧室"},
+  "minecraft:iron_block":{id:"gregtech:gt.blockmetal6@13",label:"钢块"},
+};
+export function hasSteamStructureTier(id?:string){return !!id&&steamStructureIds.has(id);}
+export function steamTierPart(id?:string,partId?:string){return hasSteamStructureTier(id)&&!!partId&&!!steamSteel[partId];}
+export function steamStructureTier(id:string|undefined,progress?:PendingConstruction,installed?:InstalledStructure){
+  if(!hasSteamStructureTier(id))return;
+  const parts=constructionParts(id)??[];
+  const tiers=new Set<number>();
+  for(const part of parts){const steel=steamSteel[part.id];if(!steel)continue;
+    if(installed?.[part.id]===steel.id || submittedPartCount(progress,steel.id)>0)tiers.add(2);
+    if(installed?.[part.id]===part.id || submittedPartCount(progress,part.id)>0)tiers.add(1);
+  }
+  return tiers.size>1?0:tiers.has(2)?2:tiers.has(1)?1:undefined;
+}
+export function steamStructureChoices(id:string|undefined,tier:number){
+  return Object.fromEntries((constructionParts(id)??[]).filter(part=>steamTierPart(id,part.id)).map(part=>[part.id,tier===2?steamSteel[part.id].id:part.id]));
+}
+
 const constructionByMachine = new Map<string, readonly BuildPart[]>([
   [EBF_ITEM, blastFurnaceParts],
   [WATER_TANK_WALL_ITEM, [{ id: WATER_TANK_WALL_ITEM, label: "集水器壁板", count: 25 }]],
@@ -142,9 +169,9 @@ const constructionByMachine = new Map<string, readonly BuildPart[]>([
 for (const [id, layout] of Object.entries(layouts)) {
   const parts = layout.parts.map(([material, label, count]) => {
     const options = materialVariants[String(material)];
-    return options
-      ? { ...options[0], count: Number(count), options }
-      : { id: String(material), label: String(label), count: Number(count) };
+    const fixed={id:String(material),label:String(label),count:Number(count)};
+    if(steamTierPart(id,fixed.id)) return {...fixed,options:[{id:fixed.id,label:fixed.label},steamSteel[fixed.id]]};
+    return options ? { ...options[0], count: Number(count), options } : fixed;
   });
   const energy = energyHatch.options[electricMachineDefinition(id)?.tier ?? 2] ?? energyHatch;
   constructionByMachine.set(id, [
@@ -155,6 +182,7 @@ for (const [id, layout] of Object.entries(layouts)) {
       { ...advanced(energyHatch,"energy"), ...energy },
     ]),
     ...(id === "gregtech:gt.blockmachines@1126" ? [{ ...standardPorts.inputBus, count: 0 }] : []),
+    ...(id === "gregtech:gt.blockmachines@3005" ? [{ ...standardPorts.inputHatch, count: 0 }] : []),
   ]);
 }
 
@@ -193,6 +221,10 @@ for (const [id, layout] of Object.entries(expansion.machines as Record<string, E
   }));
 }
 
+for(const [id,ports] of Object.entries(spatialExtraPorts)){
+  const parts=constructionByMachine.get(id);
+  if(parts) constructionByMachine.set(id,[...parts,...ports.map(port=>({...standardPorts[port],count:0}))]);
+}
 const describedParts = new WeakMap<readonly BuildPart[],readonly BuildPart[]>();
 export const constructionParts = (itemId?: string, copies = 1, settings?: Readonly<Record<string, string>>) => {
   if (itemId === VENDING_ITEM) return [{ id: VENDING_CASING, label: "自动售货机机械方块", count: 5 * copies }];
@@ -261,18 +293,20 @@ export function validQuantities(itemId: string | undefined, value: unknown, copi
   const shell=parts.find(p=>p.id===rule.shell);
   if(!shell || Object.keys(counts).some(id=>!parts.some(p=>p.id===id))) return false;
   let delta=0;
-  const groupCount:Record<string,number>={};
+  const groupCount=new Map<string|number,number>();
+  const constraints:CountConstraint[]=Object.entries(rule.roles).map(([role,range])=>({roles:[role],range:[range[0],range[1]]}));
   for(const part of parts) {
     const count=counts[part.id]??part.count;
     if(!Number.isSafeInteger(count)||count<0) return false;
     if(part.id===shell.id) continue;
     const role=quantityRole(part.id), range=rule.roles[role];
-    if(range ? count<range[0] || count>range[1] : count!==part.count) return false;
-    groupCount[role]=(groupCount[role]??0)+count;
+    if(!range && count!==part.count) return false;
+    groupCount.set(role,(groupCount.get(role)??0)+count);
     delta+=count-part.count;
   }
-  return (counts[shell.id]??shell.count)===shell.count-delta && shell.count-delta>=rule.minimum &&
-    rule.groups.every(g=>g.roles.reduce((n,r)=>n+(groupCount[r]??0),0)>=g.min);
+  groupCount.set("shell",counts[shell.id]??shell.count);
+  return (counts[shell.id]??shell.count)===shell.count-delta && satisfiesCounts(groupCount,[
+    {roles:["shell"],range:[rule.minimum]},...constraints,...rule.groups.map(g=>({roles:g.roles,range:[g.min] as const}))]);
 }
 export function quantityChange(itemId:string|undefined, counts:ConstructionQuantities|undefined, partId:string, change:number) {
   if(!itemId) return;
@@ -318,6 +352,7 @@ export function validInstalledStructure(value: unknown, itemId?: string) {
   const parts = constructionParts(itemId);
   return (
     !!parts &&
+    steamStructureTier(itemId,undefined,value as InstalledStructure)!==0 &&
     !!value &&
     typeof value === "object" &&
     !Array.isArray(value) &&
@@ -384,6 +419,7 @@ export function resolveConstructionPart(
 export function validConstruction(progress: unknown, itemId: string, copies = 1, settings?: Readonly<Record<string, string>>, counts?:ConstructionQuantities) {
   if (progress === true) return true;
   if (!progress || typeof progress !== "object" || Array.isArray(progress)) return false;
+  if(steamStructureTier(itemId,progress as PendingConstruction)===0)return false;
   const parts = quantityParts(itemId, copies, settings, counts);
   const entries = Object.entries(progress);
   return (

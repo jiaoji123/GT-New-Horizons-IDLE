@@ -1,3 +1,4 @@
+import { usableHatch } from "./hatch-data";
 import { sharedHatchLabels } from "./shared-hatches";
 import { lazy, Suspense, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,9 +10,9 @@ import type { BoardMembership, BoardNode } from "../../board/node-types";
 import type { MachineNode } from "../MachineCard";
 import { EBF_ITEM, TIER_NAMES } from "../../energy/model";
 import { energyHatchTier } from "../../energy/production-power";
-import { constructionParts, constructionStock, installedVariant } from "./construction";
+import { constructionParts, constructionStock, installedVariant, hasSteamStructureTier, steamStructureChoices, steamTierPart } from "./construction";
 import { swapMachinePart } from "./construction-actions";
-import { allowsSpatialOrientation, applySpatialAction, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
+import { allowsSpatialOrientation, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
@@ -27,7 +28,14 @@ const hatchArt: Record<number, string> = {
   6: "hatch-maintenance", 8: "hatch-muffler",
 };
 type BuildPart = NonNullable<ReturnType<typeof constructionParts>>[number];
-function overlayFor(cell: StructureCell, brick: boolean, itemId?: string, tower = false, nano = false): ViewBlock["overlay"] {
+function overlayFor(cell: StructureCell, brick: boolean, itemId?: string, tower = false, nano = false, generic = false): ViewBlock["overlay"] {
+  if(generic){
+    const hatch=usableHatch(itemId);
+    if(!hatch)return;
+    const role=({fluidInput:2,fluidOutput:3,itemInput:4,itemOutput:5,maintenance:6,energy:7,muffler:8} as Record<string,number>)[hatch.role];
+    const art=role===7?`hatch-power-${TIER_NAMES[hatch.tier].toLowerCase()}`:hatchArt[role];
+    return art?{art,face:5}:undefined;
+  }
   if (cell.part === -1) return { art: brick ? "brick-controller" :
     tower ? "tower-controller" : nano ? "nano-controller" : "electric-controller", face: 5 };
   if (brick || cell.part === 0 || (!tower && cell.part === 1) || nano && (cell.part < 2 || cell.part > 6)) return;
@@ -42,9 +50,9 @@ function coilArt(id?: string) {
 
 const faceVectors: SpatialVector[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin: SpatialVector,
-  neighbor?: "solid" | "ghost", itemId = state.cells[cell.key], tower = false, nano = false): ViewBlock {
+  neighbor?: "solid" | "ghost", itemId = state.cells[cell.key], tower = false, nano = false, generic = false): ViewBlock {
   const [x, y, z] = spatialPosition(cell, state);
-  const overlay = overlayFor(cell, brick, itemId, tower, nano);
+  const overlay = overlayFor(cell, brick, itemId, tower, nano, generic);
   if (overlay) {
     const turn = rotateSpatialVector(faceVectors[overlay.face], spatialPose(state).turns);
     overlay.face = faceVectors.findIndex((direction) => direction.every((n, i) => n === turn[i])) as typeof overlay.face;
@@ -54,7 +62,7 @@ function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin:
     nano ? state.nanoTier === 4 ? "casing-nano-2" : "casing-radiant-naquadah" : "heatproof";
   return {
     key: neighbor ? "" : cell.key, x: x - origin[0], y: y - origin[1], z: z - origin[2], neighbor,
-    art: mapped ?? (!brick && !tower && !nano && cell.part === 1 ? coilArt(itemId) : casing),
+    art: mapped ?? (generic ? itemId?.startsWith("gregtech:gt.blockcasings5") ? coilArt(itemId) : "unmapped-structure" : !brick && !tower && !nano && cell.part === 1 ? coilArt(itemId) : casing),
     overlay, installed: cell.part === -1 || !!state.cells[cell.key],
   };
 }
@@ -80,6 +88,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const tower = itemId === DISTILLATION_TOWER;
   const nano = itemId === NANO_FORGE;
   const state = spatialSnapshot(node);
+  const steam=hasSteamStructureTier(itemId);
+  const tierChoices:Record<string,string>=steam?steamStructureChoices(itemId,state.steamTier??1):{};
   const parts = constructionParts(itemId) ?? [];
   const layout = structureCells(itemId, state);
   const maxLayer = Math.max(...layout.map(({ y }) => y));
@@ -101,7 +111,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const actualLevel = Math.max(1, (coilOptions?.findIndex(({ id }) => id === previewCoil) ?? -1) + 1);
   const level = pending && installedCoil ? actualLevel : previewLevel ?? actualLevel;
   function requestedItem(part: BuildPart, role: number) {
-    return (role === 1 && coilOptions ? coilOptions?.[level - 1]?.id : choices[part.id]) ??
+    return tierChoices[part.id] ?? (role === 1 && coilOptions ? coilOptions?.[level - 1]?.id : choices[part.id]) ??
       node.data.installedStructure?.[part.id] ?? part.id;
   }
   const plannedItem = (part: BuildPart, role: number) => placedByRole.get(role) ?? requestedItem(part, role);
@@ -111,7 +121,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === minLayer + layer).map((cell) => {
     const part = parts[cell.part];
     const selectedItem = part && (cell.part === 1 && coilOptions ? requestedItem(part, cell.part) : plannedItem(part, cell.part));
-    const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower, nano);
+    const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower, nano, !brick&&!tower&&!nano&&itemId!==EBF_ITEM);
     if (!pending) block.installed = true;
     block.shared = Object.hasOwn(overlap.shared, cell.key);
     block.blocked = overlap.blocked.has(cell.key) || cell.part === -1 && (orientationConflict || overlap.cavityConflict && !overlap.blocked.size);
@@ -122,7 +132,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     const otherState = spatialSnapshot(other);
     const otherId = other.data.machineItemId;
     for (const cell of structureCells(otherId, otherState)) {
-      const block = piece(cell, otherId === BRICKED_FURNACE, otherState, viewOrigin, neighborDisplay, undefined, otherId === DISTILLATION_TOWER, otherId === NANO_FORGE);
+      const block = piece(cell, otherId === BRICKED_FURNACE, otherState, viewOrigin, neighborDisplay, undefined, otherId === DISTILLATION_TOWER, otherId === NANO_FORGE, ![BRICKED_FURNACE,DISTILLATION_TOWER,NANO_FORGE,EBF_ITEM].includes(otherId??""));
       if (drawn.has(coordinate(block))) continue;
       view.push(block);
       drawn.add(coordinate(block));
@@ -252,7 +262,11 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             </>}
           </div>}
           <div className="spatial-sliders">
-            {nano ? <label><span>等级 · T{state.nanoTier ?? 1}</span>
+            {spatialStructureLevels(itemId).length>0 ? <label><span>结构等级 · T{state.structureTier??1}</span>
+              <input type="range" aria-label="结构等级" min={1} max={spatialStructureLevels(itemId).length} value={state.structureTier??1}
+                disabled={!pending||!!Object.keys(state.cells).length||busy} onChange={event=>{setLayer(-1);setSelected("");setSwapTo("");apply({kind:"structure-tier",tier:Number(event.target.value)});}}/></label> : steam ? <label><span>结构等级 · {state.steamTier===2?"T2 钢":"T1 青铜"}</span>
+              <input type="range" aria-label="蒸汽结构等级" min={1} max={2} value={state.steamTier??1} disabled={!pending||!!Object.keys(state.cells).length||busy}
+                onChange={event=>apply({kind:"steam-tier",tier:Number(event.target.value)})}/></label> : nano ? <label><span>等级 · T{state.nanoTier ?? 1}</span>
               <input type="range" aria-label="纳米锻炉等级" min={1} max={4} value={state.nanoTier ?? 1}
                 disabled={!pending || !!Object.keys(state.cells).length || busy}
                 onChange={(event) => {
@@ -311,7 +325,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const add = adjustable && targetFor(role, true);
               const remove = adjustable && targetFor(role, false);
               return <div className="spatial-part" key={item.id}>
-                <ConstructionPartRow id={id} label={label} options={item.options} locked={busy || conflict || pending && placedByRole.has(role)}
+                <ConstructionPartRow id={id} label={label} options={item.options} locked={busy || conflict || steamTierPart(itemId,item.id) || pending && placedByRole.has(role)}
                   remaining={required} owned={constructionStock({slots}, id)} total={matching.length}
                   onSelect={(value) => {
                     if (role === 1 && coilOptions) {
@@ -327,12 +341,14 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                 {pending
                   ? <button type="button" disabled={!required || conflict || busy || !constructionStock({slots}, id)}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
-                  : <button type="button" disabled={!matching.length || id === installed || busy}
+                  : <button type="button" disabled={!matching.length || id === installed || busy || steamTierPart(itemId,item.id)}
                     onClick={() => sharedCoil ? apply({ kind: "upgrade-shared-coils", itemId: id }) : replacePart(item, id)}>
                     {sharedCoil ? "整组换件" : "换件"}</button>}
               </div>;
             })}
           </div>
+          {pending && itemId===MACERATION_ARRAY && state.structureTier===2 && <ConstructionPartRow id={MACERATION_UPGRADE}
+            label="粉碎升级芯片" remaining={1} owned={constructionStock({slots},MACERATION_UPGRADE)} locked onSelect={()=>{}}/>}
           {cell && !part && <p>控制器 · {cell.key}</p>}
           {cell && part && <>
             <label>部件 · {cell.key}

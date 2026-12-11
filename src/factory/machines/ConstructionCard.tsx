@@ -10,9 +10,9 @@ import { CardTitle } from "../board/CardTitle";
 import { getInventory, setInventory, useInventorySlots } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
-import { applySpatialAction, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
+import { applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
 import {
-  quantityParts, adjustableQuantity, quantityChange, type ConstructionQuantities,
+  quantityParts, adjustableQuantity, quantityChange, type ConstructionQuantities, hasSteamStructureTier, steamStructureChoices, steamStructureTier, steamTierPart,
   constructionStock,
   resolveConstructionPart,
   submittedPartCount,
@@ -35,6 +35,8 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const copies = data.importedCopies ?? 1;
   const railcraft = !!railcraftFirebox(data.machineItemId);
   const locked = data.pendingConstruction !== true;
+  const steamTier=data.spatialBuild?.steamTier??steamStructureTier(data.machineItemId,data.pendingConstruction,data.installedStructure)??(choices.structureTier==="2"?2:1);
+  const tierChoices:Record<string,string>=hasSteamStructureTier(data.machineItemId)?steamStructureChoices(data.machineItemId,steamTier):{};
   const structure = railcraft ? railcraftLayout(locked ? data.nonRecipe?.settings : choices) : undefined;
   const smeltery = smelteryKind(data.machineItemId) === "furnace"
     ? data.smeltery?.layout ?? smelteryLayout(choices) : undefined;
@@ -63,14 +65,14 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   }, [useSpatialList,id,data,choices,parts,getNode,getNodes,groupGeometry]);
   const rows = parts?.map((part, role) => {
     if (!plan) {
-      const resolved = resolveConstructionPart(part,data.pendingConstruction,choices[part.id]);
+      const resolved = resolveConstructionPart(part,data.pendingConstruction,tierChoices[part.id]??choices[part.id]);
       const adjustable=copies===1 && adjustableQuantity(data.machineItemId,part.id);
       return {key:part.id,role,part:resolved,remaining:resolved.count-submittedPartCount(data.pendingConstruction,resolved.id),
         add:undefined,remove:undefined,adjustable};
     }
     const matching = plan.layout.filter(cell=>cell.part===role);
     const installed = matching.map(cell=>plan.cells[cell.key]).find(Boolean);
-    const resolved = resolveConstructionPart({...part,count:matching.length},true,installed ?? choices[part.id]);
+    const resolved = resolveConstructionPart({...part,count:matching.length},true,installed ?? tierChoices[part.id] ?? choices[part.id]);
     const adjustable = plan.controls.adjustable(role);
     return {key:part.id,role,part:{...resolved,locked:!!installed},
       remaining:matching.filter(cell=>!plan.cells[cell.key]).length,adjustable,
@@ -112,7 +114,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
       applySpatial({kind:"fill",choices:Object.fromEntries((rows??[]).map(({key,part})=>[key,part.id]))});
       return;
     }
-    const submissionChoices={...choices,...Object.fromEntries(Object.entries(quantities??{}).map(([key,value])=>[`quantity:${key}`,String(value)]))};
+    const submissionChoices={...choices,...tierChoices,structureTier:String(steamTier),...Object.fromEntries(Object.entries(quantities??{}).map(([key,value])=>[`quantity:${key}`,String(value)]))};
     if (guest) {
       guest({ type: "construction", id, choices:submissionChoices });
       return;
@@ -186,6 +188,16 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             disabled={busy || Object.keys(plan.state.cells).length>0}
             onChange={height=>applySpatial({kind:"height",height:Number(height)})}/>
         </div>}
+        {plan && spatialStructureLevels(data.machineItemId).length>0 && <div className="railcraft-construction-options">
+          <label>结构等级</label><ModPick label="结构等级" value={String(plan.state.structureTier??1)}
+            options={spatialStructureLevels(data.machineItemId).map(tier=>({value:String(tier),label:`T${tier}`}))}
+            disabled={busy||Object.keys(plan.state.cells).length>0} onChange={tier=>applySpatial({kind:"structure-tier",tier:Number(tier)})}/>
+        </div>}
+        {hasSteamStructureTier(data.machineItemId)&&<div className="railcraft-construction-options">
+          <label>结构等级</label><ModPick label="蒸汽机器结构等级" value={String(steamTier)} disabled={locked||busy}
+            options={[{value:"1",label:"T1 · 青铜"},{value:"2",label:"T2 · 钢"}]}
+            onChange={structureTier=>plan?applySpatial({kind:"steam-tier",tier:Number(structureTier)}):setChoices(previous=>({...previous,structureTier}))}/>
+        </div>}
         {rows ? (
           <>
             <div className="construction-list">
@@ -197,7 +209,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
                 <ConstructionPartRow
                   key={key}
                   {...part}
-                  locked={part.locked || busy || conflict}
+                  locked={part.locked || busy || conflict || steamTierPart(data.machineItemId,key)}
                   owned={constructionStock({slots},part.id)}
                   remaining={remaining}
                   total={plan || quantities ? part.count : undefined}
@@ -214,6 +226,8 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
                   </span> : undefined}
                 />
               ))}
+              {plan && data.machineItemId===MACERATION_ARRAY && plan.state.structureTier===2 && <ConstructionPartRow
+                id={MACERATION_UPGRADE} label="粉碎升级芯片" remaining={1} owned={constructionStock({slots},MACERATION_UPGRADE)} locked onSelect={()=>{}}/>}
               {plan && data.machineItemId===NANO_FORGE && <ConstructionPartRow id={nanoCatalyst(plan.state)}
                 label="该等级所需纳米蜂群" remaining={1} owned={constructionStock({slots},nanoCatalyst(plan.state))}
                 locked onSelect={()=>{}} /> }
