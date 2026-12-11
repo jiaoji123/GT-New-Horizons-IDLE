@@ -1177,14 +1177,17 @@ const ProductionCard = memo(function ProductionCard({
                 openRecipeSectionActions(id, section, event.clientX, event.clientY);
               }}>
                 <div className="machine-shared-heading">
+                  {supportsVirtualCircuit(data.machineItemId, state.recipe) && <span className="machine-shared-circuit">
+                    <VirtualCircuitSlot value={circuit} />
+                  </span>}
                   <div className="machine-shared-controls nodrag nopan">
                     <button type="button" title="上移配方" aria-label="上移配方"
-                      disabled={position === 0} onClick={() => moveRecipe(section, -1)}><ChevronUp size={14} /></button>
+                      disabled={position === 0} onClick={event => { event.stopPropagation(); moveRecipe(section, -1); }}><ChevronUp size={14} /></button>
                     <button type="button" title="下移配方" aria-label="下移配方"
-                      disabled={last} onClick={() => moveRecipe(section, 1)}><ChevronDown size={14} /></button>
+                      disabled={last} onClick={event => { event.stopPropagation(); moveRecipe(section, 1); }}><ChevronDown size={14} /></button>
                     <button type="button" className="machine-shared-remove" aria-label="移除配方"
                       title={state.processing ? "请先完成当前批次" : "移除配方及其连线，缓存变为掉落物"}
-                      disabled={!!state.processing} onClick={() => deleteRecipe(section)}><X size={12} /></button>
+                      disabled={!!state.processing} onClick={event => { event.stopPropagation(); deleteRecipe(section); }}><X size={12} /></button>
                   </div>
                 </div>
                 <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="input">
@@ -1193,7 +1196,6 @@ const ProductionCard = memo(function ProductionCard({
                 <div className="machine-shared-center">
                   {position === 0 && machinePicture}
                   <div className="machine-shared-run furnace-work nodrag nopan">
-                    {supportsVirtualCircuit(data.machineItemId, state.recipe) && <VirtualCircuitSlot value={circuit} />}
                     <div className="furnace-progress" role="progressbar" aria-label="配方加工进度" aria-valuemin={0}
                       aria-valuemax={duration} aria-valuenow={progress}>
                       <span className="furnace-progress-fill" style={{ width: `${duration > 0 ? Math.min(100, progress / duration * 100) : 0}%` }} />

@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 多配方界面：MachineCard/style.css 对照原项目 RecipeNode 的配方规则行，电路图标移至输出栏左上、22px透明底，上下移动/移除统一16px灰色裸按钮、箭头紧邻、叉号间隔8px，阻止点击传播。无玩法或存档变化；源码及差异检查，未运行游戏/测试/类型检查，待手验不同配方的电路位置、按钮悬停与操作。提交见本条所在版本。
+
 - 手动多配方：BoardContextMenu/RecipeBrowser 接三横线追加与区域右键替换、实际电压过滤；edit-machine-recipes/switch-recipe-mode 统一缓存、管道掉落、AUTO切换、保留其他区域；MachineCard/virtual-circuit/port 显示及连接按段，shared-recipes/runtime/transport-core 分配实际机器份数、共用电源/蒸汽，持久化可选 reservedCopies，旧档可读；LAN 主机复用事务，概览/缩略图总耗电与布局顺序适配。专用机器及物理共用仓室不开放；待手验单/堆叠、AUTO、各段电路及连线、替换/移除、前后台与重载。源码和差异检查，未运行游戏或测试/类型检查。提交见本条所在版本。
 
 - 第八轮：database/store/SaveManager 升级 IndexedDB v2，历史备份独立存储、目录仅引用、旧备份写时原子迁移；保留3份、恢复/删除及SHA校验，导出格式1不变。codec/persistence/structure-cells 分离工厂规范化、弱缓存成型结构、一次打包复用引用；Board/SaveGameApp 减少旧快照驻留；保存后复用导出校验并记录紧凑字节数、同步编码和写入耗时。recipes-api 分片 LRU 16份/64MiB解压字节权重、4并发，降低内存峰值。仅源码与差异检查，未运行游戏/构建/类型检查；待手验升级、轮换恢复、切厂、多方块、联机、NEI与性能报告；旧版回退需独立环境导入JSON。提交见本条所在版本。
