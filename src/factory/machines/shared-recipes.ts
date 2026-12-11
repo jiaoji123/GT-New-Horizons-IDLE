@@ -1,5 +1,5 @@
 import type { MachineNode } from "./MachineCard";
-import { isMachineRecipeState, validRecipePriority, type MachineRecipeState } from "./machine-recipes";
+import { isMachineRecipeState, validRecipePriority, validRecipeCopyLimit, type MachineRecipeState } from "./machine-recipes";
 
 type MachineData = MachineNode["data"];
 export type SharedRecipes = { extra: MachineRecipeState[]; next: number; order?: number[] };
@@ -60,6 +60,16 @@ export function setSharedRecipePriority(data: MachineData, section: number, prio
   return patchMachineSection(data, section, { ...state, priority: priority || undefined });
 }
 
+export function setSharedRecipeCopyLimit(data: MachineData, section: number, limit: number | null, expectedRecipe?: string) {
+  if (!data.sharedRecipes || data.automatic || !Number.isInteger(section) || section < 0 ||
+      (limit !== null && (!validRecipeCopyLimit(limit) || limit > Math.max(1, data.aePatterns?.copies ?? 1)))) return;
+  const state = section ? data.sharedRecipes.extra[section - 1] : data.machineRecipe;
+  if (!state || (expectedRecipe !== undefined && state.recipe.id !== expectedRecipe)) return;
+  const copyLimit = limit === null ? undefined : limit;
+  if (state.copyLimit === copyLimit) return data;
+  return patchMachineSection(data, section, { ...state, copyLimit });
+}
+
 // Each active section reserves physical copies for the entire tick. Existing
 // work goes first; free copies are assigned by priority, then visual order, without borrowing
 // time from a completed section during the same tick.
@@ -87,7 +97,7 @@ export function advanceSharedRecipe<T extends { runtime: MachineRecipeState | un
   for (const index of [...active, ...idle]) {
     const state = states[index];
     const running = !!state.processing;
-    const copies = running ? occupied(state) : free;
+    const copies = running ? occupied(state) : Math.min(free, state.copyLimit ?? free);
     if (!copies) continue;
     const next = run(state, index, copies, result);
     result = next;

@@ -99,8 +99,13 @@ export function machineOutputCapacity(state: MachineRecipeState, resource: Resou
 
 export const validRecipePriority = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value);
 
+export const validRecipeCopyLimit = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
 export interface MachineRecipeState {
   priority?: number;
+  /** Undefined is AUTO; zero prevents new rounds, not completion of existing rounds. */
+  copyLimit?: number;
   hatchLimits?: { inputs: Record<string,number>; outputs: Record<string,number> };
   giantOutputs?: string[];
   virtualCircuit?: number;
@@ -211,6 +216,7 @@ export function isMachineRecipeState(value: unknown): value is MachineRecipeStat
   if (!value || typeof value !== "object") return false;
   const state = value as MachineRecipeState;
   if (state.priority !== undefined && !validRecipePriority(state.priority)) return false;
+  if (state.copyLimit !== undefined && !validRecipeCopyLimit(state.copyLimit)) return false;
   if (state.hatchLimits !== undefined && (!state.hatchLimits || !["inputs","outputs"].every(side => {
     const limits=state.hatchLimits![side as "inputs"|"outputs"];
     return !!limits && typeof limits==="object" && !Array.isArray(limits) && Object.values(limits).every(n=>Number.isSafeInteger(n)&&n>=0);

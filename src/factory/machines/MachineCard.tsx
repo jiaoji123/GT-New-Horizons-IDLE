@@ -30,10 +30,11 @@ import { SourceSettings } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
 import { tunedMachineItem, type MachineTuning } from "../energy/machine-tuning";
+import { RecipeCopyLimitInput } from "./RecipeCopyLimitInput";
 import { RecipePriorityInput } from "./RecipePriorityInput";
 import { editMachineRecipes, machineRecipeMaxTier } from "./edit-machine-recipes";
 import { activateImportedStack } from "./imported-stack";
-import { machineSection, moveSharedRecipe, patchMachineSection, setSharedRecipePriority, sharedRecipeOrder, sharedSlot, type SharedRecipes } from "./shared-recipes";
+import { machineSection, moveSharedRecipe, patchMachineSection, setSharedRecipePriority, setSharedRecipeCopyLimit, sharedRecipeOrder, sharedSlot, type SharedRecipes } from "./shared-recipes";
 import { BlueprintPorts } from "./BlueprintPorts";
 import { useDebugMode } from "../board/debug-mode";
 import { submitImportedDevice } from "../../saves/community-import";
@@ -847,6 +848,15 @@ const ProductionCard = memo(function ProductionCard({
     const next = current && setSharedRecipePriority(current.data, section, priority, expectedRecipe);
     if (next && next !== current?.data) updateNodeData(id, next);
   };
+  const changeCopyLimit = (section: number, limit: number | null, expectedRecipe: string) => {
+    if (guest) {
+      guest({ type: "shared-recipe-copy-limit", id, section, limit, expectedRecipe });
+      return;
+    }
+    const current = getNode(id);
+    const next = current && setSharedRecipeCopyLimit(current.data, section, limit, expectedRecipe);
+    if (next && next !== current?.data) updateNodeData(id, next);
+  };
   const emptyAutoSlot = (side: "input" | "output") => (
     <div className="cc-row machine-recipe-picker nodrag" data-side={side} data-port=""
       onPointerDown={side === "input" ? (event) => {
@@ -1177,9 +1187,10 @@ const ProductionCard = memo(function ProductionCard({
               : state.recipe.durationTicks)) / 20;
             const progress = state.processing?.progressSeconds ?? 0;
             const usedCopies = state.processing ? Math.min(copies, Math.max(1, state.processing.reservedCopies ?? 1)) : 0;
-            const usedPct = copies > 0 ? Math.round(usedCopies / copies * 100) : 0;
+            const usedPct = copies > 0 ? Math.round(usedCopies / copies * 1000) / 10 : 0;
             const occupied = [runtime!, ...shared.extra].reduce((sum, entry) => sum + (entry.processing ? entry.processing.reservedCopies ?? 1 : 0), 0);
             const status = data.powerShutdown ? "电量不足，已关机" : data.nonRecipePaused && !state.processing ? "已关闭"
+              : !state.processing && state.copyLimit === 0 ? "已禁止配方"
               : !state.processing && occupied >= copies ? "等待空闲机器"
               : electric ? electricStatus(state, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)
                 : timedStatus(steamRuntime(state, steamStored(data)), data.liquidAirHatch);
@@ -1195,13 +1206,15 @@ const ProductionCard = memo(function ProductionCard({
             );
             return (
               <section key={section} className="machine-shared-section" onContextMenuCapture={event => {
-                if (heldInventoryItem() || (event.target as HTMLElement).closest(".virtual-circuit-slot, .resource-slot-handle, .machine-shared-controls, .machine-shared-priority")) return;
+                if (heldInventoryItem() || (event.target as HTMLElement).closest(".virtual-circuit-slot, .resource-slot-handle, .machine-shared-controls, .machine-shared-priority, .machine-shared-copy-limit")) return;
                 event.preventDefault(); event.stopPropagation();
                 openRecipeSectionActions(id, section, event.clientX, event.clientY);
               }}>
                 <div className="machine-shared-input-heading">
                   <span className="machine-shared-usage" title={`当前加工占用 ${usedCopies} / ${copies} 台机器（${usedPct}%）`}>
-                    <span>{usedPct}%</span><i aria-hidden /><span>×{usedCopies}</span>
+                    <span>{usedPct}%</span><i aria-hidden />
+                    <RecipeCopyLimitInput key={state.recipe.id} used={usedCopies} total={copies} limit={state.copyLimit}
+                      onCommit={limit => changeCopyLimit(section, limit, state.recipe.id)} />
                   </span>
                   <RecipePriorityInput key={state.recipe.id} value={state.priority ?? 0}
                     onCommit={priority => changePriority(section, priority, state.recipe.id)} />

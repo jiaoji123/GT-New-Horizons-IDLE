@@ -495,9 +495,28 @@ input:focus-visible {
   font-weight: bold;
   color: var(--cc-ink);
 }
-.machine-shared-usage > span:last-child {
+.machine-shared-usage > .machine-shared-copy-limit {
+  padding: 0 2px;
+  min-width: 0;
   color: var(--cc-muted);
 }
+.machine-shared-copy-limit > button,
+.machine-shared-copy-limit > input {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  line-height: 14px;
+  text-align: center;
+}
+.machine-shared-copy-limit > button { cursor: pointer; font-size: 9px; }
+.machine-shared-copy-limit > button:hover { color: var(--cc-ink); }
+.machine-shared-copy-limit > input { width: 32px; background: #15171c; outline: 1px solid var(--cc-edge); }
+.machine-shared-usage > span:first-child { padding: 0 2px; font-size: 9px; }
 .machine-shared-usage > i {
   flex: none;
   width: 1px;

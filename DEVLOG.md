@@ -1,5 +1,7 @@
 # DEVLOG
 
+- 多配方数量分配：RecipeCopyLimitInput/MachineCard/style.css 数量格左键输入、滚轮调整、右键 AUTO，显示实际占用/上限；machine-recipes/shared-recipes/edit-machine-recipes 添加可选 copyLimit、空闲分配限额及替换保留；LAN protocol/host-world 复用校验。旧档 AUTO，无格式版本或迁移变化；已运行批次不抢占，空闲可分给其他配方。源码及差异检查，未运行游戏/测试；待手验8台3/2/AUTO、缺料、上限0、重载及联机。提交见本条所在版本。
+
 - 多配方进度对齐修正：style.css 非图片层只让进度条垂直居中，保留状态下方4px间距；首层及加工逻辑不变，无存档变化。源码及差异检查，待刷新手验。提交见本条所在版本。
 
 - 多配方进度布局：MachineCard/style.css 首层复用单配方图片框内部进度与状态，其余配方中列整组垂直居中；不改变运行及存档。源码及差异检查，未运行游戏；待刷新手验。提交见本条所在版本。

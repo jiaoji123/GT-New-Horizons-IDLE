@@ -103,7 +103,7 @@ export function editMachineRecipes(node: Machine, edit: RecipeEdit, recipe: Reci
     if (!result) return "不能移除最后一个配方";
     return { node: { ...node, data: { ...result.data, virtualCircuit: recipeVirtualCircuit(node.data.machineItemId!, result.data.machineRecipe.recipe, result.data.virtualCircuit) } }, edges: result.remapWires(remaining), drops };
   }
-  const next = { ...recipeState(data, recipe!), priority: old.priority };
+  const next = { ...recipeState(data, recipe!), priority: old.priority, copyLimit: old.copyLimit };
   data = patchMachineSection(data, edit.section, next);
   if (!edit.section) data = { ...data, virtualCircuit: next.virtualCircuit };
   const updated = { ...node, data };
