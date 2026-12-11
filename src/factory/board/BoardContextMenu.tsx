@@ -1,3 +1,4 @@
+import { canEditMachineRecipes, machineRecipeMaxTier } from "../machines/edit-machine-recipes";
 import { switchEmptyDrawer } from "../smeltery/drawer-deposit";
 import { isSmelteryDrawerKey } from "../smeltery/ports";
 import { toggleCropManager } from "../agriculture/breeding/crop-manager";
@@ -19,7 +20,7 @@ import { editCardTitle } from "./CardTitle";
 import { GroupMenu } from "./groups/GroupMenu";
 import { AnnotationMenu } from "./annotations/AnnotationMenu";
 import type { AnnotationKind } from "./annotations/annotation-node";
-export type ContextTarget = { kind: "pane" | "node"; x: number; y: number; id?: string };
+export type ContextTarget = { kind: "pane" | "node"; x: number; y: number; id?: string; section?: number };
 // Keep original menu order; recipe replacement targets the existing machine.
 export function BoardContextMenu({
   target,
@@ -75,7 +76,10 @@ export function BoardContextMenu({
   const replaceRecipe = () => {
     if (node?.type !== "machine" || !profile) return;
     onClose();
-    openMachineRecipeBrowser({ nodeId: node.id, ...profile });
+    if (canEditMachineRecipes(node) && node.data.machineRecipe)
+      openMachineRecipeBrowser({ nodeId: node.id, ...profile, maxTier: machineRecipeMaxTier(node),
+        recipeEdit: { mode: "replace", section: target.section ?? 0, expectedRecipe: target.section ? node.data.sharedRecipes?.extra[target.section - 1]?.recipe.id : node.data.machineRecipe.recipe.id } });
+    else openMachineRecipeBrowser({ nodeId: node.id, ...profile });
   };
   if (node?.type === "group-frame")
     return guest ? null : <GroupMenu group={node} x={target.x} y={target.y} onClose={onClose} />;
@@ -138,7 +142,12 @@ export function BoardContextMenu({
       ) : (
         <>
           <MenuRow label="复制节点" onClick={onClose} />
-          <MenuRow label="添加另一个配方" onClick={onClose} />
+          {canEditMachineRecipes(node) && <MenuRow label="添加另一个配方" disabled={(node.data.sharedRecipes?.extra.length ?? 0) >= 63}
+            onClick={() => {
+              onClose();
+              openMachineRecipeBrowser({ nodeId: node.id, ...machineProfile(node.data.machineItemId)!,
+                maxTier: machineRecipeMaxTier(node), recipeEdit: { mode: "add" } });
+            }} />}
           {node && !["buffer", "tank", "power", "loot"].includes(node.type ?? "") && <MenuRow label="重命名" onClick={() => {
             onClose();
             editCardTitle(node.id, node.data.title);
@@ -240,6 +249,9 @@ export function BoardContextMenu({
   );
 }
 
+export function openRecipeSectionActions(id: string, section: number, x: number, y: number) {
+  window.dispatchEvent(new CustomEvent<ContextTarget>(BOARD_CONTEXT_EVENT, { detail: { kind: "node", id, section, x, y } }));
+}
 export const BOARD_CONTEXT_EVENT = "fzgtnh-base:board-context-menu";
 export function openCardActions(id: string, element: HTMLElement) {
   const box = element.getBoundingClientRect();

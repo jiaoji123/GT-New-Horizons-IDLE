@@ -10,7 +10,7 @@ export function cardLayoutKey(node:BoardNode):string {
    return JSON.stringify([node.type,d.machineItemId,!!d.pendingConstruction,!!d.awaitingDevice,d.netherPortal,
      ref(d.installedStructure),d.spatialBuild?.group,ref(d.spatialBuild?.roles),d.spatialBuild?.height,d.aePatterns?.mode,d.aePatterns?.installed,d.aePatterns?.copies,
      a?["auto",a.inputs.length,Object.keys(a.outputs).sort()]:d.machineRecipe?.recipe.id,
-     d.sharedRecipes?.extra.map(r=>r.recipe.id),d.pinnedSettings,d.furnace?.autoRecipe,
+     d.sharedRecipes?.extra.map(r=>r.recipe.id),d.sharedRecipes?.order,d.pinnedSettings,d.furnace?.autoRecipe,
      d.rcTank?.built,d.smeltery?.layout.drains,d.dryingRack?.length,ref(d.nonRecipe?.settings)]);
   }
   case "vein":return JSON.stringify([node.data.vein.expanded,node.data.vein.merged,node.data.vein.outputId,

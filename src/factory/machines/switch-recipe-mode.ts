@@ -25,11 +25,10 @@ export function switchMachineRecipeMode(node: Extract<BoardNode, { type: "machin
     if (!stack || stack.count <= 0) return;
     if (stack.resource.kind === "fluid") { prizes.push(stack); return; }
     if (stack.resource.kind !== "item") return;
-    for (let count = stack.count; count > 0; count -= 64)
-      prizes.push({ ...stack, count: Math.min(count, 64) });
+    prizes.push(stack);
   };
-  const runtime = previous.machineRecipe;
-  if (runtime) {
+  for (const runtime of [previous.machineRecipe, ...(previous.sharedRecipes?.extra ?? [])]) {
+    if (!runtime) continue;
     for (const side of ["inputs", "outputs"] as const) {
       for (const port of machinePorts(runtime.recipe[side])) {
         const key = machineSlotKey(port);
@@ -52,15 +51,30 @@ export function switchMachineRecipeMode(node: Extract<BoardNode, { type: "machin
     collect(edge.data?.transport);
     return false;
   });
+  const drops = machineCacheDrops(node, prizes, nodeCount);
+  if (!drops) return;
+  return { node: { ...node, data }, edges: remainingEdges, drops };
+}
+
+export function machineCacheDrops(node: Extract<BoardNode, { type: "machine" }>, prizes: Stack[], nodeCount: number) {
+  const stacks: Stack[] = [];
+  for (const stack of prizes) {
+    if (!stack || stack.count <= 0) continue;
+    if (stack.resource.kind === "fluid") stacks.push(stack);
+    else if (stack.resource.kind === "item") {
+      if (stacks.length + Math.ceil(stack.count / 64) > (2000 - nodeCount) * 36) return;
+      for (let count = stack.count; count > 0; count -= 64) stacks.push({ ...stack, count: Math.min(count, 64) });
+    }
+  }
   const drops: LootNode[] = [];
-  for (let offset = 0; offset < prizes.length; offset += 36) {
+  if (nodeCount + Math.ceil(stacks.length / 36) > 2000) return;
+  for (let offset = 0; offset < stacks.length; offset += 36) {
     drops.push({
       id: crypto.randomUUID(), type: "loot", board: node.board, dragHandle: ".card-drag",
       position: { x: node.position.x + 40 * (drops.length + 1), y: node.position.y + 40 },
-      data: { title: "机器掉落物", prizes: prizes.slice(offset, offset + 36),
+      data: { title: "机器掉落物", prizes: stacks.slice(offset, offset + 36),
         expiresAt: Date.now() + LOOT_CARD_LIFETIME_MS },
     });
   }
-  if (nodeCount + drops.length > 2000) return;
-  return { node: { ...node, data }, edges: remainingEdges, drops };
+  return drops;
 }

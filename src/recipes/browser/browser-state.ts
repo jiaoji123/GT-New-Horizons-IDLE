@@ -5,6 +5,8 @@ import type { BrowserQuery, BrowseMode, Clause, Recipe } from "../types";
 import type { MachineProfile } from "../../factory/machines/machine-recipes";
 export type MachineTarget = MachineProfile & {
   nodeId: string;
+  recipeEdit?: import("../../factory/machines/edit-machine-recipes").RecipeEdit;
+  maxTier?: string;
   pendingWire?: {
     nodeId: string;
     handleId: string;
@@ -46,7 +48,7 @@ export function useRecipeBrowser() {
 export const isRecipeBrowserOpen = () => state.open;
 
 export function openBookmarkedRecipe(recipeId: string, map: string, resource: IndexedResource) {
-  state = { ...state, query: { ...empty, recipeId, map, clauses: [{ ...resource, role: "makes" }],
+  state = { ...state, query: { ...empty, maxTier: state.machineTarget?.maxTier ?? "all", recipeId, map, clauses: [{ ...resource, role: "makes" }],
     preferWorkbench: state.query.preferWorkbench },
     back: [...state.back, state.query].slice(-60), forward: [] };
   publish();
@@ -104,7 +106,7 @@ export function openMachineRecipeBrowser(target: MachineTarget, clause?: Clause)
     craftingStation: undefined,
     machineTarget: target,
     patternTarget: undefined,
-    query: { ...empty, maxTier: "all", map: target.recipeMaps[0], clauses: clause ? [clause] : [] },
+    query: { ...empty, maxTier: target.maxTier ?? "all", map: target.recipeMaps[0], clauses: clause ? [clause] : [] },
     back: [],
     forward: [],
   };
@@ -132,14 +134,14 @@ export function openWorkbenchRecipeBrowser(craftingStation?: string) {
   publish();
 }
 export function patchBrowserQuery(patch: Partial<BrowserQuery>) {
-  state = { ...state, query: { ...state.query, recipeId: undefined, page: 0, ...patch } };
+  state = { ...state, query: { ...state.query, recipeId: undefined, page: 0, ...patch, ...(state.machineTarget?.maxTier ? { maxTier: state.machineTarget.maxTier } : {}) } };
   publish();
 }
 export function browseAllInRecipeMap(map: string) {
   if (state.query.map === map && !state.query.clauses.length && !state.query.query && state.query.maxTier === "all") return;
   state = {
     ...state,
-    query: { ...empty, map, preferWorkbench: state.query.preferWorkbench },
+    query: { ...empty, map, maxTier: state.machineTarget?.maxTier ?? "all", preferWorkbench: state.query.preferWorkbench },
     back: [...state.back, state.query].slice(-60),
     forward: [],
   };
@@ -152,7 +154,7 @@ export function closeRecipeBrowser() {
 export function navigateBrowser(direction: "back" | "forward") {
   const source = state[direction];
   if (!source.length) return;
-  const query = source[source.length - 1];
+  const query = { ...source[source.length - 1], ...(state.machineTarget?.maxTier ? { maxTier: state.machineTarget.maxTier } : {}) };
   state =
     direction === "back"
       ? { ...state, query, back: source.slice(0, -1), forward: [...state.forward, state.query] }

@@ -443,9 +443,30 @@ input:focus-visible {
   padding-top: 4px;
   border-top: 1px solid var(--cc-edge, #454950);
 }
-.machine-shared-section > .cc-pic {
-  grid-row: 1 / 3;
+.machine-shared-center {
+  grid-area: 1 / 2 / 3;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
+.machine-shared-center > .cc-pic {
+  flex: 1;
+}
+.machine-shared-run {
+  position: relative;
+  padding: 2px 3px;
+  min-width: 0;
+}
+.machine-shared-run .virtual-circuit-slot {
+  position: relative;
+  inset: auto;
+  margin: 0 auto 2px;
+  width: 24px; height: 24px; background: transparent; box-shadow: none;
+}
+.machine-shared-section > .cc-rail[data-side="input"] { grid-area: 2 / 1; }
+.machine-shared-section > .cc-rail[data-side="output"] { grid-area: 2 / 3; }
 .machine-shared-heading {
   grid-area: 1 / 3;
   min-width: 0;

@@ -365,7 +365,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
               (n.data.uniqueItemInputs === undefined || typeof n.data.uniqueItemInputs === "boolean") &&
               (n.data.automatic === undefined || (!n.data.sharedRecipes && validAutomaticMachine(n.data.automatic))) &&
               (n.data.sharedRecipes === undefined || (!!n.data.machineRecipe && validSharedRecipes(n.data.sharedRecipes) &&
-                (!n.data.machineRecipe.processing || !n.data.sharedRecipes.extra.some((state) => state.processing)))) &&
+                [n.data.machineRecipe, ...n.data.sharedRecipes.extra].reduce((sum, state) => sum + (state.processing ? state.processing.reservedCopies ?? 1 : 0), 0) <= (n.data.aePatterns?.copies ?? 1))) &&
               validMachinePatterns(n) &&
               (n.data.furnace === undefined || validFurnace(n.data.furnace))
             : n.type === "vein"

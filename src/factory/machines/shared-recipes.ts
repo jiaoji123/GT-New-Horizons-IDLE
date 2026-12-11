@@ -7,7 +7,6 @@ export type SharedRecipes = { extra: MachineRecipeState[]; next: number; order?:
 export function validSharedRecipes(shared: SharedRecipes): boolean {
   return !!shared && Array.isArray(shared.extra) && shared.extra.length > 0 &&
     shared.extra.length <= 63 && shared.extra.every(isMachineRecipeState) &&
-    shared.extra.filter((state) => state.processing).length <= 1 &&
     Number.isInteger(shared.next) && shared.next >= 0 && shared.next <= shared.extra.length &&
     (shared.order === undefined || (Array.isArray(shared.order) &&
       shared.order.length === shared.extra.length + 1 &&
@@ -53,29 +52,38 @@ export function patchMachineSection(data: MachineData, index: number, state: Mac
   };
 }
 
+// Each active section reserves physical copies for the entire tick. Existing
+// work goes first; free copies are assigned in visual order, without borrowing
+// time from a completed section during the same tick.
 export function advanceSharedRecipe<T extends { runtime: MachineRecipeState | undefined }>(
   data: MachineData,
-  run: (runtime: MachineRecipeState | undefined, index: number) => T,
+  run: (runtime: MachineRecipeState | undefined, index: number, copies: number, previous?: T) => T,
+  usedCopies: (state: MachineRecipeState) => number = state => state.processing?.batches ?? 1,
 ): { result: T; data: MachineData } {
+  const total = Math.max(1, data.aePatterns?.copies ?? 1);
   if (!data.sharedRecipes || !data.machineRecipe) {
-    const result = run(data.machineRecipe, 0);
+    const result = run(data.machineRecipe, 0, total);
     return { result, data: result.runtime === data.machineRecipe ? data : { ...data, machineRecipe: result.runtime } };
   }
   const states = [data.machineRecipe, ...data.sharedRecipes.extra];
-  const running = states.findIndex((state) => !!state.processing);
   const order = sharedRecipeOrder(data.sharedRecipes);
-  const first = order.indexOf(running < 0 ? data.sharedRecipes.next : running);
-  for (let i = 0; i < (running < 0 ? states.length : 1); i++) {
-    const position = (first + i) % order.length;
-    const index = order[position];
+  let result: T | undefined, updated = data;
+  const active = order.filter(index => !!states[index].processing);
+  const occupied = (state: MachineRecipeState) => Math.min(total, Math.max(1, state.processing?.reservedCopies ?? usedCopies(state)));
+  let free = Math.max(0, total - active.reduce((sum, index) => sum + occupied(states[index]), 0));
+  for (const index of [...active, ...order.filter(index => !states[index].processing)]) {
     const state = states[index];
-    const result = run(state, index);
-    if (!result.runtime || result.runtime === state) continue;
-    const updated = patchMachineSection(data, index, result.runtime);
-    return {
-      result,
-      data: { ...updated, sharedRecipes: { ...updated.sharedRecipes!, next: result.runtime.processing ? index : order[(position + 1) % order.length] } },
-    };
+    const running = !!state.processing;
+    const copies = running ? occupied(state) : free;
+    if (!copies) continue;
+    const next = run(state, index, copies, result);
+    result = next;
+    if (!next.runtime || next.runtime === state) continue;
+    const reserved = next.runtime.processing ? Math.min(copies, occupied(next.runtime)) : copies;
+    const runtime = next.runtime.processing && next.runtime.processing.reservedCopies !== reserved
+      ? { ...next.runtime, processing: { ...next.runtime.processing, reservedCopies: reserved } } : next.runtime;
+    updated = patchMachineSection(updated, index, runtime);
+    if (!running) free = Math.max(0, free - reserved);
   }
-  return { result: run(undefined, 0), data };
+  return { result: result ?? run(undefined, 0, total), data: updated };
 }

@@ -117,8 +117,7 @@ function machinePowerCurrent(node: BoardNode, active?: { eut: number }) {
   if (node.type !== "machine" || node.data.awaitingDevice || node.data.pendingConstruction) return 0;
   if (active) return active.eut;
   const states = [node.data.machineRecipe, ...(node.data.sharedRecipes?.extra ?? [])];
-  const running = states.find((state) => state?.processing);
-  return running ? packedMachineRate({ ...node.data, machineRecipe: running }, true)?.eut ?? 0 : 0;
+  return states.reduce((sum, running) => sum + (running?.processing ? packedMachineRate({ ...node.data, machineRecipe: running }, true)?.eut ?? 0 : 0), 0);
 }
 
 function machinePower(node: BoardNode, active?: { eut: number }) {

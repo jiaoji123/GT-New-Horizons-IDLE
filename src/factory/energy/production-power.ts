@@ -78,14 +78,29 @@ export function tuneProductionPower(data: MachineNode["data"], part: "tier" | "a
   return { debugTuning: next.debugTuning, energy: { ...energy, stored: Math.min(energy.stored, energyCapacity(energy)) } };
 }
 
+export function sharedRecipeDraw(data: MachineNode["data"]) {
+  return [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])].reduce((sum, state) => {
+    if (!state?.processing) return sum;
+    return sum + (state.processing.round?.eut ?? electricRecipeStats(state, data.machineItemId).eut * (state.processing.batches ?? 1));
+  }, 0);
+}
+
 export function productionInputAmps(data: MachineNode["data"], active?: ProductionDraw) {
   if (data.debugTuning?.amps !== undefined) return data.debugTuning.amps;
   const source = productionPowerSource(data);
   if (source === "hatch") return Math.max(2, installedHatchCounts(data).reduce((sum, hatch) => sum + hatch.count * hatch.maxAmps, 0));
   const energy = productionEnergy(data);
   if (source !== "machine") return energyAmps(energy);
-  const runtime = data.aePatterns?.mode === "ae" ? undefined :
-    data.sharedRecipes?.extra.find((state) => state.processing) ?? data.machineRecipe;
+  if (data.sharedRecipes && !active && data.aePatterns?.mode !== "ae") {
+    const extra = [data.machineRecipe, ...data.sharedRecipes.extra].reduce((sum, state) => {
+      if (!state?.processing) return sum;
+      const count = state.processing.batches ?? 1;
+      const draw = state.processing.round?.eut ?? electricRecipeStats(state, data.machineItemId).eut * count;
+      return sum + count * Math.floor(2 * draw / count / VOLTAGES[energy.tier]);
+    }, 0);
+    return energyAmps(energy) + extra;
+  }
+  const runtime = data.aePatterns?.mode === "ae" ? undefined : data.machineRecipe;
   const running = runtime?.processing;
   const batches = active?.batches ?? running?.batches ?? (running ? 1 : 0);
   const total = active?.eut ?? (running && runtime

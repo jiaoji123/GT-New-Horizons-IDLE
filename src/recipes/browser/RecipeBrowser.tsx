@@ -1,3 +1,4 @@
+import { editMachineRecipes } from "../../factory/machines/edit-machine-recipes";
 import { bindHatchRecipeLimits } from "../../factory/machines/construction/hatch-capacity";
 import { useReactFlow } from "@xyflow/react";
 import type { BoardNode } from "../../factory/board/node-types";
@@ -162,20 +163,33 @@ function BrowserWindow() {
   const showToolMaterials = explicitToolMaterials || toolMaterials.length > 0;
   const recipeMap = explicitCropMap || explicitLoot || explicitToolMaterials ? undefined : query.map;
   const ordinaryPage = explicitCropMap || explicitLoot || explicitToolMaterials ? 0 : query.page;
-  const { getNode, setNodes, setEdges } = useReactFlow<BoardNode, Wire>();
+  const { getNode, getNodes, getEdges, setNodes, setEdges } = useReactFlow<BoardNode, Wire>();
   const [selectionError, setSelectionError] = useState("");
   const [dropRole, setDropRole] = useState<Role | null>(null);
   const chooseForMachine = (recipe: Recipe) => {
     if (!machineTarget) return;
     if (guest) {
-      guest({ type: "recipe", id: machineTarget.nodeId, recipeId: recipe.id, pendingWire: machineTarget.pendingWire },
-        (accepted) => { if (accepted && machineTarget.pendingWire) closeRecipeBrowser(); });
-      if (!machineTarget.pendingWire) closeRecipeBrowser();
+      guest({ type: "recipe", id: machineTarget.nodeId, recipeId: recipe.id, pendingWire: machineTarget.pendingWire, recipeEdit: machineTarget.recipeEdit },
+        (accepted) => {
+          if (accepted && (machineTarget.pendingWire || machineTarget.recipeEdit)) closeRecipeBrowser();
+          else if (!accepted && machineTarget.recipeEdit) setSelectionError("配方编辑失败，请检查机器状态");
+        });
+      if (!machineTarget.pendingWire && !machineTarget.recipeEdit) closeRecipeBrowser();
       return;
     }
     const owner = getNode(machineTarget.nodeId);
     if (!owner || owner.type !== "machine") {
       setSelectionError("这张机器卡片已不存在。");
+      return;
+    }
+    if (machineTarget.recipeEdit) {
+      if (owner.data.machineItemId !== machineTarget.itemId) { setSelectionError("机器已改变，请重新选择"); return; }
+      const current = getNodes();
+      const result = editMachineRecipes(owner, machineTarget.recipeEdit, recipe, getEdges(), current);
+      if (typeof result === "string") { setSelectionError(result); return; }
+      setNodes(nodes => [...nodes.map(node => node.id === owner.id ? result.node : node), ...result.drops]);
+      setEdges(result.edges);
+      closeRecipeBrowser();
       return;
     }
     if (owner.data.pendingConstruction) {
@@ -1021,7 +1035,7 @@ function BrowserWindow() {
             <div className="nrw-tier">
               <ModPick
                 value={query.maxTier}
-                options={[
+                options={machineTarget?.maxTier ? [{ value: machineTarget.maxTier, label: machineTarget.maxTier }] : [
                   { value: "all", label: "所有级别" },
                   ...TIERS.map((t) => ({ value: t, label: t })),
                 ]}

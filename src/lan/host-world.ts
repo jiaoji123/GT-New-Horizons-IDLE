@@ -33,7 +33,7 @@ import { isDebugMode } from "../factory/board/debug-mode";
 import { installWireTransport, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
 import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
-import { removeSharedRecipe } from "../factory/machines/remove-shared-recipe";
+import { editMachineRecipes } from "../factory/machines/edit-machine-recipes";
 import { machineSection, moveSharedRecipe, patchMachineSection } from "../factory/machines/shared-recipes";
 import { validChestRouting } from "../factory/containers/chests/chest-routing";
 import { furnaceDrawerResource, AUTO_FURNACE_INPUT, transferFurnaceInput } from "../factory/machines/furnace/furnace-auto";
@@ -547,9 +547,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "shared-recipe-remove": {
       const node = find(command.id);
       if (node?.type !== "machine" || node.data.awaitingDevice || node.data.pendingConstruction) break;
-      const result = removeSharedRecipe(node, command.section);
-      if (!result) break;
-      return { ...replace({ ...node, data: result.data }), edges: result.remapWires(board.edges) };
+      const result = editMachineRecipes(node, { mode: "remove", section: command.section }, undefined, board.edges, board.nodes);
+      if (typeof result === "string") throw new Error(result);
+      return { ...replace(result.node), edges: result.edges,
+        nodes: [...board.nodes.map(entry => entry.id === node.id ? result.node : entry), ...result.drops] };
     }
     case "shared-recipe-move": {
       const node = find(command.id);
@@ -689,6 +690,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const node = find(command.id);
       if (node?.type !== "machine" || !node.data.machineItemId || node.data.pendingConstruction ||
           node.data.aePatterns?.mode === "ae" || !data.recipe) break;
+      if (command.recipeEdit) {
+        const edit = command.recipeEdit;
+        if (edit.mode !== "add" && edit.mode !== "replace") throw new Error("配方编辑操作无效");
+        const result = editMachineRecipes(node, edit, data.recipe, board.edges, board.nodes);
+        if (typeof result === "string") throw new Error(result);
+        return { ...replace(result.node), edges: result.edges,
+          nodes: [...board.nodes.map(entry => entry.id === node.id ? result.node : entry), ...result.drops] };
+      }
       if (powerDeviceKind(node.data.machineItemId) === "generator") {
         const fuel = data.recipe.inputs.map((item) => fuelDefinition(item.id)).find(Boolean);
         if (!fuel) throw new Error("该发电配方尚未接入");

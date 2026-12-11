@@ -10,7 +10,7 @@ import { useMachinePicture, loadResource } from "../../machines/useMachinePictur
 import { machineProfile } from "../../machines/machine-recipes";
 import { tunedMachineItem } from "../../energy/machine-tuning";
 import { isElectricMachine } from "../../energy/model";
-import { productionEnergy, productionInputAmps } from "../../energy/production-power";
+import { sharedRecipeDraw, productionEnergy, productionInputAmps } from "../../energy/production-power";
 import { electricRoundPreview } from "../../energy/runtime";
 import { EnergyBar } from "../../energy/EnergyBar";
 import { CAULDRON_ITEM } from "../../containers/cauldron/cauldron";
@@ -67,7 +67,7 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
   const copies=data.dryingRack?.length??data.aePatterns?.copies??1;
   const runtime=data.sharedRecipes?.extra.find(state=>state.processing)??(data.aePatterns?.mode==="ae"?undefined:data.machineRecipe);
   const energy=generator?nonRecipeEnergy(data.nonRecipe,data.energy):electric?productionEnergy(data):undefined;
-  const draw=electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
+  const draw=electric&&data.sharedRecipes ? sharedRecipeDraw(data) : electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
   return <div className="cc-card base-empty-card production-machine-card" data-node-glance-root="" data-selected={selected?"":undefined}>
     <div className="cc-glance" data-node-detail="glance" data-count={data.powerDevice ? Math.floor(data.powerDevice.stored).toLocaleString()+" EU" : `×${copies}`} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
       data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>

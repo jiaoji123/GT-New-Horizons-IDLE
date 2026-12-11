@@ -1,4 +1,5 @@
 import type { MachineNode } from "./MachineCard";
+import { STEAM_INPUT } from "./steam-buffer";
 import { hasMachineBuffers } from "./machine-recipes";
 import { machineSection, sharedRecipeOrder, sharedSlot } from "./shared-recipes";
 import { portId, readPort, type Wire } from "../wires/model";
@@ -24,7 +25,7 @@ export function removeSharedRecipe(node: MachineNode, section: number) {
       const endpoint = (id: string, handle: string | null | undefined) => {
         if (id !== node.id || !handle) return handle;
         const port = readPort(node, handle);
-        if (!port || port.resource.kind === "power") return handle;
+        if (!port || port.resource.kind === "power" || port.key === STEAM_INPUT) return handle;
         const { index, key } = machineSection(data, port.key);
         if (index === section) return false;
         return index > section

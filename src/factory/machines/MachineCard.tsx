@@ -31,7 +31,7 @@ import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatc
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
 import { tunedMachineItem, type MachineTuning } from "../energy/machine-tuning";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
-import { removeSharedRecipe } from "./remove-shared-recipe";
+import { editMachineRecipes } from "./edit-machine-recipes";
 import { activateImportedStack } from "./imported-stack";
 import { machineSection, moveSharedRecipe, patchMachineSection, sharedRecipeOrder, sharedSlot, type SharedRecipes } from "./shared-recipes";
 import { BlueprintPorts } from "./BlueprintPorts";
@@ -47,7 +47,7 @@ import { constructionParts, requiresConstruction, type PendingConstruction, type
 import { MachineAEProgress, MachinePatternPanel } from "../../ae/crafting/MachinePatternPanel";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, type MachinePatterns } from "../../ae/crafting/machine-patterns";
 import { ME_INTERFACE_ID } from "../../ae/crafting/assembler";
-import { activeAssemblyDraws, productionEnergy, productionInputAmps, tuneProductionPower } from "../energy/production-power";
+import { sharedRecipeDraw, activeAssemblyDraws, productionEnergy, productionInputAmps, tuneProductionPower } from "../energy/production-power";
 import { EnergyControls } from "../energy/EnergyControls";
 import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel, furnaceStatus, type FurnaceState } from "./furnace/furnace";
 import { EnergyBar } from "../energy/EnergyBar";
@@ -77,7 +77,7 @@ import { getInventory, heldInventoryItem, setInventory } from "../../inventory/s
 import { transferCardFluid } from "./card-fluid-transfer";
 import { useReactFlow, useStore, type Node, type NodeProps, type ReactFlowState } from "@xyflow/react";
 import "../../original/clean/clean.css";
-import { openCardActions } from "../board/BoardContextMenu";
+import { openRecipeSectionActions, openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
 import { ResourceArt } from "../../items/ResourceArt";
 import { formatStoredLitres } from "../../items/fluid-amount";
@@ -96,7 +96,6 @@ import {
   isManualWorkbench,
   machineProfile,
   GIANT_OUTPUT_CAPACITY,
-  hasMachineBuffers,
   machinePorts,
   machineSlotKey,
   type MachineRecipeState,
@@ -770,7 +769,7 @@ const ProductionCard = memo(function ProductionCard({
   const slots = (side: "inputs" | "outputs", state = runtime, section = 0) => {
     if (!state) return null;
     const levels = side === "outputs" ? distillationOutputLevels(data, state.recipe.outputs) : undefined;
-    const circuit = section ? recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, data.virtualCircuit) : requiredCircuit;
+    const circuit = data.sharedRecipes ? recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, state.virtualCircuit ?? data.virtualCircuit) : requiredCircuit;
     return machinePorts(state.recipe[side]).filter((resource) => side !== "inputs" || (!isSteamBufferSlot(state.recipe, resource) && !suppliesVirtualCircuit(circuit, resource)))
         .map((resource, index) => (
           <div key={machineSlotKey(resource)} className={(side === "inputs" || !state[side][machineSlotKey(resource)]) && !ownsVisibleHatch(side, resource.kind, resource.id)
@@ -823,10 +822,10 @@ const ProductionCard = memo(function ProductionCard({
       return;
     }
     const current = getNode(id);
-    const result = current && removeSharedRecipe(current, section);
-    if (!result) return;
-    updateNodeData(id, result.data);
-    setEdges(result.remapWires);
+    const result = current && editMachineRecipes(current, { mode: "remove", section }, undefined, getEdges(), getNodes());
+    if (!result || typeof result === "string") { setInstallMessage(typeof result === "string" ? result : "无法移除配方"); return; }
+    setBoardNodes(nodes => [...nodes.map(node => node.id === id ? result.node : node), ...result.drops]);
+    setEdges(result.edges);
   };
   const moveRecipe = (section: number, direction: -1 | 1) => {
     if (guest) {
@@ -925,7 +924,7 @@ const ProductionCard = memo(function ProductionCard({
           }}><span className="machine-action-full">{label}</span><span className="machine-action-value">清空</span></button> });
       }
     }
-    if (!furnaceMachine && !aeMode && !nonRecipe && profile?.recipeMaps.length && !data.sharedRecipes && !data.aePatterns?.installed) {
+    if (!furnaceMachine && !aeMode && !nonRecipe && profile?.recipeMaps.length && !data.aePatterns?.installed) {
       controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
         className="machine-settings-action" aria-pressed={!!automatic}
         onClick={() => setRecipeMode(!automatic)}><span className="machine-action-full">自动配方 · {automatic ? "开启" : "关闭"}</span>
@@ -962,7 +961,7 @@ const ProductionCard = memo(function ProductionCard({
   };
   const machinePicture = (
       <div className="cc-pic">
-        {!aeMode && supportsVirtualCircuit(data.machineItemId, runtime?.recipe) && (
+        {!shared && !aeMode && supportsVirtualCircuit(data.machineItemId, runtime?.recipe) && (
           <VirtualCircuitSlot value={requiredCircuit ?? data.virtualCircuit} onChange={requiredCircuit ? undefined : (value) => {
             if (guest) guest({ type: "machine-virtual-circuit", id, value });
             else updateNodeData(id, { virtualCircuit: value });
@@ -1046,7 +1045,7 @@ const ProductionCard = memo(function ProductionCard({
             <span className="furnace-burn">燃烧剩余 {furnace.burnRemaining.toFixed(1)} 秒</span>
           </div>
         )}
-        {electric && !aeMode && (
+        {electric && !aeMode && !shared && (
           <div className="furnace-work nodrag nopan nowheel">
             <div
               className="furnace-progress"
@@ -1080,7 +1079,7 @@ const ProductionCard = memo(function ProductionCard({
         )}
         {aeMode && <MachineAEProgress id={id} availableHeat={availableHeat} tier={energy.tier} paused={data.nonRecipePaused} shutdown={data.powerShutdown} finishOnPause={finishesCurrentBatch} />}
         {installMessage && <small role="status">{installMessage}</small>}
-        {timedMachine && (
+        {timedMachine && !shared && (
           <div className="furnace-work nodrag nopan nowheel">
             <div
               className="furnace-progress"
@@ -1161,24 +1160,48 @@ const ProductionCard = memo(function ProductionCard({
           {sharedRecipeOrder(shared).map((section, position, order) => {
             const state = section ? shared.extra[section - 1] : runtime!;
             const last = position === order.length - 1;
+            const circuit = recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, state.virtualCircuit ?? data.virtualCircuit);
+            const duration = (state.processing?.round?.durationTicks ?? state.processing?.durationTicks ?? (electric
+              ? electricRoundPreview(state, energy, data.machineItemId, data.blastCoilId, 1).round.durationTicks
+              : state.recipe.durationTicks)) / 20;
+            const progress = state.processing?.progressSeconds ?? 0;
+            const occupied = [runtime!, ...shared.extra].reduce((sum, entry) => sum + (entry.processing ? entry.processing.reservedCopies ?? 1 : 0), 0);
+            const status = data.powerShutdown ? "电量不足，已关机" : data.nonRecipePaused && !state.processing ? "已关闭"
+              : !state.processing && occupied >= copies ? "等待空闲机器"
+              : electric ? electricStatus(state, energy, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch)
+                : timedStatus(steamRuntime(state, steamStored(data)), data.liquidAirHatch);
             return (
-              <section key={section} className="machine-shared-section">
+              <section key={section} className="machine-shared-section" onContextMenuCapture={event => {
+                if (heldInventoryItem() || (event.target as HTMLElement).closest(".virtual-circuit-slot, .resource-slot-handle, .machine-shared-controls")) return;
+                event.preventDefault(); event.stopPropagation();
+                openRecipeSectionActions(id, section, event.clientX, event.clientY);
+              }}>
                 <div className="machine-shared-heading">
-                  {state.processing && <span>加工中</span>}
                   <div className="machine-shared-controls nodrag nopan">
                     <button type="button" title="上移配方" aria-label="上移配方"
                       disabled={position === 0} onClick={() => moveRecipe(section, -1)}><ChevronUp size={14} /></button>
                     <button type="button" title="下移配方" aria-label="下移配方"
                       disabled={last} onClick={() => moveRecipe(section, 1)}><ChevronDown size={14} /></button>
                     <button type="button" className="machine-shared-remove" aria-label="移除配方"
-                      title={hasMachineBuffers(state) ? "请先完成加工并清空此配方的缓存" : "移除配方及其连线"}
-                      disabled={hasMachineBuffers(state)} onClick={() => deleteRecipe(section)}><X size={12} /></button>
+                      title={state.processing ? "请先完成当前批次" : "移除配方及其连线，缓存变为掉落物"}
+                      disabled={!!state.processing} onClick={() => deleteRecipe(section)}><X size={12} /></button>
                   </div>
                 </div>
                 <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="input">
                   {slots("inputs", state, section)}
                 </div>
-                {position === 0 && machinePicture}
+                <div className="machine-shared-center">
+                  {position === 0 && machinePicture}
+                  <div className="machine-shared-run furnace-work nodrag nopan">
+                    {supportsVirtualCircuit(data.machineItemId, state.recipe) && <VirtualCircuitSlot value={circuit} />}
+                    <div className="furnace-progress" role="progressbar" aria-label="配方加工进度" aria-valuemin={0}
+                      aria-valuemax={duration} aria-valuenow={progress}>
+                      <span className="furnace-progress-fill" style={{ width: `${duration > 0 ? Math.min(100, progress / duration * 100) : 0}%` }} />
+                      <span className="furnace-progress-time">{progress.toFixed(1)} / {duration.toFixed(1)} 秒</span>
+                    </div>
+                    <span className="furnace-status">{status}</span>
+                  </div>
+                </div>
                 <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="output">{slots("outputs", state, section)}</div>
               </section>
             );
@@ -1270,14 +1293,14 @@ const ProductionCard = memo(function ProductionCard({
       {isSteamConsumer(data.machineItemId) && <SteamBufferBar data={data} runtime={activeRuntime}
         transfer={(right) => transfer("inputs", STEAM_INPUT, right)} />}
       {electric && !hatchEnergy && <EnergyBar energy={energy} inputAmps={inputAmps}
-        recipeDraw={activeRuntime ? electricStats.eut : null}>
+        recipeDraw={shared ? sharedRecipeDraw(data) : activeRuntime ? electricStats.eut : null}>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
       </EnergyBar>}
       {electric && hatchEnergy && <div className={hatchEnergy.bars.length ? "machine-common-energy" : "machine-hidden-shared-slot"}>
         {hatchEnergy.bars.map(({ key, tier, cap, stored, using, amps }) => (
           <div key={key} title={using.length ? `共用能源仓 · ${using.join("、")}` : "独立能源仓"}>
             <EnergyBar energy={{ tier, stored }} capacity={cap} inputAmps={amps}
-              recipeDraw={activeRuntime ? electricStats.eut : null}>
+              recipeDraw={shared ? sharedRecipeDraw(data) : activeRuntime ? electricStats.eut : null}>
               <PortHandle side="input" id={portId("input", key)} />
             </EnergyBar>
           </div>

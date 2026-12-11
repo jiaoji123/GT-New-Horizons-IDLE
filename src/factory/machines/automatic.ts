@@ -114,11 +114,11 @@ export function resizeAutomatic(data: Data): Data {
 
 export function changeAutomaticMode(data: Data, enabled: boolean) {
   if (!data.machineItemId || isFurnace(data.machineItemId) || !machineProfile(data.machineItemId)?.recipeMaps.length ||
-      data.nonRecipe || data.debugPower || data.powerDevice || data.sharedRecipes || data.awaitingDevice ||
+      data.nonRecipe || data.debugPower || data.powerDevice || data.awaitingDevice ||
       data.pendingConstruction || data.aePatterns?.installed) return;
   if (enabled === !!data.automatic) return;
   return { ...data, automatic: enabled ? { inputs: inputSlots(data), outputs: {} } : undefined,
-    machineRecipe: undefined };
+    machineRecipe: undefined, sharedRecipes: undefined };
 }
 
 export function toggleAutomaticLock(state: AutomaticMachine, index: number, held: Stack | null) {

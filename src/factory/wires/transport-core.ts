@@ -321,7 +321,8 @@ export function createTransportStepper(request = fetch) {
         let data = resizeAutomatic(node.data);
         if (!data.automatic && data.aePatterns?.mode !== "ae" && data.machineRecipe) {
           const attach = (state: NonNullable<typeof data.machineRecipe>) => {
-            const virtualCircuit = recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, data.virtualCircuit) ?? data.virtualCircuit;
+            const current = data.sharedRecipes ? state.virtualCircuit ?? data.virtualCircuit : data.virtualCircuit;
+            const virtualCircuit = recipeVirtualCircuit(data.machineItemId ?? "", state.recipe, current) ?? current;
             return bindHatchRecipeLimits(data,state.virtualCircuit === virtualCircuit ? state : { ...state, virtualCircuit });
           };
           const machineRecipe = attach(data.machineRecipe);
@@ -450,17 +451,17 @@ export function createTransportStepper(request = fetch) {
             const stopping = !!node.data.nonRecipePaused && !!node.data.machineItemId?.startsWith("gregtech:");
             let stored = steamStored(node.data);
             const auto = staged.has(node.id);
-            const result = advanceSharedRecipe(node.data, (runtime) => {
+            const result = advanceSharedRecipe(node.data, (runtime, _index, copies) => {
               if ((stopping && !runtime?.processing) ||
                   (steam && steam.pressure !== "pump" && !runtime?.recipe.metadata?.steamFuelPerTick)) return { runtime };
               const fuel = !auto && steamFuelKey(runtime);
               const supplied = fuel ? steamRuntime(runtime, stored) : runtime;
-              const advanced = advanceTimed(supplied, dt, Math.random, node.data.aePatterns?.copies,
+              const advanced = advanceTimed(supplied, dt, Math.random, copies,
                 stopping || !!node.data.sharedRecipes || auto, node.data.liquidAirHatch, staged.get(node.id)?.canFinish);
               if (!fuel || !advanced) return { runtime: advanced };
               stored = advanced.inputs[fuel] ?? 0;
               return { runtime: advanced === supplied ? runtime : steamRuntime(advanced, 0) };
-            });
+            }, state => Math.ceil((state.processing?.batches ?? 1) / Math.max(1, Number(state.recipe.metadata?.steamParallel ?? 1))));
             const data = !auto && stored !== steamStored(node.data) ? { ...result.data, steamBuffer: stored } : result.data;
             if (data === node.data) return node;
             mined = true;

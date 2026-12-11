@@ -369,7 +369,7 @@ export function readPort(
   const resource = machinePortByKey(section.state.recipe[side], section.key);
   if (!resource || resource.kind === "power" || (side === "inputs" && isSteamBufferSlot(section.state.recipe, resource))) return;
   if (side === "inputs" && suppliesVirtualCircuit(
-    recipeVirtualCircuit(node.data.machineItemId ?? "", section.state.recipe, node.data.virtualCircuit), resource,
+    recipeVirtualCircuit(node.data.machineItemId ?? "", section.state.recipe, section.state.virtualCircuit ?? node.data.virtualCircuit), resource,
   )) return;
   return { key, side, resource, recipe: section.state.recipe.id };
 }

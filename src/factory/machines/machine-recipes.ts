@@ -110,6 +110,7 @@ export interface MachineRecipeState {
     durationTicks?: number;
     eut?: number;
     batches?: number;
+    reservedCopies?: number;
     round?: ElectricRound;
   };
 }
@@ -219,6 +220,7 @@ export function isMachineRecipeState(value: unknown): value is MachineRecipeStat
       state.processing.progressSeconds < 0 ||
       (state.processing.round !== undefined &&
         (!validElectricRound(state.processing.round) || state.processing.eut === undefined)) ||
+      (state.processing.reservedCopies !== undefined && (!Number.isSafeInteger(state.processing.reservedCopies) || state.processing.reservedCopies < 1)) ||
       (state.processing.batches !== undefined &&
         (!Number.isInteger(state.processing.batches) ||
           state.processing.batches < 1 ||

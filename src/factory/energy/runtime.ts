@@ -607,14 +607,28 @@ export function stepEnergy(
           const checks = finishChecks?.get(id);
           const destinationFits = inGroup ? (batch: MachineRecipeState) =>
             (!checks || checks(batch)) && sharedOutputsFit(id, batch, topology, byId) : checks;
-          const step = advanceSharedRecipe(node.data, (runtime) => {
-            if (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe)))
-              return { runtime, energy: available };
+          const totalCopies = node.data.aePatterns?.copies ?? 1;
+          let remainingAmps = energyAmps(supply);
+          const step = advanceSharedRecipe<ReturnType<typeof advanceElectric>>(node.data, (runtime, _section, copies, prior) => {
+            const remaining = prior?.energy ?? supply;
+            const partitioned = !!node.data.sharedRecipes && totalCopies > 1;
+            const amps = Math.min(remainingAmps, Math.max(1, Math.floor(energyAmps(supply) * copies / totalCopies)));
+            if (partitioned && amps <= 0) return { runtime, energy: remaining, shutdown: prior?.shutdown };
+            const scoped = partitioned ? { ...remaining, amps } : remaining;
+            if (prior?.shutdown || (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe))))
+              return { runtime, energy: prior?.energy ?? available, shutdown: prior?.shutdown };
             const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
-            const result = advanceElectric(loan?.runtime ?? runtime, supply, Math.random, node.data.machineItemId,
-              node.data.aePatterns?.copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits);
+            const result = advanceElectric(loan?.runtime ?? runtime, scoped, Math.random, node.data.machineItemId,
+              copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits);
+            if (partitioned) remainingAmps = Math.max(0, remainingAmps - Math.min(amps,
+              Math.ceil(Math.max(0, remaining.stored - result.energy.stored) / VOLTAGES[supply.tier])));
             return { ...result, runtime: loan ? loan.settle(result.runtime) : result.runtime,
-              energy: energyLoan ? energyLoan.settle(result.energy) : result.energy };
+              energy: energyLoan ? energyLoan.settle(result.energy) :
+                scoped === remaining ? result.energy : result.energy.stored === remaining.stored ? remaining : { ...remaining, stored: result.energy.stored },
+              shutdown: prior?.shutdown || result.shutdown };
+          }, state => {
+            const native = machineParallelLimit(node.data.machineItemId, supply.tier, 1, state.recipe, supply, node.data.blastCoilId);
+            return Math.ceil((state.processing?.batches ?? 1) / Math.max(1, native));
           });
           if (finishChecks?.has(id) && step.data.machineRecipe &&
               step.data.machineRecipe !== node.data.machineRecipe && !step.data.machineRecipe.processing) {
