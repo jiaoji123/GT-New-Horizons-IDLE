@@ -1,5 +1,5 @@
 import { startPerformance, finishPerformance } from "../../performance/metrics";
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStore, type ReactFlowState } from "@xyflow/react";
 import type { Wire } from "./model";
 import { laneWidthForHeat, type GridObstacle, type GridPoint } from "../../original/grid-edge-router";
@@ -44,6 +44,58 @@ export const WireRoutes = createContext<{ routes: Map<string, Route>; obstacles:
   routes: new Map(), obstacles: [], preview: false,
 });
 export const useWireRoutes = () => useContext(WireRoutes);
+type EdgeRouteView = { route?: Route; preview: boolean };
+type RoutesValue = { routes: Map<string, Route>; obstacles: GridObstacle[]; preview: boolean };
+const emptyRouteView: EdgeRouteView = { preview: false };
+const emptyObstacles: GridObstacle[] = [];
+function createRouteSubscriptions(initial: RoutesValue) {
+  let current = initial;
+  const listeners = new Map<string, Set<() => void>>();
+  const snapshots = new Map<string, EdgeRouteView>();
+  return {
+    read(id: string) {
+      const route = current.routes.get(id);
+      const old = snapshots.get(id);
+      if (old && old.route === route && old.preview === current.preview) return old;
+      const next = { route, preview: current.preview };
+      snapshots.set(id, next);
+      return next;
+    },
+    readObstacles: () => current.obstacles,
+    subscribe(id: string, listener: () => void) {
+      const set = listeners.get(id) ?? new Set<() => void>();
+      listeners.set(id, set); set.add(listener);
+      return () => { set.delete(listener); if (!set.size) { listeners.delete(id); snapshots.delete(id); } };
+    },
+    publish(next: RoutesValue) {
+      const previous = current;
+      current = next;
+      if (previous.routes === next.routes && previous.preview === next.preview) return;
+      for (const [id, set] of listeners)
+        if (previous.preview !== next.preview || previous.routes.get(id) !== next.routes.get(id))
+          for (const listener of set) listener();
+      for (const id of snapshots.keys()) if (!listeners.has(id) && !next.routes.has(id)) snapshots.delete(id);
+    },
+  };
+}
+const RouteSubscriptions = createContext<ReturnType<typeof createRouteSubscriptions> | null>(null);
+export function WireRouteSubscriptions({ value, children }: { value: RoutesValue; children: ReactNode }) {
+  const [store] = useState(() => createRouteSubscriptions(value));
+  useLayoutEffect(() => store.publish(value), [store, value]);
+  return <RouteSubscriptions.Provider value={store}>{children}</RouteSubscriptions.Provider>;
+}
+export function useWireRoute(id: string) {
+  const store = useContext(RouteSubscriptions);
+  const subscribe = useCallback((listener: () => void) => store?.subscribe(id, listener) ?? (() => {}), [store, id]);
+  const read = useCallback(() => store?.read(id) ?? emptyRouteView, [store, id]);
+  const view = useSyncExternalStore(subscribe, read);
+  return { ...view, readObstacles: store?.readObstacles ?? (() => emptyObstacles) };
+}
+function sameRoute(a: Route, b: Route) {
+  return a.width === b.width && a.path === b.path &&
+    a.points.length === b.points.length && a.points.every((p, i) => p.x === b.points[i].x && p.y === b.points[i].y) &&
+    a.spans.length === b.spans.length && a.spans.every((span, i) => span.from === b.spans[i].from && span.to === b.spans[i].to);
+}
 export function useRoutes(edges: Wire[], preview = false, cached?: SettledRoutes) {
   const hasRoutes=edges.length>0;
   const selectGeometry=useMemo(()=>{
@@ -91,6 +143,11 @@ export function useRoutes(edges: Wire[], preview = false, cached?: SettledRoutes
     const instance = createRouteClient((solved, routes) => {
       if (latest.current.input !== solved || latest.current.preview) return;
       const started = startPerformance();
+      const previous = settled.current?.routes;
+      if (previous) for (const [id, route] of routes) {
+        const old = previous.get(id);
+        if (old && sameRoute(old, route)) routes.set(id, old);
+      }
       const result = { input: solved, routes, boxes: new Map(solved.obstacles.map(box => [box.id, box])) };
       settled.current = result; setComputed(result);
       finishPerformance("routes", started);

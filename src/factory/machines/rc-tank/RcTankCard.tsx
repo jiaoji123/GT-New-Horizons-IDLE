@@ -1,5 +1,6 @@
+import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { useContext, useEffect, useState, type CSSProperties } from "react";
-import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { CardTitle } from "../../board/CardTitle";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
@@ -69,7 +70,7 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
   const tank=data.rcTank!;
   const art="/power-art/railcraft-reservoir.png";
   const transfer=useCardFluidSlot(id);
-  const update=useUpdateNodeInternals();
+  const update=useBatchedNodeInternals();
   useEffect(()=>{update(id);},[id,update]);
   function rail(side:"inputs"|"outputs"){
     const dir=side==="inputs"?"input":"output";

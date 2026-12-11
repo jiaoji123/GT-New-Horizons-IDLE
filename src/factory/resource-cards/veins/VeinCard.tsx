@@ -1,3 +1,4 @@
+import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { withdrawHarvest } from "../../wires/harvest-output";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { getInventory, heldInventoryItem, setInventory, useHeldResource } from "../../../inventory/store";
@@ -9,7 +10,7 @@ import { MachineSettings, PinnedMachineSettings, type MachineSetting } from "../
 import { boundMining } from "./bound-vein";
 import { portId } from "../../wires/model";
 import { memo, useContext, useEffect, useLayoutEffect, useMemo, useState, useRef, useSyncExternalStore, type PointerEvent } from "react";
-import { useNodeConnections, useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
+import { useNodeConnections, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
@@ -91,7 +92,7 @@ export const VeinCard = memo(function VeinCard({ id, data, selected }: NodeProps
     }));
     setUpgradeMessage(`已安装 ${upgrade.label} 设备，消耗1台`);
   };
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   const definition = useMemo(() => veinStateDefinition(data.vein), [data.vein.definitionId, data.vein.binding, data.vein.detachedOres]);
   const outputPorts = definition.ores.filter((ore) => hasVeinOre(data.vein, ore.id)).map((ore) => ore.id).join("|");
   useLayoutEffect(() => {

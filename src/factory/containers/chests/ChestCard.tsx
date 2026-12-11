@@ -1,8 +1,9 @@
+import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { PATTERN_CHEST_PORT } from "../../wires/model";
 import { acceptsPattern } from "../../../recipes/tinkers/pattern-chest";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { resourceLabel } from "../../../items/types";
 import { getInventory, setInventory, useInventory } from "../../../inventory/store";
@@ -317,7 +318,7 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
   const chestView = useContext(CanvasChestView);
   const inline = chestView.overrides.get(id) ?? chestView.expanded;
   const [panel, setPanel] = useState(false);
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   useLayoutEffect(() => {
     updateInternals(id);
   }, [id, inline, panel, routing.mode, routing.input, routing.output, updateInternals]);

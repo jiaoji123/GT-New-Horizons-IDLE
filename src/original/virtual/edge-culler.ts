@@ -109,3 +109,61 @@ export function selectVisibleEdges<E extends CullableEdge>(
   }
   return shown;
 }
+/** Immutable spatial tree for camera culling. A long wire occupies one leaf,
+ * rather than every grid cell it crosses. Geometry is indexed only when the
+ * endpoints/routes change, never for a camera transform. */
+type EdgeBounds = { id: string; box: VRect };
+type EdgeTree = { box: VRect; entries: EdgeBounds[] } | { box: VRect; left: EdgeTree; right: EdgeTree };
+const overlaps = (a: VRect, b: VRect) =>
+  a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+function union(a: VRect, b: VRect): VRect {
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+}
+function edgeTree(entries: EdgeBounds[]): EdgeTree | undefined {
+  if (!entries.length) return;
+  const box = entries.reduce((bounds, entry) => union(bounds, entry.box), entries[0].box);
+  if (entries.length <= 12) return { box, entries };
+  const horizontal = box.w >= box.h;
+  entries.sort((a, b) => horizontal
+    ? a.box.x + a.box.w / 2 - b.box.x - b.box.w / 2
+    : a.box.y + a.box.h / 2 - b.box.y - b.box.h / 2);
+  const middle = Math.floor(entries.length / 2);
+  return { box, left: edgeTree(entries.slice(0, middle))!, right: edgeTree(entries.slice(middle))! };
+}
+export function createEdgeVisibilityIndex<E extends CullableEdge>(edges: readonly E[], options: {
+  detour: number;
+  boxOf: (cardId: string) => VRect | undefined;
+  routeOf?: (edgeId: string) => RoutePoints | undefined;
+}) {
+  const always = new Set<string>();
+  const entries: EdgeBounds[] = [];
+  for (const edge of edges) {
+    const a = options.boxOf(edge.source), b = options.boxOf(edge.target);
+    if (edge.selected || !a || !b) { always.add(edge.id); continue; }
+    if (!(a.w > 0) || !(b.w > 0)) continue;
+    const route = routeBox(options.routeOf?.(edge.id));
+    const endpoints = union(a, b);
+    const box = grow(route ? union(endpoints, route) : endpoints, route ? 40 : options.detour);
+    // Bad geometry must never cause a visible wire to disappear.
+    if (![box.x, box.y, box.w, box.h].every(Number.isFinite)) { always.add(edge.id); continue; }
+    entries.push({ id: edge.id, box });
+  }
+  const tree = edgeTree(entries);
+  return {
+    query(view: VRect, margin: number, keepMargin: number, kept?: ReadonlySet<string>) {
+      const shown = new Set(always);
+      const reach = grow(view, margin), keepReach = grow(view, Math.max(margin, keepMargin));
+      const search = kept ? keepReach : reach;
+      const walk = (node?: EdgeTree) => {
+        if (!node || !overlaps(node.box, search)) return;
+        if ("entries" in node) {
+          for (const entry of node.entries)
+            if (overlaps(entry.box, kept?.has(entry.id) ? keepReach : reach)) shown.add(entry.id);
+        } else { walk(node.left); walk(node.right); }
+      };
+      walk(tree);
+      return shown;
+    },
+  };
+}

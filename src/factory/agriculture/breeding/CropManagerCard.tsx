@@ -1,5 +1,6 @@
+import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
-import { Handle, Position, useReactFlow, useStore, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { Handle, Position, useReactFlow, useStore, type NodeProps } from "@xyflow/react";
 import { useContext, useLayoutEffect, useState } from "react";
 import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
@@ -39,7 +40,7 @@ export function CropManagerCard({ id, data, selected }: NodeProps<PlantNode>) {
   const device = cropManagerDevice(manager.itemId)!;
   const guest = useContext(LanGuestActions);
   const { getNode, getEdges, updateNodeData } = useReactFlow<BoardNode, Wire>();
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   const [settings, setSettings] = useState<MenuAnchor>();
   const [tierError, setTierError] = useState("");
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();

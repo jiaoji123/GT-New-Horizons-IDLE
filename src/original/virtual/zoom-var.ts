@@ -47,7 +47,7 @@ function applyToBoard(board: HTMLElement) {
     if (glance) {
       const value = String(lastZoom);
       for (const element of targetsOf()) {
-        element.style.setProperty(NAME, value);
+        if (element.style.getPropertyValue(NAME) !== value) element.style.setProperty(NAME, value);
         next.add(element);
       }
     }
@@ -65,8 +65,15 @@ function applyToBoard(board: HTMLElement) {
 /** A wrapper that has just been shown at the glance step takes the zoom at once, not at the next step. */
 export function applyZoomTo(element: HTMLElement): void {
   if (!targetsOf || getPublishedNodeDetailLevel() !== NODE_DETAIL_GLANCE) return;
-  element.style.setProperty(NAME, String(lastZoom));
+  const value = String(lastZoom);
+  if (element.style.getPropertyValue(NAME) !== value) element.style.setProperty(NAME, value);
   written.add(element);
+}
+
+/** A released or removed wrapper must not remain in the set of zoom writers. */
+export function releaseZoomTarget(element: HTMLElement): void {
+  if (!written.delete(element)) return;
+  element.style.removeProperty(NAME);
 }
 
 /** Writes the zoom where something reads it. Called by NodeDetailController in coarse steps. */

@@ -1,3 +1,4 @@
+import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
 import { materialHatchLimits } from "./construction/hatch-capacity";
 import { machineInputCapacity } from "./liquid-air-hatch";
 import { machineOutputCapacity } from "./machine-recipes";
@@ -71,7 +72,7 @@ import { memo, useContext, useState, useMemo, useLayoutEffect, type PointerEvent
 import { LanGuestActions } from "../../lan/guest-actions";
 import { getInventory, heldInventoryItem, setInventory } from "../../inventory/store";
 import { transferCardFluid } from "./card-fluid-transfer";
-import { useReactFlow, useStore, useUpdateNodeInternals, type Node, type NodeProps, type ReactFlowState } from "@xyflow/react";
+import { useReactFlow, useStore, type Node, type NodeProps, type ReactFlowState } from "@xyflow/react";
 import "../../original/clean/clean.css";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
@@ -169,7 +170,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
   const tinkers = tinkersStationLabel(data.machineItemId);
   const [assemblyOpen, setAssemblyOpen] = useState(false);
   const picture = useMachinePicture(tinkers ? data.machineItemId! : station ? CRAFTING_STATION_ITEM : WORKBENCH_ITEM);
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   useLayoutEffect(() => updateInternals(id), [id, station, updateInternals]);
   const open = () => {
     if (tinkers) setAssemblyOpen(true);
@@ -374,7 +375,7 @@ const ProductionCard = memo(function ProductionCard({
   },[id,data.spatialBuild?.group,visibleEnergySignature]);
   const legacyEnergyGroups=useStore(legacyEnergySelector);
   const energyPortLayout = JSON.stringify([hiddenEnergyPorts.map(({ key }) => key), visibleEnergyKeys, legacyEnergyGroups]);
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   useLayoutEffect(() => {
     updateInternals(id);
   }, [

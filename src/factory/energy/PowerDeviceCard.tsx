@@ -1,7 +1,8 @@
+import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
 import { displayRate, powerText, useBoardDisplay } from "../board/display-settings";
 import { useContext, useLayoutEffect, useState, type CSSProperties } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
-import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type NodeProps } from "@xyflow/react";
 import type { MachineNode } from "../machines/MachineCard";
 import { useMachinePicture } from "../machines/useMachinePicture";
 import { machineProfile } from "../machines/machine-recipes";
@@ -51,7 +52,7 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
     fuelArt = useMachinePicture(fuel.inputId),
     emptyArt = useMachinePicture(fuel.outputId),
     batteryArt = useMachinePicture(SMALL_LITHIUM_BATTERY);
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   useLayoutEffect(() => {
     updateInternals(id);
   }, [id, state.kind, state.fuelId, state.stepUp, updateInternals]);

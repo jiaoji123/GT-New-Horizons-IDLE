@@ -1,7 +1,8 @@
+import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
 import { formatStoredLitres } from "../../items/fluid-amount";
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
 import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
@@ -67,7 +68,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
   const [open, setOpen] = useState(false);
   const [fuelSettingsOpen, setFuelSettingsOpen] = useState(false);
   const picture = useMachinePicture(data.machineItemId);
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   const act = useSmelteryAction(id);
   const furnace = data.smeltery;
   const bottomFluid = furnace?.layers[0];

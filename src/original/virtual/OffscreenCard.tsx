@@ -1,14 +1,13 @@
 import {
   memo, useLayoutEffect, useRef, useState, type ComponentType,
 } from "react";
-import { useStoreApi, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
+import { useStoreApi, type Node, type NodeProps } from "@xyflow/react";
+import { useBatchedNodeInternals } from "./batched-node-internals";
 import { isWiringConnection } from "../connection-drag";
 import "./card-shell.css";
 
 export const CARD_VISIBILITY_EVENT = "fzgtnh:card-visibility";
 export const CARD_GLANCE_ATTRIBUTE = "data-lightweight-card";
-const measureQueues = new Map<() => unknown, { update: (ids: string[]) => void; ids: Set<string> }>();
-let measureFrame = 0;
 let checkedAt = -1;
 let dialogOpen = false;
 function hasOpenCardDialog() {
@@ -20,19 +19,6 @@ function hasOpenCardDialog() {
   return dialogOpen;
 }
 
-// Keep each ReactFlow instance's geometry refresh together, even across canvas switches.
-function queueMeasure(key: () => unknown, id: string, update: (ids: string[]) => void) {
-  const entry = measureQueues.get(key) ?? { update, ids: new Set<string>() };
-  entry.ids.add(id);
-  measureQueues.set(key, entry);
-  if (measureFrame) return;
-  measureFrame = requestAnimationFrame(() => {
-    measureFrame = 0;
-    for (const { update: refresh, ids } of measureQueues.values()) refresh([...ids]);
-    measureQueues.clear();
-  });
-}
-
 export function withOffscreenShell<N extends Node>(
   Card: ComponentType<NodeProps<N>>,
   keepMounted: (props: NodeProps<N>) => boolean = () => false,
@@ -40,7 +26,7 @@ export function withOffscreenShell<N extends Node>(
 ) {
   return memo(function VirtualizedCard(props: NodeProps<N>) {
     const store = useStoreApi();
-    const update = useUpdateNodeInternals();
+    const update = useBatchedNodeInternals();
     const anchor = useRef<HTMLSpanElement>(null);
     const [phase, setPhase] = useState<0 | 1 | 2>(2);
     useLayoutEffect(() => {
@@ -68,9 +54,9 @@ export function withOffscreenShell<N extends Node>(
     const shell = wantsShell && !props.selected && !props.dragging &&
       !!width && !!height && !keepMounted(props) && !busy;
     useLayoutEffect(() => {
-      if (wasShell.current && !shell) queueMeasure(store.getState, props.id, update);
+      if (wasShell.current && !shell) update(props.id);
       wasShell.current = shell;
-    }, [props.id, shell, update, store]);
+    }, [props.id, shell, update]);
     const handles = internal?.internals.handleBounds;
     return <>
       <span ref={anchor} hidden />

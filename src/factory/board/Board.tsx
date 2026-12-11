@@ -47,7 +47,7 @@ import type { MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { findConnectionSnap, isPointOverCard, nodePorts } from "../wires/snap";
 import { WireVisibilityProvider } from "../wires/WireVisibility";
 import type { FactoryCanvasCache } from "../wires/factory-canvas-cache";
-import { WireRoutes, useRoutes } from "../wires/routes";
+import { WireRoutes, WireRouteSubscriptions, useRoutes } from "../wires/routes";
 import { ResourceWire, ResourceConnectionLine } from "../wires/ResourceWire";
 import { CHEST_PORT, PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, isAccessWire, isCraftingStationWire, isPatternChestWire, normalizeConnection, readPort, wireStillFits, portId, type Wire } from "../wires/model";
 import { TransportController } from "../wires/transport";
@@ -1836,6 +1836,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           {!guest &&
             <TransportController readWorld={readWorld} activeBoard={activeBoard} setNodes={setNodes} />}
           <WireRoutes.Provider value={routed}>
+            <WireRouteSubscriptions value={routed}>
             <WireVisibilityProvider edges={routedEdges}>
             <RenderBoundary section="reactFlow">
             <GroupCanvas.Provider value={groupCanvas}>
@@ -2403,6 +2404,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             </GroupCanvas.Provider>
             </RenderBoundary>
             </WireVisibilityProvider>
+            </WireRouteSubscriptions>
           </WireRoutes.Provider>
           </LocateBoardNode.Provider>
           </WorldHatchViewsProvider>

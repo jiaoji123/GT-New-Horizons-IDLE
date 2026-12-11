@@ -1,7 +1,8 @@
+import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
 import { useCardFluidSlot } from "../wires/use-card-fluid-slot";
 import { matchesPinyinSearch } from "../../localization/pinyin-search";
 import { memo, useState, useEffect } from "react";
-import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { createPortal } from "react-dom";
 import { useSaveSelection } from "../../saves/store";
 import { openCardActions } from "../board/BoardContextMenu";
@@ -27,7 +28,7 @@ export const FactoryLinkCard = memo(function FactoryLinkCard({ id, data, selecte
   }), (a, b) => a.factoryId === b.factoryId && a.reciprocal === b.reciprocal && a.factories.length === b.factories.length &&
     a.factories.every((plan, index) => plan.id === b.factories[index].id && plan.name === b.factories[index].name));
   const { updateNodeData } = useReactFlow<FactoryLinkNode>();
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   const [choose, setChoose] = useState(false);
   const [search, setSearch] = useState("");
   const [pick, setPick] = useState(false);

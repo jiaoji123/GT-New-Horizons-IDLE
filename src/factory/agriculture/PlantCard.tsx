@@ -1,3 +1,4 @@
+import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
 import type { MachinePayments } from "../machines/machine-payments";
 import { BreedingCard } from "./breeding/BreedingCard";
 import { CropManagerCard } from "./breeding/CropManagerCard";
@@ -8,7 +9,7 @@ import type { BreedingField } from "./breeding/core";
 import { withdrawHarvest } from "../wires/harvest-output";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { memo, useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../board/node-types";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
@@ -60,7 +61,7 @@ const HarvestPlantCard = memo(function HarvestPlantCard({ id, data, selected }: 
   const [message, setMessage] = useState("");
   const [menuAnchor, setMenuAnchor] = useState<ChromeAnchor>();
   const installedAt = useRef(0);
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   const definition = plantDefinition(data.plant.plantId);
   const dimension = definition.dimension;
   const device = harvestDevice(data.plant.harvester?.resource);

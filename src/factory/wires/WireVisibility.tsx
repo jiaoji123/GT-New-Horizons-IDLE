@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStoreApi } from "@xyflow/react";
-import { selectVisibleEdges } from "../../original/virtual/edge-culler";
+import { createEdgeVisibilityIndex, selectVisibleEdges } from "../../original/virtual/edge-culler";
 import { useWireRoutes } from "./routes";
 import { startPerformance, finishPerformance } from "../../performance/metrics";
 import type { Wire } from "./model";
@@ -29,8 +29,12 @@ function createVisibilityStore() {
       if (sameIds(previous, next)) return;
       ids = next;
       // A camera step only wakes wires crossing the visibility boundary, never every mounted edge.
-      for (const [id, listeners] of keyed) if ((!previous || previous.has(id)) !== (!next || next.has(id)))
-        for (const listener of listeners) listener();
+      const notify = (id: string) => { for (const listener of keyed.get(id) ?? []) listener(); };
+      if (previous && next) {
+        for (const id of previous) if (!next.has(id)) notify(id);
+        for (const id of next) if (!previous.has(id)) notify(id);
+      } else for (const id of keyed.keys())
+        if ((!previous || previous.has(id)) !== (!next || next.has(id))) notify(id);
       for (const listener of all) listener();
     },
   };
@@ -49,24 +53,39 @@ export function useVisibleWires() {
   return useSyncExternalStore(subscribe, read);
 }
 export function WireVisibilityProvider({ edges, children }: { edges: Wire[]; children: ReactNode }) {
-  const { obstacles, routes } = useWireRoutes();
+  const { obstacles, routes, preview } = useWireRoutes();
   const flow = useStoreApi();
   const [visibility] = useState(createVisibilityStore);
   const boxes = useMemo(() => new Map(obstacles.map(({ id, left, top, right, bottom }) =>
     [id, { x: left, y: top, w: right - left, h: bottom - top }] as const)), [obstacles]);
+  const index = useMemo(() => {
+    // During a drag the geometry can change each frame. The original linear
+    // pass is cheaper than rebuilding a spatial tree for every transient pose.
+    if (!edges.length || preview) return undefined;
+    const started = startPerformance();
+    const next = createEdgeVisibilityIndex(edges, { detour: 160,
+      boxOf: (id) => boxes.get(id), routeOf: (id) => routes.get(id)?.points });
+    finishPerformance("visibility", started);
+    return next;
+  }, [edges, boxes, routes, preview]);
   useLayoutEffect(() => {
-    if(!edges.length){visibility.publish(undefined);return;}
-    const alwaysIds = new Set(edges.filter(({ source, target }) => !boxes.has(source) || !boxes.has(target)).map(edge => edge.id));
+    if (!edges.length) { visibility.publish(undefined); return; }
+    const alwaysIds = index ? undefined : new Set(edges.filter(({ source, target }) => !boxes.has(source) || !boxes.has(target)).map((edge) => edge.id));
     let frame = 0;
     const update = () => {
       frame = 0;
       const started = startPerformance();
       const { transform: [x, y, zoom], width, height } = flow.getState();
       if (!(zoom > 0 && width > 0 && height > 0)) visibility.publish(undefined);
-      else visibility.publish(new Set(selectVisibleEdges(edges, { x: -x / zoom, y: -y / zoom, w: width / zoom, h: height / zoom }, {
-        margin: 180 / zoom, keepMargin: 240 / zoom, kept: visibility.read(), detour: 160,
-        boxOf: id => boxes.get(id), routeOf: id => routes.get(id)?.points, alwaysIds,
-      }).map(edge => edge.id)));
+      else {
+        const view = { x: -x / zoom, y: -y / zoom, w: width / zoom, h: height / zoom };
+        const kept = visibility.read();
+        visibility.publish(index ? index.query(view, 180 / zoom, 240 / zoom, kept) :
+          new Set(selectVisibleEdges(edges, view, {
+            margin: 180 / zoom, keepMargin: 240 / zoom, kept, detour: 160,
+            boxOf: (id) => boxes.get(id), routeOf: (id) => routes.get(id)?.points, alwaysIds,
+          }).map((edge) => edge.id)));
+      }
       finishPerformance("visibility", started);
     };
     update();
@@ -76,6 +95,6 @@ export function WireVisibilityProvider({ edges, children }: { edges: Wire[]; chi
       if (!frame) frame = requestAnimationFrame(update);
     });
     return () => { unsubscribe(); cancelAnimationFrame(frame); };
-  }, [edges, boxes, routes, flow, visibility]);
+  }, [index, edges, boxes, routes, flow, visibility]);
   return <WireVisibility.Provider value={visibility}>{children}</WireVisibility.Provider>;
 }

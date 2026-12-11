@@ -25,7 +25,7 @@ import {
   darkenHexColor,
 } from "../../original/wire-drawing";
 import { useWireVisible } from "./WireVisibility";
-import { useWireRoutes, clearWaypoint } from "./routes";
+import { useWireRoute, clearWaypoint } from "./routes";
 import { PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, isPatternChestWire, readPort, rateFactors, type Wire } from "./model";
 import { electricInput, electricOutput } from "../energy/power-devices";
 import { usePowerFlow } from "../energy/network-status";
@@ -84,8 +84,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
     BoardNode,
     Wire
   >();
-  const { routes, obstacles, preview } = useWireRoutes(),
-    route = routes.get(id);
+  const { route, preview, readObstacles } = useWireRoute(id);
   const [hover, setHover] = useState(false),
     [draft, setDraft] = useState<{ x: number; y: number }[]>();
   const transportId = data?.transport?.resource.id;
@@ -239,7 +238,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
           if (Date.now() - lastRemoval < 500) return;
           const point = clearWaypoint(
             screenToFlowPosition({ x: event.clientX, y: event.clientY }),
-            obstacles,
+            readObstacles(),
           );
           const current = data?.waypoints || [],
             position = polylineArcPositionOf(points, point);
@@ -278,7 +277,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
             event.stopPropagation();
             const p = clearWaypoint(
               screenToFlowPosition({ x: event.clientX, y: event.clientY }),
-              obstacles,
+              readObstacles(),
             );
             setDraft((current) => current?.map((old, i) => (i === index ? p : old)));
           }}

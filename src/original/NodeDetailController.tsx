@@ -1,7 +1,7 @@
 import { memo, useEffect } from "react";
 import { useStoreApi } from "@xyflow/react";
 import { CARD_VISIBILITY_EVENT, CARD_GLANCE_ATTRIBUTE } from "./virtual/OffscreenCard";
-import { applyZoomTo, setZoomTargets, writeBoardZoom } from "./virtual/zoom-var";
+import { applyZoomTo, releaseZoomTarget, setZoomTargets, writeBoardZoom } from "./virtual/zoom-var";
 import { subscribeDeviceSettings } from "./device-settings";
 import {
   NODE_DETAIL_FULL,
@@ -59,20 +59,27 @@ export const NodeDetailController = memo(function NodeDetailController({
           if (!near.has(target)) continue;
           queued.delete(target);
           if (!target.isConnected) continue;
-          target.toggleAttribute("data-offscreen-card", false);
-          target.toggleAttribute(CARD_GLANCE_ATTRIBUTE, getPublishedNodeDetailLevel() === NODE_DETAIL_GLANCE);
-          target.dispatchEvent(new Event(CARD_VISIBILITY_EVENT));
+          const glance = getPublishedNodeDetailLevel() === NODE_DETAIL_GLANCE;
+          const changed = target.hasAttribute("data-offscreen-card") || target.hasAttribute(CARD_GLANCE_ATTRIBUTE) !== glance;
+          if (changed) {
+            target.removeAttribute("data-offscreen-card");
+            target.toggleAttribute(CARD_GLANCE_ATTRIBUTE, glance);
+            target.dispatchEvent(new Event(CARD_VISIBILITY_EVENT));
+            remaining--;
+          }
           applyZoomTo(target);
-          remaining--;
         }
         for (const [target, at] of queued) {
           if (remaining <= 0) break;
           if (near.has(target) || at > now) continue;
           queued.delete(target);
           if (!target.isConnected) continue;
-          target.toggleAttribute("data-offscreen-card", true);
-          target.dispatchEvent(new Event(CARD_VISIBILITY_EVENT));
-          remaining--;
+          if (!target.hasAttribute("data-offscreen-card")) {
+            target.setAttribute("data-offscreen-card", "");
+            target.dispatchEvent(new Event(CARD_VISIBILITY_EVENT));
+            remaining--;
+          }
+          releaseZoomTarget(target);
         }
         if (queued.size) {
           let due = Infinity;
@@ -110,6 +117,7 @@ export const NodeDetailController = memo(function NodeDetailController({
           record.removedNodes.forEach((element) => {
             if (element instanceof HTMLElement) {
               observer.unobserve(element); wrappers.delete(element); near.delete(element); queued.delete(element);
+              releaseZoomTarget(element);
             }
           });
           record.addedNodes.forEach(observe);

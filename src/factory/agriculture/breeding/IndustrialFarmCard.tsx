@@ -1,6 +1,7 @@
+import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { formatStoredLitres } from "../../../items/fluid-amount";
-import { useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { useContext, useLayoutEffect, useState } from "react";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
@@ -46,7 +47,7 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
   const farm = data.industrialFarm!;
   const guest = useContext(LanGuestActions);
   const { getNode, updateNodeData } = useReactFlow<BoardNode, Wire>();
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   const [settings, setSettings] = useState<MenuAnchor>();
   const [notice, setNotice] = useState("");
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();

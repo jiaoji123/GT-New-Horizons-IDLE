@@ -1,7 +1,8 @@
+import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { memo, useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { useReactFlow, useUpdateNodeInternals, type Node, type NodeProps } from "@xyflow/react";
+import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
@@ -41,7 +42,7 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
   const guest = useContext(LanGuestActions);
   const [message, setMessage] = useState("");
   const installedAt = useRef(0);
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   const device = pumpDevice(data.oil.pump?.resource);
   const heldDevice = pumpDevice(heldResource);
   const [resource, setResource] = useState<IndexedResource>({

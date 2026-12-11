@@ -1,6 +1,7 @@
+import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { flushSync } from "react-dom";
-import { Handle, Position, useReactFlow, useStore, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { Handle, Position, useReactFlow, useStore, type NodeProps } from "@xyflow/react";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
 import { WorldNodeAccess } from "../../board/world-nodes";
@@ -36,7 +37,7 @@ export function BreedingCard({ id, data, selected }: NodeProps<PlantNode>) {
   const [harvestError, setHarvestError] = useState<string>();
   const locked = useStore((state) => cropFieldLocked(id, state.edges as Wire[],
     (key) => state.nodeLookup.get(key)?.internals.userNode as BoardNode | undefined));
-  const updateInternals = useUpdateNodeInternals();
+  const updateInternals = useBatchedNodeInternals();
   const expanded = !field.collapsed;
   const [layerIndex, setLayerIndex] = useState(0);
   const layer = BREEDING_LAYERS[layerIndex];
