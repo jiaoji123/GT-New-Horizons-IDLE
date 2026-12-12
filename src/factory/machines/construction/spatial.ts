@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { repeatLayer?: { index: number; maximum: number }; repeatDepth?: { index: number; width: number; maximum: number }; glassCellLimit?: { glass: number; cell: number }; hatchTierFromPart?: { part: number; roles: number[]; min: number; firstTier: number; lastUncapped?: boolean }; uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"|"length"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { repeatLayer?: { index: number; maximum: number }; repeatDepth?: { index: number; width: number; maximum: number }; glassCellLimit?: { glass: number; cell: number }; capacitorGlass?: { glass: number; capacitor: number }; hatchTierFromPart?: { part: number; roles: number[]; min: number; firstTier: number; lastUncapped?: boolean }; uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"|"length"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -414,6 +414,35 @@ function spatialPartError(id: string | undefined, state: SpatialBuild, layout?: 
       }
     }
     if (cellTier > glassTier) return "硼玻璃等级不能低于最高流体储存单元等级";
+  }
+  if (source?.capacitorGlass) {
+    const { glass, capacitor } = source.capacitorGlass;
+    const minGlass = [0, 2, 3, 4, 5, 6, 0, 1, 7, 8, 9];
+    let glassTier = Infinity;
+    let requiredTier = 0;
+    let empty = 0;
+    let filled = 0;
+    for (const site of layout ?? structureCells(id, state)) {
+      const item = state.cells[site.key];
+      if (!item) continue;
+      if (site.part === glass) {
+        const match = /^bartworks:bw_tieredglass(?:@(\d+))?$/.exec(item);
+        if (match) glassTier = Math.min(glassTier, 3 + Number(match[1] ?? 0));
+      } else if (site.part === capacitor) {
+        const match = /^kekztech:kekztech_lapotronicenergyunit_block@(\d+)$/.exec(item);
+        if (!match) continue;
+        const tier = Number(match[1]);
+        requiredTier = Math.max(requiredTier, minGlass[tier] ?? 0);
+        if (tier === 6) empty++;
+        else filled++;
+      }
+    }
+    if (requiredTier > glassTier) return "硼玻璃等级低于电容要求";
+    if (glassTier < 8 && (layout ?? structureCells(id, state)).some(site =>
+      site.part !== glass && site.part !== capacitor &&
+      hatchDefinition(state.cells[site.key])?.family === "激光动力仓"
+    )) return "激光动力仓需要至少 UV 级硼玻璃";
+    if (empty > filled) return "空电容不能超过已安装电容的一半";
   }
   if (source?.hatchTierFromPart) {
     const rule = source.hatchTierFromPart;

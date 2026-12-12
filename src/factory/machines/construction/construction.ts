@@ -215,6 +215,8 @@ const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = {
     hatch.role === "dynamo" && (hatch.family === "动力仓" || /^\d+A 动力仓$/.test(hatch.family)))),
   dynamoWithLaser: hatchOptions(HATCH_DEFINITIONS.filter(hatch =>
     hatch.role === "dynamo" && hatch.operational !== false)),
+  capacitorDynamo: hatchOptions(HATCH_DEFINITIONS.filter(hatch =>
+    hatch.role === "dynamo" && (hatch.operational !== false || hatch.family === "激光动力仓"))),
   energyWithLaser: hatchOptions(beamAndMultiAmpEnergy),
 };
 // These lists already include their physical hatches. Adding the legacy defaults would

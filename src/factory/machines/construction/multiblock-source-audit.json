@@ -32189,5 +32189,301 @@
         1
       ]
     ]
+  },
+  "gregtech:gt.blockmachines@13106": {
+    "name": "兰波顿超级电容库",
+    "class": "MTELapotronicSuperCapacitor",
+    "sourcePath": "kekztech/common/tileentities/MTELapotronicSuperCapacitor.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "LSCHatchElement.Energy, LSCHatchElement.Dynamo, Maintenance"
+    ],
+    "checks": [
+      "4～50 层依次为两层底座、重复电容层、玻璃顶层",
+      "激光仓需要至少 UV 玻璃",
+      "空电容比例和最高电容玻璃要求"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_BASE",
+      "STRUCTURE_PIECE_LAYER",
+      "STRUCTURE_PIECE_TOP",
+      "STRUCTURE_PIECE_MID"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "kekztech:kekztech_lapotronicenergyunit_block",
+        "兰波顿超级电容库外壳",
+        46
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        41
+      ],
+      [
+        "kekztech:kekztech_lapotronicenergyunit_block@7",
+        "EV 电容",
+        9
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV 能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@31",
+        "LV 动力仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@15314": {
+    "name": "特斯拉电塔",
+    "class": "MTETeslaTower",
+    "sourcePath": "tectech/thing/metaTileEntity/multi/MTETeslaTower.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "CapacitorHatchElement.INSTANCE,\n                    HatchElement.EnergyMulti,\n                    Energy,\n                    HatchElement.DynamoMulti,\n                    Dynamo,\n                    InputHatch,\n                    OutputHatch,\n                    Maintenance"
+    ],
+    "checks": [
+      "checkHasAnyEnergy",
+      "checkHasMaintenanceHatch",
+      "D 接受 0～5 或 9 元数据的初级绕组"
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "tectech:gt.blockcasingsba0@6",
+        "特斯拉底座外壳",
+        34
+      ],
+      [
+        "tectech:gt.blockcasingsba0@7",
+        "特斯拉环形外壳",
+        128
+      ],
+      [
+        "tectech:gt.blockcasingsba0@8",
+        "特斯拉次级绕组",
+        12
+      ],
+      [
+        "tectech:gt.blockcasingsba0",
+        "特斯拉初级绕组",
+        20
+      ],
+      [
+        "gregtech:gt.blockframes@28",
+        "钛框架",
+        16
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@12792": {
+    "name": "极限工业温室",
+    "class": "MTEExtremeIndustrialGreenhouse",
+    "sourcePath": "kubatech/tileentity/gregtech/multiblock/MTEExtremeIndustrialGreenhouse.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "InputBus, OutputBus, Energy, Maintenance, InputHatch",
+      "InputBus, OutputBus, Energy, Maintenance, InputHatch"
+    ],
+    "checks": [
+      "两种结构分别使用自身控制器偏移",
+      "能源仓等级不得高于玻璃",
+      "可接受水的位置按空气预留"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN",
+      "STRUCTURE_PIECE_MAIN_OLD"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "miscutils:gtplusplus.blockcasings.2@15",
+        "无菌农场外壳",
+        86
+      ],
+      [
+        "gregtech:gt.blockframes@316",
+        "钨钢框架",
+        33
+      ],
+      [
+        "projred|illumination:projectred.illumination.lamp@10",
+        "紫色照明灯",
+        3
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        102
+      ],
+      [
+        "randomthings:fertilizeddirt",
+        "肥沃泥土",
+        21
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV 能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@32027": {
+    "name": "半稳定反物质稳定序列器",
+    "class": "AntimatterForge",
+    "sourcePath": "goodgenerator/blocks/tileEntity/AntimatterForge.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "至少一个流体输入仓、异种能源仓及反物质输出仓",
+      "控制器偏移 (26,26,4)"
+    ],
+    "shapeNames": [
+      "MAIN_NAME"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "goodgenerator:gravitystabilizationcasing",
+        "引力稳定外壳",
+        637
+      ],
+      [
+        "goodgenerator:antimattercontainmentcasing",
+        "反物质遏制外壳",
+        514
+      ],
+      [
+        "goodgenerator:protomatteractivationcoil",
+        "原物质激活线圈",
+        126
+      ],
+      [
+        "goodgenerator:magneticfluxcasing",
+        "磁通外壳",
+        2274
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@15100",
+        "IV 4A 能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@32029",
+        "反物质仓",
+        16
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@32028": {
+    "name": "屏蔽拉格朗日湮灭矩阵",
+    "class": "AntimatterGenerator",
+    "sourcePath": "goodgenerator/blocks/tileEntity/AntimatterGenerator.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "HatchElement.InputHatch"
+    ],
+    "checks": [
+      "I 流体输入替代磁通外壳，H 激光源替代引力稳定外壳",
+      "控制器偏移 (17,41,0)"
+    ],
+    "shapeNames": [
+      "MAIN_NAME"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "goodgenerator:magneticfluxcasing",
+        "磁通外壳",
+        4128
+      ],
+      [
+        "bartworks:bw_tieredglass@8",
+        "超维强化硼玻璃",
+        1008
+      ],
+      [
+        "goodgenerator:protomatteractivationcoil",
+        "原物质激活线圈",
+        32
+      ],
+      [
+        "goodgenerator:gravitystabilizationcasing",
+        "引力稳定外壳",
+        2544
+      ],
+      [
+        "gregtech:gt.blockcasings9@1",
+        "高级过滤外壳",
+        209
+      ],
+      [
+        "gregtech:gt.blockframes@327",
+        "硅岩合金框架",
+        292
+      ],
+      [
+        "goodgenerator:antimatterannihilationmatrix",
+        "反物质湮灭矩阵",
+        600
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@15230",
+        "IV 激光源仓",
+        1
+      ]
+    ]
   }
 }

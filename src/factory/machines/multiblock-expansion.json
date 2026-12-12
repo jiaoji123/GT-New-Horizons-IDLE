@@ -2348,6 +2348,592 @@
         "id": "miscutils:gtplusplus.blockcasings.3@8",
         "label": "UHV 储能单元"
       }
+    ],
+    "lscCapacitor": [
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@7",
+        "label": "Lapotron Capacitor (EV)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@1",
+        "label": "Lapotronic Capacitor (IV)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@2",
+        "label": "Lapotronic Capacitor (LuV)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@3",
+        "label": "Lapotronic Capacitor (ZPM)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@4",
+        "label": "Lapotronic Capacitor (UV)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@5",
+        "label": "Ultimate Capacitor (UHV)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@8",
+        "label": "Extremely Ultimate Capacitor (UEV)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@9",
+        "label": "Insanely Ultimate Capacitor (UIV)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@10",
+        "label": "Mega Ultimate Capacitor (UMV)"
+      },
+      {
+        "id": "kekztech:kekztech_lapotronicenergyunit_block@6",
+        "label": "Empty Capacitor (-)"
+      }
+    ],
+    "teslaWinding": [
+      {
+        "id": "tectech:gt.blockcasingsba0",
+        "label": "Redstone Alloy Primary Tesla Windings"
+      },
+      {
+        "id": "tectech:gt.blockcasingsba0@1",
+        "label": "MV Superconductor Primary Tesla Windings"
+      },
+      {
+        "id": "tectech:gt.blockcasingsba0@2",
+        "label": "HV Superconductor Primary Tesla Windings"
+      },
+      {
+        "id": "tectech:gt.blockcasingsba0@3",
+        "label": "EV Superconductor Primary Tesla Windings"
+      },
+      {
+        "id": "tectech:gt.blockcasingsba0@4",
+        "label": "IV Superconductor Primary Tesla Windings"
+      },
+      {
+        "id": "tectech:gt.blockcasingsba0@5",
+        "label": "LuV Superconductor Primary Tesla Windings"
+      },
+      {
+        "id": "tectech:gt.blockcasingsba0@9",
+        "label": "ZPM Superconductor Primary Tesla Windings"
+      }
+    ],
+    "greenhouseLamp": [
+      {
+        "id": "projred|illumination:projectred.illumination.lamp@10",
+        "label": "Purple Lamp"
+      },
+      {
+        "id": "projred|illumination:projectred.illumination.lamp@26",
+        "label": "Inverted Purple Lamp"
+      }
+    ],
+    "greenhouseSoil": [
+      {
+        "id": "randomthings:fertilizeddirt",
+        "label": "Fertilized Dirt"
+      },
+      {
+        "id": "randomthings:fertilizeddirt_tilled",
+        "label": "Fertilized Dirt"
+      }
+    ],
+    "antimatterExoticEnergy": [
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "IV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15101",
+        "label": "LuV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15102",
+        "label": "ZPM 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15103",
+        "label": "UV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15104",
+        "label": "UHV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15105",
+        "label": "UEV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15106",
+        "label": "UIV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15107",
+        "label": "UMV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15108",
+        "label": "UXV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15109",
+        "label": "EV 4A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15110",
+        "label": "IV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15111",
+        "label": "LuV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15112",
+        "label": "ZPM 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15113",
+        "label": "UV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15114",
+        "label": "UHV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15115",
+        "label": "UEV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15116",
+        "label": "UIV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15117",
+        "label": "UMV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15118",
+        "label": "UXV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15119",
+        "label": "EV 16A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15120",
+        "label": "IV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15121",
+        "label": "LuV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15122",
+        "label": "ZPM 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15123",
+        "label": "UV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15124",
+        "label": "UHV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15125",
+        "label": "UEV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15126",
+        "label": "UIV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15127",
+        "label": "UMV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15128",
+        "label": "UXV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15129",
+        "label": "EV 64A Energy Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15130",
+        "label": "IV 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15131",
+        "label": "LuV 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15132",
+        "label": "ZPM 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15133",
+        "label": "UV 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15134",
+        "label": "UHV 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15135",
+        "label": "UEV 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15136",
+        "label": "UIV 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15137",
+        "label": "UMV 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15138",
+        "label": "UXV 256A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15141",
+        "label": "LuV 1,024A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15142",
+        "label": "ZPM 1,024A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15143",
+        "label": "UV 1,024A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15144",
+        "label": "UHV 1,024A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15145",
+        "label": "UEV 1,024A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15146",
+        "label": "UIV 1,024A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15147",
+        "label": "UMV 1,024A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15148",
+        "label": "UXV 1,024A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15152",
+        "label": "ZPM 4,096A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15153",
+        "label": "UV 4,096A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15154",
+        "label": "UHV 4,096A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15155",
+        "label": "UEV 4,096A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15156",
+        "label": "UIV 4,096A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15157",
+        "label": "UMV 4,096A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15158",
+        "label": "UXV 4,096A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15163",
+        "label": "UV 16,384A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15164",
+        "label": "UHV 16,384A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15165",
+        "label": "UEV 16,384A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15166",
+        "label": "UIV 16,384A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15167",
+        "label": "UMV 16,384A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15168",
+        "label": "UXV 16,384A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15174",
+        "label": "UHV 65,536A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15175",
+        "label": "UEV 65,536A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15176",
+        "label": "UIV 65,536A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15177",
+        "label": "UMV 65,536A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15178",
+        "label": "UXV 65,536A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15185",
+        "label": "UEV 262,144A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15186",
+        "label": "UIV 262,144A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15187",
+        "label": "UMV 262,144A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15188",
+        "label": "UXV 262,144A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15196",
+        "label": "UIV 1,048,576A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15197",
+        "label": "UMV 1,048,576A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15198",
+        "label": "UXV 1,048,576A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16023",
+        "label": "UMV 4,194,304A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16024",
+        "label": "UXV 4,194,304A Laser Target Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16025",
+        "label": "UXV 16,777,216A Laser Target Hatch"
+      }
+    ],
+    "annihilationGlass": [
+      {
+        "id": "bartworks:bw_tieredglass@8",
+        "label": "Transcendentally Reinforced Borosilicate Glass Block"
+      },
+      {
+        "id": "bartworks:bw_extraglass@3",
+        "label": "Transcendentally Reinforced Borosilicate Glass Block (Transparent)"
+      }
+    ],
+    "annihilationLaser": [
+      {
+        "id": "gregtech:gt.blockmachines@15230",
+        "label": "IV 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15231",
+        "label": "LuV 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15232",
+        "label": "ZPM 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15233",
+        "label": "UV 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15234",
+        "label": "UHV 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15235",
+        "label": "UEV 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15236",
+        "label": "UIV 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15237",
+        "label": "UMV 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15238",
+        "label": "UXV 256A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15241",
+        "label": "LuV 1,024A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15242",
+        "label": "ZPM 1,024A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15243",
+        "label": "UV 1,024A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15244",
+        "label": "UHV 1,024A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15245",
+        "label": "UEV 1,024A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15246",
+        "label": "UIV 1,024A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15247",
+        "label": "UMV 1,024A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15248",
+        "label": "UXV 1,024A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15252",
+        "label": "ZPM 4,096A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15253",
+        "label": "UV 4,096A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15254",
+        "label": "UHV 4,096A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15255",
+        "label": "UEV 4,096A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15256",
+        "label": "UIV 4,096A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15257",
+        "label": "UMV 4,096A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15258",
+        "label": "UXV 4,096A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15263",
+        "label": "UV 16,384A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15264",
+        "label": "UHV 16,384A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15265",
+        "label": "UEV 16,384A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15266",
+        "label": "UIV 16,384A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15267",
+        "label": "UMV 16,384A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15268",
+        "label": "UXV 16,384A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15274",
+        "label": "UHV 65,536A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15275",
+        "label": "UEV 65,536A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15276",
+        "label": "UIV 65,536A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15277",
+        "label": "UMV 65,536A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15278",
+        "label": "UXV 65,536A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15285",
+        "label": "UEV 262,144A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15286",
+        "label": "UIV 262,144A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15287",
+        "label": "UMV 262,144A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15288",
+        "label": "UXV 262,144A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15296",
+        "label": "UIV 1,048,576A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15297",
+        "label": "UMV 1,048,576A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15298",
+        "label": "UXV 1,048,576A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16020",
+        "label": "UMV 4,194,304A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16021",
+        "label": "UXV 4,194,304A Laser Source Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16022",
+        "label": "UXV 16,777,216A Laser Source Hatch"
+      }
     ]
   },
   "machines": {
@@ -15569,6 +16155,287 @@
           "id": "gregtech:gt.blockmachines@90",
           "label": "维护仓",
           "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@13106": {
+      "name": "兰波顿超级电容库",
+      "source": "MTELapotronicSuperCapacitor",
+      "sourcePath": "kekztech/common/tileentities/MTELapotronicSuperCapacitor.java",
+      "baseline": "4～50 层，要求至少 17 个底座外壳；空电容至多占一半，玻璃等级须匹配已装电容。",
+      "parts": [
+        {
+          "id": "kekztech:kekztech_lapotronicenergyunit_block",
+          "label": "兰波顿超级电容库外壳",
+          "count": 46
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 41,
+          "variants": "glass"
+        },
+        {
+          "id": "kekztech:kekztech_lapotronicenergyunit_block@7",
+          "label": "EV 电容",
+          "count": 9,
+          "variants": "lscCapacitor"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV 能源仓",
+          "count": 1,
+          "variants": "energyWithLaser"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV 动力仓",
+          "count": 1,
+          "variants": "capacitorDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15314": {
+      "name": "特斯拉电塔",
+      "source": "MTETeslaTower",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/MTETeslaTower.java",
+      "baseline": "底部可换仓位，初级绕组材质须一致，至少安装一个能源仓及维护仓。",
+      "parts": [
+        {
+          "id": "tectech:gt.blockcasingsba0@6",
+          "label": "特斯拉底座外壳",
+          "count": 34
+        },
+        {
+          "id": "tectech:gt.blockcasingsba0@7",
+          "label": "特斯拉环形外壳",
+          "count": 128
+        },
+        {
+          "id": "tectech:gt.blockcasingsba0@8",
+          "label": "特斯拉次级绕组",
+          "count": 12
+        },
+        {
+          "id": "tectech:gt.blockcasingsba0",
+          "label": "特斯拉初级绕组",
+          "count": 20,
+          "variants": "teslaWinding"
+        },
+        {
+          "id": "gregtech:gt.blockframes@28",
+          "label": "钛框架",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15452",
+          "label": "电容仓",
+          "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12792": {
+      "name": "极限工业温室",
+      "source": "MTEExtremeIndustrialGreenhouse",
+      "sourcePath": "kubatech/tileentity/gregtech/multiblock/MTEExtremeIndustrialGreenhouse.java",
+      "baseline": "新版采用无菌农场外壳，旧版采用洁净不锈钢外壳；两版最低 70 个外壳。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@15",
+          "label": "无菌农场外壳",
+          "count": 86
+        },
+        {
+          "id": "gregtech:gt.blockframes@316",
+          "label": "钨钢框架",
+          "count": 33
+        },
+        {
+          "id": "projred|illumination:projectred.illumination.lamp@10",
+          "label": "紫色照明灯",
+          "count": 3,
+          "variants": "greenhouseLamp"
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 102,
+          "variants": "glass"
+        },
+        {
+          "id": "randomthings:fertilizeddirt",
+          "label": "肥沃泥土",
+          "count": 21,
+          "variants": "greenhouseSoil"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV 能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32027": {
+      "name": "半稳定反物质稳定序列器",
+      "source": "AntimatterForge",
+      "sourcePath": "goodgenerator/blocks/tileEntity/AntimatterForge.java",
+      "baseline": "固定独占反物质仓；上下侧允许输入流体，后侧允许异种能源仓。",
+      "parts": [
+        {
+          "id": "goodgenerator:gravitystabilizationcasing",
+          "label": "引力稳定外壳",
+          "count": 637
+        },
+        {
+          "id": "goodgenerator:antimattercontainmentcasing",
+          "label": "反物质遏制外壳",
+          "count": 514
+        },
+        {
+          "id": "goodgenerator:protomatteractivationcoil",
+          "label": "原物质激活线圈",
+          "count": 126
+        },
+        {
+          "id": "goodgenerator:magneticfluxcasing",
+          "label": "磁通外壳",
+          "count": 2274
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "IV 4A 能源仓",
+          "count": 1,
+          "variants": "antimatterExoticEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32029",
+          "label": "反物质仓",
+          "count": 16
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32028": {
+      "name": "屏蔽拉格朗日湮灭矩阵",
+      "source": "AntimatterGenerator",
+      "sourcePath": "goodgenerator/blocks/tileEntity/AntimatterGenerator.java",
+      "baseline": "固定磁通、引力和湮灭结构，至少有一个流体输入仓和激光源仓。",
+      "parts": [
+        {
+          "id": "goodgenerator:magneticfluxcasing",
+          "label": "磁通外壳",
+          "count": 4128
+        },
+        {
+          "id": "bartworks:bw_tieredglass@8",
+          "label": "超维强化硼玻璃",
+          "count": 1008,
+          "variants": "annihilationGlass"
+        },
+        {
+          "id": "goodgenerator:protomatteractivationcoil",
+          "label": "原物质激活线圈",
+          "count": 32
+        },
+        {
+          "id": "goodgenerator:gravitystabilizationcasing",
+          "label": "引力稳定外壳",
+          "count": 2544
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@1",
+          "label": "高级过滤外壳",
+          "count": 209
+        },
+        {
+          "id": "gregtech:gt.blockframes@327",
+          "label": "硅岩合金框架",
+          "count": 292
+        },
+        {
+          "id": "goodgenerator:antimatterannihilationmatrix",
+          "label": "反物质湮灭矩阵",
+          "count": 600
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15230",
+          "label": "IV 激光源仓",
+          "count": 1,
+          "variants": "annihilationLaser"
         }
       ]
     }
