@@ -1323,11 +1323,59 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_UHV_BOTTOM.png"
     ]
   },
+  "gregtech:gt.blockcasingsnh": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_TURBINE_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_TURBINE_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_TURBINE_STEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasingsnh@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_STEEL.png"
+    ]
+  },
   "gregtech:gt.blockcasingsnh@10": {
     "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasingsnh@2": {
     "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasingsnh@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasingsnh@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TITANIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasingsnh@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ROBUST_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ROBUST_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ROBUST_TUNGSTENSTEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasingsnh@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TUNGSTENSTEEL.png"
+    ]
   },
   "gregtech:gt.blockframes@129": {
     "status": "runtime-block-faces"

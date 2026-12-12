@@ -23914,5 +23914,1306 @@
         "variants": "outputHatch"
       }
     ]
+  },
+  "gregtech:gt.blockmachines@1157": {
+    "name": "流体钻机",
+    "class": "MTEOilDrill1",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOilDrill1.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "2"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "实心钢机械方块",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockframes@305",
+        "label": "钢框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@141": {
+    "name": "流体钻机 II",
+    "class": "MTEOilDrill2",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOilDrill2.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "3"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@1",
+        "label": "洁净不锈钢机械方块",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockframes@306",
+        "label": "不锈钢框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@43",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@142": {
+    "name": "流体钻机 III",
+    "class": "MTEOilDrill3",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOilDrill3.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "4"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@2",
+        "label": "稳定钛机械方块",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockframes@28",
+        "label": "钛框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@44",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@149": {
+    "name": "流体钻机 IV",
+    "class": "MTEOilDrill4",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOilDrill4.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "5"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4",
+        "label": "耐久钨钢机械方块",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockframes@316",
+        "label": "钨钢框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@45",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@1158": {
+    "name": "采矿场",
+    "class": "MTEOreDrillingPlant1",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOreDrillingPlant1.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidInput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "2"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "实心钢机械方块",
+        "count": 7
+      },
+      {
+        "id": "gregtech:gt.blockframes@305",
+        "label": "钢框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 1,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@1177": {
+    "name": "采矿场 II",
+    "class": "MTEOreDrillingPlant2",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOreDrillingPlant2.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidInput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "3"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@2",
+        "label": "稳定钛机械方块",
+        "count": 7
+      },
+      {
+        "id": "gregtech:gt.blockframes@28",
+        "label": "钛框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@43",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 1,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@1178": {
+    "name": "采矿场 III",
+    "class": "MTEOreDrillingPlant3",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOreDrillingPlant3.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidInput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "4"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4",
+        "label": "耐久钨钢机械方块",
+        "count": 7
+      },
+      {
+        "id": "gregtech:gt.blockframes@316",
+        "label": "钨钢框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@44",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 1,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@1179": {
+    "name": "采矿场 IV",
+    "class": "MTEOreDrillingPlant4",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOreDrillingPlant4.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidInput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "5"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@14",
+        "label": "锇铱采矿机械方块",
+        "count": 7
+      },
+      {
+        "id": "gregtech:gt.blockframes@317",
+        "label": "锇铱框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@45",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 1,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@143": {
+    "name": "混凝土回填机",
+    "class": "MTEConcreteBackfiller1",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEConcreteBackfiller1.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidInput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemOutput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "2"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "实心钢机械方块",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockframes@305",
+        "label": "钢框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@144": {
+    "name": "进阶混凝土回填机",
+    "class": "MTEConcreteBackfiller2",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEConcreteBackfiller2.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "fluidInput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "底层外壳"
+      },
+      {
+        "kind": "itemOutput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "底层外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEDrillerBase.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "4"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@2",
+        "label": "稳定钛机械方块",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockframes@28",
+        "label": "钛框架",
+        "count": 15
+      },
+      {
+        "id": "gregtech:gt.blockmachines@44",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15567": {
+    "name": "无尽流体钻机",
+    "class": "MTEOilDrillInfinite",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEOilDrillInfinite.java",
+    "materials": [],
+    "hatches": [
+      {
+        "kind": "energy",
+        "range": [
+          1,
+          1
+        ],
+        "source": "对应 B 型外壳"
+      },
+      {
+        "kind": "maintenance",
+        "range": [
+          1,
+          1
+        ],
+        "source": "对应 B 型外壳"
+      },
+      {
+        "kind": "itemInput",
+        "range": [
+          0,
+          null
+        ],
+        "source": "对应 B 型外壳"
+      },
+      {
+        "kind": "fluidOutput",
+        "range": [
+          1,
+          null
+        ],
+        "source": "对应 B 型外壳"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "MTEOilDrillInfinite.STRUCTURE_PIECE_MAIN"
+      },
+      {
+        "kind": "minEnergyTier",
+        "source": "9"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@2",
+        "label": "中子态素采矿机械方块",
+        "count": 103
+      },
+      {
+        "id": "gregtech:gt.blockframes@129",
+        "label": "中子态素框架",
+        "count": 38
+      },
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃",
+        "count": 20,
+        "variants": "glass"
+      },
+      {
+        "id": "gregtech:gt.blockcasings8@7",
+        "label": "先进镀铱机械方块",
+        "count": 12
+      },
+      {
+        "id": "gregtech:gt.blockcasings9",
+        "label": "聚苯并咪唑管道机械方块",
+        "count": 9
+      },
+      {
+        "id": "tectech:gt.blockcasingstt@3",
+        "label": "先进计算机机械方块",
+        "count": 12
+      },
+      {
+        "id": "gregtech:gt.sheetmetal@397",
+        "label": "无尽金属板方块",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockmachines@49",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@12020": {
+    "name": "大型空气过滤机T1",
+    "class": "MTEAirFilter1",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEAirFilter1.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasEnergyHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      },
+      {
+        "kind": "checkHasMaintenanceHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      },
+      {
+        "kind": "checkHasMufflerHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasingsnh",
+        "label": "T1 滤气机涡轮外壳",
+        "count": 22
+      },
+      {
+        "id": "gregtech:gt.blockcasingsnh@1",
+        "label": "T1 滤气机通风口",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockmachines@41",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 1,
+        "variants": "muffler"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@12021": {
+    "name": "大型空气过滤机T2",
+    "class": "MTEAirFilter2",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEAirFilter2.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasEnergyHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      },
+      {
+        "kind": "checkHasMaintenanceHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      },
+      {
+        "kind": "checkHasMufflerHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasingsnh@3",
+        "label": "T2 滤气机涡轮外壳",
+        "count": 22
+      },
+      {
+        "id": "gregtech:gt.blockcasingsnh@4",
+        "label": "T2 滤气机通风口",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockmachines@43",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 1,
+        "variants": "muffler"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@12022": {
+    "name": "大型空气过滤机T3",
+    "class": "MTEAirFilter3",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEAirFilter3.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasEnergyHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      },
+      {
+        "kind": "checkHasMaintenanceHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      },
+      {
+        "kind": "checkHasMufflerHatch",
+        "source": "MTEAirFilterBase.checkMachine"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasingsnh@5",
+        "label": "T3 滤气机涡轮外壳",
+        "count": 22
+      },
+      {
+        "id": "gregtech:gt.blockcasingsnh@6",
+        "label": "T3 滤气机通风口",
+        "count": 8
+      },
+      {
+        "id": "gregtech:gt.blockmachines@45",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 1,
+        "variants": "muffler"
+      }
+    ]
   }
 }

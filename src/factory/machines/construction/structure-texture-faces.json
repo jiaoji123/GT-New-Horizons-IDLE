@@ -1034,6 +1034,16 @@
     "block-7dfa22109ac066d83f4a",
     "block-7dfa22109ac066d83f4a"
   ],
+  "gregtech:gt.blockcasingsnh": [
+    "block-7b2a3c260c318d426153",
+    "block-7b2a3c260c318d426153",
+    "block-7b2a3c260c318d426153"
+  ],
+  "gregtech:gt.blockcasingsnh@1": [
+    "block-76d0d7bdb7e0585f72be",
+    "block-76d0d7bdb7e0585f72be",
+    "block-76d0d7bdb7e0585f72be"
+  ],
   "gregtech:gt.blockcasingsnh@10": [
     "block-ecac076aeb8e35d97669",
     "block-ecac076aeb8e35d97669",
@@ -1049,6 +1059,26 @@
     "block-304ae1542ebcc4c740f1",
     "block-304ae1542ebcc4c740f1",
     "block-304ae1542ebcc4c740f1"
+  ],
+  "gregtech:gt.blockcasingsnh@3": [
+    "block-febb91475cb8d772118c",
+    "block-febb91475cb8d772118c",
+    "block-febb91475cb8d772118c"
+  ],
+  "gregtech:gt.blockcasingsnh@4": [
+    "block-d1913ace365805048bcc",
+    "block-d1913ace365805048bcc",
+    "block-d1913ace365805048bcc"
+  ],
+  "gregtech:gt.blockcasingsnh@5": [
+    "block-a45e1c28f62e956624bb",
+    "block-a45e1c28f62e956624bb",
+    "block-a45e1c28f62e956624bb"
+  ],
+  "gregtech:gt.blockcasingsnh@6": [
+    "block-6988d0e13a706fe77f4d",
+    "block-6988d0e13a706fe77f4d",
+    "block-6988d0e13a706fe77f4d"
   ],
   "gregtech:gt.blockframes@129": [
     "block-c3a993b6a18fdeb8f39c",

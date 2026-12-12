@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -367,7 +367,7 @@ function spatialEnergyError(id: string | undefined, state: SpatialBuild, layout?
       return hatch && ["energy", "itemInput", "itemOutput", "fluidInput", "fluidOutput"].includes(hatch.role) && hatch.tier > maxTier;
     })) return "仓室电压等级不能超过化工厂机器外壳等级";
   }
-  if (!source?.singleExoticEnergy && !source?.glassEnergy) return;
+  if (!source?.singleExoticEnergy && !source?.glassEnergy && source?.minEnergyTier === undefined) return;
   const parts = constructionParts(id) ?? [];
   const cells = layout ?? structureCells(id, state);
   const energySites = cells.filter(({ part }) => hatchDefinition(parts[part]?.id)?.role === "energy");
@@ -375,6 +375,11 @@ function spatialEnergyError(id: string | undefined, state: SpatialBuild, layout?
     const hatch = hatchDefinition(state.cells[key]);
     return hatch ? [hatch] : [];
   });
+  const minimumTier = source.minEnergyTier;
+  if (minimumTier !== undefined && energySites.length && energySites.length === installed.length &&
+      !installed.some(hatch => hatch.tier >= minimumTier)) {
+    return "至少一个能源仓必须达到该机器要求的最低等级";
+  }
   if (source.singleExoticEnergy && energySites.length > 1 && installed.some(hatch => hatch.family !== "能源仓")) {
     return "只能安装一个多安或激光能源仓，且不能和普通能源仓混装";
   }

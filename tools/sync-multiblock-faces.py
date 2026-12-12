@@ -32,6 +32,15 @@ def paths_for_static_blocks():
 
     cube("gregtech:gt.blockreinforced@10", "gregtech", "iconsets/BLOCK_NAQUADAHPREIN")
 
+    air_filter_icons = {
+        0: "MACHINE_CASING_TURBINE_STEEL", 1: "MACHINE_CASING_PIPE_STEEL",
+        3: "MACHINE_CASING_STABLE_TITANIUM", 4: "MACHINE_CASING_PIPE_TITANIUM",
+        5: "MACHINE_CASING_ROBUST_TUNGSTENSTEEL", 6: "MACHINE_CASING_PIPE_TUNGSTENSTEEL",
+    }
+    for meta, icon in air_filter_icons.items():
+        suffix = f"@{meta}" if meta else ""
+        cube(f"gregtech:gt.blockcasingsnh{suffix}", "gregtech", f"iconsets/{icon}")
+
     glass = {
         "bw_extraglass@1": "NeutroniumReinforcedBoronSilicateGlassBlockTransparent",
         "bw_extraglass@2": "InfinityReinforcedBoronSilicateGlassBlockTransparent",
