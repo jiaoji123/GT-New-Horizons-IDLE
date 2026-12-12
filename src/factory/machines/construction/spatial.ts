@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { repeatLayer?: { index: number; maximum: number }; uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { repeatLayer?: { index: number; maximum: number }; repeatDepth?: { index: number; width: number; maximum: number }; glassCellLimit?: { glass: number; cell: number }; uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"|"length"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -55,6 +55,18 @@ const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntr
       for (let tier = minimum + 1; tier <= maximum; tier++) {
         const layers = [...shape.layers];
         layers.splice(index, 0, ...Array.from({ length: tier - minimum }, () => layers[index]));
+        entries.push([id + "#" + tier, { ...shape, layers }]);
+      }
+    }
+    if (shape.repeatDepth) {
+      const minimum = shape.defaultStructureTier ?? 1;
+      const { index, width, maximum } = shape.repeatDepth;
+      for (let tier = minimum + 1; tier <= maximum; tier++) {
+        const layers = shape.layers.map(layer => {
+          const segment = layer.slice(index, index + width);
+          const repeated = Array.from({ length: tier - minimum }, () => segment).flat();
+          return [...layer.slice(0, index), ...repeated, ...layer.slice(index)];
+        });
         entries.push([id + "#" + tier, { ...shape, layers }]);
       }
     }
@@ -79,14 +91,17 @@ export function spatialStructureControlLabel(id?: string) {
   if (def?.structureControl === "height") return "结构高度";
   if (def?.structureControl === "layers") return "塔段数量";
   if (def?.structureControl === "rings") return "反射镜环数";
+  if (def?.structureControl === "length") return "结构长度";
   if (def?.structureLabels) return "结构版本";
   return def?.defaultStructureTier ? "结构长度" : "结构等级";
 }
 export function spatialStructureValueLabel(id: string | undefined, value: number) {
   const def = sourceDefinitions[id ?? ""];
+  const label = def?.structureLabels?.[value - 1];
+  if (label) return label;
   if (def?.structureControl === "height") return `${value} 层`;
   if (def?.structureControl === "rings") return `${value} 环`;
-  return def?.structureLabels?.[value - 1] ?? (def?.defaultStructureTier ? `${value} 段` : `T${value}`);
+  return def?.defaultStructureTier ? `${value} 段` : `T${value}`;
 }
 function sourceVariantId(id: string | undefined, state?: Pick<SpatialBuild, "structureTier">) {
   const tier = state?.structureTier;
@@ -381,6 +396,24 @@ function spatialPartError(id: string | undefined, state: SpatialBuild, layout?: 
       .filter(cell => cell.part === role && state.cells[cell.key])
       .map(cell => state.cells[cell.key]);
     if (new Set(installed).size > 1) return "该类部件必须使用同一型号";
+  }
+  if (source?.glassCellLimit) {
+    const { glass, cell } = source.glassCellLimit;
+    const installed = layout ?? structureCells(id, state);
+    let glassTier = Infinity;
+    let cellTier = -1;
+    for (const site of installed) {
+      const item = state.cells[site.key];
+      if (!item) continue;
+      if (site.part === glass) {
+        const match = /^bartworks:bw_tieredglass(?:@(\d+))?$/.exec(item);
+        if (match) glassTier = Math.min(glassTier, Number(match[1] ?? 0));
+      } else if (site.part === cell) {
+        const match = /^goodgenerator:yottafluidtankcells(?:@(\d+))?$/.exec(item);
+        if (match) cellTier = Math.max(cellTier, Number(match[1] ?? 0));
+      }
+    }
+    if (cellTier > glassTier) return "硼玻璃等级不能低于最高流体储存单元等级";
   }
   if (source?.machineCasingRole !== undefined) {
     const cell = (layout ?? structureCells(id, state)).find(cell => cell.part === source.machineCasingRole && state.cells[cell.key]);

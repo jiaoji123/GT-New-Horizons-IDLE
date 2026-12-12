@@ -1994,6 +1994,334 @@
         "id": "minecraft:grass",
         "label": "草方块"
       }
+    ],
+    "yottaCell": [
+      {
+        "id": "goodgenerator:yottafluidtankcells",
+        "label": "流体储存单元 T1"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@1",
+        "label": "流体储存单元 T2"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@2",
+        "label": "流体储存单元 T3"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@3",
+        "label": "流体储存单元 T4"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@4",
+        "label": "流体储存单元 T5"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@5",
+        "label": "流体储存单元 T6"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@6",
+        "label": "流体储存单元 T7"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@7",
+        "label": "流体储存单元 T8"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@8",
+        "label": "流体储存单元 T9"
+      },
+      {
+        "id": "goodgenerator:yottafluidtankcells@9",
+        "label": "流体储存单元 T10"
+      }
+    ],
+    "tfftField": [
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@1",
+        "label": "TFFT 储存场 T1"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@2",
+        "label": "TFFT 储存场 T2"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@3",
+        "label": "TFFT 储存场 T3"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@4",
+        "label": "TFFT 储存场 T4"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@5",
+        "label": "TFFT 储存场 T5"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@6",
+        "label": "TFFT 储存场 T6"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@7",
+        "label": "TFFT 储存场 T7"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@8",
+        "label": "TFFT 储存场 T8"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@9",
+        "label": "TFFT 储存场 T9"
+      },
+      {
+        "id": "kekztech:kekztech_tfftstoragefield_block@10",
+        "label": "TFFT 储存场 T10"
+      }
+    ],
+    "rocketDynamo": [
+      {
+        "id": "gregtech:gt.blockmachines@30",
+        "label": "ULV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@31",
+        "label": "LV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32",
+        "label": "MV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@33",
+        "label": "HV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@34",
+        "label": "EV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@35",
+        "label": "IV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@36",
+        "label": "LuV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@37",
+        "label": "ZPM Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@38",
+        "label": "UV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@39",
+        "label": "UHV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@902",
+        "label": "HV Dynamo Hatch [Buffered]"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@903",
+        "label": "EV Dynamo Hatch [Buffered]"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@904",
+        "label": "IV Dynamo Hatch [Buffered]"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@905",
+        "label": "LuV Dynamo Hatch [Buffered]"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@906",
+        "label": "ZPM Dynamo Hatch [Buffered]"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@907",
+        "label": "UV Dynamo Hatch [Buffered]"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11290",
+        "label": "UEV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11291",
+        "label": "UIV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11292",
+        "label": "UMV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11293",
+        "label": "UXV Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15040",
+        "label": "Energized Wireless Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "IV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15201",
+        "label": "LuV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15202",
+        "label": "ZPM 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15203",
+        "label": "UV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15204",
+        "label": "UHV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15205",
+        "label": "UEV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15206",
+        "label": "UIV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15207",
+        "label": "UMV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15208",
+        "label": "UXV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15209",
+        "label": "EV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15210",
+        "label": "IV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15211",
+        "label": "LuV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15212",
+        "label": "ZPM 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15213",
+        "label": "UV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15214",
+        "label": "UHV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15215",
+        "label": "UEV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15216",
+        "label": "UIV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15217",
+        "label": "UMV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15218",
+        "label": "UXV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15219",
+        "label": "EV 16A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15220",
+        "label": "IV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15221",
+        "label": "LuV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15222",
+        "label": "ZPM 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15223",
+        "label": "UV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15224",
+        "label": "UHV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15225",
+        "label": "UEV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15226",
+        "label": "UIV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15227",
+        "label": "UMV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15228",
+        "label": "UXV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15229",
+        "label": "EV 64A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15239",
+        "label": "HV 4A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16030",
+        "label": "UV 256A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16031",
+        "label": "UHV 256A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16032",
+        "label": "UEV 256A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16033",
+        "label": "UIV 256A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16034",
+        "label": "UMV 256A Dynamo Hatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16035",
+        "label": "UXV 256A Dynamo Hatch"
+      }
+    ],
+    "rocketAirIntake": [
+      {
+        "id": "gregtech:gt.blockmachines@861",
+        "label": "进气仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@31070",
+        "label": "特大进气仓"
+      }
     ]
   },
   "machines": {
@@ -14466,6 +14794,271 @@
           "label": "输出总线（LV）",
           "count": 1,
           "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32014": {
+      "name": "YOT储罐",
+      "source": "MTEYottaFluidTank",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTEYottaFluidTank.java",
+      "baseline": "储存层 1～15，可使用专用仓替代普通进出仓，外层玻璃达到最高储存单元的等级。",
+      "parts": [
+        {
+          "id": "goodgenerator:yottafluidtankcasing",
+          "label": "YOT 储罐外壳",
+          "count": 56
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 16,
+          "variants": "glass"
+        },
+        {
+          "id": "goodgenerator:yottafluidtankcells",
+          "label": "流体储存单元 T1",
+          "count": 9,
+          "variants": "yottaCell"
+        },
+        {
+          "id": "gregtech:gt.blockframes@305",
+          "label": "钢框架",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32015",
+          "label": "YOT 专用仓",
+          "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@13104": {
+      "name": "TFFT",
+      "source": "MTETankTFFT",
+      "sourcePath": "kekztech/common/tileentities/MTETankTFFT.java",
+      "baseline": "储存段 3～13，至少 20 个外壳；可用专用多路仓替代普通流体进出仓。",
+      "parts": [
+        {
+          "id": "kekztech:kekztech_tfftstoragefield_block",
+          "label": "TFFT 外壳",
+          "count": 45
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 48,
+          "variants": "glass"
+        },
+        {
+          "id": "kekztech:kekztech_tfftstoragefield_block@1",
+          "label": "TFFT 储存场 T1",
+          "count": 27,
+          "variants": "tfftField"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@13109",
+          "label": "TFFT 多路进出仓",
+          "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@13001": {
+      "name": "奥法研究阐释者",
+      "source": "MTEResearchCompleter",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEResearchCompleter.java",
+      "baseline": "结构长度 3～13，每个长度单位要求至少 3 个外壳，尾段在中心填入保护玻璃。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@8",
+          "label": "魔法机械方块",
+          "count": 12
+        },
+        {
+          "id": "thaumcraft:blockcosmeticopaque@2",
+          "label": "保护玻璃",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@10505": {
+      "name": "线性加速器",
+      "source": "MTELINAC",
+      "sourcePath": "gtnhlanth/common/tileentity/MTELINAC.java",
+      "baseline": "采用 GTNH 搭建引导的长度档位 19～83 格，硼玻璃至少 LuV，最多两个能源仓。",
+      "parts": [
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "屏蔽加速器外壳",
+          "count": 325
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 47
+        },
+        {
+          "id": "bartworks:bw_tieredglass@3",
+          "label": "镀铑钯强化硼玻璃方块",
+          "count": 48,
+          "variants": "glassLuV"
+        },
+        {
+          "id": "gtnhlanth:casing.electrode",
+          "label": "电极外壳",
+          "count": 156
+        },
+        {
+          "id": "gtnhlanth:tile.casing.shielded_accelerator_glass",
+          "label": "屏蔽加速器玻璃",
+          "count": 127
+        },
+        {
+          "id": "gtnhlanth:casing.coolant_delivery",
+          "label": "冷却剂输送外壳",
+          "count": 148
+        },
+        {
+          "id": "gregtech:gt.blockcasings@15",
+          "label": "超导线圈方块",
+          "count": 56
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10503",
+          "label": "束流输入仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10504",
+          "label": "束流输出仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@996": {
+      "name": "火箭引擎 F-1A",
+      "source": "MTELargeRocketEngine",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTELargeRocketEngine.java",
+      "baseline": "侧面接燃料仓，顶部接动力仓，需进气与维护。两组可换仓外壳合计至少 16 块。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.4@11",
+          "label": "涡轮动力外壳",
+          "count": 69
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.3@1",
+          "label": "因科镍强化外壳",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockmachines@861",
+          "label": "进气仓",
+          "count": 8,
+          "variants": "rocketAirIntake"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV 动力仓",
+          "count": 1,
+          "variants": "rocketDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
         },
         {
           "id": "gregtech:gt.blockmachines@91",

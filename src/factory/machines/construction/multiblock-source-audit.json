@@ -31587,5 +31587,321 @@
       ]
     ],
     "class": "MTEIntegratedOreFactory"
+  },
+  "gregtech:gt.blockmachines@32014": {
+    "name": "YOT储罐",
+    "class": "MTEYottaFluidTank",
+    "sourcePath": "goodgenerator/blocks/tileEntity/MTEYottaFluidTank.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "InputHatch",
+      "OutputHatch"
+    ],
+    "checks": [
+      "专用仓放在下部 O 位且至多一个",
+      "储存单元 0～9 对比硼玻璃等级",
+      "按 checkPiece 偏移拼接底部、中层与顶部"
+    ],
+    "shapeNames": [
+      "YOTTANK_BOTTOM",
+      "YOTTANK_MID",
+      "YOTTANK_TOP"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "goodgenerator:yottafluidtankcasing",
+        "YOT 储罐外壳",
+        56
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        16
+      ],
+      [
+        "goodgenerator:yottafluidtankcells",
+        "流体储存单元 T1",
+        9
+      ],
+      [
+        "gregtech:gt.blockframes@305",
+        "钢框架",
+        16
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@13104": {
+    "name": "TFFT",
+    "class": "MTETankTFFT",
+    "sourcePath": "kekztech/common/tileentities/MTETankTFFT.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "Energy, Maintenance",
+      "Energy,\n                    Maintenance,\n                    InputHatch.or(TFFTMultiHatch.INSTANCE),\n                    OutputHatch.or(TFFTMultiHatch.INSTANCE)",
+      "InputHatch.or(TFFTMultiHatch.INSTANCE), OutputHatch.or(TFFTMultiHatch.INSTANCE)"
+    ],
+    "checks": [
+      "普通流体输入与输出仓合计至多 50",
+      "沿控制器深度拼接三段起步",
+      "硼玻璃材质一致"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_TOP",
+      "STRUCTURE_PIECE_MID",
+      "STRUCTURE_PIECE_BOTTOM"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "kekztech:kekztech_tfftstoragefield_block",
+        "TFFT 外壳",
+        45
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        48
+      ],
+      [
+        "kekztech:kekztech_tfftstoragefield_block@1",
+        "TFFT 储存场 T1",
+        27
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@13001": {
+    "name": "奥法研究阐释者",
+    "class": "MTEResearchCompleter",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEResearchCompleter.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "InputBus, OutputBus, Energy, Maintenance"
+    ],
+    "checks": [
+      "首段及可重复中段遵循深度坐标",
+      "尾段与最后一个中段重合并填补中央列",
+      "至少一个输入总线、输出总线、能源仓、维护仓"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_FIRST",
+      "STRUCTURE_PIECE_LATER",
+      "STRUCTURE_PIECE_LAST",
+      "STRUCTURE_PIECE_LATER_HINT"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings8@8",
+        "魔法机械方块",
+        12
+      ],
+      [
+        "thaumcraft:blockcosmeticopaque@2",
+        "保护玻璃",
+        7
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@10505": {
+    "name": "线性加速器",
+    "class": "MTELINAC",
+    "sourcePath": "gtnhlanth/common/tileentity/MTELINAC.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "BeamlineInput",
+      "BeamlineOutput",
+      "InputHatch, OutputHatch",
+      "Maintenance, Energy"
+    ],
+    "checks": [
+      "底座 8 格、中段每节 2 格、末段 9 格",
+      "进出束流仓为固定独占位置",
+      "能源仓至多两个，维护仓至少一个"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_BASE",
+      "STRUCTURE_PIECE_LAYER",
+      "STRUCTURE_PIECE_END"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhlanth:casing.shielded_accelerator",
+        "屏蔽加速器外壳",
+        325
+      ],
+      [
+        "gregtech:gt.blockcasings3@10",
+        "格栅机械方块",
+        47
+      ],
+      [
+        "bartworks:bw_tieredglass@3",
+        "镀铑钯强化硼玻璃方块",
+        48
+      ],
+      [
+        "gtnhlanth:casing.electrode",
+        "电极外壳",
+        156
+      ],
+      [
+        "gtnhlanth:tile.casing.shielded_accelerator_glass",
+        "屏蔽加速器玻璃",
+        127
+      ],
+      [
+        "gtnhlanth:casing.coolant_delivery",
+        "冷却剂输送外壳",
+        148
+      ],
+      [
+        "gregtech:gt.blockcasings@15",
+        "超导线圈方块",
+        56
+      ],
+      [
+        "gregtech:gt.blockmachines@10503",
+        "束流输入仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@10504",
+        "束流输出仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@996": {
+    "name": "火箭引擎 F-1A",
+    "class": "MTELargeRocketEngine",
+    "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTELargeRocketEngine.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "ImmutableMap.of(AirIntake, 8, InputHatch, 1, Maintenance, 1)",
+      "ImmutableMap.of(AirIntake, 1, Dynamo.or(TTDynamo), 1, Maintenance, 1)"
+    ],
+    "checks": [
+      "固定外壳 C 不计入 checkCasingMin 的计数",
+      "源码运行判定要求至少一个进气仓",
+      "固定消声仓在 M"
+    ],
+    "shapeNames": [
+      "this.mName"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "miscutils:gtplusplus.blockcasings.4@11",
+        "涡轮动力外壳",
+        69
+      ],
+      [
+        "miscutils:gtplusplus.blockcasings.3@1",
+        "因科镍强化外壳",
+        8
+      ],
+      [
+        "gregtech:gt.blockmachines@861",
+        "进气仓",
+        8
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@31",
+        "LV 动力仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@91",
+        "消声仓（LV）",
+        1
+      ]
+    ]
   }
 }
