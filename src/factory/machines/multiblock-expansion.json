@@ -13746,6 +13746,65 @@
           "count": 0
         }
       ]
+    },
+    "gregtech:gt.blockmachines@1154": {
+      "name": "大型热交换机",
+      "source": "MTEHeatExchanger",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEHeatExchanger.java",
+      "baseline": "至少 20 个加强钛机械方块，热流体输入仓与冷流体输出仓各有固定位置。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "加强钛机械方块",
+          "count": 28
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@14",
+          "label": "钛管道方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "热流体输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "冷流体输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "普通输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "普通输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        }
+      ]
     }
   }
 }

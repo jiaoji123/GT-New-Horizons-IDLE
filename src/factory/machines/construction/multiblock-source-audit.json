@@ -30891,5 +30891,72 @@
         "count": 0
       }
     ]
+  },
+  "gregtech:gt.blockmachines@1154": {
+    "name": "大型热交换机",
+    "class": "MTEHeatExchanger",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEHeatExchanger.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          20,
+          28
+        ],
+        "source": "checkCasingMin(errors, mCasingAmount, 20)"
+      }
+    ],
+    "hatches": [
+      "C: 冷流体输出仓",
+      "H: 热流体输入仓",
+      "c: 普通流体仓、物品总线和维护仓"
+    ],
+    "checks": [
+      "checkPiece(STRUCTURE_PIECE_MAIN, 1, 3, 0, errors)",
+      "checkHasMaintenanceHatch",
+      "checkHasInputHatch",
+      "checkHasOutputHatch"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings4@2",
+        "加强钛机械方块",
+        28
+      ],
+      [
+        "gregtech:gt.blockcasings2@14",
+        "钛管道方块",
+        3
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "热流体输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "冷流体输出仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "普通输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "普通输出仓（LV）",
+        1
+      ]
+    ]
   }
 }
