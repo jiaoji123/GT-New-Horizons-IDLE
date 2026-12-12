@@ -87,8 +87,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
     (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource, to.data.uniqueItemInputs) > 0) &&
     (to.type !== "machine" || !smelteryKind(to.data.machineItemId) || !!target && smelteryInputRoom(to, target.key, resource) > 0) &&
     (to.type !== "machine" || !to.data.rcTank || tankRoom(to, resource) > 0) &&
-    (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 })) &&
-    (to.type !== "chest" || !to.data.routing?.input.length || to.data.routing.input.includes(resource.id));
+    (!farm || !itemPort || !!addFarmItem(farm, itemPort, { resource, count: 1 }));
   if (from.type === "machine" && from.data.automatic && autoOutputKind(port.key)) {
     const kind = autoOutputKind(port.key);
     for (const [key, stack] of Object.entries(from.data.automatic.outputs)) {
@@ -119,7 +118,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
       : target.key === FURNACE_FUEL_SLOT ? to.data.furnace?.fuel?.resource
       : section?.state?.inputItems?.[section.key]
     : undefined;
-  for (const index of chestOutputSlots(from.data.slots, from.data.routing)) {
+  for (const index of chestOutputSlots(from.data.slots, from.data.routing?.lastOutput)) {
     const stack = from.data.slots[index]!;
     if ((target?.unassignedDrawer || (to.type === "machine" && to.data.automatic)) && (stack.chargeEU || stack.wear)) continue;
     const resource = { ...stack.resource, amount: 1 };
@@ -168,9 +167,8 @@ function takeFrom(
   if (node.type === "oil") return { ...node, data: { ...node.data, oil: { ...node.data.oil, buffer: node.data.oil.buffer - amount } } };
   if (node.type === "water") return { ...node, data: { ...node.data, water: { ...node.data.water, buffer: node.data.water.buffer - amount } } };
   if (node.type === "chest") {
-    const routing = node.data.routing ?? defaultChestRouting;
     return { ...node, data: { ...node.data, slots: takeChestOutput(node.data.slots, Number(port.key), amount),
-      routing: routing.mode === "round-robin" ? { ...routing, lastOutput: port.resource.id } : routing } };
+      routing: { ...defaultChestRouting, lastOutput: port.resource.id } } };
   }
   if (node.type === "factoryLink") {
     const slot = node.data.outputs[port.key];

@@ -35,7 +35,6 @@ import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch"
 import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
 import { editMachineRecipes, allowedMachineRecipe, machineRecipeMaxTier } from "../factory/machines/edit-machine-recipes";
 import { machineSection, moveSharedRecipe, patchMachineSection, setSharedRecipePriority, setSharedRecipeCopyLimit } from "../factory/machines/shared-recipes";
-import { validChestRouting } from "../factory/containers/chests/chest-routing";
 import { furnaceDrawerResource, AUTO_FURNACE_INPUT, transferFurnaceInput } from "../factory/machines/furnace/furnace-auto";
 import { withdrawHarvest } from "../factory/wires/harvest-output";
 import { boilerFlowFor, boilerFuelOptions } from "../factory/power/boiler";
@@ -976,13 +975,6 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const setting = command.setting;
       if (setting !== "enabled" && (setting !== "stepUp" || state.kind !== "transformer")) break;
       return replace({ ...node, data: { ...node.data, powerDevice: { ...state, [setting]: !state[setting] } } });
-    }
-    case "chest-routing": {
-      const node = find(command.id);
-      if (node?.type !== "chest" || chestById(node.data.chestId).patternOnly || !validChestRouting(command.routing)) break;
-      return replace({ ...node, data: { ...node.data, routing: {
-        input: command.routing.input, output: command.routing.output, mode: command.routing.mode,
-      } } });
     }
     case "chest-sort": {
       const node = find(command.id);

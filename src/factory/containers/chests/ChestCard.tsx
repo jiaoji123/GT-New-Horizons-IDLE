@@ -21,9 +21,9 @@ import { McFloatingTip } from "../../../items/nei/McTip";
 import { getUiScale } from "../../../original/ui-scale";
 import { CHEST_PORT, portId } from "../../wires/model";
 import { PortHandle } from "../../wires/PortHandle";
-import { ResourcePicker } from "../../../recipes/browser/ResourcePicker";
-import { chineseResourceName } from "../../../localization/resource-names";
-import { defaultChestRouting, type ChestRouting } from "./chest-routing";
+import type { ChestRouting } from "./chest-routing";
+import { anchorOf, type MenuAnchor } from "../../../items/board-menu/MenuPortal";
+import { MachineSettings } from "../../machines/MachineSettings";
 import { chestById, chestGridColumns } from "./chests";
 import "../../../inventory/inventory.css";
 import "./chest-card.css";
@@ -307,21 +307,14 @@ export const CanvasChestView = createContext({
 export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
   const { updateNodeData } = useReactFlow<ChestNode>();
   const guest = useContext(LanGuestActions);
-  const [picker, setPicker] = useState<"input" | "output" | null>(null);
-  const routing = data.routing ?? defaultChestRouting;
-  const configure = (next: ChestRouting) => {
-    const routing = { ...next, lastOutput: undefined };
-    if (guest) guest({ type: "chest-routing", id, routing });
-    else updateNodeData(id, { routing });
-  };
   const [open, setOpen] = useState(false);
   const chestView = useContext(CanvasChestView);
   const inline = chestView.overrides.get(id) ?? chestView.expanded;
-  const [panel, setPanel] = useState(false);
+  const [panel, setPanel] = useState<MenuAnchor>();
   const updateInternals = useBatchedNodeInternals();
   useLayoutEffect(() => {
     updateInternals(id);
-  }, [id, inline, panel, routing.mode, routing.input, routing.output, updateInternals]);
+  }, [id, inline, updateInternals]);
   const chest = chestById(data.chestId);
   const slots = useMemo(
     () => data.slots?.length === chest.slots ? data.slots : emptySlots(chest.slots),
@@ -343,7 +336,7 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
         data-selected={selected ? "" : undefined}
         onDoubleClick={(event) => {
           event.stopPropagation();
-          if ((event.target as HTMLElement).closest("button, .cc-settings, .chest-inline-grid")) return;
+          if ((event.target as HTMLElement).closest("button, .chest-inline-grid")) return;
           setOpen(true);
         }}
       >
@@ -360,11 +353,11 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
             type="button"
             className="cc-key nodrag"
             data-glyph="gear"
-            aria-label="箱子信息"
-            aria-expanded={panel}
+            aria-label="箱子设置"
+            aria-expanded={!!panel}
             onClick={(event) => {
               event.stopPropagation();
-              setPanel((value) => !value);
+              setPanel(panel ? undefined : anchorOf(event.currentTarget));
             }}
           />}
           <button type="button" className="cc-key nodrag" data-glyph="chest-inline"
@@ -374,41 +367,6 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
             aria-label="整理箱子" title="整理箱子" onClick={sort}><StorageSortIcon /></button>
           <CardTitle id={id}>{data.title}</CardTitle>
         </div>
-        {panel && (
-          <div className="cc-settings nodrag nopan nowheel">
-            <div>容量：{chest.slots} 格</div>
-            <div>双击卡片打开箱子和背包</div>
-            <label>输出模式 <select value={routing.mode} onChange={(event) =>
-              configure({ ...routing, mode: event.target.value as ChestRouting["mode"],
-                output: event.target.value === "specified" ? routing.output.slice(0, 1) : routing.output })}>
-              <option value="specified">指定物品</option>
-              <option value="round-robin">轮询</option>
-              <option value="ordered">按顺序</option>
-            </select></label>
-            {(["input", "output"] as const).map((side) => (
-              <div className="chest-routing-list" key={side}>
-                <div>{side === "input" ? "输入白名单" : "输出白名单"}
-                  <button type="button" onClick={() => setPicker(side)}>＋</button>
-                </div>
-                {routing[side].length === 0 && <div>{side === "output" && routing.mode === "specified"
-                  ? "请选择一种物品" : "允许所有物品"}</div>}
-                {routing[side].map((item, index) => (
-                  <div key={item}>
-                    <span>{chineseResourceName({ id: item, kind: "item" }) ?? item}</span>
-                    {side === "output" && routing.mode !== "specified" && <button type="button"
-                      title="上移" disabled={!index} onClick={() => {
-                        const output = routing.output.slice();
-                        [output[index - 1], output[index]] = [output[index], output[index - 1]];
-                        configure({ ...routing, output });
-                      }}>↑</button>}
-                    <button type="button" title="移除" onClick={() =>
-                      configure({ ...routing, [side]: routing[side].filter((id) => id !== item) })}>×</button>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
         <div className={inline ? "cc-pic chest-inline-content" : "cc-pic chest-picture"}>
           {!chest.patternOnly && <PortHandle side="input" id={portId("input", CHEST_PORT)} />}
           <PortHandle side="output" id={chest.patternOnly ? PATTERN_CHEST_PORT : portId("output", CHEST_PORT)} />
@@ -429,15 +387,8 @@ export function ChestCard({ id, data, selected }: NodeProps<ChestNode>) {
           style={{ backgroundImage: `url(${JSON.stringify(chest.art)})` }}
         />
       </div>
-      {picker && createPortal(
-        <div className="chest-overlay chest-routing-picker ui-zoom" onClick={(event) => event.stopPropagation()}>
-          <ResourcePicker role={picker === "input" ? "takes" : "makes"} onClose={() => setPicker(null)}
-            onPick={(resource) => {
-              if (resource.kind !== "item" || routing[picker].includes(resource.id) || routing[picker].length >= 128) return;
-              configure({ ...routing, [picker]: picker === "output" && routing.mode === "specified"
-                ? [resource.id] : [...routing[picker], resource.id] });
-            }} />
-        </div>, document.body)}
+      {panel && <MachineSettings anchor={panel} label="箱子设置" settingsOnly hideEmptyMessage
+        controls={[]} pins={[]} togglePin={() => {}} onClose={() => setPanel(undefined)} />}
       {open && (
         <ChestWindow
           id={id}

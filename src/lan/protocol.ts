@@ -87,7 +87,6 @@ export type LanCommand =
   | { type: "tinkers-part"; id: string; materialSlot: number } & ({ patternSlot: number; patternId?: never } | { patternId: string; patternSlot?: never })
   | { type: "tinkers-stencil"; id: string; output: string; slot: number }
   | { type: "tinkers-assemble"; id: string; tool: string; parts: import("../recipes/tinkers/assembly").AssemblySelection[] }
-  | { type: "chest-routing"; id: string; routing: import("../factory/containers/chests/chest-routing").ChestRouting }
   | { type: "chest-slot"; id: string; area: "chest" | "bag"; slot: number; right: boolean; shift: boolean }
   | { type: "chest-close"; id: string }
   | { type: "chest-sort"; id: string }

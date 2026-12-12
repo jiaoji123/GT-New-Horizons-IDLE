@@ -188,17 +188,3 @@
 }
 
 .chest-picture { position: relative; }
-.chest-routing-list { margin-top: 4px; }
-.chest-routing-list > div { display: flex; gap: 4px; align-items: center; }
-.chest-routing-list > div > span { overflow-wrap: anywhere; }
-.chest-routing-list button, .chest-card .cc-settings select {
-  color: #e0e2e8;
-  background: #30343b;
-  border: 1px solid #555b66;
-}
-.chest-routing-picker .recipe-picker {
-  position: relative;
-  inset: auto;
-  margin: 0;
-  transform: none;
-}
