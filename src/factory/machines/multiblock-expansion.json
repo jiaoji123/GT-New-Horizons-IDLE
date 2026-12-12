@@ -1230,6 +1230,192 @@
         "id": "gregtech:gt.blockmachines@16",
         "label": "LuV机器外壳"
       }
+    ],
+    "nanochipLaserSource": [
+      {
+        "id": "gregtech:gt.blockmachines@15230",
+        "label": "IV 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15231",
+        "label": "LuV 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15241",
+        "label": "LuV 1,024A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15232",
+        "label": "ZPM 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15242",
+        "label": "ZPM 1,024A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15252",
+        "label": "ZPM 4,096A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15233",
+        "label": "UV 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15243",
+        "label": "UV 1,024A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15253",
+        "label": "UV 4,096A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15263",
+        "label": "UV 16,384A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15234",
+        "label": "UHV 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15244",
+        "label": "UHV 1,024A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15254",
+        "label": "UHV 4,096A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15264",
+        "label": "UHV 16,384A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15274",
+        "label": "UHV 65,536A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15235",
+        "label": "UEV 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15245",
+        "label": "UEV 1,024A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15255",
+        "label": "UEV 4,096A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15265",
+        "label": "UEV 16,384A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15275",
+        "label": "UEV 65,536A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15285",
+        "label": "UEV 262,144A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15236",
+        "label": "UIV 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15246",
+        "label": "UIV 1,024A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15256",
+        "label": "UIV 4,096A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15266",
+        "label": "UIV 16,384A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15276",
+        "label": "UIV 65,536A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15286",
+        "label": "UIV 262,144A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15296",
+        "label": "UIV 1,048,576A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15237",
+        "label": "UMV 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15247",
+        "label": "UMV 1,024A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15257",
+        "label": "UMV 4,096A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15267",
+        "label": "UMV 16,384A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15277",
+        "label": "UMV 65,536A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15287",
+        "label": "UMV 262,144A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15297",
+        "label": "UMV 1,048,576A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16020",
+        "label": "UMV 4,194,304A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15238",
+        "label": "UXV 256A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15248",
+        "label": "UXV 1,024A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15258",
+        "label": "UXV 4,096A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15268",
+        "label": "UXV 16,384A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15278",
+        "label": "UXV 65,536A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15288",
+        "label": "UXV 262,144A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15298",
+        "label": "UXV 1,048,576A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16021",
+        "label": "UXV 4,194,304A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16022",
+        "label": "UXV 16,777,216A 激光源仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15299",
+        "label": "UXV 536,870,912A 激光源仓"
+      }
     ]
   },
   "machines": {
@@ -1710,6 +1896,33 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -1752,7 +1965,41 @@
         {
           "id": "gregtech:gt.blockmachines@15230",
           "label": "256安IV激光源仓",
-          "count": 1
+          "count": 1,
+          "variants": "nanochipLaserSource"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -3516,6 +3763,33 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -3903,6 +4177,33 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -4754,6 +5055,33 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -4787,6 +5115,39 @@
           "id": "gregtech:gt.sheetmetal@974",
           "label": "UEV超导粗胚板金属",
           "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -4826,6 +5187,33 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -4871,6 +5259,33 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -4947,6 +5362,27 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },
@@ -6424,6 +6860,33 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空输送输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9502",
+          "label": "真空输送输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
         }
       ]
     },

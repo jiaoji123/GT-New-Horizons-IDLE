@@ -1,4 +1,1120 @@
 {
+  "gregtech:gt.blockmachines@9504": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        "  BFB  ",
+        " DEEED ",
+        "BE   EB",
+        "FE G EF",
+        "BE   EB",
+        " DEEED ",
+        "  BFB  "
+      ],
+      [
+        " DDFDD ",
+        "DB   BD",
+        "D     D",
+        "F  G  F",
+        "D     D",
+        "DB   BD",
+        " DDFDD "
+      ],
+      [
+        "  BFB  ",
+        " D   D ",
+        "B     B",
+        "F  G  F",
+        "B     B",
+        " D   D ",
+        "  BFB  "
+      ],
+      [
+        "       ",
+        "  CFC  ",
+        " CFFFC ",
+        " FFDFF ",
+        " CFFFC ",
+        "  CFC  ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "fixed": {
+      "B": 2,
+      "C": 0,
+      "D": 1,
+      "E": 4,
+      "F": 3,
+      "G": 5,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [
+      [
+        [
+          6
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "default": [
+      6
+    ]
+  },
+  "gregtech:gt.blockmachines@9505": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        " BB BB ",
+        "BBB BBB",
+        "BBBDBBB",
+        "  DDD  ",
+        "BBBDBBB",
+        "BBB BBB",
+        " BB BB "
+      ],
+      [
+        " EA AE ",
+        "ECA ACE",
+        "AAA AAA",
+        "       ",
+        "AAA AAA",
+        "ECA ACE",
+        " EA AE "
+      ],
+      [
+        " B   B ",
+        "BBDDDBB",
+        " D   D ",
+        " D   D ",
+        " D   D ",
+        "BBDDDBB",
+        " B   B "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "fixed": {
+      "A": 0,
+      "B": 1,
+      "C": 4,
+      "D": 3,
+      "E": 2,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "default": [
+      5
+    ]
+  },
+  "gregtech:gt.blockmachines@9506": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        " B   B ",
+        "DDD DDD",
+        "D DDD D",
+        "D DAD D",
+        "D DDD D",
+        "DDD DDD",
+        " B   B "
+      ],
+      [
+        " A   A ",
+        "DDD DDD",
+        "D DDD D",
+        "D DAD D",
+        "D DDD D",
+        "DDD DDD",
+        " A   A "
+      ],
+      [
+        " A   A ",
+        "CCC CCC",
+        "CBCCCBC",
+        "CBCCCBC",
+        "CBCCCBC",
+        "CCC CCC",
+        " A   A "
+      ],
+      [
+        "       ",
+        " A   A ",
+        "  A A  ",
+        "   A   ",
+        "  A A  ",
+        " A   A ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "fixed": {
+      "A": 2,
+      "B": 0,
+      "C": 1,
+      "D": 3,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "default": [
+      4,
+      5
+    ]
+  },
+  "gregtech:gt.blockmachines@9507": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        " BBBBB ",
+        "B     B",
+        "B     B",
+        "B     B",
+        "B     B",
+        "BBCCCBB",
+        " BAEAB "
+      ],
+      [
+        " EBHBE ",
+        " G F G ",
+        " G F G ",
+        " G F G ",
+        " G F G ",
+        " BCCCB ",
+        " EAEAE "
+      ],
+      [
+        " EBBBE ",
+        " A   A ",
+        " A   A ",
+        " A   A ",
+        " A   A ",
+        " BCCCB ",
+        " EAEAE "
+      ],
+      [
+        "  EEE  ",
+        "  AGA  ",
+        "  AGA  ",
+        "  AGA  ",
+        "  AGA  ",
+        "  AGA  ",
+        "  EEE  "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "fixed": {
+      "A": 0,
+      "B": 1,
+      "C": 5,
+      "E": 2,
+      "F": 4,
+      "G": 3,
+      "H": 6,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "default": []
+  },
+  "gregtech:gt.blockmachines@9508": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        " A   A ",
+        "ACEEECA",
+        "B DDD B",
+        "E DDD E",
+        "B DDD B",
+        "ACEEECA",
+        " A   A "
+      ],
+      [
+        " A   A ",
+        "ACEEECA",
+        "B     B",
+        "E     E",
+        "B     B",
+        "ACEEECA",
+        " A   A "
+      ],
+      [
+        "       ",
+        " CEEEC ",
+        "B     B",
+        "EAAAAAE",
+        "B     B",
+        " CEEEC ",
+        "       "
+      ],
+      [
+        "       ",
+        " BBBBB ",
+        "B     B",
+        "BCCCCCB",
+        "B     B",
+        " BBBBB ",
+        "       "
+      ],
+      [
+        "       ",
+        "  CCC  ",
+        " CCDCC ",
+        " DDDDD ",
+        " CCDCC ",
+        "  CCC  ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "fixed": {
+      "A": 2,
+      "B": 0,
+      "C": 1,
+      "D": 4,
+      "E": 3,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "default": [
+      5
+    ]
+  },
+  "gregtech:gt.blockmachines@9509": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        " BBABB ",
+        "BEDDDEB",
+        "BD   DB",
+        "AD B DA",
+        "BD   DB",
+        "BEDDDEB",
+        " BBABB "
+      ],
+      [
+        "  BAB  ",
+        " E   E ",
+        "B     B",
+        "A  B  A",
+        "B     B",
+        " E   E ",
+        "  BAB  "
+      ],
+      [
+        "  BAB  ",
+        " E A E ",
+        "B     B",
+        "AA C AA",
+        "B     B",
+        " E A E ",
+        "  BAB  "
+      ],
+      [
+        "  BBB  ",
+        " E D E ",
+        "B     B",
+        "BD   DB",
+        "B     B",
+        " E D E ",
+        "  BBB  "
+      ],
+      [
+        "       ",
+        " DAAAD ",
+        " AEEEA ",
+        " AEEEA ",
+        " AEEEA ",
+        " DAAAD ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "fixed": {
+      "A": 0,
+      "B": 1,
+      "C": 4,
+      "D": 2,
+      "E": 3,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "default": []
+  },
+  "gregtech:gt.blockmachines@9511": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        " DEEED ",
+        "DDD DDD",
+        "EDCFCDE",
+        "E FAF E",
+        "EDCFCDE",
+        "DDD DDD",
+        " DEEED "
+      ],
+      [
+        "       ",
+        " B   B ",
+        "  CFC  ",
+        "  FAF  ",
+        "  CFC  ",
+        " B   B ",
+        "       "
+      ],
+      [
+        "       ",
+        " B   B ",
+        "  CFC  ",
+        "  FAF  ",
+        "  CFC  ",
+        " B   B ",
+        "       "
+      ],
+      [
+        "       ",
+        " B   B ",
+        "  CFC  ",
+        "  FAF  ",
+        "  CFC  ",
+        " B   B ",
+        "       "
+      ],
+      [
+        " DEEED ",
+        "DBD DBD",
+        "EDCFCDE",
+        "E FAF E",
+        "EDCFCDE",
+        "DBD DBD",
+        " DEEED "
+      ],
+      [
+        "       ",
+        " D   D ",
+        "  CFC  ",
+        "  FAF  ",
+        "  CFC  ",
+        " D   D ",
+        "       "
+      ],
+      [
+        "       ",
+        "       ",
+        "   C   ",
+        "  CCC  ",
+        "   C   ",
+        "       ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "fixed": {
+      "A": 5,
+      "B": 3,
+      "C": 0,
+      "D": 1,
+      "E": 2,
+      "F": 4,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [
+      [
+        [
+          6
+        ],
+        1,
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "default": [
+      6
+    ]
+  },
+  "gregtech:gt.blockmachines@9512": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        " AACAA ",
+        "ABD DBA",
+        "AD   DA",
+        "C  C  C",
+        "AD   DA",
+        "ABD DBA",
+        " AACAA "
+      ],
+      [
+        "   C   ",
+        " BD DB ",
+        " DCCCD ",
+        "C CCC C",
+        " DCCCD ",
+        " BD DB ",
+        "   C   "
+      ],
+      [
+        "   C   ",
+        " BD DB ",
+        " D   D ",
+        "C     C",
+        " D   D ",
+        " BD DB ",
+        "   C   "
+      ],
+      [
+        "   C   ",
+        " BD DB ",
+        " DCCCD ",
+        "C CCC C",
+        " DCCCD ",
+        " BD DB ",
+        "   C   "
+      ],
+      [
+        " AACAA ",
+        "ABD DBA",
+        "AD   DA",
+        "C  C  C",
+        "AD   DA",
+        "ABD DBA",
+        " AACAA "
+      ],
+      [
+        " BBCBB ",
+        "BBBCBBB",
+        "BBCCCBB",
+        "CCCBCCC",
+        "BBCCCBB",
+        "BBBCBBB",
+        " BBCBB "
+      ],
+      [
+        "       ",
+        " AAAAA ",
+        " A   A ",
+        " A   A ",
+        " A   A ",
+        " AAAAA ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "fixed": {
+      "A": 2,
+      "B": 0,
+      "C": 1,
+      "D": 3,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1,
+        2
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "default": [
+      4
+    ]
+  },
+  "gregtech:gt.blockmachines@9513": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        " CDBDC ",
+        "CA   AC",
+        "D     D",
+        "B     B",
+        "D     D",
+        "CA   AC",
+        " CDBDC "
+      ],
+      [
+        " CDBDC ",
+        "CA C AC",
+        "D AAA D",
+        "BCAAACB",
+        "D AAA D",
+        "CA C AC",
+        " CDBDC "
+      ],
+      [
+        " CDBDC ",
+        "CA   AC",
+        "D     D",
+        "B     B",
+        "D     D",
+        "CA   AC",
+        " CDBDC "
+      ],
+      [
+        "  DBD  ",
+        " A C A ",
+        "D AAA D",
+        "BCAAACB",
+        "D AAA D",
+        " A C A ",
+        "  DBD  "
+      ],
+      [
+        "  DBD  ",
+        " A   A ",
+        "D     D",
+        "B     B",
+        "D     D",
+        " A   A ",
+        "  DBD  "
+      ],
+      [
+        "       ",
+        "  BBB  ",
+        " BAAAB ",
+        " BAAAB ",
+        " BAAAB ",
+        "  BBB  ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "fixed": {
+      "A": 0,
+      "B": 1,
+      "C": 3,
+      "D": 2,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "default": [
+      4
+    ]
+  },
+  "gregtech:gt.blockmachines@9514": {
+    "layers": [
+      [
+        " VVVVV ",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        "VVVVVVV",
+        " VVVVV "
+      ],
+      [
+        "       ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        " ZZZZZ ",
+        "       "
+      ],
+      [
+        " VV~VV ",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        "VPPPPPV",
+        " VVVVV "
+      ],
+      [
+        "  C C  ",
+        " ABDBA ",
+        "CB   BC",
+        " D   D ",
+        "CB   BC",
+        " ABDBA ",
+        "  C C  "
+      ],
+      [
+        "  C C  ",
+        " ABDBA ",
+        "CB   BC",
+        " D   D ",
+        "CB   BC",
+        " ABDBA ",
+        "  C C  "
+      ],
+      [
+        "  C C  ",
+        " ABDBA ",
+        "CB   BC",
+        " D   D ",
+        "CB   BC",
+        " ABDBA ",
+        "  C C  "
+      ],
+      [
+        " AAAAA ",
+        "AABBBAA",
+        "ABDDDBA",
+        "ABDADBA",
+        "ABDDDBA",
+        "AABBBAA",
+        " AAAAA "
+      ],
+      [
+        "       ",
+        "  CCC  ",
+        " C   C ",
+        " C   C ",
+        " C   C ",
+        "  CCC  ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "V": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "fixed": {
+      "A": 0,
+      "B": 1,
+      "C": 2,
+      "D": 3,
+      "P": 0,
+      "Z": 1
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "default": [
+      4
+    ]
+  },
   "gregtech:gt.blockmachines@9406": {
     "layers": [
       [
