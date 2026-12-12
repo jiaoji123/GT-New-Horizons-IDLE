@@ -207,6 +207,9 @@ const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = {
   ...expansion.variants,
   ordinaryEnergy: hatchOptions(HATCH_DEFINITIONS.filter(hatch => hatch.role === "energy" && hatch.family === "能源仓")),
   energyWithMultiAmp: hatchOptions(ordinaryAndMultiAmpEnergy),
+  multiAmpEnergy: hatchOptions(ordinaryAndMultiAmpEnergy.filter(hatch => hatch.family !== "能源仓")),
+  multiAmpDynamo: hatchOptions(HATCH_DEFINITIONS.filter(hatch =>
+    hatch.role === "dynamo" && /^\d+A 动力仓$/.test(hatch.family))),
   ordinaryDynamo: hatchOptions(HATCH_DEFINITIONS.filter(hatch => hatch.role === "dynamo" && hatch.family === "动力仓")),
   dynamoWithMultiAmp: hatchOptions(HATCH_DEFINITIONS.filter(hatch =>
     hatch.role === "dynamo" && (hatch.family === "动力仓" || /^\d+A 动力仓$/.test(hatch.family)))),

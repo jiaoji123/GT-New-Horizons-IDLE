@@ -26989,5 +26989,2658 @@
         "count": 0
       }
     ]
+  },
+  "gregtech:gt.blockmachines@17002": {
+    "name": "低压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$LV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@41",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@31",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17003": {
+    "name": "中压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$MV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2@1",
+        "label": "Frost Proof Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17004": {
+    "name": "高压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$HV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@1",
+        "label": "Clean Stainless Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@43",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@33",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17005": {
+    "name": "超高压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$EV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@2",
+        "label": "Stable Titanium Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@44",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@34",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17006": {
+    "name": "强导压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$IV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4",
+        "label": "Robust Tungstensteel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@45",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@35",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17007": {
+    "name": "剧差压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$LuV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@6",
+        "label": "Advanced Rhodium Plated Palladium Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@46",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@36",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17008": {
+    "name": "零点压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$ZPM",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@7",
+        "label": "Advanced Iridium Plated Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@47",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@37",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17009": {
+    "name": "极限压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$UV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@14",
+        "label": "Mining Osmiridium Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@48",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@38",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17010": {
+    "name": "极高压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$UHV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@2",
+        "label": "Mining Neutronium Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@49",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@39",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17011": {
+    "name": "超极限压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$UEV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11300",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11290",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17012": {
+    "name": "极强导压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$UIV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@3",
+        "label": "Mining Black Plutonium Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11301",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11291",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17013": {
+    "name": "极剧差压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$UMV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11302",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11292",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17014": {
+    "name": "极上拓压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$UXV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11293",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17015": {
+    "name": "终压 Hydro Pump",
+    "class": "HEHydroPumpTileEntity$MAX",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkOneEnergyHatch",
+        "source": "HEHydroPumpTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11293",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17018": {
+    "name": "低压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$LV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@41",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@31",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17019": {
+    "name": "中压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$MV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2@1",
+        "label": "Frost Proof Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17020": {
+    "name": "高压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$HV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@1",
+        "label": "Clean Stainless Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@43",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@33",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17021": {
+    "name": "超高压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$EV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@2",
+        "label": "Stable Titanium Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@44",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@34",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17022": {
+    "name": "强导压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$IV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4",
+        "label": "Robust Tungstensteel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@45",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@35",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17023": {
+    "name": "剧差压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$LuV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@6",
+        "label": "Advanced Rhodium Plated Palladium Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@46",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@36",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17024": {
+    "name": "零点压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$ZPM",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@7",
+        "label": "Advanced Iridium Plated Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@47",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@37",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17025": {
+    "name": "极限压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$UV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@14",
+        "label": "Mining Osmiridium Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@48",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@38",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17026": {
+    "name": "极高压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$UHV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@2",
+        "label": "Mining Neutronium Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@49",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@39",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17027": {
+    "name": "超极限压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$UEV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11300",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11290",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17028": {
+    "name": "极强导压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$UIV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings8@3",
+        "label": "Mining Black Plutonium Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11301",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11291",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17029": {
+    "name": "极剧差压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$UMV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11302",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11292",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17030": {
+    "name": "极上拓压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$UXV",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11293",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17031": {
+    "name": "终压 Hydro Turbine",
+    "class": "HEHydroTurbineTileEntity$MAX",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkHasOne",
+        "source": "HETieredTileEntity: fluid input, fluid output"
+      },
+      {
+        "kind": "checkOneMaintenanceHatch",
+        "source": "HETieredTileEntity"
+      },
+      {
+        "kind": "checkHasOneDynamo",
+        "source": "HEHydroTurbineTileEntity"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "Solid Steel Machine Casing",
+        "count": 21
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11303",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11293",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15100",
+        "label": "多安能源仓",
+        "count": 0,
+        "variants": "multiAmpEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15200",
+        "label": "多安动力仓",
+        "count": 0,
+        "variants": "multiAmpDynamo"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@17000": {
+    "name": "水库",
+    "class": "HEHydroDamTileEntity",
+    "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroDamTileEntity.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkPiece",
+        "source": "HEHydroDamTileEntity main (2,3,0)"
+      },
+      {
+        "kind": "operatingPorts",
+        "source": "Tooltip: input and output on front"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockconcretes@8",
+        "label": "浅色混凝土",
+        "count": 86,
+        "variants": "hydroConcrete"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 0
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓",
+        "count": 0,
+        "variants": "ordinaryEnergy"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "ordinaryDynamo"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 0,
+        "variants": "muffler"
+      }
+    ]
   }
 }

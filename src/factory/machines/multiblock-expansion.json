@@ -1646,6 +1646,72 @@
         "id": "gregtech:gt.blockcasings12@7",
         "label": "究极静态机械方块"
       }
+    ],
+    "hydroConcrete": [
+      {
+        "id": "gregtech:gt.blockconcretes",
+        "label": "Dark Concrete"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@1",
+        "label": "Dark Concrete Cobblestone"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@2",
+        "label": "Mossy Dark Concrete Cobblestone"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@3",
+        "label": "Dark Concrete Bricks"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@4",
+        "label": "Cracked Dark Concrete Bricks"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@5",
+        "label": "Mossy Dark Concrete Bricks"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@6",
+        "label": "Chiseled Dark Concrete"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@7",
+        "label": "Smooth Dark Concrete"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@8",
+        "label": "Light Concrete"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@9",
+        "label": "Light Concrete Cobblestone"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@10",
+        "label": "Mossy Light Concrete Cobblestone"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@11",
+        "label": "Light Concrete Bricks"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@12",
+        "label": "Cracked Light Concrete Bricks"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@13",
+        "label": "Mossy Light Concrete Bricks"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@14",
+        "label": "Chiseled Light Concrete"
+      },
+      {
+        "id": "gregtech:gt.blockconcretes@15",
+        "label": "Smooth Light Concrete"
+      }
     ]
   },
   "machines": {
@@ -10553,6 +10619,2083 @@
           "id": "gregtech:gt.blockmachines@3019",
           "label": "有毒残留物传感器仓",
           "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17002": {
+      "name": "低压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$LV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。LV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17003": {
+      "name": "中压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$MV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。MV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2@1",
+          "label": "Frost Proof Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17004": {
+      "name": "高压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$HV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。HV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "Clean Stainless Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@43",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@33",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17005": {
+      "name": "超高压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$EV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。EV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "Stable Titanium Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@44",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@34",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17006": {
+      "name": "强导压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$IV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。IV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "Robust Tungstensteel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@45",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@35",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17007": {
+      "name": "剧差压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$LuV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。LuV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@6",
+          "label": "Advanced Rhodium Plated Palladium Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@46",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@36",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17008": {
+      "name": "零点压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$ZPM",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。ZPM 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@7",
+          "label": "Advanced Iridium Plated Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@47",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@37",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17009": {
+      "name": "极限压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$UV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@14",
+          "label": "Mining Osmiridium Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@48",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@38",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17010": {
+      "name": "极高压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$UHV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UHV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@2",
+          "label": "Mining Neutronium Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@49",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@39",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17011": {
+      "name": "超极限压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$UEV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UEV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11300",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11290",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17012": {
+      "name": "极强导压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$UIV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UIV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@3",
+          "label": "Mining Black Plutonium Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11301",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11291",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17013": {
+      "name": "极剧差压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$UMV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UMV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11302",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11292",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17014": {
+      "name": "极上拓压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$UXV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UXV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11303",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11293",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17015": {
+      "name": "终压 Hydro Pump",
+      "source": "HEHydroPumpTileEntity$MAX",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroPumpTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。MAX 控制器使用该档外壳，单流体输入、单流体输出、单维护及单能源仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11303",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11293",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17018": {
+      "name": "低压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$LV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。LV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17019": {
+      "name": "中压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$MV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。MV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2@1",
+          "label": "Frost Proof Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17020": {
+      "name": "高压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$HV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。HV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "Clean Stainless Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@43",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@33",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17021": {
+      "name": "超高压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$EV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。EV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "Stable Titanium Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@44",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@34",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17022": {
+      "name": "强导压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$IV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。IV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "Robust Tungstensteel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@45",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@35",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17023": {
+      "name": "剧差压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$LuV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。LuV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@6",
+          "label": "Advanced Rhodium Plated Palladium Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@46",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@36",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17024": {
+      "name": "零点压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$ZPM",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。ZPM 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@7",
+          "label": "Advanced Iridium Plated Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@47",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@37",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17025": {
+      "name": "极限压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$UV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@14",
+          "label": "Mining Osmiridium Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@48",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@38",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17026": {
+      "name": "极高压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$UHV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UHV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@2",
+          "label": "Mining Neutronium Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@49",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@39",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17027": {
+      "name": "超极限压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$UEV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UEV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11300",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11290",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17028": {
+      "name": "极强导压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$UIV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UIV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@3",
+          "label": "Mining Black Plutonium Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11301",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11291",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17029": {
+      "name": "极剧差压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$UMV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UMV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11302",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11292",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17030": {
+      "name": "极上拓压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$UXV",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。UXV 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11303",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11293",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17031": {
+      "name": "终压 Hydro Turbine",
+      "source": "HEHydroTurbineTileEntity$MAX",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroTurbineTileEntity.java",
+      "baseline": "HydroEnergy 1.4.26 的共用 3×3×3 矩阵。MAX 控制器使用该档外壳，单流体输入、单流体输出、单维护及单动力仓。压力水循环尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "Solid Steel Machine Casing",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11303",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11293",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "多安能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "多安动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@17000": {
+      "name": "水库",
+      "source": "HEHydroDamTileEntity",
+      "sourcePath": "com/sinthoras/hydroenergy/blocks/HEHydroDamTileEntity.java",
+      "baseline": "采用 5×5×5 混凝土水库矩阵。前壁可安装仓室；为压力水系统预留至少一进一出。未要求维护仓。实际充放能尚未接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockconcretes@8",
+          "label": "浅色混凝土",
+          "count": 86,
+          "variants": "hydroConcrete"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "ordinaryDynamo"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
         }
       ]
     }
