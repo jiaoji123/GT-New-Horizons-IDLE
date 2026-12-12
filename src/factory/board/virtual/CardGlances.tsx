@@ -1,3 +1,4 @@
+import { trashVariants } from "../../containers/trash/model";
 import { isSteamConsumer } from "../../machines/steam-buffer";
 import { SteamBufferBar } from "../../machines/SteamBufferBar";
 import { memo, useEffect, useState, type CSSProperties } from "react";
@@ -126,7 +127,7 @@ export const SimpleCardGlance=memo(function SimpleCardGlance(props:NodeProps<Boa
     case "water":return <SimpleFace title={node.data.title} selected={selected} art={WATER_TANK_ART} count={formatStoredLitres(node.data.water.buffer)}/>;
     case "pack":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count={"×"+node.data.pack.machines}/>;
     case "factoryLink":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count="×1"/>;
-    case "trash":return <SimpleFace title={node.data.title} selected={selected} itemId="extrautilities:trashcan"/>;
+    case "trash":return <SimpleFace title={node.data.title} selected={selected} itemId={trashVariants[node.data.kind ?? "item"].itemId}/>;
     case "loot":return <SimpleFace title={node.data.title} selected={selected} art={node.data.prizes[0]?.resource.iconPath}
       itemId={node.data.prizes[0]?.resource.kind==="item"?node.data.prizes[0].resource.id:undefined} count={"×"+node.data.prizes.length}/>;
     case "ae":{const {bytes,used,overflow}=aeStorage(node.data.ae);return <SimpleFace title={node.data.title} selected={selected} art={CONTROLLER_ART} count={(overflow?100:bytes?100*used/bytes:0).toFixed(1)+"%"}/>;}

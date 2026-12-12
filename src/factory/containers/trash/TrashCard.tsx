@@ -1,77 +1,50 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import { Settings } from "lucide-react";
 import { openCardActions } from "../../board/BoardContextMenu";
-import { CardTitle } from "../../board/CardTitle";
 import { useMachinePicture } from "../../machines/useMachinePicture";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { TRASH_INPUT } from "../../wires/model";
-import "../../../original/clean/clean.css";
+import { WireSettings } from "../../wires/WireSettings";
+import type { WireFilter } from "../../wires/wire-filter";
+import { trashVariants, type TrashKind } from "./model";
+import "../../../original/drawer.css";
+import "../fluids/fluids.css";
+import "../../power/power-buffer.css";
 import "./trash.css";
 
-export type TrashKind = "item" | "fluid" | "power";
+export type { TrashKind } from "./model";
 
-export type TrashNode = Node<
-  {
-    title: string;
-    /** Legacy save counters. The simulation no longer increments them. */
-    destroyed: number;
-    destroyedEu: number;
-    /** Every resource a wire has ever delivered here, by id, with its kind. */
-    resources: Record<string, TrashKind>;
-  },
-  "trash"
->;
+export type TrashNode = Node<{
+  title: string;
+  kind?: TrashKind;
+  filter?: WireFilter;
+  paidDevices?: Record<string, number>;
+  destroyed: number;
+  destroyedEu: number;
+  resources: Record<string, TrashKind>;
+}, "trash">;
 
-/**
- * A trash card: one input that accepts items, fluids and power, and destroys whatever arrives. Each resource that
- * arrives gets its own hidden port so the wire has something to dock on; the big invisible handle is what a new
- * wire is dropped onto.
- */
 export const TrashCard = memo(function TrashCard({ id, data, selected }: NodeProps<TrashNode>) {
-  const picture = useMachinePicture("extrautilities:trashcan");
+  const [editing, setEditing] = useState(false);
+  const kind = data.kind ?? "item";
+  const picture = useMachinePicture(trashVariants[kind].itemId);
   return (
-    <div
-      className="cc-card base-empty-card trash-card"
-      data-node-glance-root=""
-      data-selected={selected ? "" : undefined}
-    >
-      <div className="cc-head card-drag">
-        <button
-          className="cc-key nodrag"
-          data-glyph="menu"
-          aria-label="垃圾桶操作"
-          onClick={(e) => openCardActions(id, e.currentTarget)}
-        />
-        <CardTitle id={id}>{data.title}</CardTitle>
+    <div className="cd-wrap wire-tank trash-drawer" data-node-glance-root=""
+      onContextMenu={event => { event.preventDefault(); event.stopPropagation(); openCardActions(id, event.currentTarget); }}>
+      <div className="cd" data-kind={kind === "item" ? "buffer" : kind}
+        data-trash-kind={kind} data-selected={selected ? "" : undefined}>
+        <div className="cd-edge" />
+        <div className="cd-fill" />
+        <div className="cd-bar card-drag" title={data.title} />
+        {picture && <div className="trash-drawer-art"><ResourceArt resource={picture} iconPixelSize={32} /></div>}
+        <button type="button" className="trash-drawer-settings nodrag nopan" aria-label="垃圾桶过滤"
+          title="垃圾桶过滤" onClick={() => setEditing(true)}><Settings size={10} aria-hidden /></button>
+        <Handle id={TRASH_INPUT} type="target" position={Position.Left} className="trash-drop-handle nodrag nopan"
+          isConnectableStart={false} isConnectableEnd />
       </div>
-      <div className="cc-pic trash-pic">
-        {picture ? (
-          <span className="cc-machine base-machine-art">
-            <ResourceArt resource={picture} iconPixelSize={109} />
-          </span>
-        ) : (
-          <div className="base-machine-placeholder" aria-label="加载垃圾桶图片" />
-        )}
-      </div>
-      <div className="trash-feet">
-        接物品 / 流体 / 电力
-      </div>
-      {/* One input for everything: any material or power wire may dock here. */}
-      <Handle
-        id={TRASH_INPUT}
-        type="target"
-        position={Position.Left}
-        className="trash-drop-handle nodrag nopan"
-        isConnectableStart={false}
-        isConnectableEnd
-      />
-      <div
-        className="cc-glance"
-        data-node-detail="glance"
-        data-name={data.title}
-        aria-hidden
-        style={picture?.iconPath ? { backgroundImage: `url(${JSON.stringify(picture.iconPath)})` } : undefined}
-      />
+      {editing && <WireSettings kind={kind} trash={{ id, data }}
+        onClose={() => setEditing(false)} />}
     </div>
   );
 });

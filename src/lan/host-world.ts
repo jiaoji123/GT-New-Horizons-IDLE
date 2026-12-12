@@ -1,3 +1,5 @@
+import { trashData, trashKindForItem } from "../factory/containers/trash/model";
+import { validWireFilter } from "../factory/wires/wire-filter";
 import { fluidInContainer } from "../inventory/fluid-containers";
 import { STEAM_INPUT, isSteamConsumer } from "../factory/machines/steam-buffer";
 import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate } from "../factory/machines/rc-tank/model";
@@ -204,6 +206,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "toolbox-slot":
       return { ...board, inventory: clickToolboxSlot(bag, command.slot, command.right === true) };
+    case "trash-filter": {
+      const node = find(command.id);
+      if (node?.type !== "trash" || !validWireFilter(command.filter)) break;
+      return replace({ ...node, data: { ...node.data, filter: command.filter } });
+    }
     case "bag-sort":
       return { ...board, inventory: sortBackpack(bag) };
     case "ore-finder-sample": {
@@ -477,13 +484,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         ? { itemId: WATER_TANK_WALL_ITEM, label: "集水器", structureArt: undefined }
         : machineProfile(itemId));
       const manager = cropManagerDevice(itemId || undefined);
-      if (!itemId || (!profile && !source && !manager && itemId !== INDUSTRIAL_FARM_ITEM) || board.nodes.length >= 2000) break;
+      const trashKind = trashKindForItem(itemId);
+      if (!itemId || (!profile && !source && !manager && !trashKind && itemId !== INDUSTRIAL_FARM_ITEM) || board.nodes.length >= 2000) break;
       const base = { id: crypto.randomUUID(), position, ...boardField };
       const amount = !free && !command.itemId && !command.adjacentTo && !source && held?.resource.kind === "item" &&
         command.bulk === true && supportsBatchMachineStack(itemId, profile?.structureArt)
         ? machineStackAmount(held.count, 0, true) : 1;
       const paidDevices = free ? undefined : { [itemId]: amount };
-      const node: BoardNode = manager ? { ...base, type: "plant", data: {
+      const node: BoardNode = trashKind ? { ...base, type: "trash", data: trashData(trashKind, paidDevices) } : manager ? { ...base, type: "plant", data: {
         title: manager.label, paidDevices, plant: createPlant(), cropManager: createCropManager(manager.id),
       } } : itemId === INDUSTRIAL_FARM_ITEM ? { ...base, type: "plant", data: {
         title: INDUSTRIAL_FARM_NAME, paidDevices, plant: createPlant(), industrialFarm: createIndustrialFarm(),
@@ -1340,11 +1348,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         ...rcTankReconnectRate(old, from.recipe),
       } };
       edge.data!.rate = Math.min(edge.data!.rate, wireRateLimit(edge, kind));
-      const nodes = target.type === "trash" ? board.nodes.map((node) => node.id === target.id
-        ? { ...target, data: { ...target.data, resources: { ...target.data.resources, [from.resource.id]: kind } } }
-        : node) : board.nodes;
       const edges = old ? board.edges.map((entry) => entry.id === old.id ? edge : entry) : [...board.edges, edge];
-      return { ...board, nodes, edges, inventory: bag };
+      return { ...board, edges, inventory: bag };
     }
   }
   throw new Error("操作不适用，或材料不足");

@@ -1,3 +1,4 @@
+import { trashAllows } from "../containers/trash/model";
 import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
 import { energyPortMembers, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
 import { sharedAutomaticInputs, sharedDebugChargeRoom, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
@@ -332,7 +333,8 @@ export function stepEnergy(
       const edge = edges[(n + turn + tick) % edges.length];
       const from = byId.get(edge.source),
         to = byId.get(edge.target);
-      if (!from || !to || readPort(from, edge.sourceHandle)?.resource.kind !== "power") continue;
+      const resource = from && readPort(from, edge.sourceHandle)?.resource;
+      if (!from || !to || resource?.kind !== "power" || (to.type === "trash" && !trashAllows(to.data, resource))) continue;
       const fromPack = from.type === "pack",
         toPack = to.type === "pack",
         toTrash = to.type === "trash";

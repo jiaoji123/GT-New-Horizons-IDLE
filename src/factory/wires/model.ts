@@ -27,6 +27,7 @@ import {
   fuelPortResource,
   fuelSeconds,
 } from "../machines/furnace/furnace-fuels";
+import { trashAccepts } from "../containers/trash/model";
 import { ENERGY_SLOT, energyResource } from "../energy/model";
 import { generatorResource, generatorSlotKey } from "../power/generator";
 import { boilerFlowFor } from "../power/boiler";
@@ -322,7 +323,7 @@ export function readPort(
     return {
       key,
       side,
-      resource: { id: TRASH_WILDCARD, kind: "item", amount: 1, recipeCount: 0 } as ResourceAmount,
+      resource: { id: TRASH_WILDCARD, kind: node.data.kind ?? "item", amount: 1, recipeCount: 0 } as ResourceAmount,
       recipe: `trash:${node.id}`,
     };
   }
@@ -429,11 +430,11 @@ export function normalizeConnection(
       sourceHandle = portId("output", FURNACE_OUTPUT);
   }
   const from = readPort(sourceNode, sourceHandle);
-  // A trash card takes any material or power wire dropped on it and records that resource as a real port.
+  // Trash drawers use one wildcard input for their resource kind.
   const trash = getNode(target);
   if (trash?.type === "trash") {
     if (!from || from.side !== "outputs") return null;
-    if (!["item", "fluid", "power"].includes(from.resource.kind)) return null;
+    if (!trashAccepts(trash.data, from.resource.kind)) return null;
     return { source, target, sourceHandle, targetHandle: TRASH_INPUT };
   }
   const targetNode = getNode(target);
@@ -506,6 +507,7 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
   if (targetNode?.type === "trash")
     return (
       !!from &&
+      from.side === "outputs" && trashAccepts(targetNode.data, from.resource.kind) &&
       from.recipe === wire.data?.sourceRecipe &&
       wire.data?.targetRecipe === `trash:${wire.target}`
     );

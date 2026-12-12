@@ -139,6 +139,9 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
           ...base,
           data: {
             title: node.data.title,
+            kind: node.data.kind,
+            filter: node.data.filter,
+            paidDevices: node.data.paidDevices,
             destroyed: node.data.destroyed,
             destroyedEu: node.data.destroyedEu,
             resources: node.data.resources,

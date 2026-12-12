@@ -1,3 +1,4 @@
+import { validWireFilter } from "../wires/wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
 import { isPortalItem, restoreNetherPortal } from "../machines/nether-portal";
 import { validAnnotation, validColorTag } from "./annotations/annotation-save";
@@ -289,7 +290,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
           (n.board === undefined || typeof n.board === "string") &&
           (n.groupId === undefined || typeof n.groupId === "string") &&
           typeof n.data?.title === "string" && validProductionMeter(n.productionMeter) &&
-          ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest") || validMachinePayments(n.data.paidDevices)) &&
+          ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest" && n.type !== "trash") || validMachinePayments(n.data.paidDevices)) &&
           (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
           (n.type !== "machine" || n.data.spatialBuild === undefined ||
             validSavedSpatial(n.data.spatialBuild, n.data.pendingConstruction, n.data.machineItemId, reuseCompletedStructures)) &&
@@ -383,7 +384,9 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
                     : n.type === "pack"
                       ? isPackState(n.data.pack)
                       : n.type === "trash"
-                        ? Number.isFinite(n.data.destroyed) &&
+                        ? (n.data.kind === undefined || ["item", "fluid", "power"].includes(n.data.kind)) &&
+                          (n.data.filter === undefined || validWireFilter(n.data.filter)) &&
+                          Number.isFinite(n.data.destroyed) &&
                           n.data.destroyed >= 0 &&
                           (n.data.destroyedEu === undefined ||
                             (Number.isFinite(n.data.destroyedEu) && n.data.destroyedEu >= 0)) &&

@@ -1,3 +1,4 @@
+import { trashAccepts, trashData, trashKindForItem, trashVariants } from "../containers/trash/model";
 import { isPortalItem, portalTitle } from "../machines/nether-portal";
 import { emptyDrawerData } from "../smeltery/drawer-deposit";
 import { automaticDrawerResource, automaticInputKind } from "../machines/automatic";
@@ -712,22 +713,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         if (!isPatternChestWire(existing)) void deleteElements({ edges: [existing] });
         return;
       }
-      // A trash card learns a resource the first time a wire is dropped on it, and keeps that port afterwards.
       if (targetNode?.type === "trash") {
-        const kind = from.resource.kind as "item" | "fluid" | "power";
-        if (!["item", "fluid", "power"].includes(kind)) return;
-        const resources = targetNode.data.resources ?? {};
-        if (resources[from.resource.id] !== kind)
-          setNodes((current) =>
-            current.map((node) =>
-              node.id === targetNode.id && node.type === "trash"
-                ? {
-                    ...node,
-                    data: { ...node.data, resources: { ...resources, [from.resource.id]: kind } },
-                  }
-                : node,
-            ),
-          );
+        if (!trashAccepts(targetNode.data, from.resource.kind)) return;
         const recipe = `trash:${targetNode.id}`;
         setEdges((current) => {
           return [
@@ -1395,7 +1382,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   }, [visibleNodes, locateNode]);
   const placeMachine = useCallback((choice: CardChoice, click?: { x: number; y: number }, free = false, source?: PickedPowerSource, adjacentTo?: string, bulk = false) => {
     const chest = CHESTS.find((kind) => kind.id === choice.id);
-    const batchPlacement = !!click && !free && !source && !chest && !adjacentTo && bulk &&
+    const trashKind = trashKindForItem(choice.itemId);
+    const batchPlacement = !!click && !free && !source && !chest && !trashKind && !adjacentTo && bulk &&
       !!choice.itemId && supportsBatchMachineStack(choice.itemId, choice.art);
     const adjacent = adjacentTo ? nodes.find((entry) => entry.id === adjacentTo) : undefined;
     const beside = adjacent && {
@@ -1411,7 +1399,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       };
       if (chest)
         guest({ type: "place-chest", chestId: chest.id, fromHand: !!click, ...boardField(), x, y }, focus);
-      else if (choice.itemId && (isPortalItem(choice.itemId) || choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
+      else if (choice.itemId && (trashKind || isPortalItem(choice.itemId) || choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
         if (adjacentTo) pendingSpatialPlacement.current = { id: adjacentTo, previous: new Set(nodes.map(({ id }) => id)) };
         guest({ type: "place", ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y, ...(adjacentTo ? { adjacentTo } : {}), ...(batchPlacement ? { bulk: true } : {}) }, (ok) => {
           if (!ok && adjacentTo) pendingSpatialPlacement.current = undefined;
@@ -1459,7 +1447,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     const paidDevices = choice.itemId && !free ? { [choice.itemId]: amount } : undefined;
     let card: BoardNode;
     const manager = cropManagerDevice(choice.itemId);
-    if (manager) {
+    if (trashKind) {
+      card = { ...base, type: "trash", data: trashData(trashKind, paidDevices) };
+    } else if (manager) {
       card = { ...base, type: "plant", data: {
         title: manager.label, paidDevices, plant: createPlant(), cropManager: createCropManager(manager.id),
       } };
@@ -2362,6 +2352,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     addPlacedCard(opened.node, true);
                     setInventory(opened.inventory);
                   }
+                  return;
+                }
+                const trashKind = trashKindForItem(held.resource.id);
+                if (trashKind) {
+                  placeMachine({ id: held.resource.id, itemId: held.resource.id, label: trashVariants[trashKind].title },
+                    { x: event.clientX, y: event.clientY });
                   return;
                 }
                 if (isPortalItem(held.resource.id)) {

@@ -15,22 +15,28 @@ import { chineseResourceName } from "../../localization/resource-names";
 import { LanGuestActions } from "../../lan/guest-actions";
 import type { BoardNode } from "../board/node-types";
 import type { Wire } from "./model";
+import type { TrashNode } from "../containers/trash/TrashCard";
+import { energyResource } from "../energy/model";
 import { configureMaterialWire, installWireTransport, materialWireRates, removeMaterialWireTransport } from "./transport-devices";
 import { emptyWireFilter, validWireFilter } from "./wire-filter";
 
-export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item" | "fluid"; onClose: () => void }) {
-  const { getEdge, updateEdgeData } = useReactFlow<BoardNode, Wire>();
+type SettingsProps = ({ edge: Wire; trash?: never; kind: "item" | "fluid" } |
+  { edge?: never; trash: Pick<TrashNode, "id" | "data">; kind: "item" | "fluid" | "power" }) & { onClose: () => void };
+
+export function WireSettings({ edge, trash, kind, onClose }: SettingsProps) {
+  const { getEdge, getNode, updateEdgeData, updateNodeData } = useReactFlow<BoardNode, Wire>();
+  const title = trash ? "垃圾桶过滤" : "连线设置";
   const guest = useContext(LanGuestActions);
   const { inventory } = useInventory();
-  const data = edge.data!;
+  const data: NonNullable<Wire["data"]> = edge?.data ?? { rate: 0, unit: "/s", sourceRecipe: "", targetRecipe: "" };
   const [limit, setLimit] = useState(data.materialRateLimit == null ? "" : String(data.materialRateLimit));
   const [rateEdited, setRateEdited] = useState(false);
-  const [filter, setFilter] = useState(data.filter ?? emptyWireFilter);
+  const [filter, setFilter] = useState(trash?.data.filter ?? data.filter ?? emptyWireFilter);
   const [picker, setPicker] = useState(false);
   const [hover, setHover] = useState<{ resource: IndexedResource; x: number; y: number }>();
   const [markResources, setMarkResources] = useState<Record<string, IndexedResource>>({});
   const marked = filter.items.map(id => markResources[id] ??
-    { id, kind, recipeCount: 0, translatedName: chineseResourceName({ id, kind }) });
+    (kind === "power" ? energyResource : { id, kind, recipeCount: 0, translatedName: chineseResourceName({ id, kind }) }));
   const displayResource = useStackDisplay([data.transport ?? null, ...marked.map(resource => ({ resource, count: 1 }))]);
   const trackHover = (resource?: IndexedResource) => ({
     onPointerMove: (event: React.PointerEvent) => resource && setHover({ resource, x: event.clientX, y: event.clientY }),
@@ -53,13 +59,14 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
   const numericLimit = limit.trim() === "" ? null : Number(limit);
   const savedLimit = !rateEdited && data.materialRateLimit === undefined && data.rate !== rates.maximum ? undefined : numericLimit;
   const validLimit = numericLimit === null || Number.isFinite(numericLimit) && numericLimit >= 0 && numericLimit <= rates.maximum;
-  const currentFilter = kind === "item" ? filter : { ...filter, orePattern: "" };
+  const currentFilter = trash || kind === "item" ? filter : { ...filter, orePattern: "" };
   const validFilter = !currentFilter || validWireFilter(currentFilter);
   const settled = (accepted: boolean) => {
     setBusy(false);
     if (!accepted) setMessage("主机未接受操作，请检查手持物品或连线设置");
   };
   const updatePipe = () => {
+    if (!edge || kind === "power") return;
     const current = getEdge(edge.id);
     if (!current || busy) return;
     const bag = getInventory();
@@ -83,7 +90,7 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
   };
   return createPortal(
     <div className="wire-settings-layer">
-      <form className="wire-rate-dialog wire-settings-dialog ui-zoom" role="dialog" aria-label="连线设置"
+      <form className="wire-rate-dialog wire-settings-dialog ui-zoom" role="dialog" aria-label={title}
         onPointerDown={event => event.stopPropagation()}
         onKeyDown={event => {
           if (event.key === "Escape") { event.stopPropagation(); event.preventDefault(); onClose(); }
@@ -91,6 +98,20 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
         onSubmit={event => {
           event.preventDefault();
           if (busy || !validLimit || !validFilter) return;
+          if (trash) {
+            if (guest) {
+              setBusy(true);
+              guest({ type: "trash-filter", id: trash.id, filter: currentFilter }, accepted => {
+                settled(accepted);
+                if (accepted) onClose();
+              });
+            } else if (getNode(trash.id)?.type === "trash") {
+              updateNodeData(trash.id, { filter: currentFilter });
+              onClose();
+            }
+            return;
+          }
+          if (!edge || kind === "power") return;
           const current = getEdge(edge.id);
           if (!current) return;
           if (guest) {
@@ -109,8 +130,8 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
             setMessage(error instanceof Error ? error.message : String(error));
           }
         }}>
-        <header>连线设置<button type="button" aria-label="关闭连线设置" onClick={onClose}>×</button></header>
-        <section>
+        <header>{title}<button type="button" aria-label="关闭设置" onClick={onClose}>×</button></header>
+        {!trash && <section>
           <h3>管道与速率</h3>
           <button type="button" className="inventory-slot wire-settings-slot" disabled={busy}
             {...trackHover(data.transport?.resource)}
@@ -130,7 +151,7 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
           <button type="button" aria-label="恢复自动" title="恢复自动"
             onClick={() => { setRateEdited(true); setLimit(""); }}><RotateCcw size={15} aria-hidden /></button></div>
           {savedLimit === undefined && <p>当前使用已有速率。可手动限速或恢复自动。</p>}
-        </section>
+        </section>}
         <section>
           <div className="wire-filter-heading">
             <h3>过滤</h3>
@@ -148,16 +169,18 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
               <ResourceArt resource={displayResource(resource)} iconPixelSize={32} showBeforeFit />
             </button>)}
             <button type="button" className="inventory-slot wire-settings-slot" aria-label="添加过滤标记"
-              title="手持物品标记，空手点击选择" disabled={filter.items.length >= 32}
+              title={kind === "power" ? "标记电力" : "手持物品标记，空手点击选择"} disabled={filter.items.length >= 32 || (kind === "power" && filter.items.includes(energyResource.id))}
               onClick={() => {
+                if (kind === "power") { mark(energyResource); return; }
                 const held = getInventory().held?.resource;
                 if (!held) { setHover(undefined); setPicker(true); return; }
                 const resource = kind === "fluid" ? fluidInContainer(held) : held;
                 if (resource) mark(resource);
               }}>＋</button>
           </div>
-          {kind === "item" && <label className="wire-ore-pattern">矿典正则
-            <input value={filter.orePattern} maxLength={100} placeholder="例如 ^ingot" aria-invalid={!validFilter}
+          {(trash || kind === "item") && <label className="wire-ore-pattern">
+            {kind === "item" ? "矿典正则" : "资源 ID 正则"}
+            <input value={filter.orePattern} maxLength={100} placeholder={kind === "item" ? "例如 ^ingot" : kind === "power" ? "例如 ^eu$" : "例如 ^water$"} aria-invalid={!validFilter}
               onChange={event => setFilter(previous => ({ ...previous, orePattern: event.target.value }))} />
           </label>}
         </section>
@@ -171,7 +194,7 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
           ? inventoryTipLines(data.transport!, displayResource(hover.resource))
           : itemTipLines({ name: resourceLabel(displayResource(hover.resource)), id: hover.resource.id,
             tooltip: displayResource(hover.resource).tooltip, extra: [hover.resource.id] })} />}
-      {picker && <McTipLayer.Provider value={10041}><div className="smeltery-drawer-picker wire-resource-picker">
+      {picker && kind !== "power" && <McTipLayer.Provider value={10041}><div className="smeltery-drawer-picker wire-resource-picker">
         <ResourcePicker role="takes" resourceKind={kind} onClose={() => setPicker(false)} onPick={mark} />
       </div></McTipLayer.Provider>}
     </div>, document.body,

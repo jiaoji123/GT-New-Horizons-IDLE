@@ -1,3 +1,4 @@
+import { trashAllows } from "../containers/trash/model";
 import { wireResourceAllowed, type WireFilter } from "./wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamBufferCapacity, steamStored, steamRuntime, steamFuelKey } from "../machines/steam-buffer";
 import { tankRoom, depositTank, drainTank } from "../machines/rc-tank/model";
@@ -83,7 +84,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
     ((resource.kind !== "item" && resource.kind !== "fluid") || wireResourceAllowed(filter, resource.id, resource.kind)) &&
-    (to.type === "trash" || (target?.recipe.startsWith("rc-tank:") || target?.unassignedDrawer || target?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX)
+    (to.type === "trash" ? trashAllows(to.data, resource) : (target?.recipe.startsWith("rc-tank:") || target?.unassignedDrawer || target?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX)
       ? target.resource.kind === resource.kind : matches(target!.resource, resource))) &&
     (to.type !== "machine" || !target || target.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) || !repeatsMachineInput(to.data, target.key, resource)) &&
     (to.type !== "machine" || !to.data.automatic || !target || !automaticInputKind(target.key) || automaticRoom(to.data.automatic, resource, to.data.uniqueItemInputs) > 0) &&
