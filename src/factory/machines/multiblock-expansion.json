@@ -1762,6 +1762,16 @@
           "id": "gregtech:gt.blockmachines@15481",
           "label": "视线连接仓",
           "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15758",
+          "label": "纳米机器人检测仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15759",
+          "label": "传送节点控制仓",
+          "count": 0
         }
       ]
     },
@@ -1815,7 +1825,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@9415",
@@ -1879,7 +1889,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@51",
@@ -1891,6 +1901,12 @@
           "id": "gregtech:gt.blockmachines@15476",
           "label": "玻色-爱因斯坦凝聚态物质仓",
           "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
         }
       ]
     },
