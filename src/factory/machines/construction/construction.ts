@@ -205,6 +205,7 @@ interface ExpandedLayout {
 const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = {
   ...expansion.variants,
   energyWithMultiAmp: hatchOptions(ordinaryAndMultiAmpEnergy),
+  ordinaryDynamo: hatchOptions(HATCH_DEFINITIONS.filter(hatch => hatch.role === "dynamo" && hatch.family === "动力仓")),
   dynamoWithMultiAmp: hatchOptions(HATCH_DEFINITIONS.filter(hatch =>
     hatch.role === "dynamo" && (hatch.family === "动力仓" || /^\d+A 动力仓$/.test(hatch.family)))),
   energyWithLaser: hatchOptions(beamAndMultiAmpEnergy),

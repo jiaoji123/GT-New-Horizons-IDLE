@@ -1620,6 +1620,44 @@
         "id": "bartworks:bw_tieredglass@10",
         "label": "宇宙素强化硼玻璃方块"
       }
+    ],
+    "chemicalMachineCasing": [
+      {
+        "id": "gregtech:gt.blockcasings@1",
+        "label": "LV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@2",
+        "label": "MV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@3",
+        "label": "HV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@4",
+        "label": "EV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@5",
+        "label": "IV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@6",
+        "label": "LuV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@7",
+        "label": "ZPM机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@8",
+        "label": "UV机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings@9",
+        "label": "UHV机械方块"
+      }
     ]
   },
   "machines": {
@@ -1639,7 +1677,7 @@
           "id": "gregtech:gt.blockcasings@2",
           "label": "MV机械方块",
           "count": 57,
-          "variants": "machineCasing"
+          "variants": "chemicalMachineCasing"
         },
         {
           "id": "gregtech:gt.blockcasings5",
@@ -7703,10 +7741,10 @@
           "variants": "muffler"
         },
         {
-          "id": "gregtech:gt.blockmachines@14",
-          "label": "EV机器外壳",
+          "id": "gregtech:gt.blockmachines@34",
+          "label": "EV 动力仓",
           "count": 4,
-          "variants": "dynamoEV"
+          "variants": "ordinaryDynamo"
         },
         {
           "id": "gregtech:gt.blockmachines@55",
@@ -7719,6 +7757,11 @@
           "label": "输出仓（IV）",
           "count": 4,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@2713",
+          "label": "ME 输出仓",
+          "count": 0
         }
       ]
     },

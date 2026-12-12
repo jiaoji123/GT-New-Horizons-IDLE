@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"; outputLayers?:number[]; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -226,6 +226,10 @@ function validSpatialLayout(id:string|undefined, layout:StructureCell[]) {
   if(!satisfiesCounts(countRoles(layout.map(cell=>cell.part)),spatialConstraints(id,layout))) return false;
   const sourceCell = layout.find(cell => cell.zone?.startsWith("source:"));
   const definition = sourceDefinitions[sourceCell ? layoutMachine(sourceCell) : id ?? ""];
+  if (definition?.requiredAlternatives?.length) {
+    const counts = countRoles(layout.map(cell => cell.part));
+    if (!definition.requiredAlternatives.some(([roles, min]) => satisfiesCounts(counts, [{ roles, range: [min] }]))) return false;
+  }
   if (definition?.zoneConstraints?.some(rule => {
     const roles = layout.filter(cell => cell.zone?.startsWith("source:") &&
       rule.markers.includes(cell.zone.slice(-1))).map(cell => cell.part);
@@ -337,6 +341,15 @@ export function migrateBrickSpatialLayout(node: MachineNode): MachineNode {
 
 function spatialEnergyError(id: string | undefined, state: SpatialBuild, layout?: StructureCell[]) {
   const source = sourceDefinitions[sourceVariantId(id, state)];
+  if (source?.machineCasingRole !== undefined) {
+    const cell = (layout ?? structureCells(id, state)).find(cell => cell.part === source.machineCasingRole && state.cells[cell.key]);
+    const casing = cell && /^gregtech:gt\.blockcasings@(\d+)$/.exec(state.cells[cell.key]);
+    const maxTier = casing ? Number(casing[1]) : 9;
+    if (maxTier < 9 && Object.values(state.cells).some(id => {
+      const hatch = hatchDefinition(id);
+      return hatch && ["energy", "itemInput", "itemOutput", "fluidInput", "fluidOutput"].includes(hatch.role) && hatch.tier > maxTier;
+    })) return "仓室电压等级不能超过化工厂机器外壳等级";
+  }
   if (!source?.singleExoticEnergy && !source?.glassEnergy) return;
   const parts = constructionParts(id) ?? [];
   const cells = layout ?? structureCells(id, state);

@@ -5960,7 +5960,7 @@
         "source": "MTEChemicalPlant::setCoilMeta, MTEChemicalPlant::getCoilMeta"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockspecialcasings.2",
@@ -5972,7 +5972,7 @@
         "id": "gregtech:gt.blockcasings@2",
         "label": "MV机械方块",
         "count": 57,
-        "variants": "machineCasing"
+        "variants": "chemicalMachineCasing"
       },
       {
         "id": "gregtech:gt.blockcasings5",
@@ -13093,7 +13093,7 @@
         "source": "GTStructureChannels.EOH_COMPRESSION"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "tectech:gt.blockcasingsba0@11",
@@ -21696,7 +21696,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:miscutils.blockcasings@12",
@@ -21720,10 +21720,10 @@
         "variants": "muffler"
       },
       {
-        "id": "gregtech:gt.blockmachines@14",
-        "label": "EV机器外壳",
+        "id": "gregtech:gt.blockmachines@34",
+        "label": "EV 动力仓",
         "count": 4,
-        "variants": "dynamoEV"
+        "variants": "ordinaryDynamo"
       },
       {
         "id": "gregtech:gt.blockmachines@55",
@@ -21736,6 +21736,11 @@
         "label": "输出仓（IV）",
         "count": 4,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@2713",
+        "label": "ME 输出仓",
+        "count": 0
       }
     ]
   },
