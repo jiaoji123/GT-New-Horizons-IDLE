@@ -526,7 +526,7 @@
       ["gregtech:gt.blockframes@305", "钢框架", 10],
       ["coil", "线圈方块", 8],
       ["gregtech:gt.blockcasings2@13", "钢管道方块", 7],
-      ["miscutils:miscutils.blockcasings@2", "耐热焦炉方块", 8]
+      ["cokeLining", "耐热焦炉方块", 8]
     ],
     "ports": [
       "inputBus",
@@ -535,7 +535,7 @@
       "outputHatch",
       "muffler"
     ],
-    "note": "采用基础段，不含额外切片。"
+    "note": "允许 1–16 段，仓室只放在基础段。"
   },
   "gregtech:gt.blockmachines@31041": {
     "name": "蒸汽研磨机",

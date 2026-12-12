@@ -120,6 +120,10 @@ const variants = (base: string, names: string[]): BuildVariant[] =>
 
 const materialVariants: Record<string, readonly BuildVariant[]> = {
   coil: coils,
+  cokeLining: [
+    { id: "miscutils:miscutils.blockcasings@2", label: "耐热焦炉方块" },
+    { id: "miscutils:miscutils.blockcasings@3", label: "耐高热焦炉方块" },
+  ],
   glass: variants("bartworks:bw_tieredglass", [
     "硼硅玻璃", "钛强化硼硅玻璃", "钨钢强化硼硅玻璃", "镀铑钯强化硼硅玻璃",
     "铱强化硼硅玻璃", "锇强化硼硅玻璃", "中子素强化硼硅玻璃", "无尽强化硼硅玻璃",
@@ -199,6 +203,19 @@ for (const [id, layout] of Object.entries(expansion.machines as Record<string, E
     count: part.count,
     ...(part.variants ? { options: expandedVariants[part.variants] } : {}),
   }));
+  if (id === "gregtech:gt.blockmachines@367") {
+    const structureMaterials = [
+      ["gregtech:gt.blockcasings4", "坚固钨钢机械方块"],
+      ["gregtech:gt.blockcasings8@7", "强化镀铱机械方块"],
+      ["gregtech:gt.blockframes@81", "钨框架"],
+      ["goodgenerator:preciseunitcasing", "精密电子单元机械方块"],
+      ["gregtech:gt.blockcasings11@7", "黑钚物品管道方块"],
+    ];
+    parts.push(...structureMaterials.map(([id, label]) => ({
+      id, label, count: 0,
+      ...(id === "goodgenerator:preciseunitcasing" ? { options: expandedVariants.preciseCasing } : {}),
+    })));
+  }
   if (id === "gregtech:gt.blockmachines@357") {
     const extensionParts = [
       ["gregtech:gt.blockcasings2@5", "装配线方块"],

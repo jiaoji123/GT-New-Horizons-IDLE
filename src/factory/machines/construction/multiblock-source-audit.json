@@ -482,7 +482,7 @@
         "source": "GTStructureChannels.HEATING_COIL"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasingsnh@2",
@@ -966,7 +966,7 @@
         "source": "GTStructureChannels.ITEM_PIPE_CASING"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings2",
@@ -1265,7 +1265,7 @@
         "source": "GTStructureChannels.ITEM_PIPE_CASING"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:miscutils.blockcasings@6",
@@ -1371,7 +1371,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:miscutils.blockcasings",
@@ -1484,7 +1484,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:miscutils.blockcasings@5",
@@ -2178,7 +2178,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings10@3",
@@ -2855,7 +2855,7 @@
         "source": "MTEIndustrialForgeHammer::setSolenoidLevel, MTEIndustrialForgeHammer::getSolenoidLevel"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:gtplusplus.blockcasings.5@6",
@@ -2997,7 +2997,7 @@
         "source": "GTStructureChannels.ITEM_PIPE_CASING"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings12@13",
@@ -3554,7 +3554,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings10@15",
@@ -3872,7 +3872,7 @@
         "source": ""
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:gtplusplus.blockcasings.5@5",
@@ -4137,7 +4137,7 @@
         "source": "GTStructureChannels.ITEM_PIPE_CASING"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings8",
@@ -4340,7 +4340,7 @@
         "source": "(block, meta) -> block == ModBlocks.blockCasingsMisc ? (meta == 2 ? 0 : meta == 3 ? 1 : null) : null, ImmutableList .of(Pair.of(ModBlocks.blockCasingsMisc, 2), Pair.of(ModBlocks.blockCasingsMisc, 3)), -1, (t, tier1) -> t.tier = tier1, t -> t.tier"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:miscutils.blockcasings@1",
@@ -4363,7 +4363,7 @@
         7
       ],
       [
-        "miscutils:miscutils.blockcasings@2",
+        "cokeLining",
         "耐热焦炉方块",
         8
       ]
@@ -18513,7 +18513,7 @@
         "source": "GTStructureChannels.PRASS_UNIT_CASING"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@335",

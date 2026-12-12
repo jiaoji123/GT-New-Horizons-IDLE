@@ -38,7 +38,16 @@ type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Rec
 const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
-export function spatialStructureLevels(id?:string){return id===MACERATION_ARRAY?[1,2]:[];}
+const structureLevels = new Map<string, number[]>();
+for (const key of Object.keys(sourceDefinitions)) {
+  const [id, tier] = key.split("#");
+  if (!tier) continue;
+  const levels = structureLevels.get(id) ?? [1];
+  levels.push(Number(tier));
+  structureLevels.set(id, levels);
+}
+for (const levels of structureLevels.values()) levels.sort((a, b) => a - b);
+export function spatialStructureLevels(id?: string) { return structureLevels.get(id ?? "") ?? []; }
 const sourceVariantId=(id:string|undefined,state?:SpatialBuild)=>state?.structureTier&&state.structureTier>1?`${id}#${state.structureTier}`:id??"";
 export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM || id === DISTILLATION_TOWER || id === NANO_FORGE || !!sourceDefinitions[id??""];
 export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" | "tower-base" | "tower-output" | "nano-port" | "nano-t4-port" | `source:${string}` };
@@ -386,8 +395,9 @@ const sharedRoles: Record<string, readonly number[]> = {
   [DISTILLATION_TOWER]: [0],
   [NANO_FORGE]: [0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
 };
-const shareable = (id: string | undefined, cell: StructureCell, item?: string) =>
-  !!((sharedRoles[id ?? ""] ?? [...(sourceDefinitions[id??""]?.shareable??[]),...(sourceDefinitions[`${id}#2`]?.shareable??[])]).includes(cell.part) || (item && hatchKind(item)));
+const shareable = (id: string | undefined, state: SpatialBuild, cell: StructureCell, item?: string) =>
+  !!((sharedRoles[id ?? ""] ?? sourceDefinitions[sourceVariantId(id, state)]?.shareable)?.includes(cell.part) ||
+    (item && hatchKind(item)));
 const blockKey = (node: StructureMachine, state: SpatialBuild, cell: StructureCell, item: string) =>
   JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), item]);
 
@@ -396,7 +406,7 @@ export function groupedStructureBlocks(node: BoardNode) {
   const state = node.data.spatialBuild;
   return structureCells(node.data.machineItemId, state).flatMap((cell) => {
     const item = state.cells[cell.key];
-    return item && shareable(node.data.machineItemId, cell, item) ? [{ key: blockKey(node, state, cell, item), item, part: cell.part }] : [];
+    return item && shareable(node.data.machineItemId, state, cell, item) ? [{ key: blockKey(node, state, cell, item), item, part: cell.part }] : [];
   });
 }
 
@@ -428,7 +438,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
     for (const cell of ruleCells(peer.data.machineItemId, peerState)) {
       const key = worldKey(cell, peerState);
       const claim = { cell, item: peerState.cells[cell.key], owner: peer.data.title, lava: peerState.lava?.includes(cell.key) ?? false,
-        acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: shareable(peer.data.machineItemId, cell, peerState.cells[cell.key]) };
+        acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: shareable(peer.data.machineItemId, peerState, cell, peerState.cells[cell.key]) };
       const entries = occupied.get(key);
       if (entries) entries.push(claim);
       else occupied.set(key, [claim]);
@@ -455,7 +465,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
       if (kind) hatchCandidates.push({ coordinate, localKey: cell.key, kind,
         owners: [node.data.title, ...claims.map((claim) => claim.owner)] });
     }
-    if (!item || !matchesBlock || !shareable(node.data.machineItemId, cell, item) || claims.some((claim) => !claim.shareable)) {
+    if (!item || !matchesBlock || !shareable(node.data.machineItemId, state, cell, item) || claims.some((claim) => !claim.shareable)) {
       blocked.add(cell.key);
       continue;
     }
@@ -486,19 +496,22 @@ export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | u
     [3, 0, 0], [-3, 0, 0], [0, 0, 3], [0, 0, -3], [0, 4, 0], [0, -4, 0]];
   const turns: SpatialVector = allowsSpatialOrientation(node.data.machineItemId, origin.turns) ? origin.turns : [0, 0, 0];
   const existing = ruleCells(peer.data.machineItemId, target).map((cell) => spatialPosition(cell, target));
-  const incomingState = { cells: {}, pose: { offset: [0, 0, 0] as SpatialVector, turns } };
+  const incomingState: SpatialBuild = {
+    cells: {}, group, pose: { offset: [0, 0, 0], turns },
+    ...(node.data.machineItemId === NANO_FORGE ? { nanoTier: target.nanoTier ?? 1 } : {}),
+    ...(spatialStructureLevels(node.data.machineItemId).length
+      ? { structureTier: peer.data.machineItemId === node.data.machineItemId ? target.structureTier ?? 1 : 1 } : {}),
+    ...(hasSteamStructureTier(node.data.machineItemId) ? { steamTier: target.steamTier ?? 1 } : {}),
+    ...(node.data.machineItemId === DISTILLATION_TOWER ? { height: target.height ?? 3 } : {}),
+    ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 } : {}),
+  };
   const incoming = ruleCells(node.data.machineItemId, incomingState).map((cell) => spatialPosition(cell, incomingState));
   const right = Math.max(...existing.map(([x]) => x)) - Math.min(...incoming.map(([x]) => x)) + 1;
   candidates.push([right - origin.offset[0], 0, 0]);
   for (const [x, y, z] of candidates) {
     const pose: SpatialPose = { turns, offset: [origin.offset[0] + x, origin.offset[1] + y, origin.offset[2] + z] };
     if (!validPose(pose)) continue;
-    const state: SpatialBuild = { cells: {}, group, pose,
-      ...(node.data.machineItemId === NANO_FORGE ? { nanoTier: target.nanoTier ?? 1 } : {}),
-      ...(spatialStructureLevels(node.data.machineItemId).length?{structureTier:peer.data.machineItemId===node.data.machineItemId?target.structureTier??1:1}:{}),
-      ...(hasSteamStructureTier(node.data.machineItemId)?{steamTier:target.steamTier??1}:{}),
-      ...(node.data.machineItemId === DISTILLATION_TOWER ? { height: target.height ?? 3 } : {}),
-      ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 } : {}) };
+    const state: SpatialBuild = { ...incomingState, pose };
     const next = setConstruction(node, state, false);
     const overlap = spatialOverlap(next, state, world);
     if (!overlap.blocked.size && !overlap.cavityConflict) return { node: next, peer: attached };
