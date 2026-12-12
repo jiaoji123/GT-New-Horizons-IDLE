@@ -684,10 +684,11 @@
     "name": "焦炉",
     "source": "MTECokeOven",
     "parts": [
-      ["gregtech:gt.blockcasings12", "焦炉砖", 25]
+      ["gregtech:gt.blockcasings12", "焦炉砖", 25],
+      ["gregtech:gt.blockmachines@237", "焦炉仓", 0]
     ],
     "ports": [],
-    "note": "基础封闭结构，可手动取放。可选自动化仓未计入该布局。",
+    "note": "基础封闭结构，可手动取放。焦炉仓可替换任意外壳位。",
     "electric": false
   }
 }

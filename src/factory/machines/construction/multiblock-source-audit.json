@@ -5823,12 +5823,17 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings12",
         "焦炉砖",
         25
+      ],
+      [
+        "gregtech:gt.blockmachines@237",
+        "焦炉仓",
+        0
       ]
     ]
   },
@@ -7602,7 +7607,7 @@
         "source": "GTStructureChannels.HEATING_COIL"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings@12",
