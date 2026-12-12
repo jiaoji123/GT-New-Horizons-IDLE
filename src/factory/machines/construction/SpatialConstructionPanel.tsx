@@ -134,7 +134,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const coordinate = ({ x, y, z }: ViewBlock) => [x, y, z].join(",");
   const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === minLayer + layer).map((cell) => {
     const part = parts[cell.part];
-    const selectedItem = part && (cell.part === 1 && coilOptions ? requestedItem(part, cell.part) : plannedItem(part, cell.part));
+    const selectedItem = cell.part === -1 ? itemId : visible.cells[cell.key] ??
+      (part && (cell.part === 1 && coilOptions ? requestedItem(part, cell.part) : plannedItem(part, cell.part)));
     const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower, nano, !brick&&!tower&&!nano&&itemId!==EBF_ITEM);
     if (!pending) block.installed = true;
     block.shared = Object.hasOwn(overlap.shared, cell.key);
@@ -142,22 +143,35 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     drawn.add(coordinate(block));
     return block;
   });
-  if (neighborDisplay !== "hidden") for (const other of neighbors) {
-    const otherState = spatialSnapshot(other);
-    const otherId = other.data.machineItemId;
-    for (const cell of structureCells(otherId, otherState)) {
-      const block = piece(cell, otherId === BRICKED_FURNACE, otherState, viewOrigin, neighborDisplay, undefined, otherId === DISTILLATION_TOWER, otherId === NANO_FORGE, ![BRICKED_FURNACE,DISTILLATION_TOWER,NANO_FORGE,EBF_ITEM].includes(otherId??""));
+  function addLava(build: SpatialBuild, neighbor?: "solid" | "ghost") {
+    for (const key of build.lava ?? []) {
+      const y = Number(key.split(",")[1]);
+      if (!neighbor && layer >= 0 && y !== minLayer + layer) continue;
+      const block = piece({ key, x: 1, y, z: 1, part: 0 }, true, build, viewOrigin, neighbor, "minecraft:lava");
       if (drawn.has(coordinate(block))) continue;
+      block.art = "lava";
+      block.installed = true;
       view.push(block);
       drawn.add(coordinate(block));
     }
   }
-  for (const site of state.lava ?? []) {
-    const y = Number(site.split(",")[1]);
-    if (layer >= 0 && y !== minLayer + layer) continue;
-    const [x, height, z] = spatialPosition({ x: 1, y, z: 1 }, state);
-    view.push({ key: site, x: x - viewOrigin[0], y: height - viewOrigin[1], z: z - viewOrigin[2],
-      art: "lava", installed: true });
+  addLava(state);
+  if (neighborDisplay !== "hidden") for (const other of neighbors) {
+    const otherState = spatialSnapshot(other);
+    const otherId = other.data.machineItemId;
+    const otherParts = constructionParts(otherId) ?? [];
+    const otherTierChoices = otherState.steamTier ? steamStructureChoices(otherId, otherState.steamTier) : {};
+    for (const cell of structureCells(otherId, otherState)) {
+      const partId = otherParts[cell.part]?.id;
+      const otherItem = cell.part === -1 ? otherId : otherState.cells[cell.key] ??
+        (partId && (otherTierChoices[partId] ?? other.data.installedStructure?.[partId] ?? partId));
+      const block = piece(cell, otherId === BRICKED_FURNACE, otherState, viewOrigin, neighborDisplay, otherItem, otherId === DISTILLATION_TOWER, otherId === NANO_FORGE, ![BRICKED_FURNACE,DISTILLATION_TOWER,NANO_FORGE,EBF_ITEM].includes(otherId??""));
+      if (drawn.has(coordinate(block))) continue;
+      block.installed = true;
+      view.push(block);
+      drawn.add(coordinate(block));
+    }
+    if (otherId === BRICKED_FURNACE) addLava(otherState, neighborDisplay);
   }
   const cell = layout.find(({ key }) => key === selected);
   const part = cell && parts[cell.part];
