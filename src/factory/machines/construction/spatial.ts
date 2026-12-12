@@ -35,7 +35,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; singleExoticEnergy?: boolean; exclusiveMarkers?: string[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; singleExoticEnergy?: boolean; exclusiveMarkers?: string[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
@@ -133,7 +133,12 @@ const sourceTemplates = Object.fromEntries(Object.entries(sourceDefinitions).map
     part:marker==="~"?-1:marker==="-"?-2:marker===" "?-3:def.fixed[marker]??def.shellByMarker?.[marker]??0,
     ...(def.zones[marker]?{zone:`source:${id}:${marker}` as const}:{})})))).filter(cell=>cell.part!==-3);
   for(const role of def.default){
-    const cell=cells.find(entry=>entry.zone && entry.part===(def.shellByMarker?.[entry.zone.slice(-1)]??0) && def.zones[entry.zone.slice(-1)]?.includes(role));
+    const marker = def.defaultMarkers?.[role];
+    const cell = cells.find(entry => {
+      if (!entry.zone) return false;
+      const zone = entry.zone.slice(-1);
+      return (!marker || marker === zone) && entry.part === (def.shellByMarker?.[zone] ?? 0) && def.zones[zone]?.includes(role);
+    });
     if(cell)cell.part=role;
   }
   const controller=cells.find(cell=>cell.part===-1);

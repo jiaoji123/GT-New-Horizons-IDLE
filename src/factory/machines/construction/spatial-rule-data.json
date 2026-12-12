@@ -1,4 +1,576 @@
 {
+  "gregtech:gt.blockmachines@9406": {
+    "layers": [
+      [
+        "EAAAE     EAAAE",
+        "AAAAA     AAAAA",
+        "AAAAABRBRBAAAAA",
+        "AAAAA     AAAAA",
+        "EAAAE     EAAAE"
+      ],
+      [
+        "EAGAE     EAHAE",
+        "A   ABB~BBA   A",
+        "G             H",
+        "A   AIIIIIA   A",
+        "EAGAE     EAHAE"
+      ],
+      [
+        "EAGAE     EAHAE",
+        "A   A     A   A",
+        "G   ABBBBBA   H",
+        "A   A     A   A",
+        "EAGAE     EAHAE"
+      ],
+      [
+        "EAGAE     EAHAE",
+        "A   A     A   A",
+        "G   A     A   H",
+        "A   A     A   A",
+        "EAGAE     EAHAE"
+      ],
+      [
+        "EAAAE     EAAAE",
+        "A   A     A   A",
+        "A   A     A   A",
+        "A   A     A   A",
+        "EAAAE     EAAAE"
+      ],
+      [
+        "E   E     E   E",
+        " AAA       AAA ",
+        " AXA       AYA ",
+        " AAA       AAA ",
+        "E   E     E   E"
+      ]
+    ],
+    "zones": {
+      "I": [
+        3,
+        5,
+        6
+      ],
+      "R": [
+        3,
+        7
+      ],
+      "X": [
+        4
+      ],
+      "Y": [
+        5
+      ]
+    },
+    "fixed": {
+      "A": 1,
+      "B": 3,
+      "E": 0,
+      "G": 2,
+      "H": 2,
+      "X": 4,
+      "Y": 5
+    },
+    "shellByMarker": {
+      "I": 3,
+      "R": 3
+    },
+    "constraints": [],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "default": [
+      5,
+      6
+    ],
+    "exclusiveMarkers": [
+      "X",
+      "Y"
+    ],
+    "zoneConstraints": [
+      {
+        "markers": [
+          "I"
+        ],
+        "roles": [
+          5
+        ],
+        "range": [
+          1
+        ]
+      },
+      {
+        "markers": [
+          "I"
+        ],
+        "roles": [
+          6
+        ],
+        "range": [
+          1
+        ]
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@9408": {
+    "layers": [
+      [
+        "             DDKDD     ",
+        "           DDDDDDDDD   ",
+        "          DDDDDDDDDDD  ",
+        "         DDDDDDDDDDDDD ",
+        "         DDDDDDDDDDDDD ",
+        "GB~BG   DDDDDDDDDDDDDDD",
+        "BAAAB   DDDDDDDDDDDDDDD",
+        "PAAABBBBDDDDDDDDDDDDDDD",
+        "BAAAB   DDDDDDDDDDDDDDD",
+        "GBBBG   DDDDDDDDDDDDDDD",
+        "         DDDDDDDDDDDDD ",
+        "         DDDDDDDDDDDDD ",
+        "          DDDDDDDDDDD  ",
+        "           DDDDDDDDD   ",
+        "             DDDDD     "
+      ],
+      [
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "          D         D  ",
+        "         D           D ",
+        "         D           D ",
+        "G   G   D             D",
+        " EEEBBBBD             D",
+        " EFE    D             D",
+        " EEEBBBBD             D",
+        "G   G   D             D",
+        "         D           D ",
+        "         D           D ",
+        "          D         D  ",
+        "           DD     DD   ",
+        "             DDDDD     "
+      ],
+      [
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "          D         D  ",
+        "         D           D ",
+        "         D           D ",
+        "G   G   D             D",
+        " EEE    D             D",
+        " EFEBBBBD             D",
+        " EEE    D             D",
+        "G   G   D             D",
+        "         D           D ",
+        "         D           D ",
+        "          D         D  ",
+        "           DD     DD   ",
+        "             DDDDD     "
+      ],
+      [
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "          D         D  ",
+        "         D           D ",
+        "         D           D ",
+        "G   G   D             D",
+        " EEE    D             D",
+        " EFE    D             D",
+        " EEE    D             D",
+        "G   G   D             D",
+        "         D           D ",
+        "         D           D ",
+        "          D         D  ",
+        "           DD     DD   ",
+        "             DDDDD     "
+      ],
+      [
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "          D         D  ",
+        "          D         D  ",
+        "G   G    D           D ",
+        " EEE     D           D ",
+        " EFE     D           D ",
+        " EEE     D           D ",
+        "G   G    D           D ",
+        "          D         D  ",
+        "          D         D  ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "          D         D  ",
+        "          D         D  ",
+        "G   G    D           D ",
+        " EEE     D           D ",
+        " EFE     D           D ",
+        " EEE     D           D ",
+        "G   G    D           D ",
+        "          D         D  ",
+        "          D         D  ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "          D         D  ",
+        "          D         D  ",
+        "G   G    D           D ",
+        " EEE     D           D ",
+        " EFE     D           D ",
+        " EEE     D           D ",
+        "G   G    D           D ",
+        "          D         D  ",
+        "          D         D  ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "           D       D   ",
+        "G   G     D         D  ",
+        " EEE      D         D  ",
+        " EFE      D         D  ",
+        " EEE      D         D  ",
+        "G   G     D         D  ",
+        "           D       D   ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "           D       D   ",
+        "G   G     D         D  ",
+        " EEE      D         D  ",
+        " EFE      D         D  ",
+        " EEE      D         D  ",
+        "G   G     D         D  ",
+        "           D       D   ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "           D       D   ",
+        "GBBBG     D         D  ",
+        "BBBBB     D         D  ",
+        "BBBBB     D         D  ",
+        "BBBBB     D         D  ",
+        "GBBBG     D         D  ",
+        "           D       D   ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "           D       D   ",
+        "          D         D  ",
+        " BBB      D         D  ",
+        " BBB      D         D  ",
+        " BBB      D         D  ",
+        "          D         D  ",
+        "           D       D   ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "           D       D   ",
+        "          D         D  ",
+        "          D         D  ",
+        "          D         D  ",
+        "          D         D  ",
+        "          D         D  ",
+        "           D       D   ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "           D       D   ",
+        "          D         D  ",
+        "          D         D  ",
+        "          D         D  ",
+        "          D         D  ",
+        "          D         D  ",
+        "           D       D   ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       ",
+        "                       "
+      ],
+      [
+        "                       ",
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "          D         D  ",
+        "          D         D  ",
+        "         D           D ",
+        "         D           D ",
+        "         D           D ",
+        "         D           D ",
+        "         D           D ",
+        "          D         D  ",
+        "          D         D  ",
+        "           DD     DD   ",
+        "             DDDDD     ",
+        "                       "
+      ],
+      [
+        "             DDDDD     ",
+        "           DD     DD   ",
+        "          D         D  ",
+        "         D           D ",
+        "         D           D ",
+        "        D             D",
+        "        D             D",
+        "        D             D",
+        "        D             D",
+        "        D             D",
+        "         D           D ",
+        "         D           D ",
+        "          D         D  ",
+        "           DD     DD   ",
+        "             DDDDD     "
+      ]
+    ],
+    "zones": {
+      "B": [
+        2,
+        6,
+        7
+      ],
+      "K": [
+        6
+      ],
+      "P": [
+        6
+      ]
+    },
+    "fixed": {
+      "A": 4,
+      "D": 0,
+      "E": 3,
+      "F": 5,
+      "G": 1,
+      "K": 6,
+      "P": 6
+    },
+    "shellByMarker": {
+      "B": 2
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        50
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "default": [
+      6,
+      7
+    ],
+    "exclusiveMarkers": [
+      "K",
+      "P"
+    ],
+    "zoneConstraints": [
+      {
+        "markers": [
+          "B"
+        ],
+        "roles": [
+          6
+        ],
+        "range": [
+          1
+        ]
+      },
+      {
+        "markers": [
+          "B"
+        ],
+        "roles": [
+          7
+        ],
+        "range": [
+          1
+        ]
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15557": {
+    "layers": [
+      [
+        "AA AA",
+        "DAAAE",
+        "CCFBB",
+        "DAAAE",
+        "AA AA"
+      ],
+      [
+        "D   E",
+        "DFFFE",
+        "DFFFE",
+        "DFFFE",
+        "D   E"
+      ],
+      [
+        "C   B",
+        "DF~FE",
+        "DF FE",
+        "DFFFE",
+        "C   B"
+      ],
+      [
+        "D   E",
+        "DFFFE",
+        "DFFFE",
+        "DFFFE",
+        "D   E"
+      ],
+      [
+        "     ",
+        "D A E",
+        "CCFBB",
+        "D A E",
+        "     "
+      ]
+    ],
+    "zones": {
+      "D": [
+        0,
+        7,
+        8,
+        9,
+        10
+      ],
+      "E": [
+        1,
+        7,
+        8,
+        9,
+        10
+      ],
+      "F": [
+        5,
+        6
+      ]
+    },
+    "fixed": {
+      "A": 4,
+      "B": 3,
+      "C": 2
+    },
+    "shellByMarker": {
+      "D": 0,
+      "E": 1,
+      "F": 5
+    },
+    "constraints": [
+      [
+        [
+          0
+        ],
+        10
+      ],
+      [
+        [
+          1
+        ],
+        10
+      ],
+      [
+        [
+          5
+        ],
+        20
+      ],
+      [
+        [
+          6
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1
+      ],
+      [
+        [
+          8
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "default": [
+      6,
+      7,
+      8
+    ],
+    "defaultMarkers": {
+      "7": "D",
+      "8": "D"
+    }
+  },
   "gregtech:gt.blockmachines@236": {
     "layers": [
       [
