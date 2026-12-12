@@ -42,12 +42,23 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { repeatLayer?: { index: number; maximum: number }; uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
     const shape = "alias" in entry ? sourceEntries[entry.alias] : entry;
-    return shape && "layers" in shape ? [[id, shape] as const] : [];
+    if (!shape || !("layers" in shape)) return [];
+    const entries: Array<readonly [string, SourceShape]> = [[id, shape]];
+    if (shape.repeatLayer) {
+      const minimum = shape.defaultStructureTier ?? 1;
+      const { index, maximum } = shape.repeatLayer;
+      for (let tier = minimum + 1; tier <= maximum; tier++) {
+        const layers = [...shape.layers];
+        layers.splice(index, 0, ...Array.from({ length: tier - minimum }, () => layers[index]));
+        entries.push([id + "#" + tier, { ...shape, layers }]);
+      }
+    }
+    return entries;
   }),
 );
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";

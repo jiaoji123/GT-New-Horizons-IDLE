@@ -1778,6 +1778,74 @@
         "id": "goodgenerator:essentiaoutputhatch_me",
         "label": "ME 源质输出仓"
       }
+    ],
+    "drillerDataAccess": [
+      {
+        "id": "gregtech:gt.blockmachines@145",
+        "label": "数据访问仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@146",
+        "label": "高级数据访问仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@147",
+        "label": "自动化数据访问仓"
+      }
+    ],
+    "neutronAccelerator": [
+      {
+        "id": "gregtech:gt.blockmachines@32003",
+        "label": "中子加速器仓（ULV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32004",
+        "label": "中子加速器仓（LV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32005",
+        "label": "中子加速器仓（MV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32006",
+        "label": "中子加速器仓（HV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32007",
+        "label": "中子加速器仓（EV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32008",
+        "label": "中子加速器仓（IV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32009",
+        "label": "中子加速器仓（LuV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32010",
+        "label": "中子加速器仓（ZPM）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32011",
+        "label": "中子加速器仓（UV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32761",
+        "label": "中子加速器仓（UHV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32762",
+        "label": "中子加速器仓（UEV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32763",
+        "label": "中子加速器仓（UIV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32764",
+        "label": "中子加速器仓（UMV）"
+      }
     ]
   },
   "machines": {
@@ -13419,6 +13487,263 @@
           "label": "源质输出仓",
           "count": 1,
           "variants": "essentiaOutputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@730": {
+      "name": "生物仓",
+      "source": "MTEPCBBioChamber",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/pcb/MTEPCBBioChamber.java",
+      "baseline": "PCB 生物仓按源码固定结构。独立壳体无需仓室，关联 PCB 工厂的功能留待接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械外壳",
+          "count": 67
+        },
+        {
+          "id": "gregtech:gt.blockframes@335",
+          "label": "大马士革钢框架",
+          "count": 40
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃",
+          "count": 72,
+          "variants": "glass"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@731": {
+      "name": "水冷塔",
+      "source": "MTEPCBCoolingTower",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/pcb/MTEPCBCoolingTower.java",
+      "baseline": "T1/T2 使用独立的原版结构，各自有一个固定冷却剂输入仓。与 PCB 工厂的冷却联动待接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@12",
+          "label": "冷却塔机械外壳",
+          "count": 19
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@15",
+          "label": "钨钢管道机械方块",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@10",
+          "label": "冷却塔外壳",
+          "count": 68
+        },
+        {
+          "id": "gregtech:gt.blockframes@335",
+          "label": "大马士革钢框架",
+          "count": 40
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@4",
+          "label": "极限引擎进气机械方块",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockframes@103",
+          "label": "镅框架",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@14",
+          "label": "高级冷却塔外壳",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings@15",
+          "label": "超导线圈",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "冷却剂输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12729": {
+      "name": "深地热泵",
+      "source": "MTEDeepEarthHeatingPump",
+      "sourcePath": "bartworks/common/tileentities/multis/MTEDeepEarthHeatingPump.java",
+      "baseline": "采用钻机基类结构，耐热机械方块与钨框架。需要流体进出仓、维护仓和至少一座 HV 或以上能源仓。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings@11",
+          "label": "耐热机械方块",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockframes@81",
+          "label": "钨框架",
+          "count": 15
+        },
+        {
+          "id": "gregtech:gt.blockmachines@43",
+          "label": "能源仓（HV）",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@145",
+          "label": "数据访问仓",
+          "count": 0,
+          "variants": "drillerDataAccess"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12697": {
+      "name": "可调变压器",
+      "source": "MTEManualTrafo",
+      "sourcePath": "bartworks/common/tileentities/multis/MTEManualTrafo.java",
+      "baseline": "普通模式 1～8 层绕组，能源及维护仓在底部，动力仓在顶部。特殊抽头模式与升降压运行另行接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings@2",
+          "label": "稳固机械方块",
+          "count": 14
+        },
+        {
+          "id": "bartworks:bw_machinery_casings@1",
+          "label": "变压器绕组块",
+          "count": 8
+        },
+        {
+          "id": "bartworks:bw_machinery_casings",
+          "label": "镍锌铁氧体块",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "ordinaryDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@32013": {
+      "name": "中子活化器",
+      "source": "MTENeutronActivator",
+      "sourcePath": "goodgenerator/blocks/tileEntity/MTENeutronActivator.java",
+      "baseline": "至少四段加速层，按原版建造时堆叠 1～64 个控制器选择 4～67 段。顶端装输入，底端装输出及中子专用仓室。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 27
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@6",
+          "label": "处理器机械方块",
+          "count": 18
+        },
+        {
+          "id": "gregtech:gt.blockframes@305",
+          "label": "钢框架",
+          "count": 16
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃",
+          "count": 32,
+          "variants": "glass"
+        },
+        {
+          "id": "goodgenerator:speedingpipe",
+          "label": "加速管道",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "物品输入总线",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "物品输出总线",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32003",
+          "label": "中子加速器仓",
+          "count": 1,
+          "variants": "neutronAccelerator"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32012",
+          "label": "中子传感器仓",
+          "count": 0
         }
       ]
     }
