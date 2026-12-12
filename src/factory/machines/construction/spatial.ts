@@ -35,7 +35,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; singleExoticEnergy?: boolean; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
@@ -322,7 +322,7 @@ export function validSpatialBuild(state: unknown, id?: string) {
   if (height !== undefined && (id !== DISTILLATION_TOWER || !validTowerHeight(height))) return false;
   if (brickLayout !== undefined && (id !== BRICKED_FURNACE || brickLayout !== 2)) return false;
   if (group !== undefined && (typeof group !== "string" || !group || group.length > 200)) return false;
-  if (pose !== undefined && (!group || column !== undefined || !validPose(pose))) return false;
+  if (pose !== undefined && (!group || column !== undefined || !validPose(pose) || !allowsSpatialOrientation(id, pose.turns))) return false;
   if (pose === undefined && (group ? id !== BRICKED_FURNACE || !Number.isInteger(column) ||
     Math.abs(column!) > SHARING_SPAN || column! % 2 !== 0 : column !== undefined)) return false;
   if (roles !== undefined && (!supportsSpatialBuild(id) || id === BRICKED_FURNACE || !roles || typeof roles !== "object" || Array.isArray(roles))) return false;
@@ -394,7 +394,9 @@ export function rotateSpatialTurns(turns: SpatialVector, axis: number): SpatialV
 export function allowsSpatialOrientation(id: string | undefined, turns: SpatialVector) {
   // The enhanced multiblock default (EBF) forbids vertical flips, which
   // are independent of the quarter turns represented here.
-  return id !== BRICKED_FURNACE && id !== DISTILLATION_TOWER && !sourceDefinitions[id ?? ""]?.upright ||
+  const source = sourceDefinitions[id ?? ""];
+  if (source?.horizontal && rotateSpatialVector([0, 0, 1], turns)[1] !== 0) return false;
+  return id !== BRICKED_FURNACE && id !== DISTILLATION_TOWER && !source?.upright ||
     rotateSpatialVector([0, 1, 0], turns)[1] === 1;
 }
 
@@ -676,7 +678,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     return { nodes: [setConstruction(node, { ...state, height: action.height, roles: undefined }, false)], inventory: bag };
   }
   if (action.kind === "pose") {
-    if (validPose(action.pose) && !allowsSpatialOrientation(itemId, action.pose.turns)) return "该机器必须直立";
+    if (validPose(action.pose) && !allowsSpatialOrientation(itemId, action.pose.turns)) return "该机器不支持此控制器朝向";
 
     if (!node.data.pendingConstruction || !state.group || (Object.keys(state.cells).length || state.lava?.length) || !validPose(action.pose))
       return "已提交材料后无法移动，或超出搭建范围";

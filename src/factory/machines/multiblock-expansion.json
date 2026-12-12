@@ -1466,6 +1466,16 @@
         "id": "gregtech:gt.blockmachines@12724",
         "label": "辐射仓（MAX）"
       }
+    ],
+    "eicShell": [
+      {
+        "id": "gregtech:gt.blockcasings2",
+        "label": "实心钢机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings3@4",
+        "label": "爆炸危险标志方块"
+      }
     ]
   },
   "machines": {
@@ -2822,7 +2832,8 @@
         {
           "id": "gregtech:gt.blockcasings2",
           "label": "脱氧钢机械方块",
-          "count": 13
+          "count": 13,
+          "variants": "eicShell"
         },
         {
           "id": "bartworks:bw_machinery_casings@1",
@@ -2844,7 +2855,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -2868,6 +2879,12 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
         }
       ]
     },
@@ -6722,7 +6739,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@81",
@@ -6741,6 +6758,11 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@3012",
+          "label": "黑洞功能仓",
+          "count": 0
         }
       ]
     },
