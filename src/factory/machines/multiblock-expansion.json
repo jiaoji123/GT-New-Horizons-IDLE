@@ -1416,6 +1416,56 @@
         "id": "gregtech:gt.blockmachines@15299",
         "label": "UXV 536,870,912A 激光源仓"
       }
+    ],
+    "bioVatRadiation": [
+      {
+        "id": "gregtech:gt.blockmachines@12713",
+        "label": "辐射仓（HV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12714",
+        "label": "辐射仓（EV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12715",
+        "label": "辐射仓（IV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12716",
+        "label": "辐射仓（LuV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12717",
+        "label": "辐射仓（ZPM）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12718",
+        "label": "辐射仓（UV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12719",
+        "label": "辐射仓（UHV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12720",
+        "label": "辐射仓（UEV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12721",
+        "label": "辐射仓（UIV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12722",
+        "label": "辐射仓（UMV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12723",
+        "label": "辐射仓（UXV）"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12724",
+        "label": "辐射仓（MAX）"
+      }
     ]
   },
   "machines": {
@@ -6205,7 +6255,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -6235,6 +6285,11 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@14",
+          "label": "无尽冷却机械方块",
+          "count": 0
         }
       ]
     },
@@ -6277,6 +6332,24 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@12713",
+          "label": "辐射仓（HV）",
+          "count": 0,
+          "variants": "bioVatRadiation"
         }
       ]
     },

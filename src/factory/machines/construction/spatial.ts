@@ -35,7 +35,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; singleExoticEnergy?: boolean; exclusiveMarkers?: string[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; singleExoticEnergy?: boolean; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
@@ -422,6 +422,7 @@ const sharedRoles: Record<string, readonly number[]> = {
 };
 const shareable = (id: string | undefined, state: SpatialBuild, cell: StructureCell, item?: string) => {
   const source = sourceDefinitions[sourceVariantId(id, state)];
+  if (source?.exclusiveRoles?.includes(cell.part)) return false;
   if (cell.zone?.startsWith("source:") && source?.exclusiveMarkers?.includes(cell.zone.slice(-1))) return false;
   return !!((sharedRoles[id ?? ""] ?? source?.shareable)?.includes(cell.part) || (item && hatchKind(item)));
 };

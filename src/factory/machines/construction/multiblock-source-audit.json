@@ -11078,7 +11078,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings10@3",
@@ -19469,7 +19469,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings2@15",
@@ -19521,7 +19521,7 @@
         "id": "gregtech:gt.blockmachines@42",
         "label": "MV能源仓",
         "count": 1,
-        "variants": "energy"
+        "variants": "energyWithLaser"
       },
       {
         "id": "gregtech:gt.blockmachines@90",
@@ -19551,6 +19551,11 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockcasings8@14",
+        "label": "无尽冷却机械方块",
+        "count": 0
       }
     ]
   },
@@ -19663,7 +19668,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings4@1",
@@ -19698,6 +19703,24 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线（LV）",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12713",
+        "label": "辐射仓（HV）",
+        "count": 0,
+        "variants": "bioVatRadiation"
       }
     ]
   },

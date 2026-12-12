@@ -1,3 +1,8 @@
+## 吸热冰箱、高温气冷反应堆和细菌培养缸
+
+- `spatial-rule-data.json` 添加三台结构及吸热冰箱第二级，`multiblock-expansion.json` 补材料和辐射仓型号，`spatial.ts` 支持禁止反应堆专用流体仓共用。刷新源码规则和贴图盘点。
+- 静态核对控制器坐标、默认用料和成型数量。无存档格式变更和强制迁移。游戏内搭建与共享待手验，专用物料运行待接入。提交 ID 见本条所在提交。
+
 ## 三台专用机器三维结构
 
 - `spatial-rule-data.json` 新增磁通展示器、束流合成器与研究站矩阵。`multiblock-expansion.json` 补可选仓。`construction.ts` 补指定机器的多安及激光能源仓型号，同时更新索引和交接。
