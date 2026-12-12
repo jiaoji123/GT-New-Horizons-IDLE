@@ -70,7 +70,20 @@ export function huntTarget(task: QuestEntry) {
     !task.data["damageType:8"]) return { id, count };
 }
 
+export function isNetherVisitTask(task: QuestEntry) {
+  const data = task.data;
+  return task.type === "location" && data["taskID:8"] === "bq_standard:location" &&
+    data["dimension:3"] === -1 && data["range:3"] === -1 && data["biome:3"] === -1 &&
+    data["invert:1"] === 0 && data["structure:8"] === "";
+}
+
+export function hasVisitedNether(expedition: Inventory["expedition"]) {
+  // Leaving a dimension archives the terrain that was active there.
+  return expedition?.dimension === "nether" || Boolean(expedition?.inactiveDimensions?.nether);
+}
+
 export function supportsQuestTask(task: QuestEntry) {
+  if (isNetherVisitTask(task)) return true;
   if (task.type === "hunt") return !!huntTarget(task);
   if (task.type !== "retrieval" && !(task.type === "crafting" && task.data["allowCraft:1"] === 1))
     return false;
@@ -157,6 +170,7 @@ export function planQuestCompletion(quest: Quest, progress: QuestProgress, inven
     if (task.type === "checkbox")
       return progress.confirmed?.[quest.id]?.includes(index) ? undefined : "请先确认阅读";
     if (!supportsQuestTask(task)) return "这项任务的条件暂未接入";
+    if (isNetherVisitTask(task)) return hasVisitedNether(inventory.expedition) ? undefined : "请先在探索地图切换到下界";
     const hunt = huntTarget(task);
     if (hunt) return (progress.kills?.[hunt.id] ?? 0) >= hunt.count ? undefined : "击杀数量不足";
     const ignoreNbt = task.data["ignoreNBT:1"] === 1;

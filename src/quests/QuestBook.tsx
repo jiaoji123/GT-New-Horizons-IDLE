@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { BookOpen, Eye, EyeOff } from "lucide-react";
 import { Background, BaseEdge, ControlButton, Controls, Handle, Position, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
 import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
-import { canCheckQuest, huntTarget, claimQuest, completeQuest, confirmQuestReading, questCraftCount, questDisplayResource, questItemCount, questResource, supportsQuestTask } from "./runtime";
+import { canCheckQuest, hasVisitedNether, huntTarget, isNetherVisitTask, claimQuest, completeQuest, confirmQuestReading, questCraftCount, questDisplayResource, questItemCount, questResource, supportsQuestTask } from "./runtime";
 import { questUnlocked, useQuestProgress } from "./progress";
 import { resourceLabel } from "../items/types";
 import { ResourceArt } from "../items/ResourceArt";
@@ -70,18 +70,21 @@ function QuestItemButton({ item, count }: { item: QuestItem; count?: number }) {
   );
 }
 
-function QuestEntryDetails({ entry, count, confirmation, kills }: {
+function QuestEntryDetails({ entry, count, confirmation, kills, netherVisited }: {
   entry: QuestEntry;
   kills?: Record<string, number>;
+  netherVisited?: boolean;
   count?: (item: QuestItem) => number;
   confirmation?: { confirmed: boolean; locked: boolean; pending: boolean; run: () => void };
 }) {
   const hunt = huntTarget(entry);
+  const netherVisit = isNetherVisitTask(entry);
   const title = entry.type === "retrieval" && entry.data["consume:1"] === 1 ? "交付物品" : labels[entry.type] ?? entry.type;
   return (
     <div className="qb-condition">
       <strong>{hunt ? "击杀生物" : title}</strong>
       {hunt && <span>{({ Pig: "猪", Cow: "牛", Chicken: "鸡", Sheep: "羊", Squid: "鱿鱼" } as Record<string, string>)[hunt.id] ?? hunt.id} {Math.min(hunt.count, kills?.[hunt.id] ?? 0)} / {hunt.count}</span>}
+      {netherVisit && <span>{netherVisited ? "已到访下界" : "在探索地图中进入下界"}</span>}
       {entry.data["requireOnlyOneItem:1"] === 1 && <small>满足其中一种物品即可</small>}
       {confirmation && <button type="button" disabled={confirmation.confirmed || confirmation.locked || confirmation.pending}
         onClick={confirmation.run}>{confirmation.confirmed ? "已确认" : confirmation.locked ? "前置任务未完成" : "确认已阅读"}</button>}
@@ -404,6 +407,7 @@ export function QuestBook({ close, container = document.body }: { close: () => v
                 </button>)}
               </div>}
               {quest.tasks.map((entry, i) => <QuestEntryDetails key={i} entry={entry} kills={progress.kills}
+                netherVisited={completed || hasVisitedNether(inventory.expedition)}
                 confirmation={entry.type === "checkbox" ? {
                   confirmed: completed || !!progress.confirmed?.[quest.id]?.includes(i),
                   locked: !unlocked,
