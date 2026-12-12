@@ -1,3 +1,8 @@
+## NEI 实机多方块目录导出
+
+- 结构贴图导出器 1.0.3 进单人世界后读取 BlockRenderer 的 GT NEI 目录，写入 `dumps/fzgtnh-structure-faces/nei-gt-multiblocks.json`，含页序、控制器 ID、内部名、显示名和实现类。零贴图请求时保留旧贴图清单，不读取图集。
+- JAR 已编译并核对本地模组接口，实机导出待验证。下一步用导出的实机 ID 对账清单和 Legacy 条目。
+
 ## NEI 多方块 334 页的统计口径
 
 - 核对本地 BlockRenderer6343 1.4.25 的 `GTNEIMultiblockHandler`。它遍历运行时 GT 元机器注册表，将实现 `IConstructable` 的对象放进列表，不按类名 Legacy 排除旧版控制器。

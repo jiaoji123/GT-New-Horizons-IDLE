@@ -13,12 +13,14 @@ import java.lang.reflect.*;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.util.IdentityHashMap;
 import java.util.Locale;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-@Mod(modid="fzgtnhstructurefaces", name="FZGTNH Structure Face Exporter", version="1.0.2",
+@Mod(modid="fzgtnhstructurefaces", name="FZGTNH Structure Face Exporter", version="1.0.3",
     acceptedMinecraftVersions="[1.7.10]", acceptableRemoteVersions="*")
 public final class StructureFaceExporter {
     private static final int[] FACE_ORDER = {5, 4, 1, 0, 3, 2};
@@ -49,6 +51,10 @@ public final class StructureFaceExporter {
             Object game = method(mc, "func_71410_x", "getMinecraft").invoke(null);
             if (field(mc, "field_71439_g", "thePlayer").get(game) == null) return;
             if (requests == null) prepare(mc, game);
+            if (requests.size() == 0) {
+                finished = true;
+                return;
+            }
             for (int budget = 0; cursor < requests.size() && budget < 12; budget++) {
                 capture(requests.get(cursor).getAsString(), cursor);
                 cursor++;
@@ -69,19 +75,57 @@ public final class StructureFaceExporter {
         }
     }
 
+    private void exportNeiMultiblocks() throws Exception {
+        String handler = "blockrenderer6343.integration.gregtech.GTNEIMultiblockHandler";
+        Object entries = Class.forName(handler).getField("multiblocksList").get(null);
+        Map<Object, Integer> registeredIds = new IdentityHashMap<>();
+        for (int id = 0; id < machines.length; id++) {
+            if (machines[id] != null) registeredIds.put(machines[id], id);
+        }
+        Class<?> mte = Class.forName("gregtech.api.interfaces.metatileentity.IMetaTileEntity");
+        Method localName = mte.getMethod("getLocalName");
+        Method metaName = mte.getMethod("getMetaName");
+        JsonArray items = new JsonArray();
+        for (Object entry : (Iterable<?>) entries) {
+            JsonObject item = new JsonObject();
+            item.addProperty("page", items.size() + 1);
+            Integer id = registeredIds.get(entry);
+            if (id != null) item.addProperty("id", "gregtech:gt.blockmachines@" + id);
+            item.addProperty("className", entry.getClass().getName());
+            item.addProperty("metaName", (String) metaName.invoke(entry));
+            item.addProperty("displayName", (String) localName.invoke(entry));
+            items.add(item);
+        }
+        if (items.size() == 0) throw new IOException("NEI has no registered GT multiblocks");
+        JsonObject result = new JsonObject();
+        result.addProperty("schemaVersion", 1);
+        result.addProperty("handler", handler);
+        result.addProperty("count", items.size());
+        result.add("items", items);
+        try (Writer writer = Files.newBufferedWriter(output.resolve("nei-gt-multiblocks.json"), StandardCharsets.UTF_8)) {
+            gson.toJson(result, writer);
+        }
+    }
+
     private void prepare(Class<?> mc, Object game) throws Exception {
         output = Loader.instance().getConfigDir().toPath().getParent().resolve("dumps/fzgtnh-structure-faces");
         Files.createDirectories(output);
-        Files.deleteIfExists(output.resolve("manifest.json"));
+        machines = (Object[]) Class.forName("gregtech.api.GregTechAPI").getField("METATILEENTITIES").get(null);
+        try {
+            exportNeiMultiblocks();
+        } catch (Exception | LinkageError failure) {
+            FMLLog.severe("NEI GT multiblock list export failed: %s", failure);
+        }
         try (Reader reader = new InputStreamReader(getClass().getResourceAsStream("/requests.json"), StandardCharsets.UTF_8)) {
             requests = new JsonParser().parse(reader).getAsJsonArray();
         }
+        if (requests.size() == 0) return;
+        Files.deleteIfExists(output.resolve("manifest.json"));
         block = Class.forName("net.minecraft.block.Block");
         icon = Class.forName("net.minecraft.util.IIcon");
         direction = Class.forName("net.minecraftforge.common.util.ForgeDirection");
         directions = direction.getEnumConstants();
         renderContext = Class.forName("gregtech.api.render.ISBRContext");
-        machines = (Object[]) Class.forName("gregtech.api.GregTechAPI").getField("METATILEENTITIES").get(null);
         Class<?> textureMap = Class.forName("net.minecraft.client.renderer.texture.TextureMap");
         Class<?> location = Class.forName("net.minecraft.util.ResourceLocation");
         Object manager = method(mc, "func_110434_K", "getTextureManager").invoke(game);
