@@ -149,7 +149,7 @@ export function structureCells(id?: string, state?: SpatialBuild) {
   return state?.roles ? cells.map((cell) => own(state.roles!, cell.key) ? { ...cell, part: state.roles![cell.key] } : cell) : cells;
 }
 
-function roleOptions(cell: StructureCell) {
+export function roleOptions(cell: StructureCell) {
   if(cell.zone?.startsWith("source:")){const zone=cell.zone.slice(7), split=zone.lastIndexOf(":");return sourceDefinitions[zone.slice(0,split)]?.zones[zone.slice(split+1)]??[];}
   switch (cell.zone) {
     case "nano-t4-port": return [15, 2, 4, 5, 6];

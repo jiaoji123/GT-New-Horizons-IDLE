@@ -1,3 +1,8 @@
+## 2026-12-12 三维贴图逐机盘点
+
+- `tools/inventory-multiblock-textures.mjs` 读取游戏结构和材料入口，生成 `docs/multiblock-texture-by-machine.json`。覆盖 152 台控制器，59 台共 111 个已接入的预览组合，记录坐标、角色、部件型号和贴图缺口。22 台数量池及 71 台固定清单仅能登记材料与源码定位，空间数据待下一步。使用方法见 `docs/多方块三维贴图盘点.md`。
+- 旧候选 746 个中关联 738 个，另发现 13 个实际引用未登记。现有全部预览组合均还有缺项。没有修改贴图、规则或存档字段。生成结果已核对可复现，游戏内未验证。
+
 ## 2026-12-12 多方块三维贴图
 
 - 三维搭建优先读取 `structure-texture-faces.json` 的侧、顶、底面，按结构朝向旋转。缺少映射时仍走现有回退和仓室覆盖层。贴图由 `tools/import-multiblock-faces.py` 从本地 GTNH 2.9.0 JAR 按源码映射原样提取，去重存于 `public/structure-blocks/imported/`。
