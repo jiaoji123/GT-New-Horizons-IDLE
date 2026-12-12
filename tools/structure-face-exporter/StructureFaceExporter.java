@@ -18,7 +18,7 @@ import javax.imageio.ImageIO;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-@Mod(modid="fzgtnhstructurefaces", name="FZGTNH Structure Face Exporter", version="1.0.1",
+@Mod(modid="fzgtnhstructurefaces", name="FZGTNH Structure Face Exporter", version="1.0.2",
     acceptedMinecraftVersions="[1.7.10]", acceptableRemoteVersions="*")
 public final class StructureFaceExporter {
     private static final int[] FACE_ORDER = {5, 4, 1, 0, 3, 2};
@@ -119,14 +119,16 @@ public final class StructureFaceExporter {
             boolean machine = variant[0].equals("gregtech:gt.blockmachines");
             Object source = machine && meta >= 0 && meta < machines.length ? machines[meta] : null;
             if (machine && source == null) throw new IOException("Machine metadata not registered");
-            Object actualBlock = source == null ? findBlock(name[0], name[1]) : null;
+            // The decay warehouse uses water buckets to place water source blocks.
+            String blockName = variant[0].equals("minecraft:water_bucket") ? "water" : name[1];
+            Object actualBlock = source == null ? findBlock(name[0], blockName) : null;
             if (source == null && actualBlock == null) throw new IOException("Block ID not registered");
             int color = source == null ? (Integer) method(block, "func_149741_i", "getRenderColor", int.class).invoke(actualBlock, meta) : 0xffffff;
             BufferedImage[] faces = new BufferedImage[6];
             for (int i = 0; i < FACE_ORDER.length; i++) {
                 int side = FACE_ORDER[i];
                 faces[i] = source != null ? machineFace(source, side) :
-                    sprite(method(block, "func_149691_a", "getIcon", int.class, int.class).invoke(actualBlock, side, meta), color);
+                    sprite(method(block, "func_149691_a", "getIcon", int.class, int.class).invoke(actualBlock, side, meta), color, false);
                 if (faces[i] == null) throw new IOException("Invalid face " + side);
             }
             JsonArray files = new JsonArray();
@@ -208,17 +210,17 @@ public final class StructureFaceExporter {
         } catch (NoSuchMethodException ignored) {
             // Copied blocks do not have a separate tint.
         }
-        images.add(sprite(face, color));
+        images.add(sprite(face, color, true));
         try {
             Object overlay = layer.getClass().getMethod("getIcon", direction, boolean.class, renderContext)
                 .invoke(layer, directions[side], true, null);
-            if (overlay != null) images.add(sprite(overlay, 0xffffff));
+            if (overlay != null) images.add(sprite(overlay, 0xffffff, true));
         } catch (NoSuchMethodException ignored) {
             // A plain texture layer has no second overlay.
         }
     }
 
-    private BufferedImage sprite(Object face, int color) throws Exception {
+    private BufferedImage sprite(Object face, int color, boolean machineLayer) throws Exception {
         if (face == null) throw new IOException("Missing atlas sprite");
         String name = (String) method(icon, "func_94215_i", "getIconName").invoke(face);
         if ("missingno".equals(name)) throw new IOException("Missing atlas sprite");
@@ -240,7 +242,7 @@ public final class StructureFaceExporter {
                 image.setRGB(column, row, pixel & 0xff000000 | r << 16 | g << 8 | b);
             }
         }
-        if (!visible) throw new IOException("Transparent sprite: " + name);
+        if (!visible && !(machineLayer && "invisible".equals(name))) throw new IOException("Transparent sprite: " + name);
         return image;
     }
 

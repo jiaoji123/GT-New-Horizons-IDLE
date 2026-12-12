@@ -1394,6 +1394,3390 @@
     "glass-7c6f0bfbf3e26c372aa0",
     "glass-7c6f0bfbf3e26c372aa0"
   ],
+  "gregtech:gt.blockmachines@10": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-e02e2c137e2932b439c5"
+  ],
+  "gregtech:gt.blockmachines@1000": [
+    "block-a09f127132c53391ff24",
+    "block-a09f127132c53391ff24",
+    "block-a09f127132c53391ff24",
+    "block-a09f127132c53391ff24",
+    "block-a09f127132c53391ff24",
+    "block-fb65b1d2d1917f62d359"
+  ],
+  "gregtech:gt.blockmachines@1001": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@1002": [
+    "block-8aa9eecc7801097655d0",
+    "block-8aa9eecc7801097655d0",
+    "block-8aa9eecc7801097655d0",
+    "block-8aa9eecc7801097655d0",
+    "block-8aa9eecc7801097655d0",
+    "block-a698649ba2b156469cf1"
+  ],
+  "gregtech:gt.blockmachines@1003": [
+    "block-a09f127132c53391ff24",
+    "block-a09f127132c53391ff24",
+    "block-a09f127132c53391ff24",
+    "block-a09f127132c53391ff24",
+    "block-a09f127132c53391ff24",
+    "block-fb65b1d2d1917f62d359"
+  ],
+  "gregtech:gt.blockmachines@1006": [
+    "block-8038df7185bd58afdebe",
+    "block-8038df7185bd58afdebe",
+    "block-8038df7185bd58afdebe",
+    "block-8038df7185bd58afdebe",
+    "block-8038df7185bd58afdebe",
+    "block-8d9f3293897b3737e1fb"
+  ],
+  "gregtech:gt.blockmachines@10500": [
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-5e0393839eb85589b0ae"
+  ],
+  "gregtech:gt.blockmachines@10501": [
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-f1d5508347d0925910f8"
+  ],
+  "gregtech:gt.blockmachines@10503": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-18c974c9824a6f8d05d5"
+  ],
+  "gregtech:gt.blockmachines@10504": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-18c974c9824a6f8d05d5"
+  ],
+  "gregtech:gt.blockmachines@10506": [
+    "block-d45b08fed46282fc912b",
+    "block-d45b08fed46282fc912b",
+    "block-d45b08fed46282fc912b",
+    "block-d45b08fed46282fc912b",
+    "block-d45b08fed46282fc912b",
+    "block-354f7171633c6fed5657"
+  ],
+  "gregtech:gt.blockmachines@10508": [
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-5e0393839eb85589b0ae"
+  ],
+  "gregtech:gt.blockmachines@11": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-3d8b5f5a5bbc3b99be88"
+  ],
+  "gregtech:gt.blockmachines@1126": [
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-f1d5508347d0925910f8"
+  ],
+  "gregtech:gt.blockmachines@11290": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-cad1b6d5a13593c5ee60"
+  ],
+  "gregtech:gt.blockmachines@11291": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-13e60a8c4e3c342d02d2"
+  ],
+  "gregtech:gt.blockmachines@11292": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-957dc97fa00ef9421e74"
+  ],
+  "gregtech:gt.blockmachines@11293": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-0aed4a06fd20b5fff61d"
+  ],
+  "gregtech:gt.blockmachines@11300": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-aa578f93e94022448d1c"
+  ],
+  "gregtech:gt.blockmachines@11301": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-14cccf35067e18429501"
+  ],
+  "gregtech:gt.blockmachines@11302": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-69269b3584652d297ef7"
+  ],
+  "gregtech:gt.blockmachines@11303": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-edb0cd4c368c669ff9e9"
+  ],
+  "gregtech:gt.blockmachines@1159": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-9cc3d125c4cd2f236ef8"
+  ],
+  "gregtech:gt.blockmachines@1160": [
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-f1d5508347d0925910f8"
+  ],
+  "gregtech:gt.blockmachines@1169": [
+    "block-48a4f887a9de68c84c42",
+    "block-48a4f887a9de68c84c42",
+    "block-48a4f887a9de68c84c42",
+    "block-48a4f887a9de68c84c42",
+    "block-48a4f887a9de68c84c42",
+    "block-3d962eec826322b08097"
+  ],
+  "gregtech:gt.blockmachines@1170": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@1193": [
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-97b42b853e8c143bb03c"
+  ],
+  "gregtech:gt.blockmachines@1194": [
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-97b42b853e8c143bb03c"
+  ],
+  "gregtech:gt.blockmachines@1195": [
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-97b42b853e8c143bb03c"
+  ],
+  "gregtech:gt.blockmachines@12": [
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-1f6468e5c405661c7d54"
+  ],
+  "gregtech:gt.blockmachines@12103": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-87a3cf84170b321c5b8a"
+  ],
+  "gregtech:gt.blockmachines@12104": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-d9cde8d52a55f0a17f0a"
+  ],
+  "gregtech:gt.blockmachines@12105": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-b130a4f886df72ba3dd8"
+  ],
+  "gregtech:gt.blockmachines@12106": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-98c24bced67f167bfaf4"
+  ],
+  "gregtech:gt.blockmachines@12108": [
+    "block-2af9e70df7857910e090",
+    "block-2af9e70df7857910e090",
+    "block-2af9e70df7857910e090",
+    "block-2af9e70df7857910e090",
+    "block-2af9e70df7857910e090",
+    "block-2b970a5aa6528ceafea4"
+  ],
+  "gregtech:gt.blockmachines@125": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-72874c70085154632792"
+  ],
+  "gregtech:gt.blockmachines@126": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-f39a0388c3edfa0543be"
+  ],
+  "gregtech:gt.blockmachines@127": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-f39a0388c3edfa0543be"
+  ],
+  "gregtech:gt.blockmachines@12712": [
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-f1d5508347d0925910f8"
+  ],
+  "gregtech:gt.blockmachines@12713": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-69ae99bd796af06c3a6d"
+  ],
+  "gregtech:gt.blockmachines@12734": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@12735": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@12737": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-6fa35054a2e63373fa63"
+  ],
+  "gregtech:gt.blockmachines@12791": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-fd66357cd40703b2d2c1"
+  ],
+  "gregtech:gt.blockmachines@128": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-db1e891bc978cb98a9fa"
+  ],
+  "gregtech:gt.blockmachines@129": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-b2a385c0b2baa4a1c5cf"
+  ],
+  "gregtech:gt.blockmachines@13": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-ef18f66ff51c979ab75d"
+  ],
+  "gregtech:gt.blockmachines@135": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-67424b4d8969617a07b4"
+  ],
+  "gregtech:gt.blockmachines@13532": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@136": [
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-67424b4d8969617a07b4"
+  ],
+  "gregtech:gt.blockmachines@137": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-52685d090177c1100ccd"
+  ],
+  "gregtech:gt.blockmachines@138": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-52685d090177c1100ccd"
+  ],
+  "gregtech:gt.blockmachines@139": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-ac5bb0a9e2e09cafcb8e"
+  ],
+  "gregtech:gt.blockmachines@14": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-a5fc14f151d44f498d70"
+  ],
+  "gregtech:gt.blockmachines@14004": [
+    "block-ddf1bccfa110184ae955",
+    "block-ddf1bccfa110184ae955",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-17455b083d9b13784abe"
+  ],
+  "gregtech:gt.blockmachines@14005": [
+    "block-ddf1bccfa110184ae955",
+    "block-ddf1bccfa110184ae955",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-17455b083d9b13784abe"
+  ],
+  "gregtech:gt.blockmachines@14006": [
+    "block-ddf1bccfa110184ae955",
+    "block-ddf1bccfa110184ae955",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-17455b083d9b13784abe"
+  ],
+  "gregtech:gt.blockmachines@14007": [
+    "block-cb7741b7e6085f1d694c",
+    "block-cb7741b7e6085f1d694c",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-17455b083d9b13784abe"
+  ],
+  "gregtech:gt.blockmachines@14008": [
+    "block-cb7741b7e6085f1d694c",
+    "block-cb7741b7e6085f1d694c",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-17455b083d9b13784abe"
+  ],
+  "gregtech:gt.blockmachines@14009": [
+    "block-cb7741b7e6085f1d694c",
+    "block-cb7741b7e6085f1d694c",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-087b2cebea4d64dc2e2e",
+    "block-17455b083d9b13784abe"
+  ],
+  "gregtech:gt.blockmachines@14050": [
+    "block-d4c3f7b8f525b441a7c6",
+    "block-d4c3f7b8f525b441a7c6",
+    "block-d4c3f7b8f525b441a7c6",
+    "block-d4c3f7b8f525b441a7c6",
+    "block-d4c3f7b8f525b441a7c6",
+    "block-f643968e3aa435b3e63f"
+  ],
+  "gregtech:gt.blockmachines@14201": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@14204": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-c1ef0a34816ea181f4eb"
+  ],
+  "gregtech:gt.blockmachines@145": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-43b667b69600e56a8756"
+  ],
+  "gregtech:gt.blockmachines@146": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-0cab5e77968d0b830c7b"
+  ],
+  "gregtech:gt.blockmachines@147": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-603d858189b8633b6df3"
+  ],
+  "gregtech:gt.blockmachines@15": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-f21e3bf5a6bed10f6109"
+  ],
+  "gregtech:gt.blockmachines@15100": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-0c8d006647efeedfe699"
+  ],
+  "gregtech:gt.blockmachines@15101": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-4dd2a4e23fd334436e50"
+  ],
+  "gregtech:gt.blockmachines@15102": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-81c7f7ee7a76a25121e5"
+  ],
+  "gregtech:gt.blockmachines@15103": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-657d26f6c0e62ac17b0c"
+  ],
+  "gregtech:gt.blockmachines@15104": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-6e81cce788ac73495471"
+  ],
+  "gregtech:gt.blockmachines@15105": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-76e9dfe9cb5d578b072f"
+  ],
+  "gregtech:gt.blockmachines@15106": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-f9677637339f9aa4ea6a"
+  ],
+  "gregtech:gt.blockmachines@15107": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-418e85cb83d833885815"
+  ],
+  "gregtech:gt.blockmachines@15108": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-3f115ed86015adce8aee"
+  ],
+  "gregtech:gt.blockmachines@15109": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-a46ccf1d470d63e783e6"
+  ],
+  "gregtech:gt.blockmachines@15110": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-3c6f3705affa9f041205"
+  ],
+  "gregtech:gt.blockmachines@15111": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-1a32421b9f4f8c91c478"
+  ],
+  "gregtech:gt.blockmachines@15112": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-d12b667a6806c0403093"
+  ],
+  "gregtech:gt.blockmachines@15113": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-d240d437167a8de63e12"
+  ],
+  "gregtech:gt.blockmachines@15114": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-f1dc3bbe9f643fd91ba3"
+  ],
+  "gregtech:gt.blockmachines@15115": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-37704e6be1be690498a2"
+  ],
+  "gregtech:gt.blockmachines@15116": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-54a839347fedf58ca722"
+  ],
+  "gregtech:gt.blockmachines@15117": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-5f235f2cfbc60c68efc0"
+  ],
+  "gregtech:gt.blockmachines@15118": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-97a43f077b985ff9a3c9"
+  ],
+  "gregtech:gt.blockmachines@15119": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-4fc1f968c4ae59f1279c"
+  ],
+  "gregtech:gt.blockmachines@15120": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-e7c7321ed81c03300611"
+  ],
+  "gregtech:gt.blockmachines@15121": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-de58dfa4b8c8daf95716"
+  ],
+  "gregtech:gt.blockmachines@15122": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-3c7e750b576831b77dec"
+  ],
+  "gregtech:gt.blockmachines@15123": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-f55795e97d9583dfb51b"
+  ],
+  "gregtech:gt.blockmachines@15124": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-a8aa931b1a773e13f4be"
+  ],
+  "gregtech:gt.blockmachines@15125": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-381d081c46471efd8b2b"
+  ],
+  "gregtech:gt.blockmachines@15126": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-29f410c07446cb9f6547"
+  ],
+  "gregtech:gt.blockmachines@15127": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-2e1a020c46f398a47899"
+  ],
+  "gregtech:gt.blockmachines@15128": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-8bf15268399afbe93226"
+  ],
+  "gregtech:gt.blockmachines@15129": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-09a51b867d18180f4b65"
+  ],
+  "gregtech:gt.blockmachines@15130": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-451b859a82a17754baeb"
+  ],
+  "gregtech:gt.blockmachines@15131": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-d72b9935469a8191aef3"
+  ],
+  "gregtech:gt.blockmachines@15132": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-0a96ab607fd662afbfbd"
+  ],
+  "gregtech:gt.blockmachines@15133": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-5a3cd370d705424c08a1"
+  ],
+  "gregtech:gt.blockmachines@15134": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-f24757ce3bfdfe2742ce"
+  ],
+  "gregtech:gt.blockmachines@15135": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-a23d77a7dda1e790bb96"
+  ],
+  "gregtech:gt.blockmachines@15136": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-128a93f3b9aa369d9650"
+  ],
+  "gregtech:gt.blockmachines@15137": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-1f5e7f78035b95d3af20"
+  ],
+  "gregtech:gt.blockmachines@15138": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@15141": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-d72b9935469a8191aef3"
+  ],
+  "gregtech:gt.blockmachines@15142": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-0a96ab607fd662afbfbd"
+  ],
+  "gregtech:gt.blockmachines@15143": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-5a3cd370d705424c08a1"
+  ],
+  "gregtech:gt.blockmachines@15144": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-f24757ce3bfdfe2742ce"
+  ],
+  "gregtech:gt.blockmachines@15145": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-a23d77a7dda1e790bb96"
+  ],
+  "gregtech:gt.blockmachines@15146": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-128a93f3b9aa369d9650"
+  ],
+  "gregtech:gt.blockmachines@15147": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-1f5e7f78035b95d3af20"
+  ],
+  "gregtech:gt.blockmachines@15148": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@15152": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-0a96ab607fd662afbfbd"
+  ],
+  "gregtech:gt.blockmachines@15153": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-5a3cd370d705424c08a1"
+  ],
+  "gregtech:gt.blockmachines@15154": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-f24757ce3bfdfe2742ce"
+  ],
+  "gregtech:gt.blockmachines@15155": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-a23d77a7dda1e790bb96"
+  ],
+  "gregtech:gt.blockmachines@15156": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-128a93f3b9aa369d9650"
+  ],
+  "gregtech:gt.blockmachines@15157": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-1f5e7f78035b95d3af20"
+  ],
+  "gregtech:gt.blockmachines@15158": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@15163": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-5a3cd370d705424c08a1"
+  ],
+  "gregtech:gt.blockmachines@15164": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-f24757ce3bfdfe2742ce"
+  ],
+  "gregtech:gt.blockmachines@15165": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-a23d77a7dda1e790bb96"
+  ],
+  "gregtech:gt.blockmachines@15166": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-128a93f3b9aa369d9650"
+  ],
+  "gregtech:gt.blockmachines@15167": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-1f5e7f78035b95d3af20"
+  ],
+  "gregtech:gt.blockmachines@15168": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@15174": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-f24757ce3bfdfe2742ce"
+  ],
+  "gregtech:gt.blockmachines@15175": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-a23d77a7dda1e790bb96"
+  ],
+  "gregtech:gt.blockmachines@15176": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-128a93f3b9aa369d9650"
+  ],
+  "gregtech:gt.blockmachines@15177": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-1f5e7f78035b95d3af20"
+  ],
+  "gregtech:gt.blockmachines@15178": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@15185": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-a23d77a7dda1e790bb96"
+  ],
+  "gregtech:gt.blockmachines@15186": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-128a93f3b9aa369d9650"
+  ],
+  "gregtech:gt.blockmachines@15187": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-1f5e7f78035b95d3af20"
+  ],
+  "gregtech:gt.blockmachines@15188": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@15196": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-128a93f3b9aa369d9650"
+  ],
+  "gregtech:gt.blockmachines@15197": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-1f5e7f78035b95d3af20"
+  ],
+  "gregtech:gt.blockmachines@15198": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@15199": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@15200": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-61604a264cd0a6024f31"
+  ],
+  "gregtech:gt.blockmachines@15201": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-e427c3ca040570efe3bc"
+  ],
+  "gregtech:gt.blockmachines@15202": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-179a45daa9d0ecc84949"
+  ],
+  "gregtech:gt.blockmachines@15203": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-5143ede1ec8d48efeee6"
+  ],
+  "gregtech:gt.blockmachines@15204": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-f2c3fb5604cb2062d5cc"
+  ],
+  "gregtech:gt.blockmachines@15205": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-4de6d7e5f12e430cdf6b"
+  ],
+  "gregtech:gt.blockmachines@15206": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-aa18554507ba4891fcd7"
+  ],
+  "gregtech:gt.blockmachines@15207": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-09890de9a32e4a5fd5b6"
+  ],
+  "gregtech:gt.blockmachines@15208": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1d8df9703558513b6fcc"
+  ],
+  "gregtech:gt.blockmachines@15209": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-8564fc70dbe5e1241df2"
+  ],
+  "gregtech:gt.blockmachines@15210": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-89f7995fff7f26b500cb"
+  ],
+  "gregtech:gt.blockmachines@15211": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-0b4ed065b9aab0fb391c"
+  ],
+  "gregtech:gt.blockmachines@15212": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-2fbded4246891ab620c1"
+  ],
+  "gregtech:gt.blockmachines@15213": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-5cff7d4e92418f1864cf"
+  ],
+  "gregtech:gt.blockmachines@15214": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-19ed760c81499e14aeb5"
+  ],
+  "gregtech:gt.blockmachines@15215": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-226087530f905f76f951"
+  ],
+  "gregtech:gt.blockmachines@15216": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-a011bbae203ee50ed4b7"
+  ],
+  "gregtech:gt.blockmachines@15217": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-5af8b99cfc9b095fdfd4"
+  ],
+  "gregtech:gt.blockmachines@15218": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-bcceb2bc5e680855a7ee"
+  ],
+  "gregtech:gt.blockmachines@15219": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-4554f9cc9b9cd498b0f1"
+  ],
+  "gregtech:gt.blockmachines@15220": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-c6826941a3de120dc032"
+  ],
+  "gregtech:gt.blockmachines@15221": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-ba07ee68d26380121d76"
+  ],
+  "gregtech:gt.blockmachines@15222": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-2970ee613c96c6550135"
+  ],
+  "gregtech:gt.blockmachines@15223": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-e38cef0fbec8a45a72b1"
+  ],
+  "gregtech:gt.blockmachines@15224": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-c85b8e718ebc43c86df6"
+  ],
+  "gregtech:gt.blockmachines@15225": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-5ebed6bdad7714b1e401"
+  ],
+  "gregtech:gt.blockmachines@15226": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-047c31ff8d80aea0711b"
+  ],
+  "gregtech:gt.blockmachines@15227": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-2f40c6ff8c3df50ba663"
+  ],
+  "gregtech:gt.blockmachines@15228": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-075b4717aa8a2c12fb44"
+  ],
+  "gregtech:gt.blockmachines@15229": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-4508539428dbec49eb65"
+  ],
+  "gregtech:gt.blockmachines@15230": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-a0687771e56d7b83dae8"
+  ],
+  "gregtech:gt.blockmachines@15231": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-69614f2a2aff75bb784d"
+  ],
+  "gregtech:gt.blockmachines@15232": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-29272846ddcc9414802c"
+  ],
+  "gregtech:gt.blockmachines@15233": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-507667db911d5b1c7347"
+  ],
+  "gregtech:gt.blockmachines@15234": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-11df406783ec3d313042"
+  ],
+  "gregtech:gt.blockmachines@15235": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-06b18ec8b56734b905f7"
+  ],
+  "gregtech:gt.blockmachines@15236": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-52cebee55b6c89310684"
+  ],
+  "gregtech:gt.blockmachines@15237": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-cf4287014de043ca9bc0"
+  ],
+  "gregtech:gt.blockmachines@15238": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@15239": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-e3f9f77305628e10b7e0"
+  ],
+  "gregtech:gt.blockmachines@15241": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-69614f2a2aff75bb784d"
+  ],
+  "gregtech:gt.blockmachines@15242": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-29272846ddcc9414802c"
+  ],
+  "gregtech:gt.blockmachines@15243": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-507667db911d5b1c7347"
+  ],
+  "gregtech:gt.blockmachines@15244": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-11df406783ec3d313042"
+  ],
+  "gregtech:gt.blockmachines@15245": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-06b18ec8b56734b905f7"
+  ],
+  "gregtech:gt.blockmachines@15246": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-52cebee55b6c89310684"
+  ],
+  "gregtech:gt.blockmachines@15247": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-cf4287014de043ca9bc0"
+  ],
+  "gregtech:gt.blockmachines@15248": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@15252": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-29272846ddcc9414802c"
+  ],
+  "gregtech:gt.blockmachines@15253": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-507667db911d5b1c7347"
+  ],
+  "gregtech:gt.blockmachines@15254": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-11df406783ec3d313042"
+  ],
+  "gregtech:gt.blockmachines@15255": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-06b18ec8b56734b905f7"
+  ],
+  "gregtech:gt.blockmachines@15256": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-52cebee55b6c89310684"
+  ],
+  "gregtech:gt.blockmachines@15257": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-cf4287014de043ca9bc0"
+  ],
+  "gregtech:gt.blockmachines@15258": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@15263": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-507667db911d5b1c7347"
+  ],
+  "gregtech:gt.blockmachines@15264": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-11df406783ec3d313042"
+  ],
+  "gregtech:gt.blockmachines@15265": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-06b18ec8b56734b905f7"
+  ],
+  "gregtech:gt.blockmachines@15266": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-52cebee55b6c89310684"
+  ],
+  "gregtech:gt.blockmachines@15267": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-cf4287014de043ca9bc0"
+  ],
+  "gregtech:gt.blockmachines@15268": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@15274": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-11df406783ec3d313042"
+  ],
+  "gregtech:gt.blockmachines@15275": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-06b18ec8b56734b905f7"
+  ],
+  "gregtech:gt.blockmachines@15276": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-52cebee55b6c89310684"
+  ],
+  "gregtech:gt.blockmachines@15277": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-cf4287014de043ca9bc0"
+  ],
+  "gregtech:gt.blockmachines@15278": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@15285": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-06b18ec8b56734b905f7"
+  ],
+  "gregtech:gt.blockmachines@15286": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-52cebee55b6c89310684"
+  ],
+  "gregtech:gt.blockmachines@15287": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-cf4287014de043ca9bc0"
+  ],
+  "gregtech:gt.blockmachines@15288": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@15296": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-52cebee55b6c89310684"
+  ],
+  "gregtech:gt.blockmachines@15297": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-cf4287014de043ca9bc0"
+  ],
+  "gregtech:gt.blockmachines@15298": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@15299": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@15331": [
+    "block-88f04509ca86bd80c478",
+    "block-88f04509ca86bd80c478",
+    "block-43ddbbc8b03dd94908a5",
+    "block-43ddbbc8b03dd94908a5",
+    "block-88f04509ca86bd80c478",
+    "block-7c39fcba25abb0d8e937"
+  ],
+  "gregtech:gt.blockmachines@15410": [
+    "block-92d07a2324d712cbdbb2",
+    "block-92d07a2324d712cbdbb2",
+    "block-92d07a2324d712cbdbb2",
+    "block-92d07a2324d712cbdbb2",
+    "block-92d07a2324d712cbdbb2",
+    "block-9d6e792e2c2532fc44de"
+  ],
+  "gregtech:gt.blockmachines@15411": [
+    "block-924738b73b512d021470",
+    "block-924738b73b512d021470",
+    "block-924738b73b512d021470",
+    "block-924738b73b512d021470",
+    "block-924738b73b512d021470",
+    "block-a12e0f907ef4cfcc6647"
+  ],
+  "gregtech:gt.blockmachines@15412": [
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-8f8dc299232f8d1484e7"
+  ],
+  "gregtech:gt.blockmachines@15413": [
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-8f8dc299232f8d1484e7"
+  ],
+  "gregtech:gt.blockmachines@15414": [
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-8f8dc299232f8d1484e7"
+  ],
+  "gregtech:gt.blockmachines@15415": [
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-c32f646e4aa7f299ba9e",
+    "block-8f8dc299232f8d1484e7"
+  ],
+  "gregtech:gt.blockmachines@15430": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-50977b7bc8e23fa3d6b4"
+  ],
+  "gregtech:gt.blockmachines@15431": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-775e75b784ade7ce52bb"
+  ],
+  "gregtech:gt.blockmachines@15440": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-9efbe0219688beafd5bf"
+  ],
+  "gregtech:gt.blockmachines@15441": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-9efbe0219688beafd5bf"
+  ],
+  "gregtech:gt.blockmachines@15451": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-677638b2312fbde7be87"
+  ],
+  "gregtech:gt.blockmachines@15476": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-ac032368c994984bc27d"
+  ],
+  "gregtech:gt.blockmachines@15481": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-ac032368c994984bc27d"
+  ],
+  "gregtech:gt.blockmachines@15511": [
+    "block-d092b67a88f48d809f61",
+    "block-d092b67a88f48d809f61",
+    "block-d092b67a88f48d809f61",
+    "block-d092b67a88f48d809f61",
+    "block-d092b67a88f48d809f61",
+    "block-bfdcadc652251784f4ea"
+  ],
+  "gregtech:gt.blockmachines@15513": [
+    "block-ffeb425c9c24d3a8e936",
+    "block-ffeb425c9c24d3a8e936",
+    "block-ffeb425c9c24d3a8e936",
+    "block-ffeb425c9c24d3a8e936",
+    "block-ffeb425c9c24d3a8e936",
+    "block-70c8018ebf5ba98adcb2"
+  ],
+  "gregtech:gt.blockmachines@15514": [
+    "block-46ada8eb6c5adccf5ceb",
+    "block-46ada8eb6c5adccf5ceb",
+    "block-46ada8eb6c5adccf5ceb",
+    "block-46ada8eb6c5adccf5ceb",
+    "block-46ada8eb6c5adccf5ceb",
+    "block-ed774dc93d82dde60e64"
+  ],
+  "gregtech:gt.blockmachines@15515": [
+    "block-48a4f887a9de68c84c42",
+    "block-48a4f887a9de68c84c42",
+    "block-48a4f887a9de68c84c42",
+    "block-48a4f887a9de68c84c42",
+    "block-48a4f887a9de68c84c42",
+    "block-e031db20011445e1af8c"
+  ],
+  "gregtech:gt.blockmachines@15516": [
+    "block-0b8db9bd3385dd11a643",
+    "block-0b8db9bd3385dd11a643",
+    "block-0b8db9bd3385dd11a643",
+    "block-0b8db9bd3385dd11a643",
+    "block-0b8db9bd3385dd11a643",
+    "block-2ecab4d8ad126461be5c"
+  ],
+  "gregtech:gt.blockmachines@15517": [
+    "block-3cba0b5337b1cb1f750e",
+    "block-3cba0b5337b1cb1f750e",
+    "block-987ca6603338be913e6f",
+    "block-06d182c7fba17b4da2c8",
+    "block-3cba0b5337b1cb1f750e",
+    "block-ff626bc59391da7bfd20"
+  ],
+  "gregtech:gt.blockmachines@15518": [
+    "block-e31bada86d90020a5df3",
+    "block-e31bada86d90020a5df3",
+    "block-81d286c023be03f62a2d",
+    "block-6d10d6d9d0deb9c72957",
+    "block-e31bada86d90020a5df3",
+    "block-9621b2902c86103cfafd"
+  ],
+  "gregtech:gt.blockmachines@15536": [
+    "block-4cb5504ee700bf046afd",
+    "block-4cb5504ee700bf046afd",
+    "block-4cb5504ee700bf046afd",
+    "block-4cb5504ee700bf046afd",
+    "block-4cb5504ee700bf046afd",
+    "block-8028cc36a6dd563ff9ff"
+  ],
+  "gregtech:gt.blockmachines@15538": [
+    "block-53a3c7d5f6b489b56d65",
+    "block-53a3c7d5f6b489b56d65",
+    "block-53a3c7d5f6b489b56d65",
+    "block-53a3c7d5f6b489b56d65",
+    "block-53a3c7d5f6b489b56d65",
+    "block-edd53fdba472dc3c3ffb"
+  ],
+  "gregtech:gt.blockmachines@15539": [
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-5e73a82be7f0a43760aa"
+  ],
+  "gregtech:gt.blockmachines@15540": [
+    "block-a11501664dbbdeecf97b",
+    "block-a11501664dbbdeecf97b",
+    "block-a11501664dbbdeecf97b",
+    "block-a11501664dbbdeecf97b",
+    "block-a11501664dbbdeecf97b",
+    "block-01dab9640244638c6ca3"
+  ],
+  "gregtech:gt.blockmachines@15542": [
+    "block-10243a20e3261254208f",
+    "block-10243a20e3261254208f",
+    "block-10243a20e3261254208f",
+    "block-10243a20e3261254208f",
+    "block-10243a20e3261254208f",
+    "block-b999c4e74f85235beb08"
+  ],
+  "gregtech:gt.blockmachines@15543": [
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-d899c3944d72ec926699"
+  ],
+  "gregtech:gt.blockmachines@15544": [
+    "block-86930c73ea80d8a42ab9",
+    "block-86930c73ea80d8a42ab9",
+    "block-583cfc5bcd3154b72260",
+    "block-583cfc5bcd3154b72260",
+    "block-86930c73ea80d8a42ab9",
+    "block-645ef2f2545826140b8b"
+  ],
+  "gregtech:gt.blockmachines@15546": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-9cc3d125c4cd2f236ef8"
+  ],
+  "gregtech:gt.blockmachines@15547": [
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-9b57a0ebebf35d180bed"
+  ],
+  "gregtech:gt.blockmachines@15548": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@15549": [
+    "block-bf8b3382761dca29f05b",
+    "block-bf8b3382761dca29f05b",
+    "block-bf8b3382761dca29f05b",
+    "block-bf8b3382761dca29f05b",
+    "block-bf8b3382761dca29f05b",
+    "block-1c3514ee8f968c393d37"
+  ],
+  "gregtech:gt.blockmachines@15550": [
+    "block-0a328badc4a358c5815d",
+    "block-0a328badc4a358c5815d",
+    "block-d13a17eb3728c6434513",
+    "block-d13a17eb3728c6434513",
+    "block-0a328badc4a358c5815d",
+    "block-40dc40a21a06500ce10d"
+  ],
+  "gregtech:gt.blockmachines@15551": [
+    "block-0a328badc4a358c5815d",
+    "block-0a328badc4a358c5815d",
+    "block-d13a17eb3728c6434513",
+    "block-d13a17eb3728c6434513",
+    "block-0a328badc4a358c5815d",
+    "block-40dc40a21a06500ce10d"
+  ],
+  "gregtech:gt.blockmachines@15552": [
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-025495d581427705e8d2"
+  ],
+  "gregtech:gt.blockmachines@15553": [
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-efa3315656833c47876a",
+    "block-025495d581427705e8d2"
+  ],
+  "gregtech:gt.blockmachines@15554": [
+    "block-66a2d0f1fcdc77bc4a18",
+    "block-66a2d0f1fcdc77bc4a18",
+    "block-66a2d0f1fcdc77bc4a18",
+    "block-66a2d0f1fcdc77bc4a18",
+    "block-66a2d0f1fcdc77bc4a18",
+    "block-254e533a2e1017bfcd23"
+  ],
+  "gregtech:gt.blockmachines@15555": [
+    "block-69e2dbf9515a672d3f7f",
+    "block-69e2dbf9515a672d3f7f",
+    "block-69e2dbf9515a672d3f7f",
+    "block-69e2dbf9515a672d3f7f",
+    "block-69e2dbf9515a672d3f7f",
+    "block-615920caa28d54aaaafd"
+  ],
+  "gregtech:gt.blockmachines@15556": [
+    "block-53a3c7d5f6b489b56d65",
+    "block-53a3c7d5f6b489b56d65",
+    "block-53a3c7d5f6b489b56d65",
+    "block-53a3c7d5f6b489b56d65",
+    "block-53a3c7d5f6b489b56d65",
+    "block-c6c85a177f71a41c55bf"
+  ],
+  "gregtech:gt.blockmachines@15557": [
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-d899c3944d72ec926699"
+  ],
+  "gregtech:gt.blockmachines@15558": [
+    "block-9b9a5b50ecaef99ea8cf",
+    "block-9b9a5b50ecaef99ea8cf",
+    "block-9b9a5b50ecaef99ea8cf",
+    "block-9b9a5b50ecaef99ea8cf",
+    "block-9b9a5b50ecaef99ea8cf",
+    "block-0ba188472a4a91126306"
+  ],
+  "gregtech:gt.blockmachines@15560": [
+    "block-8c64b4312640ebf4a6d4",
+    "block-8c64b4312640ebf4a6d4",
+    "block-8c64b4312640ebf4a6d4",
+    "block-8c64b4312640ebf4a6d4",
+    "block-8c64b4312640ebf4a6d4",
+    "block-291a622d1834a7cdbf18"
+  ],
+  "gregtech:gt.blockmachines@15565": [
+    "block-222b87e58f054033a41c",
+    "block-222b87e58f054033a41c",
+    "block-222b87e58f054033a41c",
+    "block-222b87e58f054033a41c",
+    "block-222b87e58f054033a41c",
+    "block-0b1cadc468a67a43d751"
+  ],
+  "gregtech:gt.blockmachines@15566": [
+    "block-397792bb0eb70586a5df",
+    "block-397792bb0eb70586a5df",
+    "block-397792bb0eb70586a5df",
+    "block-397792bb0eb70586a5df",
+    "block-397792bb0eb70586a5df",
+    "block-dd20d75bbd616fb6c7a0"
+  ],
+  "gregtech:gt.blockmachines@15569": [
+    "block-0b8db9bd3385dd11a643",
+    "block-0b8db9bd3385dd11a643",
+    "block-0b8db9bd3385dd11a643",
+    "block-0b8db9bd3385dd11a643",
+    "block-0b8db9bd3385dd11a643",
+    "block-f1822d7b61753e501bae"
+  ],
+  "gregtech:gt.blockmachines@15754": [
+    "block-edb8ce221e2aa1d53b5e",
+    "block-edb8ce221e2aa1d53b5e",
+    "block-edb8ce221e2aa1d53b5e",
+    "block-edb8ce221e2aa1d53b5e",
+    "block-edb8ce221e2aa1d53b5e",
+    "block-45d7b102368d6f340a2f"
+  ],
+  "gregtech:gt.blockmachines@15756": [
+    "block-f3643c2eb4fecc74d851",
+    "block-f3643c2eb4fecc74d851",
+    "block-f3643c2eb4fecc74d851",
+    "block-f3643c2eb4fecc74d851",
+    "block-f3643c2eb4fecc74d851",
+    "block-b7314b4938b1acc8ba7e"
+  ],
+  "gregtech:gt.blockmachines@15757": [
+    "block-f3643c2eb4fecc74d851",
+    "block-f3643c2eb4fecc74d851",
+    "block-f3643c2eb4fecc74d851",
+    "block-f3643c2eb4fecc74d851",
+    "block-f3643c2eb4fecc74d851",
+    "block-b7314b4938b1acc8ba7e"
+  ],
+  "gregtech:gt.blockmachines@15758": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-30458750d6c61d555011"
+  ],
+  "gregtech:gt.blockmachines@15759": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-30458750d6c61d555011"
+  ],
+  "gregtech:gt.blockmachines@16": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-f3fbde7f27e4820a8483"
+  ],
+  "gregtech:gt.blockmachines@16020": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-cf4287014de043ca9bc0"
+  ],
+  "gregtech:gt.blockmachines@16021": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@16022": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1bce36dce395ad02e3a0"
+  ],
+  "gregtech:gt.blockmachines@16023": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-1f5e7f78035b95d3af20"
+  ],
+  "gregtech:gt.blockmachines@16024": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@16025": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-6255592fe045d4799013"
+  ],
+  "gregtech:gt.blockmachines@16030": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-a8e467209d3d99e802d0"
+  ],
+  "gregtech:gt.blockmachines@16031": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-68f796876ac644301888"
+  ],
+  "gregtech:gt.blockmachines@16032": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-c67c5a38e9e9aad1ab22"
+  ],
+  "gregtech:gt.blockmachines@16033": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-c43b1c344ac06b053bfb"
+  ],
+  "gregtech:gt.blockmachines@16034": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-138db6636ae595cde573"
+  ],
+  "gregtech:gt.blockmachines@16035": [
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-20b6479667cc462614ba",
+    "block-1a0c1b3a7f003e8f7fe9"
+  ],
+  "gregtech:gt.blockmachines@17": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-e43914446ee6d8cd0bbb"
+  ],
+  "gregtech:gt.blockmachines@18": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-332264593084bb23f418"
+  ],
+  "gregtech:gt.blockmachines@19": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-2ffe16ddf1fddf37bdf1"
+  ],
+  "gregtech:gt.blockmachines@237": [
+    "block-0f99ab7ea9a3c6601581",
+    "block-0f99ab7ea9a3c6601581",
+    "block-0f99ab7ea9a3c6601581",
+    "block-0f99ab7ea9a3c6601581",
+    "block-0f99ab7ea9a3c6601581",
+    "block-1d3cdf2c364f6aae7c98"
+  ],
+  "gregtech:gt.blockmachines@2713": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-0fcc7ff968564feb6877"
+  ],
+  "gregtech:gt.blockmachines@2730": [
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-9b57a0ebebf35d180bed"
+  ],
+  "gregtech:gt.blockmachines@2743": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-cf84bdaa94b22100eb25"
+  ],
+  "gregtech:gt.blockmachines@2744": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-6002373eeeff890cd6d7"
+  ],
+  "gregtech:gt.blockmachines@2745": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-e4b6fc8588575c857c0e"
+  ],
+  "gregtech:gt.blockmachines@2746": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-9b114ebcc5f83bcc17f3"
+  ],
+  "gregtech:gt.blockmachines@2747": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-b409bdea5c3ad692737d"
+  ],
+  "gregtech:gt.blockmachines@2748": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-5eb0fc5269b673c16447"
+  ],
+  "gregtech:gt.blockmachines@2749": [
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-42a3cdd7cd34d19f6055",
+    "block-22d7907e5abfa05e16b9"
+  ],
+  "gregtech:gt.blockmachines@30": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-7106a7f343b90efefb44"
+  ],
+  "gregtech:gt.blockmachines@30010": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-d145fba1439b096f07fe"
+  ],
+  "gregtech:gt.blockmachines@30032": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-dd07b4e18dbaed14e82e"
+  ],
+  "gregtech:gt.blockmachines@30033": [
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-df15809c3c81295a3c83"
+  ],
+  "gregtech:gt.blockmachines@30034": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-4ceafe206afbfa65d069"
+  ],
+  "gregtech:gt.blockmachines@30035": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-a934c5817f7d2cc839f7"
+  ],
+  "gregtech:gt.blockmachines@30036": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-0738be63a18957666218"
+  ],
+  "gregtech:gt.blockmachines@30037": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-cf84bdaa94b22100eb25"
+  ],
+  "gregtech:gt.blockmachines@30038": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-6002373eeeff890cd6d7"
+  ],
+  "gregtech:gt.blockmachines@30039": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-e4b6fc8588575c857c0e"
+  ],
+  "gregtech:gt.blockmachines@3004": [
+    "block-22d5ef9bf51a8455522e",
+    "block-22d5ef9bf51a8455522e",
+    "block-22d5ef9bf51a8455522e",
+    "block-22d5ef9bf51a8455522e",
+    "block-22d5ef9bf51a8455522e",
+    "block-a642902796b647d9aacb"
+  ],
+  "gregtech:gt.blockmachines@30040": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-9b114ebcc5f83bcc17f3"
+  ],
+  "gregtech:gt.blockmachines@3005": [
+    "block-58327c5b6de29c9a5a85",
+    "block-58327c5b6de29c9a5a85",
+    "block-58327c5b6de29c9a5a85",
+    "block-58327c5b6de29c9a5a85",
+    "block-58327c5b6de29c9a5a85",
+    "block-7f25631f528614913274"
+  ],
+  "gregtech:gt.blockmachines@3006": [
+    "block-58327c5b6de29c9a5a85",
+    "block-58327c5b6de29c9a5a85",
+    "block-58327c5b6de29c9a5a85",
+    "block-58327c5b6de29c9a5a85",
+    "block-58327c5b6de29c9a5a85",
+    "block-7f25631f528614913274"
+  ],
+  "gregtech:gt.blockmachines@3007": [
+    "block-93624a662c0652cd909f",
+    "block-93624a662c0652cd909f",
+    "block-93624a662c0652cd909f",
+    "block-93624a662c0652cd909f",
+    "block-93624a662c0652cd909f",
+    "block-f680e049961e4de2d46a"
+  ],
+  "gregtech:gt.blockmachines@3008": [
+    "block-7091cc688bd3e738a017",
+    "block-7091cc688bd3e738a017",
+    "block-7091cc688bd3e738a017",
+    "block-7091cc688bd3e738a017",
+    "block-7091cc688bd3e738a017",
+    "block-1b6939cefd1028030ad6"
+  ],
+  "gregtech:gt.blockmachines@3009": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-4ada1063855f490ff810"
+  ],
+  "gregtech:gt.blockmachines@3010": [
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-f1d5508347d0925910f8"
+  ],
+  "gregtech:gt.blockmachines@3011": [
+    "block-2bad22a3580d76d795cc",
+    "block-2bad22a3580d76d795cc",
+    "block-7d118a237b6ea0a854d0",
+    "block-7d118a237b6ea0a854d0",
+    "block-2bad22a3580d76d795cc",
+    "block-25a2b2bb3796b6ebc8a0"
+  ],
+  "gregtech:gt.blockmachines@3012": [
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-91c7f9794a772b2cea55",
+    "block-30458750d6c61d555011"
+  ],
+  "gregtech:gt.blockmachines@3015": [
+    "block-d45b08fed46282fc912b",
+    "block-d45b08fed46282fc912b",
+    "block-d45b08fed46282fc912b",
+    "block-d45b08fed46282fc912b",
+    "block-d45b08fed46282fc912b",
+    "block-958387ba4c0640a33444"
+  ],
+  "gregtech:gt.blockmachines@31": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-3ac101aa07b68b360d8a"
+  ],
+  "gregtech:gt.blockmachines@31021": [
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-f1d5508347d0925910f8"
+  ],
+  "gregtech:gt.blockmachines@31023": [
+    "block-1e3cb44af55fb9f8cd05",
+    "block-1e3cb44af55fb9f8cd05",
+    "block-1e3cb44af55fb9f8cd05",
+    "block-1e3cb44af55fb9f8cd05",
+    "block-1e3cb44af55fb9f8cd05",
+    "block-1551f2e084d0f38fdbe1"
+  ],
+  "gregtech:gt.blockmachines@31027": [
+    "block-6910a613076b2af85370",
+    "block-6910a613076b2af85370",
+    "block-6910a613076b2af85370",
+    "block-6910a613076b2af85370",
+    "block-6910a613076b2af85370",
+    "block-8a7ce80cc683d8673ad4"
+  ],
+  "gregtech:gt.blockmachines@31029": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-210a1836ac5799b20e6a"
+  ],
+  "gregtech:gt.blockmachines@31030": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-8a72257737ea58a294f7"
+  ],
+  "gregtech:gt.blockmachines@31035": [
+    "block-e45507f4f992ad7074bb",
+    "block-e45507f4f992ad7074bb",
+    "block-e45507f4f992ad7074bb",
+    "block-e45507f4f992ad7074bb",
+    "block-e45507f4f992ad7074bb",
+    "block-2f52423f0f2000f13616"
+  ],
+  "gregtech:gt.blockmachines@31040": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-29c1f204d15ac7798b7b"
+  ],
+  "gregtech:gt.blockmachines@31047": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-fbac56c21c169b735278"
+  ],
+  "gregtech:gt.blockmachines@31050": [
+    "block-4fb2634b28582e10f3cd",
+    "block-4fb2634b28582e10f3cd",
+    "block-4fb2634b28582e10f3cd",
+    "block-4fb2634b28582e10f3cd",
+    "block-4fb2634b28582e10f3cd",
+    "block-f0b103f3117e1ba1231b"
+  ],
+  "gregtech:gt.blockmachines@31051": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-bf8a502e147d9cb2974d"
+  ],
+  "gregtech:gt.blockmachines@31077": [
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-554ee43ebd094e3290bb",
+    "block-d899c3944d72ec926699"
+  ],
+  "gregtech:gt.blockmachines@31150": [
+    "block-f84a07652480b593048b",
+    "block-f84a07652480b593048b",
+    "block-f84a07652480b593048b",
+    "block-f84a07652480b593048b",
+    "block-f84a07652480b593048b",
+    "block-67f74ce01432882dc0c4"
+  ],
+  "gregtech:gt.blockmachines@31151": [
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-99c14de5238fe40825ee"
+  ],
+  "gregtech:gt.blockmachines@32": [
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-f733bd6e625bb616199f"
+  ],
+  "gregtech:gt.blockmachines@32017": [
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-ac14750624819dab649a",
+    "block-5e0393839eb85589b0ae"
+  ],
+  "gregtech:gt.blockmachines@32018": [
+    "block-261912c53c747dc7f315",
+    "block-261912c53c747dc7f315",
+    "block-261912c53c747dc7f315",
+    "block-261912c53c747dc7f315",
+    "block-261912c53c747dc7f315",
+    "block-f21427163281b821774d"
+  ],
+  "gregtech:gt.blockmachines@32019": [
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-97b42b853e8c143bb03c"
+  ],
+  "gregtech:gt.blockmachines@32020": [
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-97b42b853e8c143bb03c"
+  ],
+  "gregtech:gt.blockmachines@32021": [
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-97b42b853e8c143bb03c"
+  ],
+  "gregtech:gt.blockmachines@32022": [
+    "block-3cb871c3adfc273af69c",
+    "block-3cb871c3adfc273af69c",
+    "block-3cb871c3adfc273af69c",
+    "block-3cb871c3adfc273af69c",
+    "block-3cb871c3adfc273af69c",
+    "block-09d0794fbcda7585bda3"
+  ],
+  "gregtech:gt.blockmachines@32023": [
+    "block-3cb871c3adfc273af69c",
+    "block-3cb871c3adfc273af69c",
+    "block-3cb871c3adfc273af69c",
+    "block-3cb871c3adfc273af69c",
+    "block-3cb871c3adfc273af69c",
+    "block-09d0794fbcda7585bda3"
+  ],
+  "gregtech:gt.blockmachines@32026": [
+    "block-32b78a988d3b9c47d1e3",
+    "block-32b78a988d3b9c47d1e3",
+    "block-32b78a988d3b9c47d1e3",
+    "block-32b78a988d3b9c47d1e3",
+    "block-32b78a988d3b9c47d1e3",
+    "block-66f9b330c180c6777364"
+  ],
+  "gregtech:gt.blockmachines@33": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-cadd70b29ee72b965cdd"
+  ],
+  "gregtech:gt.blockmachines@34": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-65212220595e965a4964"
+  ],
+  "gregtech:gt.blockmachines@35": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-245744fd27c8b880dd9a"
+  ],
+  "gregtech:gt.blockmachines@356": [
+    "block-6227bfcdf1252a64bdac",
+    "block-6227bfcdf1252a64bdac",
+    "block-6227bfcdf1252a64bdac",
+    "block-6227bfcdf1252a64bdac",
+    "block-6227bfcdf1252a64bdac",
+    "block-aef7b793c5204df15cb8"
+  ],
+  "gregtech:gt.blockmachines@357": [
+    "block-7f8b44d922549289f4e9",
+    "block-7f8b44d922549289f4e9",
+    "block-7f8b44d922549289f4e9",
+    "block-7f8b44d922549289f4e9",
+    "block-7f8b44d922549289f4e9",
+    "block-5b6bc27e3ef08146befc"
+  ],
+  "gregtech:gt.blockmachines@358": [
+    "block-42eba30fa06d3edcd48f",
+    "block-42eba30fa06d3edcd48f",
+    "block-42eba30fa06d3edcd48f",
+    "block-42eba30fa06d3edcd48f",
+    "block-42eba30fa06d3edcd48f",
+    "block-f1fe2bb2b54011325e21"
+  ],
+  "gregtech:gt.blockmachines@359": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-7783d91291c497bb0e8c"
+  ],
+  "gregtech:gt.blockmachines@36": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-6a353e2e138e8c94ee7f"
+  ],
+  "gregtech:gt.blockmachines@360": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@367": [
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-80027e45261675ea61ad",
+    "block-f1d5508347d0925910f8"
+  ],
+  "gregtech:gt.blockmachines@37": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-594d7bbbb1482d16f4e9"
+  ],
+  "gregtech:gt.blockmachines@38": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-4e41a756beee2eb86aa3"
+  ],
+  "gregtech:gt.blockmachines@39": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-63de811cf2e1959bdac5"
+  ],
+  "gregtech:gt.blockmachines@40": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-41c16d16a83dcf2e4acb"
+  ],
+  "gregtech:gt.blockmachines@41": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-5e799f4e805b22af6c17"
+  ],
+  "gregtech:gt.blockmachines@42": [
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-cab02bb4130a4a0daece"
+  ],
+  "gregtech:gt.blockmachines@43": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-f52550629ef6787103dc"
+  ],
+  "gregtech:gt.blockmachines@44": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-78bcd5016c789528969e"
+  ],
+  "gregtech:gt.blockmachines@45": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-3db16852135cd0cde063"
+  ],
+  "gregtech:gt.blockmachines@46": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-164a9341b4a807e3417b"
+  ],
+  "gregtech:gt.blockmachines@47": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-8d344a0527e74abe3db1"
+  ],
+  "gregtech:gt.blockmachines@48": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-cf61f49c0f6c9733c356"
+  ],
+  "gregtech:gt.blockmachines@49": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-aad0718ccdaa292aa21b"
+  ],
+  "gregtech:gt.blockmachines@5001": [
+    "block-94bf95f144c314251ecc",
+    "block-94bf95f144c314251ecc",
+    "block-94bf95f144c314251ecc",
+    "block-94bf95f144c314251ecc",
+    "block-94bf95f144c314251ecc",
+    "block-874d4253c8d6c86f8e9a"
+  ],
+  "gregtech:gt.blockmachines@60": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-6fa35054a2e63373fa63"
+  ],
+  "gregtech:gt.blockmachines@61": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-8caffab606fb2afb323d"
+  ],
+  "gregtech:gt.blockmachines@62": [
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-4afe5e1014d879f69c3d"
+  ],
+  "gregtech:gt.blockmachines@63": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-b2277f21b727803468cc"
+  ],
+  "gregtech:gt.blockmachines@64": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-4e80411ff37588867166"
+  ],
+  "gregtech:gt.blockmachines@65": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-158394c7c0233b40b4a3"
+  ],
+  "gregtech:gt.blockmachines@66": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-8197172612875572db21"
+  ],
+  "gregtech:gt.blockmachines@67": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-5842aeb0799677db7e83"
+  ],
+  "gregtech:gt.blockmachines@68": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-65335700d3d2cbab7424"
+  ],
+  "gregtech:gt.blockmachines@686": [
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-b05f13e8aa2e969bfa9b",
+    "block-8bb8712aa4e148df8396"
+  ],
+  "gregtech:gt.blockmachines@687": [
+    "block-0c2434c1674551e519d1",
+    "block-0c2434c1674551e519d1",
+    "block-0c2434c1674551e519d1",
+    "block-0c2434c1674551e519d1",
+    "block-0c2434c1674551e519d1",
+    "block-be63b4e8b958b0c71998"
+  ],
+  "gregtech:gt.blockmachines@69": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-ccf0522096dfc959fcfe"
+  ],
+  "gregtech:gt.blockmachines@749": [
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-034aa4a82f7a33770c2b"
+  ],
+  "gregtech:gt.blockmachines@751": [
+    "block-23846d9ee3a82f4624cc",
+    "block-23846d9ee3a82f4624cc",
+    "block-23846d9ee3a82f4624cc",
+    "block-23846d9ee3a82f4624cc",
+    "block-23846d9ee3a82f4624cc",
+    "block-53c3c8fa20146c4d28ba"
+  ],
+  "gregtech:gt.blockmachines@799": [
+    "block-8f25a39d3e80e51b02ea",
+    "block-8f25a39d3e80e51b02ea",
+    "block-8f25a39d3e80e51b02ea",
+    "block-8f25a39d3e80e51b02ea",
+    "block-8f25a39d3e80e51b02ea",
+    "block-eafd92aef710ee55213d"
+  ],
+  "gregtech:gt.blockmachines@80": [
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-304ae1542ebcc4c740f1",
+    "block-fbac56c21c169b735278"
+  ],
+  "gregtech:gt.blockmachines@81": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-dd07b4e18dbaed14e82e"
+  ],
+  "gregtech:gt.blockmachines@810": [
+    "block-f84a07652480b593048b",
+    "block-f84a07652480b593048b",
+    "block-f84a07652480b593048b",
+    "block-f84a07652480b593048b",
+    "block-f84a07652480b593048b",
+    "block-67f74ce01432882dc0c4"
+  ],
+  "gregtech:gt.blockmachines@82": [
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-df15809c3c81295a3c83"
+  ],
+  "gregtech:gt.blockmachines@828": [
+    "block-33c2b5a115974adcbe97",
+    "block-33c2b5a115974adcbe97",
+    "block-33c2b5a115974adcbe97",
+    "block-33c2b5a115974adcbe97",
+    "block-33c2b5a115974adcbe97",
+    "block-31eefa6c55c4e3591425"
+  ],
+  "gregtech:gt.blockmachines@83": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-4ceafe206afbfa65d069"
+  ],
+  "gregtech:gt.blockmachines@835": [
+    "block-0b740adf8e5553d7d13a",
+    "block-0b740adf8e5553d7d13a",
+    "block-0b740adf8e5553d7d13a",
+    "block-0b740adf8e5553d7d13a",
+    "block-0b740adf8e5553d7d13a",
+    "block-9e6d822bb0169fecd182"
+  ],
+  "gregtech:gt.blockmachines@84": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-a934c5817f7d2cc839f7"
+  ],
+  "gregtech:gt.blockmachines@85": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-0738be63a18957666218"
+  ],
+  "gregtech:gt.blockmachines@86": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-cf84bdaa94b22100eb25"
+  ],
+  "gregtech:gt.blockmachines@863": [
+    "block-23846d9ee3a82f4624cc",
+    "block-23846d9ee3a82f4624cc",
+    "block-3dd6f1598cb4b3564996",
+    "block-3dd6f1598cb4b3564996",
+    "block-23846d9ee3a82f4624cc",
+    "block-23846d9ee3a82f4624cc"
+  ],
+  "gregtech:gt.blockmachines@864": [
+    "block-5d29896a841e23e809eb",
+    "block-5d29896a841e23e809eb",
+    "block-3c5dfcea3b0df7cbc01e",
+    "block-5a9a3d38cb3e078d8d8e",
+    "block-6999236032a960705f75",
+    "block-5d29896a841e23e809eb"
+  ],
+  "gregtech:gt.blockmachines@87": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-6002373eeeff890cd6d7"
+  ],
+  "gregtech:gt.blockmachines@876": [
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-6999236032a960705f75",
+    "block-034aa4a82f7a33770c2b"
+  ],
+  "gregtech:gt.blockmachines@88": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-e4b6fc8588575c857c0e"
+  ],
+  "gregtech:gt.blockmachines@89": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-9b114ebcc5f83bcc17f3"
+  ],
+  "gregtech:gt.blockmachines@90": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-f254260fbfa17f80546b"
+  ],
+  "gregtech:gt.blockmachines@91": [
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-78b2d84ccb865820421f",
+    "block-a8a8f29795aa15140f22"
+  ],
+  "gregtech:gt.blockmachines@92": [
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-3ae42b9cb074a6ebe9db",
+    "block-705aedf6b120129f4b70"
+  ],
+  "gregtech:gt.blockmachines@93": [
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-3fe4fb5bffabf54b19ae",
+    "block-c2ad0207f2daa5fdb82b"
+  ],
+  "gregtech:gt.blockmachines@94": [
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-73cf8093e7a2fc61fa54",
+    "block-5d6e22f71c9dd3b6ad8c"
+  ],
+  "gregtech:gt.blockmachines@9401": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-9174580f8f3fba2d10b4"
+  ],
+  "gregtech:gt.blockmachines@9403": [
+    "block-7c0cc94218073279c8d7",
+    "block-7c0cc94218073279c8d7",
+    "block-7c0cc94218073279c8d7",
+    "block-7c0cc94218073279c8d7",
+    "block-7c0cc94218073279c8d7",
+    "block-f1835a61175747f1a5c4"
+  ],
+  "gregtech:gt.blockmachines@9404": [
+    "block-94431556b18d665bf46e",
+    "block-94431556b18d665bf46e",
+    "block-94431556b18d665bf46e",
+    "block-94431556b18d665bf46e",
+    "block-94431556b18d665bf46e",
+    "block-efb4c749346b8a962106"
+  ],
+  "gregtech:gt.blockmachines@9405": [
+    "block-eb0d7a1f7d817437fd69",
+    "block-eb0d7a1f7d817437fd69",
+    "block-eb0d7a1f7d817437fd69",
+    "block-eb0d7a1f7d817437fd69",
+    "block-eb0d7a1f7d817437fd69",
+    "block-c5d562eb8a37beac0fc9"
+  ],
+  "gregtech:gt.blockmachines@9406": [
+    "block-688452269f48a708c146",
+    "block-688452269f48a708c146",
+    "block-688452269f48a708c146",
+    "block-688452269f48a708c146",
+    "block-688452269f48a708c146",
+    "block-b7c1ccbeac6a2ed2ef53"
+  ],
+  "gregtech:gt.blockmachines@9407": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-4ada1063855f490ff810"
+  ],
+  "gregtech:gt.blockmachines@9408": [
+    "block-03d91d2e62efc8575cc7",
+    "block-03d91d2e62efc8575cc7",
+    "block-03d91d2e62efc8575cc7",
+    "block-03d91d2e62efc8575cc7",
+    "block-03d91d2e62efc8575cc7",
+    "block-16901b0c8f5611b8e07a"
+  ],
+  "gregtech:gt.blockmachines@9409": [
+    "block-e3da172bcdbeffa090a6",
+    "block-e3da172bcdbeffa090a6",
+    "block-e3da172bcdbeffa090a6",
+    "block-e3da172bcdbeffa090a6",
+    "block-e3da172bcdbeffa090a6",
+    "block-36c69529668aaac828f6"
+  ],
+  "gregtech:gt.blockmachines@9411": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-25d12a9eca2300508a11"
+  ],
+  "gregtech:gt.blockmachines@9412": [
+    "block-03d91d2e62efc8575cc7",
+    "block-03d91d2e62efc8575cc7",
+    "block-03d91d2e62efc8575cc7",
+    "block-03d91d2e62efc8575cc7",
+    "block-03d91d2e62efc8575cc7",
+    "block-16901b0c8f5611b8e07a"
+  ],
+  "gregtech:gt.blockmachines@9413": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-25d12a9eca2300508a11"
+  ],
+  "gregtech:gt.blockmachines@9414": [
+    "block-38eb9fd175ace76fbab5",
+    "block-38eb9fd175ace76fbab5",
+    "block-38eb9fd175ace76fbab5",
+    "block-38eb9fd175ace76fbab5",
+    "block-38eb9fd175ace76fbab5",
+    "block-28bcea40dece1d29a0f8"
+  ],
+  "gregtech:gt.blockmachines@9415": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-28f274e6833816bd8667"
+  ],
+  "gregtech:gt.blockmachines@9416": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-5629c5b167cf695bc1ec"
+  ],
+  "gregtech:gt.blockmachines@95": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-641065091c237a3ba77a"
+  ],
+  "gregtech:gt.blockmachines@9501": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-494e357672cc58533a36"
+  ],
+  "gregtech:gt.blockmachines@9502": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-8d8b2f29e20e8df9e164"
+  ],
+  "gregtech:gt.blockmachines@9515": [
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-ecac076aeb8e35d97669",
+    "block-e432dbdbdeb68900f926"
+  ],
+  "gregtech:gt.blockmachines@96": [
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-03ba6a98fe026a31e051",
+    "block-a5f005d523d3df1bcc69"
+  ],
+  "gregtech:gt.blockmachines@963": [
+    "block-5595aad10e6363edfb16",
+    "block-5595aad10e6363edfb16",
+    "block-5595aad10e6363edfb16",
+    "block-5595aad10e6363edfb16",
+    "block-5595aad10e6363edfb16",
+    "block-50d7c3d66ee03125de30"
+  ],
+  "gregtech:gt.blockmachines@965": [
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-09d0794fbcda7585bda3"
+  ],
+  "gregtech:gt.blockmachines@967": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-41e2246486d8b9d4343b"
+  ],
+  "gregtech:gt.blockmachines@968": [
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-059195623478ec54dc6b",
+    "block-41e2246486d8b9d4343b"
+  ],
+  "gregtech:gt.blockmachines@97": [
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-c46b1a62bf0edcec7ebd",
+    "block-f2bd7283bf05e19233a6"
+  ],
+  "gregtech:gt.blockmachines@975": [
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-c503d8571973c3a8ec58",
+    "block-09d0794fbcda7585bda3"
+  ],
+  "gregtech:gt.blockmachines@98": [
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-0fc98e9489c404ed8a14",
+    "block-b55a8ca5299186b8dec6"
+  ],
+  "gregtech:gt.blockmachines@99": [
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-3e0af56c1bdae63c2484",
+    "block-d60513d4f9e71272362e"
+  ],
+  "gregtech:gt.blockmachines@995": [
+    "block-4bc05c6c5c1a92d2b010",
+    "block-4bc05c6c5c1a92d2b010",
+    "block-78863714ac0071ed010e",
+    "block-78863714ac0071ed010e",
+    "block-4bc05c6c5c1a92d2b010",
+    "block-6f9708e2d5dcc5a12820"
+  ],
+  "gregtech:gt.blockmachines@998": [
+    "block-c0355fb58cfd12788a52",
+    "block-c0355fb58cfd12788a52",
+    "block-c0355fb58cfd12788a52",
+    "block-c0355fb58cfd12788a52",
+    "block-c0355fb58cfd12788a52",
+    "block-7f26fdf31885655ce8b9"
+  ],
   "gregtech:gt.blockmetal2@7": [
     "block-08f3df2979bfe7f030eb",
     "block-08f3df2979bfe7f030eb",
