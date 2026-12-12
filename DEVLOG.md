@@ -1,3 +1,8 @@
+## 十台核聚变反应堆三维结构
+
+- `spatial-rule-data.json` 登记两套源码骨架及八个型号引用。`spatial.ts` 按需展开型号矩阵。`construction.ts` 和 `multiblock-expansion.json` 对接各标号能源下限、透明玻璃及无人机下行仓。更新交接及两份索引。
+- 静态核对控制器、默认用料和仓位上限。无存档字段变化。大型预览、普通与三维搭建、结构共用待手验，无人机下行联动待实现。提交 ID 见本条所在提交。
+
 ## 大型冶炼设备三维结构
 
 - `spatial-rule-data.json` 导入工业电弧炉、放热壁炉和巨型合金冶炼炉。 `multiblock-expansion.json` 补专用仓、线圈和能源候选，`construction.ts` 提供普通与多安能源列表，`spatial.ts` 校验硼玻璃与能源仓等级。更新源码及贴图索引。

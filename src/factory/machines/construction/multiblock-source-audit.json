@@ -12506,7 +12506,7 @@
     "checks": [],
     "shapeNames": [],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings@6",
@@ -12535,6 +12535,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -12587,7 +12598,7 @@
     "checks": [],
     "shapeNames": [],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings4@6",
@@ -12616,6 +12627,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -12668,7 +12690,7 @@
     "checks": [],
     "shapeNames": [],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings4@8",
@@ -12697,6 +12719,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -12749,7 +12782,7 @@
     "checks": [],
     "shapeNames": [],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockcasings.3@12",
@@ -12778,6 +12811,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -12830,7 +12874,7 @@
     "checks": [],
     "shapeNames": [],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockcasings.6",
@@ -12859,6 +12903,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -19954,7 +20009,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@325",
@@ -19980,7 +20035,7 @@
         "id": "gregtech:gt.blockmachines@46",
         "label": "LuV能源仓",
         "count": 1,
-        "variants": "energyLuV"
+        "variants": "fusionEnergyWithMultiAmp"
       },
       {
         "id": "gregtech:gt.blockmachines@51",
@@ -19993,6 +20048,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -20064,7 +20130,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@328",
@@ -20090,7 +20156,7 @@
         "id": "gregtech:gt.blockmachines@47",
         "label": "ZPM能源仓",
         "count": 1,
-        "variants": "energyZPM"
+        "variants": "fusionEnergyWithMultiAmp"
       },
       {
         "id": "gregtech:gt.blockmachines@51",
@@ -20103,6 +20169,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -20174,7 +20251,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@129",
@@ -20200,7 +20277,7 @@
         "id": "gregtech:gt.blockmachines@48",
         "label": "UV能源仓",
         "count": 1,
-        "variants": "energyUV"
+        "variants": "fusionEnergyWithMultiAmp"
       },
       {
         "id": "gregtech:gt.blockmachines@51",
@@ -20213,6 +20290,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -20284,7 +20372,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@394",
@@ -20299,7 +20387,8 @@
       {
         "id": "bartworks:bw_tieredglass@6",
         "label": "中子强化硼玻璃方块",
-        "count": 93
+        "count": 93,
+        "variants": "largeFusionGlass4"
       },
       {
         "id": "goodgenerator:compactfusioncoil@3",
@@ -20310,7 +20399,7 @@
         "id": "gregtech:gt.blockmachines@49",
         "label": "UHV能源仓",
         "count": 1,
-        "variants": "energyUHV"
+        "variants": "fusionEnergyWithMultiAmp"
       },
       {
         "id": "gregtech:gt.blockmachines@51",
@@ -20323,6 +20412,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },
@@ -20394,7 +20494,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@397",
@@ -20409,7 +20509,8 @@
       {
         "id": "bartworks:bw_tieredglass@7",
         "label": "无尽强化硼玻璃方块",
-        "count": 93
+        "count": 93,
+        "variants": "largeFusionGlass5"
       },
       {
         "id": "goodgenerator:compactfusioncoil@4",
@@ -20420,7 +20521,7 @@
         "id": "gregtech:gt.blockmachines@11300",
         "label": "UEV能源仓",
         "count": 1,
-        "variants": "energyUEV"
+        "variants": "fusionEnergyWithMultiAmp"
       },
       {
         "id": "gregtech:gt.blockmachines@51",
@@ -20433,6 +20534,17 @@
         "label": "输出仓（LV）",
         "count": 1,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9401",
+        "label": "无人机下行仓",
+        "count": 0
       }
     ]
   },

@@ -1538,6 +1538,26 @@
         "id": "miscutils:miscutils.blockcasings@14",
         "label": "熔炼炉隔热线圈"
       }
+    ],
+    "largeFusionGlass4": [
+      {
+        "id": "bartworks:bw_tieredglass@6",
+        "label": "中子强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_extraglass@1",
+        "label": "透明中子强化硼玻璃"
+      }
+    ],
+    "largeFusionGlass5": [
+      {
+        "id": "bartworks:bw_tieredglass@7",
+        "label": "无尽强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_extraglass@2",
+        "label": "透明无尽强化硼玻璃"
+      }
     ]
   },
   "machines": {
@@ -4018,6 +4038,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -4054,6 +4085,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -4090,6 +4132,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -4126,6 +4179,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -4162,6 +4226,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -6523,7 +6598,7 @@
           "id": "gregtech:gt.blockmachines@46",
           "label": "LuV能源仓",
           "count": 1,
-          "variants": "energyLuV"
+          "variants": "fusionEnergyWithMultiAmp"
         },
         {
           "id": "gregtech:gt.blockmachines@51",
@@ -6536,6 +6611,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -6569,7 +6655,7 @@
           "id": "gregtech:gt.blockmachines@47",
           "label": "ZPM能源仓",
           "count": 1,
-          "variants": "energyZPM"
+          "variants": "fusionEnergyWithMultiAmp"
         },
         {
           "id": "gregtech:gt.blockmachines@51",
@@ -6582,6 +6668,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -6615,7 +6712,7 @@
           "id": "gregtech:gt.blockmachines@48",
           "label": "UV能源仓",
           "count": 1,
-          "variants": "energyUV"
+          "variants": "fusionEnergyWithMultiAmp"
         },
         {
           "id": "gregtech:gt.blockmachines@51",
@@ -6628,6 +6725,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -6650,7 +6758,8 @@
         {
           "id": "bartworks:bw_tieredglass@6",
           "label": "中子强化硼玻璃方块",
-          "count": 93
+          "count": 93,
+          "variants": "largeFusionGlass4"
         },
         {
           "id": "goodgenerator:compactfusioncoil@3",
@@ -6661,7 +6770,7 @@
           "id": "gregtech:gt.blockmachines@49",
           "label": "UHV能源仓",
           "count": 1,
-          "variants": "energyUHV"
+          "variants": "fusionEnergyWithMultiAmp"
         },
         {
           "id": "gregtech:gt.blockmachines@51",
@@ -6674,6 +6783,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },
@@ -6696,7 +6816,8 @@
         {
           "id": "bartworks:bw_tieredglass@7",
           "label": "无尽强化硼玻璃方块",
-          "count": 93
+          "count": 93,
+          "variants": "largeFusionGlass5"
         },
         {
           "id": "goodgenerator:compactfusioncoil@4",
@@ -6707,7 +6828,7 @@
           "id": "gregtech:gt.blockmachines@11300",
           "label": "UEV能源仓",
           "count": 1,
-          "variants": "energyUEV"
+          "variants": "fusionEnergyWithMultiAmp"
         },
         {
           "id": "gregtech:gt.blockmachines@51",
@@ -6720,6 +6841,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
         }
       ]
     },

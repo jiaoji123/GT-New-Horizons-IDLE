@@ -1,4 +1,4 @@
-import { HATCH_DEFINITIONS, hatchLabel, hatchCapacityText, usableHatch, type HatchRole } from "./hatch-data";
+import { HATCH_DEFINITIONS, hatchDefinition, hatchLabel, hatchCapacityText, usableHatch, type HatchRole } from "./hatch-data";
 import { VENDING_CASING, VENDING_ITEM } from "../vending/vending";
 import { BRICK, DRAIN, TANK, brickCount, smelteryKind, smelteryLayout } from "../../smeltery/model";
 import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
@@ -214,7 +214,9 @@ for (const [id, layout] of Object.entries(expansion.machines as Record<string, E
     id: part.id,
     label: part.label,
     count: part.count,
-    ...(part.variants ? { options: expandedVariants[part.variants] } : {}),
+    ...(part.variants ? { options: part.variants === "fusionEnergyWithMultiAmp"
+      ? energyOptions(ordinaryAndMultiAmpEnergy.filter(hatch => hatch.tier >= (hatchDefinition(part.id)?.tier ?? Infinity)))
+      : expandedVariants[part.variants] } : {}),
   }));
   if (id === "gregtech:gt.blockmachines@367") {
     const structureMaterials = [

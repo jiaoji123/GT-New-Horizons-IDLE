@@ -36,7 +36,13 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
 }
 
 type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
-const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
+const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
+const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
+  Object.entries(sourceEntries).flatMap(([id, entry]) => {
+    const shape = "alias" in entry ? sourceEntries[entry.alias] : entry;
+    return shape && "layers" in shape ? [[id, shape] as const] : [];
+  }),
+);
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
 const structureLevels = new Map<string, number[]>();
@@ -128,7 +134,12 @@ export const nanoCatalyst = (state: SpatialBuild) => nanoCatalysts[(state.nanoTi
 const brickLavaSites = ["1,1,1", "1,2,1"];
 const validNanoTier = (tier: number) => Number.isInteger(tier) && tier >= 1 && tier <= nanoSizes.length;
 const validTowerHeight = (height: number) => Number.isInteger(height) && height >= 3 && height <= 12;
-const sourceTemplates = Object.fromEntries(Object.entries(sourceDefinitions).map(([id, def])=> {
+const sourceTemplates = new Map<string, StructureCell[]>();
+function sourceTemplate(id: string) {
+  const cached = sourceTemplates.get(id);
+  if (cached) return cached;
+  const def = sourceDefinitions[id];
+  if (!def) return [];
   const cells=def.layers.flatMap((layer,y)=>layer.flatMap((row,z)=>Array.from(row,(marker,x):StructureCell=>({x,y,z,key:[x,y,z].join(","),
     part:marker==="~"?-1:marker==="-"?-2:marker===" "?-3:def.fixed[marker]??def.shellByMarker?.[marker]??0,
     ...(def.zones[marker]?{zone:`source:${id}:${marker}` as const}:{})})))).filter(cell=>cell.part!==-3);
@@ -143,11 +154,16 @@ const sourceTemplates = Object.fromEntries(Object.entries(sourceDefinitions).map
   }
   const controller=cells.find(cell=>cell.part===-1);
   // The existing pose transform rotates around [1,0,0]; normalize to the controller.
-  return [id,controller?cells.map(cell=>{const x=cell.x-controller.x+1,y=cell.y-controller.y,z=cell.z-controller.z;return {...cell,x,y,z,key:[x,y,z].join(",")};}):cells];
-}));
+  const template = controller ? cells.map(cell => {
+    const x = cell.x - controller.x + 1, y = cell.y - controller.y, z = cell.z - controller.z;
+    return { ...cell, x, y, z, key: [x, y, z].join(",") };
+  }) : cells;
+  sourceTemplates.set(id, template);
+  return template;
+}
 const template = (id?: string, state?: SpatialBuild) => id === DISTILLATION_TOWER
   ? towerSizes[(state?.height ?? 3) - 3] ?? [] : id === NANO_FORGE
-    ? nanoSizes[(state?.nanoTier ?? 1) - 1] ?? [] : templates[id ?? ""] ?? sourceTemplates[sourceVariantId(id,state)] ?? [];
+    ? nanoSizes[(state?.nanoTier ?? 1) - 1] ?? [] : templates[id ?? ""] ?? sourceTemplate(sourceVariantId(id,state));
 const geometry = (id?: string, state?: SpatialBuild) => template(id, state).filter(({ part }) => part !== -2);
 const own = (object: object, key: string) => Object.hasOwn(object, key);
 export function structureCells(id?: string, state?: SpatialBuild) {
