@@ -2919,6 +2919,18 @@
           "label": "输出仓（LV）",
           "count": 2,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
         }
       ]
     },
@@ -4963,7 +4975,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -4981,6 +4993,18 @@
           "label": "输出仓（LV）",
           "count": 3,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
         }
       ]
     },
@@ -5645,6 +5669,12 @@
           "label": "输出仓（LV）",
           "count": 7,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
         }
       ]
     },

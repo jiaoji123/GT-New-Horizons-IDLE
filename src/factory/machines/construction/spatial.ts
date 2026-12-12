@@ -19,9 +19,16 @@ export const BRICKED_FURNACE = "gregtech:gt.blockmachines@140";
 export const OPEN_SPATIAL_CONSTRUCTION = "fzgtnh:open-spatial-construction";
 const SHARING_SPAN = 64;
 type StructureMachine = MachineNode & BoardMembership;
+function layeredOutputLevels(id: string | undefined, state: SpatialBuild) {
+  if (id === DISTILLATION_TOWER) return Array.from({ length: (state.height ?? 3) - 1 }, (_, index) => index + 2);
+  return sourceDefinitions[sourceVariantId(id, state)]?.outputLayers;
+}
+
 export function distillationOutputLevels(data: MachineNode["data"], outputs: readonly ResourceAmount[]) {
-  if (data.machineItemId !== DISTILLATION_TOWER || !data.spatialBuild) return;
-  return new Map(outputs.filter(({ kind }) => kind === "fluid").map(({ id }, index) => [id, index + 2] as const));
+  if (!data.spatialBuild) return;
+  const levels = layeredOutputLevels(data.machineItemId, data.spatialBuild);
+  if (!levels) return;
+  return new Map(outputs.filter(({ kind }) => kind === "fluid").map(({ id }, index) => [id, levels[index] ?? -1] as const));
 }
 
 export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
@@ -31,11 +38,11 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     const required = Number(recipe.specialValue ?? recipe.metadata?.specialValue ?? 0);
     return required <= (structure.nanoTier ?? 1);
   }
-  return data.machineItemId !== DISTILLATION_TOWER ||
-    recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
+  const levels = layeredOutputLevels(data.machineItemId, structure);
+  return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"; outputLayers?:number[]; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -56,9 +63,16 @@ for (const key of Object.keys(sourceDefinitions)) {
 for (const levels of structureLevels.values()) levels.sort((a, b) => a - b);
 export function spatialStructureLevels(id?: string) { return structureLevels.get(id ?? "") ?? []; }
 export function defaultSpatialStructureTier(id?: string) { return sourceDefinitions[id ?? ""]?.defaultStructureTier ?? 1; }
-export function spatialStructureControlLabel(id?: string) { return sourceDefinitions[id ?? ""]?.defaultStructureTier ? "结构长度" : "结构等级"; }
+export function spatialStructureControlLabel(id?: string) {
+  const def = sourceDefinitions[id ?? ""];
+  if (def?.structureControl === "height") return "结构高度";
+  if (def?.structureControl === "layers") return "塔段数量";
+  return def?.defaultStructureTier ? "结构长度" : "结构等级";
+}
 export function spatialStructureValueLabel(id: string | undefined, value: number) {
-  return sourceDefinitions[id ?? ""]?.defaultStructureTier ? `${value} 段` : `T${value}`;
+  const def = sourceDefinitions[id ?? ""];
+  if (def?.structureControl === "height") return `${value} 层`;
+  return def?.defaultStructureTier ? `${value} 段` : `T${value}`;
 }
 function sourceVariantId(id: string | undefined, state?: SpatialBuild) {
   const tier = state?.structureTier;

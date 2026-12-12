@@ -9348,7 +9348,7 @@
         "source": "GTStructureChannels.STRUCTURE_HEIGHT"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings4@1",
@@ -9383,6 +9383,18 @@
         "label": "输出仓（LV）",
         "count": 2,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线（LV）",
+        "count": 0,
+        "variants": "outputBus"
       }
     ]
   },
@@ -14754,7 +14766,7 @@
         "source": "GTStructureChannels.STRUCTURE_HEIGHT"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@306",
@@ -14800,7 +14812,7 @@
         "id": "gregtech:gt.blockmachines@42",
         "label": "MV能源仓",
         "count": 1,
-        "variants": "energy"
+        "variants": "energyWithLaser"
       },
       {
         "id": "gregtech:gt.blockmachines@90",
@@ -14818,6 +14830,18 @@
         "label": "输出仓（LV）",
         "count": 3,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线（LV）",
+        "count": 0,
+        "variants": "outputBus"
       }
     ]
   },
@@ -16613,7 +16637,7 @@
       "STRUCTURE_PIECE_TOP_HINT"
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockcasings.5@4",
@@ -16642,6 +16666,12 @@
         "label": "输出仓（LV）",
         "count": 7,
         "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
       }
     ]
   },
