@@ -66097,5 +66097,149 @@
     ],
     "upright": true,
     "horizontal": true
+  },
+  "gregtech:gt.blockmachines@31079": {
+    "layers": [
+      [
+        " f f ",
+        "f   f",
+        "     ",
+        "f   f",
+        " f f "
+      ],
+      [
+        " f f ",
+        "f   f",
+        "     ",
+        "f   f",
+        " f f "
+      ],
+      [
+        " hhh ",
+        "hHHHh",
+        "hHHHh",
+        "hHHHh",
+        " hhh "
+      ],
+      [
+        " c~c ",
+        "cPPPc",
+        "cPPPc",
+        "cPPPc",
+        " ccc "
+      ],
+      [
+        " ccc ",
+        "cPPPc",
+        "cPPPc",
+        "cPPPc",
+        " ccc "
+      ],
+      [
+        " ccc ",
+        "cPPPc",
+        "cPPPc",
+        "cPPPc",
+        " ccc "
+      ],
+      [
+        " ccc ",
+        "cPPPc",
+        "cPPPc",
+        "cPPPc",
+        " ccc "
+      ],
+      [
+        " ccc ",
+        "cPPPc",
+        "cPPPc",
+        "cPPPc",
+        " ccc "
+      ],
+      [
+        " ccc ",
+        "cCCCc",
+        "cCCCc",
+        "cCCCc",
+        " ccc "
+      ]
+    ],
+    "zones": {
+      "H": [
+        0,
+        3
+      ],
+      "C": [
+        0,
+        4
+      ],
+      "h": [
+        0,
+        5,
+        6,
+        7
+      ]
+    },
+    "fixed": {
+      "P": 1,
+      "f": 2
+    },
+    "default": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "constraints": [
+      [
+        [
+          0
+        ],
+        90
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1,
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      5,
+      6
+    ],
+    "exclusiveRoles": [
+      3,
+      4
+    ]
   }
 }

@@ -31092,5 +31092,76 @@
         1
       ]
     ]
+  },
+  "gregtech:gt.blockmachines@31079": {
+    "name": "特大热交换机",
+    "class": "MTEAdvHeatExchanger",
+    "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/advanced/MTEAdvHeatExchanger.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          90,
+          97
+        ],
+        "source": "checkCasingMin(errors, mCasingAmount, 90)；源码结构共 101 个候选外壳位，按 4 个最低仓室计 97 个默认外壳，游戏提示写 90–96。"
+      }
+    ],
+    "hatches": [
+      "H 热流体输入，C 冷流体输出，h 普通流体输入、输出及维护仓。"
+    ],
+    "checks": [
+      "checkPiece(STRUCTURE_PIECE_MAIN, 2, 5, 0, errors)",
+      "checkHasMaintenanceHatch",
+      "checkHasInputHatch",
+      "checkHasOutputHatch",
+      "getInitialAlignmentLimits 禁止倒置和竖直翻转"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "miscutils:gtplusplus.blockspecialcasings.1@14",
+        "强化热交换机外壳",
+        97
+      ],
+      [
+        "gregtech:gt.blockcasings2@15",
+        "钨钢管道方块",
+        45
+      ],
+      [
+        "miscutils:blockframegttalonite",
+        "塔龙合金框架",
+        16
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "热流体输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "冷流体输出仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "蒸馏水输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "蒸汽输出仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
   }
 }

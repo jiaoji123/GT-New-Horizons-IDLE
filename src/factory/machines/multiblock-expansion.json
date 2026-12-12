@@ -14043,6 +14043,58 @@
           "count": 0
         }
       ]
+    },
+    "gregtech:gt.blockmachines@31079": {
+      "name": "特大热交换机",
+      "source": "MTEAdvHeatExchanger",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/processing/advanced/MTEAdvHeatExchanger.java",
+      "baseline": "最低 90 个强化热交换机外壳；冷热流体仓在各自中心区域，普通出入仓和维护仓在下部外缘。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockspecialcasings.1@14",
+          "label": "强化热交换机外壳",
+          "count": 97
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@15",
+          "label": "钨钢管道方块",
+          "count": 45
+        },
+        {
+          "id": "miscutils:blockframegttalonite",
+          "label": "塔龙合金框架",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "热流体输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "冷流体输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "蒸馏水输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "蒸汽输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        }
+      ]
     }
   }
 }
