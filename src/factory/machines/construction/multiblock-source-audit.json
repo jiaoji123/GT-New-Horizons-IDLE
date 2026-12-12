@@ -597,7 +597,7 @@
         "source": "GTStructureChannels.HEATING_COIL"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings4@1",
@@ -10070,6 +10070,14 @@
         "source": "errors, casing, 1"
       },
       {
+        "kind": "checkHatchExact",
+        "source": "errors, Energy, 2"
+      },
+      {
+        "kind": "checkHatchExact",
+        "source": "errors, Muffler, 2"
+      },
+      {
         "kind": "checkPiece",
         "source": "mName, 4, 2, 0, errors"
       }
@@ -10078,7 +10086,7 @@
       "mName"
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings@5",
@@ -16859,6 +16867,14 @@
         "source": "OutputBus"
       },
       {
+        "kind": "checkHatchExact",
+        "source": "errors, InputBus, 1"
+      },
+      {
+        "kind": "checkHatchExact",
+        "source": "errors, OutputBus, 1"
+      },
+      {
         "kind": "checkPiece",
         "source": "\"base\", 2, 4, 0, errors"
       }
@@ -17193,7 +17209,7 @@
       "\"sc\""
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gtnhlanth:casing.shielded_accelerator",
@@ -20631,6 +20647,14 @@
         "source": "errors, mCasing, 27"
       },
       {
+        "kind": "checkHatchExact",
+        "source": "errors, Dynamo, 4"
+      },
+      {
+        "kind": "checkHatchExact",
+        "source": "errors, Muffler, 4"
+      },
+      {
         "kind": "checkPiece",
         "source": "mName, 3, 3, 0, errors"
       }
@@ -21411,7 +21435,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockcasings.3",

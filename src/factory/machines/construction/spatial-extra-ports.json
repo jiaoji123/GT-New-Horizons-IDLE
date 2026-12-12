@@ -43,5 +43,8 @@
   "gregtech:gt.blockmachines@9405": [
     "inputBus",
     "outputBus"
+  ],
+  "gregtech:gt.blockmachines@1160": [
+    "inputBus"
   ]
 }

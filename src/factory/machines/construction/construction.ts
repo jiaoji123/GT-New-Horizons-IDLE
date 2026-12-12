@@ -233,6 +233,12 @@ for (const [id, layout] of Object.entries(expansion.machines as Record<string, E
     ];
     parts.push(...extensionParts.map(([id, label]) => ({ id, label, count: 0 })));
   }
+  if (id === "gregtech:gt.blockmachines@10506") {
+    const materialsInput = parts.find(part => part.id === standardPorts.inputBus.id);
+    if (materialsInput) {
+      materialsInput.options = [...(standardPorts.inputBus.options ?? []), ...(standardPorts.inputHatch.options ?? [])];
+    }
+  }
   constructionByMachine.set(id, parts.map(part => {
     const role=usableHatch(part.id)?.role;
     return part.options?.length && role && ["itemInput","itemOutput","fluidInput","fluidOutput","energy"].includes(role) ? advanced(part,role) : part;

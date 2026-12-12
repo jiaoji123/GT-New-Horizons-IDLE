@@ -37,7 +37,7 @@ for id,m in entries.items():
  for call,args in calls(s,r'\.add(?:Casing|\w*Hatch|\w*Bus|InputAny|OutputAny|Dynamo)'):
   if call=='addCasing': materials.append({'range':ranges(args),'source':args})
   else:hatches.append({'kind':call,'range':ranges(args),'source':args})
- checks=[{'kind':call,'source':args} for call,args in calls(s,r'\b(?:checkCasingMin|checkHatch|checkHatchCount|checkHatchMin|checkHatchMax|checkMaintenance|atLeast|atMost|exactly|withHatches|withUnlimitedHatches|addShape|checkPiece)') if call not in ('addShape','checkPiece')]
+ checks=[{'kind':call,'source':args} for call,args in calls(s,r'\b(?:checkCasingMin|checkHatch|checkHatchCount|checkHatchExact|checkHatchMin|checkHatchMax|checkMaintenance|atLeast|atMost|exactly|withHatches|withUnlimitedHatches|addShape|checkPiece)') if call not in ('addShape','checkPiece')]
  shapes=[re.sub(r'\s+',' ',a.split(',',1)[0]) for c,a in calls(s,r'\.addShape')]
  checks+= [{'kind':'checkPiece','source':args} for _,args in calls(s,r'\bcheckPiece')]
  mode='spatial' if id in spatial else 'quantity-pool' if id in quantity else 'baseline-only'
