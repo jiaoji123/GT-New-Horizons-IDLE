@@ -110,14 +110,14 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       const existing = materials.get(key);
       if (existing) return existing;
       const glass = art.startsWith("glass-");
-      const cutout = art.startsWith("frame-");
+      const imported = art.startsWith("block-") || /^glass-[0-9a-f]{20}$/.test(art);
+      const cutout = art.startsWith("frame-") || (imported && !glass);
       const overlay = art.endsWith("controller") || art.startsWith("hatch-");
       const mat = new MeshLambertMaterial({ color: artColors[art] ?? 0xbfc8d1,
         opacity: passive ? 0.28 : solid ? 1 : 0.24,
         transparent: passive || !solid || glass,
         depthWrite: !passive && solid && !glass,
         alphaTest: cutout || overlay ? 0.08 : 0 });
-      const imported = art.startsWith("block-") || /^glass-[0-9a-f]{20}$/.test(art);
       if (imported || textures.has(art) || art.startsWith("coil-") || overlay) {
         const map = maps.load("/structure-blocks/" + (imported ? "imported/" : "") + art + ".png", render);
         map.colorSpace = SRGBColorSpace;

@@ -18,7 +18,7 @@ def load(path):
 
 
 def save(path, data):
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(dict(sorted(data.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def requirements():
@@ -114,7 +114,8 @@ def main():
                 registered[f"{space}:{name[1]}"] = cases
     controllers, blocks = requirements()
     legacy = load(CONSTRUCTION / "structure-textures.json")
-    records, manifest = {}, {}
+    records = load(ROOT / "docs/multiblock-texture-inventory.json")
+    manifest = load(CONSTRUCTION / "structure-texture-faces.json")
     OUTPUT.mkdir(parents=True, exist_ok=True)
 
     def texture(group, name):
@@ -163,6 +164,11 @@ def main():
         face_overrides[key] = (f"assets/minecraft/textures/blocks/{icon}.png",) * 3
 
     for block in sorted(blocks | controllers):
+        if block in manifest and block in records and all(
+            (OUTPUT / f"{art}.png").is_file() for art in manifest[block]
+        ):
+            continue
+        manifest.pop(block, None)
         base, _, meta_text = block.partition("@")
         meta = int(meta_text or 0)
         paths = face_overrides.get(block)

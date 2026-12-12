@@ -1,4 +1,8 @@
 {
+  "avaritia:resource_block": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "avaritia:resource_block@1": {
     "status": "needs-runtime-face",
     "role": "material"
@@ -10,6 +14,22 @@
   "bartworks:bw.werkstoffblockscasingadvanced.01@32100": {
     "status": "needs-runtime-face",
     "role": "material"
+  },
+  "bartworks:bw_extraglass@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/NeutroniumReinforcedBoronSilicateGlassBlockTransparent.png",
+      "assets/bartworks/textures/blocks/NeutroniumReinforcedBoronSilicateGlassBlockTransparent.png",
+      "assets/bartworks/textures/blocks/NeutroniumReinforcedBoronSilicateGlassBlockTransparent.png"
+    ]
+  },
+  "bartworks:bw_extraglass@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/InfinityReinforcedBoronSilicateGlassBlockTransparent.png",
+      "assets/bartworks/textures/blocks/InfinityReinforcedBoronSilicateGlassBlockTransparent.png",
+      "assets/bartworks/textures/blocks/InfinityReinforcedBoronSilicateGlassBlockTransparent.png"
+    ]
   },
   "bartworks:bw_machinery_casings": {
     "status": "needs-runtime-face",
@@ -36,8 +56,12 @@
     ]
   },
   "bartworks:bw_tieredglass@10": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/UniversiumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/UniversiumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/UniversiumReinforcedBoronSilicateGlassBlock.png"
+    ]
   },
   "bartworks:bw_tieredglass@2": {
     "status": "jar-faces",
@@ -80,8 +104,12 @@
     ]
   },
   "bartworks:bw_tieredglass@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/InfinityReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/InfinityReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/InfinityReinforcedBoronSilicateGlassBlock.png"
+    ]
   },
   "bartworks:bw_tieredglass@8": {
     "status": "jar-faces",
@@ -92,8 +120,12 @@
     ]
   },
   "bartworks:bw_tieredglass@9": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/HexaniteReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/HexaniteReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/HexaniteReinforcedBoronSilicateGlassBlock.png"
+    ]
   },
   "chisel:neonite": {
     "status": "needs-runtime-face",
@@ -124,80 +156,152 @@
     "role": "material"
   },
   "goodgenerator:componentassemblylinecasing": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/0.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/0.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/0.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/1.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/1.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/1.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@10": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/10.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/10.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/10.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@11": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/11.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/11.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/11.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@12": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/12.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/12.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/12.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/2.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/2.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/2.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/3.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/3.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/3.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/4.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/4.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/4.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/5.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/5.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/5.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/6.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/6.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/6.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/7.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/7.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/7.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/8.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/8.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/8.png"
+    ]
   },
   "goodgenerator:componentassemblylinecasing@9": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/9.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/9.png",
+      "assets/goodgenerator/textures/blocks/compAsslineCasing/9.png"
+    ]
   },
   "goodgenerator:fieldrestrictingglass": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/fieldRestrictingGlass.png",
+      "assets/goodgenerator/textures/blocks/fieldRestrictingGlass.png",
+      "assets/goodgenerator/textures/blocks/fieldRestrictingGlass.png"
+    ]
   },
   "goodgenerator:frf_casings": {
     "status": "needs-runtime-face",
     "role": "material"
   },
   "goodgenerator:frf_coil_1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/FRF_Coils/1.png",
+      "assets/goodgenerator/textures/blocks/FRF_Coils/1.png",
+      "assets/goodgenerator/textures/blocks/FRF_Coils/1.png"
+    ]
   },
   "goodgenerator:frf_coil_2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/FRF_Coils/2.png",
+      "assets/goodgenerator/textures/blocks/FRF_Coils/2.png",
+      "assets/goodgenerator/textures/blocks/FRF_Coils/2.png"
+    ]
   },
   "goodgenerator:frf_coil_3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/FRF_Coils/3.png",
+      "assets/goodgenerator/textures/blocks/FRF_Coils/3.png",
+      "assets/goodgenerator/textures/blocks/FRF_Coils/3.png"
+    ]
   },
   "goodgenerator:frf_coil_4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/FRF_Coils/4.png",
+      "assets/goodgenerator/textures/blocks/FRF_Coils/4.png",
+      "assets/goodgenerator/textures/blocks/FRF_Coils/4.png"
+    ]
   },
   "goodgenerator:mar_casing": {
     "status": "needs-runtime-face",
@@ -236,20 +340,32 @@
     ]
   },
   "goodgenerator:pressureresistantwalls": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/pressureResistantWalls.png",
+      "assets/goodgenerator/textures/blocks/pressureResistantWalls.png",
+      "assets/goodgenerator/textures/blocks/pressureResistantWalls.png"
+    ]
   },
   "goodgenerator:radiationprotectionsteelframe": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/radiationProtectionSteelFrame.png",
+      "assets/goodgenerator/textures/blocks/radiationProtectionSteelFrame.png",
+      "assets/goodgenerator/textures/blocks/radiationProtectionSteelFrame.png"
+    ]
   },
   "goodgenerator:speedingpipe": {
     "status": "needs-runtime-face",
     "role": "material"
   },
   "goodgenerator:supercriticalfluidturbinecasing": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/supercriticalFluidTurbineCasing.png",
+      "assets/goodgenerator/textures/blocks/supercriticalFluidTurbineCasing.png",
+      "assets/goodgenerator/textures/blocks/supercriticalFluidTurbineCasing.png"
+    ]
   },
   "gregtech:gt.blockcasings": {
     "status": "jar-faces",
@@ -260,8 +376,12 @@
     ]
   },
   "gregtech:gt.blockcasings.bec": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BEC_CONDUIT.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_CONDUIT.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_CONDUIT.png"
+    ]
   },
   "gregtech:gt.blockcasings.bec@1": {
     "status": "jar-faces",
@@ -296,8 +416,12 @@
     ]
   },
   "gregtech:gt.blockcasings.bec@5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BEC_PRIMARYCOIL.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_PRIMARYCOIL.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_PRIMARYCOIL.png"
+    ]
   },
   "gregtech:gt.blockcasings.bec@6": {
     "status": "jar-faces",
@@ -819,6 +943,14 @@
     "status": "needs-runtime-face",
     "role": "material"
   },
+  "gregtech:gt.blockcasings3@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EXPLOSIONHAZARD.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EXPLOSIONHAZARD.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EXPLOSIONHAZARD.png"
+    ]
+  },
   "gregtech:gt.blockcasings4": {
     "status": "jar-faces",
     "paths": [
@@ -969,6 +1101,30 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_1.png",
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_1.png",
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_1.png"
+    ]
+  },
+  "gregtech:gt.blockcasings8@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_2.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_2.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_2.png"
+    ]
+  },
+  "gregtech:gt.blockcasings8@13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_3.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_3.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_3.png"
+    ]
+  },
+  "gregtech:gt.blockcasings8@14": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/INFINITY_COOLED_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/INFINITY_COOLED_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/INFINITY_COOLED_CASING.png"
     ]
   },
   "gregtech:gt.blockcasings8@5": {
@@ -1339,6 +1495,10 @@
     "status": "existing-face",
     "art": "frame-black-dwarf"
   },
+  "gregtech:gt.blockframes@588": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockframes@649": {
     "status": "needs-runtime-face",
     "role": "material"
@@ -1619,6 +1779,54 @@
     "status": "needs-runtime-face",
     "role": "controller"
   },
+  "gregtech:gt.blockmachines@12713": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12714": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12715": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12716": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12717": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12718": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12719": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12720": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12721": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12722": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12723": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12724": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@12734": {
     "status": "needs-runtime-face",
     "role": "controller"
@@ -1711,7 +1919,19 @@
     "status": "needs-runtime-face",
     "role": "material"
   },
+  "gregtech:gt.blockmachines@14204": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@145": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@146": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@147": {
     "status": "needs-runtime-face",
     "role": "material"
   },
@@ -1843,6 +2063,174 @@
     "status": "needs-runtime-face",
     "role": "material"
   },
+  "gregtech:gt.blockmachines@15231": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15232": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15233": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15234": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15235": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15236": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15237": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15238": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15241": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15242": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15243": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15244": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15245": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15246": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15247": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15248": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15252": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15253": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15254": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15255": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15256": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15257": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15258": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15263": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15264": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15265": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15266": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15267": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15268": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15274": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15275": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15276": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15277": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15278": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15285": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15286": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15287": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15288": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15296": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15297": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15298": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15299": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@15331": {
     "status": "needs-runtime-face",
     "role": "controller"
@@ -1859,6 +2247,10 @@
     "status": "needs-runtime-face",
     "role": "controller"
   },
+  "gregtech:gt.blockmachines@15413": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@15414": {
     "status": "needs-runtime-face",
     "role": "controller"
@@ -1867,7 +2259,19 @@
     "status": "needs-runtime-face",
     "role": "controller"
   },
+  "gregtech:gt.blockmachines@15430": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15431": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@15440": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15441": {
     "status": "needs-runtime-face",
     "role": "material"
   },
@@ -2035,7 +2439,27 @@
     "status": "needs-runtime-face",
     "role": "controller"
   },
+  "gregtech:gt.blockmachines@15758": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15759": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@16": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@16020": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@16021": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@16022": {
     "status": "needs-runtime-face",
     "role": "material"
   },
@@ -2054,6 +2478,14 @@
   "gregtech:gt.blockmachines@236": {
     "status": "needs-runtime-face",
     "role": "controller"
+  },
+  "gregtech:gt.blockmachines@237": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2713": {
+    "status": "needs-runtime-face",
+    "role": "material"
   },
   "gregtech:gt.blockmachines@2730": {
     "status": "needs-runtime-face",
@@ -2219,6 +2651,10 @@
     "status": "needs-runtime-face",
     "role": "controller"
   },
+  "gregtech:gt.blockmachines@3009": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@3010": {
     "status": "needs-runtime-face",
     "role": "controller"
@@ -2226,6 +2662,10 @@
   "gregtech:gt.blockmachines@3011": {
     "status": "needs-runtime-face",
     "role": "controller"
+  },
+  "gregtech:gt.blockmachines@3012": {
+    "status": "needs-runtime-face",
+    "role": "material"
   },
   "gregtech:gt.blockmachines@3015": {
     "status": "needs-runtime-face",
@@ -2323,6 +2763,10 @@
     "status": "needs-runtime-face",
     "role": "controller"
   },
+  "gregtech:gt.blockmachines@32": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@32017": {
     "status": "needs-runtime-face",
     "role": "controller"
@@ -2354,6 +2798,10 @@
   "gregtech:gt.blockmachines@32026": {
     "status": "needs-runtime-face",
     "role": "controller"
+  },
+  "gregtech:gt.blockmachines@34": {
+    "status": "needs-runtime-face",
+    "role": "material"
   },
   "gregtech:gt.blockmachines@356": {
     "status": "needs-runtime-face",
@@ -2651,6 +3099,10 @@
     "status": "needs-runtime-face",
     "role": "material"
   },
+  "gregtech:gt.blockmachines@9401": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmachines@9403": {
     "status": "needs-runtime-face",
     "role": "controller"
@@ -2666,6 +3118,10 @@
   "gregtech:gt.blockmachines@9406": {
     "status": "needs-runtime-face",
     "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9407": {
+    "status": "needs-runtime-face",
+    "role": "material"
   },
   "gregtech:gt.blockmachines@9408": {
     "status": "needs-runtime-face",
@@ -2704,6 +3160,14 @@
     "role": "material"
   },
   "gregtech:gt.blockmachines@95": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@9501": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@9502": {
     "status": "needs-runtime-face",
     "role": "material"
   },
@@ -2746,6 +3210,10 @@
   "gregtech:gt.blockmachines@9514": {
     "status": "needs-runtime-face",
     "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9515": {
+    "status": "needs-runtime-face",
+    "role": "material"
   },
   "gregtech:gt.blockmachines@96": {
     "status": "needs-runtime-face",
@@ -2819,6 +3287,10 @@
     "status": "needs-runtime-face",
     "role": "material"
   },
+  "gregtech:gt.blockmetal9@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.blockmetal9@8": {
     "status": "needs-runtime-face",
     "role": "material"
@@ -2871,6 +3343,10 @@
     "status": "needs-runtime-face",
     "role": "material"
   },
+  "gregtech:gt.laserplate": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
   "gregtech:gt.sheetmetal@306": {
     "status": "needs-runtime-face",
     "role": "material"
@@ -2908,32 +3384,60 @@
     "role": "material"
   },
   "gtnhlanth:casing.electrode": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gtnhlanth/textures/blocks/casing.electrode.png",
+      "assets/gtnhlanth/textures/blocks/casing.electrode.png",
+      "assets/gtnhlanth/textures/blocks/casing.electrode.png"
+    ]
   },
   "gtnhlanth:casing.focus_holder": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gtnhlanth/textures/blocks/casing.focus_holder.png",
+      "assets/gtnhlanth/textures/blocks/casing.focus_holder.png",
+      "assets/gtnhlanth/textures/blocks/casing.focus_holder.png"
+    ]
   },
   "gtnhlanth:casing.focus_manipulator": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gtnhlanth/textures/blocks/casing.focus_manipulator.png",
+      "assets/gtnhlanth/textures/blocks/casing.focus_manipulator.png",
+      "assets/gtnhlanth/textures/blocks/casing.focus_manipulator.png"
+    ]
   },
   "gtnhlanth:casing.shielded_accelerator": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gtnhlanth/textures/blocks/casing.shielded_accelerator.png",
+      "assets/gtnhlanth/textures/blocks/casing.shielded_accelerator.png",
+      "assets/gtnhlanth/textures/blocks/casing.shielded_accelerator.png"
+    ]
   },
   "gtnhlanth:casing.target_holder": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gtnhlanth/textures/blocks/casing.target_holder.png",
+      "assets/gtnhlanth/textures/blocks/casing.target_holder.png",
+      "assets/gtnhlanth/textures/blocks/casing.target_holder.png"
+    ]
   },
   "gtnhlanth:casing.target_receptacle": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gtnhlanth/textures/blocks/casing.target_receptacle.png",
+      "assets/gtnhlanth/textures/blocks/casing.target_receptacle.png",
+      "assets/gtnhlanth/textures/blocks/casing.target_receptacle.png"
+    ]
   },
   "gtnhlanth:tile.casing.shielded_accelerator_glass": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gtnhlanth/textures/blocks/casing.shielded_accelerator_glass.png",
+      "assets/gtnhlanth/textures/blocks/casing.shielded_accelerator_glass.png",
+      "assets/gtnhlanth/textures/blocks/casing.shielded_accelerator_glass.png"
+    ]
   },
   "kubatech:defc.casing@10": {
     "status": "needs-runtime-face",
@@ -2976,6 +3480,10 @@
     ]
   },
   "minecraft:water": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "minecraft:water_bucket": {
     "status": "needs-runtime-face",
     "role": "material"
   },
@@ -3488,32 +3996,76 @@
     "role": "material"
   },
   "tectech:gt.godforgecasing": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_TRIM.png",
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_TRIM.png",
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_TRIM.png"
+    ]
   },
   "tectech:gt.godforgecasing@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_INNER.png",
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_INNER.png",
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_INNER.png"
+    ]
   },
   "tectech:gt.godforgecasing@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_SUPPORT.png",
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_SUPPORT.png",
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_SUPPORT.png"
+    ]
   },
   "tectech:gt.godforgecasing@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png",
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png",
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png"
+    ]
   },
   "tectech:gt.godforgecasing@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_ENERGY.png",
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_ENERGY.png",
+      "assets/gregtech/textures/blocks/iconsets/GODFORGE_ENERGY.png"
+    ]
   },
   "tectech:gt.godforgecasing@5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_CASING_2.png",
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png",
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png"
+    ]
+  },
+  "tectech:gt.godforgecasing@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_CASING_1.png",
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png",
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png"
+    ]
+  },
+  "tectech:gt.godforgecasing@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_CASING_0.png",
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png",
+      "assets/gregtech/textures/blocks/iconsets/GRAVITON_TOP_BOTTOM.png"
+    ]
   },
   "tectech:gt.godforgecasing@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/PHONON_CONDUIT.png",
+      "assets/gregtech/textures/blocks/iconsets/PHONON_CONDUIT.png",
+      "assets/gregtech/textures/blocks/iconsets/PHONON_CONDUIT.png"
+    ]
   },
   "tectech:gt.spacetime_compression_field_generator": {
     "status": "needs-runtime-face",
@@ -3624,7 +4176,11 @@
     "role": "material"
   },
   "tectech:tile.spatiallytranscendentgravitationallens": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "jar-faces",
+    "paths": [
+      "assets/tectech/textures/blocks/blockSpatiallyTranscendentGravitationalLens.png",
+      "assets/tectech/textures/blocks/blockSpatiallyTranscendentGravitationalLens.png",
+      "assets/tectech/textures/blocks/blockSpatiallyTranscendentGravitationalLens.png"
+    ]
   }
 }

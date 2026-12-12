@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -23,9 +23,11 @@ const { outputFiles } = await build({
 });
 const runtime = await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
 const read = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
-const [audit, inventory] = await Promise.all([
+const [audit, inventory, faces, files] = await Promise.all([
   read(directory + "/multiblock-source-audit.json"),
   read("docs/multiblock-texture-inventory.json"),
+  read(directory + "/structure-texture-faces.json"),
+  readdir(new URL("../public/structure-blocks/imported", import.meta.url)),
 ]);
 const {
   constructionParts, hasSteamStructureTier, steamStructureChoices, structureCells, roleOptions,
@@ -43,13 +45,19 @@ function previewVariants(id, parts) {
     : shapes;
 }
 
+const importedFiles = new Set(files);
+const unresolved = new Set();
+const available = (status) => ["jar-faces", "existing-face", "runtime-machine-faces", "runtime-block-faces"].includes(status);
 const unknown = new Set();
 const used = new Set();
 function coverage(id) {
   used.add(id);
   const record = inventory[id];
   if (!record) unknown.add(id);
-  return record?.status ?? "not-in-texture-inventory";
+  if (faces[id]?.every(name => importedFiles.has(name + ".png"))) return record?.status ?? "runtime-block-faces";
+  if (record?.status === "existing-face") return record.status;
+  unresolved.add(id);
+  return record?.status === "jar-faces" || record?.status?.startsWith("runtime-") ? "missing-face-files" : record?.status ?? "not-in-texture-inventory";
 }
 
 function partOptions(part, replacement, fixed) {
@@ -87,7 +95,7 @@ for (const [id, source] of Object.entries(audit)) {
     const optionalLava = id === BRICKED_FURNACE ? ["1,1,1", "1,2,1"] : undefined;
     if (optionalLava) register("minecraft:lava");
     const missing = [...new Set([id, ...Object.values(materials).flat(), ...(optionalLava ? ["minecraft:lava"] : [])])]
-      .filter(item => !["jar-faces", "existing-face"].includes(resourceCoverage.get(item)));
+      .filter(item => !available(resourceCoverage.get(item)));
     return {
       selection, materials, missing, optionalLava,
       locations: [...groups.values()].map(group => ({ roles: group.roles, xyz: group.positions.join(";") })),
@@ -115,6 +123,8 @@ const summary = {
   linkedInventoryCandidates: Object.keys(inventory).filter(id => used.has(id)).length,
   spatialVariantsWithNoKnownTextureGaps: entries.flatMap(machine => machine.variants).filter(variant => !variant.missing.length).length,
   resourcesOutsideInventory: [...unknown].sort(),
+  resolvedTextureIds: used.size - unresolved.size,
+  unresolvedTextureIds: unresolved.size,
 };
 const unassigned = Object.keys(inventory).filter(id => !used.has(id));
 const unmappedInventoryCandidates = unassigned.filter(id => !id.startsWith("tconstruct:"));

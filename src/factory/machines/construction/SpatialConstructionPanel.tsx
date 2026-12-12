@@ -53,17 +53,17 @@ const faceVectors: SpatialVector[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 
 function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin: SpatialVector,
   neighbor?: "solid" | "ghost", itemId = state.cells[cell.key], tower = false, nano = false, generic = false): ViewBlock {
   const [x, y, z] = spatialPosition(cell, state);
-  const overlay = overlayFor(cell, brick, itemId, tower, nano, generic);
+  const imported = itemId ? (structureFaces as Readonly<Record<string, readonly string[]>>)[itemId] : undefined;
+  const overlay = imported?.length === 6 ? undefined : overlayFor(cell, brick, itemId, tower, nano, generic);
   if (overlay) {
     const turn = rotateSpatialVector(faceVectors[overlay.face], spatialPose(state).turns);
     overlay.face = faceVectors.findIndex((direction) => direction.every((n, i) => n === turn[i])) as typeof overlay.face;
   }
   const mapped = itemId ? (structureTextures.blocks as Readonly<Record<string, string>>)[itemId] : undefined;
-  const imported = itemId ? (structureFaces as Readonly<Record<string, readonly string[]>>)[itemId] : undefined;
   let faces: string[] | undefined;
   if (imported) {
     const [side, top, bottom] = imported;
-    faces = [side, side, top, bottom, side, side];
+    faces = imported.length === 6 ? [...imported] : [side, side, top, bottom, side, side];
     const turns = spatialPose(state).turns;
     const original = faces.slice();
     for (const [index, vector] of faceVectors.entries()) {
