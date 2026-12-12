@@ -1,13 +1,15 @@
 {
   "summary": {
     "controllers": 152,
-    "spatialControllers": 78,
-    "quantityOrBaselineOnly": 74,
-    "spatialVariants": 130,
+    "spatialControllers": 79,
+    "quantityOrBaselineOnly": 73,
+    "spatialVariants": 134,
     "inventoryCandidates": 746,
     "linkedInventoryCandidates": 738,
     "spatialVariantsWithNoKnownTextureGaps": 0,
     "resourcesOutsideInventory": [
+      "avaritia:resource_block",
+      "gregtech:gt.blockframes@588",
       "gregtech:gt.blockmachines@12737",
       "gregtech:gt.blockmachines@12799",
       "gregtech:gt.blockmachines@200",
@@ -21,6 +23,7 @@
       "gregtech:gt.blockmachines@717",
       "gregtech:gt.blockmachines@718",
       "gregtech:gt.blockmachines@719",
+      "gregtech:gt.blockmetal9@6",
       "minecraft:lava"
     ]
   },
@@ -48228,7 +48231,7 @@
     },
     "gregtech:gt.blockmachines@1033": {
       "name": "离心中枢-2737",
-      "mode": "quantity-pool",
+      "mode": "spatial",
       "sourcePath": "gregtech/common/tileentities/machines/multi/MTESpinmatron.java",
       "sourceShapeNames": [
         "STRUCTURE_TIER_1",
@@ -48443,94 +48446,224 @@
         "gregtech:gt.blockmachines@12105": "needs-runtime-face",
         "gregtech:gt.blockmachines@12106": "needs-runtime-face",
         "gregtech:gt.blockmachines@12108": "needs-runtime-face",
-        "gregtech:gt.blockmachines@12737": "not-in-texture-inventory"
+        "gregtech:gt.blockmachines@12737": "not-in-texture-inventory",
+        "avaritia:resource_block": "not-in-texture-inventory",
+        "gregtech:gt.blockframes@129": "needs-runtime-face",
+        "avaritia:resource_block@1": "needs-runtime-face",
+        "gregtech:gt.blockframes@397": "needs-runtime-face",
+        "gregtech:gt.blockmetal9@6": "not-in-texture-inventory",
+        "gregtech:gt.blockframes@588": "not-in-texture-inventory"
       },
-      "variants": [],
-      "quantityParts": [
+      "variants": [
         {
-          "label": "防震机械方块",
-          "baselineCount": 710,
-          "items": [
-            "gregtech:gt.blockcasings12@9"
-          ]
-        },
-        {
-          "label": "超临界蒸汽涡轮机械方块",
-          "baselineCount": 264,
-          "items": [
-            "goodgenerator:supercriticalfluidturbinecasing"
-          ]
-        },
-        {
-          "label": "PBI管道方块",
-          "baselineCount": 160,
-          "items": [
-            "gregtech:gt.blockcasings9"
-          ]
-        },
-        {
-          "label": "艾萨研磨机齿轮箱",
-          "baselineCount": 54,
-          "items": [
-            "miscutils:gtplusplus.blockcasings.5@2"
-          ]
-        },
-        {
-          "label": "转子仓",
-          "baselineCount": 8,
-          "items": [
-            "gregtech:gt.blockmachines@30010"
-          ]
-        },
-        {
-          "label": "涡轮轴方块",
-          "baselineCount": 24,
-          "items": [
-            "miscutils:gtplusplus.blockspecialcasings.1"
-          ]
-        },
-        {
-          "label": "硅岩合金块",
-          "baselineCount": 56,
-          "items": [
-            "gregtech:gt.blockmetal4@13"
-          ]
-        },
-        {
-          "label": "舱室格栅",
-          "baselineCount": 144,
-          "items": [
-            "gregtech:gt.blockglass1@6"
-          ]
-        },
-        {
-          "label": "皮卡优合金64B框架",
-          "baselineCount": 9,
-          "items": [
-            "miscutils:blockframegtpikyonium64b"
-          ]
-        },
-        {
-          "label": "硼玻璃方块",
-          "baselineCount": 81,
-          "items": [
-            "bartworks:bw_tieredglass",
-            "bartworks:bw_tieredglass@1",
-            "bartworks:bw_tieredglass@2",
-            "bartworks:bw_tieredglass@3",
-            "bartworks:bw_tieredglass@4",
-            "bartworks:bw_tieredglass@5",
-            "bartworks:bw_tieredglass@6",
+          "selection": {
+            "structureTier": 1
+          },
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings12@9"
+            ],
+            "1": [
+              "goodgenerator:supercriticalfluidturbinecasing"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings9"
+            ],
+            "3": [
+              "miscutils:gtplusplus.blockcasings.5@2"
+            ],
+            "4": [
+              "gregtech:gt.blockmachines@30010"
+            ],
+            "5": [
+              "miscutils:gtplusplus.blockspecialcasings.1"
+            ],
+            "6": [
+              "gregtech:gt.blockmetal4@13"
+            ],
+            "7": [
+              "gregtech:gt.blockglass1@6"
+            ],
+            "8": [
+              "miscutils:blockframegtpikyonium64b"
+            ],
+            "9": [
+              "bartworks:bw_tieredglass",
+              "bartworks:bw_tieredglass@1",
+              "bartworks:bw_tieredglass@2",
+              "bartworks:bw_tieredglass@3",
+              "bartworks:bw_tieredglass@4",
+              "bartworks:bw_tieredglass@5",
+              "bartworks:bw_tieredglass@6",
+              "bartworks:bw_tieredglass@7",
+              "bartworks:bw_tieredglass@8",
+              "bartworks:bw_tieredglass@9",
+              "bartworks:bw_tieredglass@10"
+            ],
+            "10": [
+              "gregtech:gt.blockmachines@42",
+              "gregtech:gt.blockmachines@40",
+              "gregtech:gt.blockmachines@41",
+              "gregtech:gt.blockmachines@43",
+              "gregtech:gt.blockmachines@44",
+              "gregtech:gt.blockmachines@45",
+              "gregtech:gt.blockmachines@46",
+              "gregtech:gt.blockmachines@47",
+              "gregtech:gt.blockmachines@48",
+              "gregtech:gt.blockmachines@49",
+              "gregtech:gt.blockmachines@11300",
+              "gregtech:gt.blockmachines@11301",
+              "gregtech:gt.blockmachines@11302",
+              "gregtech:gt.blockmachines@11303",
+              "gregtech:gt.blockmachines@15109",
+              "gregtech:gt.blockmachines@15119",
+              "gregtech:gt.blockmachines@15129",
+              "gregtech:gt.blockmachines@15100",
+              "gregtech:gt.blockmachines@15110",
+              "gregtech:gt.blockmachines@15120",
+              "gregtech:gt.blockmachines@15101",
+              "gregtech:gt.blockmachines@15111",
+              "gregtech:gt.blockmachines@15121",
+              "gregtech:gt.blockmachines@15102",
+              "gregtech:gt.blockmachines@15112",
+              "gregtech:gt.blockmachines@15122",
+              "gregtech:gt.blockmachines@15103",
+              "gregtech:gt.blockmachines@15113",
+              "gregtech:gt.blockmachines@15123",
+              "gregtech:gt.blockmachines@15104",
+              "gregtech:gt.blockmachines@15114",
+              "gregtech:gt.blockmachines@15124",
+              "gregtech:gt.blockmachines@15105",
+              "gregtech:gt.blockmachines@15115",
+              "gregtech:gt.blockmachines@15125",
+              "gregtech:gt.blockmachines@15106",
+              "gregtech:gt.blockmachines@15116",
+              "gregtech:gt.blockmachines@15126",
+              "gregtech:gt.blockmachines@15107",
+              "gregtech:gt.blockmachines@15117",
+              "gregtech:gt.blockmachines@15127",
+              "gregtech:gt.blockmachines@15108",
+              "gregtech:gt.blockmachines@15118",
+              "gregtech:gt.blockmachines@15128"
+            ],
+            "11": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "12": [
+              "gregtech:gt.blockmachines@71",
+              "gregtech:gt.blockmachines@70",
+              "gregtech:gt.blockmachines@72",
+              "gregtech:gt.blockmachines@73",
+              "gregtech:gt.blockmachines@74",
+              "gregtech:gt.blockmachines@75",
+              "gregtech:gt.blockmachines@76",
+              "gregtech:gt.blockmachines@77",
+              "gregtech:gt.blockmachines@78",
+              "gregtech:gt.blockmachines@79",
+              "gregtech:gt.blockmachines@30022",
+              "gregtech:gt.blockmachines@30023",
+              "gregtech:gt.blockmachines@30024",
+              "gregtech:gt.blockmachines@30025",
+              "gregtech:gt.blockmachines@30026",
+              "gregtech:gt.blockmachines@30027",
+              "gregtech:gt.blockmachines@30028",
+              "gregtech:gt.blockmachines@30029",
+              "gregtech:gt.blockmachines@30030",
+              "gregtech:gt.blockmachines@2751",
+              "gregtech:gt.blockmachines@2752",
+              "gregtech:gt.blockmachines@2753",
+              "gregtech:gt.blockmachines@2754",
+              "gregtech:gt.blockmachines@2755",
+              "gregtech:gt.blockmachines@2756",
+              "gregtech:gt.blockmachines@2757"
+            ],
+            "13": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "14": [
+              "gregtech:gt.blockmachines@81",
+              "gregtech:gt.blockmachines@80",
+              "gregtech:gt.blockmachines@82",
+              "gregtech:gt.blockmachines@83",
+              "gregtech:gt.blockmachines@84",
+              "gregtech:gt.blockmachines@85",
+              "gregtech:gt.blockmachines@86",
+              "gregtech:gt.blockmachines@87",
+              "gregtech:gt.blockmachines@88",
+              "gregtech:gt.blockmachines@89",
+              "gregtech:gt.blockmachines@30032",
+              "gregtech:gt.blockmachines@30033",
+              "gregtech:gt.blockmachines@30034",
+              "gregtech:gt.blockmachines@30035",
+              "gregtech:gt.blockmachines@30036",
+              "gregtech:gt.blockmachines@30037",
+              "gregtech:gt.blockmachines@30038",
+              "gregtech:gt.blockmachines@30039",
+              "gregtech:gt.blockmachines@30040",
+              "gregtech:gt.blockmachines@2743",
+              "gregtech:gt.blockmachines@2744",
+              "gregtech:gt.blockmachines@2745",
+              "gregtech:gt.blockmachines@2746",
+              "gregtech:gt.blockmachines@2747",
+              "gregtech:gt.blockmachines@2748",
+              "gregtech:gt.blockmachines@2749"
+            ],
+            "15": [
+              "gregtech:gt.blockmachines@61",
+              "gregtech:gt.blockmachines@60",
+              "gregtech:gt.blockmachines@62",
+              "gregtech:gt.blockmachines@63",
+              "gregtech:gt.blockmachines@64",
+              "gregtech:gt.blockmachines@65",
+              "gregtech:gt.blockmachines@66",
+              "gregtech:gt.blockmachines@67",
+              "gregtech:gt.blockmachines@68",
+              "gregtech:gt.blockmachines@69",
+              "gregtech:gt.blockmachines@12103",
+              "gregtech:gt.blockmachines@12104",
+              "gregtech:gt.blockmachines@12105",
+              "gregtech:gt.blockmachines@12106",
+              "gregtech:gt.blockmachines@12108",
+              "gregtech:gt.blockmachines@12737"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@1033",
+            "goodgenerator:supercriticalfluidturbinecasing",
+            "miscutils:gtplusplus.blockcasings.5@2",
+            "gregtech:gt.blockmachines@30010",
+            "miscutils:gtplusplus.blockspecialcasings.1",
+            "gregtech:gt.blockmetal4@13",
+            "miscutils:blockframegtpikyonium64b",
             "bartworks:bw_tieredglass@7",
-            "bartworks:bw_tieredglass@8",
             "bartworks:bw_tieredglass@9",
-            "bartworks:bw_tieredglass@10"
-          ]
-        },
-        {
-          "label": "MV能源仓 · 2 A · 1,536 EU",
-          "baselineCount": 1,
-          "items": [
+            "bartworks:bw_tieredglass@10",
             "gregtech:gt.blockmachines@42",
             "gregtech:gt.blockmachines@40",
             "gregtech:gt.blockmachines@41",
@@ -48574,20 +48707,8 @@
             "gregtech:gt.blockmachines@15127",
             "gregtech:gt.blockmachines@15108",
             "gregtech:gt.blockmachines@15118",
-            "gregtech:gt.blockmachines@15128"
-          ]
-        },
-        {
-          "label": "维护仓",
-          "baselineCount": 1,
-          "items": [
-            "gregtech:gt.blockmachines@90"
-          ]
-        },
-        {
-          "label": "输入总线（LV） · 4格 · 64/格",
-          "baselineCount": 1,
-          "items": [
+            "gregtech:gt.blockmachines@15128",
+            "gregtech:gt.blockmachines@90",
             "gregtech:gt.blockmachines@71",
             "gregtech:gt.blockmachines@70",
             "gregtech:gt.blockmachines@72",
@@ -48613,13 +48734,7 @@
             "gregtech:gt.blockmachines@2754",
             "gregtech:gt.blockmachines@2755",
             "gregtech:gt.blockmachines@2756",
-            "gregtech:gt.blockmachines@2757"
-          ]
-        },
-        {
-          "label": "输入仓（LV） · 1×16,000 L",
-          "baselineCount": 1,
-          "items": [
+            "gregtech:gt.blockmachines@2757",
             "gregtech:gt.blockmachines@51",
             "gregtech:gt.blockmachines@50",
             "gregtech:gt.blockmachines@52",
@@ -48646,13 +48761,7 @@
             "gregtech:gt.blockmachines@717",
             "gregtech:gt.blockmachines@718",
             "gregtech:gt.blockmachines@719",
-            "gregtech:gt.blockmachines@12799"
-          ]
-        },
-        {
-          "label": "输出总线（LV） · 4格 · 64/格",
-          "baselineCount": 1,
-          "items": [
+            "gregtech:gt.blockmachines@12799",
             "gregtech:gt.blockmachines@81",
             "gregtech:gt.blockmachines@80",
             "gregtech:gt.blockmachines@82",
@@ -48678,13 +48787,7 @@
             "gregtech:gt.blockmachines@2746",
             "gregtech:gt.blockmachines@2747",
             "gregtech:gt.blockmachines@2748",
-            "gregtech:gt.blockmachines@2749"
-          ]
-        },
-        {
-          "label": "输出仓（LV） · 1×16,000 L",
-          "baselineCount": 1,
-          "items": [
+            "gregtech:gt.blockmachines@2749",
             "gregtech:gt.blockmachines@61",
             "gregtech:gt.blockmachines@60",
             "gregtech:gt.blockmachines@62",
@@ -48701,6 +48804,1355 @@
             "gregtech:gt.blockmachines@12106",
             "gregtech:gt.blockmachines@12108",
             "gregtech:gt.blockmachines@12737"
+          ],
+          "locations": [
+            {
+              "roles": [
+                0,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "xyz": "-1,-8,-2;0,-8,-2;1,-8,-2;2,-8,-2;3,-8,-2;-3,-8,-1;-2,-8,-1;-1,-8,-1;0,-8,-1;1,-8,-1;2,-8,-1;3,-8,-1;4,-8,-1;5,-8,-1;-5,-8,0;-4,-8,0;-3,-8,0;-2,-8,0;-1,-8,0;0,-8,0;1,-8,0;2,-8,0;3,-8,0;4,-8,0;5,-8,0;6,-8,0;7,-8,0;-5,-8,1;-4,-8,1;-3,-8,1;-2,-8,1;-1,-8,1;0,-8,1;1,-8,1;2,-8,1;3,-8,1;4,-8,1;5,-8,1;6,-8,1;7,-8,1;-6,-8,2;-5,-8,2;-4,-8,2;-3,-8,2;-2,-8,2;-1,-8,2;0,-8,2;1,-8,2;2,-8,2;3,-8,2;4,-8,2;5,-8,2;6,-8,2;7,-8,2;8,-8,2;-6,-8,3;-5,-8,3;-4,-8,3;-3,-8,3;-2,-8,3;-1,-8,3;0,-8,3;1,-8,3;2,-8,3;3,-8,3;4,-8,3;5,-8,3;6,-8,3;7,-8,3;8,-8,3;-7,-8,4;-6,-8,4;-5,-8,4;-4,-8,4;-3,-8,4;-2,-8,4;-1,-8,4;0,-8,4;1,-8,4;2,-8,4;3,-8,4;4,-8,4;5,-8,4;6,-8,4;7,-8,4;8,-8,4;9,-8,4;-7,-8,5;-6,-8,5;-5,-8,5;-4,-8,5;-3,-8,5;-2,-8,5;-1,-8,5;0,-8,5;1,-8,5;2,-8,5;3,-8,5;4,-8,5;5,-8,5;6,-8,5;7,-8,5;8,-8,5;9,-8,5;-7,-8,6;-6,-8,6;-5,-8,6;-4,-8,6;-3,-8,6;-2,-8,6;-1,-8,6;0,-8,6;1,-8,6;2,-8,6;3,-8,6;4,-8,6;5,-8,6;6,-8,6;7,-8,6;8,-8,6;9,-8,6;-7,-8,7;-6,-8,7;-5,-8,7;-4,-8,7;-3,-8,7;-2,-8,7;-1,-8,7;0,-8,7;1,-8,7;2,-8,7;3,-8,7;4,-8,7;5,-8,7;6,-8,7;7,-8,7;8,-8,7;9,-8,7;-7,-8,8;-6,-8,8;-5,-8,8;-4,-8,8;-3,-8,8;-2,-8,8;-1,-8,8;0,-8,8;1,-8,8;2,-8,8;3,-8,8;4,-8,8;5,-8,8;6,-8,8;7,-8,8;8,-8,8;9,-8,8;-6,-8,9;-5,-8,9;-4,-8,9;-3,-8,9;-2,-8,9;-1,-8,9;0,-8,9;1,-8,9;2,-8,9;3,-8,9;4,-8,9;5,-8,9;6,-8,9;7,-8,9;8,-8,9;-6,-8,10;-5,-8,10;-4,-8,10;-3,-8,10;-2,-8,10;-1,-8,10;0,-8,10;1,-8,10;2,-8,10;3,-8,10;4,-8,10;5,-8,10;6,-8,10;7,-8,10;8,-8,10;-5,-8,11;-4,-8,11;-3,-8,11;-2,-8,11;-1,-8,11;0,-8,11;1,-8,11;2,-8,11;3,-8,11;4,-8,11;5,-8,11;6,-8,11;7,-8,11;-5,-8,12;-4,-8,12;-3,-8,12;-2,-8,12;-1,-8,12;0,-8,12;1,-8,12;2,-8,12;3,-8,12;4,-8,12;5,-8,12;6,-8,12;7,-8,12;-3,-8,13;-2,-8,13;-1,-8,13;0,-8,13;1,-8,13;2,-8,13;3,-8,13;4,-8,13;5,-8,13;-1,-8,14;0,-8,14;1,-8,14;2,-8,14;3,-8,14;-1,-7,0;3,-7,0;-2,-7,1;4,-7,1;-4,-7,3;6,-7,3;-5,-7,4;7,-7,4;-5,-7,8;7,-7,8;-4,-7,9;6,-7,9;-2,-7,11;4,-7,11;-1,-7,12;3,-7,12;-1,-6,0;3,-6,0;-2,-6,1;4,-6,1;-4,-6,3;6,-6,3;-5,-6,4;7,-6,4;-5,-6,8;7,-6,8;-4,-6,9;6,-6,9;-2,-6,11;4,-6,11;-1,-6,12;3,-6,12;-1,-5,0;3,-5,0;-2,-5,1;4,-5,1;-4,-5,3;6,-5,3;-5,-5,4;7,-5,4;-5,-5,8;7,-5,8;-4,-5,9;6,-5,9;-2,-5,11;4,-5,11;-1,-5,12;3,-5,12;-1,-4,0;0,-4,0;1,-4,0;2,-4,0;3,-4,0;-2,-4,1;4,-4,1;-4,-4,3;6,-4,3;-5,-4,4;7,-4,4;-5,-4,5;7,-4,5;-5,-4,6;7,-4,6;-5,-4,7;7,-4,7;-5,-4,8;7,-4,8;-4,-4,9;6,-4,9;-2,-4,11;4,-4,11;-1,-4,12;0,-4,12;1,-4,12;2,-4,12;3,-4,12;-1,-3,0;3,-3,0;-2,-3,1;4,-3,1;-4,-3,3;6,-3,3;-5,-3,4;7,-3,4;-5,-3,8;7,-3,8;-4,-3,9;6,-3,9;-2,-3,11;4,-3,11;-1,-3,12;3,-3,12;-1,-2,0;3,-2,0;-2,-2,1;4,-2,1;-4,-2,3;6,-2,3;-5,-2,4;7,-2,4;-5,-2,8;7,-2,8;-4,-2,9;6,-2,9;-2,-2,11;4,-2,11;-1,-2,12;3,-2,12;-1,-1,0;3,-1,0;-2,-1,1;4,-1,1;-4,-1,3;6,-1,3;-5,-1,4;7,-1,4;-5,-1,8;7,-1,8;-4,-1,9;6,-1,9;-2,-1,11;4,-1,11;-1,-1,12;3,-1,12;-1,0,0;0,0,0;2,0,0;3,0,0;-2,0,1;4,0,1;-4,0,3;6,0,3;-5,0,4;7,0,4;-5,0,8;7,0,8;-4,0,9;6,0,9;-2,0,11;4,0,11;-1,0,12;3,0,12;-1,1,0;3,1,0;-2,1,1;4,1,1;-4,1,3;6,1,3;-5,1,4;7,1,4;-5,1,8;7,1,8;-4,1,9;6,1,9;-2,1,11;4,1,11;-1,1,12;3,1,12;-1,2,0;3,2,0;-2,2,1;4,2,1;-4,2,3;6,2,3;-5,2,4;7,2,4;-5,2,8;7,2,8;-4,2,9;6,2,9;-2,2,11;4,2,11;-1,2,12;3,2,12;-1,3,0;3,3,0;-2,3,1;4,3,1;-4,3,3;6,3,3;-5,3,4;7,3,4;-5,3,8;7,3,8;-4,3,9;6,3,9;-2,3,11;4,3,11;-1,3,12;3,3,12;-1,4,0;0,4,0;1,4,0;2,4,0;3,4,0;-2,4,1;4,4,1;-4,4,3;6,4,3;-5,4,4;7,4,4;-5,4,5;7,4,5;-5,4,6;7,4,6;-5,4,7;7,4,7;-5,4,8;7,4,8;-4,4,9;6,4,9;-2,4,11;4,4,11;-1,4,12;0,4,12;1,4,12;2,4,12;3,4,12;-1,5,0;3,5,0;-2,5,1;4,5,1;-4,5,3;6,5,3;-5,5,4;7,5,4;-5,5,8;7,5,8;-4,5,9;6,5,9;-2,5,11;4,5,11;-1,5,12;3,5,12;-1,6,0;3,6,0;-2,6,1;4,6,1;-4,6,3;6,6,3;-5,6,4;7,6,4;-5,6,8;7,6,8;-4,6,9;6,6,9;-2,6,11;4,6,11;-1,6,12;3,6,12;-1,7,0;3,7,0;-2,7,1;4,7,1;-4,7,3;6,7,3;-5,7,4;7,7,4;-5,7,8;7,7,8;-4,7,9;6,7,9;-2,7,11;4,7,11;-1,7,12;3,7,12;-1,8,-2;0,8,-2;1,8,-2;2,8,-2;3,8,-2;-3,8,-1;-2,8,-1;-1,8,-1;0,8,-1;1,8,-1;2,8,-1;3,8,-1;4,8,-1;5,8,-1;-5,8,0;-4,8,0;-3,8,0;-2,8,0;-1,8,0;0,8,0;1,8,0;2,8,0;3,8,0;4,8,0;5,8,0;6,8,0;7,8,0;-5,8,1;-4,8,1;-3,8,1;-2,8,1;-1,8,1;0,8,1;1,8,1;2,8,1;3,8,1;4,8,1;5,8,1;6,8,1;7,8,1;-6,8,2;-5,8,2;-4,8,2;-3,8,2;-2,8,2;-1,8,2;0,8,2;1,8,2;2,8,2;3,8,2;4,8,2;5,8,2;6,8,2;7,8,2;8,8,2;-6,8,3;-5,8,3;-4,8,3;-3,8,3;-2,8,3;-1,8,3;0,8,3;1,8,3;2,8,3;3,8,3;4,8,3;5,8,3;6,8,3;7,8,3;8,8,3;-7,8,4;-6,8,4;-5,8,4;-4,8,4;-3,8,4;-2,8,4;-1,8,4;0,8,4;1,8,4;2,8,4;3,8,4;4,8,4;5,8,4;6,8,4;7,8,4;8,8,4;9,8,4;-7,8,5;-6,8,5;-5,8,5;-4,8,5;-3,8,5;-2,8,5;-1,8,5;0,8,5;1,8,5;2,8,5;3,8,5;4,8,5;5,8,5;6,8,5;7,8,5;8,8,5;9,8,5;-7,8,6;-6,8,6;-5,8,6;-4,8,6;-3,8,6;-2,8,6;-1,8,6;0,8,6;1,8,6;2,8,6;3,8,6;4,8,6;5,8,6;6,8,6;7,8,6;8,8,6;9,8,6;-7,8,7;-6,8,7;-5,8,7;-4,8,7;-3,8,7;-2,8,7;-1,8,7;0,8,7;1,8,7;2,8,7;3,8,7;4,8,7;5,8,7;6,8,7;7,8,7;8,8,7;9,8,7;-7,8,8;-6,8,8;-5,8,8;-4,8,8;-3,8,8;-2,8,8;-1,8,8;0,8,8;1,8,8;2,8,8;3,8,8;4,8,8;5,8,8;6,8,8;7,8,8;8,8,8;9,8,8;-6,8,9;-5,8,9;-4,8,9;-3,8,9;-2,8,9;-1,8,9;0,8,9;1,8,9;2,8,9;3,8,9;4,8,9;5,8,9;6,8,9;7,8,9;8,8,9;-6,8,10;-5,8,10;-4,8,10;-3,8,10;-2,8,10;-1,8,10;0,8,10;1,8,10;2,8,10;3,8,10;4,8,10;5,8,10;6,8,10;7,8,10;8,8,10;-5,8,11;-4,8,11;-3,8,11;-2,8,11;-1,8,11;0,8,11;1,8,11;2,8,11;3,8,11;4,8,11;5,8,11;6,8,11;7,8,11;-5,8,12;-4,8,12;-3,8,12;-2,8,12;-1,8,12;0,8,12;1,8,12;2,8,12;3,8,12;4,8,12;5,8,12;6,8,12;7,8,12;-3,8,13;-2,8,13;-1,8,13;0,8,13;1,8,13;2,8,13;3,8,13;4,8,13;5,8,13;-1,8,14;0,8,14;1,8,14;2,8,14;3,8,14"
+            },
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "0,-7,-1;1,-7,-1;2,-7,-1;0,-7,0;1,-7,0;2,-7,0;0,-7,1;1,-7,1;2,-7,1;0,-7,2;1,-7,2;2,-7,2;-6,-7,5;-5,-7,5;-4,-7,5;-3,-7,5;5,-7,5;6,-7,5;7,-7,5;8,-7,5;-6,-7,6;-5,-7,6;-4,-7,6;-3,-7,6;5,-7,6;6,-7,6;7,-7,6;8,-7,6;-6,-7,7;-5,-7,7;-4,-7,7;-3,-7,7;5,-7,7;6,-7,7;7,-7,7;8,-7,7;0,-7,10;1,-7,10;2,-7,10;0,-7,11;1,-7,11;2,-7,11;0,-7,12;1,-7,12;2,-7,12;0,-7,13;1,-7,13;2,-7,13;0,-6,-1;2,-6,-1;0,-6,0;2,-6,0;0,-6,1;2,-6,1;0,-6,2;1,-6,2;2,-6,2;-6,-6,5;-5,-6,5;-4,-6,5;-3,-6,5;5,-6,5;6,-6,5;7,-6,5;8,-6,5;-3,-6,6;5,-6,6;-6,-6,7;-5,-6,7;-4,-6,7;-3,-6,7;5,-6,7;6,-6,7;7,-6,7;8,-6,7;0,-6,10;1,-6,10;2,-6,10;0,-6,11;2,-6,11;0,-6,12;2,-6,12;0,-6,13;2,-6,13;0,-5,-1;1,-5,-1;2,-5,-1;0,-5,0;1,-5,0;2,-5,0;0,-5,1;1,-5,1;2,-5,1;0,-5,2;1,-5,2;2,-5,2;-6,-5,5;-5,-5,5;-4,-5,5;-3,-5,5;5,-5,5;6,-5,5;7,-5,5;8,-5,5;-6,-5,6;-5,-5,6;-4,-5,6;-3,-5,6;5,-5,6;6,-5,6;7,-5,6;8,-5,6;-6,-5,7;-5,-5,7;-4,-5,7;-3,-5,7;5,-5,7;6,-5,7;7,-5,7;8,-5,7;0,-5,10;1,-5,10;2,-5,10;0,-5,11;1,-5,11;2,-5,11;0,-5,12;1,-5,12;2,-5,12;0,-5,13;1,-5,13;2,-5,13;0,5,-1;1,5,-1;2,5,-1;0,5,0;1,5,0;2,5,0;0,5,1;1,5,1;2,5,1;0,5,2;1,5,2;2,5,2;-6,5,5;-5,5,5;-4,5,5;-3,5,5;5,5,5;6,5,5;7,5,5;8,5,5;-6,5,6;-5,5,6;-4,5,6;-3,5,6;5,5,6;6,5,6;7,5,6;8,5,6;-6,5,7;-5,5,7;-4,5,7;-3,5,7;5,5,7;6,5,7;7,5,7;8,5,7;0,5,10;1,5,10;2,5,10;0,5,11;1,5,11;2,5,11;0,5,12;1,5,12;2,5,12;0,5,13;1,5,13;2,5,13;0,6,-1;2,6,-1;0,6,0;2,6,0;0,6,1;2,6,1;0,6,2;1,6,2;2,6,2;-6,6,5;-5,6,5;-4,6,5;-3,6,5;5,6,5;6,6,5;7,6,5;8,6,5;-3,6,6;5,6,6;-6,6,7;-5,6,7;-4,6,7;-3,6,7;5,6,7;6,6,7;7,6,7;8,6,7;0,6,10;1,6,10;2,6,10;0,6,11;2,6,11;0,6,12;2,6,12;0,6,13;2,6,13;0,7,-1;1,7,-1;2,7,-1;0,7,0;1,7,0;2,7,0;0,7,1;1,7,1;2,7,1;0,7,2;1,7,2;2,7,2;-6,7,5;-5,7,5;-4,7,5;-3,7,5;5,7,5;6,7,5;7,7,5;8,7,5;-6,7,6;-5,7,6;-4,7,6;-3,7,6;5,7,6;6,7,6;7,7,6;8,7,6;-6,7,7;-5,7,7;-4,7,7;-3,7,7;5,7,7;6,7,7;7,7,7;8,7,7;0,7,10;1,7,10;2,7,10;0,7,11;1,7,11;2,7,11;0,7,12;1,7,12;2,7,12;0,7,13;1,7,13;2,7,13"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "-3,-7,1;5,-7,1;-4,-7,2;6,-7,2;1,-7,3;0,-7,4;2,-7,4;-1,-7,5;3,-7,5;-2,-7,6;4,-7,6;-1,-7,7;3,-7,7;0,-7,8;2,-7,8;1,-7,9;-4,-7,10;6,-7,10;-3,-7,11;5,-7,11;-3,-6,1;5,-6,1;-4,-6,2;6,-6,2;0,-6,4;2,-6,4;-1,-6,5;3,-6,5;-1,-6,7;3,-6,7;0,-6,8;2,-6,8;-4,-6,10;6,-6,10;-3,-6,11;5,-6,11;-3,-5,1;5,-5,1;-4,-5,2;6,-5,2;-4,-5,10;6,-5,10;-3,-5,11;5,-5,11;-3,-4,1;5,-4,1;-4,-4,2;6,-4,2;-4,-4,10;6,-4,10;-3,-4,11;5,-4,11;-3,-3,1;5,-3,1;-4,-3,2;6,-3,2;-4,-3,10;6,-3,10;-3,-3,11;5,-3,11;-3,-2,1;5,-2,1;-4,-2,2;6,-2,2;-4,-2,10;6,-2,10;-3,-2,11;5,-2,11;-3,-1,1;5,-1,1;-4,-1,2;6,-1,2;-4,-1,10;6,-1,10;-3,-1,11;5,-1,11;-3,0,1;5,0,1;-4,0,2;6,0,2;-4,0,10;6,0,10;-3,0,11;5,0,11;-3,1,1;5,1,1;-4,1,2;6,1,2;-4,1,10;6,1,10;-3,1,11;5,1,11;-3,2,1;5,2,1;-4,2,2;6,2,2;-4,2,10;6,2,10;-3,2,11;5,2,11;-3,3,1;5,3,1;-4,3,2;6,3,2;-4,3,10;6,3,10;-3,3,11;5,3,11;-3,4,1;5,4,1;-4,4,2;6,4,2;-4,4,10;6,4,10;-3,4,11;5,4,11;-3,5,1;5,5,1;-4,5,2;6,5,2;-4,5,10;6,5,10;-3,5,11;5,5,11;-3,6,1;5,6,1;-4,6,2;6,6,2;0,6,4;2,6,4;-1,6,5;3,6,5;-1,6,7;3,6,7;0,6,8;2,6,8;-4,6,10;6,6,10;-3,6,11;5,6,11;-3,7,1;5,7,1;-4,7,2;6,7,2;1,7,3;0,7,4;2,7,4;-1,7,5;3,7,5;-2,7,6;4,7,6;-1,7,7;3,7,7;0,7,8;2,7,8;1,7,9;-4,7,10;6,7,10;-3,7,11;5,7,11"
+            },
+            {
+              "roles": [
+                3
+              ],
+              "xyz": "1,-7,4;0,-7,5;1,-7,5;2,-7,5;-1,-7,6;0,-7,6;1,-7,6;2,-7,6;3,-7,6;0,-7,7;1,-7,7;2,-7,7;1,-7,8;0,-6,5;2,-6,5;1,-6,6;0,-6,7;2,-6,7;0,-5,5;1,-5,5;2,-5,5;0,-5,6;1,-5,6;2,-5,6;0,-5,7;1,-5,7;2,-5,7;0,5,5;1,5,5;2,5,5;0,5,6;1,5,6;2,5,6;0,5,7;1,5,7;2,5,7;0,6,5;2,6,5;1,6,6;0,6,7;2,6,7;1,7,4;0,7,5;1,7,5;2,7,5;-1,7,6;0,7,6;1,7,6;2,7,6;3,7,6;0,7,7;1,7,7;2,7,7;1,7,8"
+            },
+            {
+              "roles": [
+                4
+              ],
+              "xyz": "1,-6,-1;-6,-6,6;8,-6,6;1,-6,13;1,6,-1;-6,6,6;8,6,6;1,6,13"
+            },
+            {
+              "roles": [
+                5
+              ],
+              "xyz": "1,-6,3;1,-6,4;1,-6,5;-2,-6,6;-1,-6,6;0,-6,6;2,-6,6;3,-6,6;4,-6,6;1,-6,7;1,-6,8;1,-6,9;1,6,3;1,6,4;1,6,5;-2,6,6;-1,6,6;0,6,6;2,6,6;3,6,6;4,6,6;1,6,7;1,6,8;1,6,9"
+            },
+            {
+              "roles": [
+                6
+              ],
+              "xyz": "0,-5,3;1,-5,3;2,-5,3;-1,-5,4;0,-5,4;1,-5,4;2,-5,4;3,-5,4;-2,-5,5;-1,-5,5;3,-5,5;4,-5,5;-2,-5,6;-1,-5,6;3,-5,6;4,-5,6;-2,-5,7;-1,-5,7;3,-5,7;4,-5,7;-1,-5,8;0,-5,8;1,-5,8;2,-5,8;3,-5,8;0,-5,9;1,-5,9;2,-5,9;0,5,3;1,5,3;2,5,3;-1,5,4;0,5,4;1,5,4;2,5,4;3,5,4;-2,5,5;-1,5,5;3,5,5;4,5,5;-2,5,6;-1,5,6;3,5,6;4,5,6;-2,5,7;-1,5,7;3,5,7;4,5,7;-1,5,8;0,5,8;1,5,8;2,5,8;3,5,8;0,5,9;1,5,9;2,5,9"
+            },
+            {
+              "roles": [
+                7
+              ],
+              "xyz": "0,-4,3;1,-4,3;2,-4,3;-1,-4,4;3,-4,4;-2,-4,5;4,-4,5;-2,-4,6;4,-4,6;-2,-4,7;4,-4,7;-1,-4,8;3,-4,8;0,-4,9;1,-4,9;2,-4,9;0,-3,3;1,-3,3;2,-3,3;-1,-3,4;3,-3,4;-2,-3,5;4,-3,5;-2,-3,6;4,-3,6;-2,-3,7;4,-3,7;-1,-3,8;3,-3,8;0,-3,9;1,-3,9;2,-3,9;0,-2,3;1,-2,3;2,-2,3;-1,-2,4;3,-2,4;-2,-2,5;4,-2,5;-2,-2,6;4,-2,6;-2,-2,7;4,-2,7;-1,-2,8;3,-2,8;0,-2,9;1,-2,9;2,-2,9;0,-1,3;1,-1,3;2,-1,3;-1,-1,4;3,-1,4;-2,-1,5;4,-1,5;-2,-1,6;4,-1,6;-2,-1,7;4,-1,7;-1,-1,8;3,-1,8;0,-1,9;1,-1,9;2,-1,9;0,0,3;1,0,3;2,0,3;-1,0,4;3,0,4;-2,0,5;4,0,5;-2,0,6;4,0,6;-2,0,7;4,0,7;-1,0,8;3,0,8;0,0,9;1,0,9;2,0,9;0,1,3;1,1,3;2,1,3;-1,1,4;3,1,4;-2,1,5;4,1,5;-2,1,6;4,1,6;-2,1,7;4,1,7;-1,1,8;3,1,8;0,1,9;1,1,9;2,1,9;0,2,3;1,2,3;2,2,3;-1,2,4;3,2,4;-2,2,5;4,2,5;-2,2,6;4,2,6;-2,2,7;4,2,7;-1,2,8;3,2,8;0,2,9;1,2,9;2,2,9;0,3,3;1,3,3;2,3,3;-1,3,4;3,3,4;-2,3,5;4,3,5;-2,3,6;4,3,6;-2,3,7;4,3,7;-1,3,8;3,3,8;0,3,9;1,3,9;2,3,9;0,4,3;1,4,3;2,4,3;-1,4,4;3,4,4;-2,4,5;4,4,5;-2,4,6;4,4,6;-2,4,7;4,4,7;-1,4,8;3,4,8;0,4,9;1,4,9;2,4,9"
+            },
+            {
+              "roles": [
+                8
+              ],
+              "xyz": "1,-4,6;1,-3,6;1,-2,6;1,-1,6;1,0,6;1,1,6;1,2,6;1,3,6;1,4,6"
+            },
+            {
+              "roles": [
+                9
+              ],
+              "xyz": "0,-3,0;1,-3,0;2,-3,0;-5,-3,5;7,-3,5;-5,-3,6;7,-3,6;-5,-3,7;7,-3,7;0,-3,12;1,-3,12;2,-3,12;0,-2,0;1,-2,0;2,-2,0;-5,-2,5;7,-2,5;-5,-2,6;7,-2,6;-5,-2,7;7,-2,7;0,-2,12;1,-2,12;2,-2,12;0,-1,0;1,-1,0;2,-1,0;-5,-1,5;7,-1,5;-5,-1,6;7,-1,6;-5,-1,7;7,-1,7;0,-1,12;1,-1,12;2,-1,12;-5,0,5;7,0,5;-5,0,6;7,0,6;-5,0,7;7,0,7;0,0,12;1,0,12;2,0,12;0,1,0;1,1,0;2,1,0;-5,1,5;7,1,5;-5,1,6;7,1,6;-5,1,7;7,1,7;0,1,12;1,1,12;2,1,12;0,2,0;1,2,0;2,2,0;-5,2,5;7,2,5;-5,2,6;7,2,6;-5,2,7;7,2,7;0,2,12;1,2,12;2,2,12;0,3,0;1,3,0;2,3,0;-5,3,5;7,3,5;-5,3,6;7,3,6;-5,3,7;7,3,7;0,3,12;1,3,12;2,3,12"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            }
+          ]
+        },
+        {
+          "selection": {
+            "structureTier": 2
+          },
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings12@9"
+            ],
+            "1": [
+              "goodgenerator:supercriticalfluidturbinecasing"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings9"
+            ],
+            "3": [
+              "miscutils:gtplusplus.blockcasings.5@2"
+            ],
+            "4": [
+              "gregtech:gt.blockmachines@30010"
+            ],
+            "5": [
+              "miscutils:gtplusplus.blockspecialcasings.1"
+            ],
+            "7": [
+              "gregtech:gt.blockglass1@6"
+            ],
+            "9": [
+              "bartworks:bw_tieredglass",
+              "bartworks:bw_tieredglass@1",
+              "bartworks:bw_tieredglass@2",
+              "bartworks:bw_tieredglass@3",
+              "bartworks:bw_tieredglass@4",
+              "bartworks:bw_tieredglass@5",
+              "bartworks:bw_tieredglass@6",
+              "bartworks:bw_tieredglass@7",
+              "bartworks:bw_tieredglass@8",
+              "bartworks:bw_tieredglass@9",
+              "bartworks:bw_tieredglass@10"
+            ],
+            "10": [
+              "gregtech:gt.blockmachines@42",
+              "gregtech:gt.blockmachines@40",
+              "gregtech:gt.blockmachines@41",
+              "gregtech:gt.blockmachines@43",
+              "gregtech:gt.blockmachines@44",
+              "gregtech:gt.blockmachines@45",
+              "gregtech:gt.blockmachines@46",
+              "gregtech:gt.blockmachines@47",
+              "gregtech:gt.blockmachines@48",
+              "gregtech:gt.blockmachines@49",
+              "gregtech:gt.blockmachines@11300",
+              "gregtech:gt.blockmachines@11301",
+              "gregtech:gt.blockmachines@11302",
+              "gregtech:gt.blockmachines@11303",
+              "gregtech:gt.blockmachines@15109",
+              "gregtech:gt.blockmachines@15119",
+              "gregtech:gt.blockmachines@15129",
+              "gregtech:gt.blockmachines@15100",
+              "gregtech:gt.blockmachines@15110",
+              "gregtech:gt.blockmachines@15120",
+              "gregtech:gt.blockmachines@15101",
+              "gregtech:gt.blockmachines@15111",
+              "gregtech:gt.blockmachines@15121",
+              "gregtech:gt.blockmachines@15102",
+              "gregtech:gt.blockmachines@15112",
+              "gregtech:gt.blockmachines@15122",
+              "gregtech:gt.blockmachines@15103",
+              "gregtech:gt.blockmachines@15113",
+              "gregtech:gt.blockmachines@15123",
+              "gregtech:gt.blockmachines@15104",
+              "gregtech:gt.blockmachines@15114",
+              "gregtech:gt.blockmachines@15124",
+              "gregtech:gt.blockmachines@15105",
+              "gregtech:gt.blockmachines@15115",
+              "gregtech:gt.blockmachines@15125",
+              "gregtech:gt.blockmachines@15106",
+              "gregtech:gt.blockmachines@15116",
+              "gregtech:gt.blockmachines@15126",
+              "gregtech:gt.blockmachines@15107",
+              "gregtech:gt.blockmachines@15117",
+              "gregtech:gt.blockmachines@15127",
+              "gregtech:gt.blockmachines@15108",
+              "gregtech:gt.blockmachines@15118",
+              "gregtech:gt.blockmachines@15128"
+            ],
+            "11": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "12": [
+              "gregtech:gt.blockmachines@71",
+              "gregtech:gt.blockmachines@70",
+              "gregtech:gt.blockmachines@72",
+              "gregtech:gt.blockmachines@73",
+              "gregtech:gt.blockmachines@74",
+              "gregtech:gt.blockmachines@75",
+              "gregtech:gt.blockmachines@76",
+              "gregtech:gt.blockmachines@77",
+              "gregtech:gt.blockmachines@78",
+              "gregtech:gt.blockmachines@79",
+              "gregtech:gt.blockmachines@30022",
+              "gregtech:gt.blockmachines@30023",
+              "gregtech:gt.blockmachines@30024",
+              "gregtech:gt.blockmachines@30025",
+              "gregtech:gt.blockmachines@30026",
+              "gregtech:gt.blockmachines@30027",
+              "gregtech:gt.blockmachines@30028",
+              "gregtech:gt.blockmachines@30029",
+              "gregtech:gt.blockmachines@30030",
+              "gregtech:gt.blockmachines@2751",
+              "gregtech:gt.blockmachines@2752",
+              "gregtech:gt.blockmachines@2753",
+              "gregtech:gt.blockmachines@2754",
+              "gregtech:gt.blockmachines@2755",
+              "gregtech:gt.blockmachines@2756",
+              "gregtech:gt.blockmachines@2757"
+            ],
+            "13": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "14": [
+              "gregtech:gt.blockmachines@81",
+              "gregtech:gt.blockmachines@80",
+              "gregtech:gt.blockmachines@82",
+              "gregtech:gt.blockmachines@83",
+              "gregtech:gt.blockmachines@84",
+              "gregtech:gt.blockmachines@85",
+              "gregtech:gt.blockmachines@86",
+              "gregtech:gt.blockmachines@87",
+              "gregtech:gt.blockmachines@88",
+              "gregtech:gt.blockmachines@89",
+              "gregtech:gt.blockmachines@30032",
+              "gregtech:gt.blockmachines@30033",
+              "gregtech:gt.blockmachines@30034",
+              "gregtech:gt.blockmachines@30035",
+              "gregtech:gt.blockmachines@30036",
+              "gregtech:gt.blockmachines@30037",
+              "gregtech:gt.blockmachines@30038",
+              "gregtech:gt.blockmachines@30039",
+              "gregtech:gt.blockmachines@30040",
+              "gregtech:gt.blockmachines@2743",
+              "gregtech:gt.blockmachines@2744",
+              "gregtech:gt.blockmachines@2745",
+              "gregtech:gt.blockmachines@2746",
+              "gregtech:gt.blockmachines@2747",
+              "gregtech:gt.blockmachines@2748",
+              "gregtech:gt.blockmachines@2749"
+            ],
+            "15": [
+              "gregtech:gt.blockmachines@61",
+              "gregtech:gt.blockmachines@60",
+              "gregtech:gt.blockmachines@62",
+              "gregtech:gt.blockmachines@63",
+              "gregtech:gt.blockmachines@64",
+              "gregtech:gt.blockmachines@65",
+              "gregtech:gt.blockmachines@66",
+              "gregtech:gt.blockmachines@67",
+              "gregtech:gt.blockmachines@68",
+              "gregtech:gt.blockmachines@69",
+              "gregtech:gt.blockmachines@12103",
+              "gregtech:gt.blockmachines@12104",
+              "gregtech:gt.blockmachines@12105",
+              "gregtech:gt.blockmachines@12106",
+              "gregtech:gt.blockmachines@12108",
+              "gregtech:gt.blockmachines@12737"
+            ],
+            "16": [
+              "avaritia:resource_block"
+            ],
+            "17": [
+              "gregtech:gt.blockframes@129"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@1033",
+            "goodgenerator:supercriticalfluidturbinecasing",
+            "miscutils:gtplusplus.blockcasings.5@2",
+            "gregtech:gt.blockmachines@30010",
+            "miscutils:gtplusplus.blockspecialcasings.1",
+            "bartworks:bw_tieredglass@7",
+            "bartworks:bw_tieredglass@9",
+            "bartworks:bw_tieredglass@10",
+            "gregtech:gt.blockmachines@42",
+            "gregtech:gt.blockmachines@40",
+            "gregtech:gt.blockmachines@41",
+            "gregtech:gt.blockmachines@43",
+            "gregtech:gt.blockmachines@44",
+            "gregtech:gt.blockmachines@45",
+            "gregtech:gt.blockmachines@46",
+            "gregtech:gt.blockmachines@47",
+            "gregtech:gt.blockmachines@48",
+            "gregtech:gt.blockmachines@49",
+            "gregtech:gt.blockmachines@11300",
+            "gregtech:gt.blockmachines@11301",
+            "gregtech:gt.blockmachines@11302",
+            "gregtech:gt.blockmachines@11303",
+            "gregtech:gt.blockmachines@15109",
+            "gregtech:gt.blockmachines@15119",
+            "gregtech:gt.blockmachines@15129",
+            "gregtech:gt.blockmachines@15100",
+            "gregtech:gt.blockmachines@15110",
+            "gregtech:gt.blockmachines@15120",
+            "gregtech:gt.blockmachines@15101",
+            "gregtech:gt.blockmachines@15111",
+            "gregtech:gt.blockmachines@15121",
+            "gregtech:gt.blockmachines@15102",
+            "gregtech:gt.blockmachines@15112",
+            "gregtech:gt.blockmachines@15122",
+            "gregtech:gt.blockmachines@15103",
+            "gregtech:gt.blockmachines@15113",
+            "gregtech:gt.blockmachines@15123",
+            "gregtech:gt.blockmachines@15104",
+            "gregtech:gt.blockmachines@15114",
+            "gregtech:gt.blockmachines@15124",
+            "gregtech:gt.blockmachines@15105",
+            "gregtech:gt.blockmachines@15115",
+            "gregtech:gt.blockmachines@15125",
+            "gregtech:gt.blockmachines@15106",
+            "gregtech:gt.blockmachines@15116",
+            "gregtech:gt.blockmachines@15126",
+            "gregtech:gt.blockmachines@15107",
+            "gregtech:gt.blockmachines@15117",
+            "gregtech:gt.blockmachines@15127",
+            "gregtech:gt.blockmachines@15108",
+            "gregtech:gt.blockmachines@15118",
+            "gregtech:gt.blockmachines@15128",
+            "gregtech:gt.blockmachines@90",
+            "gregtech:gt.blockmachines@71",
+            "gregtech:gt.blockmachines@70",
+            "gregtech:gt.blockmachines@72",
+            "gregtech:gt.blockmachines@73",
+            "gregtech:gt.blockmachines@74",
+            "gregtech:gt.blockmachines@75",
+            "gregtech:gt.blockmachines@76",
+            "gregtech:gt.blockmachines@77",
+            "gregtech:gt.blockmachines@78",
+            "gregtech:gt.blockmachines@79",
+            "gregtech:gt.blockmachines@30022",
+            "gregtech:gt.blockmachines@30023",
+            "gregtech:gt.blockmachines@30024",
+            "gregtech:gt.blockmachines@30025",
+            "gregtech:gt.blockmachines@30026",
+            "gregtech:gt.blockmachines@30027",
+            "gregtech:gt.blockmachines@30028",
+            "gregtech:gt.blockmachines@30029",
+            "gregtech:gt.blockmachines@30030",
+            "gregtech:gt.blockmachines@2751",
+            "gregtech:gt.blockmachines@2752",
+            "gregtech:gt.blockmachines@2753",
+            "gregtech:gt.blockmachines@2754",
+            "gregtech:gt.blockmachines@2755",
+            "gregtech:gt.blockmachines@2756",
+            "gregtech:gt.blockmachines@2757",
+            "gregtech:gt.blockmachines@51",
+            "gregtech:gt.blockmachines@50",
+            "gregtech:gt.blockmachines@52",
+            "gregtech:gt.blockmachines@53",
+            "gregtech:gt.blockmachines@54",
+            "gregtech:gt.blockmachines@55",
+            "gregtech:gt.blockmachines@56",
+            "gregtech:gt.blockmachines@57",
+            "gregtech:gt.blockmachines@58",
+            "gregtech:gt.blockmachines@59",
+            "gregtech:gt.blockmachines@12097",
+            "gregtech:gt.blockmachines@12098",
+            "gregtech:gt.blockmachines@12099",
+            "gregtech:gt.blockmachines@12100",
+            "gregtech:gt.blockmachines@12102",
+            "gregtech:gt.blockmachines@200",
+            "gregtech:gt.blockmachines@710",
+            "gregtech:gt.blockmachines@711",
+            "gregtech:gt.blockmachines@712",
+            "gregtech:gt.blockmachines@713",
+            "gregtech:gt.blockmachines@714",
+            "gregtech:gt.blockmachines@715",
+            "gregtech:gt.blockmachines@716",
+            "gregtech:gt.blockmachines@717",
+            "gregtech:gt.blockmachines@718",
+            "gregtech:gt.blockmachines@719",
+            "gregtech:gt.blockmachines@12799",
+            "gregtech:gt.blockmachines@81",
+            "gregtech:gt.blockmachines@80",
+            "gregtech:gt.blockmachines@82",
+            "gregtech:gt.blockmachines@83",
+            "gregtech:gt.blockmachines@84",
+            "gregtech:gt.blockmachines@85",
+            "gregtech:gt.blockmachines@86",
+            "gregtech:gt.blockmachines@87",
+            "gregtech:gt.blockmachines@88",
+            "gregtech:gt.blockmachines@89",
+            "gregtech:gt.blockmachines@30032",
+            "gregtech:gt.blockmachines@30033",
+            "gregtech:gt.blockmachines@30034",
+            "gregtech:gt.blockmachines@30035",
+            "gregtech:gt.blockmachines@30036",
+            "gregtech:gt.blockmachines@30037",
+            "gregtech:gt.blockmachines@30038",
+            "gregtech:gt.blockmachines@30039",
+            "gregtech:gt.blockmachines@30040",
+            "gregtech:gt.blockmachines@2743",
+            "gregtech:gt.blockmachines@2744",
+            "gregtech:gt.blockmachines@2745",
+            "gregtech:gt.blockmachines@2746",
+            "gregtech:gt.blockmachines@2747",
+            "gregtech:gt.blockmachines@2748",
+            "gregtech:gt.blockmachines@2749",
+            "gregtech:gt.blockmachines@61",
+            "gregtech:gt.blockmachines@60",
+            "gregtech:gt.blockmachines@62",
+            "gregtech:gt.blockmachines@63",
+            "gregtech:gt.blockmachines@64",
+            "gregtech:gt.blockmachines@65",
+            "gregtech:gt.blockmachines@66",
+            "gregtech:gt.blockmachines@67",
+            "gregtech:gt.blockmachines@68",
+            "gregtech:gt.blockmachines@69",
+            "gregtech:gt.blockmachines@12103",
+            "gregtech:gt.blockmachines@12104",
+            "gregtech:gt.blockmachines@12105",
+            "gregtech:gt.blockmachines@12106",
+            "gregtech:gt.blockmachines@12108",
+            "gregtech:gt.blockmachines@12737",
+            "avaritia:resource_block",
+            "gregtech:gt.blockframes@129"
+          ],
+          "locations": [
+            {
+              "roles": [
+                0,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "xyz": "-1,-8,-2;0,-8,-2;1,-8,-2;2,-8,-2;3,-8,-2;-3,-8,-1;-2,-8,-1;-1,-8,-1;0,-8,-1;1,-8,-1;2,-8,-1;3,-8,-1;4,-8,-1;5,-8,-1;-5,-8,0;-4,-8,0;-3,-8,0;-2,-8,0;-1,-8,0;0,-8,0;1,-8,0;2,-8,0;3,-8,0;4,-8,0;5,-8,0;6,-8,0;7,-8,0;-5,-8,1;-4,-8,1;-3,-8,1;-2,-8,1;-1,-8,1;0,-8,1;1,-8,1;2,-8,1;3,-8,1;4,-8,1;5,-8,1;6,-8,1;7,-8,1;-6,-8,2;-5,-8,2;-4,-8,2;-3,-8,2;-2,-8,2;-1,-8,2;0,-8,2;1,-8,2;2,-8,2;3,-8,2;4,-8,2;5,-8,2;6,-8,2;7,-8,2;8,-8,2;-6,-8,3;-5,-8,3;-4,-8,3;-3,-8,3;-2,-8,3;-1,-8,3;0,-8,3;1,-8,3;2,-8,3;3,-8,3;4,-8,3;5,-8,3;6,-8,3;7,-8,3;8,-8,3;-7,-8,4;-6,-8,4;-5,-8,4;-4,-8,4;-3,-8,4;-2,-8,4;-1,-8,4;0,-8,4;1,-8,4;2,-8,4;3,-8,4;4,-8,4;5,-8,4;6,-8,4;7,-8,4;8,-8,4;9,-8,4;-7,-8,5;-6,-8,5;-5,-8,5;-4,-8,5;-3,-8,5;-2,-8,5;-1,-8,5;0,-8,5;1,-8,5;2,-8,5;3,-8,5;4,-8,5;5,-8,5;6,-8,5;7,-8,5;8,-8,5;9,-8,5;-7,-8,6;-6,-8,6;-5,-8,6;-4,-8,6;-3,-8,6;-2,-8,6;-1,-8,6;0,-8,6;1,-8,6;2,-8,6;3,-8,6;4,-8,6;5,-8,6;6,-8,6;7,-8,6;8,-8,6;9,-8,6;-7,-8,7;-6,-8,7;-5,-8,7;-4,-8,7;-3,-8,7;-2,-8,7;-1,-8,7;0,-8,7;1,-8,7;2,-8,7;3,-8,7;4,-8,7;5,-8,7;6,-8,7;7,-8,7;8,-8,7;9,-8,7;-7,-8,8;-6,-8,8;-5,-8,8;-4,-8,8;-3,-8,8;-2,-8,8;-1,-8,8;0,-8,8;1,-8,8;2,-8,8;3,-8,8;4,-8,8;5,-8,8;6,-8,8;7,-8,8;8,-8,8;9,-8,8;-6,-8,9;-5,-8,9;-4,-8,9;-3,-8,9;-2,-8,9;-1,-8,9;0,-8,9;1,-8,9;2,-8,9;3,-8,9;4,-8,9;5,-8,9;6,-8,9;7,-8,9;8,-8,9;-6,-8,10;-5,-8,10;-4,-8,10;-3,-8,10;-2,-8,10;-1,-8,10;0,-8,10;1,-8,10;2,-8,10;3,-8,10;4,-8,10;5,-8,10;6,-8,10;7,-8,10;8,-8,10;-5,-8,11;-4,-8,11;-3,-8,11;-2,-8,11;-1,-8,11;0,-8,11;1,-8,11;2,-8,11;3,-8,11;4,-8,11;5,-8,11;6,-8,11;7,-8,11;-5,-8,12;-4,-8,12;-3,-8,12;-2,-8,12;-1,-8,12;0,-8,12;1,-8,12;2,-8,12;3,-8,12;4,-8,12;5,-8,12;6,-8,12;7,-8,12;-3,-8,13;-2,-8,13;-1,-8,13;0,-8,13;1,-8,13;2,-8,13;3,-8,13;4,-8,13;5,-8,13;-1,-8,14;0,-8,14;1,-8,14;2,-8,14;3,-8,14;-1,-7,0;3,-7,0;-2,-7,1;4,-7,1;-4,-7,3;6,-7,3;-5,-7,4;7,-7,4;-5,-7,8;7,-7,8;-4,-7,9;6,-7,9;-2,-7,11;4,-7,11;-1,-7,12;3,-7,12;-1,-6,0;3,-6,0;-2,-6,1;4,-6,1;-4,-6,3;6,-6,3;-5,-6,4;7,-6,4;-5,-6,8;7,-6,8;-4,-6,9;6,-6,9;-2,-6,11;4,-6,11;-1,-6,12;3,-6,12;-1,-5,0;3,-5,0;-2,-5,1;4,-5,1;-4,-5,3;6,-5,3;-5,-5,4;7,-5,4;-5,-5,8;7,-5,8;-4,-5,9;6,-5,9;-2,-5,11;4,-5,11;-1,-5,12;3,-5,12;-1,-4,0;0,-4,0;1,-4,0;2,-4,0;3,-4,0;-2,-4,1;4,-4,1;-4,-4,3;6,-4,3;-5,-4,4;7,-4,4;-5,-4,5;7,-4,5;-5,-4,6;7,-4,6;-5,-4,7;7,-4,7;-5,-4,8;7,-4,8;-4,-4,9;6,-4,9;-2,-4,11;4,-4,11;-1,-4,12;0,-4,12;1,-4,12;2,-4,12;3,-4,12;-1,-3,0;3,-3,0;-2,-3,1;4,-3,1;-4,-3,3;6,-3,3;-5,-3,4;7,-3,4;-5,-3,8;7,-3,8;-4,-3,9;6,-3,9;-2,-3,11;4,-3,11;-1,-3,12;3,-3,12;-1,-2,0;3,-2,0;-2,-2,1;4,-2,1;-4,-2,3;6,-2,3;-5,-2,4;7,-2,4;-5,-2,8;7,-2,8;-4,-2,9;6,-2,9;-2,-2,11;4,-2,11;-1,-2,12;3,-2,12;-1,-1,0;3,-1,0;-2,-1,1;4,-1,1;-4,-1,3;6,-1,3;-5,-1,4;7,-1,4;-5,-1,8;7,-1,8;-4,-1,9;6,-1,9;-2,-1,11;4,-1,11;-1,-1,12;3,-1,12;-1,0,0;0,0,0;2,0,0;3,0,0;-2,0,1;4,0,1;-4,0,3;6,0,3;-5,0,4;7,0,4;-5,0,8;7,0,8;-4,0,9;6,0,9;-2,0,11;4,0,11;-1,0,12;3,0,12;-1,1,0;3,1,0;-2,1,1;4,1,1;-4,1,3;6,1,3;-5,1,4;7,1,4;-5,1,8;7,1,8;-4,1,9;6,1,9;-2,1,11;4,1,11;-1,1,12;3,1,12;-1,2,0;3,2,0;-2,2,1;4,2,1;-4,2,3;6,2,3;-5,2,4;7,2,4;-5,2,8;7,2,8;-4,2,9;6,2,9;-2,2,11;4,2,11;-1,2,12;3,2,12;-1,3,0;3,3,0;-2,3,1;4,3,1;-4,3,3;6,3,3;-5,3,4;7,3,4;-5,3,8;7,3,8;-4,3,9;6,3,9;-2,3,11;4,3,11;-1,3,12;3,3,12;-1,4,0;0,4,0;1,4,0;2,4,0;3,4,0;-2,4,1;4,4,1;-4,4,3;6,4,3;-5,4,4;7,4,4;-5,4,5;7,4,5;-5,4,6;7,4,6;-5,4,7;7,4,7;-5,4,8;7,4,8;-4,4,9;6,4,9;-2,4,11;4,4,11;-1,4,12;0,4,12;1,4,12;2,4,12;3,4,12;-1,5,0;3,5,0;-2,5,1;4,5,1;-4,5,3;6,5,3;-5,5,4;7,5,4;-5,5,8;7,5,8;-4,5,9;6,5,9;-2,5,11;4,5,11;-1,5,12;3,5,12;-1,6,0;3,6,0;-2,6,1;4,6,1;-4,6,3;6,6,3;-5,6,4;7,6,4;-5,6,8;7,6,8;-4,6,9;6,6,9;-2,6,11;4,6,11;-1,6,12;3,6,12;-1,7,0;3,7,0;-2,7,1;4,7,1;-4,7,3;6,7,3;-5,7,4;7,7,4;-5,7,8;7,7,8;-4,7,9;6,7,9;-2,7,11;4,7,11;-1,7,12;3,7,12;-1,8,-2;0,8,-2;1,8,-2;2,8,-2;3,8,-2;-3,8,-1;-2,8,-1;-1,8,-1;0,8,-1;1,8,-1;2,8,-1;3,8,-1;4,8,-1;5,8,-1;-5,8,0;-4,8,0;-3,8,0;-2,8,0;-1,8,0;0,8,0;1,8,0;2,8,0;3,8,0;4,8,0;5,8,0;6,8,0;7,8,0;-5,8,1;-4,8,1;-3,8,1;-2,8,1;-1,8,1;0,8,1;1,8,1;2,8,1;3,8,1;4,8,1;5,8,1;6,8,1;7,8,1;-6,8,2;-5,8,2;-4,8,2;-3,8,2;-2,8,2;-1,8,2;0,8,2;1,8,2;2,8,2;3,8,2;4,8,2;5,8,2;6,8,2;7,8,2;8,8,2;-6,8,3;-5,8,3;-4,8,3;-3,8,3;-2,8,3;-1,8,3;0,8,3;1,8,3;2,8,3;3,8,3;4,8,3;5,8,3;6,8,3;7,8,3;8,8,3;-7,8,4;-6,8,4;-5,8,4;-4,8,4;-3,8,4;-2,8,4;-1,8,4;0,8,4;1,8,4;2,8,4;3,8,4;4,8,4;5,8,4;6,8,4;7,8,4;8,8,4;9,8,4;-7,8,5;-6,8,5;-5,8,5;-4,8,5;-3,8,5;-2,8,5;-1,8,5;0,8,5;1,8,5;2,8,5;3,8,5;4,8,5;5,8,5;6,8,5;7,8,5;8,8,5;9,8,5;-7,8,6;-6,8,6;-5,8,6;-4,8,6;-3,8,6;-2,8,6;-1,8,6;0,8,6;1,8,6;2,8,6;3,8,6;4,8,6;5,8,6;6,8,6;7,8,6;8,8,6;9,8,6;-7,8,7;-6,8,7;-5,8,7;-4,8,7;-3,8,7;-2,8,7;-1,8,7;0,8,7;1,8,7;2,8,7;3,8,7;4,8,7;5,8,7;6,8,7;7,8,7;8,8,7;9,8,7;-7,8,8;-6,8,8;-5,8,8;-4,8,8;-3,8,8;-2,8,8;-1,8,8;0,8,8;1,8,8;2,8,8;3,8,8;4,8,8;5,8,8;6,8,8;7,8,8;8,8,8;9,8,8;-6,8,9;-5,8,9;-4,8,9;-3,8,9;-2,8,9;-1,8,9;0,8,9;1,8,9;2,8,9;3,8,9;4,8,9;5,8,9;6,8,9;7,8,9;8,8,9;-6,8,10;-5,8,10;-4,8,10;-3,8,10;-2,8,10;-1,8,10;0,8,10;1,8,10;2,8,10;3,8,10;4,8,10;5,8,10;6,8,10;7,8,10;8,8,10;-5,8,11;-4,8,11;-3,8,11;-2,8,11;-1,8,11;0,8,11;1,8,11;2,8,11;3,8,11;4,8,11;5,8,11;6,8,11;7,8,11;-5,8,12;-4,8,12;-3,8,12;-2,8,12;-1,8,12;0,8,12;1,8,12;2,8,12;3,8,12;4,8,12;5,8,12;6,8,12;7,8,12;-3,8,13;-2,8,13;-1,8,13;0,8,13;1,8,13;2,8,13;3,8,13;4,8,13;5,8,13;-1,8,14;0,8,14;1,8,14;2,8,14;3,8,14"
+            },
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "0,-7,-1;1,-7,-1;2,-7,-1;0,-7,0;1,-7,0;2,-7,0;0,-7,1;1,-7,1;2,-7,1;0,-7,2;1,-7,2;2,-7,2;-6,-7,5;-5,-7,5;-4,-7,5;-3,-7,5;5,-7,5;6,-7,5;7,-7,5;8,-7,5;-6,-7,6;-5,-7,6;-4,-7,6;-3,-7,6;5,-7,6;6,-7,6;7,-7,6;8,-7,6;-6,-7,7;-5,-7,7;-4,-7,7;-3,-7,7;5,-7,7;6,-7,7;7,-7,7;8,-7,7;0,-7,10;1,-7,10;2,-7,10;0,-7,11;1,-7,11;2,-7,11;0,-7,12;1,-7,12;2,-7,12;0,-7,13;1,-7,13;2,-7,13;0,-6,-1;2,-6,-1;0,-6,0;2,-6,0;0,-6,1;2,-6,1;0,-6,2;1,-6,2;2,-6,2;-6,-6,5;-5,-6,5;-4,-6,5;-3,-6,5;5,-6,5;6,-6,5;7,-6,5;8,-6,5;-3,-6,6;5,-6,6;-6,-6,7;-5,-6,7;-4,-6,7;-3,-6,7;5,-6,7;6,-6,7;7,-6,7;8,-6,7;0,-6,10;1,-6,10;2,-6,10;0,-6,11;2,-6,11;0,-6,12;2,-6,12;0,-6,13;2,-6,13;0,-5,-1;1,-5,-1;2,-5,-1;0,-5,0;1,-5,0;2,-5,0;0,-5,1;1,-5,1;2,-5,1;0,-5,2;1,-5,2;2,-5,2;-6,-5,5;-5,-5,5;-4,-5,5;-3,-5,5;5,-5,5;6,-5,5;7,-5,5;8,-5,5;-6,-5,6;-5,-5,6;-4,-5,6;-3,-5,6;5,-5,6;6,-5,6;7,-5,6;8,-5,6;-6,-5,7;-5,-5,7;-4,-5,7;-3,-5,7;5,-5,7;6,-5,7;7,-5,7;8,-5,7;0,-5,10;1,-5,10;2,-5,10;0,-5,11;1,-5,11;2,-5,11;0,-5,12;1,-5,12;2,-5,12;0,-5,13;1,-5,13;2,-5,13;0,5,-1;1,5,-1;2,5,-1;0,5,0;1,5,0;2,5,0;0,5,1;1,5,1;2,5,1;0,5,2;1,5,2;2,5,2;-6,5,5;-5,5,5;-4,5,5;-3,5,5;5,5,5;6,5,5;7,5,5;8,5,5;-6,5,6;-5,5,6;-4,5,6;-3,5,6;5,5,6;6,5,6;7,5,6;8,5,6;-6,5,7;-5,5,7;-4,5,7;-3,5,7;5,5,7;6,5,7;7,5,7;8,5,7;0,5,10;1,5,10;2,5,10;0,5,11;1,5,11;2,5,11;0,5,12;1,5,12;2,5,12;0,5,13;1,5,13;2,5,13;0,6,-1;2,6,-1;0,6,0;2,6,0;0,6,1;2,6,1;0,6,2;1,6,2;2,6,2;-6,6,5;-5,6,5;-4,6,5;-3,6,5;5,6,5;6,6,5;7,6,5;8,6,5;-3,6,6;5,6,6;-6,6,7;-5,6,7;-4,6,7;-3,6,7;5,6,7;6,6,7;7,6,7;8,6,7;0,6,10;1,6,10;2,6,10;0,6,11;2,6,11;0,6,12;2,6,12;0,6,13;2,6,13;0,7,-1;1,7,-1;2,7,-1;0,7,0;1,7,0;2,7,0;0,7,1;1,7,1;2,7,1;0,7,2;1,7,2;2,7,2;-6,7,5;-5,7,5;-4,7,5;-3,7,5;5,7,5;6,7,5;7,7,5;8,7,5;-6,7,6;-5,7,6;-4,7,6;-3,7,6;5,7,6;6,7,6;7,7,6;8,7,6;-6,7,7;-5,7,7;-4,7,7;-3,7,7;5,7,7;6,7,7;7,7,7;8,7,7;0,7,10;1,7,10;2,7,10;0,7,11;1,7,11;2,7,11;0,7,12;1,7,12;2,7,12;0,7,13;1,7,13;2,7,13"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "-3,-7,1;5,-7,1;-4,-7,2;6,-7,2;1,-7,3;0,-7,4;2,-7,4;-1,-7,5;3,-7,5;-2,-7,6;4,-7,6;-1,-7,7;3,-7,7;0,-7,8;2,-7,8;1,-7,9;-4,-7,10;6,-7,10;-3,-7,11;5,-7,11;-3,-6,1;5,-6,1;-4,-6,2;6,-6,2;0,-6,4;2,-6,4;-1,-6,5;3,-6,5;-1,-6,7;3,-6,7;0,-6,8;2,-6,8;-4,-6,10;6,-6,10;-3,-6,11;5,-6,11;-3,-5,1;5,-5,1;-4,-5,2;6,-5,2;-4,-5,10;6,-5,10;-3,-5,11;5,-5,11;-3,-4,1;5,-4,1;-4,-4,2;6,-4,2;-4,-4,10;6,-4,10;-3,-4,11;5,-4,11;-3,-3,1;5,-3,1;-4,-3,2;6,-3,2;-4,-3,10;6,-3,10;-3,-3,11;5,-3,11;-3,-2,1;5,-2,1;-4,-2,2;6,-2,2;-4,-2,10;6,-2,10;-3,-2,11;5,-2,11;-3,-1,1;5,-1,1;-4,-1,2;6,-1,2;-4,-1,10;6,-1,10;-3,-1,11;5,-1,11;-3,0,1;5,0,1;-4,0,2;6,0,2;-4,0,10;6,0,10;-3,0,11;5,0,11;-3,1,1;5,1,1;-4,1,2;6,1,2;-4,1,10;6,1,10;-3,1,11;5,1,11;-3,2,1;5,2,1;-4,2,2;6,2,2;-4,2,10;6,2,10;-3,2,11;5,2,11;-3,3,1;5,3,1;-4,3,2;6,3,2;-4,3,10;6,3,10;-3,3,11;5,3,11;-3,4,1;5,4,1;-4,4,2;6,4,2;-4,4,10;6,4,10;-3,4,11;5,4,11;-3,5,1;5,5,1;-4,5,2;6,5,2;-4,5,10;6,5,10;-3,5,11;5,5,11;-3,6,1;5,6,1;-4,6,2;6,6,2;0,6,4;2,6,4;-1,6,5;3,6,5;-1,6,7;3,6,7;0,6,8;2,6,8;-4,6,10;6,6,10;-3,6,11;5,6,11;-3,7,1;5,7,1;-4,7,2;6,7,2;1,7,3;0,7,4;2,7,4;-1,7,5;3,7,5;-2,7,6;4,7,6;-1,7,7;3,7,7;0,7,8;2,7,8;1,7,9;-4,7,10;6,7,10;-3,7,11;5,7,11"
+            },
+            {
+              "roles": [
+                3
+              ],
+              "xyz": "1,-7,4;0,-7,5;1,-7,5;2,-7,5;-1,-7,6;0,-7,6;1,-7,6;2,-7,6;3,-7,6;0,-7,7;1,-7,7;2,-7,7;1,-7,8;0,-6,5;2,-6,5;1,-6,6;0,-6,7;2,-6,7;0,-5,5;1,-5,5;2,-5,5;0,-5,6;1,-5,6;2,-5,6;0,-5,7;1,-5,7;2,-5,7;0,5,5;1,5,5;2,5,5;0,5,6;1,5,6;2,5,6;0,5,7;1,5,7;2,5,7;0,6,5;2,6,5;1,6,6;0,6,7;2,6,7;1,7,4;0,7,5;1,7,5;2,7,5;-1,7,6;0,7,6;1,7,6;2,7,6;3,7,6;0,7,7;1,7,7;2,7,7;1,7,8"
+            },
+            {
+              "roles": [
+                4
+              ],
+              "xyz": "1,-6,-1;-6,-6,6;8,-6,6;1,-6,13;1,6,-1;-6,6,6;8,6,6;1,6,13"
+            },
+            {
+              "roles": [
+                5
+              ],
+              "xyz": "1,-6,3;1,-6,4;1,-6,5;-2,-6,6;-1,-6,6;0,-6,6;2,-6,6;3,-6,6;4,-6,6;1,-6,7;1,-6,8;1,-6,9;1,6,3;1,6,4;1,6,5;-2,6,6;-1,6,6;0,6,6;2,6,6;3,6,6;4,6,6;1,6,7;1,6,8;1,6,9"
+            },
+            {
+              "roles": [
+                16
+              ],
+              "xyz": "0,-5,3;1,-5,3;2,-5,3;-1,-5,4;0,-5,4;1,-5,4;2,-5,4;3,-5,4;-2,-5,5;-1,-5,5;3,-5,5;4,-5,5;-2,-5,6;-1,-5,6;3,-5,6;4,-5,6;-2,-5,7;-1,-5,7;3,-5,7;4,-5,7;-1,-5,8;0,-5,8;1,-5,8;2,-5,8;3,-5,8;0,-5,9;1,-5,9;2,-5,9;0,5,3;1,5,3;2,5,3;-1,5,4;0,5,4;1,5,4;2,5,4;3,5,4;-2,5,5;-1,5,5;3,5,5;4,5,5;-2,5,6;-1,5,6;3,5,6;4,5,6;-2,5,7;-1,5,7;3,5,7;4,5,7;-1,5,8;0,5,8;1,5,8;2,5,8;3,5,8;0,5,9;1,5,9;2,5,9"
+            },
+            {
+              "roles": [
+                7
+              ],
+              "xyz": "0,-4,3;1,-4,3;2,-4,3;-1,-4,4;3,-4,4;-2,-4,5;4,-4,5;-2,-4,6;4,-4,6;-2,-4,7;4,-4,7;-1,-4,8;3,-4,8;0,-4,9;1,-4,9;2,-4,9;0,-3,3;1,-3,3;2,-3,3;-1,-3,4;3,-3,4;-2,-3,5;4,-3,5;-2,-3,6;4,-3,6;-2,-3,7;4,-3,7;-1,-3,8;3,-3,8;0,-3,9;1,-3,9;2,-3,9;0,-2,3;1,-2,3;2,-2,3;-1,-2,4;3,-2,4;-2,-2,5;4,-2,5;-2,-2,6;4,-2,6;-2,-2,7;4,-2,7;-1,-2,8;3,-2,8;0,-2,9;1,-2,9;2,-2,9;0,-1,3;1,-1,3;2,-1,3;-1,-1,4;3,-1,4;-2,-1,5;4,-1,5;-2,-1,6;4,-1,6;-2,-1,7;4,-1,7;-1,-1,8;3,-1,8;0,-1,9;1,-1,9;2,-1,9;0,0,3;1,0,3;2,0,3;-1,0,4;3,0,4;-2,0,5;4,0,5;-2,0,6;4,0,6;-2,0,7;4,0,7;-1,0,8;3,0,8;0,0,9;1,0,9;2,0,9;0,1,3;1,1,3;2,1,3;-1,1,4;3,1,4;-2,1,5;4,1,5;-2,1,6;4,1,6;-2,1,7;4,1,7;-1,1,8;3,1,8;0,1,9;1,1,9;2,1,9;0,2,3;1,2,3;2,2,3;-1,2,4;3,2,4;-2,2,5;4,2,5;-2,2,6;4,2,6;-2,2,7;4,2,7;-1,2,8;3,2,8;0,2,9;1,2,9;2,2,9;0,3,3;1,3,3;2,3,3;-1,3,4;3,3,4;-2,3,5;4,3,5;-2,3,6;4,3,6;-2,3,7;4,3,7;-1,3,8;3,3,8;0,3,9;1,3,9;2,3,9;0,4,3;1,4,3;2,4,3;-1,4,4;3,4,4;-2,4,5;4,4,5;-2,4,6;4,4,6;-2,4,7;4,4,7;-1,4,8;3,4,8;0,4,9;1,4,9;2,4,9"
+            },
+            {
+              "roles": [
+                17
+              ],
+              "xyz": "1,-4,6;1,-3,6;1,-2,6;1,-1,6;1,0,6;1,1,6;1,2,6;1,3,6;1,4,6"
+            },
+            {
+              "roles": [
+                9
+              ],
+              "xyz": "0,-3,0;1,-3,0;2,-3,0;-5,-3,5;7,-3,5;-5,-3,6;7,-3,6;-5,-3,7;7,-3,7;0,-3,12;1,-3,12;2,-3,12;0,-2,0;1,-2,0;2,-2,0;-5,-2,5;7,-2,5;-5,-2,6;7,-2,6;-5,-2,7;7,-2,7;0,-2,12;1,-2,12;2,-2,12;0,-1,0;1,-1,0;2,-1,0;-5,-1,5;7,-1,5;-5,-1,6;7,-1,6;-5,-1,7;7,-1,7;0,-1,12;1,-1,12;2,-1,12;-5,0,5;7,0,5;-5,0,6;7,0,6;-5,0,7;7,0,7;0,0,12;1,0,12;2,0,12;0,1,0;1,1,0;2,1,0;-5,1,5;7,1,5;-5,1,6;7,1,6;-5,1,7;7,1,7;0,1,12;1,1,12;2,1,12;0,2,0;1,2,0;2,2,0;-5,2,5;7,2,5;-5,2,6;7,2,6;-5,2,7;7,2,7;0,2,12;1,2,12;2,2,12;0,3,0;1,3,0;2,3,0;-5,3,5;7,3,5;-5,3,6;7,3,6;-5,3,7;7,3,7;0,3,12;1,3,12;2,3,12"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            }
+          ]
+        },
+        {
+          "selection": {
+            "structureTier": 3
+          },
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings12@9"
+            ],
+            "1": [
+              "goodgenerator:supercriticalfluidturbinecasing"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings9"
+            ],
+            "3": [
+              "miscutils:gtplusplus.blockcasings.5@2"
+            ],
+            "4": [
+              "gregtech:gt.blockmachines@30010"
+            ],
+            "5": [
+              "miscutils:gtplusplus.blockspecialcasings.1"
+            ],
+            "7": [
+              "gregtech:gt.blockglass1@6"
+            ],
+            "9": [
+              "bartworks:bw_tieredglass",
+              "bartworks:bw_tieredglass@1",
+              "bartworks:bw_tieredglass@2",
+              "bartworks:bw_tieredglass@3",
+              "bartworks:bw_tieredglass@4",
+              "bartworks:bw_tieredglass@5",
+              "bartworks:bw_tieredglass@6",
+              "bartworks:bw_tieredglass@7",
+              "bartworks:bw_tieredglass@8",
+              "bartworks:bw_tieredglass@9",
+              "bartworks:bw_tieredglass@10"
+            ],
+            "10": [
+              "gregtech:gt.blockmachines@42",
+              "gregtech:gt.blockmachines@40",
+              "gregtech:gt.blockmachines@41",
+              "gregtech:gt.blockmachines@43",
+              "gregtech:gt.blockmachines@44",
+              "gregtech:gt.blockmachines@45",
+              "gregtech:gt.blockmachines@46",
+              "gregtech:gt.blockmachines@47",
+              "gregtech:gt.blockmachines@48",
+              "gregtech:gt.blockmachines@49",
+              "gregtech:gt.blockmachines@11300",
+              "gregtech:gt.blockmachines@11301",
+              "gregtech:gt.blockmachines@11302",
+              "gregtech:gt.blockmachines@11303",
+              "gregtech:gt.blockmachines@15109",
+              "gregtech:gt.blockmachines@15119",
+              "gregtech:gt.blockmachines@15129",
+              "gregtech:gt.blockmachines@15100",
+              "gregtech:gt.blockmachines@15110",
+              "gregtech:gt.blockmachines@15120",
+              "gregtech:gt.blockmachines@15101",
+              "gregtech:gt.blockmachines@15111",
+              "gregtech:gt.blockmachines@15121",
+              "gregtech:gt.blockmachines@15102",
+              "gregtech:gt.blockmachines@15112",
+              "gregtech:gt.blockmachines@15122",
+              "gregtech:gt.blockmachines@15103",
+              "gregtech:gt.blockmachines@15113",
+              "gregtech:gt.blockmachines@15123",
+              "gregtech:gt.blockmachines@15104",
+              "gregtech:gt.blockmachines@15114",
+              "gregtech:gt.blockmachines@15124",
+              "gregtech:gt.blockmachines@15105",
+              "gregtech:gt.blockmachines@15115",
+              "gregtech:gt.blockmachines@15125",
+              "gregtech:gt.blockmachines@15106",
+              "gregtech:gt.blockmachines@15116",
+              "gregtech:gt.blockmachines@15126",
+              "gregtech:gt.blockmachines@15107",
+              "gregtech:gt.blockmachines@15117",
+              "gregtech:gt.blockmachines@15127",
+              "gregtech:gt.blockmachines@15108",
+              "gregtech:gt.blockmachines@15118",
+              "gregtech:gt.blockmachines@15128"
+            ],
+            "11": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "12": [
+              "gregtech:gt.blockmachines@71",
+              "gregtech:gt.blockmachines@70",
+              "gregtech:gt.blockmachines@72",
+              "gregtech:gt.blockmachines@73",
+              "gregtech:gt.blockmachines@74",
+              "gregtech:gt.blockmachines@75",
+              "gregtech:gt.blockmachines@76",
+              "gregtech:gt.blockmachines@77",
+              "gregtech:gt.blockmachines@78",
+              "gregtech:gt.blockmachines@79",
+              "gregtech:gt.blockmachines@30022",
+              "gregtech:gt.blockmachines@30023",
+              "gregtech:gt.blockmachines@30024",
+              "gregtech:gt.blockmachines@30025",
+              "gregtech:gt.blockmachines@30026",
+              "gregtech:gt.blockmachines@30027",
+              "gregtech:gt.blockmachines@30028",
+              "gregtech:gt.blockmachines@30029",
+              "gregtech:gt.blockmachines@30030",
+              "gregtech:gt.blockmachines@2751",
+              "gregtech:gt.blockmachines@2752",
+              "gregtech:gt.blockmachines@2753",
+              "gregtech:gt.blockmachines@2754",
+              "gregtech:gt.blockmachines@2755",
+              "gregtech:gt.blockmachines@2756",
+              "gregtech:gt.blockmachines@2757"
+            ],
+            "13": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "14": [
+              "gregtech:gt.blockmachines@81",
+              "gregtech:gt.blockmachines@80",
+              "gregtech:gt.blockmachines@82",
+              "gregtech:gt.blockmachines@83",
+              "gregtech:gt.blockmachines@84",
+              "gregtech:gt.blockmachines@85",
+              "gregtech:gt.blockmachines@86",
+              "gregtech:gt.blockmachines@87",
+              "gregtech:gt.blockmachines@88",
+              "gregtech:gt.blockmachines@89",
+              "gregtech:gt.blockmachines@30032",
+              "gregtech:gt.blockmachines@30033",
+              "gregtech:gt.blockmachines@30034",
+              "gregtech:gt.blockmachines@30035",
+              "gregtech:gt.blockmachines@30036",
+              "gregtech:gt.blockmachines@30037",
+              "gregtech:gt.blockmachines@30038",
+              "gregtech:gt.blockmachines@30039",
+              "gregtech:gt.blockmachines@30040",
+              "gregtech:gt.blockmachines@2743",
+              "gregtech:gt.blockmachines@2744",
+              "gregtech:gt.blockmachines@2745",
+              "gregtech:gt.blockmachines@2746",
+              "gregtech:gt.blockmachines@2747",
+              "gregtech:gt.blockmachines@2748",
+              "gregtech:gt.blockmachines@2749"
+            ],
+            "15": [
+              "gregtech:gt.blockmachines@61",
+              "gregtech:gt.blockmachines@60",
+              "gregtech:gt.blockmachines@62",
+              "gregtech:gt.blockmachines@63",
+              "gregtech:gt.blockmachines@64",
+              "gregtech:gt.blockmachines@65",
+              "gregtech:gt.blockmachines@66",
+              "gregtech:gt.blockmachines@67",
+              "gregtech:gt.blockmachines@68",
+              "gregtech:gt.blockmachines@69",
+              "gregtech:gt.blockmachines@12103",
+              "gregtech:gt.blockmachines@12104",
+              "gregtech:gt.blockmachines@12105",
+              "gregtech:gt.blockmachines@12106",
+              "gregtech:gt.blockmachines@12108",
+              "gregtech:gt.blockmachines@12737"
+            ],
+            "18": [
+              "avaritia:resource_block@1"
+            ],
+            "19": [
+              "gregtech:gt.blockframes@397"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@1033",
+            "goodgenerator:supercriticalfluidturbinecasing",
+            "miscutils:gtplusplus.blockcasings.5@2",
+            "gregtech:gt.blockmachines@30010",
+            "miscutils:gtplusplus.blockspecialcasings.1",
+            "bartworks:bw_tieredglass@7",
+            "bartworks:bw_tieredglass@9",
+            "bartworks:bw_tieredglass@10",
+            "gregtech:gt.blockmachines@42",
+            "gregtech:gt.blockmachines@40",
+            "gregtech:gt.blockmachines@41",
+            "gregtech:gt.blockmachines@43",
+            "gregtech:gt.blockmachines@44",
+            "gregtech:gt.blockmachines@45",
+            "gregtech:gt.blockmachines@46",
+            "gregtech:gt.blockmachines@47",
+            "gregtech:gt.blockmachines@48",
+            "gregtech:gt.blockmachines@49",
+            "gregtech:gt.blockmachines@11300",
+            "gregtech:gt.blockmachines@11301",
+            "gregtech:gt.blockmachines@11302",
+            "gregtech:gt.blockmachines@11303",
+            "gregtech:gt.blockmachines@15109",
+            "gregtech:gt.blockmachines@15119",
+            "gregtech:gt.blockmachines@15129",
+            "gregtech:gt.blockmachines@15100",
+            "gregtech:gt.blockmachines@15110",
+            "gregtech:gt.blockmachines@15120",
+            "gregtech:gt.blockmachines@15101",
+            "gregtech:gt.blockmachines@15111",
+            "gregtech:gt.blockmachines@15121",
+            "gregtech:gt.blockmachines@15102",
+            "gregtech:gt.blockmachines@15112",
+            "gregtech:gt.blockmachines@15122",
+            "gregtech:gt.blockmachines@15103",
+            "gregtech:gt.blockmachines@15113",
+            "gregtech:gt.blockmachines@15123",
+            "gregtech:gt.blockmachines@15104",
+            "gregtech:gt.blockmachines@15114",
+            "gregtech:gt.blockmachines@15124",
+            "gregtech:gt.blockmachines@15105",
+            "gregtech:gt.blockmachines@15115",
+            "gregtech:gt.blockmachines@15125",
+            "gregtech:gt.blockmachines@15106",
+            "gregtech:gt.blockmachines@15116",
+            "gregtech:gt.blockmachines@15126",
+            "gregtech:gt.blockmachines@15107",
+            "gregtech:gt.blockmachines@15117",
+            "gregtech:gt.blockmachines@15127",
+            "gregtech:gt.blockmachines@15108",
+            "gregtech:gt.blockmachines@15118",
+            "gregtech:gt.blockmachines@15128",
+            "gregtech:gt.blockmachines@90",
+            "gregtech:gt.blockmachines@71",
+            "gregtech:gt.blockmachines@70",
+            "gregtech:gt.blockmachines@72",
+            "gregtech:gt.blockmachines@73",
+            "gregtech:gt.blockmachines@74",
+            "gregtech:gt.blockmachines@75",
+            "gregtech:gt.blockmachines@76",
+            "gregtech:gt.blockmachines@77",
+            "gregtech:gt.blockmachines@78",
+            "gregtech:gt.blockmachines@79",
+            "gregtech:gt.blockmachines@30022",
+            "gregtech:gt.blockmachines@30023",
+            "gregtech:gt.blockmachines@30024",
+            "gregtech:gt.blockmachines@30025",
+            "gregtech:gt.blockmachines@30026",
+            "gregtech:gt.blockmachines@30027",
+            "gregtech:gt.blockmachines@30028",
+            "gregtech:gt.blockmachines@30029",
+            "gregtech:gt.blockmachines@30030",
+            "gregtech:gt.blockmachines@2751",
+            "gregtech:gt.blockmachines@2752",
+            "gregtech:gt.blockmachines@2753",
+            "gregtech:gt.blockmachines@2754",
+            "gregtech:gt.blockmachines@2755",
+            "gregtech:gt.blockmachines@2756",
+            "gregtech:gt.blockmachines@2757",
+            "gregtech:gt.blockmachines@51",
+            "gregtech:gt.blockmachines@50",
+            "gregtech:gt.blockmachines@52",
+            "gregtech:gt.blockmachines@53",
+            "gregtech:gt.blockmachines@54",
+            "gregtech:gt.blockmachines@55",
+            "gregtech:gt.blockmachines@56",
+            "gregtech:gt.blockmachines@57",
+            "gregtech:gt.blockmachines@58",
+            "gregtech:gt.blockmachines@59",
+            "gregtech:gt.blockmachines@12097",
+            "gregtech:gt.blockmachines@12098",
+            "gregtech:gt.blockmachines@12099",
+            "gregtech:gt.blockmachines@12100",
+            "gregtech:gt.blockmachines@12102",
+            "gregtech:gt.blockmachines@200",
+            "gregtech:gt.blockmachines@710",
+            "gregtech:gt.blockmachines@711",
+            "gregtech:gt.blockmachines@712",
+            "gregtech:gt.blockmachines@713",
+            "gregtech:gt.blockmachines@714",
+            "gregtech:gt.blockmachines@715",
+            "gregtech:gt.blockmachines@716",
+            "gregtech:gt.blockmachines@717",
+            "gregtech:gt.blockmachines@718",
+            "gregtech:gt.blockmachines@719",
+            "gregtech:gt.blockmachines@12799",
+            "gregtech:gt.blockmachines@81",
+            "gregtech:gt.blockmachines@80",
+            "gregtech:gt.blockmachines@82",
+            "gregtech:gt.blockmachines@83",
+            "gregtech:gt.blockmachines@84",
+            "gregtech:gt.blockmachines@85",
+            "gregtech:gt.blockmachines@86",
+            "gregtech:gt.blockmachines@87",
+            "gregtech:gt.blockmachines@88",
+            "gregtech:gt.blockmachines@89",
+            "gregtech:gt.blockmachines@30032",
+            "gregtech:gt.blockmachines@30033",
+            "gregtech:gt.blockmachines@30034",
+            "gregtech:gt.blockmachines@30035",
+            "gregtech:gt.blockmachines@30036",
+            "gregtech:gt.blockmachines@30037",
+            "gregtech:gt.blockmachines@30038",
+            "gregtech:gt.blockmachines@30039",
+            "gregtech:gt.blockmachines@30040",
+            "gregtech:gt.blockmachines@2743",
+            "gregtech:gt.blockmachines@2744",
+            "gregtech:gt.blockmachines@2745",
+            "gregtech:gt.blockmachines@2746",
+            "gregtech:gt.blockmachines@2747",
+            "gregtech:gt.blockmachines@2748",
+            "gregtech:gt.blockmachines@2749",
+            "gregtech:gt.blockmachines@61",
+            "gregtech:gt.blockmachines@60",
+            "gregtech:gt.blockmachines@62",
+            "gregtech:gt.blockmachines@63",
+            "gregtech:gt.blockmachines@64",
+            "gregtech:gt.blockmachines@65",
+            "gregtech:gt.blockmachines@66",
+            "gregtech:gt.blockmachines@67",
+            "gregtech:gt.blockmachines@68",
+            "gregtech:gt.blockmachines@69",
+            "gregtech:gt.blockmachines@12103",
+            "gregtech:gt.blockmachines@12104",
+            "gregtech:gt.blockmachines@12105",
+            "gregtech:gt.blockmachines@12106",
+            "gregtech:gt.blockmachines@12108",
+            "gregtech:gt.blockmachines@12737",
+            "avaritia:resource_block@1",
+            "gregtech:gt.blockframes@397"
+          ],
+          "locations": [
+            {
+              "roles": [
+                0,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "xyz": "-1,-8,-2;0,-8,-2;1,-8,-2;2,-8,-2;3,-8,-2;-3,-8,-1;-2,-8,-1;-1,-8,-1;0,-8,-1;1,-8,-1;2,-8,-1;3,-8,-1;4,-8,-1;5,-8,-1;-5,-8,0;-4,-8,0;-3,-8,0;-2,-8,0;-1,-8,0;0,-8,0;1,-8,0;2,-8,0;3,-8,0;4,-8,0;5,-8,0;6,-8,0;7,-8,0;-5,-8,1;-4,-8,1;-3,-8,1;-2,-8,1;-1,-8,1;0,-8,1;1,-8,1;2,-8,1;3,-8,1;4,-8,1;5,-8,1;6,-8,1;7,-8,1;-6,-8,2;-5,-8,2;-4,-8,2;-3,-8,2;-2,-8,2;-1,-8,2;0,-8,2;1,-8,2;2,-8,2;3,-8,2;4,-8,2;5,-8,2;6,-8,2;7,-8,2;8,-8,2;-6,-8,3;-5,-8,3;-4,-8,3;-3,-8,3;-2,-8,3;-1,-8,3;0,-8,3;1,-8,3;2,-8,3;3,-8,3;4,-8,3;5,-8,3;6,-8,3;7,-8,3;8,-8,3;-7,-8,4;-6,-8,4;-5,-8,4;-4,-8,4;-3,-8,4;-2,-8,4;-1,-8,4;0,-8,4;1,-8,4;2,-8,4;3,-8,4;4,-8,4;5,-8,4;6,-8,4;7,-8,4;8,-8,4;9,-8,4;-7,-8,5;-6,-8,5;-5,-8,5;-4,-8,5;-3,-8,5;-2,-8,5;-1,-8,5;0,-8,5;1,-8,5;2,-8,5;3,-8,5;4,-8,5;5,-8,5;6,-8,5;7,-8,5;8,-8,5;9,-8,5;-7,-8,6;-6,-8,6;-5,-8,6;-4,-8,6;-3,-8,6;-2,-8,6;-1,-8,6;0,-8,6;1,-8,6;2,-8,6;3,-8,6;4,-8,6;5,-8,6;6,-8,6;7,-8,6;8,-8,6;9,-8,6;-7,-8,7;-6,-8,7;-5,-8,7;-4,-8,7;-3,-8,7;-2,-8,7;-1,-8,7;0,-8,7;1,-8,7;2,-8,7;3,-8,7;4,-8,7;5,-8,7;6,-8,7;7,-8,7;8,-8,7;9,-8,7;-7,-8,8;-6,-8,8;-5,-8,8;-4,-8,8;-3,-8,8;-2,-8,8;-1,-8,8;0,-8,8;1,-8,8;2,-8,8;3,-8,8;4,-8,8;5,-8,8;6,-8,8;7,-8,8;8,-8,8;9,-8,8;-6,-8,9;-5,-8,9;-4,-8,9;-3,-8,9;-2,-8,9;-1,-8,9;0,-8,9;1,-8,9;2,-8,9;3,-8,9;4,-8,9;5,-8,9;6,-8,9;7,-8,9;8,-8,9;-6,-8,10;-5,-8,10;-4,-8,10;-3,-8,10;-2,-8,10;-1,-8,10;0,-8,10;1,-8,10;2,-8,10;3,-8,10;4,-8,10;5,-8,10;6,-8,10;7,-8,10;8,-8,10;-5,-8,11;-4,-8,11;-3,-8,11;-2,-8,11;-1,-8,11;0,-8,11;1,-8,11;2,-8,11;3,-8,11;4,-8,11;5,-8,11;6,-8,11;7,-8,11;-5,-8,12;-4,-8,12;-3,-8,12;-2,-8,12;-1,-8,12;0,-8,12;1,-8,12;2,-8,12;3,-8,12;4,-8,12;5,-8,12;6,-8,12;7,-8,12;-3,-8,13;-2,-8,13;-1,-8,13;0,-8,13;1,-8,13;2,-8,13;3,-8,13;4,-8,13;5,-8,13;-1,-8,14;0,-8,14;1,-8,14;2,-8,14;3,-8,14;-1,-7,0;3,-7,0;-2,-7,1;4,-7,1;-4,-7,3;6,-7,3;-5,-7,4;7,-7,4;-5,-7,8;7,-7,8;-4,-7,9;6,-7,9;-2,-7,11;4,-7,11;-1,-7,12;3,-7,12;-1,-6,0;3,-6,0;-2,-6,1;4,-6,1;-4,-6,3;6,-6,3;-5,-6,4;7,-6,4;-5,-6,8;7,-6,8;-4,-6,9;6,-6,9;-2,-6,11;4,-6,11;-1,-6,12;3,-6,12;-1,-5,0;3,-5,0;-2,-5,1;4,-5,1;-4,-5,3;6,-5,3;-5,-5,4;7,-5,4;-5,-5,8;7,-5,8;-4,-5,9;6,-5,9;-2,-5,11;4,-5,11;-1,-5,12;3,-5,12;-1,-4,0;0,-4,0;1,-4,0;2,-4,0;3,-4,0;-2,-4,1;4,-4,1;-4,-4,3;6,-4,3;-5,-4,4;7,-4,4;-5,-4,5;7,-4,5;-5,-4,6;7,-4,6;-5,-4,7;7,-4,7;-5,-4,8;7,-4,8;-4,-4,9;6,-4,9;-2,-4,11;4,-4,11;-1,-4,12;0,-4,12;1,-4,12;2,-4,12;3,-4,12;-1,-3,0;3,-3,0;-2,-3,1;4,-3,1;-4,-3,3;6,-3,3;-5,-3,4;7,-3,4;-5,-3,8;7,-3,8;-4,-3,9;6,-3,9;-2,-3,11;4,-3,11;-1,-3,12;3,-3,12;-1,-2,0;3,-2,0;-2,-2,1;4,-2,1;-4,-2,3;6,-2,3;-5,-2,4;7,-2,4;-5,-2,8;7,-2,8;-4,-2,9;6,-2,9;-2,-2,11;4,-2,11;-1,-2,12;3,-2,12;-1,-1,0;3,-1,0;-2,-1,1;4,-1,1;-4,-1,3;6,-1,3;-5,-1,4;7,-1,4;-5,-1,8;7,-1,8;-4,-1,9;6,-1,9;-2,-1,11;4,-1,11;-1,-1,12;3,-1,12;-1,0,0;0,0,0;2,0,0;3,0,0;-2,0,1;4,0,1;-4,0,3;6,0,3;-5,0,4;7,0,4;-5,0,8;7,0,8;-4,0,9;6,0,9;-2,0,11;4,0,11;-1,0,12;3,0,12;-1,1,0;3,1,0;-2,1,1;4,1,1;-4,1,3;6,1,3;-5,1,4;7,1,4;-5,1,8;7,1,8;-4,1,9;6,1,9;-2,1,11;4,1,11;-1,1,12;3,1,12;-1,2,0;3,2,0;-2,2,1;4,2,1;-4,2,3;6,2,3;-5,2,4;7,2,4;-5,2,8;7,2,8;-4,2,9;6,2,9;-2,2,11;4,2,11;-1,2,12;3,2,12;-1,3,0;3,3,0;-2,3,1;4,3,1;-4,3,3;6,3,3;-5,3,4;7,3,4;-5,3,8;7,3,8;-4,3,9;6,3,9;-2,3,11;4,3,11;-1,3,12;3,3,12;-1,4,0;0,4,0;1,4,0;2,4,0;3,4,0;-2,4,1;4,4,1;-4,4,3;6,4,3;-5,4,4;7,4,4;-5,4,5;7,4,5;-5,4,6;7,4,6;-5,4,7;7,4,7;-5,4,8;7,4,8;-4,4,9;6,4,9;-2,4,11;4,4,11;-1,4,12;0,4,12;1,4,12;2,4,12;3,4,12;-1,5,0;3,5,0;-2,5,1;4,5,1;-4,5,3;6,5,3;-5,5,4;7,5,4;-5,5,8;7,5,8;-4,5,9;6,5,9;-2,5,11;4,5,11;-1,5,12;3,5,12;-1,6,0;3,6,0;-2,6,1;4,6,1;-4,6,3;6,6,3;-5,6,4;7,6,4;-5,6,8;7,6,8;-4,6,9;6,6,9;-2,6,11;4,6,11;-1,6,12;3,6,12;-1,7,0;3,7,0;-2,7,1;4,7,1;-4,7,3;6,7,3;-5,7,4;7,7,4;-5,7,8;7,7,8;-4,7,9;6,7,9;-2,7,11;4,7,11;-1,7,12;3,7,12;-1,8,-2;0,8,-2;1,8,-2;2,8,-2;3,8,-2;-3,8,-1;-2,8,-1;-1,8,-1;0,8,-1;1,8,-1;2,8,-1;3,8,-1;4,8,-1;5,8,-1;-5,8,0;-4,8,0;-3,8,0;-2,8,0;-1,8,0;0,8,0;1,8,0;2,8,0;3,8,0;4,8,0;5,8,0;6,8,0;7,8,0;-5,8,1;-4,8,1;-3,8,1;-2,8,1;-1,8,1;0,8,1;1,8,1;2,8,1;3,8,1;4,8,1;5,8,1;6,8,1;7,8,1;-6,8,2;-5,8,2;-4,8,2;-3,8,2;-2,8,2;-1,8,2;0,8,2;1,8,2;2,8,2;3,8,2;4,8,2;5,8,2;6,8,2;7,8,2;8,8,2;-6,8,3;-5,8,3;-4,8,3;-3,8,3;-2,8,3;-1,8,3;0,8,3;1,8,3;2,8,3;3,8,3;4,8,3;5,8,3;6,8,3;7,8,3;8,8,3;-7,8,4;-6,8,4;-5,8,4;-4,8,4;-3,8,4;-2,8,4;-1,8,4;0,8,4;1,8,4;2,8,4;3,8,4;4,8,4;5,8,4;6,8,4;7,8,4;8,8,4;9,8,4;-7,8,5;-6,8,5;-5,8,5;-4,8,5;-3,8,5;-2,8,5;-1,8,5;0,8,5;1,8,5;2,8,5;3,8,5;4,8,5;5,8,5;6,8,5;7,8,5;8,8,5;9,8,5;-7,8,6;-6,8,6;-5,8,6;-4,8,6;-3,8,6;-2,8,6;-1,8,6;0,8,6;1,8,6;2,8,6;3,8,6;4,8,6;5,8,6;6,8,6;7,8,6;8,8,6;9,8,6;-7,8,7;-6,8,7;-5,8,7;-4,8,7;-3,8,7;-2,8,7;-1,8,7;0,8,7;1,8,7;2,8,7;3,8,7;4,8,7;5,8,7;6,8,7;7,8,7;8,8,7;9,8,7;-7,8,8;-6,8,8;-5,8,8;-4,8,8;-3,8,8;-2,8,8;-1,8,8;0,8,8;1,8,8;2,8,8;3,8,8;4,8,8;5,8,8;6,8,8;7,8,8;8,8,8;9,8,8;-6,8,9;-5,8,9;-4,8,9;-3,8,9;-2,8,9;-1,8,9;0,8,9;1,8,9;2,8,9;3,8,9;4,8,9;5,8,9;6,8,9;7,8,9;8,8,9;-6,8,10;-5,8,10;-4,8,10;-3,8,10;-2,8,10;-1,8,10;0,8,10;1,8,10;2,8,10;3,8,10;4,8,10;5,8,10;6,8,10;7,8,10;8,8,10;-5,8,11;-4,8,11;-3,8,11;-2,8,11;-1,8,11;0,8,11;1,8,11;2,8,11;3,8,11;4,8,11;5,8,11;6,8,11;7,8,11;-5,8,12;-4,8,12;-3,8,12;-2,8,12;-1,8,12;0,8,12;1,8,12;2,8,12;3,8,12;4,8,12;5,8,12;6,8,12;7,8,12;-3,8,13;-2,8,13;-1,8,13;0,8,13;1,8,13;2,8,13;3,8,13;4,8,13;5,8,13;-1,8,14;0,8,14;1,8,14;2,8,14;3,8,14"
+            },
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "0,-7,-1;1,-7,-1;2,-7,-1;0,-7,0;1,-7,0;2,-7,0;0,-7,1;1,-7,1;2,-7,1;0,-7,2;1,-7,2;2,-7,2;-6,-7,5;-5,-7,5;-4,-7,5;-3,-7,5;5,-7,5;6,-7,5;7,-7,5;8,-7,5;-6,-7,6;-5,-7,6;-4,-7,6;-3,-7,6;5,-7,6;6,-7,6;7,-7,6;8,-7,6;-6,-7,7;-5,-7,7;-4,-7,7;-3,-7,7;5,-7,7;6,-7,7;7,-7,7;8,-7,7;0,-7,10;1,-7,10;2,-7,10;0,-7,11;1,-7,11;2,-7,11;0,-7,12;1,-7,12;2,-7,12;0,-7,13;1,-7,13;2,-7,13;0,-6,-1;2,-6,-1;0,-6,0;2,-6,0;0,-6,1;2,-6,1;0,-6,2;1,-6,2;2,-6,2;-6,-6,5;-5,-6,5;-4,-6,5;-3,-6,5;5,-6,5;6,-6,5;7,-6,5;8,-6,5;-3,-6,6;5,-6,6;-6,-6,7;-5,-6,7;-4,-6,7;-3,-6,7;5,-6,7;6,-6,7;7,-6,7;8,-6,7;0,-6,10;1,-6,10;2,-6,10;0,-6,11;2,-6,11;0,-6,12;2,-6,12;0,-6,13;2,-6,13;0,-5,-1;1,-5,-1;2,-5,-1;0,-5,0;1,-5,0;2,-5,0;0,-5,1;1,-5,1;2,-5,1;0,-5,2;1,-5,2;2,-5,2;-6,-5,5;-5,-5,5;-4,-5,5;-3,-5,5;5,-5,5;6,-5,5;7,-5,5;8,-5,5;-6,-5,6;-5,-5,6;-4,-5,6;-3,-5,6;5,-5,6;6,-5,6;7,-5,6;8,-5,6;-6,-5,7;-5,-5,7;-4,-5,7;-3,-5,7;5,-5,7;6,-5,7;7,-5,7;8,-5,7;0,-5,10;1,-5,10;2,-5,10;0,-5,11;1,-5,11;2,-5,11;0,-5,12;1,-5,12;2,-5,12;0,-5,13;1,-5,13;2,-5,13;0,5,-1;1,5,-1;2,5,-1;0,5,0;1,5,0;2,5,0;0,5,1;1,5,1;2,5,1;0,5,2;1,5,2;2,5,2;-6,5,5;-5,5,5;-4,5,5;-3,5,5;5,5,5;6,5,5;7,5,5;8,5,5;-6,5,6;-5,5,6;-4,5,6;-3,5,6;5,5,6;6,5,6;7,5,6;8,5,6;-6,5,7;-5,5,7;-4,5,7;-3,5,7;5,5,7;6,5,7;7,5,7;8,5,7;0,5,10;1,5,10;2,5,10;0,5,11;1,5,11;2,5,11;0,5,12;1,5,12;2,5,12;0,5,13;1,5,13;2,5,13;0,6,-1;2,6,-1;0,6,0;2,6,0;0,6,1;2,6,1;0,6,2;1,6,2;2,6,2;-6,6,5;-5,6,5;-4,6,5;-3,6,5;5,6,5;6,6,5;7,6,5;8,6,5;-3,6,6;5,6,6;-6,6,7;-5,6,7;-4,6,7;-3,6,7;5,6,7;6,6,7;7,6,7;8,6,7;0,6,10;1,6,10;2,6,10;0,6,11;2,6,11;0,6,12;2,6,12;0,6,13;2,6,13;0,7,-1;1,7,-1;2,7,-1;0,7,0;1,7,0;2,7,0;0,7,1;1,7,1;2,7,1;0,7,2;1,7,2;2,7,2;-6,7,5;-5,7,5;-4,7,5;-3,7,5;5,7,5;6,7,5;7,7,5;8,7,5;-6,7,6;-5,7,6;-4,7,6;-3,7,6;5,7,6;6,7,6;7,7,6;8,7,6;-6,7,7;-5,7,7;-4,7,7;-3,7,7;5,7,7;6,7,7;7,7,7;8,7,7;0,7,10;1,7,10;2,7,10;0,7,11;1,7,11;2,7,11;0,7,12;1,7,12;2,7,12;0,7,13;1,7,13;2,7,13"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "-3,-7,1;5,-7,1;-4,-7,2;6,-7,2;1,-7,3;0,-7,4;2,-7,4;-1,-7,5;3,-7,5;-2,-7,6;4,-7,6;-1,-7,7;3,-7,7;0,-7,8;2,-7,8;1,-7,9;-4,-7,10;6,-7,10;-3,-7,11;5,-7,11;-3,-6,1;5,-6,1;-4,-6,2;6,-6,2;0,-6,4;2,-6,4;-1,-6,5;3,-6,5;-1,-6,7;3,-6,7;0,-6,8;2,-6,8;-4,-6,10;6,-6,10;-3,-6,11;5,-6,11;-3,-5,1;5,-5,1;-4,-5,2;6,-5,2;-4,-5,10;6,-5,10;-3,-5,11;5,-5,11;-3,-4,1;5,-4,1;-4,-4,2;6,-4,2;-4,-4,10;6,-4,10;-3,-4,11;5,-4,11;-3,-3,1;5,-3,1;-4,-3,2;6,-3,2;-4,-3,10;6,-3,10;-3,-3,11;5,-3,11;-3,-2,1;5,-2,1;-4,-2,2;6,-2,2;-4,-2,10;6,-2,10;-3,-2,11;5,-2,11;-3,-1,1;5,-1,1;-4,-1,2;6,-1,2;-4,-1,10;6,-1,10;-3,-1,11;5,-1,11;-3,0,1;5,0,1;-4,0,2;6,0,2;-4,0,10;6,0,10;-3,0,11;5,0,11;-3,1,1;5,1,1;-4,1,2;6,1,2;-4,1,10;6,1,10;-3,1,11;5,1,11;-3,2,1;5,2,1;-4,2,2;6,2,2;-4,2,10;6,2,10;-3,2,11;5,2,11;-3,3,1;5,3,1;-4,3,2;6,3,2;-4,3,10;6,3,10;-3,3,11;5,3,11;-3,4,1;5,4,1;-4,4,2;6,4,2;-4,4,10;6,4,10;-3,4,11;5,4,11;-3,5,1;5,5,1;-4,5,2;6,5,2;-4,5,10;6,5,10;-3,5,11;5,5,11;-3,6,1;5,6,1;-4,6,2;6,6,2;0,6,4;2,6,4;-1,6,5;3,6,5;-1,6,7;3,6,7;0,6,8;2,6,8;-4,6,10;6,6,10;-3,6,11;5,6,11;-3,7,1;5,7,1;-4,7,2;6,7,2;1,7,3;0,7,4;2,7,4;-1,7,5;3,7,5;-2,7,6;4,7,6;-1,7,7;3,7,7;0,7,8;2,7,8;1,7,9;-4,7,10;6,7,10;-3,7,11;5,7,11"
+            },
+            {
+              "roles": [
+                3
+              ],
+              "xyz": "1,-7,4;0,-7,5;1,-7,5;2,-7,5;-1,-7,6;0,-7,6;1,-7,6;2,-7,6;3,-7,6;0,-7,7;1,-7,7;2,-7,7;1,-7,8;0,-6,5;2,-6,5;1,-6,6;0,-6,7;2,-6,7;0,-5,5;1,-5,5;2,-5,5;0,-5,6;1,-5,6;2,-5,6;0,-5,7;1,-5,7;2,-5,7;0,5,5;1,5,5;2,5,5;0,5,6;1,5,6;2,5,6;0,5,7;1,5,7;2,5,7;0,6,5;2,6,5;1,6,6;0,6,7;2,6,7;1,7,4;0,7,5;1,7,5;2,7,5;-1,7,6;0,7,6;1,7,6;2,7,6;3,7,6;0,7,7;1,7,7;2,7,7;1,7,8"
+            },
+            {
+              "roles": [
+                4
+              ],
+              "xyz": "1,-6,-1;-6,-6,6;8,-6,6;1,-6,13;1,6,-1;-6,6,6;8,6,6;1,6,13"
+            },
+            {
+              "roles": [
+                5
+              ],
+              "xyz": "1,-6,3;1,-6,4;1,-6,5;-2,-6,6;-1,-6,6;0,-6,6;2,-6,6;3,-6,6;4,-6,6;1,-6,7;1,-6,8;1,-6,9;1,6,3;1,6,4;1,6,5;-2,6,6;-1,6,6;0,6,6;2,6,6;3,6,6;4,6,6;1,6,7;1,6,8;1,6,9"
+            },
+            {
+              "roles": [
+                18
+              ],
+              "xyz": "0,-5,3;1,-5,3;2,-5,3;-1,-5,4;0,-5,4;1,-5,4;2,-5,4;3,-5,4;-2,-5,5;-1,-5,5;3,-5,5;4,-5,5;-2,-5,6;-1,-5,6;3,-5,6;4,-5,6;-2,-5,7;-1,-5,7;3,-5,7;4,-5,7;-1,-5,8;0,-5,8;1,-5,8;2,-5,8;3,-5,8;0,-5,9;1,-5,9;2,-5,9;0,5,3;1,5,3;2,5,3;-1,5,4;0,5,4;1,5,4;2,5,4;3,5,4;-2,5,5;-1,5,5;3,5,5;4,5,5;-2,5,6;-1,5,6;3,5,6;4,5,6;-2,5,7;-1,5,7;3,5,7;4,5,7;-1,5,8;0,5,8;1,5,8;2,5,8;3,5,8;0,5,9;1,5,9;2,5,9"
+            },
+            {
+              "roles": [
+                7
+              ],
+              "xyz": "0,-4,3;1,-4,3;2,-4,3;-1,-4,4;3,-4,4;-2,-4,5;4,-4,5;-2,-4,6;4,-4,6;-2,-4,7;4,-4,7;-1,-4,8;3,-4,8;0,-4,9;1,-4,9;2,-4,9;0,-3,3;1,-3,3;2,-3,3;-1,-3,4;3,-3,4;-2,-3,5;4,-3,5;-2,-3,6;4,-3,6;-2,-3,7;4,-3,7;-1,-3,8;3,-3,8;0,-3,9;1,-3,9;2,-3,9;0,-2,3;1,-2,3;2,-2,3;-1,-2,4;3,-2,4;-2,-2,5;4,-2,5;-2,-2,6;4,-2,6;-2,-2,7;4,-2,7;-1,-2,8;3,-2,8;0,-2,9;1,-2,9;2,-2,9;0,-1,3;1,-1,3;2,-1,3;-1,-1,4;3,-1,4;-2,-1,5;4,-1,5;-2,-1,6;4,-1,6;-2,-1,7;4,-1,7;-1,-1,8;3,-1,8;0,-1,9;1,-1,9;2,-1,9;0,0,3;1,0,3;2,0,3;-1,0,4;3,0,4;-2,0,5;4,0,5;-2,0,6;4,0,6;-2,0,7;4,0,7;-1,0,8;3,0,8;0,0,9;1,0,9;2,0,9;0,1,3;1,1,3;2,1,3;-1,1,4;3,1,4;-2,1,5;4,1,5;-2,1,6;4,1,6;-2,1,7;4,1,7;-1,1,8;3,1,8;0,1,9;1,1,9;2,1,9;0,2,3;1,2,3;2,2,3;-1,2,4;3,2,4;-2,2,5;4,2,5;-2,2,6;4,2,6;-2,2,7;4,2,7;-1,2,8;3,2,8;0,2,9;1,2,9;2,2,9;0,3,3;1,3,3;2,3,3;-1,3,4;3,3,4;-2,3,5;4,3,5;-2,3,6;4,3,6;-2,3,7;4,3,7;-1,3,8;3,3,8;0,3,9;1,3,9;2,3,9;0,4,3;1,4,3;2,4,3;-1,4,4;3,4,4;-2,4,5;4,4,5;-2,4,6;4,4,6;-2,4,7;4,4,7;-1,4,8;3,4,8;0,4,9;1,4,9;2,4,9"
+            },
+            {
+              "roles": [
+                19
+              ],
+              "xyz": "1,-4,6;1,-3,6;1,-2,6;1,-1,6;1,0,6;1,1,6;1,2,6;1,3,6;1,4,6"
+            },
+            {
+              "roles": [
+                9
+              ],
+              "xyz": "0,-3,0;1,-3,0;2,-3,0;-5,-3,5;7,-3,5;-5,-3,6;7,-3,6;-5,-3,7;7,-3,7;0,-3,12;1,-3,12;2,-3,12;0,-2,0;1,-2,0;2,-2,0;-5,-2,5;7,-2,5;-5,-2,6;7,-2,6;-5,-2,7;7,-2,7;0,-2,12;1,-2,12;2,-2,12;0,-1,0;1,-1,0;2,-1,0;-5,-1,5;7,-1,5;-5,-1,6;7,-1,6;-5,-1,7;7,-1,7;0,-1,12;1,-1,12;2,-1,12;-5,0,5;7,0,5;-5,0,6;7,0,6;-5,0,7;7,0,7;0,0,12;1,0,12;2,0,12;0,1,0;1,1,0;2,1,0;-5,1,5;7,1,5;-5,1,6;7,1,6;-5,1,7;7,1,7;0,1,12;1,1,12;2,1,12;0,2,0;1,2,0;2,2,0;-5,2,5;7,2,5;-5,2,6;7,2,6;-5,2,7;7,2,7;0,2,12;1,2,12;2,2,12;0,3,0;1,3,0;2,3,0;-5,3,5;7,3,5;-5,3,6;7,3,6;-5,3,7;7,3,7;0,3,12;1,3,12;2,3,12"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            }
+          ]
+        },
+        {
+          "selection": {
+            "structureTier": 4
+          },
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings12@9"
+            ],
+            "1": [
+              "goodgenerator:supercriticalfluidturbinecasing"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings9"
+            ],
+            "3": [
+              "miscutils:gtplusplus.blockcasings.5@2"
+            ],
+            "4": [
+              "gregtech:gt.blockmachines@30010"
+            ],
+            "5": [
+              "miscutils:gtplusplus.blockspecialcasings.1"
+            ],
+            "7": [
+              "gregtech:gt.blockglass1@6"
+            ],
+            "9": [
+              "bartworks:bw_tieredglass",
+              "bartworks:bw_tieredglass@1",
+              "bartworks:bw_tieredglass@2",
+              "bartworks:bw_tieredglass@3",
+              "bartworks:bw_tieredglass@4",
+              "bartworks:bw_tieredglass@5",
+              "bartworks:bw_tieredglass@6",
+              "bartworks:bw_tieredglass@7",
+              "bartworks:bw_tieredglass@8",
+              "bartworks:bw_tieredglass@9",
+              "bartworks:bw_tieredglass@10"
+            ],
+            "10": [
+              "gregtech:gt.blockmachines@42",
+              "gregtech:gt.blockmachines@40",
+              "gregtech:gt.blockmachines@41",
+              "gregtech:gt.blockmachines@43",
+              "gregtech:gt.blockmachines@44",
+              "gregtech:gt.blockmachines@45",
+              "gregtech:gt.blockmachines@46",
+              "gregtech:gt.blockmachines@47",
+              "gregtech:gt.blockmachines@48",
+              "gregtech:gt.blockmachines@49",
+              "gregtech:gt.blockmachines@11300",
+              "gregtech:gt.blockmachines@11301",
+              "gregtech:gt.blockmachines@11302",
+              "gregtech:gt.blockmachines@11303",
+              "gregtech:gt.blockmachines@15109",
+              "gregtech:gt.blockmachines@15119",
+              "gregtech:gt.blockmachines@15129",
+              "gregtech:gt.blockmachines@15100",
+              "gregtech:gt.blockmachines@15110",
+              "gregtech:gt.blockmachines@15120",
+              "gregtech:gt.blockmachines@15101",
+              "gregtech:gt.blockmachines@15111",
+              "gregtech:gt.blockmachines@15121",
+              "gregtech:gt.blockmachines@15102",
+              "gregtech:gt.blockmachines@15112",
+              "gregtech:gt.blockmachines@15122",
+              "gregtech:gt.blockmachines@15103",
+              "gregtech:gt.blockmachines@15113",
+              "gregtech:gt.blockmachines@15123",
+              "gregtech:gt.blockmachines@15104",
+              "gregtech:gt.blockmachines@15114",
+              "gregtech:gt.blockmachines@15124",
+              "gregtech:gt.blockmachines@15105",
+              "gregtech:gt.blockmachines@15115",
+              "gregtech:gt.blockmachines@15125",
+              "gregtech:gt.blockmachines@15106",
+              "gregtech:gt.blockmachines@15116",
+              "gregtech:gt.blockmachines@15126",
+              "gregtech:gt.blockmachines@15107",
+              "gregtech:gt.blockmachines@15117",
+              "gregtech:gt.blockmachines@15127",
+              "gregtech:gt.blockmachines@15108",
+              "gregtech:gt.blockmachines@15118",
+              "gregtech:gt.blockmachines@15128"
+            ],
+            "11": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "12": [
+              "gregtech:gt.blockmachines@71",
+              "gregtech:gt.blockmachines@70",
+              "gregtech:gt.blockmachines@72",
+              "gregtech:gt.blockmachines@73",
+              "gregtech:gt.blockmachines@74",
+              "gregtech:gt.blockmachines@75",
+              "gregtech:gt.blockmachines@76",
+              "gregtech:gt.blockmachines@77",
+              "gregtech:gt.blockmachines@78",
+              "gregtech:gt.blockmachines@79",
+              "gregtech:gt.blockmachines@30022",
+              "gregtech:gt.blockmachines@30023",
+              "gregtech:gt.blockmachines@30024",
+              "gregtech:gt.blockmachines@30025",
+              "gregtech:gt.blockmachines@30026",
+              "gregtech:gt.blockmachines@30027",
+              "gregtech:gt.blockmachines@30028",
+              "gregtech:gt.blockmachines@30029",
+              "gregtech:gt.blockmachines@30030",
+              "gregtech:gt.blockmachines@2751",
+              "gregtech:gt.blockmachines@2752",
+              "gregtech:gt.blockmachines@2753",
+              "gregtech:gt.blockmachines@2754",
+              "gregtech:gt.blockmachines@2755",
+              "gregtech:gt.blockmachines@2756",
+              "gregtech:gt.blockmachines@2757"
+            ],
+            "13": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "14": [
+              "gregtech:gt.blockmachines@81",
+              "gregtech:gt.blockmachines@80",
+              "gregtech:gt.blockmachines@82",
+              "gregtech:gt.blockmachines@83",
+              "gregtech:gt.blockmachines@84",
+              "gregtech:gt.blockmachines@85",
+              "gregtech:gt.blockmachines@86",
+              "gregtech:gt.blockmachines@87",
+              "gregtech:gt.blockmachines@88",
+              "gregtech:gt.blockmachines@89",
+              "gregtech:gt.blockmachines@30032",
+              "gregtech:gt.blockmachines@30033",
+              "gregtech:gt.blockmachines@30034",
+              "gregtech:gt.blockmachines@30035",
+              "gregtech:gt.blockmachines@30036",
+              "gregtech:gt.blockmachines@30037",
+              "gregtech:gt.blockmachines@30038",
+              "gregtech:gt.blockmachines@30039",
+              "gregtech:gt.blockmachines@30040",
+              "gregtech:gt.blockmachines@2743",
+              "gregtech:gt.blockmachines@2744",
+              "gregtech:gt.blockmachines@2745",
+              "gregtech:gt.blockmachines@2746",
+              "gregtech:gt.blockmachines@2747",
+              "gregtech:gt.blockmachines@2748",
+              "gregtech:gt.blockmachines@2749"
+            ],
+            "15": [
+              "gregtech:gt.blockmachines@61",
+              "gregtech:gt.blockmachines@60",
+              "gregtech:gt.blockmachines@62",
+              "gregtech:gt.blockmachines@63",
+              "gregtech:gt.blockmachines@64",
+              "gregtech:gt.blockmachines@65",
+              "gregtech:gt.blockmachines@66",
+              "gregtech:gt.blockmachines@67",
+              "gregtech:gt.blockmachines@68",
+              "gregtech:gt.blockmachines@69",
+              "gregtech:gt.blockmachines@12103",
+              "gregtech:gt.blockmachines@12104",
+              "gregtech:gt.blockmachines@12105",
+              "gregtech:gt.blockmachines@12106",
+              "gregtech:gt.blockmachines@12108",
+              "gregtech:gt.blockmachines@12737"
+            ],
+            "20": [
+              "gregtech:gt.blockmetal9@6"
+            ],
+            "21": [
+              "gregtech:gt.blockframes@588"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@1033",
+            "goodgenerator:supercriticalfluidturbinecasing",
+            "miscutils:gtplusplus.blockcasings.5@2",
+            "gregtech:gt.blockmachines@30010",
+            "miscutils:gtplusplus.blockspecialcasings.1",
+            "bartworks:bw_tieredglass@7",
+            "bartworks:bw_tieredglass@9",
+            "bartworks:bw_tieredglass@10",
+            "gregtech:gt.blockmachines@42",
+            "gregtech:gt.blockmachines@40",
+            "gregtech:gt.blockmachines@41",
+            "gregtech:gt.blockmachines@43",
+            "gregtech:gt.blockmachines@44",
+            "gregtech:gt.blockmachines@45",
+            "gregtech:gt.blockmachines@46",
+            "gregtech:gt.blockmachines@47",
+            "gregtech:gt.blockmachines@48",
+            "gregtech:gt.blockmachines@49",
+            "gregtech:gt.blockmachines@11300",
+            "gregtech:gt.blockmachines@11301",
+            "gregtech:gt.blockmachines@11302",
+            "gregtech:gt.blockmachines@11303",
+            "gregtech:gt.blockmachines@15109",
+            "gregtech:gt.blockmachines@15119",
+            "gregtech:gt.blockmachines@15129",
+            "gregtech:gt.blockmachines@15100",
+            "gregtech:gt.blockmachines@15110",
+            "gregtech:gt.blockmachines@15120",
+            "gregtech:gt.blockmachines@15101",
+            "gregtech:gt.blockmachines@15111",
+            "gregtech:gt.blockmachines@15121",
+            "gregtech:gt.blockmachines@15102",
+            "gregtech:gt.blockmachines@15112",
+            "gregtech:gt.blockmachines@15122",
+            "gregtech:gt.blockmachines@15103",
+            "gregtech:gt.blockmachines@15113",
+            "gregtech:gt.blockmachines@15123",
+            "gregtech:gt.blockmachines@15104",
+            "gregtech:gt.blockmachines@15114",
+            "gregtech:gt.blockmachines@15124",
+            "gregtech:gt.blockmachines@15105",
+            "gregtech:gt.blockmachines@15115",
+            "gregtech:gt.blockmachines@15125",
+            "gregtech:gt.blockmachines@15106",
+            "gregtech:gt.blockmachines@15116",
+            "gregtech:gt.blockmachines@15126",
+            "gregtech:gt.blockmachines@15107",
+            "gregtech:gt.blockmachines@15117",
+            "gregtech:gt.blockmachines@15127",
+            "gregtech:gt.blockmachines@15108",
+            "gregtech:gt.blockmachines@15118",
+            "gregtech:gt.blockmachines@15128",
+            "gregtech:gt.blockmachines@90",
+            "gregtech:gt.blockmachines@71",
+            "gregtech:gt.blockmachines@70",
+            "gregtech:gt.blockmachines@72",
+            "gregtech:gt.blockmachines@73",
+            "gregtech:gt.blockmachines@74",
+            "gregtech:gt.blockmachines@75",
+            "gregtech:gt.blockmachines@76",
+            "gregtech:gt.blockmachines@77",
+            "gregtech:gt.blockmachines@78",
+            "gregtech:gt.blockmachines@79",
+            "gregtech:gt.blockmachines@30022",
+            "gregtech:gt.blockmachines@30023",
+            "gregtech:gt.blockmachines@30024",
+            "gregtech:gt.blockmachines@30025",
+            "gregtech:gt.blockmachines@30026",
+            "gregtech:gt.blockmachines@30027",
+            "gregtech:gt.blockmachines@30028",
+            "gregtech:gt.blockmachines@30029",
+            "gregtech:gt.blockmachines@30030",
+            "gregtech:gt.blockmachines@2751",
+            "gregtech:gt.blockmachines@2752",
+            "gregtech:gt.blockmachines@2753",
+            "gregtech:gt.blockmachines@2754",
+            "gregtech:gt.blockmachines@2755",
+            "gregtech:gt.blockmachines@2756",
+            "gregtech:gt.blockmachines@2757",
+            "gregtech:gt.blockmachines@51",
+            "gregtech:gt.blockmachines@50",
+            "gregtech:gt.blockmachines@52",
+            "gregtech:gt.blockmachines@53",
+            "gregtech:gt.blockmachines@54",
+            "gregtech:gt.blockmachines@55",
+            "gregtech:gt.blockmachines@56",
+            "gregtech:gt.blockmachines@57",
+            "gregtech:gt.blockmachines@58",
+            "gregtech:gt.blockmachines@59",
+            "gregtech:gt.blockmachines@12097",
+            "gregtech:gt.blockmachines@12098",
+            "gregtech:gt.blockmachines@12099",
+            "gregtech:gt.blockmachines@12100",
+            "gregtech:gt.blockmachines@12102",
+            "gregtech:gt.blockmachines@200",
+            "gregtech:gt.blockmachines@710",
+            "gregtech:gt.blockmachines@711",
+            "gregtech:gt.blockmachines@712",
+            "gregtech:gt.blockmachines@713",
+            "gregtech:gt.blockmachines@714",
+            "gregtech:gt.blockmachines@715",
+            "gregtech:gt.blockmachines@716",
+            "gregtech:gt.blockmachines@717",
+            "gregtech:gt.blockmachines@718",
+            "gregtech:gt.blockmachines@719",
+            "gregtech:gt.blockmachines@12799",
+            "gregtech:gt.blockmachines@81",
+            "gregtech:gt.blockmachines@80",
+            "gregtech:gt.blockmachines@82",
+            "gregtech:gt.blockmachines@83",
+            "gregtech:gt.blockmachines@84",
+            "gregtech:gt.blockmachines@85",
+            "gregtech:gt.blockmachines@86",
+            "gregtech:gt.blockmachines@87",
+            "gregtech:gt.blockmachines@88",
+            "gregtech:gt.blockmachines@89",
+            "gregtech:gt.blockmachines@30032",
+            "gregtech:gt.blockmachines@30033",
+            "gregtech:gt.blockmachines@30034",
+            "gregtech:gt.blockmachines@30035",
+            "gregtech:gt.blockmachines@30036",
+            "gregtech:gt.blockmachines@30037",
+            "gregtech:gt.blockmachines@30038",
+            "gregtech:gt.blockmachines@30039",
+            "gregtech:gt.blockmachines@30040",
+            "gregtech:gt.blockmachines@2743",
+            "gregtech:gt.blockmachines@2744",
+            "gregtech:gt.blockmachines@2745",
+            "gregtech:gt.blockmachines@2746",
+            "gregtech:gt.blockmachines@2747",
+            "gregtech:gt.blockmachines@2748",
+            "gregtech:gt.blockmachines@2749",
+            "gregtech:gt.blockmachines@61",
+            "gregtech:gt.blockmachines@60",
+            "gregtech:gt.blockmachines@62",
+            "gregtech:gt.blockmachines@63",
+            "gregtech:gt.blockmachines@64",
+            "gregtech:gt.blockmachines@65",
+            "gregtech:gt.blockmachines@66",
+            "gregtech:gt.blockmachines@67",
+            "gregtech:gt.blockmachines@68",
+            "gregtech:gt.blockmachines@69",
+            "gregtech:gt.blockmachines@12103",
+            "gregtech:gt.blockmachines@12104",
+            "gregtech:gt.blockmachines@12105",
+            "gregtech:gt.blockmachines@12106",
+            "gregtech:gt.blockmachines@12108",
+            "gregtech:gt.blockmachines@12737",
+            "gregtech:gt.blockmetal9@6",
+            "gregtech:gt.blockframes@588"
+          ],
+          "locations": [
+            {
+              "roles": [
+                0,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "xyz": "-1,-8,-2;0,-8,-2;1,-8,-2;2,-8,-2;3,-8,-2;-3,-8,-1;-2,-8,-1;-1,-8,-1;0,-8,-1;1,-8,-1;2,-8,-1;3,-8,-1;4,-8,-1;5,-8,-1;-5,-8,0;-4,-8,0;-3,-8,0;-2,-8,0;-1,-8,0;0,-8,0;1,-8,0;2,-8,0;3,-8,0;4,-8,0;5,-8,0;6,-8,0;7,-8,0;-5,-8,1;-4,-8,1;-3,-8,1;-2,-8,1;-1,-8,1;0,-8,1;1,-8,1;2,-8,1;3,-8,1;4,-8,1;5,-8,1;6,-8,1;7,-8,1;-6,-8,2;-5,-8,2;-4,-8,2;-3,-8,2;-2,-8,2;-1,-8,2;0,-8,2;1,-8,2;2,-8,2;3,-8,2;4,-8,2;5,-8,2;6,-8,2;7,-8,2;8,-8,2;-6,-8,3;-5,-8,3;-4,-8,3;-3,-8,3;-2,-8,3;-1,-8,3;0,-8,3;1,-8,3;2,-8,3;3,-8,3;4,-8,3;5,-8,3;6,-8,3;7,-8,3;8,-8,3;-7,-8,4;-6,-8,4;-5,-8,4;-4,-8,4;-3,-8,4;-2,-8,4;-1,-8,4;0,-8,4;1,-8,4;2,-8,4;3,-8,4;4,-8,4;5,-8,4;6,-8,4;7,-8,4;8,-8,4;9,-8,4;-7,-8,5;-6,-8,5;-5,-8,5;-4,-8,5;-3,-8,5;-2,-8,5;-1,-8,5;0,-8,5;1,-8,5;2,-8,5;3,-8,5;4,-8,5;5,-8,5;6,-8,5;7,-8,5;8,-8,5;9,-8,5;-7,-8,6;-6,-8,6;-5,-8,6;-4,-8,6;-3,-8,6;-2,-8,6;-1,-8,6;0,-8,6;1,-8,6;2,-8,6;3,-8,6;4,-8,6;5,-8,6;6,-8,6;7,-8,6;8,-8,6;9,-8,6;-7,-8,7;-6,-8,7;-5,-8,7;-4,-8,7;-3,-8,7;-2,-8,7;-1,-8,7;0,-8,7;1,-8,7;2,-8,7;3,-8,7;4,-8,7;5,-8,7;6,-8,7;7,-8,7;8,-8,7;9,-8,7;-7,-8,8;-6,-8,8;-5,-8,8;-4,-8,8;-3,-8,8;-2,-8,8;-1,-8,8;0,-8,8;1,-8,8;2,-8,8;3,-8,8;4,-8,8;5,-8,8;6,-8,8;7,-8,8;8,-8,8;9,-8,8;-6,-8,9;-5,-8,9;-4,-8,9;-3,-8,9;-2,-8,9;-1,-8,9;0,-8,9;1,-8,9;2,-8,9;3,-8,9;4,-8,9;5,-8,9;6,-8,9;7,-8,9;8,-8,9;-6,-8,10;-5,-8,10;-4,-8,10;-3,-8,10;-2,-8,10;-1,-8,10;0,-8,10;1,-8,10;2,-8,10;3,-8,10;4,-8,10;5,-8,10;6,-8,10;7,-8,10;8,-8,10;-5,-8,11;-4,-8,11;-3,-8,11;-2,-8,11;-1,-8,11;0,-8,11;1,-8,11;2,-8,11;3,-8,11;4,-8,11;5,-8,11;6,-8,11;7,-8,11;-5,-8,12;-4,-8,12;-3,-8,12;-2,-8,12;-1,-8,12;0,-8,12;1,-8,12;2,-8,12;3,-8,12;4,-8,12;5,-8,12;6,-8,12;7,-8,12;-3,-8,13;-2,-8,13;-1,-8,13;0,-8,13;1,-8,13;2,-8,13;3,-8,13;4,-8,13;5,-8,13;-1,-8,14;0,-8,14;1,-8,14;2,-8,14;3,-8,14;-1,-7,0;3,-7,0;-2,-7,1;4,-7,1;-4,-7,3;6,-7,3;-5,-7,4;7,-7,4;-5,-7,8;7,-7,8;-4,-7,9;6,-7,9;-2,-7,11;4,-7,11;-1,-7,12;3,-7,12;-1,-6,0;3,-6,0;-2,-6,1;4,-6,1;-4,-6,3;6,-6,3;-5,-6,4;7,-6,4;-5,-6,8;7,-6,8;-4,-6,9;6,-6,9;-2,-6,11;4,-6,11;-1,-6,12;3,-6,12;-1,-5,0;3,-5,0;-2,-5,1;4,-5,1;-4,-5,3;6,-5,3;-5,-5,4;7,-5,4;-5,-5,8;7,-5,8;-4,-5,9;6,-5,9;-2,-5,11;4,-5,11;-1,-5,12;3,-5,12;-1,-4,0;0,-4,0;1,-4,0;2,-4,0;3,-4,0;-2,-4,1;4,-4,1;-4,-4,3;6,-4,3;-5,-4,4;7,-4,4;-5,-4,5;7,-4,5;-5,-4,6;7,-4,6;-5,-4,7;7,-4,7;-5,-4,8;7,-4,8;-4,-4,9;6,-4,9;-2,-4,11;4,-4,11;-1,-4,12;0,-4,12;1,-4,12;2,-4,12;3,-4,12;-1,-3,0;3,-3,0;-2,-3,1;4,-3,1;-4,-3,3;6,-3,3;-5,-3,4;7,-3,4;-5,-3,8;7,-3,8;-4,-3,9;6,-3,9;-2,-3,11;4,-3,11;-1,-3,12;3,-3,12;-1,-2,0;3,-2,0;-2,-2,1;4,-2,1;-4,-2,3;6,-2,3;-5,-2,4;7,-2,4;-5,-2,8;7,-2,8;-4,-2,9;6,-2,9;-2,-2,11;4,-2,11;-1,-2,12;3,-2,12;-1,-1,0;3,-1,0;-2,-1,1;4,-1,1;-4,-1,3;6,-1,3;-5,-1,4;7,-1,4;-5,-1,8;7,-1,8;-4,-1,9;6,-1,9;-2,-1,11;4,-1,11;-1,-1,12;3,-1,12;-1,0,0;0,0,0;2,0,0;3,0,0;-2,0,1;4,0,1;-4,0,3;6,0,3;-5,0,4;7,0,4;-5,0,8;7,0,8;-4,0,9;6,0,9;-2,0,11;4,0,11;-1,0,12;3,0,12;-1,1,0;3,1,0;-2,1,1;4,1,1;-4,1,3;6,1,3;-5,1,4;7,1,4;-5,1,8;7,1,8;-4,1,9;6,1,9;-2,1,11;4,1,11;-1,1,12;3,1,12;-1,2,0;3,2,0;-2,2,1;4,2,1;-4,2,3;6,2,3;-5,2,4;7,2,4;-5,2,8;7,2,8;-4,2,9;6,2,9;-2,2,11;4,2,11;-1,2,12;3,2,12;-1,3,0;3,3,0;-2,3,1;4,3,1;-4,3,3;6,3,3;-5,3,4;7,3,4;-5,3,8;7,3,8;-4,3,9;6,3,9;-2,3,11;4,3,11;-1,3,12;3,3,12;-1,4,0;0,4,0;1,4,0;2,4,0;3,4,0;-2,4,1;4,4,1;-4,4,3;6,4,3;-5,4,4;7,4,4;-5,4,5;7,4,5;-5,4,6;7,4,6;-5,4,7;7,4,7;-5,4,8;7,4,8;-4,4,9;6,4,9;-2,4,11;4,4,11;-1,4,12;0,4,12;1,4,12;2,4,12;3,4,12;-1,5,0;3,5,0;-2,5,1;4,5,1;-4,5,3;6,5,3;-5,5,4;7,5,4;-5,5,8;7,5,8;-4,5,9;6,5,9;-2,5,11;4,5,11;-1,5,12;3,5,12;-1,6,0;3,6,0;-2,6,1;4,6,1;-4,6,3;6,6,3;-5,6,4;7,6,4;-5,6,8;7,6,8;-4,6,9;6,6,9;-2,6,11;4,6,11;-1,6,12;3,6,12;-1,7,0;3,7,0;-2,7,1;4,7,1;-4,7,3;6,7,3;-5,7,4;7,7,4;-5,7,8;7,7,8;-4,7,9;6,7,9;-2,7,11;4,7,11;-1,7,12;3,7,12;-1,8,-2;0,8,-2;1,8,-2;2,8,-2;3,8,-2;-3,8,-1;-2,8,-1;-1,8,-1;0,8,-1;1,8,-1;2,8,-1;3,8,-1;4,8,-1;5,8,-1;-5,8,0;-4,8,0;-3,8,0;-2,8,0;-1,8,0;0,8,0;1,8,0;2,8,0;3,8,0;4,8,0;5,8,0;6,8,0;7,8,0;-5,8,1;-4,8,1;-3,8,1;-2,8,1;-1,8,1;0,8,1;1,8,1;2,8,1;3,8,1;4,8,1;5,8,1;6,8,1;7,8,1;-6,8,2;-5,8,2;-4,8,2;-3,8,2;-2,8,2;-1,8,2;0,8,2;1,8,2;2,8,2;3,8,2;4,8,2;5,8,2;6,8,2;7,8,2;8,8,2;-6,8,3;-5,8,3;-4,8,3;-3,8,3;-2,8,3;-1,8,3;0,8,3;1,8,3;2,8,3;3,8,3;4,8,3;5,8,3;6,8,3;7,8,3;8,8,3;-7,8,4;-6,8,4;-5,8,4;-4,8,4;-3,8,4;-2,8,4;-1,8,4;0,8,4;1,8,4;2,8,4;3,8,4;4,8,4;5,8,4;6,8,4;7,8,4;8,8,4;9,8,4;-7,8,5;-6,8,5;-5,8,5;-4,8,5;-3,8,5;-2,8,5;-1,8,5;0,8,5;1,8,5;2,8,5;3,8,5;4,8,5;5,8,5;6,8,5;7,8,5;8,8,5;9,8,5;-7,8,6;-6,8,6;-5,8,6;-4,8,6;-3,8,6;-2,8,6;-1,8,6;0,8,6;1,8,6;2,8,6;3,8,6;4,8,6;5,8,6;6,8,6;7,8,6;8,8,6;9,8,6;-7,8,7;-6,8,7;-5,8,7;-4,8,7;-3,8,7;-2,8,7;-1,8,7;0,8,7;1,8,7;2,8,7;3,8,7;4,8,7;5,8,7;6,8,7;7,8,7;8,8,7;9,8,7;-7,8,8;-6,8,8;-5,8,8;-4,8,8;-3,8,8;-2,8,8;-1,8,8;0,8,8;1,8,8;2,8,8;3,8,8;4,8,8;5,8,8;6,8,8;7,8,8;8,8,8;9,8,8;-6,8,9;-5,8,9;-4,8,9;-3,8,9;-2,8,9;-1,8,9;0,8,9;1,8,9;2,8,9;3,8,9;4,8,9;5,8,9;6,8,9;7,8,9;8,8,9;-6,8,10;-5,8,10;-4,8,10;-3,8,10;-2,8,10;-1,8,10;0,8,10;1,8,10;2,8,10;3,8,10;4,8,10;5,8,10;6,8,10;7,8,10;8,8,10;-5,8,11;-4,8,11;-3,8,11;-2,8,11;-1,8,11;0,8,11;1,8,11;2,8,11;3,8,11;4,8,11;5,8,11;6,8,11;7,8,11;-5,8,12;-4,8,12;-3,8,12;-2,8,12;-1,8,12;0,8,12;1,8,12;2,8,12;3,8,12;4,8,12;5,8,12;6,8,12;7,8,12;-3,8,13;-2,8,13;-1,8,13;0,8,13;1,8,13;2,8,13;3,8,13;4,8,13;5,8,13;-1,8,14;0,8,14;1,8,14;2,8,14;3,8,14"
+            },
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "0,-7,-1;1,-7,-1;2,-7,-1;0,-7,0;1,-7,0;2,-7,0;0,-7,1;1,-7,1;2,-7,1;0,-7,2;1,-7,2;2,-7,2;-6,-7,5;-5,-7,5;-4,-7,5;-3,-7,5;5,-7,5;6,-7,5;7,-7,5;8,-7,5;-6,-7,6;-5,-7,6;-4,-7,6;-3,-7,6;5,-7,6;6,-7,6;7,-7,6;8,-7,6;-6,-7,7;-5,-7,7;-4,-7,7;-3,-7,7;5,-7,7;6,-7,7;7,-7,7;8,-7,7;0,-7,10;1,-7,10;2,-7,10;0,-7,11;1,-7,11;2,-7,11;0,-7,12;1,-7,12;2,-7,12;0,-7,13;1,-7,13;2,-7,13;0,-6,-1;2,-6,-1;0,-6,0;2,-6,0;0,-6,1;2,-6,1;0,-6,2;1,-6,2;2,-6,2;-6,-6,5;-5,-6,5;-4,-6,5;-3,-6,5;5,-6,5;6,-6,5;7,-6,5;8,-6,5;-3,-6,6;5,-6,6;-6,-6,7;-5,-6,7;-4,-6,7;-3,-6,7;5,-6,7;6,-6,7;7,-6,7;8,-6,7;0,-6,10;1,-6,10;2,-6,10;0,-6,11;2,-6,11;0,-6,12;2,-6,12;0,-6,13;2,-6,13;0,-5,-1;1,-5,-1;2,-5,-1;0,-5,0;1,-5,0;2,-5,0;0,-5,1;1,-5,1;2,-5,1;0,-5,2;1,-5,2;2,-5,2;-6,-5,5;-5,-5,5;-4,-5,5;-3,-5,5;5,-5,5;6,-5,5;7,-5,5;8,-5,5;-6,-5,6;-5,-5,6;-4,-5,6;-3,-5,6;5,-5,6;6,-5,6;7,-5,6;8,-5,6;-6,-5,7;-5,-5,7;-4,-5,7;-3,-5,7;5,-5,7;6,-5,7;7,-5,7;8,-5,7;0,-5,10;1,-5,10;2,-5,10;0,-5,11;1,-5,11;2,-5,11;0,-5,12;1,-5,12;2,-5,12;0,-5,13;1,-5,13;2,-5,13;0,5,-1;1,5,-1;2,5,-1;0,5,0;1,5,0;2,5,0;0,5,1;1,5,1;2,5,1;0,5,2;1,5,2;2,5,2;-6,5,5;-5,5,5;-4,5,5;-3,5,5;5,5,5;6,5,5;7,5,5;8,5,5;-6,5,6;-5,5,6;-4,5,6;-3,5,6;5,5,6;6,5,6;7,5,6;8,5,6;-6,5,7;-5,5,7;-4,5,7;-3,5,7;5,5,7;6,5,7;7,5,7;8,5,7;0,5,10;1,5,10;2,5,10;0,5,11;1,5,11;2,5,11;0,5,12;1,5,12;2,5,12;0,5,13;1,5,13;2,5,13;0,6,-1;2,6,-1;0,6,0;2,6,0;0,6,1;2,6,1;0,6,2;1,6,2;2,6,2;-6,6,5;-5,6,5;-4,6,5;-3,6,5;5,6,5;6,6,5;7,6,5;8,6,5;-3,6,6;5,6,6;-6,6,7;-5,6,7;-4,6,7;-3,6,7;5,6,7;6,6,7;7,6,7;8,6,7;0,6,10;1,6,10;2,6,10;0,6,11;2,6,11;0,6,12;2,6,12;0,6,13;2,6,13;0,7,-1;1,7,-1;2,7,-1;0,7,0;1,7,0;2,7,0;0,7,1;1,7,1;2,7,1;0,7,2;1,7,2;2,7,2;-6,7,5;-5,7,5;-4,7,5;-3,7,5;5,7,5;6,7,5;7,7,5;8,7,5;-6,7,6;-5,7,6;-4,7,6;-3,7,6;5,7,6;6,7,6;7,7,6;8,7,6;-6,7,7;-5,7,7;-4,7,7;-3,7,7;5,7,7;6,7,7;7,7,7;8,7,7;0,7,10;1,7,10;2,7,10;0,7,11;1,7,11;2,7,11;0,7,12;1,7,12;2,7,12;0,7,13;1,7,13;2,7,13"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "-3,-7,1;5,-7,1;-4,-7,2;6,-7,2;1,-7,3;0,-7,4;2,-7,4;-1,-7,5;3,-7,5;-2,-7,6;4,-7,6;-1,-7,7;3,-7,7;0,-7,8;2,-7,8;1,-7,9;-4,-7,10;6,-7,10;-3,-7,11;5,-7,11;-3,-6,1;5,-6,1;-4,-6,2;6,-6,2;0,-6,4;2,-6,4;-1,-6,5;3,-6,5;-1,-6,7;3,-6,7;0,-6,8;2,-6,8;-4,-6,10;6,-6,10;-3,-6,11;5,-6,11;-3,-5,1;5,-5,1;-4,-5,2;6,-5,2;-4,-5,10;6,-5,10;-3,-5,11;5,-5,11;-3,-4,1;5,-4,1;-4,-4,2;6,-4,2;-4,-4,10;6,-4,10;-3,-4,11;5,-4,11;-3,-3,1;5,-3,1;-4,-3,2;6,-3,2;-4,-3,10;6,-3,10;-3,-3,11;5,-3,11;-3,-2,1;5,-2,1;-4,-2,2;6,-2,2;-4,-2,10;6,-2,10;-3,-2,11;5,-2,11;-3,-1,1;5,-1,1;-4,-1,2;6,-1,2;-4,-1,10;6,-1,10;-3,-1,11;5,-1,11;-3,0,1;5,0,1;-4,0,2;6,0,2;-4,0,10;6,0,10;-3,0,11;5,0,11;-3,1,1;5,1,1;-4,1,2;6,1,2;-4,1,10;6,1,10;-3,1,11;5,1,11;-3,2,1;5,2,1;-4,2,2;6,2,2;-4,2,10;6,2,10;-3,2,11;5,2,11;-3,3,1;5,3,1;-4,3,2;6,3,2;-4,3,10;6,3,10;-3,3,11;5,3,11;-3,4,1;5,4,1;-4,4,2;6,4,2;-4,4,10;6,4,10;-3,4,11;5,4,11;-3,5,1;5,5,1;-4,5,2;6,5,2;-4,5,10;6,5,10;-3,5,11;5,5,11;-3,6,1;5,6,1;-4,6,2;6,6,2;0,6,4;2,6,4;-1,6,5;3,6,5;-1,6,7;3,6,7;0,6,8;2,6,8;-4,6,10;6,6,10;-3,6,11;5,6,11;-3,7,1;5,7,1;-4,7,2;6,7,2;1,7,3;0,7,4;2,7,4;-1,7,5;3,7,5;-2,7,6;4,7,6;-1,7,7;3,7,7;0,7,8;2,7,8;1,7,9;-4,7,10;6,7,10;-3,7,11;5,7,11"
+            },
+            {
+              "roles": [
+                3
+              ],
+              "xyz": "1,-7,4;0,-7,5;1,-7,5;2,-7,5;-1,-7,6;0,-7,6;1,-7,6;2,-7,6;3,-7,6;0,-7,7;1,-7,7;2,-7,7;1,-7,8;0,-6,5;2,-6,5;1,-6,6;0,-6,7;2,-6,7;0,-5,5;1,-5,5;2,-5,5;0,-5,6;1,-5,6;2,-5,6;0,-5,7;1,-5,7;2,-5,7;0,5,5;1,5,5;2,5,5;0,5,6;1,5,6;2,5,6;0,5,7;1,5,7;2,5,7;0,6,5;2,6,5;1,6,6;0,6,7;2,6,7;1,7,4;0,7,5;1,7,5;2,7,5;-1,7,6;0,7,6;1,7,6;2,7,6;3,7,6;0,7,7;1,7,7;2,7,7;1,7,8"
+            },
+            {
+              "roles": [
+                4
+              ],
+              "xyz": "1,-6,-1;-6,-6,6;8,-6,6;1,-6,13;1,6,-1;-6,6,6;8,6,6;1,6,13"
+            },
+            {
+              "roles": [
+                5
+              ],
+              "xyz": "1,-6,3;1,-6,4;1,-6,5;-2,-6,6;-1,-6,6;0,-6,6;2,-6,6;3,-6,6;4,-6,6;1,-6,7;1,-6,8;1,-6,9;1,6,3;1,6,4;1,6,5;-2,6,6;-1,6,6;0,6,6;2,6,6;3,6,6;4,6,6;1,6,7;1,6,8;1,6,9"
+            },
+            {
+              "roles": [
+                20
+              ],
+              "xyz": "0,-5,3;1,-5,3;2,-5,3;-1,-5,4;0,-5,4;1,-5,4;2,-5,4;3,-5,4;-2,-5,5;-1,-5,5;3,-5,5;4,-5,5;-2,-5,6;-1,-5,6;3,-5,6;4,-5,6;-2,-5,7;-1,-5,7;3,-5,7;4,-5,7;-1,-5,8;0,-5,8;1,-5,8;2,-5,8;3,-5,8;0,-5,9;1,-5,9;2,-5,9;0,5,3;1,5,3;2,5,3;-1,5,4;0,5,4;1,5,4;2,5,4;3,5,4;-2,5,5;-1,5,5;3,5,5;4,5,5;-2,5,6;-1,5,6;3,5,6;4,5,6;-2,5,7;-1,5,7;3,5,7;4,5,7;-1,5,8;0,5,8;1,5,8;2,5,8;3,5,8;0,5,9;1,5,9;2,5,9"
+            },
+            {
+              "roles": [
+                7
+              ],
+              "xyz": "0,-4,3;1,-4,3;2,-4,3;-1,-4,4;3,-4,4;-2,-4,5;4,-4,5;-2,-4,6;4,-4,6;-2,-4,7;4,-4,7;-1,-4,8;3,-4,8;0,-4,9;1,-4,9;2,-4,9;0,-3,3;1,-3,3;2,-3,3;-1,-3,4;3,-3,4;-2,-3,5;4,-3,5;-2,-3,6;4,-3,6;-2,-3,7;4,-3,7;-1,-3,8;3,-3,8;0,-3,9;1,-3,9;2,-3,9;0,-2,3;1,-2,3;2,-2,3;-1,-2,4;3,-2,4;-2,-2,5;4,-2,5;-2,-2,6;4,-2,6;-2,-2,7;4,-2,7;-1,-2,8;3,-2,8;0,-2,9;1,-2,9;2,-2,9;0,-1,3;1,-1,3;2,-1,3;-1,-1,4;3,-1,4;-2,-1,5;4,-1,5;-2,-1,6;4,-1,6;-2,-1,7;4,-1,7;-1,-1,8;3,-1,8;0,-1,9;1,-1,9;2,-1,9;0,0,3;1,0,3;2,0,3;-1,0,4;3,0,4;-2,0,5;4,0,5;-2,0,6;4,0,6;-2,0,7;4,0,7;-1,0,8;3,0,8;0,0,9;1,0,9;2,0,9;0,1,3;1,1,3;2,1,3;-1,1,4;3,1,4;-2,1,5;4,1,5;-2,1,6;4,1,6;-2,1,7;4,1,7;-1,1,8;3,1,8;0,1,9;1,1,9;2,1,9;0,2,3;1,2,3;2,2,3;-1,2,4;3,2,4;-2,2,5;4,2,5;-2,2,6;4,2,6;-2,2,7;4,2,7;-1,2,8;3,2,8;0,2,9;1,2,9;2,2,9;0,3,3;1,3,3;2,3,3;-1,3,4;3,3,4;-2,3,5;4,3,5;-2,3,6;4,3,6;-2,3,7;4,3,7;-1,3,8;3,3,8;0,3,9;1,3,9;2,3,9;0,4,3;1,4,3;2,4,3;-1,4,4;3,4,4;-2,4,5;4,4,5;-2,4,6;4,4,6;-2,4,7;4,4,7;-1,4,8;3,4,8;0,4,9;1,4,9;2,4,9"
+            },
+            {
+              "roles": [
+                21
+              ],
+              "xyz": "1,-4,6;1,-3,6;1,-2,6;1,-1,6;1,0,6;1,1,6;1,2,6;1,3,6;1,4,6"
+            },
+            {
+              "roles": [
+                9
+              ],
+              "xyz": "0,-3,0;1,-3,0;2,-3,0;-5,-3,5;7,-3,5;-5,-3,6;7,-3,6;-5,-3,7;7,-3,7;0,-3,12;1,-3,12;2,-3,12;0,-2,0;1,-2,0;2,-2,0;-5,-2,5;7,-2,5;-5,-2,6;7,-2,6;-5,-2,7;7,-2,7;0,-2,12;1,-2,12;2,-2,12;0,-1,0;1,-1,0;2,-1,0;-5,-1,5;7,-1,5;-5,-1,6;7,-1,6;-5,-1,7;7,-1,7;0,-1,12;1,-1,12;2,-1,12;-5,0,5;7,0,5;-5,0,6;7,0,6;-5,0,7;7,0,7;0,0,12;1,0,12;2,0,12;0,1,0;1,1,0;2,1,0;-5,1,5;7,1,5;-5,1,6;7,1,6;-5,1,7;7,1,7;0,1,12;1,1,12;2,1,12;0,2,0;1,2,0;2,2,0;-5,2,5;7,2,5;-5,2,6;7,2,6;-5,2,7;7,2,7;0,2,12;1,2,12;2,2,12;0,3,0;1,3,0;2,3,0;-5,3,5;7,3,5;-5,3,6;7,3,6;-5,3,7;7,3,7;0,3,12;1,3,12;2,3,12"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            }
           ]
         }
       ]
