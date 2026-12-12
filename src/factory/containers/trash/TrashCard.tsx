@@ -1,7 +1,6 @@
 import { memo, type ReactNode } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { useMachinePicture } from "../../machines/useMachinePicture";
-import { ResourceArt } from "../../../items/ResourceArt";
 import { TRASH_INPUT } from "../../wires/model";
 import type { WireFilter } from "../../wires/wire-filter";
 import { trashVariants, type TrashKind } from "./model";
@@ -37,7 +36,7 @@ function TrashFace({ data, selected, glance, children }: TrashFaceProps) {
         <div className="cd-edge" aria-hidden />
         <div className="cd-fill" aria-hidden>
           {!glance && <div className="cd-bar" />}
-          {picture && <div className="trash-drawer-art"><ResourceArt resource={picture} iconPixelSize={39} /></div>}
+          {picture?.iconPath && <div className="trash-drawer-art"><img src={picture.iconPath} alt="" draggable={false} /></div>}
         </div>
         {children}
       </div>
