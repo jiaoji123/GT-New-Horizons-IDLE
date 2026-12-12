@@ -1,0 +1,3630 @@
+{
+  "avaritia:resource_block@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "bartworks:bw.werkstoffblockscasing.01@32090": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "bartworks:bw.werkstoffblockscasingadvanced.01@32100": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "bartworks:bw_machinery_casings": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "bartworks:bw_machinery_casings@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "bartworks:bw_tieredglass": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/BoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/BoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/BoronSilicateGlassBlock.png"
+    ]
+  },
+  "bartworks:bw_tieredglass@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/TitaniumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/TitaniumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/TitaniumReinforcedBoronSilicateGlassBlock.png"
+    ]
+  },
+  "bartworks:bw_tieredglass@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "bartworks:bw_tieredglass@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/TungstenSteelReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/TungstenSteelReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/TungstenSteelReinforcedBoronSilicateGlassBlock.png"
+    ]
+  },
+  "bartworks:bw_tieredglass@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/RhodiumPlatedPalladiumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/RhodiumPlatedPalladiumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/RhodiumPlatedPalladiumReinforcedBoronSilicateGlassBlock.png"
+    ]
+  },
+  "bartworks:bw_tieredglass@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/IridiumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/IridiumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/IridiumReinforcedBoronSilicateGlassBlock.png"
+    ]
+  },
+  "bartworks:bw_tieredglass@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/OsmiumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/OsmiumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/OsmiumReinforcedBoronSilicateGlassBlock.png"
+    ]
+  },
+  "bartworks:bw_tieredglass@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/NeutroniumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/NeutroniumReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/NeutroniumReinforcedBoronSilicateGlassBlock.png"
+    ]
+  },
+  "bartworks:bw_tieredglass@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "bartworks:bw_tieredglass@8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/bartworks/textures/blocks/TranscendentallyReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/TranscendentallyReinforcedBoronSilicateGlassBlock.png",
+      "assets/bartworks/textures/blocks/TranscendentallyReinforcedBoronSilicateGlassBlock.png"
+    ]
+  },
+  "bartworks:bw_tieredglass@9": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "chisel:neonite": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "extrautilities:spike_base_diamond": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:compactfusioncoil": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:compactfusioncoil@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:compactfusioncoil@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:compactfusioncoil@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:compactfusioncoil@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@11": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@12": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:componentassemblylinecasing@9": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:fieldrestrictingglass": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:frf_casings": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:frf_coil_1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:frf_coil_2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:frf_coil_3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:frf_coil_4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:mar_casing": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:preciseunitcasing": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/0.png",
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/0.png",
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/0.png"
+    ]
+  },
+  "goodgenerator:preciseunitcasing@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/1.png",
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/1.png",
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/1.png"
+    ]
+  },
+  "goodgenerator:preciseunitcasing@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/2.png",
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/2.png",
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/2.png"
+    ]
+  },
+  "goodgenerator:preciseunitcasing@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/3.png",
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/3.png",
+      "assets/goodgenerator/textures/blocks/preciseUnitCasing/3.png"
+    ]
+  },
+  "goodgenerator:pressureresistantwalls": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:radiationprotectionsteelframe": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:speedingpipe": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "goodgenerator:supercriticalfluidturbinecasing": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_ULV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_ULV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_ULV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings.bec": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.bec@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BEC_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings.bec@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BEC_MANIPULATOR.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_MANIPULATOR.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_MANIPULATOR.png"
+    ]
+  },
+  "gregtech:gt.blockcasings.bec@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BEC_CONFLICTCASING.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_CONFLICTCASING.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_CONFLICTCASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings.bec@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BEC_PEACECASING.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_PEACECASING.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_PEACECASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings.bec@5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.bec@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BEC_SECONDARYCOIL.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_SECONDARYCOIL.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_SECONDARYCOIL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings.cyclotron_coils@9": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EMS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EMS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EMS.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_LASER.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_LASER.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_LASER.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/HEATING_DUCT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/HEATING_DUCT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/HEATING_DUCT_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/EXTREME_DENSITY_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/EXTREME_DENSITY_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/EXTREME_DENSITY_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/RADIATION_ABSORBENT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/RADIATION_ABSORBENT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/RADIATION_ABSORBENT_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MASS_SOLIDIFIER_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MASS_SOLIDIFIER_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MASS_SOLIDIFIER_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@14": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MASS_SOLIDIFIER_RADIATOR_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MASS_SOLIDIFIER_RADIATOR_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MASS_SOLIDIFIER_RADIATOR_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@15": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings10@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_QUARK_CONTAINMENT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_QUARK_CONTAINMENT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_QUARK_CONTAINMENT_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_AUTOCLAVE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_AUTOCLAVE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_AUTOCLAVE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/COMPRESSOR_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/COMPRESSOR_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/COMPRESSOR_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/COMPRESSOR_PIPE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/COMPRESSOR_PIPE_CASING_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/COMPRESSOR_PIPE_CASING_TOP.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings10@8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_STABLE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_STABLE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_STABLE_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings10@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/COOLANT_DUCT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/COOLANT_DUCT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/COOLANT_DUCT_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings11": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings11@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_BRASS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_BRASS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_BRASS.png"
+    ]
+  },
+  "gregtech:gt.blockcasings11@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_ELECTRUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_ELECTRUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_ELECTRUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings11@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_PLATINUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_PLATINUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_PLATINUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings11@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_OSMIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_OSMIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_OSMIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings11@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_QUANTIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_QUANTIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_QUANTIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings11@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_FLUXED_ELECTRUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_FLUXED_ELECTRUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_FLUXED_ELECTRUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings11@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_BLACK_PLUTONIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_BLACK_PLUTONIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ITEM_PIPE_BLACK_PLUTONIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/COKE_OVEN_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/COKE_OVEN_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/COKE_OVEN_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings12@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_MESH_INTERFACE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_MESH_INTERFACE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_MESH_INTERFACE_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings12@13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MIXING_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MIXING_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MIXING_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings12@14": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/FORMING_CORE.png",
+      "assets/gregtech/textures/blocks/iconsets/FORMING_CORE.png",
+      "assets/gregtech/textures/blocks/iconsets/FORMING_CORE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings12@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_REINFORCEMENT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_REINFORCEMENT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_REINFORCEMENT_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings12@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/SPINMATRON_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/SPINMATRON_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/SPINMATRON_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CABLE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CABLE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CABLE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GRAPHITE_MODERATOR.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GRAPHITE_MODERATOR.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GRAPHITE_MODERATOR.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@15": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings13@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_INSULATED_FLUID_PIPE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_INSULATED_FLUID_PIPE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_INSULATED_FLUID_PIPE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_BERYLLIUM_INTEGRATED_REACTOR.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_BERYLLIUM_INTEGRATED_REACTOR.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_BERYLLIUM_INTEGRATED_REACTOR.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_REFINED_GRAPHITE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_REFINED_GRAPHITE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_REFINED_GRAPHITE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_1.png",
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_1.png",
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_1.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_2.png",
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_2.png",
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_2.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_3.png",
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_3.png",
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_3.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_4.png",
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_4.png",
+      "assets/gregtech/textures/blocks/iconsets/NANO_FORGE_CASING_4.png"
+    ]
+  },
+  "gregtech:gt.blockcasings13@9": {
+    "status": "existing-face",
+    "art": "casing-nanite-core"
+  },
+  "gregtech:gt.blockcasings14@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings14@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings14@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_NAQUADAH_REINFORCED_DISTILLATION.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_NAQUADAH_REINFORCED_DISTILLATION.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_NAQUADAH_REINFORCED_DISTILLATION.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_SOLID_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_SOLID_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_SOLID_STEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FROST_PROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FROST_PROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FROST_PROOF.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PUMP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PUMP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PUMP.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_MOTOR.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_MOTOR.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_MOTOR.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_BRONZE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_BRONZE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_BRONZE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_STEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@14": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TITANIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@15": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TUNGSTENSTEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_BRONZE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_BRONZE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_BRONZE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_STEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_TITANIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GEARBOX_TUNGSTENSTEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PROCESSOR.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PROCESSOR.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PROCESSOR.png"
+    ]
+  },
+  "gregtech:gt.blockcasings2@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ASSEMBLER.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ASSEMBLER.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ASSEMBLER.png"
+    ]
+  },
+  "gregtech:gt.blockcasings3@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GRATE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GRATE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GRATE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings3@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_VENT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_VENT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_VENT.png"
+    ]
+  },
+  "gregtech:gt.blockcasings3@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIATIONPROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIATIONPROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIATIONPROOF.png"
+    ]
+  },
+  "gregtech:gt.blockcasings3@13": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings3@14": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ROBUST_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ROBUST_TUNGSTENSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ROBUST_TUNGSTENSTEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings4@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CLEAN_STAINLESSSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CLEAN_STAINLESSSTEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CLEAN_STAINLESSSTEEL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings4@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_TURBINE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_TURBINE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_TURBINE_TITANIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings4@15": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_DENSEBRICKS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_DENSEBRICKS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_DENSEBRICKS.png"
+    ]
+  },
+  "gregtech:gt.blockcasings4@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings4@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION.png"
+    ]
+  },
+  "gregtech:gt.blockcasings4@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION_COIL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION_COIL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION_COIL.png"
+    ]
+  },
+  "gregtech:gt.blockcasings4@8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION_2.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION_2.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION_2.png"
+    ]
+  },
+  "gregtech:gt.blockcasings5": {
+    "status": "existing-face",
+    "art": "coil"
+  },
+  "gregtech:gt.blockcasings5@1": {
+    "status": "existing-face",
+    "art": "coil-1"
+  },
+  "gregtech:gt.blockcasings5@10": {
+    "status": "existing-face",
+    "art": "coil-10"
+  },
+  "gregtech:gt.blockcasings5@11": {
+    "status": "existing-face",
+    "art": "coil-11"
+  },
+  "gregtech:gt.blockcasings5@12": {
+    "status": "existing-face",
+    "art": "coil-12"
+  },
+  "gregtech:gt.blockcasings5@13": {
+    "status": "existing-face",
+    "art": "coil-13"
+  },
+  "gregtech:gt.blockcasings5@2": {
+    "status": "existing-face",
+    "art": "coil-2"
+  },
+  "gregtech:gt.blockcasings5@3": {
+    "status": "existing-face",
+    "art": "coil-3"
+  },
+  "gregtech:gt.blockcasings5@4": {
+    "status": "existing-face",
+    "art": "coil-4"
+  },
+  "gregtech:gt.blockcasings5@5": {
+    "status": "existing-face",
+    "art": "coil-5"
+  },
+  "gregtech:gt.blockcasings5@6": {
+    "status": "existing-face",
+    "art": "coil-6"
+  },
+  "gregtech:gt.blockcasings5@7": {
+    "status": "existing-face",
+    "art": "coil-7"
+  },
+  "gregtech:gt.blockcasings5@8": {
+    "status": "existing-face",
+    "art": "coil-8"
+  },
+  "gregtech:gt.blockcasings5@9": {
+    "status": "existing-face",
+    "art": "coil-9"
+  },
+  "gregtech:gt.blockcasings8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CHEMICALLY_INERT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CHEMICALLY_INERT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CHEMICALLY_INERT.png"
+    ]
+  },
+  "gregtech:gt.blockcasings8@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_POLYTETRAFLUOROETHYLENE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_POLYTETRAFLUOROETHYLENE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_POLYTETRAFLUOROETHYLENE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings8@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIANT_NAQUADAH_ALLOY.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIANT_NAQUADAH_ALLOY.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIANT_NAQUADAH_ALLOY.png"
+    ]
+  },
+  "gregtech:gt.blockcasings8@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_1.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_1.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PCB_TIER_1.png"
+    ]
+  },
+  "gregtech:gt.blockcasings8@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ADVANCEDRADIATIONPROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ADVANCEDRADIATIONPROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ADVANCEDRADIATIONPROOF.png"
+    ]
+  },
+  "gregtech:gt.blockcasings8@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_IRIDIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_IRIDIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_IRIDIUM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_POLYBENZIMIDAZOLE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_POLYBENZIMIDAZOLE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_POLYBENZIMIDAZOLE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_VENT_T2.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_VENT_T2.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_VENT_T2.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_OZONE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_OZONE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_OZONE.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PLASMA_HEATER.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PLASMA_HEATER.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PLASMA_HEATER.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NAQUADRIA_REINFORCED_WATER_PLANT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NAQUADRIA_REINFORCED_WATER_PLANT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/NAQUADRIA_REINFORCED_WATER_PLANT_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/UV_BACKLIGHT_STERILIZER_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/UV_BACKLIGHT_STERILIZER_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/UV_BACKLIGHT_STERILIZER_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@14": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings9@15": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_QUARK_RELEASE_CHAMBER.png",
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_QUARK_RELEASE_CHAMBER.png",
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_QUARK_RELEASE_CHAMBER.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings9@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_INDUSTRIAL_WATER_PLANT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_INDUSTRIAL_WATER_PLANT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_INDUSTRIAL_WATER_PLANT.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/WATER_PLANT_CONCRETE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/WATER_PLANT_CONCRETE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/WATER_PLANT_CONCRETE_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FLOCCULATION.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FLOCCULATION.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FLOCCULATION.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_NAQUADAH_REINFORCED_WATER_PLANT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_NAQUADAH_REINFORCED_WATER_PLANT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_NAQUADAH_REINFORCED_WATER_PLANT.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EXTREME_CORROSION_RESISTANT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EXTREME_CORROSION_RESISTANT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_EXTREME_CORROSION_RESISTANT.png"
+    ]
+  },
+  "gregtech:gt.blockcasings9@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_HIGH_PRESSURE_RESISTANT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_HIGH_PRESSURE_RESISTANT.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_HIGH_PRESSURE_RESISTANT.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_LV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_LV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_LV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_BRONZEPLATEDBRICKS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_BRONZEPLATEDBRICKS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_BRONZEPLATEDBRICKS.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_HEATPROOFCASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_HEATPROOFCASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_HEATPROOFCASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_DIM_TRANS_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_DIM_TRANS_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_DIM_TRANS_CASING.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@13": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings@14": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings@15": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasings@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_MV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_MV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_MV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_HV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_HV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_HV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_EV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_EV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_EV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_IV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_IV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_IV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_LuV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_LuV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_LuV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_ZPM_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_ZPM_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_ZPM_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_UV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_UV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_UV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasings@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_UHV_SIDE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_UHV_TOP.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_UHV_BOTTOM.png"
+    ]
+  },
+  "gregtech:gt.blockcasingsnh@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockcasingsnh@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@129": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@132": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@143": {
+    "status": "existing-face",
+    "art": "frame-magmatter"
+  },
+  "gregtech:gt.blockframes@163": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@28": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@300": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@305": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@306": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@316": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@319": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@32": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@325": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@327": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@328": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@329": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@334": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@335": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@348": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@356": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@367": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@372": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@389": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@391": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@394": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@395": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@397": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@405": {
+    "status": "existing-face",
+    "art": "frame-stellar"
+  },
+  "gregtech:gt.blockframes@473": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@582": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@585": {
+    "status": "existing-face",
+    "art": "frame-white-dwarf"
+  },
+  "gregtech:gt.blockframes@586": {
+    "status": "existing-face",
+    "art": "frame-black-dwarf"
+  },
+  "gregtech:gt.blockframes@649": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@81": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@84": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@86": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@976": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@979": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@985": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockframes@992": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockglass1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GLASS_PH_RESISTANT.png",
+      "assets/gregtech/textures/blocks/iconsets/GLASS_PH_RESISTANT.png",
+      "assets/gregtech/textures/blocks/iconsets/GLASS_PH_RESISTANT.png"
+    ]
+  },
+  "gregtech:gt.blockglass1@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_COATED_UV_RESISTANT_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_COATED_UV_RESISTANT_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_COATED_UV_RESISTANT_GLASS.png"
+    ]
+  },
+  "gregtech:gt.blockglass1@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockglass1@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockglass1@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/HAWKING_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/HAWKING_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/HAWKING_GLASS.png"
+    ]
+  },
+  "gregtech:gt.blockglass1@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NANITE_SHIELDING_FRAME.png",
+      "assets/gregtech/textures/blocks/iconsets/NANITE_SHIELDING_FRAME.png",
+      "assets/gregtech/textures/blocks/iconsets/NANITE_SHIELDING_FRAME.png"
+    ]
+  },
+  "gregtech:gt.blockglass1@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/SPINMATRON_GRATE.png",
+      "assets/gregtech/textures/blocks/iconsets/SPINMATRON_GRATE.png",
+      "assets/gregtech/textures/blocks/iconsets/SPINMATRON_GRATE.png"
+    ]
+  },
+  "gregtech:gt.blockglass1@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_GLASS.png"
+    ]
+  },
+  "gregtech:gt.blockglass1@8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/NANOCHIP_GLASS.png"
+    ]
+  },
+  "gregtech:gt.blockglass1@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BEC_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_GLASS.png",
+      "assets/gregtech/textures/blocks/iconsets/BEC_GLASS.png"
+    ]
+  },
+  "gregtech:gt.blockmachines@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@1000": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1001": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1002": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1003": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1004": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1006": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1033": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@10500": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@10501": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@10503": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@10504": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@10506": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@10508": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@11": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@1126": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@11300": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@11301": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@11302": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@11303": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@1159": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1160": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1169": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1170": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1193": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1194": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@1195": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@12": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12097": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12098": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12099": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12100": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12101": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12102": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12103": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12104": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12105": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12106": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12107": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12108": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@125": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@126": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@127": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@12712": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@12734": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@12735": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@12791": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@128": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@129": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@13": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@135": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@13532": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@136": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@137": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@138": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@139": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@14": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@140": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14004": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14005": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14006": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14007": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14008": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14009": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14050": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14201": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@14203": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@145": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15100": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15101": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15102": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15103": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15104": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15105": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15106": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15107": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15108": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15109": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15110": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15111": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15112": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15113": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15114": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15115": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15116": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15117": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15118": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15119": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15120": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15121": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15122": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15123": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15124": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15125": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15126": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15127": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15128": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15129": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15230": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15331": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15410": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15411": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15412": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15414": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15415": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15440": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15451": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15476": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15481": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@15511": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15512": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15513": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15514": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15515": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15516": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15517": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15518": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15536": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15537": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15538": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15539": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15540": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15542": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15543": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15544": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15546": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15547": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15548": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15549": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15550": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15551": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15552": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15553": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15554": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15555": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15556": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15557": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15558": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15560": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15565": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15566": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15569": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15751": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15752": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15754": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15756": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@15757": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@16": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@17": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@18": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@19": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@236": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@2730": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@2743": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2744": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2745": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2746": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2747": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2748": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2749": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2750": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2751": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2752": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2753": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2754": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2755": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2756": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2757": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@2758": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30010": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30022": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30023": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30024": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30025": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30026": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30027": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30028": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30029": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30030": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30032": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30033": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30034": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30035": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30036": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30037": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30038": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@30039": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@3004": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@30040": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@3005": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@3006": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@3007": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@3008": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@3010": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@3011": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@3015": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31021": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31023": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31027": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31029": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@31030": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@31035": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31040": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@31041": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31046": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@31047": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@31050": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31051": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@31077": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31078": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31080": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31082": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31083": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31084": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31085": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31086": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31087": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31150": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@31151": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@32017": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@32018": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@32019": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@32020": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@32021": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@32022": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@32023": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@32026": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@356": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@357": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@358": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@359": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@360": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@367": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@368": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@40": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@41": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@42": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@43": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@44": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@45": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@46": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@47": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@48": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@49": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@50": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@5001": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@51": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@52": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@53": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@54": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@55": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@56": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@57": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@58": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@59": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@60": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@61": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@62": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@63": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@64": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@65": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@66": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@67": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@68": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@686": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@687": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@69": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@70": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@71": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@72": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@73": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@74": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@749": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@75": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@751": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@76": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@77": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@78": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@79": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@799": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@80": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@81": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@810": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@82": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@828": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@83": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@835": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@84": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@85": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@86": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@863": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@864": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@87": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@876": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@88": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@89": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@90": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@91": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@92": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@93": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@94": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@9403": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9404": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9405": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9406": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9408": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9409": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9410": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@9411": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@9412": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9413": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@9414": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9415": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@9416": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@95": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@9504": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9505": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9506": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9507": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9508": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9509": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9511": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9512": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9513": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@9514": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@96": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@963": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@965": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@967": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@968": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@97": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@975": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@98": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@99": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmachines@995": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmachines@998": {
+    "status": "needs-runtime-face",
+    "role": "controller"
+  },
+  "gregtech:gt.blockmetal2@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmetal4@13": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmetal5@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmetal6@13": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmetal8@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmetal9@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmetal9@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockmetal9@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockreinforced@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blockreinforced@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.blocktintedglass": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/GLASS_TINTED_INDUSTRIAL_WHITE.png",
+      "assets/gregtech/textures/blocks/iconsets/GLASS_TINTED_INDUSTRIAL_WHITE.png",
+      "assets/gregtech/textures/blocks/iconsets/GLASS_TINTED_INDUSTRIAL_WHITE.png"
+    ]
+  },
+  "gregtech:gt.foundrycasings": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_CASING.png"
+    ]
+  },
+  "gregtech:gt.foundrycasings@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.foundrycasings@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_SECONDARY_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_SECONDARY_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/EXOFOUNDRY_SECONDARY_CASING.png"
+    ]
+  },
+  "gregtech:gt.foundrycasings@12": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.foundrycasings@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.foundrycasings@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.sheetmetal@306": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.sheetmetal@324": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.sheetmetal@325": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.sheetmetal@334": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.sheetmetal@390": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.sheetmetal@81": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.sheetmetal@86": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gregtech:gt.sheetmetal@974": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gtnhintergalactic:gt.blockcasingsse": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gtnhlanth:casing.electrode": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gtnhlanth:casing.focus_holder": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gtnhlanth:casing.focus_manipulator": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gtnhlanth:casing.shielded_accelerator": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gtnhlanth:casing.target_holder": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gtnhlanth:casing.target_receptacle": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "gtnhlanth:tile.casing.shielded_accelerator_glass": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "kubatech:defc.casing@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "kubatech:defc.casing@11": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "kubatech:defc.casing@12": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "kubatech:defc.casing@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "kubatech:defc.casing@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "kubatech:defc.casing@9": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "minecraft:iron_bars": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/minecraft/textures/blocks/iron_bars.png",
+      "assets/minecraft/textures/blocks/iron_bars.png",
+      "assets/minecraft/textures/blocks/iron_bars.png"
+    ]
+  },
+  "minecraft:iron_block": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/minecraft/textures/blocks/iron_block.png",
+      "assets/minecraft/textures/blocks/iron_block.png",
+      "assets/minecraft/textures/blocks/iron_block.png"
+    ]
+  },
+  "minecraft:water": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegteglinsteel": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegtgrisium": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegtinconel690": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegtmaragingsteel350": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegtoctiron": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegtpikyonium64b": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegtpotin": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegtstaballoy": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegttantalumcarbide": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:blockframegtwatertightsteel": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_RED_STEEL.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_RED_STEEL.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_RED_STEEL.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_HASTELLOY_X.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_HASTELLOY_X.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_HASTELLOY_X.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIATIONPROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIATIONPROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_RADIATIONPROOF.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TANTALLOY61.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TANTALLOY61.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TANTALLOY61.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/machine_top.png",
+      "assets/miscutils/textures/blocks/TileEntities/machine_top.png",
+      "assets/miscutils/textures/blocks/TileEntities/machine_top.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/CUTTING_FACTORY_FRAME.png",
+      "assets/gregtech/textures/blocks/iconsets/CUTTING_FACTORY_FRAME.png",
+      "assets/gregtech/textures/blocks/iconsets/CUTTING_FACTORY_FRAME.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_HASTELLOY_N.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_HASTELLOY_N.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_HASTELLOY_N.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_FLUID_INCOLOY_DS.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_FLUID_INCOLOY_DS.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_FLUID_INCOLOY_DS.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.2@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/INDUSTRIAL_SIEVE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/INDUSTRIAL_SIEVE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/INDUSTRIAL_SIEVE_CASING.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/LARGE_SIEVE_GRATE.png",
+      "assets/gregtech/textures/blocks/iconsets/LARGE_SIEVE_GRATE.png",
+      "assets/gregtech/textures/blocks/iconsets/LARGE_SIEVE_GRATE.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/CYCLOTRON_COIL.png",
+      "assets/gregtech/textures/blocks/iconsets/CYCLOTRON_COIL.png",
+      "assets/gregtech/textures/blocks/iconsets/CYCLOTRON_COIL.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.3@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/INCONEL_REINFORCED_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/INCONEL_REINFORCED_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/INCONEL_REINFORCED_CASING.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.3@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_ADVANCED_CRYOGENIC.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_ADVANCED_CRYOGENIC.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_ADVANCED_CRYOGENIC.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.3@11": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_ADVANCED_VOLCANUS.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_ADVANCED_VOLCANUS.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_ADVANCED_VOLCANUS.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.3@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/iconsets/MACHINE_CASING_FUSION_3.png",
+      "assets/miscutils/textures/blocks/iconsets/MACHINE_CASING_FUSION_3.png",
+      "assets/miscutils/textures/blocks/iconsets/MACHINE_CASING_FUSION_3.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.3@13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/iconsets/MACHINE_CASING_FUSION_COIL_II.png",
+      "assets/miscutils/textures/blocks/iconsets/MACHINE_CASING_FUSION_COIL_II.png",
+      "assets/miscutils/textures/blocks/iconsets/MACHINE_CASING_FUSION_COIL_II.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.3@15": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/CONTAINMENT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/CONTAINMENT_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/CONTAINMENT_CASING.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.3@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MULTI-USE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MULTI-USE_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MULTI-USE_CASING.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.3@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/CASING_AMAZON.png",
+      "assets/miscutils/textures/blocks/TileEntities/CASING_AMAZON.png",
+      "assets/miscutils/textures/blocks/TileEntities/CASING_AMAZON.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockcasings.4@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.4@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@11": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@12": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@13": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@14": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@15": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.5@9": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockcasings.6@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@11": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@12": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@13": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@9": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_BRONZEPLATEDBRICKS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_BRONZEPLATEDBRICKS.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_BRONZEPLATEDBRICKS.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockspecialcasings.2@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FROST_PROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FROST_PROOF.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FROST_PROOF.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockspecialcasings.2@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_LAURENIUM.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_LAURENIUM.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_LAURENIUM.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockspecialcasings.2@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_BOTMIUM.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_BOTMIUM.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_BOTMIUM.png"
+    ]
+  },
+  "miscutils:gtplusplus.blockspecialcasings.3@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.3@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:gtplusplus.blocktieredcasings.1@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "miscutils:miscutils.blockcasings": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_CENTRIFUGE.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_CENTRIFUGE.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_CENTRIFUGE.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@1": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TANTALLOY61.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TANTALLOY61.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TANTALLOY61.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@12": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_STELLITE.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_STELLITE.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_STELLITE.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@13": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_ZERON100.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_ZERON100.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_ZERON100.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@14": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_FIREBOX_STABALLOY.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_FIREBOX_STABALLOY.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_FIREBOX_STABALLOY.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@15": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_ZIRCONIUM_CARBIDE.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_ZIRCONIUM_CARBIDE.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_ZIRCONIUM_CARBIDE.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@2": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FIREBOX_BRONZE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FIREBOX_BRONZE.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FIREBOX_BRONZE.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@3": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FIREBOX_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FIREBOX_STEEL.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FIREBOX_STEEL.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@4": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png",
+      "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@5": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_POTIN.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_POTIN.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_POTIN.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@6": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_MARAGINGSTEEL.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_MARAGINGSTEEL.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_MARAGINGSTEEL.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@7": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TUMBAGA.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TUMBAGA.png",
+      "assets/miscutils/textures/blocks/TileEntities/MACHINE_CASING_STABLE_TUMBAGA.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@8": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MATTER_GENERATION_COIL.png",
+      "assets/gregtech/textures/blocks/iconsets/MATTER_GENERATION_COIL.png",
+      "assets/gregtech/textures/blocks/iconsets/MATTER_GENERATION_COIL.png"
+    ]
+  },
+  "miscutils:miscutils.blockcasings@9": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/MATTER_FABRICATOR_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MATTER_FABRICATOR_CASING.png",
+      "assets/gregtech/textures/blocks/iconsets/MATTER_FABRICATOR_CASING.png"
+    ]
+  },
+  "tconstruct:lavatank@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tconstruct:lavatank@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tconstruct:lavatanknether": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tconstruct:smelterynether@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.blockcasingsba0@10": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.blockcasingsba0@11": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.blockcasingsba0@12": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.blockcasingstt@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.blockcasingstt@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.blockcasingstt@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.godforgecasing": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.godforgecasing@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.godforgecasing@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.godforgecasing@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.godforgecasing@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.godforgecasing@5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.godforgecasing@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator@5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.spacetime_compression_field_generator@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator@5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.stabilisation_field_generator@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator@1": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator@2": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator@3": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator@4": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator@5": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator@6": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator@7": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:gt.time_acceleration_field_generator@8": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  },
+  "tectech:tile.spatiallytranscendentgravitationallens": {
+    "status": "needs-runtime-face",
+    "role": "material"
+  }
+}

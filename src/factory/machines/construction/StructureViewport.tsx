@@ -9,7 +9,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export type ViewBlock = {
   key: string; x: number; y: number; z: number;
-  art: string; overlay?: { art: string; face: 0 | 1 | 2 | 3 | 4 | 5 };
+  art: string; faces?: readonly string[]; overlay?: { art: string; face: 0 | 1 | 2 | 3 | 4 | 5 };
   installed: boolean; shared?: boolean; blocked?: boolean; neighbor?: "solid" | "ghost";
 };
 const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d, lava: 0xff681f };
@@ -19,6 +19,7 @@ function sameBlocks(previous: ViewBlock[], next: ViewBlock[]) {
   return previous === next || previous.length === next.length && previous.every((a, i) => {
     const b = next[i];
     return a.key === b.key && a.x === b.x && a.y === b.y && a.z === b.z && a.art === b.art &&
+      a.faces?.join(",") === b.faces?.join(",") &&
       a.overlay?.art === b.overlay?.art && a.overlay?.face === b.overlay?.face && a.installed === b.installed &&
       a.shared === b.shared && a.blocked === b.blocked && a.neighbor === b.neighbor;
   });
@@ -116,8 +117,9 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
         transparent: passive || !solid || glass,
         depthWrite: !passive && solid && !glass,
         alphaTest: cutout || overlay ? 0.08 : 0 });
-      if (textures.has(art) || art.startsWith("coil-") || overlay) {
-        const map = maps.load("/structure-blocks/" + art + ".png", render);
+      const imported = art.startsWith("block-") || /^glass-[0-9a-f]{20}$/.test(art);
+      if (imported || textures.has(art) || art.startsWith("coil-") || overlay) {
+        const map = maps.load("/structure-blocks/" + (imported ? "imported/" : "") + art + ".png", render);
         map.colorSpace = SRGBColorSpace;
         map.magFilter = map.minFilter = NearestFilter;
         mat.map = map;
@@ -129,17 +131,30 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     function rebuild(cells: ViewBlock[]) {
       clearMeshes();
       meshes = [];
-      const batches = new Map<MeshLambertMaterial, ViewBlock[]>();
+      const batches = new Map<MeshLambertMaterial | MeshLambertMaterial[], ViewBlock[]>();
+      const faceMaterials = new Map<string, MeshLambertMaterial[]>();
+      const blockMaterial = (cell: ViewBlock) => {
+        const passive = cell.neighbor === "ghost";
+        if (!cell.faces || cell.faces.every(face => face === cell.faces?.[0]))
+          return material(cell.faces?.[0] ?? cell.art, cell.installed, passive);
+        const key = JSON.stringify([cell.faces, cell.installed, passive]);
+        let surface = faceMaterials.get(key);
+        if (!surface) {
+          surface = cell.faces.map(face => material(face, cell.installed, passive));
+          faceMaterials.set(key, surface);
+        }
+        return surface;
+      };
       for (const cell of cells) {
         const outlined = cell.key && (cell.blocked || cell.shared);
         if (cells.length > 500 && !cell.overlay && !outlined) {
-          const surface = material(cell.art, cell.installed, cell.neighbor === "ghost");
+          const surface = blockMaterial(cell);
           const entries = batches.get(surface);
           if (entries) entries.push(cell);
           else batches.set(surface, [cell]);
           continue;
         }
-        const surface = material(cell.art, cell.installed, cell.neighbor === "ghost");
+        const surface = blockMaterial(cell);
         const mesh = new Mesh(box, surface);
         mesh.position.set(cell.x, cell.y, cell.z);
         mesh.userData.key = cell.neighbor ? "" : cell.key;

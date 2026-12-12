@@ -16,6 +16,7 @@ import { allowsSpatialOrientation, applySpatialAction, MACERATION_ARRAY, MACERAT
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
+import structureFaces from "./structure-texture-faces.json";
 import structureTextures from "./structure-textures.json";
 import "./construction.css";
 import "./spatial.css";
@@ -58,12 +59,25 @@ function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin:
     overlay.face = faceVectors.findIndex((direction) => direction.every((n, i) => n === turn[i])) as typeof overlay.face;
   }
   const mapped = itemId ? (structureTextures.blocks as Readonly<Record<string, string>>)[itemId] : undefined;
+  const imported = itemId ? (structureFaces as Readonly<Record<string, readonly string[]>>)[itemId] : undefined;
+  let faces: string[] | undefined;
+  if (imported) {
+    const [side, top, bottom] = imported;
+    faces = [side, side, top, bottom, side, side];
+    const turns = spatialPose(state).turns;
+    const original = faces.slice();
+    for (const [index, vector] of faceVectors.entries()) {
+      const rotated = rotateSpatialVector(vector, turns);
+      const target = faceVectors.findIndex(direction => direction.every((axis, i) => axis === rotated[i]));
+      if (target >= 0) faces[target] = original[index];
+    }
+  }
   const casing = brick ? "firebricks" : tower ? "casing-clean-stainless" :
     nano ? state.nanoTier === 4 ? "casing-nano-2" : "casing-radiant-naquadah" : "heatproof";
   return {
     key: neighbor ? "" : cell.key, x: x - origin[0], y: y - origin[1], z: z - origin[2], neighbor,
     art: mapped ?? (generic ? itemId?.startsWith("gregtech:gt.blockcasings5") ? coilArt(itemId) : "unmapped-structure" : !brick && !tower && !nano && cell.part === 1 ? coilArt(itemId) : casing),
-    overlay, installed: cell.part === -1 || !!state.cells[cell.key],
+    faces, overlay, installed: cell.part === -1 || !!state.cells[cell.key],
   };
 }
 

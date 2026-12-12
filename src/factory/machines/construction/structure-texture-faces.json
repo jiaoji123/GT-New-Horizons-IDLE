@@ -1,0 +1,807 @@
+{
+  "bartworks:bw_tieredglass": [
+    "glass-62274b8df12d0c02c148",
+    "glass-62274b8df12d0c02c148",
+    "glass-62274b8df12d0c02c148"
+  ],
+  "bartworks:bw_tieredglass@1": [
+    "glass-fadb8056a698f9d65160",
+    "glass-fadb8056a698f9d65160",
+    "glass-fadb8056a698f9d65160"
+  ],
+  "bartworks:bw_tieredglass@2": [
+    "glass-7ba9253edb294e7f1c2b",
+    "glass-7ba9253edb294e7f1c2b",
+    "glass-7ba9253edb294e7f1c2b"
+  ],
+  "bartworks:bw_tieredglass@3": [
+    "glass-7bae8db63721e01d3974",
+    "glass-7bae8db63721e01d3974",
+    "glass-7bae8db63721e01d3974"
+  ],
+  "bartworks:bw_tieredglass@4": [
+    "glass-d5cd2cb7ebd8f1e77edd",
+    "glass-d5cd2cb7ebd8f1e77edd",
+    "glass-d5cd2cb7ebd8f1e77edd"
+  ],
+  "bartworks:bw_tieredglass@5": [
+    "glass-64ac599ec6eb75f31038",
+    "glass-64ac599ec6eb75f31038",
+    "glass-64ac599ec6eb75f31038"
+  ],
+  "bartworks:bw_tieredglass@6": [
+    "glass-9ea3a2f97b4d23449d4f",
+    "glass-9ea3a2f97b4d23449d4f",
+    "glass-9ea3a2f97b4d23449d4f"
+  ],
+  "bartworks:bw_tieredglass@8": [
+    "glass-005ab7a238b3f69f1fbe",
+    "glass-005ab7a238b3f69f1fbe",
+    "glass-005ab7a238b3f69f1fbe"
+  ],
+  "goodgenerator:preciseunitcasing": [
+    "block-4eb64bdf33cefe15b9c1",
+    "block-4eb64bdf33cefe15b9c1",
+    "block-4eb64bdf33cefe15b9c1"
+  ],
+  "goodgenerator:preciseunitcasing@1": [
+    "block-1c841f96c6086e46c207",
+    "block-1c841f96c6086e46c207",
+    "block-1c841f96c6086e46c207"
+  ],
+  "goodgenerator:preciseunitcasing@2": [
+    "block-41d9b110070774daf851",
+    "block-41d9b110070774daf851",
+    "block-41d9b110070774daf851"
+  ],
+  "goodgenerator:preciseunitcasing@3": [
+    "block-2c55f1ae7285e421177c",
+    "block-2c55f1ae7285e421177c",
+    "block-2c55f1ae7285e421177c"
+  ],
+  "gregtech:gt.blockcasings": [
+    "block-914301b11b31b4ec7704",
+    "block-0ee71b2019587292160a",
+    "block-d0abdee66b51996b7494"
+  ],
+  "gregtech:gt.blockcasings.bec@1": [
+    "block-73a5dfa5aa4180de1dc4",
+    "block-73a5dfa5aa4180de1dc4",
+    "block-73a5dfa5aa4180de1dc4"
+  ],
+  "gregtech:gt.blockcasings.bec@2": [
+    "block-61531787a8dacf9d237e",
+    "block-61531787a8dacf9d237e",
+    "block-61531787a8dacf9d237e"
+  ],
+  "gregtech:gt.blockcasings.bec@3": [
+    "block-ab845f4de6add07e26c1",
+    "block-ab845f4de6add07e26c1",
+    "block-ab845f4de6add07e26c1"
+  ],
+  "gregtech:gt.blockcasings.bec@4": [
+    "block-5d2896eb8e2533e0685d",
+    "block-5d2896eb8e2533e0685d",
+    "block-5d2896eb8e2533e0685d"
+  ],
+  "gregtech:gt.blockcasings.bec@6": [
+    "block-2753ac6ce9429e5e7a20",
+    "block-2753ac6ce9429e5e7a20",
+    "block-2753ac6ce9429e5e7a20"
+  ],
+  "gregtech:gt.blockcasings10": [
+    "block-bde1e413b1f3eca78949",
+    "block-bde1e413b1f3eca78949",
+    "block-bde1e413b1f3eca78949"
+  ],
+  "gregtech:gt.blockcasings10@1": [
+    "block-e40c2b9a0570cd924f12",
+    "block-e40c2b9a0570cd924f12",
+    "block-e40c2b9a0570cd924f12"
+  ],
+  "gregtech:gt.blockcasings10@10": [
+    "block-d77b0490f9fa728ae07b",
+    "block-d77b0490f9fa728ae07b",
+    "block-d77b0490f9fa728ae07b"
+  ],
+  "gregtech:gt.blockcasings10@11": [
+    "block-0dbc5fc2465a965fc38a",
+    "block-0dbc5fc2465a965fc38a",
+    "block-0dbc5fc2465a965fc38a"
+  ],
+  "gregtech:gt.blockcasings10@12": [
+    "block-b263f1dc136e65507824",
+    "block-b263f1dc136e65507824",
+    "block-b263f1dc136e65507824"
+  ],
+  "gregtech:gt.blockcasings10@13": [
+    "block-f32a1aab096fcf838cc8",
+    "block-f32a1aab096fcf838cc8",
+    "block-f32a1aab096fcf838cc8"
+  ],
+  "gregtech:gt.blockcasings10@14": [
+    "block-e86973f164f6644167ab",
+    "block-e86973f164f6644167ab",
+    "block-e86973f164f6644167ab"
+  ],
+  "gregtech:gt.blockcasings10@2": [
+    "block-f97c09d50703c15a1c8d",
+    "block-f97c09d50703c15a1c8d",
+    "block-f97c09d50703c15a1c8d"
+  ],
+  "gregtech:gt.blockcasings10@3": [
+    "block-b14bcafe41005fca201c",
+    "block-b14bcafe41005fca201c",
+    "block-b14bcafe41005fca201c"
+  ],
+  "gregtech:gt.blockcasings10@4": [
+    "block-ef4d3e1f63a86725d0e7",
+    "block-ef4d3e1f63a86725d0e7",
+    "block-ef4d3e1f63a86725d0e7"
+  ],
+  "gregtech:gt.blockcasings10@5": [
+    "block-8624c36a25aa1d0aaca7",
+    "block-2313c52335a8fccc644c",
+    "block-2313c52335a8fccc644c"
+  ],
+  "gregtech:gt.blockcasings10@6": [
+    "block-be09e822c3ff335609ef",
+    "block-be09e822c3ff335609ef",
+    "block-be09e822c3ff335609ef"
+  ],
+  "gregtech:gt.blockcasings10@8": [
+    "block-f6c5b0c06d22d5009d14",
+    "block-f6c5b0c06d22d5009d14",
+    "block-f6c5b0c06d22d5009d14"
+  ],
+  "gregtech:gt.blockcasings10@9": [
+    "block-564279ded34f5b08ceea",
+    "block-564279ded34f5b08ceea",
+    "block-564279ded34f5b08ceea"
+  ],
+  "gregtech:gt.blockcasings11@1": [
+    "block-a100c014e68333b51c52",
+    "block-a100c014e68333b51c52",
+    "block-a100c014e68333b51c52"
+  ],
+  "gregtech:gt.blockcasings11@2": [
+    "block-a580931531caa89b382f",
+    "block-a580931531caa89b382f",
+    "block-a580931531caa89b382f"
+  ],
+  "gregtech:gt.blockcasings11@3": [
+    "block-ab1e8e9707f0a789b37a",
+    "block-ab1e8e9707f0a789b37a",
+    "block-ab1e8e9707f0a789b37a"
+  ],
+  "gregtech:gt.blockcasings11@4": [
+    "block-86367726f406f5ef812c",
+    "block-86367726f406f5ef812c",
+    "block-86367726f406f5ef812c"
+  ],
+  "gregtech:gt.blockcasings11@5": [
+    "block-d1dfdec699800c2cedb6",
+    "block-d1dfdec699800c2cedb6",
+    "block-d1dfdec699800c2cedb6"
+  ],
+  "gregtech:gt.blockcasings11@6": [
+    "block-35f8b4a19eaab46ee4a6",
+    "block-35f8b4a19eaab46ee4a6",
+    "block-35f8b4a19eaab46ee4a6"
+  ],
+  "gregtech:gt.blockcasings11@7": [
+    "block-1ee6370a26903f251485",
+    "block-1ee6370a26903f251485",
+    "block-1ee6370a26903f251485"
+  ],
+  "gregtech:gt.blockcasings12": [
+    "block-0dca9544e11803676f03",
+    "block-0dca9544e11803676f03",
+    "block-0dca9544e11803676f03"
+  ],
+  "gregtech:gt.blockcasings12@1": [
+    "block-71f9e9f982ea7a267cf6",
+    "block-71f9e9f982ea7a267cf6",
+    "block-71f9e9f982ea7a267cf6"
+  ],
+  "gregtech:gt.blockcasings12@13": [
+    "block-a366bbb2aeb847d2f856",
+    "block-a366bbb2aeb847d2f856",
+    "block-a366bbb2aeb847d2f856"
+  ],
+  "gregtech:gt.blockcasings12@14": [
+    "block-0c8b481500326ed28469",
+    "block-0c8b481500326ed28469",
+    "block-0c8b481500326ed28469"
+  ],
+  "gregtech:gt.blockcasings12@2": [
+    "block-f880f92c07b2049f906c",
+    "block-f880f92c07b2049f906c",
+    "block-f880f92c07b2049f906c"
+  ],
+  "gregtech:gt.blockcasings12@9": [
+    "block-b70b8d42bcd7afc9e1ba",
+    "block-b70b8d42bcd7afc9e1ba",
+    "block-b70b8d42bcd7afc9e1ba"
+  ],
+  "gregtech:gt.blockcasings13": [
+    "block-86d3ce57d7324b9a4155",
+    "block-86d3ce57d7324b9a4155",
+    "block-86d3ce57d7324b9a4155"
+  ],
+  "gregtech:gt.blockcasings13@1": [
+    "block-9682d8c222b6161ad405",
+    "block-9682d8c222b6161ad405",
+    "block-9682d8c222b6161ad405"
+  ],
+  "gregtech:gt.blockcasings13@2": [
+    "block-ade84f1b6c819142b9dc",
+    "block-ade84f1b6c819142b9dc",
+    "block-ade84f1b6c819142b9dc"
+  ],
+  "gregtech:gt.blockcasings13@3": [
+    "block-9f228d808ebf4070a7fd",
+    "block-9f228d808ebf4070a7fd",
+    "block-9f228d808ebf4070a7fd"
+  ],
+  "gregtech:gt.blockcasings13@4": [
+    "block-d1f24be3af59220c41c8",
+    "block-d1f24be3af59220c41c8",
+    "block-d1f24be3af59220c41c8"
+  ],
+  "gregtech:gt.blockcasings13@5": [
+    "block-e352b75caaa104d53505",
+    "block-e352b75caaa104d53505",
+    "block-e352b75caaa104d53505"
+  ],
+  "gregtech:gt.blockcasings13@6": [
+    "block-725c73a6d6db2587b030",
+    "block-725c73a6d6db2587b030",
+    "block-725c73a6d6db2587b030"
+  ],
+  "gregtech:gt.blockcasings13@7": [
+    "block-b7b690e74014682ca839",
+    "block-b7b690e74014682ca839",
+    "block-b7b690e74014682ca839"
+  ],
+  "gregtech:gt.blockcasings13@8": [
+    "block-dc06ca44b7bf7b16c685",
+    "block-dc06ca44b7bf7b16c685",
+    "block-dc06ca44b7bf7b16c685"
+  ],
+  "gregtech:gt.blockcasings14@5": [
+    "block-7f101eac85424597650b",
+    "block-7f101eac85424597650b",
+    "block-7f101eac85424597650b"
+  ],
+  "gregtech:gt.blockcasings2": [
+    "block-2421d582e83fbeb40cb5",
+    "block-2421d582e83fbeb40cb5",
+    "block-2421d582e83fbeb40cb5"
+  ],
+  "gregtech:gt.blockcasings2@1": [
+    "block-12d28fe23a8452db8390",
+    "block-12d28fe23a8452db8390",
+    "block-12d28fe23a8452db8390"
+  ],
+  "gregtech:gt.blockcasings2@10": [
+    "block-a46f247ae6599392be97",
+    "block-a46f247ae6599392be97",
+    "block-a46f247ae6599392be97"
+  ],
+  "gregtech:gt.blockcasings2@11": [
+    "block-4edd67f845664264a5e3",
+    "block-4edd67f845664264a5e3",
+    "block-4edd67f845664264a5e3"
+  ],
+  "gregtech:gt.blockcasings2@12": [
+    "block-870c3caef8c1c4e89e32",
+    "block-870c3caef8c1c4e89e32",
+    "block-870c3caef8c1c4e89e32"
+  ],
+  "gregtech:gt.blockcasings2@13": [
+    "block-76d0d7bdb7e0585f72be",
+    "block-76d0d7bdb7e0585f72be",
+    "block-76d0d7bdb7e0585f72be"
+  ],
+  "gregtech:gt.blockcasings2@14": [
+    "block-d1913ace365805048bcc",
+    "block-d1913ace365805048bcc",
+    "block-d1913ace365805048bcc"
+  ],
+  "gregtech:gt.blockcasings2@15": [
+    "block-6988d0e13a706fe77f4d",
+    "block-6988d0e13a706fe77f4d",
+    "block-6988d0e13a706fe77f4d"
+  ],
+  "gregtech:gt.blockcasings2@2": [
+    "block-d3305b5c7781944b138d",
+    "block-d3305b5c7781944b138d",
+    "block-d3305b5c7781944b138d"
+  ],
+  "gregtech:gt.blockcasings2@3": [
+    "block-112af8b6162e19668e60",
+    "block-112af8b6162e19668e60",
+    "block-112af8b6162e19668e60"
+  ],
+  "gregtech:gt.blockcasings2@4": [
+    "block-4f64ae8298ca148a38f0",
+    "block-4f64ae8298ca148a38f0",
+    "block-4f64ae8298ca148a38f0"
+  ],
+  "gregtech:gt.blockcasings2@5": [
+    "block-cd5ee6f1139ff7850701",
+    "block-cd5ee6f1139ff7850701",
+    "block-cd5ee6f1139ff7850701"
+  ],
+  "gregtech:gt.blockcasings2@6": [
+    "block-49ab707dbd9ae6091fd9",
+    "block-49ab707dbd9ae6091fd9",
+    "block-49ab707dbd9ae6091fd9"
+  ],
+  "gregtech:gt.blockcasings2@9": [
+    "block-14132bd52be894cb08d7",
+    "block-14132bd52be894cb08d7",
+    "block-14132bd52be894cb08d7"
+  ],
+  "gregtech:gt.blockcasings3@10": [
+    "block-d290389327f6cc2173c4",
+    "block-d290389327f6cc2173c4",
+    "block-d290389327f6cc2173c4"
+  ],
+  "gregtech:gt.blockcasings3@11": [
+    "block-6d94a97d3800b4d2d1c9",
+    "block-6d94a97d3800b4d2d1c9",
+    "block-6d94a97d3800b4d2d1c9"
+  ],
+  "gregtech:gt.blockcasings3@12": [
+    "block-d66b8373fcfce107f15e",
+    "block-d66b8373fcfce107f15e",
+    "block-d66b8373fcfce107f15e"
+  ],
+  "gregtech:gt.blockcasings4": [
+    "block-a45e1c28f62e956624bb",
+    "block-a45e1c28f62e956624bb",
+    "block-a45e1c28f62e956624bb"
+  ],
+  "gregtech:gt.blockcasings4@1": [
+    "block-17547301f49a757902e5",
+    "block-17547301f49a757902e5",
+    "block-17547301f49a757902e5"
+  ],
+  "gregtech:gt.blockcasings4@11": [
+    "block-6f2af598670c2e0b7e70",
+    "block-6f2af598670c2e0b7e70",
+    "block-6f2af598670c2e0b7e70"
+  ],
+  "gregtech:gt.blockcasings4@15": [
+    "block-d94f36da3de359965744",
+    "block-d94f36da3de359965744",
+    "block-d94f36da3de359965744"
+  ],
+  "gregtech:gt.blockcasings4@2": [
+    "block-febb91475cb8d772118c",
+    "block-febb91475cb8d772118c",
+    "block-febb91475cb8d772118c"
+  ],
+  "gregtech:gt.blockcasings4@6": [
+    "block-a945654048a0daf8b047",
+    "block-a945654048a0daf8b047",
+    "block-a945654048a0daf8b047"
+  ],
+  "gregtech:gt.blockcasings4@7": [
+    "block-b63147afec6d18668dd1",
+    "block-b63147afec6d18668dd1",
+    "block-b63147afec6d18668dd1"
+  ],
+  "gregtech:gt.blockcasings4@8": [
+    "block-67e4bfc888a8e50354b1",
+    "block-67e4bfc888a8e50354b1",
+    "block-67e4bfc888a8e50354b1"
+  ],
+  "gregtech:gt.blockcasings8": [
+    "block-53a91b68420eb632031b",
+    "block-53a91b68420eb632031b",
+    "block-53a91b68420eb632031b"
+  ],
+  "gregtech:gt.blockcasings8@1": [
+    "block-05029ecf273db2430ee2",
+    "block-05029ecf273db2430ee2",
+    "block-05029ecf273db2430ee2"
+  ],
+  "gregtech:gt.blockcasings8@10": [
+    "block-7704957ba224a4b81669",
+    "block-7704957ba224a4b81669",
+    "block-7704957ba224a4b81669"
+  ],
+  "gregtech:gt.blockcasings8@11": [
+    "block-ce6f16e3ce0ea0bd9acd",
+    "block-ce6f16e3ce0ea0bd9acd",
+    "block-ce6f16e3ce0ea0bd9acd"
+  ],
+  "gregtech:gt.blockcasings8@5": [
+    "block-e24c48792643a9a87c53",
+    "block-e24c48792643a9a87c53",
+    "block-e24c48792643a9a87c53"
+  ],
+  "gregtech:gt.blockcasings8@7": [
+    "block-0e8010bb6b3460c4632c",
+    "block-0e8010bb6b3460c4632c",
+    "block-0e8010bb6b3460c4632c"
+  ],
+  "gregtech:gt.blockcasings9": [
+    "block-d79ce842af9a6d1c148c",
+    "block-d79ce842af9a6d1c148c",
+    "block-d79ce842af9a6d1c148c"
+  ],
+  "gregtech:gt.blockcasings9@1": [
+    "block-5a8c875eb0d94a4f823c",
+    "block-5a8c875eb0d94a4f823c",
+    "block-5a8c875eb0d94a4f823c"
+  ],
+  "gregtech:gt.blockcasings9@10": [
+    "block-8fafd669201189ddbfcc",
+    "block-8fafd669201189ddbfcc",
+    "block-8fafd669201189ddbfcc"
+  ],
+  "gregtech:gt.blockcasings9@11": [
+    "block-4b77e84249aac099f12e",
+    "block-4b77e84249aac099f12e",
+    "block-4b77e84249aac099f12e"
+  ],
+  "gregtech:gt.blockcasings9@12": [
+    "block-e5f090b05e44b9d9a6f5",
+    "block-e5f090b05e44b9d9a6f5",
+    "block-e5f090b05e44b9d9a6f5"
+  ],
+  "gregtech:gt.blockcasings9@13": [
+    "block-da5f97c27d0adb108df0",
+    "block-da5f97c27d0adb108df0",
+    "block-da5f97c27d0adb108df0"
+  ],
+  "gregtech:gt.blockcasings9@15": [
+    "block-a40362b112c71e687fd1",
+    "block-a40362b112c71e687fd1",
+    "block-a40362b112c71e687fd1"
+  ],
+  "gregtech:gt.blockcasings9@4": [
+    "block-2bb455b46134dafe9b1c",
+    "block-2bb455b46134dafe9b1c",
+    "block-2bb455b46134dafe9b1c"
+  ],
+  "gregtech:gt.blockcasings9@5": [
+    "block-7f252410d1b01a71b304",
+    "block-7f252410d1b01a71b304",
+    "block-7f252410d1b01a71b304"
+  ],
+  "gregtech:gt.blockcasings9@6": [
+    "block-7bc4ac2ba16974c93ba2",
+    "block-7bc4ac2ba16974c93ba2",
+    "block-7bc4ac2ba16974c93ba2"
+  ],
+  "gregtech:gt.blockcasings9@7": [
+    "block-d98cb1765c33593ce802",
+    "block-d98cb1765c33593ce802",
+    "block-d98cb1765c33593ce802"
+  ],
+  "gregtech:gt.blockcasings9@8": [
+    "block-74e7e880f3699b70e922",
+    "block-74e7e880f3699b70e922",
+    "block-74e7e880f3699b70e922"
+  ],
+  "gregtech:gt.blockcasings9@9": [
+    "block-de5ff920534c9d4a7f2d",
+    "block-de5ff920534c9d4a7f2d",
+    "block-de5ff920534c9d4a7f2d"
+  ],
+  "gregtech:gt.blockcasings@1": [
+    "block-38aa96d075ef09335cd4",
+    "block-38aa96d075ef09335cd4",
+    "block-38aa96d075ef09335cd4"
+  ],
+  "gregtech:gt.blockcasings@10": [
+    "block-47120ca589be1101be10",
+    "block-47120ca589be1101be10",
+    "block-47120ca589be1101be10"
+  ],
+  "gregtech:gt.blockcasings@11": [
+    "block-2ff1fe2b38c4ec03cc14",
+    "block-2ff1fe2b38c4ec03cc14",
+    "block-2ff1fe2b38c4ec03cc14"
+  ],
+  "gregtech:gt.blockcasings@12": [
+    "block-969b6e6e338b218be37b",
+    "block-969b6e6e338b218be37b",
+    "block-969b6e6e338b218be37b"
+  ],
+  "gregtech:gt.blockcasings@2": [
+    "block-04b43af151c8a003909d",
+    "block-e911c37ddaa88737a765",
+    "block-9ceec2cfee7fd47345e8"
+  ],
+  "gregtech:gt.blockcasings@3": [
+    "block-c2599950ed4e44bda2a2",
+    "block-ca545cb3139cc40e0445",
+    "block-db3ebd73b90c57dd21ee"
+  ],
+  "gregtech:gt.blockcasings@4": [
+    "block-baa59fd5463884477441",
+    "block-b4358bc7000001a96011",
+    "block-d310307639ed094e7fe1"
+  ],
+  "gregtech:gt.blockcasings@5": [
+    "block-5eb580851855d3039c44",
+    "block-5eb580851855d3039c44",
+    "block-5eb580851855d3039c44"
+  ],
+  "gregtech:gt.blockcasings@6": [
+    "block-cf35f38a268da8433377",
+    "block-f0f6f8c3bc85f19e2abe",
+    "block-9ea4d166f65adf3ef2ba"
+  ],
+  "gregtech:gt.blockcasings@7": [
+    "block-f10a36573835f52c54a0",
+    "block-58a5d9b51305977101fe",
+    "block-a1598f32b4bba20c7661"
+  ],
+  "gregtech:gt.blockcasings@8": [
+    "block-7fe3fb224efc2bfa34a5",
+    "block-a000be443abd3d9e6416",
+    "block-e6e8612660c76ae186f4"
+  ],
+  "gregtech:gt.blockcasings@9": [
+    "block-7dfa22109ac066d83f4a",
+    "block-7dfa22109ac066d83f4a",
+    "block-7dfa22109ac066d83f4a"
+  ],
+  "gregtech:gt.blockglass1": [
+    "glass-20ddd9da8ef3d3562a32",
+    "glass-20ddd9da8ef3d3562a32",
+    "glass-20ddd9da8ef3d3562a32"
+  ],
+  "gregtech:gt.blockglass1@1": [
+    "glass-b06289da0735b998ae6a",
+    "glass-b06289da0735b998ae6a",
+    "glass-b06289da0735b998ae6a"
+  ],
+  "gregtech:gt.blockglass1@4": [
+    "glass-3038e7fd47edc1409db5",
+    "glass-3038e7fd47edc1409db5",
+    "glass-3038e7fd47edc1409db5"
+  ],
+  "gregtech:gt.blockglass1@5": [
+    "glass-710eac829f7c8d4c488e",
+    "glass-710eac829f7c8d4c488e",
+    "glass-710eac829f7c8d4c488e"
+  ],
+  "gregtech:gt.blockglass1@6": [
+    "glass-5ae90f438862d696f8f9",
+    "glass-5ae90f438862d696f8f9",
+    "glass-5ae90f438862d696f8f9"
+  ],
+  "gregtech:gt.blockglass1@7": [
+    "glass-b372534c3dc9dedd1bd9",
+    "glass-b372534c3dc9dedd1bd9",
+    "glass-b372534c3dc9dedd1bd9"
+  ],
+  "gregtech:gt.blockglass1@8": [
+    "glass-1d5cfae6c08b2386426c",
+    "glass-1d5cfae6c08b2386426c",
+    "glass-1d5cfae6c08b2386426c"
+  ],
+  "gregtech:gt.blockglass1@9": [
+    "glass-7c6f0bfbf3e26c372aa0",
+    "glass-7c6f0bfbf3e26c372aa0",
+    "glass-7c6f0bfbf3e26c372aa0"
+  ],
+  "gregtech:gt.blocktintedglass": [
+    "glass-d669ba0d9878032ecb8d",
+    "glass-d669ba0d9878032ecb8d",
+    "glass-d669ba0d9878032ecb8d"
+  ],
+  "gregtech:gt.foundrycasings": [
+    "block-d61152497b3006a0426c",
+    "block-d61152497b3006a0426c",
+    "block-d61152497b3006a0426c"
+  ],
+  "gregtech:gt.foundrycasings@11": [
+    "block-6f0119ed1ab85f37c992",
+    "block-6f0119ed1ab85f37c992",
+    "block-6f0119ed1ab85f37c992"
+  ],
+  "minecraft:iron_bars": [
+    "block-9b2c6b12af287030589a",
+    "block-9b2c6b12af287030589a",
+    "block-9b2c6b12af287030589a"
+  ],
+  "minecraft:iron_block": [
+    "block-11e01710dfb4bcd5084b",
+    "block-11e01710dfb4bcd5084b",
+    "block-11e01710dfb4bcd5084b"
+  ],
+  "miscutils:gtplusplus.blockcasings.2": [
+    "block-6d9e27230d23721816d9",
+    "block-6d9e27230d23721816d9",
+    "block-6d9e27230d23721816d9"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@1": [
+    "block-d14c6af96f1fda5fcdd0",
+    "block-d14c6af96f1fda5fcdd0",
+    "block-d14c6af96f1fda5fcdd0"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@10": [
+    "block-d66b8373fcfce107f15e",
+    "block-d66b8373fcfce107f15e",
+    "block-d66b8373fcfce107f15e"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@11": [
+    "block-ba4679dc8b856322964c",
+    "block-ba4679dc8b856322964c",
+    "block-ba4679dc8b856322964c"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@12": [
+    "block-3ebb2d0d2b8997f60ebe",
+    "block-3ebb2d0d2b8997f60ebe",
+    "block-3ebb2d0d2b8997f60ebe"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@13": [
+    "block-6f3d4b237622fe2eb643",
+    "block-6f3d4b237622fe2eb643",
+    "block-6f3d4b237622fe2eb643"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@2": [
+    "block-15d1c5923d5971a02901",
+    "block-15d1c5923d5971a02901",
+    "block-15d1c5923d5971a02901"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@3": [
+    "block-f9e34c077002ae244504",
+    "block-f9e34c077002ae244504",
+    "block-f9e34c077002ae244504"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@5": [
+    "block-50a308dbff50e0875525",
+    "block-50a308dbff50e0875525",
+    "block-50a308dbff50e0875525"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@6": [
+    "block-94585429129a00942d28",
+    "block-94585429129a00942d28",
+    "block-94585429129a00942d28"
+  ],
+  "miscutils:gtplusplus.blockcasings.2@9": [
+    "block-4a36c1fa5515b425b7f9",
+    "block-4a36c1fa5515b425b7f9",
+    "block-4a36c1fa5515b425b7f9"
+  ],
+  "miscutils:gtplusplus.blockcasings.3@1": [
+    "block-c70795f3cde2efc1fa3f",
+    "block-c70795f3cde2efc1fa3f",
+    "block-c70795f3cde2efc1fa3f"
+  ],
+  "miscutils:gtplusplus.blockcasings.3@10": [
+    "block-523602e58d974d59e3bd",
+    "block-523602e58d974d59e3bd",
+    "block-523602e58d974d59e3bd"
+  ],
+  "miscutils:gtplusplus.blockcasings.3@11": [
+    "block-d15988614ecc53411c5a",
+    "block-d15988614ecc53411c5a",
+    "block-d15988614ecc53411c5a"
+  ],
+  "miscutils:gtplusplus.blockcasings.3@12": [
+    "block-9f71742a3da428d2d754",
+    "block-9f71742a3da428d2d754",
+    "block-9f71742a3da428d2d754"
+  ],
+  "miscutils:gtplusplus.blockcasings.3@13": [
+    "block-350f21ed1a599a357e77",
+    "block-350f21ed1a599a357e77",
+    "block-350f21ed1a599a357e77"
+  ],
+  "miscutils:gtplusplus.blockcasings.3@15": [
+    "block-27250145ef6a9fe13da0",
+    "block-27250145ef6a9fe13da0",
+    "block-27250145ef6a9fe13da0"
+  ],
+  "miscutils:gtplusplus.blockcasings.3@2": [
+    "block-b5a7471d484a7d82c14b",
+    "block-b5a7471d484a7d82c14b",
+    "block-b5a7471d484a7d82c14b"
+  ],
+  "miscutils:gtplusplus.blockcasings.3@9": [
+    "block-09b9f938068246cf9cbb",
+    "block-09b9f938068246cf9cbb",
+    "block-09b9f938068246cf9cbb"
+  ],
+  "miscutils:gtplusplus.blockspecialcasings.2": [
+    "block-47120ca589be1101be10",
+    "block-47120ca589be1101be10",
+    "block-47120ca589be1101be10"
+  ],
+  "miscutils:gtplusplus.blockspecialcasings.2@1": [
+    "block-12d28fe23a8452db8390",
+    "block-12d28fe23a8452db8390",
+    "block-12d28fe23a8452db8390"
+  ],
+  "miscutils:gtplusplus.blockspecialcasings.2@2": [
+    "block-2aae67244abb01d29b80",
+    "block-2aae67244abb01d29b80",
+    "block-2aae67244abb01d29b80"
+  ],
+  "miscutils:gtplusplus.blockspecialcasings.2@3": [
+    "block-c0e8adbf3feff7393324",
+    "block-c0e8adbf3feff7393324",
+    "block-c0e8adbf3feff7393324"
+  ],
+  "miscutils:miscutils.blockcasings": [
+    "block-80543aeba2d85d11023e",
+    "block-80543aeba2d85d11023e",
+    "block-80543aeba2d85d11023e"
+  ],
+  "miscutils:miscutils.blockcasings@1": [
+    "block-ba4679dc8b856322964c",
+    "block-ba4679dc8b856322964c",
+    "block-ba4679dc8b856322964c"
+  ],
+  "miscutils:miscutils.blockcasings@12": [
+    "block-324225a3fd19fea14f91",
+    "block-324225a3fd19fea14f91",
+    "block-324225a3fd19fea14f91"
+  ],
+  "miscutils:miscutils.blockcasings@13": [
+    "block-22ece841b9d0756a910c",
+    "block-22ece841b9d0756a910c",
+    "block-22ece841b9d0756a910c"
+  ],
+  "miscutils:miscutils.blockcasings@14": [
+    "block-dcfb9739282e8abc9113",
+    "block-dcfb9739282e8abc9113",
+    "block-dcfb9739282e8abc9113"
+  ],
+  "miscutils:miscutils.blockcasings@15": [
+    "block-80adab3f436999af7975",
+    "block-80adab3f436999af7975",
+    "block-80adab3f436999af7975"
+  ],
+  "miscutils:miscutils.blockcasings@2": [
+    "block-9da8c4276feb8d1acc4e",
+    "block-9da8c4276feb8d1acc4e",
+    "block-9da8c4276feb8d1acc4e"
+  ],
+  "miscutils:miscutils.blockcasings@3": [
+    "block-37a904e7c4f6a78c35a7",
+    "block-37a904e7c4f6a78c35a7",
+    "block-37a904e7c4f6a78c35a7"
+  ],
+  "miscutils:miscutils.blockcasings@4": [
+    "block-febb91475cb8d772118c",
+    "block-febb91475cb8d772118c",
+    "block-febb91475cb8d772118c"
+  ],
+  "miscutils:miscutils.blockcasings@5": [
+    "block-f95600ff59763eb5fb64",
+    "block-f95600ff59763eb5fb64",
+    "block-f95600ff59763eb5fb64"
+  ],
+  "miscutils:miscutils.blockcasings@6": [
+    "block-730cadfaa7f2291d7a14",
+    "block-730cadfaa7f2291d7a14",
+    "block-730cadfaa7f2291d7a14"
+  ],
+  "miscutils:miscutils.blockcasings@7": [
+    "block-80b4e7a208901d0295eb",
+    "block-80b4e7a208901d0295eb",
+    "block-80b4e7a208901d0295eb"
+  ],
+  "miscutils:miscutils.blockcasings@8": [
+    "block-b089a75084800f8b6f47",
+    "block-b089a75084800f8b6f47",
+    "block-b089a75084800f8b6f47"
+  ],
+  "miscutils:miscutils.blockcasings@9": [
+    "block-6af95145d8451d6de48a",
+    "block-6af95145d8451d6de48a",
+    "block-6af95145d8451d6de48a"
+  ]
+}
