@@ -1539,15 +1539,13 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@1004": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@1006": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@1033": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@10500": {
     "status": "runtime-machine-faces"
@@ -1622,28 +1620,23 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12097": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12098": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12099": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12100": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12101": {
     "status": "needs-runtime-face",
     "role": "material"
   },
   "gregtech:gt.blockmachines@12102": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12103": {
     "status": "runtime-machine-faces"
@@ -1735,6 +1728,9 @@
   "gregtech:gt.blockmachines@12791": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@12799": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@128": {
     "status": "runtime-machine-faces"
   },
@@ -1766,8 +1762,7 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@140": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@14004": {
     "status": "runtime-machine-faces"
@@ -1794,8 +1789,7 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@14203": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@14204": {
     "status": "runtime-machine-faces"
@@ -2299,8 +2293,7 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15512": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15513": {
     "status": "runtime-machine-faces"
@@ -2324,8 +2317,7 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15537": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15538": {
     "status": "runtime-machine-faces"
@@ -2397,12 +2389,10 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15751": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15752": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15754": {
     "status": "runtime-machine-faces"
@@ -2467,9 +2457,11 @@
   "gregtech:gt.blockmachines@19": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@200": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@236": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@237": {
     "status": "runtime-machine-faces"
@@ -2506,32 +2498,25 @@
     "role": "material"
   },
   "gregtech:gt.blockmachines@2751": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@2752": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@2753": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@2754": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@2755": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@2756": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@2757": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@2758": {
     "status": "needs-runtime-face",
@@ -2544,40 +2529,31 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30022": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30023": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30024": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30025": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30026": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30027": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30028": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30029": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30030": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30032": {
     "status": "runtime-machine-faces"
@@ -2661,12 +2637,10 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31041": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31046": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31047": {
     "status": "runtime-machine-faces"
@@ -2681,36 +2655,28 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31078": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31080": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31082": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31083": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31084": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31085": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31086": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31087": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31150": {
     "status": "runtime-machine-faces"
@@ -2776,8 +2742,7 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@368": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@37": {
     "status": "runtime-machine-faces"
@@ -2819,47 +2784,37 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@50": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@5001": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@51": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@52": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@53": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@54": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@55": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@56": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@57": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@58": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@59": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@60": {
     "status": "runtime-machine-faces"
@@ -2898,50 +2853,70 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@70": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@71": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@710": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@711": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@712": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@713": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@714": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@715": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@716": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@717": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@718": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@719": {
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@72": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@73": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@74": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@749": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@75": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@751": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@76": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@77": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@78": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@79": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@799": {
     "status": "runtime-machine-faces"
@@ -3034,8 +3009,7 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9410": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9411": {
     "status": "runtime-machine-faces"
@@ -3065,44 +3039,34 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9504": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9505": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9506": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9507": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9508": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9509": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9511": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9512": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9513": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9514": {
-    "status": "needs-runtime-face",
-    "role": "controller"
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9515": {
     "status": "runtime-machine-faces"
@@ -3337,8 +3301,7 @@
     "role": "material"
   },
   "minecraft:water_bucket": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegteglinsteel": {
     "status": "runtime-block-faces"
