@@ -88,6 +88,13 @@ function advanced(part: BuildPart, role: HatchRole) {
     .map(h => ({ id: h.id, label: hatchLabel(h) }))];
   return { ...part, options };
 }
+const ordinaryAndMultiAmpEnergy = HATCH_DEFINITIONS.filter(hatch =>
+  hatch.role === "energy" && (hatch.family === "能源仓" || /^\d+A 能源仓$/.test(hatch.family)));
+const beamAndMultiAmpEnergy = [...ordinaryAndMultiAmpEnergy, ...HATCH_DEFINITIONS.filter(hatch =>
+  hatch.role === "energy" && hatch.family === "激光能源仓")];
+const energyOptions = (hatches: typeof HATCH_DEFINITIONS) =>
+  hatches.map(hatch => ({ id: hatch.id, label: hatchLabel(hatch) }));
+
 const standardPorts: Record<string, BuildPart> = {
   energy: advanced(energyHatch, "energy"),
   inputHatch: advanced(inputHatch,"fluidInput"),
@@ -184,7 +191,8 @@ for (const [id, layout] of Object.entries(layouts)) {
     ...layout.ports.map((port) => standardPorts[port]),
     ...("electric" in layout && layout.electric === false ? [] : [
       standardPorts.maintenance,
-      { ...advanced(energyHatch,"energy"), ...energy },
+      { ...advanced(energyHatch,"energy"), ...energy, ...(id === "gregtech:gt.blockmachines@358"
+        ? { options: energyOptions(ordinaryAndMultiAmpEnergy) } : {}) },
     ]),
     ...(id === "gregtech:gt.blockmachines@1126" ? [{ ...standardPorts.inputBus, count: 0 }] : []),
     ...(id === "gregtech:gt.blockmachines@3005" ? [{ ...standardPorts.inputHatch, count: 0 }] : []),
@@ -194,7 +202,10 @@ for (const [id, layout] of Object.entries(layouts)) {
 interface ExpandedLayout {
   parts: Array<{ id: string; label: string; count: number; variants?: string }>;
 }
-const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = expansion.variants;
+const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = {
+  ...expansion.variants,
+  energyWithLaser: energyOptions(beamAndMultiAmpEnergy),
+};
 // These lists already include their physical hatches. Adding the legacy defaults would
 // charge them twice and invent power or maintenance hatches on shared-power modules.
 for (const [id, layout] of Object.entries(expansion.machines as Record<string, ExpandedLayout>)) {

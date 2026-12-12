@@ -3123,7 +3123,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings10",
@@ -7695,7 +7695,7 @@
         "id": "gregtech:gt.blockmachines@42",
         "label": "MV能源仓",
         "count": 1,
-        "variants": "energy"
+        "variants": "energyWithLaser"
       },
       {
         "id": "gregtech:gt.blockmachines@71",
@@ -17337,7 +17337,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings3@10",
@@ -17359,7 +17359,7 @@
         "id": "gregtech:gt.blockmachines@42",
         "label": "MV能源仓",
         "count": 1,
-        "variants": "energy"
+        "variants": "energyWithLaser"
       },
       {
         "id": "gregtech:gt.blockmachines@81",
@@ -17383,6 +17383,12 @@
         "id": "gregtech:gt.blockmachines@10503",
         "label": "束流输入仓",
         "count": 2
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓（LV）",
+        "count": 0,
+        "variants": "outputHatch"
       }
     ]
   },
@@ -20789,7 +20795,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "tectech:gt.blockcasingstt@1",
@@ -20815,7 +20821,7 @@
         "id": "gregtech:gt.blockmachines@42",
         "label": "MV能源仓",
         "count": 1,
-        "variants": "energy"
+        "variants": "energyWithLaser"
       },
       {
         "id": "gregtech:gt.blockmachines@90",
@@ -20832,6 +20838,12 @@
         "id": "gregtech:gt.blockmachines@15440",
         "label": "光学接收接口",
         "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓（LV）",
+        "count": 0,
+        "variants": "inputHatch"
       }
     ]
   },
