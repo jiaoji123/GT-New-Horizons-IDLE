@@ -67,7 +67,7 @@ function configuredMaterialRate(data: NonNullable<Wire["data"]>) {
 export function configureMaterialWire(wire: Wire, kind: "item" | "fluid", limit: number | null | undefined, filter?: WireFilter) {
   const data = wire.data;
   if (!data || (limit != null && (!Number.isFinite(limit) || limit < 0 || limit > materialWireRates(data).maximum)) ||
-      (filter !== undefined && (kind !== "item" || !validWireFilter(filter)))) throw new Error("连线速率或过滤规则无效");
+      (filter !== undefined && (!validWireFilter(filter) || kind === "fluid" && !!filter.orePattern))) throw new Error("连线速率或过滤规则无效");
   if (limit === undefined) return { ...wire, data: { ...data, filter } };
   const next = { ...data, materialRateLimit: limit, filter };
   return { ...wire, data: { ...next, rate: configuredMaterialRate(next) } };

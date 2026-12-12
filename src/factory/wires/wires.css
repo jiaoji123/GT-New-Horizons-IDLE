@@ -245,7 +245,7 @@
 .wire-settings-dialog h3 { margin: 0 0 6px; font-size: 14px; }
 .wire-settings-dialog dl {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: max-content max-content;
   gap: 3px 10px;
 }
 .wire-settings-dialog dd { margin: 0; }
@@ -263,3 +263,13 @@
   gap: 4px;
   margin: 6px 0;
 }
+
+.wire-limit-row, .wire-filter-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wire-filter-heading { justify-content: space-between; }
+.wire-filter-heading h3 { margin: 0; }
+.wire-limit-row button { display: inline-grid; place-items: center; }
+.wire-resource-picker .recipe-picker { pointer-events: auto; }

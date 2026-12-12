@@ -1,3 +1,10 @@
+import { RotateCcw } from "lucide-react";
+import { ResourcePicker } from "../../recipes/browser/ResourcePicker";
+import { McFloatingTip, McTipLayer, itemTipLines } from "../../items/nei/McTip";
+import { inventoryTipLines } from "../../inventory/stack-tip";
+import { useStackDisplay } from "../../inventory/useStackDisplay";
+import { fluidInContainer } from "../../inventory/fluid-containers";
+import type { IndexedResource } from "../../items/types";
 import { useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow } from "@xyflow/react";
@@ -19,6 +26,19 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
   const [limit, setLimit] = useState(data.materialRateLimit == null ? "" : String(data.materialRateLimit));
   const [rateEdited, setRateEdited] = useState(false);
   const [filter, setFilter] = useState(data.filter ?? emptyWireFilter);
+  const [picker, setPicker] = useState(false);
+  const [hover, setHover] = useState<{ resource: IndexedResource; x: number; y: number }>();
+  const marked = filter.items.map(id => ({ id, kind, recipeCount: 0, translatedName: chineseResourceName({ id, kind }) }));
+  const displayResource = useStackDisplay([data.transport ?? null, ...marked.map(resource => ({ resource, count: 1 }))]);
+  const trackHover = (resource?: IndexedResource) => ({
+    onPointerMove: (event: React.PointerEvent) => resource && setHover({ resource, x: event.clientX, y: event.clientY }),
+    onPointerLeave: () => setHover(undefined),
+  });
+  const mark = (resource: IndexedResource) => {
+    if (resource.kind !== kind || filter.items.includes(resource.id) || filter.items.length >= 32) return false;
+    setFilter(previous => ({ ...previous, items: [...previous.items, resource.id] }));
+    return true;
+  };
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const rates = materialWireRates(data);
@@ -30,7 +50,7 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
   const numericLimit = limit.trim() === "" ? null : Number(limit);
   const savedLimit = !rateEdited && data.materialRateLimit === undefined && data.rate !== rates.maximum ? undefined : numericLimit;
   const validLimit = numericLimit === null || Number.isFinite(numericLimit) && numericLimit >= 0 && numericLimit <= rates.maximum;
-  const currentFilter = kind === "item" ? filter : undefined;
+  const currentFilter = kind === "item" ? filter : { ...filter, orePattern: "" };
   const validFilter = !currentFilter || validWireFilter(currentFilter);
   const settled = (accepted: boolean) => {
     setBusy(false);
@@ -43,6 +63,7 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
     const installing = !!bag.held;
     if (!installing && !current.data?.transport) return;
     setMessage("");
+    setHover(undefined);
     if (guest) {
       setBusy(true);
       guest({ type: installing ? "wire-install" : "wire-remove-pipe", id: edge.id }, settled);
@@ -88,51 +109,68 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
         <header>连线设置<button type="button" aria-label="关闭连线设置" onClick={onClose}>×</button></header>
         <section>
           <h3>管道与速率</h3>
-          <button type="button" className="wire-settings-slot" disabled={busy || !data.transport && !inventory.held}
+          <button type="button" className="inventory-slot wire-settings-slot" disabled={busy}
+            {...trackHover(data.transport?.resource)}
             aria-label={data.transport ? resourceLabel(data.transport.resource) : "空管道槽"}
             title="手持管道安装或替换，空手点击取回" onClick={updatePipe}>
-            {data.transport && <ResourceArt resource={data.transport.resource} iconPixelSize={32} />}
+            {data.transport && <ResourceArt resource={displayResource(data.transport.resource)} iconPixelSize={32} />}
           </button>
           <dl>
             <dt>机器默认输出速率</dt><dd>{format(rates.source)}</dd>
             <dt>升级管道输出速率</dt><dd>{data.transport ? format(rates.pipe) : "—"}</dd>
             <dt>当前输出速率</dt><dd>{format(data.rate)}</dd>
           </dl>
-          <label>限速（{unit}）
+          <div className="wire-limit-row"><label>限速（{unit}）
             <input type="number" step="any" min={0} max={rates.maximum} value={limit}
               placeholder={"自动 · " + rates.maximum} onChange={event => { setRateEdited(true); setLimit(event.target.value); }} />
           </label>
-          <button type="button" onClick={() => { setRateEdited(true); setLimit(""); }}>恢复自动</button>
+          <button type="button" aria-label="恢复自动" title="恢复自动"
+            onClick={() => { setRateEdited(true); setLimit(""); }}><RotateCcw size={15} aria-hidden /></button></div>
           {savedLimit === undefined && <p>当前使用已有速率。可手动限速或恢复自动。</p>}
         </section>
-        {kind === "item" && <section>
-          <h3>过滤</h3>
-          <button type="button" onClick={() => setFilter(previous => ({ ...previous, mode: previous.mode === "allow" ? "deny" : "allow" }))}>
-            {filter.mode === "allow" ? "白名单" : "黑名单"}
-          </button>
+        <section>
+          <div className="wire-filter-heading">
+            <h3>过滤</h3>
+            <button type="button" onClick={() => setFilter(previous => ({ ...previous, mode: previous.mode === "allow" ? "deny" : "allow" }))}>
+              {filter.mode === "allow" ? "白名单" : "黑名单"}
+            </button>
+          </div>
           <div className="wire-filter-items">
-            {filter.items.map(id => <button type="button" key={id} title={id}
-              onClick={() => setFilter(previous => ({ ...previous, items: previous.items.filter(item => item !== id) }))}>
-              {chineseResourceName({ id, kind: "item" }) ?? id} ×
-            </button>)}
-            <button type="button" className="wire-settings-slot" aria-label="标记手持物品"
-              title="标记当前手持物品" disabled={!inventory.held || filter.items.length >= 32}
+            {marked.map(resource => <button type="button" className="inventory-slot wire-settings-slot" key={resource.id}
+              aria-label={`取消标记 ${resourceLabel(displayResource(resource))}`} {...trackHover(resource)}
               onClick={() => {
-                const item = getInventory().held?.resource;
-                if (item?.kind === "item" && !filter.items.includes(item.id))
-                  setFilter(previous => ({ ...previous, items: [...previous.items, item.id] }));
+                setHover(undefined);
+                setFilter(previous => ({ ...previous, items: previous.items.filter(item => item !== resource.id) }));
+              }}>
+              <ResourceArt resource={displayResource(resource)} iconPixelSize={32} />
+            </button>)}
+            <button type="button" className="inventory-slot wire-settings-slot" aria-label="添加过滤标记"
+              title="手持物品标记，空手点击选择" disabled={filter.items.length >= 32}
+              onClick={() => {
+                const held = getInventory().held?.resource;
+                if (!held) { setHover(undefined); setPicker(true); return; }
+                const resource = kind === "fluid" ? fluidInContainer(held) : held;
+                if (resource) mark(resource);
               }}>＋</button>
           </div>
-          <label>矿典正则
+          {kind === "item" && <label>矿典正则
             <input value={filter.orePattern} maxLength={100} placeholder="例如 ^ingot" aria-invalid={!validFilter}
               onChange={event => setFilter(previous => ({ ...previous, orePattern: event.target.value }))} />
-          </label>
-        </section>}
+          </label>}
+        </section>
         {(message || !validFilter || !validLimit) && <p role="status">{message ||
           (!validFilter ? "正则无效或包含暂不支持的写法" : "限速不得超过 " + format(rates.maximum))}</p>}
         <footer><button type="button" onClick={onClose}>关闭</button>
           <button type="submit" disabled={busy || !validLimit || !validFilter}>保存设置</button></footer>
       </form>
+      {hover && !picker && !inventory.held && <McFloatingTip x={hover.x} y={hover.y} zIndex={10040}
+        lines={hover.resource === data.transport?.resource
+          ? inventoryTipLines(data.transport!, displayResource(hover.resource))
+          : itemTipLines({ name: resourceLabel(displayResource(hover.resource)), id: hover.resource.id,
+            tooltip: displayResource(hover.resource).tooltip, extra: [hover.resource.id] })} />}
+      {picker && <McTipLayer.Provider value={10041}><div className="smeltery-drawer-picker wire-resource-picker">
+        <ResourcePicker role="takes" resourceKind={kind} onClose={() => setPicker(false)} onPick={mark} />
+      </div></McTipLayer.Provider>}
     </div>, document.body,
   );
 }

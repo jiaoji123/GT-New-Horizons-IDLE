@@ -1,4 +1,4 @@
-import { wireItemAllowed, type WireFilter } from "./wire-filter";
+import { wireResourceAllowed, type WireFilter } from "./wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamBufferCapacity, steamStored, steamRuntime, steamFuelKey } from "../machines/steam-buffer";
 import { tankRoom, depositTank, drainTank } from "../machines/rc-tank/model";
 import { createHatchTopologyCache, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput } from "../machines/construction/hatch-topology";
@@ -82,7 +82,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const itemPort = target && farmItemPort(target.key);
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
-    (resource.kind !== "item" || wireItemAllowed(filter, resource.id)) &&
+    ((resource.kind !== "item" && resource.kind !== "fluid") || wireResourceAllowed(filter, resource.id, resource.kind)) &&
     (to.type === "trash" || (target?.recipe.startsWith("rc-tank:") || target?.unassignedDrawer || target?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX)
       ? target.resource.kind === resource.kind : matches(target!.resource, resource))) &&
     (to.type !== "machine" || !target || target.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) || !repeatsMachineInput(to.data, target.key, resource)) &&

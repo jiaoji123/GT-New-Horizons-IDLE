@@ -20,26 +20,26 @@ export function validWireFilter(value: unknown): value is WireFilter {
     typeof filter.orePattern === "string" && (!filter.orePattern || !!compileWireOrePattern(filter.orePattern));
 }
 
-const compiled = new WeakMap<WireFilter, (id: string) => boolean>();
-export function wireItemAllowed(filter: WireFilter | undefined, id: string) {
+const compiled = new WeakMap<WireFilter, (id: string, kind: string) => boolean>();
+export function wireResourceAllowed(filter: WireFilter | undefined, id: string, kind: string) {
   if (!filter || (!filter.items.length && !filter.orePattern)) return true;
   let allows = compiled.get(filter);
   if (!allows) {
     const items = new Set(filter.items);
     const pattern = compileWireOrePattern(filter.orePattern);
     const matchingNames = new Map<string, boolean>();
-    allows = key => {
+    allows = (key, resourceKind) => {
       const normalized = key.toLowerCase().replace(/@0$/, "");
       const base = normalized.replace(/@\d+$/, "");
       const matchesOre = (name: string) => {
         if (!matchingNames.has(name)) matchingNames.set(name, pattern!.test(name));
         return matchingNames.get(name);
       };
-      const hit = items.has(key) || !!pattern && (
+      const hit = items.has(key) || resourceKind === "item" && !!pattern && (
         oreNames[normalized]?.some(matchesOre) || oreNames[base + "@*"]?.some(matchesOre));
       return filter.mode === "allow" ? !!hit : !hit;
     };
     compiled.set(filter, allows);
   }
-  return allows(id);
+  return allows(id, kind);
 }
