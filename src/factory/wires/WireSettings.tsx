@@ -28,7 +28,9 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
   const [filter, setFilter] = useState(data.filter ?? emptyWireFilter);
   const [picker, setPicker] = useState(false);
   const [hover, setHover] = useState<{ resource: IndexedResource; x: number; y: number }>();
-  const marked = filter.items.map(id => ({ id, kind, recipeCount: 0, translatedName: chineseResourceName({ id, kind }) }));
+  const [markResources, setMarkResources] = useState<Record<string, IndexedResource>>({});
+  const marked = filter.items.map(id => markResources[id] ??
+    { id, kind, recipeCount: 0, translatedName: chineseResourceName({ id, kind }) });
   const displayResource = useStackDisplay([data.transport ?? null, ...marked.map(resource => ({ resource, count: 1 }))]);
   const trackHover = (resource?: IndexedResource) => ({
     onPointerMove: (event: React.PointerEvent) => resource && setHover({ resource, x: event.clientX, y: event.clientY }),
@@ -36,6 +38,7 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
   });
   const mark = (resource: IndexedResource) => {
     if (resource.kind !== kind || filter.items.includes(resource.id) || filter.items.length >= 32) return false;
+    setMarkResources(previous => ({ ...previous, [resource.id]: resource }));
     setFilter(previous => ({ ...previous, items: [...previous.items, resource.id] }));
     return true;
   };
@@ -142,7 +145,7 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
                 setHover(undefined);
                 setFilter(previous => ({ ...previous, items: previous.items.filter(item => item !== resource.id) }));
               }}>
-              <ResourceArt resource={displayResource(resource)} iconPixelSize={32} />
+              <ResourceArt resource={displayResource(resource)} iconPixelSize={32} showBeforeFit />
             </button>)}
             <button type="button" className="inventory-slot wire-settings-slot" aria-label="添加过滤标记"
               title="手持物品标记，空手点击选择" disabled={filter.items.length >= 32}
