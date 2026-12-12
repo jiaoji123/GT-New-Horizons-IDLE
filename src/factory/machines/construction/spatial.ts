@@ -35,7 +35,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -143,8 +143,9 @@ function sourceTemplate(id: string) {
   const cells=def.layers.flatMap((layer,y)=>layer.flatMap((row,z)=>Array.from(row,(marker,x):StructureCell=>({x,y,z,key:[x,y,z].join(","),
     part:marker==="~"?-1:marker==="-"?-2:marker===" "?-3:def.fixed[marker]??def.shellByMarker?.[marker]??0,
     ...(def.zones[marker]?{zone:`source:${id}:${marker}` as const}:{})})))).filter(cell=>cell.part!==-3);
-  for(const role of def.default){
-    const marker = def.defaultMarkers?.[role];
+  for (const [index, role] of def.default.entries()) {
+    const markers = def.defaultMarkers?.[role];
+    const marker = Array.isArray(markers) ? markers[def.default.slice(0, index).filter(value => value === role).length] : markers;
     const cell = cells.find(entry => {
       if (!entry.zone) return false;
       const zone = entry.zone.slice(-1);

@@ -1,4 +1,645 @@
 {
+  "gregtech:gt.blockmachines@32017": {
+    "layers": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+        " C~C ",
+        "BBBBB",
+        "BBBBB",
+        "BBBBB",
+        "BBBBB",
+        "BBBBB",
+        "BBBBB",
+        "BBBBB",
+        "BBBBB",
+        "BBBBB",
+        " CCC "
+      ],
+      [
+        " CCC ",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        " CCC "
+      ],
+      [
+        " CCC ",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        " CCC "
+      ],
+      [
+        " CFC ",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        " CEC "
+      ],
+      [
+        " CCC ",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        "GWWWG",
+        "GPPPG",
+        " CCC "
+      ],
+      [
+        " CCC ",
+        "TTTTT",
+        "TTTTT",
+        "TTTTT",
+        "TTTTT",
+        "TTTTT",
+        "TTTTT",
+        "TTTTT",
+        "TTTTT",
+        "TTTTT",
+        " CCC "
+      ]
+    ],
+    "zones": {
+      "B": [
+        0,
+        4,
+        5
+      ],
+      "T": [
+        0,
+        4,
+        6
+      ],
+      "C": [
+        0,
+        4
+      ],
+      "E": [
+        6
+      ],
+      "F": [
+        5
+      ]
+    },
+    "fixed": {
+      "E": 6,
+      "F": 5,
+      "G": 1,
+      "P": 2,
+      "W": 3
+    },
+    "shellByMarker": {
+      "B": 0,
+      "T": 0,
+      "C": 0
+    },
+    "constraints": [
+      [
+        [
+          0
+        ],
+        25
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "default": [
+      4,
+      5,
+      6
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "exclusiveMarkers": [
+      "E",
+      "F"
+    ],
+    "zoneConstraints": [
+      {
+        "markers": [
+          "B"
+        ],
+        "roles": [
+          5
+        ],
+        "range": [
+          1
+        ]
+      },
+      {
+        "markers": [
+          "T"
+        ],
+        "roles": [
+          6
+        ],
+        "range": [
+          1
+        ]
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15536": {
+    "layers": [
+      [
+        "                           ",
+        "          AAAAAAA          ",
+        "          CCCCCCC          ",
+        "          AAAAAAA          ",
+        "                           "
+      ],
+      [
+        "          AAAAAAA          ",
+        "        AACCCCCCCAA        ",
+        "        CCBBBBBBBCC        ",
+        "        AACCCCCCCAA        ",
+        "          AAAAAAA          "
+      ],
+      [
+        "        AA       AA        ",
+        "      AACCEAAAAAECCAA      ",
+        "      CCBBAAABAAABBCC      ",
+        "      AACCEAAAAAECCAA      ",
+        "        AA       AA        "
+      ],
+      [
+        "      AA           AA      ",
+        "     ACCEE   A   EECCA     ",
+        "     CBBEE FAFAF EEBBC     ",
+        "     ACCEE   A   EECCA     ",
+        "      AA           AA      "
+      ],
+      [
+        "     A               A     ",
+        "    AFEE     A     EEFA    ",
+        "    CBEE   FAFAF   EEBC    ",
+        "    AFEE     A     EEFA    ",
+        "     A               A     "
+      ],
+      [
+        "    A                 A    ",
+        "   AFE               EFA   ",
+        "   CBE     F A F     EBC   ",
+        "   AFE               EFA   ",
+        "    A                 A    "
+      ],
+      [
+        "   A                   A   ",
+        "  ACE                 ECA  ",
+        "  CBE        A        EBC  ",
+        "  ACE                 ECA  ",
+        "   A                   A   "
+      ],
+      [
+        "   A                   A   ",
+        "  ACE                 ECA  ",
+        "  CBE        A        EBC  ",
+        "  ACE                 ECA  ",
+        "   A                   A   "
+      ],
+      [
+        "  A                     A  ",
+        " ACE                   ECA ",
+        " CBE         A         EBC ",
+        " ACE                   ECA ",
+        "  A                     A  "
+      ],
+      [
+        "  A                     A  ",
+        " ACE         A         ECA ",
+        " CBE        AFA        EBC ",
+        " ACE         A         ECA ",
+        "  A                     A  "
+      ],
+      [
+        " A           A           A ",
+        "ACE         A A         ECA",
+        "CBA        AF FA        ABC",
+        "ACE         A A         ECA",
+        " A           A           A "
+      ],
+      [
+        " A          AAA          A ",
+        "ACA        A   A        ACA",
+        "CBAFFF    AF   FA    FFFABC",
+        "ACA        A   A        ACA",
+        " A          AAA          A "
+      ],
+      [
+        " A         AAAAA         A ",
+        "ACA       A     A       ACA",
+        "CBAAA    AF     FA    AAABC",
+        "ACA       A     A       ACA",
+        " A         AAAAA         A "
+      ],
+      [
+        " A        AAA~AAA        A ",
+        "ACAAA    A       A    AAACA",
+        "CBBFFAAAAF       FAAAAFFBBC",
+        "ACAAA    A       A    AAACA",
+        " A        AAAAAAA        A "
+      ],
+      [
+        " A         AAAAA         A ",
+        "ACA       A     A       ACA",
+        "CBAAA    AF     FA    AAABC",
+        "ACA       A     A       ACA",
+        " A         AAAAA         A "
+      ],
+      [
+        " A          AAA          A ",
+        "ACA        A   A        ACA",
+        "CBAFFF    AF   FA    FFFABC",
+        "ACA        A   A        ACA",
+        " A          AAA          A "
+      ],
+      [
+        " A           A           A ",
+        "ACE         A A         ECA",
+        "CBA        AF FA        ABC",
+        "ACE         A A         ECA",
+        " A           A           A "
+      ],
+      [
+        "  A                     A  ",
+        " ACE         A         ECA ",
+        " CBE        AFA        EBC ",
+        " ACE         A         ECA ",
+        "  A                     A  "
+      ],
+      [
+        "  A                     A  ",
+        " ACE                   ECA ",
+        " CBE         A         EBC ",
+        " ACE                   ECA ",
+        "  A                     A  "
+      ],
+      [
+        "   A                   A   ",
+        "  ACE                 ECA  ",
+        "  CBE        A        EBC  ",
+        "  ACE                 ECA  ",
+        "   A                   A   "
+      ],
+      [
+        "   A                   A   ",
+        "  ACE                 ECA  ",
+        "  CBE        A        EBC  ",
+        "  ACE                 ECA  ",
+        "   A                   A   "
+      ],
+      [
+        "    A                 A    ",
+        "   AFE               EFA   ",
+        "   CBE     F A F     EBC   ",
+        "   AFE               EFA   ",
+        "    A                 A    "
+      ],
+      [
+        "     A               A     ",
+        "    AFEE     A     EEFA    ",
+        "    CBEE   FAFAF   EEBC    ",
+        "    AFEE     A     EEFA    ",
+        "     A               A     "
+      ],
+      [
+        "      AA           AA      ",
+        "     ACCEE   A   EECCA     ",
+        "     CBBEE FAFAF EEBBC     ",
+        "     ACCEE   A   EECCA     ",
+        "      AA           AA      "
+      ],
+      [
+        "        AA       AA        ",
+        "      AACCEAAAAAECCAA      ",
+        "      CCBBAAABAAABBCC      ",
+        "      AACCEAAAAAECCAA      ",
+        "        AA       AA        "
+      ],
+      [
+        "          AAAAAAA          ",
+        "        AACCCCCCCAA        ",
+        "        CCBBBBBBBCC        ",
+        "        AACCCCCCCAA        ",
+        "          AAAAAAA          "
+      ],
+      [
+        "                           ",
+        "          AAAAAAA          ",
+        "          CCCCCCC          ",
+        "          AAAAAAA          ",
+        "                           "
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "fixed": {
+      "B": 4,
+      "C": 1,
+      "E": 2,
+      "F": 3
+    },
+    "shellByMarker": {
+      "A": 0
+    },
+    "constraints": [
+      [
+        [
+          0
+        ],
+        470
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1
+      ],
+      [
+        [
+          8
+        ],
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "gregtech:gt.blockmachines@15569": {
+    "layers": [
+      [
+        "DBBBBB~BBBBBD",
+        "DBBBBBBBBBBBD",
+        "DBBBBBBBBBBBD",
+        "DBBBBBBBBBBBD",
+        "DBBBBBBBBBBBD",
+        "DBBBBBBBBBBBD",
+        "DBBBBBBBBBBBD",
+        "DBBBBBBBBBBBD",
+        "DBBBBBBBBBBBD"
+      ],
+      [
+        " D         D ",
+        "DBAAAAAAAAABD",
+        " A         A ",
+        " AE E E E EA ",
+        " FE E E E EF ",
+        " AE E E E EA ",
+        " A         A ",
+        "DBAAAAAAAAABD",
+        " D         D "
+      ],
+      [
+        " D         D ",
+        "DBAAAAAAAAABD",
+        " AE E E E EA ",
+        " L         R ",
+        " LE E E E ER ",
+        " L         R ",
+        " AE E E E EA ",
+        "DBAAAAAAAAABD",
+        " D         D "
+      ],
+      [
+        " D         D ",
+        "DBAAAAAAAAABD",
+        " FE E E E EF ",
+        " LE E E E ER ",
+        " LCCCCCCCCCR ",
+        " LE E E E ER ",
+        " FE E E E EF ",
+        "DBAAAAAAAAABD",
+        " D         D "
+      ],
+      [
+        " D         D ",
+        "DBAAAAAAAAABD",
+        " AE E E E EA ",
+        " L         R ",
+        " LE E E E ER ",
+        " L         R ",
+        " AE E E E EA ",
+        "DBAAAAAAAAABD",
+        " D         D "
+      ],
+      [
+        " D         D ",
+        "DBAAAAAAAAABD",
+        " A         A ",
+        " AE E E E EA ",
+        " FE E E E EF ",
+        " AE E E E EA ",
+        " A         A ",
+        "DBAAAAAAAAABD",
+        " D         D "
+      ],
+      [
+        " D         D ",
+        "DBAAAAAAAAABD",
+        " BAAAAAAAAAB ",
+        " BAAAMMMAAAB ",
+        " BFFFMMMFFFB ",
+        " BAAAMMMAAAB ",
+        " BAAAAAAAAAB ",
+        "DBAAAAAAAAABD",
+        " D         D "
+      ],
+      [
+        " D         D ",
+        " D         D ",
+        " D         D ",
+        " D         D ",
+        " D         D ",
+        " D         D ",
+        " D         D ",
+        " D         D ",
+        " D         D "
+      ]
+    ],
+    "zones": {
+      "B": [
+        1,
+        6,
+        7,
+        10
+      ],
+      "M": [
+        1,
+        8
+      ],
+      "L": [
+        1,
+        8
+      ],
+      "R": [
+        1,
+        9
+      ]
+    },
+    "fixed": {
+      "A": 2,
+      "C": 5,
+      "D": 0,
+      "E": 4,
+      "F": 3
+    },
+    "shellByMarker": {
+      "B": 1,
+      "M": 1,
+      "L": 1,
+      "R": 1
+    },
+    "constraints": [
+      [
+        [
+          1
+        ],
+        145
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1,
+        1
+      ]
+    ],
+    "default": [
+      6,
+      7,
+      8,
+      8,
+      9
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "zoneConstraints": [
+      {
+        "markers": [
+          "M"
+        ],
+        "roles": [
+          8
+        ],
+        "range": [
+          1
+        ]
+      },
+      {
+        "markers": [
+          "L"
+        ],
+        "roles": [
+          8
+        ],
+        "range": [
+          1
+        ]
+      },
+      {
+        "markers": [
+          "R"
+        ],
+        "roles": [
+          9
+        ],
+        "range": [
+          1
+        ]
+      }
+    ],
+    "glassEnergy": {
+      "role": 2,
+      "limitEnergyTier": true
+    },
+    "exclusiveMarkers": [
+      "M"
+    ],
+    "defaultMarkers": {
+      "8": [
+        "M",
+        "L"
+      ]
+    }
+  },
   "gregtech:gt.blockmachines@15754": {
     "layers": [
       [

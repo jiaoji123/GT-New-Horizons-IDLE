@@ -2186,7 +2186,7 @@
           "id": "bartworks:bw_tieredglass@1",
           "label": "钛强化硼玻璃方块",
           "count": 72,
-          "variants": "glassEV"
+          "variants": "glass"
         },
         {
           "id": "gregtech:gt.blockcasings2@15",
@@ -4009,7 +4009,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithMultiAmp"
         },
         {
           "id": "gregtech:gt.blockmachines@71",
@@ -4028,6 +4028,17 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
         }
       ]
     },
@@ -4810,7 +4821,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -4828,6 +4839,12 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
         }
       ]
     },
