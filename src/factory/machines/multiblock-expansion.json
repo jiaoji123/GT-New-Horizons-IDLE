@@ -1962,6 +1962,38 @@
         "id": "bartworks:bw_tieredglass@10",
         "label": "宇宙素强化硼玻璃方块"
       }
+    ],
+    "molecularAssemblyProvider": [
+      {
+        "id": "gregtech:gt.blockmachines@2719",
+        "label": "Crafting Pattern Provider (IV)"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@2720",
+        "label": "Crafting Pattern Provider (LuV)"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@2721",
+        "label": "Crafting Pattern Provider (ZPM)"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@2722",
+        "label": "Crafting Pattern Provider (UV)"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@2723",
+        "label": "Crafting Pattern Provider (UHV)"
+      }
+    ],
+    "treeFarmSoil": [
+      {
+        "id": "minecraft:dirt",
+        "label": "泥土"
+      },
+      {
+        "id": "minecraft:grass",
+        "label": "草方块"
+      }
     ]
   },
   "machines": {
@@ -14093,6 +14125,353 @@
           "id": "gregtech:gt.blockmachines@90",
           "label": "维护仓",
           "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12733": {
+      "name": "钍高温反应堆",
+      "source": "MTEThoriumHighTempReactor",
+      "sourcePath": "bartworks/common/tileentities/multis/MTEThoriumHighTempReactor.java",
+      "baseline": "至少 500 个防辐射机械方块，进出仓按源码分区。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings3@12",
+          "label": "防辐射机械方块",
+          "count": 531
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14101": {
+      "name": "大型分子装配室",
+      "source": "MTELargeMolecularAssembler",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeMolecularAssembler.java",
+      "baseline": "至少 24 个强化钨钢机械方块，支持普通输入总线或合成样板供应器。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 40
+        },
+        {
+          "id": "appliedenergistics2:tile.blockquartzlamp",
+          "label": "充能石英玻璃",
+          "count": 54
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@2719",
+          "label": "合成样板供应器（IV）",
+          "count": 0,
+          "variants": "molecularAssemblyProvider"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15541": {
+      "name": "原木拟生场",
+      "source": "MTETreeFarm",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTETreeFarm.java",
+      "baseline": "最低 8 个无菌农场外壳，内部树木位置默认留空。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@15",
+          "label": "无菌农场外壳",
+          "count": 55
+        },
+        {
+          "id": "gregtech:gt.blockframes@305",
+          "label": "钢框架",
+          "count": 60
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 57,
+          "variants": "glass"
+        },
+        {
+          "id": "minecraft:dirt",
+          "label": "泥土",
+          "count": 25,
+          "variants": "treeFarmSoil"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15545": {
+      "name": "藻类农场",
+      "source": "MTEAlgaePond",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEAlgaePond.java",
+      "baseline": "至少 20 个藻类农场外壳，玻璃等级限制能源仓。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@15",
+          "label": "藻类农场外壳",
+          "count": 25
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 64,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@11",
+          "label": "过滤机械方块",
+          "count": 5
+        },
+        {
+          "id": "gregtech:gt.blockframes@306",
+          "label": "不锈钢框架",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15559": {
+      "name": "行星气体钻机",
+      "source": "MTEPlanetaryGasSiphon",
+      "sourcePath": "gtnhintergalactic/tile/multi/MTEPlanetaryGasSiphon.java",
+      "baseline": "至少 175 个行星钻机外壳，输入总线、输出仓、能源仓各一个。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gassiphoncasing",
+          "label": "行星钻机外壳",
+          "count": 184
+        },
+        {
+          "id": "gregtech:gt.blockcasings5",
+          "label": "白铜线圈方块",
+          "count": 12,
+          "variants": "coil"
+        },
+        {
+          "id": "gregtech:gt.blockframes@316",
+          "label": "钨钢框架",
+          "count": 93
+        },
+        {
+          "id": "bartworks:bw.werkstoffblockscasingadvanced.01@88",
+          "label": "铆接镀铑钯机械方块",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15564": {
+      "name": "集成矿石处理厂",
+      "source": "MTEIntegratedOreFactory",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEIntegratedOreFactory.java",
+      "baseline": "洁净不锈钢外壳可替换为指定仓室，源码无最低外壳数量。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 164
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 90,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@4",
+          "label": "钛齿轮箱方块",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockcasings5@8",
+          "label": "觉醒龙线圈方块",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@7",
+          "label": "先进镀铱机械方块",
+          "count": 462
+        },
+        {
+          "id": "gregtech:gt.blockframes@306",
+          "label": "不锈钢框架",
+          "count": 23
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@6",
+          "label": "大型筛网",
+          "count": 7
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings",
+          "label": "离心机外壳",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.sheetmetal@84",
+          "label": "铱金属板",
+          "count": 98
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 1,
+          "variants": "muffler"
         }
       ]
     }

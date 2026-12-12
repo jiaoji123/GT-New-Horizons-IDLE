@@ -31163,5 +31163,429 @@
         1
       ]
     ]
+  },
+  "gregtech:gt.blockmachines@12733": {
+    "name": "钍高温反应堆",
+    "sourcePath": "bartworks/common/tileentities/multis/MTEThoriumHighTempReactor.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          500,
+          531
+        ],
+        "source": "至少 500 个防辐射机械方块，进出仓按源码分区。"
+      }
+    ],
+    "hatches": [
+      "Energy, OutputHatch, OutputBus, Maintenance",
+      "InputHatch, InputBus"
+    ],
+    "checks": [
+      "checkCasingMin 500",
+      "能源、流体输出、物品输出与维护用 b，流体输入与物品输入用 B"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings3@12",
+        "防辐射机械方块",
+        531
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ]
+    ],
+    "class": "MTEThoriumHighTempReactor"
+  },
+  "gregtech:gt.blockmachines@14101": {
+    "name": "大型分子装配室",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeMolecularAssembler.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          24,
+          40
+        ],
+        "source": "至少 24 个强化钨钢机械方块，支持普通输入总线或合成样板供应器。"
+      }
+    ],
+    "hatches": [
+      "Energy, LMAHatchElement.PatternProvider.or(InputBus), Maintenance"
+    ],
+    "checks": [
+      "checkCasingMin 24",
+      "checkOneMaintenanceHatch",
+      "样板供应器计入输入总线",
+      "X 是需留空的合成显示位置"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings4",
+        "强化钨钢机械方块",
+        40
+      ],
+      [
+        "appliedenergistics2:tile.blockquartzlamp",
+        "充能石英玻璃",
+        54
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ]
+    ],
+    "class": "MTELargeMolecularAssembler"
+  },
+  "gregtech:gt.blockmachines@15541": {
+    "name": "原木拟生场",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTETreeFarm.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          8,
+          55
+        ],
+        "source": "最低 8 个无菌农场外壳，内部树木位置默认留空。"
+      }
+    ],
+    "hatches": [
+      "InputBus, OutputBus, Maintenance, Energy.or(MultiAmpEnergy), Muffler"
+    ],
+    "checks": [
+      "checkCasingMin 8",
+      "D 可为泥土或草方块",
+      "F/G 分别接受空气或树叶/原木，默认留空"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "miscutils:gtplusplus.blockcasings.2@15",
+        "无菌农场外壳",
+        55
+      ],
+      [
+        "gregtech:gt.blockframes@305",
+        "钢框架",
+        60
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        57
+      ],
+      [
+        "minecraft:dirt",
+        "泥土",
+        25
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@91",
+        "消声仓（LV）",
+        1
+      ]
+    ],
+    "class": "MTETreeFarm"
+  },
+  "gregtech:gt.blockmachines@15545": {
+    "name": "藻类农场",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEAlgaePond.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          20,
+          25
+        ],
+        "source": "至少 20 个藻类农场外壳，玻璃等级限制能源仓。"
+      }
+    ],
+    "hatches": [
+      "InputBus, OutputBus, Energy, InputHatch, Maintenance"
+    ],
+    "checks": [
+      "能源仓恰好一个且不高于硼玻璃等级",
+      "E 接受空气或水，默认留空",
+      "输入总线和输入仓可选"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings12@15",
+        "藻类农场外壳",
+        25
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        64
+      ],
+      [
+        "gregtech:gt.blockcasings3@11",
+        "过滤机械方块",
+        5
+      ],
+      [
+        "gregtech:gt.blockframes@306",
+        "不锈钢框架",
+        6
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ],
+    "class": "MTEAlgaePond"
+  },
+  "gregtech:gt.blockmachines@15559": {
+    "name": "行星气体钻机",
+    "sourcePath": "gtnhintergalactic/tile/multi/MTEPlanetaryGasSiphon.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          175,
+          184
+        ],
+        "source": "至少 175 个行星钻机外壳，输入总线、输出仓、能源仓各一个。"
+      }
+    ],
+    "hatches": [
+      "Maintenance, InputBus, OutputHatch, Energy"
+    ],
+    "checks": [
+      "checkCasingMin 175",
+      "输入总线、输出仓与普通能源仓各一",
+      "线圈等级一致"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhintergalactic:gassiphoncasing",
+        "行星钻机外壳",
+        184
+      ],
+      [
+        "gregtech:gt.blockcasings5",
+        "白铜线圈方块",
+        12
+      ],
+      [
+        "gregtech:gt.blockframes@316",
+        "钨钢框架",
+        93
+      ],
+      [
+        "bartworks:bw.werkstoffblockscasingadvanced.01@88",
+        "铆接镀铑钯机械方块",
+        6
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ]
+    ],
+    "class": "MTEPlanetaryGasSiphon"
+  },
+  "gregtech:gt.blockmachines@15564": {
+    "name": "集成矿石处理厂",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEIntegratedOreFactory.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "Energy, ExoticEnergy, InputBus, InputHatch, Muffler, OutputBus"
+    ],
+    "checks": [
+      "checkHatchMax ExoticEnergy 1",
+      "checkHasMufflerHatch",
+      "checkHasInputBus",
+      "checkHasInputHatch",
+      "checkHasOutputBus"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings4@1",
+        "洁净不锈钢机械方块",
+        164
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        90
+      ],
+      [
+        "gregtech:gt.blockcasings2@4",
+        "钛齿轮箱方块",
+        7
+      ],
+      [
+        "gregtech:gt.blockcasings3@10",
+        "格栅机械方块",
+        7
+      ],
+      [
+        "gregtech:gt.blockcasings5@8",
+        "觉醒龙线圈方块",
+        7
+      ],
+      [
+        "gregtech:gt.blockcasings8@7",
+        "先进镀铱机械方块",
+        462
+      ],
+      [
+        "gregtech:gt.blockframes@306",
+        "不锈钢框架",
+        23
+      ],
+      [
+        "miscutils:gtplusplus.blockcasings.2@6",
+        "大型筛网",
+        7
+      ],
+      [
+        "miscutils:miscutils.blockcasings",
+        "离心机外壳",
+        7
+      ],
+      [
+        "gregtech:gt.sheetmetal@84",
+        "铱金属板",
+        98
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@91",
+        "消声仓（LV）",
+        1
+      ]
+    ],
+    "class": "MTEIntegratedOreFactory"
   }
 }
