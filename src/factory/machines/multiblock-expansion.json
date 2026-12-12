@@ -1568,6 +1568,20 @@
         "id": "gregtech:gt.blockmachines@15431",
         "label": "高级不确定性解析仓"
       }
+    ],
+    "assemblyDataAccess": [
+      {
+        "id": "gregtech:gt.blockmachines@145",
+        "label": "数据访问仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@146",
+        "label": "进阶数据访问仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@147",
+        "label": "自动数据访问仓"
+      }
     ]
   },
   "machines": {
@@ -4551,7 +4565,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -4579,7 +4593,8 @@
         {
           "id": "gregtech:gt.blockmachines@145",
           "label": "数据访问仓",
-          "count": 1
+          "count": 1,
+          "variants": "assemblyDataAccess"
         }
       ]
     },
@@ -8124,7 +8139,8 @@
         {
           "id": "gregtech:gt.blockmachines@145",
           "label": "数据访问仓",
-          "count": 1
+          "count": 1,
+          "variants": "assemblyDataAccess"
         }
       ]
     },

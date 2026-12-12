@@ -35,7 +35,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -49,13 +49,21 @@ const structureLevels = new Map<string, number[]>();
 for (const key of Object.keys(sourceDefinitions)) {
   const [id, tier] = key.split("#");
   if (!tier) continue;
-  const levels = structureLevels.get(id) ?? [1];
+  const levels = structureLevels.get(id) ?? [defaultSpatialStructureTier(id)];
   levels.push(Number(tier));
   structureLevels.set(id, levels);
 }
 for (const levels of structureLevels.values()) levels.sort((a, b) => a - b);
 export function spatialStructureLevels(id?: string) { return structureLevels.get(id ?? "") ?? []; }
-const sourceVariantId=(id:string|undefined,state?:SpatialBuild)=>state?.structureTier&&state.structureTier>1?`${id}#${state.structureTier}`:id??"";
+export function defaultSpatialStructureTier(id?: string) { return sourceDefinitions[id ?? ""]?.defaultStructureTier ?? 1; }
+export function spatialStructureControlLabel(id?: string) { return sourceDefinitions[id ?? ""]?.defaultStructureTier ? "结构长度" : "结构等级"; }
+export function spatialStructureValueLabel(id: string | undefined, value: number) {
+  return sourceDefinitions[id ?? ""]?.defaultStructureTier ? `${value} 段` : `T${value}`;
+}
+function sourceVariantId(id: string | undefined, state?: SpatialBuild) {
+  const tier = state?.structureTier;
+  return tier !== undefined && tier !== defaultSpatialStructureTier(id) ? `${id}#${tier}` : id ?? "";
+}
 export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM || id === DISTILLATION_TOWER || id === NANO_FORGE || !!sourceDefinitions[id??""];
 export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" | "tower-base" | "tower-output" | "nano-port" | "nano-t4-port" | `source:${string}` };
 export type SpatialVector = [number, number, number];
@@ -560,7 +568,7 @@ export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | u
     cells: {}, group, pose: { offset: [0, 0, 0], turns },
     ...(node.data.machineItemId === NANO_FORGE ? { nanoTier: target.nanoTier ?? 1 } : {}),
     ...(spatialStructureLevels(node.data.machineItemId).length
-      ? { structureTier: peer.data.machineItemId === node.data.machineItemId ? target.structureTier ?? 1 : 1 } : {}),
+      ? { structureTier: peer.data.machineItemId === node.data.machineItemId ? target.structureTier ?? defaultSpatialStructureTier(node.data.machineItemId) : defaultSpatialStructureTier(node.data.machineItemId) } : {}),
     ...(hasSteamStructureTier(node.data.machineItemId) ? { steamTier: target.steamTier ?? 1 } : {}),
     ...(node.data.machineItemId === DISTILLATION_TOWER ? { height: target.height ?? 3 } : {}),
     ...(node.data.machineItemId === BRICKED_FURNACE ? { brickLayout: 2 } : {}),

@@ -1,4 +1,1773 @@
 {
+  "gregtech:gt.blockmachines@1170#2": {
+    "layers": [
+      [
+        "bo",
+        "ii",
+        "bb"
+      ],
+      [
+        "gg",
+        "mm",
+        "gg"
+      ],
+      [
+        "~d",
+        "ll",
+        "Gd"
+      ],
+      [
+        "  ",
+        "ee",
+        "  "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#3": {
+    "layers": [
+      [
+        "bbo",
+        "iIi",
+        "bbb"
+      ],
+      [
+        "ggg",
+        "mmm",
+        "ggg"
+      ],
+      [
+        "~dd",
+        "lll",
+        "Gdd"
+      ],
+      [
+        "   ",
+        "eee",
+        "   "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#4": {
+    "layers": [
+      [
+        "bbbo",
+        "iIIi",
+        "bbbb"
+      ],
+      [
+        "gggg",
+        "mmmm",
+        "gggg"
+      ],
+      [
+        "~ddd",
+        "llll",
+        "Gddd"
+      ],
+      [
+        "    ",
+        "eeee",
+        "    "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#5": {
+    "layers": [
+      [
+        "bbbbo",
+        "iIIIi",
+        "bbbbb"
+      ],
+      [
+        "ggggg",
+        "mmmmm",
+        "ggggg"
+      ],
+      [
+        "~dddd",
+        "lllll",
+        "Gdddd"
+      ],
+      [
+        "     ",
+        "eeeee",
+        "     "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#6": {
+    "layers": [
+      [
+        "bbbbbo",
+        "iIIIIi",
+        "bbbbbb"
+      ],
+      [
+        "gggggg",
+        "mmmmmm",
+        "gggggg"
+      ],
+      [
+        "~ddddd",
+        "llllll",
+        "Gddddd"
+      ],
+      [
+        "      ",
+        "eeeeee",
+        "      "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#7": {
+    "layers": [
+      [
+        "bbbbbbo",
+        "iIIIIIi",
+        "bbbbbbb"
+      ],
+      [
+        "ggggggg",
+        "mmmmmmm",
+        "ggggggg"
+      ],
+      [
+        "~dddddd",
+        "lllllll",
+        "Gdddddd"
+      ],
+      [
+        "       ",
+        "eeeeeee",
+        "       "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#8": {
+    "layers": [
+      [
+        "bbbbbbbo",
+        "iIIIIIIi",
+        "bbbbbbbb"
+      ],
+      [
+        "gggggggg",
+        "mmmmmmmm",
+        "gggggggg"
+      ],
+      [
+        "~ddddddd",
+        "llllllll",
+        "Gddddddd"
+      ],
+      [
+        "        ",
+        "eeeeeeee",
+        "        "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#9": {
+    "layers": [
+      [
+        "bbbbbbbbo",
+        "iIIIIIIIi",
+        "bbbbbbbbb"
+      ],
+      [
+        "ggggggggg",
+        "mmmmmmmmm",
+        "ggggggggg"
+      ],
+      [
+        "~dddddddd",
+        "lllllllll",
+        "Gdddddddd"
+      ],
+      [
+        "         ",
+        "eeeeeeeee",
+        "         "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#10": {
+    "layers": [
+      [
+        "bbbbbbbbbo",
+        "iIIIIIIIIi",
+        "bbbbbbbbbb"
+      ],
+      [
+        "gggggggggg",
+        "mmmmmmmmmm",
+        "gggggggggg"
+      ],
+      [
+        "~ddddddddd",
+        "llllllllll",
+        "Gddddddddd"
+      ],
+      [
+        "          ",
+        "eeeeeeeeee",
+        "          "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#11": {
+    "layers": [
+      [
+        "bbbbbbbbbbo",
+        "iIIIIIIIIIi",
+        "bbbbbbbbbbb"
+      ],
+      [
+        "ggggggggggg",
+        "mmmmmmmmmmm",
+        "ggggggggggg"
+      ],
+      [
+        "~dddddddddd",
+        "lllllllllll",
+        "Gdddddddddd"
+      ],
+      [
+        "           ",
+        "eeeeeeeeeee",
+        "           "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#12": {
+    "layers": [
+      [
+        "bbbbbbbbbbbo",
+        "iIIIIIIIIIIi",
+        "bbbbbbbbbbbb"
+      ],
+      [
+        "gggggggggggg",
+        "mmmmmmmmmmmm",
+        "gggggggggggg"
+      ],
+      [
+        "~ddddddddddd",
+        "llllllllllll",
+        "Gddddddddddd"
+      ],
+      [
+        "            ",
+        "eeeeeeeeeeee",
+        "            "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#13": {
+    "layers": [
+      [
+        "bbbbbbbbbbbbo",
+        "iIIIIIIIIIIIi",
+        "bbbbbbbbbbbbb"
+      ],
+      [
+        "ggggggggggggg",
+        "mmmmmmmmmmmmm",
+        "ggggggggggggg"
+      ],
+      [
+        "~dddddddddddd",
+        "lllllllllllll",
+        "Gdddddddddddd"
+      ],
+      [
+        "             ",
+        "eeeeeeeeeeeee",
+        "             "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#14": {
+    "layers": [
+      [
+        "bbbbbbbbbbbbbo",
+        "iIIIIIIIIIIIIi",
+        "bbbbbbbbbbbbbb"
+      ],
+      [
+        "gggggggggggggg",
+        "mmmmmmmmmmmmmm",
+        "gggggggggggggg"
+      ],
+      [
+        "~ddddddddddddd",
+        "llllllllllllll",
+        "Gddddddddddddd"
+      ],
+      [
+        "              ",
+        "eeeeeeeeeeeeee",
+        "              "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170#15": {
+    "layers": [
+      [
+        "bbbbbbbbbbbbbbo",
+        "iIIIIIIIIIIIIIi",
+        "bbbbbbbbbbbbbbb"
+      ],
+      [
+        "ggggggggggggggg",
+        "mmmmmmmmmmmmmmm",
+        "ggggggggggggggg"
+      ],
+      [
+        "~dddddddddddddd",
+        "lllllllllllllll",
+        "Gdddddddddddddd"
+      ],
+      [
+        "               ",
+        "eeeeeeeeeeeeeee",
+        "               "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@1170": {
+    "layers": [
+      [
+        "bbbbbbbbbbbbbbbo",
+        "iIIIIIIIIIIIIIIi",
+        "bbbbbbbbbbbbbbbb"
+      ],
+      [
+        "gggggggggggggggg",
+        "mmmmmmmmmmmmmmmm",
+        "gggggggggggggggg"
+      ],
+      [
+        "~ddddddddddddddd",
+        "llllllllllllllll",
+        "Gddddddddddddddd"
+      ],
+      [
+        "                ",
+        "eeeeeeeeeeeeeeee",
+        "                "
+      ]
+    ],
+    "zones": {
+      "e": [
+        0,
+        5
+      ],
+      "d": [
+        2,
+        10
+      ],
+      "b": [
+        0,
+        6,
+        9
+      ]
+    },
+    "fixed": {
+      "G": 2,
+      "l": 1,
+      "m": 4,
+      "g": 3,
+      "i": 7,
+      "I": 7,
+      "o": 8
+    },
+    "shellByMarker": {
+      "e": 0,
+      "d": 2,
+      "b": 0
+    },
+    "constraints": [
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ]
+    ],
+    "default": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "upright": true,
+    "defaultStructureTier": 16
+  },
+  "gregtech:gt.blockmachines@12735#2": {
+    "layers": [
+      [
+        "bb",
+        "io",
+        "bb"
+      ],
+      [
+        "gg",
+        "ll",
+        "gg"
+      ],
+      [
+        "~G",
+        "GG",
+        "GG"
+      ]
+    ],
+    "zones": {
+      "G": [
+        0,
+        4
+      ],
+      "b": [
+        3,
+        5,
+        8
+      ]
+    },
+    "fixed": {
+      "g": 1,
+      "l": 2,
+      "i": 6,
+      "o": 7
+    },
+    "shellByMarker": {
+      "G": 0,
+      "b": 3
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "default": [
+      4,
+      5,
+      8
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@12735#3": {
+    "layers": [
+      [
+        "bbb",
+        "iio",
+        "bbb"
+      ],
+      [
+        "ggg",
+        "lll",
+        "ggg"
+      ],
+      [
+        "~GG",
+        "GGG",
+        "GGG"
+      ]
+    ],
+    "zones": {
+      "G": [
+        0,
+        4
+      ],
+      "b": [
+        3,
+        5,
+        8
+      ]
+    },
+    "fixed": {
+      "g": 1,
+      "l": 2,
+      "i": 6,
+      "o": 7
+    },
+    "shellByMarker": {
+      "G": 0,
+      "b": 3
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "default": [
+      4,
+      5,
+      8
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@12735#4": {
+    "layers": [
+      [
+        "bbbb",
+        "iiio",
+        "bbbb"
+      ],
+      [
+        "gggg",
+        "llll",
+        "gggg"
+      ],
+      [
+        "~GGG",
+        "GGGG",
+        "GGGG"
+      ]
+    ],
+    "zones": {
+      "G": [
+        0,
+        4
+      ],
+      "b": [
+        3,
+        5,
+        8
+      ]
+    },
+    "fixed": {
+      "g": 1,
+      "l": 2,
+      "i": 6,
+      "o": 7
+    },
+    "shellByMarker": {
+      "G": 0,
+      "b": 3
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "default": [
+      4,
+      5,
+      8
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@12735#5": {
+    "layers": [
+      [
+        "bbbbb",
+        "iiiio",
+        "bbbbb"
+      ],
+      [
+        "ggggg",
+        "lllll",
+        "ggggg"
+      ],
+      [
+        "~GGGG",
+        "GGGGG",
+        "GGGGG"
+      ]
+    ],
+    "zones": {
+      "G": [
+        0,
+        4
+      ],
+      "b": [
+        3,
+        5,
+        8
+      ]
+    },
+    "fixed": {
+      "g": 1,
+      "l": 2,
+      "i": 6,
+      "o": 7
+    },
+    "shellByMarker": {
+      "G": 0,
+      "b": 3
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "default": [
+      4,
+      5,
+      8
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@12735#6": {
+    "layers": [
+      [
+        "bbbbbb",
+        "iiiiio",
+        "bbbbbb"
+      ],
+      [
+        "gggggg",
+        "llllll",
+        "gggggg"
+      ],
+      [
+        "~GGGGG",
+        "GGGGGG",
+        "GGGGGG"
+      ]
+    ],
+    "zones": {
+      "G": [
+        0,
+        4
+      ],
+      "b": [
+        3,
+        5,
+        8
+      ]
+    },
+    "fixed": {
+      "g": 1,
+      "l": 2,
+      "i": 6,
+      "o": 7
+    },
+    "shellByMarker": {
+      "G": 0,
+      "b": 3
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "default": [
+      4,
+      5,
+      8
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "upright": true
+  },
+  "gregtech:gt.blockmachines@12735": {
+    "layers": [
+      [
+        "bbbbbbb",
+        "iiiiiio",
+        "bbbbbbb"
+      ],
+      [
+        "ggggggg",
+        "lllllll",
+        "ggggggg"
+      ],
+      [
+        "~GGGGGG",
+        "GGGGGGG",
+        "GGGGGGG"
+      ]
+    ],
+    "zones": {
+      "G": [
+        0,
+        4
+      ],
+      "b": [
+        3,
+        5,
+        8
+      ]
+    },
+    "fixed": {
+      "g": 1,
+      "l": 2,
+      "i": 6,
+      "o": 7
+    },
+    "shellByMarker": {
+      "G": 0,
+      "b": 3
+    },
+    "constraints": [
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "default": [
+      4,
+      5,
+      8
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "upright": true,
+    "defaultStructureTier": 7
+  },
+  "gregtech:gt.blockmachines@13532#2": {
+    "alias": "gregtech:gt.blockmachines@1170#2"
+  },
+  "gregtech:gt.blockmachines@13532#3": {
+    "alias": "gregtech:gt.blockmachines@1170#3"
+  },
+  "gregtech:gt.blockmachines@13532#4": {
+    "alias": "gregtech:gt.blockmachines@1170#4"
+  },
+  "gregtech:gt.blockmachines@13532#5": {
+    "alias": "gregtech:gt.blockmachines@1170#5"
+  },
+  "gregtech:gt.blockmachines@13532#6": {
+    "alias": "gregtech:gt.blockmachines@1170#6"
+  },
+  "gregtech:gt.blockmachines@13532#7": {
+    "alias": "gregtech:gt.blockmachines@1170#7"
+  },
+  "gregtech:gt.blockmachines@13532#8": {
+    "alias": "gregtech:gt.blockmachines@1170#8"
+  },
+  "gregtech:gt.blockmachines@13532#9": {
+    "alias": "gregtech:gt.blockmachines@1170#9"
+  },
+  "gregtech:gt.blockmachines@13532#10": {
+    "alias": "gregtech:gt.blockmachines@1170#10"
+  },
+  "gregtech:gt.blockmachines@13532#11": {
+    "alias": "gregtech:gt.blockmachines@1170#11"
+  },
+  "gregtech:gt.blockmachines@13532#12": {
+    "alias": "gregtech:gt.blockmachines@1170#12"
+  },
+  "gregtech:gt.blockmachines@13532#13": {
+    "alias": "gregtech:gt.blockmachines@1170#13"
+  },
+  "gregtech:gt.blockmachines@13532#14": {
+    "alias": "gregtech:gt.blockmachines@1170#14"
+  },
+  "gregtech:gt.blockmachines@13532#15": {
+    "alias": "gregtech:gt.blockmachines@1170#15"
+  },
+  "gregtech:gt.blockmachines@13532": {
+    "alias": "gregtech:gt.blockmachines@1170"
+  },
   "gregtech:gt.blockmachines@32017": {
     "layers": [
       [],

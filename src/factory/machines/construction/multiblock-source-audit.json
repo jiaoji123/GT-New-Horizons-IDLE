@@ -9850,7 +9850,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings3@10",
@@ -13708,7 +13708,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings2",
@@ -13740,7 +13740,7 @@
         "id": "gregtech:gt.blockmachines@42",
         "label": "MV能源仓",
         "count": 1,
-        "variants": "energy"
+        "variants": "energyWithLaser"
       },
       {
         "id": "gregtech:gt.blockmachines@90",
@@ -13768,7 +13768,8 @@
       {
         "id": "gregtech:gt.blockmachines@145",
         "label": "数据访问仓",
-        "count": 1
+        "count": 1,
+        "variants": "assemblyDataAccess"
       }
     ]
   },
@@ -23159,7 +23160,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings2",
@@ -23219,7 +23220,8 @@
       {
         "id": "gregtech:gt.blockmachines@145",
         "label": "数据访问仓",
-        "count": 1
+        "count": 1,
+        "variants": "assemblyDataAccess"
       }
     ]
   },

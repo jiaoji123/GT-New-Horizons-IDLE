@@ -10,7 +10,7 @@ import { CardTitle } from "../board/CardTitle";
 import { getInventory, setInventory, useInventorySlots } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
-import { applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
+import { applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
 import {
   quantityParts, adjustableQuantity, quantityChange, type ConstructionQuantities, hasSteamStructureTier, steamStructureChoices, steamStructureTier, steamTierPart,
   constructionStock,
@@ -189,8 +189,9 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             onChange={height=>applySpatial({kind:"height",height:Number(height)})}/>
         </div>}
         {plan && spatialStructureLevels(data.machineItemId).length>0 && <div className="railcraft-construction-options">
-          <label>结构等级</label><ModPick label="结构等级" value={String(plan.state.structureTier??1)}
-            options={spatialStructureLevels(data.machineItemId).map(tier=>({value:String(tier),label:`T${tier}`}))}
+          <label>{spatialStructureControlLabel(data.machineItemId)}</label><ModPick label={spatialStructureControlLabel(data.machineItemId)}
+            value={String(plan.state.structureTier ?? defaultSpatialStructureTier(data.machineItemId))}
+            options={spatialStructureLevels(data.machineItemId).map(tier=>({value:String(tier),label:spatialStructureValueLabel(data.machineItemId,tier)}))}
             disabled={busy||Object.keys(plan.state.cells).length>0} onChange={tier=>applySpatial({kind:"structure-tier",tier:Number(tier)})}/>
         </div>}
         {hasSteamStructureTier(data.machineItemId)&&<div className="railcraft-construction-options">
