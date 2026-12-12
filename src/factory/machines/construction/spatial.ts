@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -67,11 +67,13 @@ export function spatialStructureControlLabel(id?: string) {
   const def = sourceDefinitions[id ?? ""];
   if (def?.structureControl === "height") return "结构高度";
   if (def?.structureControl === "layers") return "塔段数量";
+  if (def?.structureControl === "rings") return "反射镜环数";
   return def?.defaultStructureTier ? "结构长度" : "结构等级";
 }
 export function spatialStructureValueLabel(id: string | undefined, value: number) {
   const def = sourceDefinitions[id ?? ""];
   if (def?.structureControl === "height") return `${value} 层`;
+  if (def?.structureControl === "rings") return `${value} 环`;
   return def?.defaultStructureTier ? `${value} 段` : `T${value}`;
 }
 function sourceVariantId(id: string | undefined, state?: SpatialBuild) {
@@ -162,9 +164,18 @@ function sourceTemplate(id: string) {
   if (cached) return cached;
   const def = sourceDefinitions[id];
   if (!def) return [];
-  const cells=def.layers.flatMap((layer,y)=>layer.flatMap((row,z)=>Array.from(row,(marker,x):StructureCell=>({x,y,z,key:[x,y,z].join(","),
-    part:marker==="~"?-1:marker==="-"?-2:marker===" "?-3:def.fixed[marker]??def.shellByMarker?.[marker]??0,
-    ...(def.zones[marker]?{zone:`source:${id}:${marker}` as const}:{})})))).filter(cell=>cell.part!==-3);
+  const cells: StructureCell[] = [];
+  def.layers.forEach((layer, y) => layer.forEach((row, z) => {
+    for (let x = 0; x < row.length; x++) {
+      const marker = row[x];
+      if (marker === " ") continue;
+      cells.push({
+        x, y, z, key: [x, y, z].join(","),
+        part: marker === "~" ? -1 : marker === "-" ? -2 : def.fixed[marker] ?? def.shellByMarker?.[marker] ?? 0,
+        ...(def.zones[marker] ? { zone: `source:${id}:${marker}` as const } : {}),
+      });
+    }
+  }));
   for (const [index, role] of def.default.entries()) {
     const markers = def.defaultMarkers?.[role];
     const marker = Array.isArray(markers) ? markers[def.default.slice(0, index).filter(value => value === role).length] : markers;

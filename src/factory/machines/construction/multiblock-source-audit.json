@@ -10604,7 +10604,7 @@
         "source": "GTStructureChannels.SUPER_CHEST"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings3@12",
@@ -10612,8 +10612,8 @@
         "count": 52
       },
       {
-        "id": "minecraft:water",
-        "label": "水",
+        "id": "minecraft:water_bucket",
+        "label": "水桶（蓄水）",
         "count": 17
       },
       {
@@ -19599,7 +19599,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockspecialcasings.1@7",
@@ -21873,7 +21873,7 @@
         "source": "GTStructureChannels.MAGNETIC_CHASSIS"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.foundrycasings",
@@ -21915,7 +21915,7 @@
         "id": "gregtech:gt.blockmachines@42",
         "label": "MV能源仓",
         "count": 1,
-        "variants": "energy"
+        "variants": "energyWithLaser"
       },
       {
         "id": "gregtech:gt.blockmachines@81",
@@ -21928,6 +21928,17 @@
         "label": "输入仓（LV）",
         "count": 1,
         "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 0
       }
     ]
   },
@@ -22809,7 +22820,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "tectech:gt.godforgecasing",
@@ -22863,6 +22874,22 @@
         "label": "输入仓（LV）",
         "count": 1,
         "variants": "inputHatch"
+      },
+      {
+        "id": "tectech:gt.godforgecasing@7",
+        "label": "三号环机械方块",
+        "count": 0
+      },
+      {
+        "id": "tectech:gt.godforgecasing@6",
+        "label": "二号环机械方块",
+        "count": 0
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15412",
+        "label": "诸神之锻炉模块",
+        "count": 0,
+        "variants": "godforgeModules"
       }
     ]
   },
