@@ -237,7 +237,8 @@
 }
 .wire-settings-dialog {
   pointer-events: auto;
-  width: min(380px, 95vw);
+  box-sizing: border-box;
+  width: min(252px, 95vw);
   max-height: 90vh;
   overflow: auto;
 }
@@ -264,12 +265,26 @@
   margin: 6px 0;
 }
 
-.wire-limit-row, .wire-filter-heading {
+.wire-filter-heading {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .wire-filter-heading { justify-content: space-between; }
 .wire-filter-heading h3 { margin: 0; }
-.wire-limit-row button { display: inline-grid; place-items: center; }
+.wire-settings-dialog .wire-limit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 100px) 26px;
+  align-items: center;
+  gap: 6px;
+}
+.wire-settings-dialog .wire-limit-row label { display: contents; }
+.wire-settings-dialog .wire-limit-row input,
+.wire-settings-dialog .wire-ore-pattern input {
+  box-sizing: border-box;
+  width: 100%;
+}
+.wire-settings-dialog .wire-ore-pattern input { flex: 1; }
+.wire-settings-dialog .wire-ore-pattern { white-space: nowrap; }
+.wire-limit-row button { display: inline-grid; place-items: center; padding-inline: 0; }
 .wire-resource-picker .recipe-picker { pointer-events: auto; }

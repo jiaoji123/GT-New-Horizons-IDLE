@@ -123,7 +123,7 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
             <dt>升级管道输出速率</dt><dd>{data.transport ? format(rates.pipe) : "—"}</dd>
             <dt>当前输出速率</dt><dd>{format(data.rate)}</dd>
           </dl>
-          <div className="wire-limit-row"><label>限速（{unit}）
+          <div className="wire-limit-row"><label><span>限速（{unit}）</span>
             <input type="number" step="any" min={0} max={rates.maximum} value={limit}
               placeholder={"自动 · " + rates.maximum} onChange={event => { setRateEdited(true); setLimit(event.target.value); }} />
           </label>
@@ -156,14 +156,14 @@ export function WireSettings({ edge, kind, onClose }: { edge: Wire; kind: "item"
                 if (resource) mark(resource);
               }}>＋</button>
           </div>
-          {kind === "item" && <label>矿典正则
+          {kind === "item" && <label className="wire-ore-pattern">矿典正则
             <input value={filter.orePattern} maxLength={100} placeholder="例如 ^ingot" aria-invalid={!validFilter}
               onChange={event => setFilter(previous => ({ ...previous, orePattern: event.target.value }))} />
           </label>}
         </section>
         {(message || !validFilter || !validLimit) && <p role="status">{message ||
           (!validFilter ? "正则无效或包含暂不支持的写法" : "限速不得超过 " + format(rates.maximum))}</p>}
-        <footer><button type="button" onClick={onClose}>关闭</button>
+        <footer>
           <button type="submit" disabled={busy || !validLimit || !validFilter}>保存设置</button></footer>
       </form>
       {hover && !picker && !inventory.held && <McFloatingTip x={hover.x} y={hover.y} zIndex={10040}
