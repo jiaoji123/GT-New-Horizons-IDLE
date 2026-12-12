@@ -16535,7 +16535,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings10@9",
@@ -16591,6 +16591,11 @@
         "label": "输出总线（LV）",
         "count": 1,
         "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@3009",
+        "label": "热传感仓",
+        "count": 0
       }
     ]
   },
@@ -16896,7 +16901,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings3@10",

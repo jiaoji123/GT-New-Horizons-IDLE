@@ -46,5 +46,8 @@
   ],
   "gregtech:gt.blockmachines@1160": [
     "inputBus"
+  ],
+  "gregtech:gt.blockmachines@3006": [
+    "inputHatch"
   ]
 }

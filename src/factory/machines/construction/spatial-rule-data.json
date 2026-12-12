@@ -14757,5 +14757,284 @@
       3,
       4
     ]
+  },
+  "gregtech:gt.blockmachines@10508": {
+    "layers": [
+      [
+        "ff~ff",
+        "ccccc",
+        "ccccc",
+        "ccccc",
+        "ccccc",
+        "ggggg"
+      ],
+      [
+        "gjjjg",
+        "s-r-s",
+        "s---s",
+        "s---s",
+        "s-u-s",
+        "gjjjg"
+      ],
+      [
+        "gjbjg",
+        "srhrs",
+        "s---s",
+        "s---s",
+        "suius",
+        "gjojg"
+      ],
+      [
+        "gjjjg",
+        "s-r-s",
+        "s---s",
+        "s---s",
+        "s-u-s",
+        "gjjjg"
+      ],
+      [
+        "ggggg",
+        "cslsc",
+        "csssc",
+        "csssc",
+        "cstsc",
+        "ggggg"
+      ]
+    ],
+    "zones": {
+      "f": [
+        0,
+        8,
+        9
+      ],
+      "l": [
+        10
+      ]
+    },
+    "shellByMarker": {
+      "f": 0,
+      "l": 10
+    },
+    "fixed": {
+      "g": 0,
+      "j": 1,
+      "c": 2,
+      "s": 3,
+      "r": 4,
+      "h": 5,
+      "u": 6,
+      "i": 7,
+      "l": 10,
+      "t": 10,
+      "o": 11,
+      "b": 12
+    },
+    "constraints": [
+      [
+        [
+          8
+        ],
+        1
+      ],
+      [
+        [
+          9
+        ],
+        1,
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "default": [
+      8,
+      9
+    ],
+    "exclusiveMarkers": [
+      "l"
+    ]
+  },
+  "gregtech:gt.blockmachines@3006": {
+    "layers": [
+      [
+        "      B~B      ",
+        "     BBBBB     ",
+        " B  BBBBBBB  B ",
+        "BBB BBBBBBB BBB",
+        " B  BBBBBBB  B ",
+        "     BBBBB     ",
+        "      BBB      "
+      ],
+      [
+        "      HHH      ",
+        "     B   B     ",
+        " A  BF   FB  A ",
+        "A A BF   FB A A",
+        " A  BF   FB  A ",
+        "     B   B     ",
+        "      HHH      "
+      ],
+      [
+        "      HAH      ",
+        "     B   B     ",
+        " A  GF   FG  A ",
+        "A A GF   FG A A",
+        " A  GF   FG  A ",
+        "     B   B     ",
+        "      HAH      "
+      ],
+      [
+        "      HAH      ",
+        "     B   B     ",
+        " B  GF   FG  B ",
+        "BBB GF   FG BBB",
+        " B  GF   FG  B ",
+        "     B   B     ",
+        "      HAH      "
+      ],
+      [
+        "      HAH      ",
+        "     B   B     ",
+        "    GF   FG    ",
+        " C  GF   FG  D ",
+        "    GF   FG    ",
+        "     B   B     ",
+        "      HAH      "
+      ],
+      [
+        "      HHH      ",
+        "     B   B     ",
+        "    BF   FB    ",
+        " C  BF   FB  D ",
+        "    BF   FB    ",
+        "     B   B     ",
+        "      HHH      "
+      ],
+      [
+        "      BBB      ",
+        "     BBBBB     ",
+        "    BBBBBBB    ",
+        " C  BBBBBBB  D ",
+        "    BBBBBBB    ",
+        "     BBBBB     ",
+        "      BBB      "
+      ],
+      [
+        "               ",
+        "      HHH      ",
+        "     HHHHH     ",
+        " C   HHHHH   D ",
+        "     HHHHH     ",
+        "      HHH      ",
+        "               "
+      ],
+      [
+        "               ",
+        "               ",
+        "               ",
+        " C    C D    D ",
+        "               ",
+        "               ",
+        "               "
+      ],
+      [
+        "               ",
+        "               ",
+        "               ",
+        " CCCCCC DDDDDD ",
+        "               ",
+        "               ",
+        "               "
+      ]
+    ],
+    "zones": {
+      "B": [
+        3,
+        6,
+        7,
+        10
+      ],
+      "G": [
+        2,
+        8,
+        9,
+        11
+      ]
+    },
+    "shellByMarker": {
+      "B": 3,
+      "G": 2
+    },
+    "fixed": {
+      "C": 0,
+      "D": 1,
+      "H": 2,
+      "F": 4,
+      "A": 5
+    },
+    "constraints": [
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          8
+        ],
+        1
+      ],
+      [
+        [
+          9
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      3,
+      2,
+      0,
+      1,
+      4,
+      5
+    ],
+    "default": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "zoneConstraints": [
+      {
+        "markers": [
+          "B",
+          "G"
+        ],
+        "roles": [
+          2,
+          3
+        ],
+        "range": [
+          95
+        ]
+      }
+    ]
   }
 }
