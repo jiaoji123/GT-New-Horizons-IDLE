@@ -18,7 +18,7 @@ import javax.imageio.ImageIO;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-@Mod(modid="fzgtnhstructurefaces", name="FZGTNH Structure Face Exporter", version="1.0.0",
+@Mod(modid="fzgtnhstructurefaces", name="FZGTNH Structure Face Exporter", version="1.0.1",
     acceptedMinecraftVersions="[1.7.10]", acceptableRemoteVersions="*")
 public final class StructureFaceExporter {
     private static final int[] FACE_ORDER = {5, 4, 1, 0, 3, 2};
@@ -170,8 +170,8 @@ public final class StructureFaceExporter {
         Class<?> mte = Class.forName("gregtech.api.interfaces.metatileentity.IMetaTileEntity");
         Object tile = mte.getMethod("getBaseMetaTileEntity").invoke(machine);
         Class<?> base = Class.forName("gregtech.api.interfaces.tileentity.IGregTechTileEntity");
-        Object[] layers = (Object[]) mte.getMethod("getTexture", base, direction, direction, byte.class, boolean.class, boolean.class)
-            .invoke(machine, tile, directions[side], directions[2], (byte) -1, false, false);
+        Object[] layers = (Object[]) mte.getMethod("getTexture", base, direction, direction, int.class, boolean.class, boolean.class)
+            .invoke(machine, tile, directions[side], directions[2], -1, false, false);
         java.util.List<BufferedImage> images = new java.util.ArrayList<>();
         for (Object layer : layers) append(images, layer, side);
         if (images.isEmpty()) return null;

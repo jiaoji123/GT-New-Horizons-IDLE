@@ -1,19 +1,15 @@
 {
   "avaritia:resource_block": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "avaritia:resource_block@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "bartworks:bw.werkstoffblockscasing.01@32090": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "bartworks:bw.werkstoffblockscasingadvanced.01@32100": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "bartworks:bw_extraglass@1": {
     "status": "jar-faces",
@@ -32,12 +28,10 @@
     ]
   },
   "bartworks:bw_machinery_casings": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "bartworks:bw_machinery_casings@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "bartworks:bw_tieredglass": {
     "status": "jar-faces",
@@ -128,32 +122,25 @@
     ]
   },
   "chisel:neonite": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "extrautilities:spike_base_diamond": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:compactfusioncoil": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:compactfusioncoil@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:compactfusioncoil@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:compactfusioncoil@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:compactfusioncoil@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:componentassemblylinecasing": {
     "status": "jar-faces",
@@ -268,8 +255,7 @@
     ]
   },
   "goodgenerator:frf_casings": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:frf_coil_1": {
     "status": "jar-faces",
@@ -304,8 +290,7 @@
     ]
   },
   "goodgenerator:mar_casing": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:preciseunitcasing": {
     "status": "jar-faces",
@@ -356,8 +341,7 @@
     ]
   },
   "goodgenerator:speedingpipe": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "goodgenerator:supercriticalfluidturbinecasing": {
     "status": "jar-faces",
@@ -432,48 +416,37 @@
     ]
   },
   "gregtech:gt.blockcasings.cyclotron_coils": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@10": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings.cyclotron_coils@9": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings10": {
     "status": "jar-faces",
@@ -532,8 +505,7 @@
     ]
   },
   "gregtech:gt.blockcasings10@15": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings10@2": {
     "status": "jar-faces",
@@ -576,8 +548,7 @@
     ]
   },
   "gregtech:gt.blockcasings10@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings10@8": {
     "status": "jar-faces",
@@ -596,8 +567,7 @@
     ]
   },
   "gregtech:gt.blockcasings11": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings11@1": {
     "status": "jar-faces",
@@ -720,8 +690,7 @@
     ]
   },
   "gregtech:gt.blockcasings13@15": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings13@2": {
     "status": "jar-faces",
@@ -784,12 +753,10 @@
     "art": "casing-nanite-core"
   },
   "gregtech:gt.blockcasings14@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings14@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings14@5": {
     "status": "jar-faces",
@@ -936,12 +903,10 @@
     ]
   },
   "gregtech:gt.blockcasings3@13": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings3@14": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings3@4": {
     "status": "jar-faces",
@@ -1192,8 +1157,7 @@
     ]
   },
   "gregtech:gt.blockcasings9@14": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings9@15": {
     "status": "jar-faces",
@@ -1204,8 +1168,7 @@
     ]
   },
   "gregtech:gt.blockcasings9@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings9@4": {
     "status": "jar-faces",
@@ -1288,16 +1251,13 @@
     ]
   },
   "gregtech:gt.blockcasings@13": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings@14": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings@15": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings@2": {
     "status": "jar-faces",
@@ -1364,128 +1324,99 @@
     ]
   },
   "gregtech:gt.blockcasingsnh@10": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasingsnh@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@129": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@132": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@143": {
     "status": "existing-face",
     "art": "frame-magmatter"
   },
   "gregtech:gt.blockframes@163": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@28": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@300": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@305": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@306": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@316": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@319": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@32": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@325": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@327": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@328": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@329": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@334": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@335": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@348": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@356": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@367": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@372": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@389": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@391": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@394": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@395": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@397": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@405": {
     "status": "existing-face",
     "art": "frame-stellar"
   },
   "gregtech:gt.blockframes@473": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@582": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@585": {
     "status": "existing-face",
@@ -1496,40 +1427,31 @@
     "art": "frame-black-dwarf"
   },
   "gregtech:gt.blockframes@588": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@649": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@81": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@84": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@86": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@976": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@979": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@985": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@992": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockglass1": {
     "status": "jar-faces",
@@ -1548,12 +1470,10 @@
     ]
   },
   "gregtech:gt.blockglass1@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockglass1@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockglass1@4": {
     "status": "jar-faces",
@@ -3260,48 +3180,37 @@
     "role": "controller"
   },
   "gregtech:gt.blockmetal2@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockmetal4@13": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockmetal5@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockmetal6@13": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockmetal8@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockmetal9@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockmetal9@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockmetal9@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockmetal9@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockreinforced@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockreinforced@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blocktintedglass": {
     "status": "jar-faces",
@@ -3320,8 +3229,7 @@
     ]
   },
   "gregtech:gt.foundrycasings@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.foundrycasings@11": {
     "status": "jar-faces",
@@ -3332,56 +3240,43 @@
     ]
   },
   "gregtech:gt.foundrycasings@12": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.foundrycasings@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.foundrycasings@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.laserplate": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@306": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@324": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@325": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@334": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@390": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@81": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@86": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@974": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gtnhintergalactic:gt.blockcasingsse": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "gtnhlanth:casing.electrode": {
     "status": "jar-faces",
@@ -3440,28 +3335,22 @@
     ]
   },
   "kubatech:defc.casing@10": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "kubatech:defc.casing@11": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "kubatech:defc.casing@12": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "kubatech:defc.casing@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "kubatech:defc.casing@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "kubatech:defc.casing@9": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "minecraft:iron_bars": {
     "status": "jar-faces",
@@ -3479,6 +3368,9 @@
       "assets/minecraft/textures/blocks/iron_block.png"
     ]
   },
+  "minecraft:lava": {
+    "status": "runtime-block-faces"
+  },
   "minecraft:water": {
     "status": "needs-runtime-face",
     "role": "material"
@@ -3488,44 +3380,34 @@
     "role": "material"
   },
   "miscutils:blockframegteglinsteel": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegtgrisium": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegtinconel690": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegtmaragingsteel350": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegtoctiron": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegtpikyonium64b": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegtpotin": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegtstaballoy": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegttantalumcarbide": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:blockframegtwatertightsteel": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.2": {
     "status": "jar-faces",
@@ -3592,8 +3474,7 @@
     ]
   },
   "miscutils:gtplusplus.blockcasings.2@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.2@5": {
     "status": "jar-faces",
@@ -3620,8 +3501,7 @@
     ]
   },
   "miscutils:gtplusplus.blockcasings.3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.3@1": {
     "status": "jar-faces",
@@ -3688,116 +3568,88 @@
     ]
   },
   "miscutils:gtplusplus.blockcasings.4@10": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.4@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@10": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@11": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@12": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@13": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@14": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@15": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.5@9": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.6@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@11": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@12": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@13": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@9": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.2": {
     "status": "jar-faces",
@@ -3832,16 +3684,13 @@
     ]
   },
   "miscutils:gtplusplus.blockspecialcasings.3@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.3@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blocktieredcasings.1@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "miscutils:miscutils.blockcasings": {
     "status": "jar-faces",
@@ -3972,28 +3821,22 @@
     "role": "material"
   },
   "tectech:gt.blockcasingsba0@10": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.blockcasingsba0@11": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.blockcasingsba0@12": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.blockcasingstt@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.blockcasingstt@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.blockcasingstt@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.godforgecasing": {
     "status": "jar-faces",
@@ -4068,112 +3911,85 @@
     ]
   },
   "tectech:gt.spacetime_compression_field_generator": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.spacetime_compression_field_generator@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.spacetime_compression_field_generator@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.spacetime_compression_field_generator@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.spacetime_compression_field_generator@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.spacetime_compression_field_generator@5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.spacetime_compression_field_generator@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.spacetime_compression_field_generator@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.spacetime_compression_field_generator@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator@5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.stabilisation_field_generator@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator@1": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator@2": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator@3": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator@4": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator@5": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator@6": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator@7": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:gt.time_acceleration_field_generator@8": {
-    "status": "needs-runtime-face",
-    "role": "material"
+    "status": "runtime-block-faces"
   },
   "tectech:tile.spatiallytranscendentgravitationallens": {
     "status": "jar-faces",

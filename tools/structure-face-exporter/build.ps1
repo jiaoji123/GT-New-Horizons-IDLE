@@ -25,7 +25,7 @@ try {
     javac --release 8 -encoding UTF-8 -cp ($dependencies -join [IO.Path]::PathSeparator) -d $work (Join-Path $PSScriptRoot 'StructureFaceExporter.java')
     if ($LASTEXITCODE -ne 0) { throw 'Failed to compile the structure exporter' }
     $output = (New-Item -ItemType Directory -Force -Path $OutputDirectory).FullName
-    $file = Join-Path $output 'FZGTNH-Structure-Face-Exporter-1.0.0.jar'
+    $file = Join-Path $output 'FZGTNH-Structure-Face-Exporter-1.0.1.jar'
     jar cf $file -C $work fzgtnh -C $work requests.json
     if ($LASTEXITCODE -ne 0) { throw 'Failed to package the structure exporter' }
     Write-Output $file
