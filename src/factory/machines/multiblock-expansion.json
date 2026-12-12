@@ -9128,6 +9128,395 @@
           "variants": "muffler"
         }
       ]
+    },
+    "gregtech:gt.blockmachines@15529": {
+      "name": "大型青铜锅炉",
+      "source": "MTELargeBoilerBronze",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeBoilerBronze.java",
+      "baseline": "采用新版锅炉 3×5×3 矩阵。底层火箱允许输入和维护、消声仓，上层外壳允许输出仓。最低外壳 24、火箱 3。原版工具提示与实际矩阵的管道数不同，以矩阵 3 个为准。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings1@10",
+          "label": "青铜锅炉外壳",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@13",
+          "label": "青铜火箱机械方块",
+          "count": 5
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@12",
+          "label": "青铜管道机械方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15530": {
+      "name": "大型钢锅炉",
+      "source": "MTELargeBoilerSteel",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeBoilerSteel.java",
+      "baseline": "采用新版锅炉 3×5×3 矩阵。底层火箱允许输入和维护、消声仓，上层外壳允许输出仓。最低外壳 24、火箱 3。原版工具提示与实际矩阵的管道数不同，以矩阵 3 个为准。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "钢锅炉外壳",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@14",
+          "label": "钢火箱机械方块",
+          "count": 5
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@13",
+          "label": "钢管道机械方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15531": {
+      "name": "大型钛锅炉",
+      "source": "MTELargeBoilerTitanium",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeBoilerTitanium.java",
+      "baseline": "采用新版锅炉 3×5×3 矩阵。底层火箱允许输入和维护、消声仓，上层外壳允许输出仓。最低外壳 24、火箱 3。原版工具提示与实际矩阵的管道数不同，以矩阵 3 个为准。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "钛锅炉外壳",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@3",
+          "label": "钛火箱机械方块",
+          "count": 5
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@14",
+          "label": "钛管道机械方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15532": {
+      "name": "大型钨钢锅炉",
+      "source": "MTELargeBoilerTungstenSteel",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeBoilerTungstenSteel.java",
+      "baseline": "采用新版锅炉 3×5×3 矩阵。底层火箱允许输入和维护、消声仓，上层外壳允许输出仓。最低外壳 24、火箱 3。原版工具提示与实际矩阵的管道数不同，以矩阵 3 个为准。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "钨钢锅炉外壳",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@15",
+          "label": "钨钢火箱机械方块",
+          "count": 5
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@15",
+          "label": "钨钢管道机械方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓",
+          "count": 1,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12741": {
+      "name": "虚空采矿场 I",
+      "source": "VMLUV",
+      "sourcePath": "bwcrossmod/galacticgreg/MTEVoidMiners.java",
+      "baseline": "采用现行主矩阵，腿部外壳允许仓室。最低能源仓等级随控制器型号变化。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@14",
+          "label": "采矿机械外壳",
+          "count": 17
+        },
+        {
+          "id": "gregtech:gt.blockframes@317",
+          "label": "锇铱框架",
+          "count": 42
+        },
+        {
+          "id": "bartworks:bw.werkstoffblockscasingadvanced.01@32083",
+          "label": "强化锇铱外壳",
+          "count": 6
+        },
+        {
+          "id": "bartworks:bw.werkstoffblockscasing.01@32083",
+          "label": "铆接锇铱外壳",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockmachines@46",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓",
+          "count": 0,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12740": {
+      "name": "虚空采矿场 II",
+      "source": "VMZPM",
+      "sourcePath": "bwcrossmod/galacticgreg/MTEVoidMiners.java",
+      "baseline": "采用现行主矩阵，腿部外壳允许仓室。最低能源仓等级随控制器型号变化。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@3",
+          "label": "采矿机械外壳",
+          "count": 26
+        },
+        {
+          "id": "gregtech:gt.blockcasings11@7",
+          "label": "黑钚物品管道",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockframes@325",
+          "label": "硅岩合金框架",
+          "count": 72
+        },
+        {
+          "id": "bartworks:bw.werkstoffblockscasing.01@32091",
+          "label": "铆接硅岩合金外壳",
+          "count": 10
+        },
+        {
+          "id": "bartworks:bw.werkstoffblockscasingadvanced.01@32091",
+          "label": "强化硅岩合金外壳",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@47",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓",
+          "count": 0,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12739": {
+      "name": "虚空采矿场 III",
+      "source": "VMUV",
+      "sourcePath": "bwcrossmod/galacticgreg/MTEVoidMiners.java",
+      "baseline": "采用现行主矩阵，腿部外壳允许仓室。最低能源仓等级随控制器型号变化。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@2",
+          "label": "采矿机械外壳",
+          "count": 44
+        },
+        {
+          "id": "gregtech:gt.blockcasings11@7",
+          "label": "黑钚物品管道",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockframes@319",
+          "label": "精金框架",
+          "count": 72
+        },
+        {
+          "id": "bartworks:bw.werkstoffblockscasingadvanced.01@31850",
+          "label": "强化铱外壳",
+          "count": 36
+        },
+        {
+          "id": "bartworks:bw.werkstoffblockscasing.01@31850",
+          "label": "铆接铱外壳",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockmachines@48",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓",
+          "count": 0,
+          "variants": "inputHatch"
+        }
+      ]
     }
   }
 }
