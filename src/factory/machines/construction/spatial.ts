@@ -34,7 +34,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[] };
 const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
@@ -369,7 +369,7 @@ export function rotateSpatialTurns(turns: SpatialVector, axis: number): SpatialV
 export function allowsSpatialOrientation(id: string | undefined, turns: SpatialVector) {
   // The enhanced multiblock default (EBF) forbids vertical flips, which
   // are independent of the quarter turns represented here.
-  return id !== BRICKED_FURNACE && id !== DISTILLATION_TOWER ||
+  return id !== BRICKED_FURNACE && id !== DISTILLATION_TOWER && !sourceDefinitions[id ?? ""]?.upright ||
     rotateSpatialVector([0, 1, 0], turns)[1] === 1;
 }
 

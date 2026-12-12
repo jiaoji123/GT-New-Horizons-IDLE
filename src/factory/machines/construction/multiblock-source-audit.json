@@ -2297,7 +2297,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:gtplusplus.blockcasings.2@4",
@@ -2442,7 +2442,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:gtplusplus.blockcasings.2@4",
@@ -3219,7 +3219,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings2",
@@ -3435,7 +3435,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "gregtech:gt.blockcasings4@1",
@@ -8588,7 +8588,7 @@
         "source": ""
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockspecialcasings.1@11",
@@ -20182,7 +20182,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockcasings.3@9",
@@ -21215,7 +21215,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings10@8",
