@@ -20,7 +20,7 @@ import javax.imageio.ImageIO;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-@Mod(modid="fzgtnhstructurefaces", name="FZGTNH Structure Face Exporter", version="1.0.3",
+@Mod(modid="fzgtnhstructurefaces", name="FZGTNH Structure Face Exporter", version="1.0.4",
     acceptedMinecraftVersions="[1.7.10]", acceptableRemoteVersions="*")
 public final class StructureFaceExporter {
     private static final int[] FACE_ORDER = {5, 4, 1, 0, 3, 2};

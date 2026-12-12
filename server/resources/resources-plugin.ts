@@ -1,3 +1,4 @@
+import neiControllers from "../../src/factory/machines/construction/nei-controller-catalog.json";
 import smelteryResources from "../../src/recipes/tinkers/smeltery-resources.json";
 import { buildSmelteryRecipes, smelteryRecipeMachineId } from "../recipes/smeltery-recipes";
 import { tinkersPartName } from "../../src/recipes/tinkers/assembly";
@@ -94,6 +95,11 @@ async function loadIndex() {
     };
   }
   resources.push(...cropsNhSeedResources);
+  for (const [id, displayName] of Object.entries(neiControllers.additional)) {
+    if (!byResourceKey.has("item:" + id)) {
+      resources.push({ id, displayName, kind: "item", recipeCount: 0 });
+    }
+  }
   if (!resources.some((r) => r.kind === "item" && r.id.toLowerCase() === "lootgames:lootgamesmasterblock")) {
     resources.push({
       kind: "item",

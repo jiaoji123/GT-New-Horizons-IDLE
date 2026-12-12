@@ -30,6 +30,8 @@ def paths_for_static_blocks():
     def cube(item, namespace, texture):
         extra[item] = [f"assets/{namespace}/textures/blocks/{texture}.png"] * 3
 
+    cube("gregtech:gt.blockreinforced@10", "gregtech", "iconsets/BLOCK_NAQUADAHPREIN")
+
     glass = {
         "bw_extraglass@1": "NeutroniumReinforcedBoronSilicateGlassBlockTransparent",
         "bw_extraglass@2": "InfinityReinforcedBoronSilicateGlassBlockTransparent",

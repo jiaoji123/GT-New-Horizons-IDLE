@@ -23993,5 +23993,146 @@
     ],
     "mode": "spatial",
     "baseline": []
+  },
+  "gregtech:gt.blockmachines@15563": {
+    "name": "电动聚爆压缩机",
+    "class": "MTEElectricImplosionCompressor",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEElectricImplosionCompressor.java",
+    "materials": [
+      {
+        "range": [
+          230,
+          247
+        ],
+        "source": "\"230-247\", \"Naquadah Reinforced Block\", false"
+      }
+    ],
+    "hatches": [
+      {
+        "kind": "addEnergyHatch",
+        "range": [
+          1,
+          null
+        ],
+        "source": "\"1+\", \"Any reinforced block\", 1"
+      },
+      {
+        "kind": "addMaintenanceHatch",
+        "range": [
+          1,
+          1
+        ],
+        "source": "\"1\", \"Any reinforced block\", 1"
+      },
+      {
+        "kind": "addInputAny",
+        "range": [
+          1,
+          null
+        ],
+        "source": "\"1+\", \"Any reinforced block\", 1"
+      },
+      {
+        "kind": "addOutputAny",
+        "range": [
+          1,
+          null
+        ],
+        "source": "\"1+\", \"Any reinforced block\", 1"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "checkCasingMin",
+        "source": "errors, casingAmount, 230"
+      },
+      {
+        "kind": "checkPiece",
+        "source": "STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [
+      {
+        "kind": "addSubChannel",
+        "source": "GTStructureChannels.EIC_PISTON"
+      },
+      {
+        "kind": "addSubChannel",
+        "source": "GTStructureChannels.BOROGLASS"
+      }
+    ],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockreinforced@10",
+        "label": "硅岩强化方块",
+        "count": 247
+      },
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃方块",
+        "count": 22,
+        "variants": "glass"
+      },
+      {
+        "id": "gregtech:gt.blockcasings4",
+        "label": "耐久钨钢机械方块",
+        "count": 36
+      },
+      {
+        "id": "gregtech:gt.blockcasings8@1",
+        "label": "聚四氟乙烯管道机械方块",
+        "count": 10
+      },
+      {
+        "id": "gregtech:gt.blockframes@324",
+        "label": "硅岩框架",
+        "count": 2
+      },
+      {
+        "id": "gregtech:gt.blockmetal5@2",
+        "label": "中子块",
+        "count": 24,
+        "variants": "eicPiston"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓（MV）",
+        "count": 1,
+        "variants": "energyWithLaser"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线（LV）",
+        "count": 1,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线（LV）",
+        "count": 1,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓（LV）",
+        "count": 0,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓（LV）",
+        "count": 0,
+        "variants": "outputHatch"
+      }
+    ]
   }
 }

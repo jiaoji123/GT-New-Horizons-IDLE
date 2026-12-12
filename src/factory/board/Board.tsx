@@ -1,3 +1,4 @@
+import neiControllers from "../machines/construction/nei-controller-catalog.json";
 import { WireSettings } from "../wires/WireSettings";
 import { trashAccepts, trashData, trashKindForItem, trashVariants } from "../containers/trash/model";
 import { isPortalItem, portalTitle } from "../machines/nether-portal";
@@ -2474,7 +2475,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     label="＋ 添加机器卡片"
                     anchor={addMenu?.kind === "machine" ? addMenu.anchor : undefined}
                     onAnchorChange={(anchor) => changeAddMenu("machine", anchor)}
-                    choices={machineChoices}
+                    choices={machineChoices.filter(({ itemId }) =>
+                      !itemId || !Object.hasOwn(neiControllers.replaced, itemId))}
                     selected={machineItemId}
                     onSelect={setMachineItemId}
                     onAdd={addMachine}

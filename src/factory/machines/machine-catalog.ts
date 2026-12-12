@@ -1,3 +1,4 @@
+import neiControllers from "./construction/nei-controller-catalog.json";
 import layouts from "./multiblock-layouts.json";
 import { getMachineStructureArt } from "../../original/structure-art";
 import { electricMachineDefinition } from "../energy/model";
@@ -20,6 +21,8 @@ export function buildMachineCatalog(
   resources: IndexedResource[],
   supportedMaps: string[],
 ): MachineCatalogEntry[] {
+  const additional: Readonly<Record<string, string>> = neiControllers.additional;
+  const replaced: Readonly<Record<string, string>> = neiControllers.replaced;
   const norm = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
   const byId = new Map(resources.map((resource) => [resource.id, resource]));
   const catalog = new Map<string, MachineCatalogEntry>();
@@ -27,7 +30,7 @@ export function buildMachineCatalog(
     recipeMaps = [
       ...new Set([...recipeMaps, ...(steamMachine(resource.id)?.maps ?? []), ...(electricMachineDefinition(resource.id)?.recipeMaps ?? [])]),
     ].filter((map) => supportedMaps.includes(map));
-    if (resource.kind !== "item" || (!recipeMaps.length && !powerDeviceKind(resource.id))) return;
+    if (resource.kind !== "item" || (!recipeMaps.length && !powerDeviceKind(resource.id) && !additional[resource.id])) return;
     const hydrated = { ...resource, ...byId.get(resource.id) };
     const previous = catalog.get(resource.id);
     catalog.set(resource.id, {
@@ -69,6 +72,14 @@ export function buildMachineCatalog(
   for (const id of POWER_DEVICE_ITEMS) {
     const resource = byId.get(id);
     if (resource) add(resource, []);
+  }
+  for (const [id, displayName] of Object.entries(additional)) {
+    if (!catalog.has(id)) add(byId.get(id) ?? { id, displayName, kind: "item", recipeCount: 0 }, []);
+  }
+  for (const [oldId, newId] of Object.entries(replaced)) {
+    const old = catalog.get(oldId);
+    const current = catalog.get(newId);
+    if (old && current) add(current.resource, old.recipeMaps);
   }
   return [...catalog.values()].sort((a, b) => a.label.localeCompare(b.label, "zh-CN"));
 }

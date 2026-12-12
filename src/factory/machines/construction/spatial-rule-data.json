@@ -51182,5 +51182,139 @@
         ]
       }
     ]
+  },
+  "gregtech:gt.blockmachines@15563": {
+    "layers": [
+      [
+        "               ",
+        "F F         F F",
+        "F F         F F",
+        "F F         F F",
+        "F F         F F",
+        "F F         F F",
+        "               "
+      ],
+      [
+        "F F         F F",
+        "F F   FFF   F F",
+        "FBF  FFAFF  FBF",
+        "FBF  AAAAA  FBF",
+        "FBF  FFAFF  FBF",
+        "F F   FFF   F F",
+        "F F         F F"
+      ],
+      [
+        "F F         F F",
+        "FBF  FFCFF  FBF",
+        "F FFFEEEEEFFF F",
+        "F FAA     AAF F",
+        "F FFFEEEEEFFF F",
+        "FBF  FFCFF  FBF",
+        "F F         F F"
+      ],
+      [
+        "F F         F F",
+        "FBFFFFCCCFFFFBF",
+        "F FBBBEDEBBBF F",
+        "F F         F F",
+        "F FBBBEDEBBBF F",
+        "FBFFFFCCCFFFFBF",
+        "F F         F F"
+      ],
+      [
+        "F F         F F",
+        "FBF  FFCFF  FBF",
+        "F FFFEEEEEFFF F",
+        "F FAA     AAF F",
+        "F FFFEEEEEFFF F",
+        "FBF  FFCFF  FBF",
+        "F F         F F"
+      ],
+      [
+        "F F         F F",
+        "F F   F~F   F F",
+        "FBF  FFAFF  FBF",
+        "FBF  AAAAA  FBF",
+        "FBF  FFAFF  FBF",
+        "F F   FFF   F F",
+        "F F         F F"
+      ],
+      [
+        "               ",
+        "F F         F F",
+        "F F         F F",
+        "F F         F F",
+        "F F         F F",
+        "F F         F F",
+        "               "
+      ]
+    ],
+    "zones": {
+      "F": [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "fixed": {
+      "A": 1,
+      "B": 2,
+      "C": 3,
+      "D": 4,
+      "E": 5
+    },
+    "constraints": [
+      [
+        [
+          0
+        ],
+        230
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          8,
+          10
+        ],
+        1
+      ],
+      [
+        [
+          9,
+          11
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "default": [
+      6,
+      7,
+      8,
+      9
+    ]
   }
 }

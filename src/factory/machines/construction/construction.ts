@@ -1,3 +1,4 @@
+import neiControllers from "./nei-controller-catalog.json";
 import { HATCH_DEFINITIONS, hatchDefinition, hatchLabel, hatchCapacityText, usableHatch, type HatchRole } from "./hatch-data";
 import { VENDING_CASING, VENDING_ITEM } from "../vending/vending";
 import { BRICK, DRAIN, TANK, brickCount, smelteryKind, smelteryLayout } from "../../smeltery/model";
@@ -433,8 +434,11 @@ export function replaceConstructionPart(
   return remaining ? "背包放不下退回的部件" : taken.inventory;
 }
 
+export const isAdditionalNeiController = (id: string | undefined) =>
+  !!id && Object.hasOwn(neiControllers.additional, id);
+
 export const requiresConstruction = (itemId: string | undefined, structureArt?: string) =>
-  !!structureArt || !!constructionParts(itemId) || electricMachineDefinition(itemId)?.kind === "multiblock";
+  !!structureArt || isAdditionalNeiController(itemId) || !!constructionParts(itemId) || electricMachineDefinition(itemId)?.kind === "multiblock";
 
 export function constructionStock(inventory: Pick<Inventory,"slots">, id: string) {
   return inventory.slots.reduce(

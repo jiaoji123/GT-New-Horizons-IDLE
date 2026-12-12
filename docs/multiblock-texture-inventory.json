@@ -3131,6 +3131,14 @@
   "gregtech:gt.blockmetal9@8": {
     "status": "runtime-block-faces"
   },
+  "gregtech:gt.blockreinforced@10": {
+    "status": "jar-faces",
+    "paths": [
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_NAQUADAHPREIN.png",
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_NAQUADAHPREIN.png",
+      "assets/gregtech/textures/blocks/iconsets/BLOCK_NAQUADAHPREIN.png"
+    ]
+  },
   "gregtech:gt.blockreinforced@2": {
     "status": "runtime-block-faces"
   },
