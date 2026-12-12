@@ -35,7 +35,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -335,13 +335,19 @@ function spatialEnergyError(id: string | undefined, state: SpatialBuild, layout?
     return "只能安装一个多安或激光能源仓，且不能和普通能源仓混装";
   }
   const rule = source.glassEnergy;
-  if (!rule || !installed.length) return;
+  if (!rule) return;
+  const sourceCell = cells.find(cell => cell.part === rule.laserSourceRole);
+  const laser = sourceCell && hatchDefinition(state.cells[sourceCell.key]);
+  if (laser && laser.tier < 10 && installed.some(hatch => hatch.family !== "能源仓")) {
+    return "使用多安能源仓时，激光源仓至少需要 UEV 等级";
+  }
   const glass = cells.find(cell => cell.part === rule.role && state.cells[cell.key]);
   const glassId = glass && state.cells[glass.key];
   const metadata = glassId && /^bartworks:bw_tieredglass(?:@(\d+))?$/.exec(glassId);
   if (!metadata) return;
   // The registered borosilicate variants run from HV (meta 0) to UXV (meta 10).
   const glassTier = 3 + Number(metadata[1] ?? 0);
+  if (laser && laser.tier > glassTier) return "激光源仓等级不能超过硼玻璃等级";
   if (glassTier < 8 && installed.some(hatch => hatch.family === "激光能源仓")) return "激光能源仓需要至少 UV 级硼玻璃";
   if (rule.limitEnergyTier && installed.some(hatch => hatch.tier > glassTier)) return "能源仓电压等级不能超过硼玻璃等级";
 }

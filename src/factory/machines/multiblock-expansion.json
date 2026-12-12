@@ -1582,6 +1582,44 @@
         "id": "gregtech:gt.blockmachines@147",
         "label": "自动数据访问仓"
       }
+    ],
+    "glassIV": [
+      {
+        "id": "bartworks:bw_tieredglass@2",
+        "label": "钨钢强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@3",
+        "label": "镀铑钯强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@4",
+        "label": "铱强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@5",
+        "label": "锇强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@6",
+        "label": "中子强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@7",
+        "label": "无尽强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@8",
+        "label": "超时空强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@9",
+        "label": "咒源玄晶强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@10",
+        "label": "宇宙素强化硼玻璃方块"
+      }
     ]
   },
   "machines": {
@@ -1976,7 +2014,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -1994,6 +2032,12 @@
           "label": "输出总线（LV）",
           "count": 1,
           "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
         }
       ]
     },
@@ -3399,16 +3443,16 @@
           "count": 56
         },
         {
-          "id": "bartworks:bw_tieredglass",
-          "label": "硼玻璃方块",
+          "id": "bartworks:bw_tieredglass@2",
+          "label": "钨钢强化硼玻璃方块",
           "count": 3,
-          "variants": "glass"
+          "variants": "glassIV"
         },
         {
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithMultiAmp"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -3442,7 +3486,13 @@
         {
           "id": "gregtech:gt.blockmachines@15230",
           "label": "256安IV激光源仓",
-          "count": 1
+          "count": 1,
+          "variants": "nanochipLaserSource"
+        },
+        {
+          "id": "gregtech:gt.laserplate",
+          "label": "激光防护板",
+          "count": 0
         }
       ]
     },
@@ -8201,7 +8251,7 @@
       "name": "PCB工厂",
       "source": "MTEPCBFactory",
       "sourcePath": "gregtech/common/tileentities/machines/multi/pcb/MTEPCBFactory.java",
-      "baseline": "采用T1结构；本表不含T2扩建及T3替代结构。",
+      "baseline": "采用 T1；空间搭建支持 T2 扩建和 T3 替代结构。",
       "parts": [
         {
           "id": "gregtech:gt.blockframes@335",
@@ -8238,7 +8288,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -8262,6 +8312,31 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9415",
+          "label": "纳米机器人容纳总线",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@12",
+          "label": "强化光刻框架方块",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockframes@328",
+          "label": "铿铀框架",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@13",
+          "label": "防辐射光刻框架方块",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@10",
+          "label": "放射硅岩合金机械方块",
+          "count": 0
         }
       ]
     },

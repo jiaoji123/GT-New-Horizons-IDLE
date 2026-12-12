@@ -1,3 +1,8 @@
+## 部件装配线、PCB 工厂与工业激光蚀刻机
+
+- `spatial-rule-data.json` 接入三台及 PCB 后两级。`multiblock-expansion.json` 登记配件与可选仓。`spatial.ts` 统一校验激光源、硼玻璃与能源仓匹配。更新索引和交接。
+- 已静态核对坐标、T2 拼接、默认用料和结构下限。无存档字段变化。已交旧版基础硼玻璃的激光蚀刻机待搭建卡需重搭，冷却扩建与游戏内搭建待完善或手验。提交 ID 见本条所在提交。
+
 ## 装配线、进阶装配线与电路装配线
 
 - `spatial-rule-data.json` 导入三台的分段矩阵，`spatial.ts` 解析可选长度和默认值。`ConstructionCard.tsx` 与 `SpatialConstructionPanel.tsx` 显示实际段数，材料清单补数据仓和能源仓选项。更新结构与贴图索引。
