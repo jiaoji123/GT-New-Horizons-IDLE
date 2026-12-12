@@ -238,7 +238,8 @@
 .wire-settings-dialog {
   pointer-events: auto;
   box-sizing: border-box;
-  width: min(252px, 95vw);
+  width: min(288px, 95vw);
+  --wire-settings-rate-columns: minmax(0, 1fr) minmax(0, 100px) 26px;
   max-height: 90vh;
   overflow: auto;
 }
@@ -246,10 +247,14 @@
 .wire-settings-dialog h3 { margin: 0 0 6px; font-size: 14px; }
 .wire-settings-dialog dl {
   display: grid;
-  grid-template-columns: max-content max-content;
-  gap: 3px 10px;
+  grid-template-columns: var(--wire-settings-rate-columns);
+  gap: 3px 6px;
 }
-.wire-settings-dialog dd { margin: 0; }
+.wire-settings-dialog dd {
+  grid-column: 2 / -1;
+  margin: 0;
+  padding-inline-start: 6px;
+}
 .wire-settings-slot {
   width: 40px;
   height: 40px;
@@ -258,11 +263,17 @@
   vertical-align: middle;
 }
 .wire-filter-items {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 40px));
+  justify-content: space-between;
   gap: 4px;
   margin: 6px 0;
+}
+.wire-filter-items .wire-settings-slot {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .wire-filter-heading {
@@ -274,11 +285,12 @@
 .wire-filter-heading h3 { margin: 0; }
 .wire-settings-dialog .wire-limit-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 100px) 26px;
+  grid-template-columns: var(--wire-settings-rate-columns);
   align-items: center;
   gap: 6px;
 }
 .wire-settings-dialog .wire-limit-row label { display: contents; }
+.wire-limit-row label > span { white-space: nowrap; }
 .wire-settings-dialog .wire-limit-row input,
 .wire-settings-dialog .wire-ore-pattern input {
   box-sizing: border-box;
