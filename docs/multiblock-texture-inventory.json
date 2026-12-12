@@ -1363,6 +1363,9 @@
   "gregtech:gt.blockframes@32": {
     "status": "runtime-block-faces"
   },
+  "gregtech:gt.blockframes@324": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockframes@325": {
     "status": "runtime-block-faces"
   },
@@ -2371,6 +2374,9 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15560": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15563": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15565": {

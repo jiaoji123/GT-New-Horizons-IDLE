@@ -4,15 +4,12 @@
     "spatialControllers": 151,
     "quantityOrBaselineOnly": 0,
     "spatialVariants": 264,
-    "inventoryCandidates": 944,
-    "linkedInventoryCandidates": 921,
-    "spatialVariantsWithNoKnownTextureGaps": 263,
-    "resourcesOutsideInventory": [
-      "gregtech:gt.blockframes@324",
-      "gregtech:gt.blockmachines@15563"
-    ],
-    "resolvedTextureIds": 921,
-    "unresolvedTextureIds": 2
+    "inventoryCandidates": 946,
+    "linkedInventoryCandidates": 923,
+    "spatialVariantsWithNoKnownTextureGaps": 264,
+    "resourcesOutsideInventory": [],
+    "resolvedTextureIds": 923,
+    "unresolvedTextureIds": 0
   },
   "machines": {
     "gregtech:gt.blockmachines@140": {
@@ -78032,7 +78029,7 @@
         }
       ],
       "textureStatus": {
-        "gregtech:gt.blockmachines@15563": "not-in-texture-inventory",
+        "gregtech:gt.blockmachines@15563": "runtime-machine-faces",
         "gregtech:gt.blockreinforced@10": "jar-faces",
         "bartworks:bw_tieredglass": "jar-faces",
         "bartworks:bw_tieredglass@1": "jar-faces",
@@ -78047,7 +78044,7 @@
         "bartworks:bw_tieredglass@10": "jar-faces",
         "gregtech:gt.blockcasings4": "jar-faces",
         "gregtech:gt.blockcasings8@1": "jar-faces",
-        "gregtech:gt.blockframes@324": "not-in-texture-inventory",
+        "gregtech:gt.blockframes@324": "runtime-block-faces",
         "gregtech:gt.blockmetal5@2": "runtime-block-faces",
         "avaritia:resource_block@1": "runtime-block-faces",
         "gregtech:gt.blockmetal9@4": "runtime-block-faces",
@@ -78475,10 +78472,7 @@
               "gregtech:gt.blockmachines@12737"
             ]
           },
-          "missing": [
-            "gregtech:gt.blockmachines@15563",
-            "gregtech:gt.blockframes@324"
-          ],
+          "missing": [],
           "locations": [
             {
               "roles": [
