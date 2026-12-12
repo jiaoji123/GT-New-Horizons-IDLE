@@ -7087,7 +7087,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings9@11",
@@ -7845,7 +7845,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings9@5",
@@ -8145,7 +8145,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings9@10",
@@ -10611,7 +10611,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@405",
@@ -14653,7 +14653,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings10@2",
@@ -19475,7 +19475,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings9@6",

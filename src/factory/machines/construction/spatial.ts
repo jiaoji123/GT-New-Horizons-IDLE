@@ -34,7 +34,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
@@ -179,6 +179,13 @@ function spatialConstraints(id:string|undefined,layout:StructureCell[]):CountCon
 }
 function validSpatialLayout(id:string|undefined, layout:StructureCell[]) {
   if(!satisfiesCounts(countRoles(layout.map(cell=>cell.part)),spatialConstraints(id,layout))) return false;
+  const sourceCell = layout.find(cell => cell.zone?.startsWith("source:"));
+  const definition = sourceDefinitions[sourceCell ? layoutMachine(sourceCell) : id ?? ""];
+  if (definition?.zoneConstraints?.some(rule => {
+    const roles = layout.filter(cell => cell.zone?.startsWith("source:") &&
+      rule.markers.includes(cell.zone.slice(-1))).map(cell => cell.part);
+    return !satisfiesCounts(countRoles(roles), [rule]);
+  })) return false;
   if(id===DISTILLATION_TOWER){const height=1+Math.max(...layout.map(cell=>cell.y));
     return Array.from({length:height-1},(_,i)=>i+1).every(y=>layout.some(cell=>cell.y===y&&cell.part===3));
   }

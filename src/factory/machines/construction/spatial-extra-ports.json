@@ -36,5 +36,12 @@
   ],
   "gregtech:gt.blockmachines@15537": [
     "energy"
+  ],
+  "gregtech:gt.blockmachines@9404": [
+    "outputBus"
+  ],
+  "gregtech:gt.blockmachines@9405": [
+    "inputBus",
+    "outputBus"
   ]
 }
