@@ -19,6 +19,12 @@
   place-items: center;
   pointer-events: none;
 }
+/* Keep the sprite proportionate in the shallow drawer, including its zoomed-out rim. */
+.trash-drawer-art > img {
+  max-width: min(39px, 100%);
+  max-height: min(39px, 100%);
+  object-fit: contain;
+}
 .trash-drawer[data-trash-glance] .cd-fill {
   inset: clamp(1.5px, calc(1px / var(--board-zoom, 1)), 6px);
   background: var(--cd-glance);

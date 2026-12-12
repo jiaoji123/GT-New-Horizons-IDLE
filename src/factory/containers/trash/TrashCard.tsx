@@ -37,7 +37,7 @@ function TrashFace({ data, selected, glance, children }: TrashFaceProps) {
         <div className="cd-edge" aria-hidden />
         <div className="cd-fill" aria-hidden>
           {!glance && <div className="cd-bar" />}
-          {picture && <div className="trash-drawer-art"><ResourceArt resource={picture} iconPixelSize={39} fillSprite /></div>}
+          {picture && <div className="trash-drawer-art"><ResourceArt resource={picture} iconPixelSize={39} /></div>}
         </div>
         {children}
       </div>
