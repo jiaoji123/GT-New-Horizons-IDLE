@@ -1,5 +1,6 @@
 import { build } from "esbuild";
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -23,11 +24,11 @@ const { outputFiles } = await build({
 });
 const runtime = await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
 const read = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
-const [audit, inventory, faces, files] = await Promise.all([
+const [audit, inventory, faces, legacy] = await Promise.all([
   read(directory + "/multiblock-source-audit.json"),
   read("docs/multiblock-texture-inventory.json"),
   read(directory + "/structure-texture-faces.json"),
-  readdir(new URL("../public/structure-blocks/imported", import.meta.url)),
+  read(directory + "/structure-textures.json"),
 ]);
 const {
   constructionParts, hasSteamStructureTier, steamStructureChoices, structureCells, roleOptions,
@@ -45,19 +46,60 @@ function previewVariants(id, parts) {
     : shapes;
 }
 
-const importedFiles = new Set(files);
+const textureErrors = new Map();
+const checkedPngs = new Map();
+function checkPng(path, art, imported) {
+  if (!checkedPngs.has(path)) checkedPngs.set(path, (async () => {
+    try {
+      const data = await readFile(new URL("../public/structure-blocks/" + path, import.meta.url));
+      if (data.length < 45 || data.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
+          data.toString("ascii", 12, 16) !== "IHDR" || !data.readUInt32BE(16) || !data.readUInt32BE(20)) {
+        return "invalid PNG header or dimensions";
+      }
+      if (imported && !art.endsWith(createHash("sha256").update(data).digest("hex").slice(0, 20))) {
+        return "PNG content does not match its file name";
+      }
+    } catch (error) {
+      return error.code ?? error.message;
+    }
+  })());
+  return checkedPngs.get(path);
+}
+const coordinates = [];
+let checkedPositions = 0;
 const unresolved = new Set();
 const available = (status) => ["jar-faces", "existing-face", "runtime-machine-faces", "runtime-block-faces"].includes(status);
 const unknown = new Set();
 const used = new Set();
-function coverage(id) {
+async function coverage(id) {
   used.add(id);
   const record = inventory[id];
   if (!record) unknown.add(id);
-  if (faces[id]?.every(name => importedFiles.has(name + ".png"))) return record?.status ?? "runtime-block-faces";
-  if (record?.status === "existing-face") return record.status;
+  const mapping = faces[id];
+  if (mapping) {
+    if (![3, 6].includes(mapping.length) ||
+        !mapping.every(name => /^(block|glass)-[a-f0-9]{20}$/.test(name))) {
+      textureErrors.set(id, "invalid imported face mapping");
+    } else {
+      const errors = await Promise.all(mapping.map(name => checkPng("imported/" + name + ".png", name, true)));
+      const error = errors.find(Boolean);
+      if (!error) return record?.status ?? "runtime-block-faces";
+      textureErrors.set(id, error);
+    }
+  } else if (record?.status === "existing-face") {
+    const coil = /^gregtech:gt\.blockcasings5(?:@(\d+))?$/.exec(id);
+    const art = legacy.blocks[id] ?? (coil ? "coil" + (Number(coil[1]) ? "-" + coil[1] : "") : undefined);
+    const error = art === record.art && art ? await checkPng(art + ".png", art, false) : "legacy art mapping differs";
+    if (!error) return record.status;
+    textureErrors.set(id, error);
+  }
   unresolved.add(id);
-  return record?.status === "jar-faces" || record?.status?.startsWith("runtime-") ? "missing-face-files" : record?.status ?? "not-in-texture-inventory";
+  return textureErrors.has(id) ? "invalid-face-files" : record?.status ?? "not-in-texture-inventory";
+}
+const textureCoverage = new Map();
+function statusFor(id) {
+  if (!textureCoverage.has(id)) textureCoverage.set(id, coverage(id));
+  return textureCoverage.get(id);
 }
 
 function partOptions(part, replacement, fixed) {
@@ -70,13 +112,25 @@ const machines = {};
 for (const [id, source] of Object.entries(audit)) {
   const parts = constructionParts(id) ?? [];
   const spatial = supportsSpatialBuild(id);
-  const controllerTexture = coverage(id);
+  const controllerTexture = await statusFor(id);
   const resourceCoverage = new Map([[id, controllerTexture]]);
-  const register = item => resourceCoverage.set(item, coverage(item));
-  const variants = spatial ? previewVariants(id, parts).map(selection => {
+  const register = async items => {
+    const statuses = await Promise.all(items.map(statusFor));
+    items.forEach((item, index) => resourceCoverage.set(item, statuses[index]));
+  };
+  const variants = [];
+  for (const selection of spatial ? previewVariants(id, parts) : []) {
     const groups = new Map();
     const tierChoices = selection.steamTier ? steamStructureChoices(id, selection.steamTier) : {};
-    for (const cell of structureCells(id, { ...selection, cells: {} })) {
+    const cells = structureCells(id, { ...selection, cells: {} });
+    const keys = new Set(cells.map(cell => cell.key));
+    if (keys.size !== cells.length || cells.filter(cell => cell.part === -1).length !== 1 ||
+        cells.some(cell => cell.key !== [cell.x, cell.y, cell.z].join(",") ||
+          ![cell.x, cell.y, cell.z].every(Number.isInteger))) {
+      coordinates.push({ id, selection });
+    }
+    checkedPositions += cells.length;
+    for (const cell of cells) {
       const roles = [...new Set([cell.part, ...roleOptions(cell)])].sort((a, b) => a - b);
       const key = roles.join(",");
       if (!groups.has(key)) groups.set(key, { roles, positions: [] });
@@ -89,23 +143,23 @@ for (const [id, source] of Object.entries(audit)) {
       const part = parts[role];
       if (!part) throw new Error(`Missing construction role ${role} for ${id}`);
       const items = partOptions(part, tierChoices[part.id], id === EBF_ITEM && role === 1 ? selection.coil : undefined);
-      for (const item of items) register(item);
+      await register(items);
       materials[role] = items;
     }
     const optionalLava = id === BRICKED_FURNACE ? ["1,1,1", "1,2,1"] : undefined;
-    if (optionalLava) register("minecraft:lava");
+    if (optionalLava) await register(["minecraft:lava"]);
     const missing = [...new Set([id, ...Object.values(materials).flat(), ...(optionalLava ? ["minecraft:lava"] : [])])]
       .filter(item => !available(resourceCoverage.get(item)));
-    return {
+    variants.push({
       selection, materials, missing, optionalLava,
       locations: [...groups.values()].map(group => ({ roles: group.roles, xyz: group.positions.join(";") })),
-    };
-  }) : [];
-  const quantityParts = spatial ? undefined : parts.map(part => {
+    });
+  }
+  const quantityParts = spatial ? undefined : await Promise.all(parts.map(async part => {
     const items = partOptions(part);
-    for (const item of items) register(item);
+    await register(items);
     return { label: part.label, baselineCount: part.count, items };
-  });
+  }));
   machines[id] = {
     name: source.name, mode: spatial ? "spatial" : source.mode, sourcePath: source.sourcePath,
     sourceShapeNames: source.shapeNames, sourceTierDeclarations: source.tierDeclarations,
@@ -132,3 +186,10 @@ const outsideControllerScope = unassigned.filter(id => id.startsWith("tconstruct
 const output = new URL("../docs/multiblock-texture-by-machine.json", import.meta.url);
 await writeFile(output, JSON.stringify({ summary, machines, unmappedInventoryCandidates, outsideControllerScope }, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));
+
+console.log(JSON.stringify({ checkedPositions, checkedPngs: checkedPngs.size }));
+if (unresolved.size || coordinates.length || summary.quantityOrBaselineOnly ||
+    summary.spatialVariantsWithNoKnownTextureGaps !== summary.spatialVariants) {
+  console.error(JSON.stringify({ coordinates, textureErrors: Object.fromEntries(textureErrors) }, null, 2));
+  process.exitCode = 1;
+}
