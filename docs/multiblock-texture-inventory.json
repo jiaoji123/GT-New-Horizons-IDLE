@@ -1595,9 +1595,6 @@
   "gregtech:gt.blockmachines@11303": {
     "status": "runtime-machine-faces"
   },
-  "gregtech:gt.blockmachines@1159": {
-    "status": "runtime-machine-faces"
-  },
   "gregtech:gt.blockmachines@1160": {
     "status": "runtime-machine-faces"
   },
@@ -1715,9 +1712,6 @@
   "gregtech:gt.blockmachines@12724": {
     "status": "needs-runtime-face",
     "role": "material"
-  },
-  "gregtech:gt.blockmachines@12734": {
-    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12735": {
     "status": "runtime-machine-faces"

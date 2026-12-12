@@ -1,3 +1,4 @@
+import { deprecatedControllerName } from "../factory/machines/construction/retired-controllers";
 import generatedNames from "./generated/resources.json";
 
 type NamedResource = { id: string; kind?: string; displayName?: string };
@@ -11,8 +12,8 @@ for (const [key, name] of Object.entries(names)) {
 
 // Display names never replace registry IDs or the English dataset used by machine rules.
 export function chineseResourceName(resource: NamedResource): string | undefined {
-  if (resource.kind) return names[resource.kind + ":" + resource.id];
-  return namesById.get(resource.id) ?? undefined;
+  const name = resource.kind ? names[resource.kind + ":" + resource.id] : namesById.get(resource.id) ?? undefined;
+  return !resource.kind || resource.kind === "item" ? deprecatedControllerName(resource.id, name) ?? name : name;
 }
 
 export function resourceSearchNames(resource: NamedResource): string {

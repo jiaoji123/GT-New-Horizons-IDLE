@@ -1,3 +1,4 @@
+import { replacementController } from "./construction/retired-controllers";
 import { BlueprintPorts } from "./BlueprintPorts";
 import { ModPick } from "../../items/chrome/ModPick";
 import { moltenCapacity, smelteryChoices, smelteryComponentLimit, smelteryKind, smelteryLayout, slotCount } from "../smeltery/model";
@@ -243,7 +244,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             </div>
           </>
         ) : (
-          <p>搭建清单未配置</p>
+          <p>{replacementController(data.machineItemId) ? "该控制器已弃用，请使用新版控制器" : "搭建清单未配置"}</p>
         )}
       </div>
       <div

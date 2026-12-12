@@ -1,4 +1,4 @@
-import neiControllers from "../machines/construction/nei-controller-catalog.json";
+import { replacementController } from "../machines/construction/retired-controllers";
 import { WireSettings } from "../wires/WireSettings";
 import { trashAccepts, trashData, trashKindForItem, trashVariants } from "../containers/trash/model";
 import { isPortalItem, portalTitle } from "../machines/nether-portal";
@@ -1384,6 +1384,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     return () => cancelAnimationFrame(frame);
   }, [visibleNodes, locateNode]);
   const placeMachine = useCallback((choice: CardChoice, click?: { x: number; y: number }, free = false, source?: PickedPowerSource, adjacentTo?: string, bulk = false) => {
+    if (replacementController(choice.itemId)) {
+      setBoardNotice("该控制器已弃用，请使用新版控制器");
+      return;
+    }
     const chest = CHESTS.find((kind) => kind.id === choice.id);
     const trashKind = trashKindForItem(choice.itemId);
     const batchPlacement = !!click && !free && !source && !chest && !trashKind && !adjacentTo && bulk &&
@@ -2476,7 +2480,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     anchor={addMenu?.kind === "machine" ? addMenu.anchor : undefined}
                     onAnchorChange={(anchor) => changeAddMenu("machine", anchor)}
                     choices={machineChoices.filter(({ itemId }) =>
-                      !itemId || !Object.hasOwn(neiControllers.replaced, itemId))}
+                      !replacementController(itemId))}
                     selected={machineItemId}
                     onSelect={setMachineItemId}
                     onAdd={addMachine}

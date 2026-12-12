@@ -1,3 +1,4 @@
+import { replacementController } from "../factory/machines/construction/retired-controllers";
 import { trashData, trashKindForItem } from "../factory/containers/trash/model";
 import { validWireFilter } from "../factory/wires/wire-filter";
 import { fluidInContainer } from "../inventory/fluid-containers";
@@ -479,6 +480,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const held = command.itemId ? bag.slots[index] : bag.held;
       const free = command.free === true && typeof command.itemId === "string";
       const itemId = free ? command.itemId : held?.resource.id;
+      if (replacementController(itemId)) break;
       const source = itemId && !command.itemId ? powerChoiceForItem(itemId, data.powerChoices) : undefined;
       const profile = itemId && (isPortalItem(itemId) ? { itemId, label: portalTitle(itemId), structureArt: undefined } : itemId === WATER_TANK_WALL_ITEM
         ? { itemId: WATER_TANK_WALL_ITEM, label: "集水器", structureArt: undefined }

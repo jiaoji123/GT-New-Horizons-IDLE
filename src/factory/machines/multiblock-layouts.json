@@ -60,22 +60,6 @@
     ],
     "note": "采用底座加两层的三层结构，每个上层一个输出仓。增加塔层和分层液体路由未接入。"
   },
-  "gregtech:gt.blockmachines@1159": {
-    "name": "热解炉（旧结构）",
-    "source": "MTEPyrolyseOvenLegacy",
-    "parts": [
-      ["gregtech:gt.blockcasingsnh@2", "热解炉方块", 65],
-      ["coil", "线圈方块", 9]
-    ],
-    "ports": [
-      "inputBus",
-      "outputBus",
-      "inputHatch",
-      "outputHatch",
-      "muffler"
-    ],
-    "note": "仓口使用旧版上、下层布局。"
-  },
   "gregtech:gt.blockmachines@1160": {
     "name": "石油裂化机",
     "source": "MTEOilCracker",

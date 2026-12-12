@@ -1,3 +1,4 @@
+import { replacementController } from "../machines/construction/retired-controllers";
 import { validWireFilter } from "../wires/wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
 import { isPortalItem, restoreNetherPortal } from "../machines/nether-portal";
@@ -154,7 +155,14 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
     const now = Date.now();
     value = { ...migrated, nodes: migrated.nodes.flatMap<BoardNode>((node) => {
       if (node.type === "machine" && isPortalItem(node.data?.machineItemId)) node = restoreNetherPortal(node);
-      if (node.type === "machine" && node.data?.spatialBuild) node = migrateBrickSpatialLayout(node);
+      if (node.type === "machine" && node.data?.spatialBuild) {
+        if (replacementController(node.data.machineItemId)) {
+          const { spatialBuild: _retiredStructure, ...data } = node.data;
+          node = { ...node, data };
+        } else {
+          node = migrateBrickSpatialLayout(node);
+        }
+      }
       if (node.type === "machine" && node.data?.automatic) {
         const { locked: _locked, ...automatic } = node.data.automatic as typeof node.data.automatic & { locked?: unknown };
         node = { ...node, data: { ...node.data, automatic } };

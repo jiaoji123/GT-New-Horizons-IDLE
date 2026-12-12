@@ -1,3 +1,4 @@
+import { replacementController } from "../factory/machines/construction/retired-controllers";
 import { packStructure, unpackStructure } from "./structure-cells";
 import { prepareSteamRecipe } from "../factory/machines/steam-machines";
 import { isSmelteryDrawerKey } from "../factory/smeltery/ports";
@@ -389,6 +390,8 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
     }
     const entries: [string, unknown][] = [];
     for (const [key, item] of Object.entries(value)) {
+      if (key === "spatialBuild" && typeof value.machineItemId === "string" &&
+          replacementController(value.machineItemId)) continue;
       const next = key === "spatialBuild" && object(item)
         ? unpackStructure(item, typeof value.machineItemId === "string" ? value.machineItemId : undefined, value.pendingConstruction)
         : hydrate(item, key);

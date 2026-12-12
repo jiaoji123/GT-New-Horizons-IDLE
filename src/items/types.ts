@@ -1,3 +1,4 @@
+import { deprecatedControllerName } from "../factory/machines/construction/retired-controllers";
 import { tinkersPartName } from "../recipes/tinkers/assembly";
 import { fortuneLevel, fortuneName } from "./fortune";
 import supplementalNames from "./supplemental-item-names.json";
@@ -23,6 +24,7 @@ export const resourceLabel = (r: IndexedResource) => {
     ? indexedName : (r.kind === "item" ? supplementalItemNames[r.id.toLowerCase()] : undefined)
       ?? tinkersPartName(r) ?? indexedName ?? r.id;
   const enchantment = fortuneName(fortuneLevel(r));
-  return enchantment ? name + " (" + enchantment + ")" : name;
+  const label = r.kind === "item" ? deprecatedControllerName(r.id, name) ?? name : name;
+  return enchantment ? label + " (" + enchantment + ")" : label;
 };
 export const slotKey = (r: { kind: string; id: string }) => `${r.kind}:${r.id}`;
