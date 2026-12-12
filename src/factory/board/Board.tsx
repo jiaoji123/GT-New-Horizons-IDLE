@@ -1,3 +1,4 @@
+import { WireSettings } from "../wires/WireSettings";
 import { trashAccepts, trashData, trashKindForItem, trashVariants } from "../containers/trash/model";
 import { isPortalItem, portalTitle } from "../machines/nether-portal";
 import { emptyDrawerData } from "../smeltery/drawer-deposit";
@@ -148,7 +149,7 @@ import { PowerBufferCard } from "../power/PowerBufferCard";
 import { WaterCard } from "../resource-cards/water/WaterCard";
 import { WATER_TANK_ART, WATER_TANK_CHOICE, WATER_TANK_WALL_ITEM } from "../resource-cards/water/water-core";
 import { PackCard } from "../packs/PackCard";
-import { TrashCard } from "../containers/trash/TrashCard";
+import { TrashCard, TrashGlance } from "../containers/trash/TrashCard";
 import { OverviewRail } from "../overview/OverviewRail";
 import {
   MAIN_BOARD,
@@ -198,7 +199,7 @@ const nodeTypes = {
   water: withOffscreenShell<WaterNode>(WaterCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   pack: withOffscreenShell<PackNode>(PackCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   factoryLink: withOffscreenShell<FactoryLinkNode>(FactoryLinkCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
-  trash: withOffscreenShell<TrashNode>(TrashCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  trash: withOffscreenShell<TrashNode>(TrashCard, undefined, { Card: TrashGlance, supports: () => true }),
   chest: withOffscreenShell<ChestNode>(ChestCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   loot: withOffscreenShell<LootNode>(LootCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   ae: withOffscreenShell<AENode>(AECard, undefined, { Card: SimpleCardGlance, supports: () => true }),
@@ -300,6 +301,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   );
   const [boardMenu, setBoardMenu] = useState<ContextTarget>();
   const [structureId, setStructureId] = useState<string>();
+  const [trashSettingsId, setTrashSettingsId] = useState<string>();
   const [withdrawMachineId, setWithdrawMachineId] = useState<string>();
   const pendingSpatialPlacement = useRef<{ id: string; previous: Set<string> } | undefined>(undefined);
   const closeStructure = useCallback(() => setStructureId(undefined), []);
@@ -1776,6 +1778,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     pendingSpatialPlacement.current = undefined;
     setStructureId(added.id);
   }, [nodes]);
+  const trashSettingsNode = trashSettingsId ? visibleNodes.find(node => node.id === trashSettingsId) : undefined;
   const structureNode = structureId ? visibleNodes.find((node) => node.id === structureId) : undefined;
   return (
     <>
@@ -2628,6 +2631,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           background={background}
           onBackgroundChange={setBackground}
           onAdjustStructure={setStructureId}
+          onConfigureTrash={setTrashSettingsId}
           onWithdrawMachine={setWithdrawMachineId}
           onGroupSelection={groupSelection}
           onAddAnnotation={(kind) => {
@@ -2651,6 +2655,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           }}
         />
       )}
+      {trashSettingsNode?.type === "trash" && <WireSettings key={trashSettingsNode.id} trash={trashSettingsNode}
+        kind={trashSettingsNode.data.kind ?? "item"} onClose={() => setTrashSettingsId(undefined)} />}
       {structureNode?.type === "machine" && (
         (supportsSpatialBuild(structureNode.data.machineItemId) && (structureNode.data.aePatterns?.copies ?? 1) === 1
           ? <SpatialConstructionPanel key={structureNode.id} node={structureNode} all={nodes} onClose={closeStructure} />

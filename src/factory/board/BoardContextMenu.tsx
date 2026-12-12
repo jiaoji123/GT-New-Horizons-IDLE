@@ -29,6 +29,7 @@ export function BoardContextMenu({
   background,
   onBackgroundChange,
   onAdjustStructure,
+  onConfigureTrash,
   onWithdrawMachine,
   onCreateEmptyDrawer,
   onAddAnnotation,
@@ -39,6 +40,7 @@ export function BoardContextMenu({
   background: BoardBackground;
   onBackgroundChange: (value: BoardBackground) => void;
   onAdjustStructure: (id: string) => void;
+  onConfigureTrash: (id: string) => void;
   onWithdrawMachine: (id: string) => void;
   onCreateEmptyDrawer: () => void;
   onAddAnnotation: (kind: AnnotationKind) => void;
@@ -153,6 +155,10 @@ export function BoardContextMenu({
               openMachineRecipeBrowser({ nodeId: node.id, ...machineProfile(node.data.machineItemId)!,
                 maxTier: machineRecipeMaxTier(node), recipeEdit: { mode: "add" } });
             }} />}
+          {node?.type === "trash" && <MenuRow label="过滤设置" onClick={() => {
+            onClose();
+            onConfigureTrash(node.id);
+          }} />}
           {node && !["buffer", "tank", "power", "loot"].includes(node.type ?? "") && <MenuRow label="重命名" onClick={() => {
             onClose();
             editCardTitle(node.id, node.data.title);

@@ -4,24 +4,30 @@
   border-radius: 0;
   box-shadow: none;
 }
+/* The original trash drawer clips the inset fill separately from its outline.
+   Keep the grip inside the fill so it cannot cover the top edge or the corners. */
+.trash-drawer .cd-fill {
+  background: var(--cd-body);
+}
+.trash-drawer .cd-bar {
+  pointer-events: auto;
+}
 .trash-drawer-art {
   position: absolute;
-  inset: 8px 0 0;
+  inset: 7px 0 0;
   display: grid;
   place-items: center;
   pointer-events: none;
 }
-.trash-drawer-settings {
-  position: absolute;
-  z-index: 2;
-  right: 7px;
-  bottom: 4px;
-  display: grid;
-  place-items: center;
-  padding: 2px;
-  color: var(--cd-grip);
-  background: var(--cd-bar);
-  border: 1px solid var(--cd-frame);
+.trash-drawer[data-trash-glance] .cd-fill {
+  inset: clamp(1.5px, calc(1px / var(--board-zoom, 1)), 6px);
+  background: var(--cd-glance);
+}
+.trash-drawer[data-trash-glance] .cd-edge {
+  background: var(--cd-edge);
+}
+.trash-drawer[data-trash-glance] .trash-drawer-art {
+  inset: 0;
 }
 .trash-drawer .trash-drop-handle {
   position: absolute;
