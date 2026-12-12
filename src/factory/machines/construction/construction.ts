@@ -204,6 +204,7 @@ interface ExpandedLayout {
 }
 const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = {
   ...expansion.variants,
+  energyWithMultiAmp: energyOptions(ordinaryAndMultiAmpEnergy),
   energyWithLaser: energyOptions(beamAndMultiAmpEnergy),
 };
 // These lists already include their physical hatches. Adding the legacy defaults would

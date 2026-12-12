@@ -35,7 +35,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
     recipe.outputs.filter(({ kind }) => kind === "fluid").length < (structure.height ?? 3);
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; glassEnergy?: { role: number; limitEnergyTier?: boolean }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string>; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceDefinitions=sourceShapes as unknown as Record<string,SourceShape>;
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
@@ -296,17 +296,30 @@ export function migrateBrickSpatialLayout(node: MachineNode): MachineNode {
   return { ...node, data: { ...node.data, spatialBuild: { ...state, cells, brickLayout: 2 } } };
 }
 
-function validSpatialEnergy(id: string | undefined, state: SpatialBuild, layout?: StructureCell[]) {
-  if (!sourceDefinitions[sourceVariantId(id, state)]?.singleExoticEnergy) return true;
+function spatialEnergyError(id: string | undefined, state: SpatialBuild, layout?: StructureCell[]) {
+  const source = sourceDefinitions[sourceVariantId(id, state)];
+  if (!source?.singleExoticEnergy && !source?.glassEnergy) return;
   const parts = constructionParts(id) ?? [];
-  const energySites = (layout ?? structureCells(id, state)).filter(({ part }) => hatchDefinition(parts[part]?.id)?.role === "energy");
-  return energySites.length <= 1 || energySites.every(({ key }) => {
-    const installed = hatchDefinition(state.cells[key]);
-    return !installed || installed.family === "能源仓";
+  const cells = layout ?? structureCells(id, state);
+  const energySites = cells.filter(({ part }) => hatchDefinition(parts[part]?.id)?.role === "energy");
+  const installed = energySites.flatMap(({ key }) => {
+    const hatch = hatchDefinition(state.cells[key]);
+    return hatch ? [hatch] : [];
   });
+  if (source.singleExoticEnergy && energySites.length > 1 && installed.some(hatch => hatch.family !== "能源仓")) {
+    return "只能安装一个多安或激光能源仓，且不能和普通能源仓混装";
+  }
+  const rule = source.glassEnergy;
+  if (!rule || !installed.length) return;
+  const glass = cells.find(cell => cell.part === rule.role && state.cells[cell.key]);
+  const glassId = glass && state.cells[glass.key];
+  const metadata = glassId && /^bartworks:bw_tieredglass(?:@(\d+))?$/.exec(glassId);
+  if (!metadata) return;
+  // The registered borosilicate variants run from HV (meta 0) to UXV (meta 10).
+  const glassTier = 3 + Number(metadata[1] ?? 0);
+  if (glassTier < 8 && installed.some(hatch => hatch.family === "激光能源仓")) return "激光能源仓需要至少 UV 级硼玻璃";
+  if (rule.limitEnergyTier && installed.some(hatch => hatch.tier > glassTier)) return "能源仓电压等级不能超过硼玻璃等级";
 }
-
-const spatialEnergyError = "只能安装一个多安或激光能源仓，且不能和普通能源仓混装";
 
 export function validSpatialBuild(state: unknown, id?: string) {
   if (!state || typeof state !== "object" || Array.isArray(state) || !supportsSpatialBuild(id)) return false;
@@ -333,7 +346,7 @@ export function validSpatialBuild(state: unknown, id?: string) {
   })) return false;
   const layout = structureCells(id, state as SpatialBuild);
   const parts = constructionParts(id) ?? [];
-  if (!validSpatialLayout(id,layout) || !validSpatialEnergy(id, state as SpatialBuild, layout)) return false;
+  if (!validSpatialLayout(id,layout) || spatialEnergyError(id, state as SpatialBuild, layout)) return false;
   const tierItems:Record<string,string>=hasSteamStructureTier(id)?steamStructureChoices(id,steamTier??1):{};
   const installed = new Map<number, string>();
   const positions = new Map(layout.map(({ key, part }) => [key, part]));
@@ -567,7 +580,8 @@ function setConstruction(node: StructureMachine, state: SpatialBuild, completed:
 }
 
 function finishSpatialFill(node: StructureMachine, state: SpatialBuild, bag: Inventory, size: number, debug = false) {
-  if (!validSpatialEnergy(node.data.machineItemId, state)) return spatialEnergyError;
+  const energyError = spatialEnergyError(node.data.machineItemId, state);
+  if (energyError) return energyError;
   const completed = Object.keys(state.cells).length === size;
   if(completed && node.data.machineItemId===MACERATION_ARRAY && state.structureTier===2){
     if(debug)return {nodes:[setConstruction(node,{...state,tierUpgradePaid:true},true)],inventory:bag};
@@ -731,7 +745,8 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
       state.cells[cell.key] = action.itemId;
     }
     state.roles = { ...state.roles, [cell.key]: action.part };
-    if (!validSpatialEnergy(itemId, state)) return spatialEnergyError;
+    const energyError = spatialEnergyError(itemId, state);
+    if (energyError) return energyError;
     return { nodes: [setConstruction(node, state, !node.data.pendingConstruction)], inventory: { ...bag, slots } };
   }
   if (action.kind !== "place" && action.kind !== "fill") return "无效的搭建操作";

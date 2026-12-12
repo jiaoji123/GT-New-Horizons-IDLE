@@ -1,3 +1,8 @@
+## 大型冶炼设备三维结构
+
+- `spatial-rule-data.json` 导入工业电弧炉、放热壁炉和巨型合金冶炼炉。 `multiblock-expansion.json` 补专用仓、线圈和能源候选，`construction.ts` 提供普通与多安能源列表，`spatial.ts` 校验硼玻璃与能源仓等级。更新源码及贴图索引。
+- 静态核对坐标、默认材料、仓位和玻璃映射。无存档格式变更。游戏内搭建、结构共用及大型预览待手验，电极检测及部分专用玩法待接入。提交 ID 见本条所在提交。
+
 ## 黑洞遏制场与电动聚爆压缩机
 
 - `spatial-rule-data.json` 导入两个多方块矩阵与分区下限，`spatial.ts` 增加水平朝向检查，`multiblock-expansion.json` 补黑洞功能仓和聚爆替代外壳。更新源码与贴图索引。

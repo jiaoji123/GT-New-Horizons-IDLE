@@ -1476,6 +1476,68 @@
         "id": "gregtech:gt.blockcasings3@4",
         "label": "爆炸危险标志方块"
       }
+    ],
+    "megaAlloyCoil": [
+      {
+        "id": "gregtech:gt.blockcasings5",
+        "label": "白铜线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@1",
+        "label": "坎塔尔合金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@2",
+        "label": "镍铬合金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@3",
+        "label": "钛铂钒合金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@4",
+        "label": "高速钢-G线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@5",
+        "label": "硅岩线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@6",
+        "label": "硅岩合金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@7",
+        "label": "通流琥珀金线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@8",
+        "label": "觉醒龙线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@9",
+        "label": "高速钢-S线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@10",
+        "label": "三元金属线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@11",
+        "label": "无尽线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@12",
+        "label": "海珀珍线圈方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@13",
+        "label": "永恒线圈方块"
+      },
+      {
+        "id": "miscutils:miscutils.blockcasings@14",
+        "label": "熔炼炉隔热线圈"
+      }
     ]
   },
   "machines": {
@@ -3130,7 +3192,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -3493,7 +3555,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithMultiAmp"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -3528,6 +3590,11 @@
           "id": "gregtech:gt.blockmachines@14203",
           "label": "电极仓",
           "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@14204",
+          "label": "电极检测仓",
+          "count": 0
         }
       ]
     },
@@ -4490,7 +4557,7 @@
           "id": "gregtech:gt.blockcasings5",
           "label": "白铜线圈方块",
           "count": 360,
-          "variants": "coil"
+          "variants": "megaAlloyCoil"
         },
         {
           "id": "gregtech:gt.blockmachines@91",
@@ -4502,7 +4569,7 @@
           "id": "gregtech:gt.blockmachines@42",
           "label": "MV能源仓",
           "count": 1,
-          "variants": "energy"
+          "variants": "energyWithLaser"
         },
         {
           "id": "gregtech:gt.blockmachines@90",
@@ -4526,6 +4593,12 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
         }
       ]
     },
