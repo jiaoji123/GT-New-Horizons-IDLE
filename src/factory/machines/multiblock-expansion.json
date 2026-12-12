@@ -2322,6 +2322,32 @@
         "id": "gregtech:gt.blockmachines@31070",
         "label": "特大进气仓"
       }
+    ],
+    "powerSubstationCell": [
+      {
+        "id": "miscutils:gtplusplus.blockcasings.2@7",
+        "label": "EV 储能单元"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.3@4",
+        "label": "IV 储能单元"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.3@5",
+        "label": "LuV 储能单元"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.3@6",
+        "label": "ZPM 储能单元"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.3@7",
+        "label": "UV 储能单元"
+      },
+      {
+        "id": "miscutils:gtplusplus.blockcasings.3@8",
+        "label": "UHV 储能单元"
+      }
     ]
   },
   "machines": {
@@ -15065,6 +15091,484 @@
           "label": "消声仓（LV）",
           "count": 1,
           "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14010": {
+      "name": "太空钻机模块 Mk-I",
+      "source": "TileEntityModulePumpT1",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+      "baseline": "继承太空电梯模块基类 2×5 布局；运行需要母机联动。钻机必须安装输出仓。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基础外壳",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14011": {
+      "name": "太空钻机模块 Mk-II",
+      "source": "TileEntityModulePumpT2",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+      "baseline": "继承太空电梯模块基类 2×5 布局；运行需要母机联动。钻机必须安装输出仓。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基础外壳",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14012": {
+      "name": "太空组装模块 Mk-I",
+      "source": "TileEntityModuleManager",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+      "baseline": "继承太空电梯模块基类 2×5 布局；运行需要母机联动。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基础外壳",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14013": {
+      "name": "太空研究模块",
+      "source": "TileEntityModuleResearch",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+      "baseline": "继承太空电梯模块基类 2×5 布局；运行需要母机联动。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基础外壳",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14014": {
+      "name": "太空钻机模块 Mk-III",
+      "source": "TileEntityModulePumpT3",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+      "baseline": "继承太空电梯模块基类 2×5 布局；运行需要母机联动。钻机必须安装输出仓。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基础外壳",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 1,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15413": {
+      "name": "太阳射流融化核心",
+      "source": "MTEMoltenModule",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/godforge/MTEBaseModule.java",
+      "baseline": "使用母机模块基类，前面板可替换仓室，导管为谐波声子型号。",
+      "parts": [
+        {
+          "id": "tectech:gt.godforgecasing",
+          "label": "奇点增强恒星屏蔽外壳",
+          "count": 36
+        },
+        {
+          "id": "tectech:gt.godforgecasing@8",
+          "label": "谐波声子传输导管",
+          "count": 5
+        },
+        {
+          "id": "tectech:gt.godforgecasing@1",
+          "label": "天体物质引导外壳",
+          "count": 5
+        },
+        {
+          "id": "tectech:gt.godforgecasing@2",
+          "label": "无界重力结构外壳",
+          "count": 20
+        },
+        {
+          "id": "tectech:gt.godforgecasing@3",
+          "label": "超维磁约束外壳",
+          "count": 21
+        },
+        {
+          "id": "tectech:gt.godforgecasing@4",
+          "label": "恒星能量虹吸外壳",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@13115": {
+      "name": "微型虫洞发生器",
+      "source": "MTEWormholeGenerator",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEWormholeGenerator.java",
+      "baseline": "四面的传输仓可选。玻璃等级限制多安能源仓，并需要维护仓和输入总线。",
+      "parts": [
+        {
+          "id": "tectech:gt.blockcasingstt",
+          "label": "高功率机械方块",
+          "count": 51
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 36,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@5",
+          "label": "铕强化防辐射机械方块",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@7",
+          "label": "聚变线圈方块",
+          "count": 22
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@4",
+          "label": "分子机械方块",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15100",
+          "label": "IV 4A 能源仓",
+          "count": 0,
+          "variants": "multiAmpEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15200",
+          "label": "IV 4A 动力仓",
+          "count": 0,
+          "variants": "multiAmpDynamo"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@812": {
+      "name": "能源站控制节点",
+      "source": "MTEPowerSubStation",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/storage/MTEPowerSubStation.java",
+      "baseline": "搭建引导高度 4～18 层；储能单元须同档，输入能源仓与动力仓至少 HV 并受电芯等级限制。",
+      "parts": [
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@8",
+          "label": "能源站外壳",
+          "count": 79
+        },
+        {
+          "id": "miscutils:gtplusplus.blockcasings.2@7",
+          "label": "EV 储能单元",
+          "count": 18,
+          "variants": "powerSubstationCell"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@43",
+          "label": "HV 能源仓",
+          "count": 1,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@33",
+          "label": "HV 动力仓",
+          "count": 1,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
         }
       ]
     }

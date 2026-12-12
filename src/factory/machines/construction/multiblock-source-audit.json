@@ -31903,5 +31903,291 @@
         1
       ]
     ]
+  },
+  "gregtech:gt.blockmachines@14010": {
+    "name": "太空钻机模块 Mk-I",
+    "class": "TileEntityModulePumpT1",
+    "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "TileEntityModuleBase.checkPiece(main, 0, 1, 0)",
+      "钻机等级共用布局，仅钻机成型附加流体输出仓条件",
+      "母机供电与电机等级属于运行规则"
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhintergalactic:gt.blockcasingsse",
+        "太空电梯基础外壳",
+        8
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@14011": {
+    "name": "太空钻机模块 Mk-II",
+    "class": "TileEntityModulePumpT2",
+    "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "TileEntityModuleBase.checkPiece(main, 0, 1, 0)",
+      "钻机等级共用布局，仅钻机成型附加流体输出仓条件",
+      "母机供电与电机等级属于运行规则"
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhintergalactic:gt.blockcasingsse",
+        "太空电梯基础外壳",
+        8
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@14012": {
+    "name": "太空组装模块 Mk-I",
+    "class": "TileEntityModuleManager",
+    "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "TileEntityModuleBase.checkPiece(main, 0, 1, 0)",
+      "钻机等级共用布局，仅钻机成型附加流体输出仓条件",
+      "母机供电与电机等级属于运行规则"
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhintergalactic:gt.blockcasingsse",
+        "太空电梯基础外壳",
+        9
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@14013": {
+    "name": "太空研究模块",
+    "class": "TileEntityModuleResearch",
+    "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "TileEntityModuleBase.checkPiece(main, 0, 1, 0)",
+      "钻机等级共用布局，仅钻机成型附加流体输出仓条件",
+      "母机供电与电机等级属于运行规则"
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhintergalactic:gt.blockcasingsse",
+        "太空电梯基础外壳",
+        9
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@14014": {
+    "name": "太空钻机模块 Mk-III",
+    "class": "TileEntityModulePumpT3",
+    "sourcePath": "gtnhintergalactic/tile/multi/elevatormodules/TileEntityModuleBase.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "TileEntityModuleBase.checkPiece(main, 0, 1, 0)",
+      "钻机等级共用布局，仅钻机成型附加流体输出仓条件",
+      "母机供电与电机等级属于运行规则"
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhintergalactic:gt.blockcasingsse",
+        "太空电梯基础外壳",
+        8
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@15413": {
+    "name": "太阳射流融化核心",
+    "class": "MTEMoltenModule",
+    "sourcePath": "tectech/thing/metaTileEntity/multi/godforge/MTEBaseModule.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "MTEBaseModule.getStructure_EM 非 MTESmeltingModule 使用 GodforgeCasings@8",
+      "熔化模块不要求特殊输出仓即可成型",
+      "母机连接是运行前提"
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "tectech:gt.godforgecasing",
+        "奇点增强恒星屏蔽外壳",
+        36
+      ],
+      [
+        "tectech:gt.godforgecasing@8",
+        "谐波声子传输导管",
+        5
+      ],
+      [
+        "tectech:gt.godforgecasing@1",
+        "天体物质引导外壳",
+        5
+      ],
+      [
+        "tectech:gt.godforgecasing@2",
+        "无界重力结构外壳",
+        20
+      ],
+      [
+        "tectech:gt.godforgecasing@3",
+        "超维磁约束外壳",
+        21
+      ],
+      [
+        "tectech:gt.godforgecasing@4",
+        "恒星能量虹吸外壳",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@13115": {
+    "name": "微型虫洞发生器",
+    "class": "MTEWormholeGenerator",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEWormholeGenerator.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "Maintenance, InputBus"
+    ],
+    "checks": [
+      "checkPiece(main, 3, 3, 0)",
+      "四个独立传输仓位置",
+      "玻璃需匹配传输能源仓等级"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "tectech:gt.blockcasingstt",
+        "高功率机械方块",
+        51
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        36
+      ],
+      [
+        "gregtech:gt.blockcasings8@5",
+        "铕强化防辐射机械方块",
+        8
+      ],
+      [
+        "gregtech:gt.blockcasings4@7",
+        "聚变线圈方块",
+        22
+      ],
+      [
+        "tectech:gt.blockcasingstt@4",
+        "分子机械方块",
+        24
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@812": {
+    "name": "能源站控制节点",
+    "class": "MTEPowerSubStation",
+    "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/storage/MTEPowerSubStation.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "Energy.or(TTEnergy), Dynamo.or(TTDynamo), Maintenance",
+      "Energy.or(TTEnergy), Dynamo.or(TTDynamo), Maintenance",
+      "Energy.or(TTEnergy), Dynamo.or(TTDynamo), Maintenance"
+    ],
+    "checks": [
+      "construct 使用结构高度 4～18",
+      "供电仓与动力仓等级上限由电芯决定",
+      "维护仓可选"
+    ],
+    "shapeNames": [
+      "mName + \"bottom\"",
+      "mName + \"layer\"",
+      "mName + \"mid\"",
+      "mName + \"top\""
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "miscutils:gtplusplus.blockcasings.2@8",
+        "能源站外壳",
+        79
+      ],
+      [
+        "miscutils:gtplusplus.blockcasings.2@7",
+        "EV 储能单元",
+        18
+      ],
+      [
+        "gregtech:gt.blockmachines@43",
+        "HV 能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@33",
+        "HV 动力仓",
+        1
+      ]
+    ]
   }
 }
