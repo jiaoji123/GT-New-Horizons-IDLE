@@ -266,6 +266,12 @@ export function replaceableRoles(layout: StructureCell[], cell: StructureCell) {
 
 /** The checklist and the 3D editor use exactly the same role/site selection.
  * Collapse equivalent positions to avoid repeatedly checking a large nano structure. */
+export function spatialCasingRole(itemId: string | undefined, cell: StructureCell) {
+  if (cell.zone === "nano-t4-port") return 15;
+  if (cell.zone === "nano-port") return 1;
+  return cell.zone?.startsWith("source:") ? sourceDefinitions[itemId ?? ""]?.shellByMarker?.[cell.zone.slice(-1)] ?? 0 : 0;
+}
+
 export function spatialQuantityControls(itemId: string | undefined, layout: StructureCell[],
   shared: Readonly<Record<string,string>>, preferred?: StructureCell) {
   const tower = itemId === DISTILLATION_TOWER, nano = itemId === NANO_FORGE;
@@ -286,7 +292,7 @@ export function spatialQuantityControls(itemId: string | undefined, layout: Stru
     if (!roles) { roles = replaceableRoles(layout,entry); eligibility.set(key,roles); }
     return roles;
   };
-  const casingRole = (entry: StructureCell) => entry.zone === "nano-t4-port" ? 15 : entry.zone === "nano-port" ? 1 : entry.zone?.startsWith("source:") ? sourceDef?.shellByMarker?.[entry.zone.slice(-1)]??0 : 0;
+  const casingRole = (entry: StructureCell) => spatialCasingRole(itemId, entry);
   const adjustable = (role: number) => sourceDef ? role>0 && !Object.values(sourceDef.shellByMarker??{}).includes(role) && Object.values(sourceDef.zones).some(roles=>roles.includes(role)) &&
     constructionParts(itemId)?.[role]?.id!=="gregtech:gt.blockmachines@90" && !spatialConstraints(itemId,layout).some(c=>c.roles.length===1&&c.roles[0]===role&&c.range[0]===c.range[1]) : nano ? role >= 2 && role <= 6 && role !== 3 : tower ? role >= 1 && role !== 4 :
     itemId === EBF_ITEM && role >= 2 && role <= 7 && role !== 6;

@@ -1,4 +1,4 @@
-import { usableHatch } from "./hatch-data";
+import { hatchDefinition } from "./hatch-data";
 import { sharedHatchLabels } from "./shared-hatches";
 import { lazy, Suspense, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,10 +9,9 @@ import { LanGuestActions } from "../../../lan/guest-actions";
 import type { BoardMembership, BoardNode } from "../../board/node-types";
 import type { MachineNode } from "../MachineCard";
 import { EBF_ITEM, TIER_NAMES } from "../../energy/model";
-import { energyHatchTier } from "../../energy/production-power";
 import { constructionParts, constructionStock, installedVariant, hasSteamStructureTier, steamStructureChoices, steamTierPart } from "./construction";
 import { swapMachinePart } from "./construction-actions";
-import { allowsSpatialOrientation, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
+import { allowsSpatialOrientation, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, spatialCasingRole, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
@@ -23,27 +22,34 @@ import "./spatial.css";
 
 const Viewport = lazy(() => import("./StructureViewport"));
 type StructureMachine = MachineNode & BoardMembership;
-// Indices follow the industrial blast furnace construction parts.
-const hatchArt: Record<number, string> = {
-  2: "hatch-fluid-in", 3: "hatch-fluid-out", 4: "hatch-item-in", 5: "hatch-item-out",
-  6: "hatch-maintenance", 8: "hatch-muffler",
+const hatchArt: Record<string, string> = {
+  fluidInput: "hatch-fluid-in", fluidOutput: "hatch-fluid-out",
+  itemInput: "hatch-item-in", itemOutput: "hatch-item-out",
+  maintenance: "hatch-maintenance", muffler: "hatch-muffler",
 };
 type BuildPart = NonNullable<ReturnType<typeof constructionParts>>[number];
-function overlayFor(cell: StructureCell, brick: boolean, itemId?: string, tower = false, nano = false, generic = false): ViewBlock["overlay"] {
-  if(generic){
-    const hatch=usableHatch(itemId);
-    if(!hatch)return;
-    const role=({fluidInput:2,fluidOutput:3,itemInput:4,itemOutput:5,maintenance:6,energy:7,muffler:8} as Record<string,number>)[hatch.role];
-    const art=role===7?`hatch-power-${TIER_NAMES[hatch.tier].toLowerCase()}`:hatchArt[role];
-    return art?{art,face:5}:undefined;
+type BlockFace = NonNullable<ViewBlock["overlay"]>["face"];
+
+function outwardFaces(layout: readonly StructureCell[]) {
+  const spans = [new Map<string, [number, number]>(), new Map<string, [number, number]>(),
+    new Map<string, [number, number]>()];
+  const lines = ({ x, y, z }: StructureCell) => [[x, y + "," + z], [y, x + "," + z], [z, x + "," + y]] as const;
+  for (const cell of layout) for (const [axis, [value, key]] of lines(cell).entries()) {
+    const span = spans[axis].get(key);
+    if (!span) spans[axis].set(key, [value, value]);
+    else { span[0] = Math.min(span[0], value); span[1] = Math.max(span[1], value); }
   }
-  if (cell.part === -1) return { art: brick ? "brick-controller" :
-    tower ? "tower-controller" : nano ? "nano-controller" : "electric-controller", face: 5 };
-  if (brick || cell.part === 0 || (!tower && cell.part === 1) || nano && (cell.part < 2 || cell.part > 6)) return;
-  const role = tower ? [0, 2, 5, 3, 6, 7, 4][cell.part] : nano ? [0, 0, 7, 6, 5, 4, 2][cell.part] : cell.part;
-  const art = role === 7 ? `hatch-power-${TIER_NAMES[energyHatchTier(itemId) ?? 2].toLowerCase()}` : hatchArt[role];
-  return { art, face: !tower && cell.y === 3 ? 2 : cell.x === 0 ? 1 : cell.x === 2 ? 0 : cell.z === 0 ? 5 : cell.z === 2 || tower || nano ? 4 : 3 };
+  const priority: BlockFace[] = [2, 1, 0, 5, 4, 3];
+  return (cell: StructureCell): BlockFace => {
+    const axes = lines(cell);
+    return priority.find(face => {
+      const axis = Math.floor(face / 2);
+      const [value, key] = axes[axis];
+      return spans[axis].get(key)?.[face % 2 === 0 ? 1 : 0] === value;
+    }) ?? 5;
+  };
 }
+
 function coilArt(id?: string) {
   const metadata = Number(id?.split("@")[1] ?? 0);
   return metadata ? `coil-${metadata}` : "coil";
@@ -52,14 +58,19 @@ function coilArt(id?: string) {
 const faceVectors: SpatialVector[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin: SpatialVector,
   neighbor?: "solid" | "ghost", itemId = state.cells[cell.key], tower = false, nano = false, generic = false,
-  blastCasingId?: string): ViewBlock {
+  hatchSurface?: { casingId?: string; face: BlockFace }): ViewBlock {
   const [x, y, z] = spatialPosition(cell, state);
-  const panel = overlayFor(cell, brick, itemId, tower, nano, generic);
-  // Blast furnace hatches use the surrounding casing and a separate outward-facing panel.
-  const casingHatch = !!blastCasingId && cell.part >= 2 && !!panel?.art;
-  const textureId = casingHatch ? blastCasingId : itemId;
+  const hatch = hatchSurface && hatchDefinition(itemId);
+  const tier = hatch ? TIER_NAMES[hatch.tier]?.toLowerCase() : undefined;
+  const art = hatch?.role === "energy" && tier && tier !== "max" ? "hatch-power-" + tier :
+    hatch && hatchArt[hatch.role];
+  const casingHatch = !!(art && hatchSurface?.casingId);
+  const textureId = casingHatch ? hatchSurface?.casingId : itemId;
   const imported = textureId ? (structureFaces as Readonly<Record<string, readonly string[]>>)[textureId] : undefined;
-  const overlay = casingHatch || imported?.length !== 6 ? panel : undefined;
+  const overlay: ViewBlock["overlay"] = art && hatchSurface && (casingHatch || !imported) ?
+    { art, face: hatchSurface.face } : cell.part === -1 && !generic && imported?.length !== 6 ?
+    { art: brick ? "brick-controller" : tower ? "tower-controller" : nano ? "nano-controller" : "electric-controller", face: 5 } :
+    undefined;
   if (overlay) {
     const turn = rotateSpatialVector(faceVectors[overlay.face], spatialPose(state).turns);
     overlay.face = faceVectors.findIndex((direction) => direction.every((n, i) => n === turn[i])) as typeof overlay.face;
@@ -71,8 +82,11 @@ function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin:
     faces = imported.length === 6 ? [...imported] : [side, side, top, bottom, side, side];
     const turns = spatialPose(state).turns;
     const original = faces.slice();
+    // Exported standalone hatches face north. Turn their own texture before the structure pose.
+    const hatchTurns: SpatialVector[] = [[0, 3, 0], [0, 1, 0], [1, 0, 0], [3, 0, 0], [0, 2, 0], [0, 0, 0]];
+    const nativeTurns = hatchSurface && hatch && !casingHatch ? hatchTurns[hatchSurface.face] : undefined;
     for (const [index, vector] of faceVectors.entries()) {
-      const rotated = rotateSpatialVector(vector, turns);
+      const rotated = rotateSpatialVector(nativeTurns ? rotateSpatialVector(vector, nativeTurns) : vector, turns);
       const target = faceVectors.findIndex(direction => direction.every((axis, i) => axis === rotated[i]));
       if (target >= 0) faces[target] = original[index];
     }
@@ -137,13 +151,18 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const fillChoices = Object.fromEntries(parts.map((part, role) => [part.id, plannedItem(part, role)]));
   const drawn = new Set<string>();
   const coordinate = ({ x, y, z }: ViewBlock) => [x, y, z].join(",");
-  const localBlastCasing = itemId === EBF_ITEM && parts[0] ? plannedItem(parts[0], 0) : undefined;
+  const localOutwardFace = outwardFaces(layout);
+  const localSurface = (cell: StructureCell, id?: string) => {
+    if (cell.part < 0 || !hatchDefinition(id)) return;
+    const shell = spatialCasingRole(itemId, cell);
+    return { casingId: parts[shell] && plannedItem(parts[shell], shell), face: localOutwardFace(cell) };
+  };
   const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === minLayer + layer).map((cell) => {
     const part = parts[cell.part];
     const selectedItem = cell.part === -1 ? itemId : visible.cells[cell.key] ??
       (part && (cell.part === 1 && coilOptions ? requestedItem(part, cell.part) : plannedItem(part, cell.part)));
     const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower, nano,
-      !brick && !tower && !nano && itemId !== EBF_ITEM, localBlastCasing);
+      !brick && !tower && !nano && itemId !== EBF_ITEM, localSurface(cell, selectedItem));
     if (!pending) block.installed = true;
     block.shared = Object.hasOwn(overlap.shared, cell.key);
     block.blocked = overlap.blocked.has(cell.key) || cell.part === -1 && (orientationConflict || overlap.cavityConflict && !overlap.blocked.size);
@@ -169,16 +188,23 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     const otherParts = constructionParts(otherId) ?? [];
     const otherTierChoices = otherState.steamTier ? steamStructureChoices(otherId, otherState.steamTier) : {};
     const otherLayout = structureCells(otherId, otherState);
-    const casingPartId = otherParts[0]?.id;
-    const blastCasing = otherId === EBF_ITEM && casingPartId ?
-      otherState.cells[otherLayout.find(cell => cell.part === 0)?.key ?? ""] ??
-      other.data.installedStructure?.[casingPartId] ?? casingPartId : undefined;
+    const otherOutwardFace = outwardFaces(otherLayout);
+    const otherPlaced = new Map<number, string>();
+    for (const entry of otherLayout) {
+      const installed = otherState.cells[entry.key];
+      if (installed) otherPlaced.set(entry.part, installed);
+    }
+    const otherPart = (role: number) => {
+      const id = otherParts[role]?.id;
+      return id && (otherPlaced.get(role) ?? otherTierChoices[id] ?? other.data.installedStructure?.[id] ?? id);
+    };
     for (const cell of otherLayout) {
-      const partId = otherParts[cell.part]?.id;
-      const otherItem = cell.part === -1 ? otherId : otherState.cells[cell.key] ??
-        (partId && (otherTierChoices[partId] ?? other.data.installedStructure?.[partId] ?? partId));
+      const otherItem = cell.part === -1 ? otherId : otherState.cells[cell.key] ?? otherPart(cell.part);
+      const surface = cell.part >= 0 && hatchDefinition(otherItem) ? {
+        casingId: otherPart(spatialCasingRole(otherId, cell)), face: otherOutwardFace(cell),
+      } : undefined;
       const block = piece(cell, otherId === BRICKED_FURNACE, otherState, viewOrigin, neighborDisplay, otherItem, otherId === DISTILLATION_TOWER, otherId === NANO_FORGE,
-        ![BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, EBF_ITEM].includes(otherId ?? ""), blastCasing);
+        ![BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, EBF_ITEM].includes(otherId ?? ""), surface);
       if (drawn.has(coordinate(block))) continue;
       block.installed = true;
       view.push(block);
