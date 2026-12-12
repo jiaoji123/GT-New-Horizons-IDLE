@@ -89,6 +89,7 @@ function advanced(part: BuildPart, role: HatchRole) {
   return { ...part, options };
 }
 const standardPorts: Record<string, BuildPart> = {
+  energy: advanced(energyHatch, "energy"),
   inputHatch: advanced(inputHatch,"fluidInput"),
   outputHatch: advanced(outputHatch,"fluidOutput"),
   inputHatch2: { ...advanced(inputHatch,"fluidInput"), count: 2 },

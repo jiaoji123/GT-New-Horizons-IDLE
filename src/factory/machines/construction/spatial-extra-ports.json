@@ -26,5 +26,15 @@
   "gregtech:gt.blockmachines@15555": [
     "inputHatch",
     "outputHatch"
+  ],
+  "gregtech:gt.blockmachines@15556": [
+    "inputBus",
+    "inputHatch"
+  ],
+  "gregtech:gt.blockmachines@1006": [
+    "inputBus"
+  ],
+  "gregtech:gt.blockmachines@15537": [
+    "energy"
   ]
 }

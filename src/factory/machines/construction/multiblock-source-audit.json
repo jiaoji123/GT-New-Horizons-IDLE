@@ -3710,7 +3710,7 @@
         "source": "MTEIndustrialThermalCentrifuge::setCoilLevel, MTEIndustrialThermalCentrifuge::getCoilLevel"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       [
         "miscutils:gtplusplus.blockcasings.2",
@@ -7724,7 +7724,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings@14",
@@ -8721,7 +8721,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "baseline-only",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockcasings13@15",
@@ -9068,7 +9068,7 @@
       "STRUCTURE_PIECE_MAIN"
     ],
     "tierDeclarations": [],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockcasings.5@3",
@@ -11440,7 +11440,7 @@
         "source": "\"\""
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "miscutils:gtplusplus.blockspecialcasings.1@9",
@@ -11881,7 +11881,7 @@
         "source": "GTStructureChannels.BOROGLASS"
       }
     ],
-    "mode": "quantity-pool",
+    "mode": "spatial",
     "baseline": [
       {
         "id": "gregtech:gt.blockframes@81",
