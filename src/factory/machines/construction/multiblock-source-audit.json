@@ -30131,5 +30131,428 @@
         "variants": "dynamoWithMultiAmp"
       }
     ]
+  },
+  "gregtech:gt.blockmachines@15300": {
+    "name": "有源变压器",
+    "class": "MTEActiveTransformer",
+    "sourcePath": "tectech/thing/metaTileEntity/multi/MTEActiveTransformer.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "structureDefinition",
+        "source": "3×3×3，至少保留五个高功率机械方块，中央为超导线圈。能源仓必需，动力仓可选。"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "tectech:gt.blockcasingstt",
+        "label": "高功率机械方块",
+        "count": 24
+      },
+      {
+        "id": "gregtech:gt.blockcasings@15",
+        "label": "超导线圈方块",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "energyWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32",
+        "label": "动力仓",
+        "count": 0,
+        "variants": "dynamoWithMultiAmp"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@32025": {
+    "name": "冷却塔",
+    "class": "MTECoolantTower",
+    "sourcePath": "goodgenerator/blocks/tileEntity/MTECoolantTower.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "structureDefinition",
+        "source": "11×13×11，只有底部边缘混凝土允许装进出液仓，所有混凝土样式可用。"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockconcretes@8",
+        "label": "浅色混凝土",
+        "count": 277,
+        "variants": "hydroConcrete"
+      },
+      {
+        "id": "gregtech:gt.blockframes@370",
+        "label": "碳化钨框架",
+        "count": 28
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "流体输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15311": {
+    "name": "量子计算机",
+    "class": "MTEQuantumComputer",
+    "sourcePath": "tectech/thing/metaTileEntity/multi/MTEQuantumComputer.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "structureDefinition",
+        "source": "量子计算机建造入口支持 1～12 个机架段。首尾装供电、维护及算力端口，机架只装在内部指定位置。"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "tectech:gt.blockcasingstt@1",
+        "label": "计算机机械方块",
+        "count": 17
+      },
+      {
+        "id": "tectech:gt.blockcasingstt@2",
+        "label": "计算机散热外壳",
+        "count": 6
+      },
+      {
+        "id": "tectech:gt.blockcasingstt@3",
+        "label": "高级计算机机械方块",
+        "count": 10
+      },
+      {
+        "id": "gregtech:gt.blockmachines@47",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "energyWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15431",
+        "label": "不确定性解析器 X",
+        "count": 1,
+        "variants": "uncertaintyResolver"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15441",
+        "label": "光学发送连接器",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15440",
+        "label": "光学接收连接器",
+        "count": 0
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15444",
+        "label": "云算力服务仓",
+        "count": 0
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15450",
+        "label": "计算机机架",
+        "count": 2
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15755": {
+    "name": "玻色-爱因斯坦凝聚态物质约束场",
+    "class": "MTEBECStorage",
+    "sourcePath": "tectech/thing/metaTileEntity/multi/bec/MTEBECStorage.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "structureDefinition",
+        "source": "采用当前 GTNH 矩阵。凝聚态仓只能安装于专用区，电磁隔离外壳区按源码限制仓室总数。"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings.bec",
+        "label": "相干保持等离子导管",
+        "count": 1045
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@1",
+        "label": "电磁隔离外壳",
+        "count": 343
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@2",
+        "label": "精细结构常数操纵器",
+        "count": 442
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@3",
+        "label": "冲突诱导外壳",
+        "count": 896
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@4",
+        "label": "和平执行外壳",
+        "count": 568
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@5",
+        "label": "凝聚态转换线圈",
+        "count": 292
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@6",
+        "label": "凝聚态引导线圈",
+        "count": 508
+      },
+      {
+        "id": "gregtech:gt.blockglass1@9",
+        "label": "电磁波导",
+        "count": 1236
+      },
+      {
+        "id": "gregtech:gt.blockmachines@48",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "energyWithLaser"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15476",
+        "label": "凝聚态仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15761",
+        "label": "凝聚态探测仓",
+        "count": 0
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15760": {
+    "name": "玻色-爱因斯坦凝聚态物质麦克斯韦门",
+    "class": "MTEBECDiode",
+    "sourcePath": "tectech/thing/metaTileEntity/multi/bec/MTEBECDiode.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "structureDefinition",
+        "source": "采用当前 GTNH 矩阵。凝聚态仓只能安装于专用区，电磁隔离外壳区按源码限制仓室总数。"
+      }
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings.bec",
+        "label": "相干保持等离子导管",
+        "count": 148
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@1",
+        "label": "电磁隔离外壳",
+        "count": 90
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@2",
+        "label": "精细结构常数操纵器",
+        "count": 84
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@3",
+        "label": "冲突诱导外壳",
+        "count": 92
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@4",
+        "label": "和平执行外壳",
+        "count": 68
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@5",
+        "label": "凝聚态转换线圈",
+        "count": 40
+      },
+      {
+        "id": "gregtech:gt.blockcasings.bec@6",
+        "label": "凝聚态引导线圈",
+        "count": 24
+      },
+      {
+        "id": "gregtech:gt.blockglass1@9",
+        "label": "电磁波导",
+        "count": 70
+      },
+      {
+        "id": "gregtech:gt.blockmachines@48",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "energyWithLaser"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15476",
+        "label": "凝聚态输入仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "流体输入仓",
+        "count": 0,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15476",
+        "label": "凝聚态输出仓",
+        "count": 1
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@32024": {
+    "name": "大型源质冶炼厂",
+    "class": "MTELargeEssentiaSmeltery",
+    "sourcePath": "goodgenerator/blocks/tileEntity/MTELargeEssentiaSmeltery.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkCasingMin",
+        "source": "MTELargeEssentiaSmeltery.checkMachine"
+      },
+      {
+        "kind": "checkHasAnyEnergy",
+        "source": "MTELargeEssentiaSmeltery.checkMachine"
+      },
+      {
+        "kind": "checkHasMaintenanceHatch",
+        "source": "MTELargeEssentiaSmeltery.checkMachine"
+      },
+      {
+        "kind": "checkHasAnyInput",
+        "source": "MTELargeEssentiaSmeltery.checkMachine"
+      },
+      {
+        "kind": "requiresEssentiaOutput",
+        "source": "MTELargeEssentiaSmeltery.checkMachine"
+      }
+    ],
+    "shapeNames": [
+      "first",
+      "later",
+      "last"
+    ],
+    "tierDeclarations": [
+      {
+        "kind": "length",
+        "source": "3–7 processing segments"
+      },
+      {
+        "kind": "essentiaCell",
+        "source": "LES_ESSENTIA_CELL"
+      }
+    ],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "goodgenerator:magiccasing",
+        "label": "魔法机械方块",
+        "count": 48
+      },
+      {
+        "id": "goodgenerator:essentiafiltercasing",
+        "label": "源质过滤外壳",
+        "count": 3
+      },
+      {
+        "id": "thaumcraft:blockcosmeticopaque@2",
+        "label": "防护玻璃",
+        "count": 6
+      },
+      {
+        "id": "goodgenerator:essentiacell",
+        "label": "源质扩散单元",
+        "count": 12,
+        "variants": "essentiaCellGrade"
+      },
+      {
+        "id": "thaumicbases:advalchfurnace",
+        "label": "增强炼金炉",
+        "count": 3
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 3,
+        "variants": "muffler"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@42",
+        "label": "能源仓",
+        "count": 1,
+        "variants": "energyWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 1,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 0,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "goodgenerator:essentiaoutputhatch",
+        "label": "源质输出仓",
+        "count": 1,
+        "variants": "essentiaOutputHatch"
+      }
+    ]
   }
 }

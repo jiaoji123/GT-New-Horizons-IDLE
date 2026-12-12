@@ -392,7 +392,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               if (!matching.length && !adjustable) return null;
               const add = adjustable && targetFor(role, true);
               const remove = adjustable && targetFor(role, false);
-              return <div className="spatial-part" key={item.id}>
+              return <div className="spatial-part" key={role}>
                 <ConstructionPartRow id={id} label={label} options={item.options} locked={busy || conflict || Object.hasOwn(tierChoices, item.id) || pending && placedByRole.has(role)}
                   remaining={required} owned={constructionStock({slots}, id)} total={matching.length}
                   onSelect={(value) => {

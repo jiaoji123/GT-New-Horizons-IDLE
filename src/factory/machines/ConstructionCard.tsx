@@ -209,7 +209,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
               </div>
               {rows.map(({key,part,role,remaining,adjustable,add,remove}) => (
                 <ConstructionPartRow
-                  key={key}
+                  key={role}
                   {...part}
                   locked={part.locked || busy || conflict || Object.hasOwn(tierChoices, key)}
                   owned={constructionStock({slots},part.id)}

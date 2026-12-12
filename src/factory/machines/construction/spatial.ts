@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -362,8 +362,14 @@ export function migrateBrickSpatialLayout(node: MachineNode): MachineNode {
   return { ...node, data: { ...node.data, spatialBuild: { ...state, cells, brickLayout: 2 } } };
 }
 
-function spatialEnergyError(id: string | undefined, state: SpatialBuild, layout?: StructureCell[]) {
+function spatialPartError(id: string | undefined, state: SpatialBuild, layout?: StructureCell[]) {
   const source = sourceDefinitions[sourceVariantId(id, state)];
+  for (const role of source?.uniformMaterialRoles ?? []) {
+    const installed = (layout ?? structureCells(id, state))
+      .filter(cell => cell.part === role && state.cells[cell.key])
+      .map(cell => state.cells[cell.key]);
+    if (new Set(installed).size > 1) return "该类部件必须使用同一型号";
+  }
   if (source?.machineCasingRole !== undefined) {
     const cell = (layout ?? structureCells(id, state)).find(cell => cell.part === source.machineCasingRole && state.cells[cell.key]);
     const casing = cell && /^gregtech:gt\.blockcasings@(\d+)$/.exec(state.cells[cell.key]);
@@ -432,7 +438,7 @@ export function validSpatialBuild(state: unknown, id?: string) {
   })) return false;
   const layout = structureCells(id, state as SpatialBuild);
   const parts = constructionParts(id) ?? [];
-  if (!validSpatialLayout(id,layout) || spatialEnergyError(id, state as SpatialBuild, layout)) return false;
+  if (!validSpatialLayout(id,layout) || spatialPartError(id, state as SpatialBuild, layout)) return false;
   const tierItems:Record<string,string>=spatialTierChoices(id, { steamTier, structureTier });
   const installed = new Map<number, string>();
   const positions = new Map(layout.map(({ key, part }) => [key, part]));
@@ -666,7 +672,7 @@ function setConstruction(node: StructureMachine, state: SpatialBuild, completed:
 }
 
 function finishSpatialFill(node: StructureMachine, state: SpatialBuild, bag: Inventory, size: number, debug = false) {
-  const energyError = spatialEnergyError(node.data.machineItemId, state);
+  const energyError = spatialPartError(node.data.machineItemId, state);
   if (energyError) return energyError;
   const completed = Object.keys(state.cells).length === size;
   if(completed && node.data.machineItemId===MACERATION_ARRAY && state.structureTier===2){
@@ -831,7 +837,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
       state.cells[cell.key] = action.itemId;
     }
     state.roles = { ...state.roles, [cell.key]: action.part };
-    const energyError = spatialEnergyError(itemId, state);
+    const energyError = spatialPartError(itemId, state);
     if (energyError) return energyError;
     return { nodes: [setConstruction(node, state, !node.data.pendingConstruction)], inventory: { ...bag, slots } };
   }
