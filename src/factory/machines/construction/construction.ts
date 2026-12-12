@@ -92,7 +92,7 @@ const ordinaryAndMultiAmpEnergy = HATCH_DEFINITIONS.filter(hatch =>
   hatch.role === "energy" && (hatch.family === "能源仓" || /^\d+A 能源仓$/.test(hatch.family)));
 const beamAndMultiAmpEnergy = [...ordinaryAndMultiAmpEnergy, ...HATCH_DEFINITIONS.filter(hatch =>
   hatch.role === "energy" && hatch.family === "激光能源仓")];
-const energyOptions = (hatches: typeof HATCH_DEFINITIONS) =>
+const hatchOptions = (hatches: typeof HATCH_DEFINITIONS) =>
   hatches.map(hatch => ({ id: hatch.id, label: hatchLabel(hatch) }));
 
 const standardPorts: Record<string, BuildPart> = {
@@ -192,7 +192,7 @@ for (const [id, layout] of Object.entries(layouts)) {
     ...("electric" in layout && layout.electric === false ? [] : [
       standardPorts.maintenance,
       { ...advanced(energyHatch,"energy"), ...energy, ...(id === "gregtech:gt.blockmachines@358"
-        ? { options: energyOptions(ordinaryAndMultiAmpEnergy) } : {}) },
+        ? { options: hatchOptions(ordinaryAndMultiAmpEnergy) } : {}) },
     ]),
     ...(id === "gregtech:gt.blockmachines@1126" ? [{ ...standardPorts.inputBus, count: 0 }] : []),
     ...(id === "gregtech:gt.blockmachines@3005" ? [{ ...standardPorts.inputHatch, count: 0 }] : []),
@@ -204,8 +204,10 @@ interface ExpandedLayout {
 }
 const expandedVariants: Readonly<Record<string, readonly BuildVariant[]>> = {
   ...expansion.variants,
-  energyWithMultiAmp: energyOptions(ordinaryAndMultiAmpEnergy),
-  energyWithLaser: energyOptions(beamAndMultiAmpEnergy),
+  energyWithMultiAmp: hatchOptions(ordinaryAndMultiAmpEnergy),
+  dynamoWithMultiAmp: hatchOptions(HATCH_DEFINITIONS.filter(hatch =>
+    hatch.role === "dynamo" && (hatch.family === "动力仓" || /^\d+A 动力仓$/.test(hatch.family)))),
+  energyWithLaser: hatchOptions(beamAndMultiAmpEnergy),
 };
 // These lists already include their physical hatches. Adding the legacy defaults would
 // charge them twice and invent power or maintenance hatches on shared-power modules.
@@ -215,7 +217,7 @@ for (const [id, layout] of Object.entries(expansion.machines as Record<string, E
     label: part.label,
     count: part.count,
     ...(part.variants ? { options: part.variants === "fusionEnergyWithMultiAmp"
-      ? energyOptions(ordinaryAndMultiAmpEnergy.filter(hatch => hatch.tier >= (hatchDefinition(part.id)?.tier ?? Infinity)))
+      ? hatchOptions(ordinaryAndMultiAmpEnergy.filter(hatch => hatch.tier >= (hatchDefinition(part.id)?.tier ?? Infinity)))
       : expandedVariants[part.variants] } : {}),
   }));
   if (id === "gregtech:gt.blockmachines@367") {

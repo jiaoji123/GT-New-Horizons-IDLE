@@ -1,3 +1,8 @@
+## 九台太空与诸神之锻炉模块
+
+- `spatial-rule-data.json` 引入继承结构和分类型的成型约束，`multiblock-expansion.json` 补可选经典仓室，`construction.ts` 补模块动力仓候选。更新规则索引、贴图盘点和交接。
+- 已静态核对初始坐标、用料及仓位上下限。无存档变更。搭建、共用和仓室候选待手验，主机联动和专用仓运行待开发。提交 ID 见本条所在提交。
+
 ## 十台核聚变反应堆三维结构
 
 - `spatial-rule-data.json` 登记两套源码骨架及八个型号引用。`spatial.ts` 按需展开型号矩阵。`construction.ts` 和 `multiblock-expansion.json` 对接各标号能源下限、透明玻璃及无人机下行仓。更新交接及两份索引。

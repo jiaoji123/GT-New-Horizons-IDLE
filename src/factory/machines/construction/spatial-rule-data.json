@@ -1,4 +1,451 @@
 {
+  "gregtech:gt.blockmachines@14004": {
+    "layers": [
+      [
+        "H",
+        "H"
+      ],
+      [
+        "H",
+        "H"
+      ],
+      [
+        "H",
+        "H"
+      ],
+      [
+        "~",
+        "H"
+      ],
+      [
+        "H",
+        "H"
+      ]
+    ],
+    "zones": {
+      "H": [
+        0,
+        2,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "fixed": {},
+    "constraints": [
+      [
+        [
+          1
+        ],
+        1
+      ],
+      [
+        [
+          2,
+          3
+        ],
+        1
+      ]
+    ],
+    "default": [
+      1,
+      2,
+      3
+    ],
+    "shareable": [
+      0
+    ]
+  },
+  "gregtech:gt.blockmachines@14005": {
+    "alias": "gregtech:gt.blockmachines@14004"
+  },
+  "gregtech:gt.blockmachines@14006": {
+    "alias": "gregtech:gt.blockmachines@14004"
+  },
+  "gregtech:gt.blockmachines@14007": {
+    "layers": [
+      [
+        "H",
+        "H"
+      ],
+      [
+        "H",
+        "H"
+      ],
+      [
+        "H",
+        "H"
+      ],
+      [
+        "~",
+        "H"
+      ],
+      [
+        "H",
+        "H"
+      ]
+    ],
+    "zones": {
+      "H": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "fixed": {},
+    "constraints": [
+      [
+        [
+          1
+        ],
+        1
+      ],
+      [
+        [
+          2
+        ],
+        1
+      ]
+    ],
+    "default": [
+      1,
+      2
+    ],
+    "shareable": [
+      0
+    ]
+  },
+  "gregtech:gt.blockmachines@14008": {
+    "alias": "gregtech:gt.blockmachines@14007"
+  },
+  "gregtech:gt.blockmachines@14009": {
+    "alias": "gregtech:gt.blockmachines@14007"
+  },
+  "gregtech:gt.blockmachines@15412": {
+    "layers": [
+      [
+        "       ",
+        "  CCC  ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "  BBB  ",
+        " CFFFC ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        " BBBBB ",
+        "CFFFFFC",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        " BB~BB ",
+        "CFFFFFC",
+        "  EAE  ",
+        "  EAE  ",
+        "  EAE  ",
+        "  EAE  ",
+        "  EAE  ",
+        "   D   ",
+        "   D   ",
+        "   D   ",
+        "   D   ",
+        "   D   ",
+        "   G   "
+      ],
+      [
+        " BBBBB ",
+        "CFFFFFC",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "  BBB  ",
+        " CFFFC ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "       ",
+        "  CCC  ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "B": [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    "fixed": {
+      "A": 3,
+      "C": 0,
+      "D": 4,
+      "E": 2,
+      "F": 1,
+      "G": 5
+    },
+    "constraints": [],
+    "default": [],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "gregtech:gt.blockmachines@15414": {
+    "alias": "gregtech:gt.blockmachines@15412"
+  },
+  "gregtech:gt.blockmachines@15415": {
+    "layers": [
+      [
+        "       ",
+        "  CCC  ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "  BBB  ",
+        " CFFFC ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        " BBBBB ",
+        "CFFFFFC",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        " BB~BB ",
+        "CFFFFFC",
+        "  EAE  ",
+        "  EAE  ",
+        "  EAE  ",
+        "  EAE  ",
+        "  EAE  ",
+        "   D   ",
+        "   D   ",
+        "   D   ",
+        "   D   ",
+        "   D   ",
+        "   G   "
+      ],
+      [
+        " BBBBB ",
+        "CFFFFFC",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "   E   ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "  BBB  ",
+        " CFFFC ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "       ",
+        "  CCC  ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "B": [
+        0,
+        8,
+        6,
+        9,
+        7,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    "fixed": {
+      "A": 3,
+      "C": 0,
+      "D": 4,
+      "E": 2,
+      "F": 1,
+      "G": 5
+    },
+    "constraints": [
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1
+      ]
+    ],
+    "default": [
+      6,
+      7
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
   "gregtech:gt.blockmachines@1193": {
     "layers": [
       [

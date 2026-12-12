@@ -1558,6 +1558,16 @@
         "id": "bartworks:bw_extraglass@2",
         "label": "透明无尽强化硼玻璃"
       }
+    ],
+    "moduleUncertainty": [
+      {
+        "id": "gregtech:gt.blockmachines@15430",
+        "label": "不确定性解析仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15431",
+        "label": "高级不确定性解析仓"
+      }
     ]
   },
   "machines": {
@@ -5937,6 +5947,62 @@
           "label": "输出总线（LV）",
           "count": 1,
           "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
@@ -5962,6 +6028,62 @@
           "label": "输出总线（LV）",
           "count": 1,
           "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
@@ -5987,6 +6109,62 @@
           "label": "输出总线（LV）",
           "count": 1,
           "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
@@ -6018,6 +6196,56 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
@@ -6049,6 +6277,56 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
@@ -6080,6 +6358,56 @@
           "label": "输入仓（LV）",
           "count": 1,
           "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
@@ -6130,6 +6458,62 @@
           "label": "输出仓（LV）",
           "count": 1,
           "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
@@ -6168,6 +6552,74 @@
           "id": "tectech:gt.godforgecasing@4",
           "label": "恒星能量虹吸机械方块",
           "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
@@ -6309,6 +6761,74 @@
           "id": "tectech:gt.godforgecasing@4",
           "label": "恒星能量虹吸机械方块",
           "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "MV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓（LV）",
+          "count": 0,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9401",
+          "label": "无人机下行仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15430",
+          "label": "不确定性解析仓",
+          "count": 0,
+          "variants": "moduleUncertainty"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学数据输入仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学数据输出仓",
+          "count": 0
         }
       ]
     },
