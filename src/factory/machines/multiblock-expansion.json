@@ -1846,6 +1846,122 @@
         "id": "gregtech:gt.blockmachines@32764",
         "label": "中子加速器仓（UMV）"
       }
+    ],
+    "droneHempcrete": [
+      {
+        "id": "chisel:hempcrete",
+        "label": "麻混凝土"
+      },
+      {
+        "id": "chisel:hempcrete@1",
+        "label": "麻混凝土 #1"
+      },
+      {
+        "id": "chisel:hempcrete@2",
+        "label": "麻混凝土 #2"
+      },
+      {
+        "id": "chisel:hempcrete@3",
+        "label": "麻混凝土 #3"
+      },
+      {
+        "id": "chisel:hempcrete@4",
+        "label": "麻混凝土 #4"
+      },
+      {
+        "id": "chisel:hempcrete@5",
+        "label": "麻混凝土 #5"
+      },
+      {
+        "id": "chisel:hempcrete@6",
+        "label": "麻混凝土 #6"
+      },
+      {
+        "id": "chisel:hempcrete@7",
+        "label": "麻混凝土 #7"
+      },
+      {
+        "id": "chisel:hempcrete@8",
+        "label": "麻混凝土 #8"
+      },
+      {
+        "id": "chisel:hempcrete@9",
+        "label": "麻混凝土 #9"
+      },
+      {
+        "id": "chisel:hempcrete@10",
+        "label": "麻混凝土 #10"
+      },
+      {
+        "id": "chisel:hempcrete@11",
+        "label": "麻混凝土 #11"
+      },
+      {
+        "id": "chisel:hempcrete@12",
+        "label": "麻混凝土 #12"
+      },
+      {
+        "id": "chisel:hempcrete@13",
+        "label": "麻混凝土 #13"
+      },
+      {
+        "id": "chisel:hempcrete@14",
+        "label": "麻混凝土 #14"
+      },
+      {
+        "id": "chisel:hempcrete@15",
+        "label": "麻混凝土 #15"
+      }
+    ],
+    "droneLegacyGlass": [
+      {
+        "id": "minecraft:glass",
+        "label": "玻璃"
+      },
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@1",
+        "label": "钛强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@2",
+        "label": "钨钢强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@3",
+        "label": "镀铑钯强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@4",
+        "label": "铱强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@5",
+        "label": "锇强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@6",
+        "label": "中子强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@7",
+        "label": "无尽强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@8",
+        "label": "超时空强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@9",
+        "label": "咒源玄晶强化硼玻璃方块"
+      },
+      {
+        "id": "bartworks:bw_tieredglass@10",
+        "label": "宇宙素强化硼玻璃方块"
+      }
     ]
   },
   "machines": {
@@ -13803,6 +13919,128 @@
           "label": "输出总线（LV）",
           "count": 0,
           "variants": "outputBus"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9400": {
+      "name": "无人机控制中心",
+      "source": "MTEDroneCentre",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/drone/MTEDroneCentre.java",
+      "baseline": "默认采用 GTNH 11×4×11 搭建引导结构。可切换旧式结构。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "坚固钢机械方块",
+          "count": 26
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@13",
+          "label": "钢管道方块",
+          "count": 61
+        },
+        {
+          "id": "gregtech:gt.blockframes@32",
+          "label": "铁框架",
+          "count": 28
+        },
+        {
+          "id": "gregtech:gt.blockframes@305",
+          "label": "钢框架",
+          "count": 48
+        },
+        {
+          "id": "chisel:hempcrete",
+          "label": "麻混凝土",
+          "count": 29,
+          "variants": "droneHempcrete"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "加强钛机械方块",
+          "count": 0
+        },
+        {
+          "id": "minecraft:glass",
+          "label": "玻璃",
+          "count": 0,
+          "variants": "droneLegacyGlass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings@11",
+          "label": "隔热机械方块",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15568": {
+      "name": "无人机控制中心",
+      "source": "MTEDroneCentre",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/drone/MTEDroneCentre.java",
+      "baseline": "默认采用 GTNH 11×4×11 搭建引导结构。可切换旧式结构。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings2",
+          "label": "坚固钢机械方块",
+          "count": 26
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@13",
+          "label": "钢管道方块",
+          "count": 61
+        },
+        {
+          "id": "gregtech:gt.blockframes@32",
+          "label": "铁框架",
+          "count": 28
+        },
+        {
+          "id": "gregtech:gt.blockframes@305",
+          "label": "钢框架",
+          "count": 48
+        },
+        {
+          "id": "chisel:hempcrete",
+          "label": "麻混凝土",
+          "count": 29,
+          "variants": "droneHempcrete"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "加强钛机械方块",
+          "count": 0
+        },
+        {
+          "id": "minecraft:glass",
+          "label": "玻璃",
+          "count": 0,
+          "variants": "droneLegacyGlass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings@11",
+          "label": "隔热机械方块",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "强化钨钢机械方块",
+          "count": 0
         }
       ]
     }

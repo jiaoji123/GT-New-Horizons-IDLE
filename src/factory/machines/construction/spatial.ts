@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { repeatLayer?: { index: number; maximum: number }; uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { repeatLayer?: { index: number; maximum: number }; uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -79,13 +79,14 @@ export function spatialStructureControlLabel(id?: string) {
   if (def?.structureControl === "height") return "结构高度";
   if (def?.structureControl === "layers") return "塔段数量";
   if (def?.structureControl === "rings") return "反射镜环数";
+  if (def?.structureLabels) return "结构版本";
   return def?.defaultStructureTier ? "结构长度" : "结构等级";
 }
 export function spatialStructureValueLabel(id: string | undefined, value: number) {
   const def = sourceDefinitions[id ?? ""];
   if (def?.structureControl === "height") return `${value} 层`;
   if (def?.structureControl === "rings") return `${value} 环`;
-  return def?.defaultStructureTier ? `${value} 段` : `T${value}`;
+  return def?.structureLabels?.[value - 1] ?? (def?.defaultStructureTier ? `${value} 段` : `T${value}`);
 }
 function sourceVariantId(id: string | undefined, state?: Pick<SpatialBuild, "structureTier">) {
   const tier = state?.structureTier;

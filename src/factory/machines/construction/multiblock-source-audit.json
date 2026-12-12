@@ -30958,5 +30958,139 @@
         1
       ]
     ]
+  },
+  "gregtech:gt.blockmachines@9400": {
+    "name": "无人机控制中心",
+    "class": "MTEDroneCentre",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/drone/MTEDroneCentre.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          20,
+          26
+        ],
+        "source": "CASINGS_MIN 新版外壳"
+      },
+      {
+        "range": [
+          85,
+          90
+        ],
+        "source": "checkCasingMin(errors, casingAmount, 85)"
+      }
+    ],
+    "hatches": [
+      "新版 A、旧版 H：至少一个输入总线"
+    ],
+    "checks": [
+      "construct 默认使用 STRUCTURE_PIECE_MAIN",
+      "checkMachine 同时接受 STRUCTURE_PIECE_MAIN_LEGACY",
+      "getInitialAlignmentLimits 限制朝向、旋转和竖直翻转"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN",
+      "STRUCTURE_PIECE_MAIN_LEGACY"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings2",
+        "坚固钢机械方块",
+        26
+      ],
+      [
+        "gregtech:gt.blockcasings2@13",
+        "钢管道方块",
+        61
+      ],
+      [
+        "gregtech:gt.blockframes@32",
+        "铁框架",
+        28
+      ],
+      [
+        "gregtech:gt.blockframes@305",
+        "钢框架",
+        48
+      ],
+      [
+        "chisel:hempcrete",
+        "麻混凝土",
+        29
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@15568": {
+    "name": "无人机控制中心",
+    "class": "MTEDroneCentre",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/drone/MTEDroneCentre.java",
+    "mode": "spatial",
+    "materials": [
+      {
+        "range": [
+          20,
+          26
+        ],
+        "source": "CASINGS_MIN 新版外壳"
+      },
+      {
+        "range": [
+          85,
+          90
+        ],
+        "source": "checkCasingMin(errors, casingAmount, 85)"
+      }
+    ],
+    "hatches": [
+      "新版 A、旧版 H：至少一个输入总线"
+    ],
+    "checks": [
+      "construct 默认使用 STRUCTURE_PIECE_MAIN",
+      "checkMachine 同时接受 STRUCTURE_PIECE_MAIN_LEGACY",
+      "getInitialAlignmentLimits 限制朝向、旋转和竖直翻转"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN",
+      "STRUCTURE_PIECE_MAIN_LEGACY"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings2",
+        "坚固钢机械方块",
+        26
+      ],
+      [
+        "gregtech:gt.blockcasings2@13",
+        "钢管道方块",
+        61
+      ],
+      [
+        "gregtech:gt.blockframes@32",
+        "铁框架",
+        28
+      ],
+      [
+        "gregtech:gt.blockframes@305",
+        "钢框架",
+        48
+      ],
+      [
+        "chisel:hempcrete",
+        "麻混凝土",
+        29
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ]
+    ]
   }
 }

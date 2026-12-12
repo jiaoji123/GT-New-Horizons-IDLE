@@ -65723,5 +65723,379 @@
       0,
       1
     ]
+  },
+  "gregtech:gt.blockmachines@9400": {
+    "layers": [
+      [
+        "    A~A    ",
+        "  AABBBAA  ",
+        " ABBBBBBBA ",
+        " ABBBBBBBA ",
+        "ABBBBBBBBBA",
+        "ABBBBBBBBBA",
+        "ABBBBBBBBBA",
+        " ABBBBBBBA ",
+        " ABBBBBBBA ",
+        "  AABBBAA  ",
+        "    AAA    "
+      ],
+      [
+        "           ",
+        "    D D    ",
+        "  D DDD D  ",
+        "   D   D   ",
+        " DD     DD ",
+        "  D     D  ",
+        " DD     DD ",
+        "   D   D   ",
+        "  D DDD D  ",
+        "    D D    ",
+        "           "
+      ],
+      [
+        "           ",
+        "     D     ",
+        "   DDEDD   ",
+        "  DEEEEED  ",
+        "  DEEEEED  ",
+        " DEEEEEEED ",
+        "  DEEEEED  ",
+        "  DEEEEED  ",
+        "   DDEDD   ",
+        "     D     ",
+        "           "
+      ],
+      [
+        "    CCC    ",
+        "  CC   CC  ",
+        " C       C ",
+        " C       C ",
+        "C         C",
+        "C         C",
+        "C         C",
+        " C       C ",
+        " C       C ",
+        "  CC   CC  ",
+        "    CCC    "
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        5
+      ]
+    },
+    "fixed": {
+      "B": 1,
+      "C": 2,
+      "D": 3,
+      "E": 4
+    },
+    "default": [
+      5
+    ],
+    "constraints": [
+      [
+        [
+          0
+        ],
+        20
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "upright": true,
+    "horizontal": true,
+    "structureLabels": [
+      "新版",
+      "旧版"
+    ]
+  },
+  "gregtech:gt.blockmachines@9400#2": {
+    "layers": [
+      [
+        "H   H",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "H   H"
+      ],
+      [
+        "HHHHH",
+        "HGGGH",
+        "HGIGH",
+        "HGGGH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH"
+      ],
+      [
+        "HH~HH",
+        "H   H",
+        "H   H",
+        "H   H",
+        "HFFFH",
+        "HHHHH",
+        "HFFFH",
+        "H   H",
+        "HHHHH"
+      ],
+      [
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH"
+      ]
+    ],
+    "zones": {
+      "H": [
+        6,
+        5
+      ]
+    },
+    "fixed": {
+      "F": 7,
+      "G": 8,
+      "I": 9
+    },
+    "shellByMarker": {
+      "H": 6
+    },
+    "default": [
+      5
+    ],
+    "constraints": [
+      [
+        [
+          6
+        ],
+        85
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "upright": true,
+    "horizontal": true
+  },
+  "gregtech:gt.blockmachines@15568": {
+    "layers": [
+      [
+        "    A~A    ",
+        "  AABBBAA  ",
+        " ABBBBBBBA ",
+        " ABBBBBBBA ",
+        "ABBBBBBBBBA",
+        "ABBBBBBBBBA",
+        "ABBBBBBBBBA",
+        " ABBBBBBBA ",
+        " ABBBBBBBA ",
+        "  AABBBAA  ",
+        "    AAA    "
+      ],
+      [
+        "           ",
+        "    D D    ",
+        "  D DDD D  ",
+        "   D   D   ",
+        " DD     DD ",
+        "  D     D  ",
+        " DD     DD ",
+        "   D   D   ",
+        "  D DDD D  ",
+        "    D D    ",
+        "           "
+      ],
+      [
+        "           ",
+        "     D     ",
+        "   DDEDD   ",
+        "  DEEEEED  ",
+        "  DEEEEED  ",
+        " DEEEEEEED ",
+        "  DEEEEED  ",
+        "  DEEEEED  ",
+        "   DDEDD   ",
+        "     D     ",
+        "           "
+      ],
+      [
+        "    CCC    ",
+        "  CC   CC  ",
+        " C       C ",
+        " C       C ",
+        "C         C",
+        "C         C",
+        "C         C",
+        " C       C ",
+        " C       C ",
+        "  CC   CC  ",
+        "    CCC    "
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        5
+      ]
+    },
+    "fixed": {
+      "B": 1,
+      "C": 2,
+      "D": 3,
+      "E": 4
+    },
+    "default": [
+      5
+    ],
+    "constraints": [
+      [
+        [
+          0
+        ],
+        20
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "upright": true,
+    "horizontal": true,
+    "structureLabels": [
+      "新版",
+      "旧版"
+    ]
+  },
+  "gregtech:gt.blockmachines@15568#2": {
+    "layers": [
+      [
+        "H   H",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "H   H"
+      ],
+      [
+        "HHHHH",
+        "HGGGH",
+        "HGIGH",
+        "HGGGH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH"
+      ],
+      [
+        "HH~HH",
+        "H   H",
+        "H   H",
+        "H   H",
+        "HFFFH",
+        "HHHHH",
+        "HFFFH",
+        "H   H",
+        "HHHHH"
+      ],
+      [
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH",
+        "HHHHH"
+      ]
+    ],
+    "zones": {
+      "H": [
+        6,
+        5
+      ]
+    },
+    "fixed": {
+      "F": 7,
+      "G": 8,
+      "I": 9
+    },
+    "shellByMarker": {
+      "H": 6
+    },
+    "default": [
+      5
+    ],
+    "constraints": [
+      [
+        [
+          6
+        ],
+        85
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "upright": true,
+    "horizontal": true
   }
 }
