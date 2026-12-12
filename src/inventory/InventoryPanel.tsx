@@ -3,6 +3,7 @@ import { inventoryTipLines } from "./stack-tip";
 import { memo, useCallback, useContext, useEffect, useRef, useState, type DragEvent } from "react";
 import { LanGuestActions } from "../lan/guest-actions";
 import { createPortal } from "react-dom";
+import { Briefcase } from "lucide-react";
 import { useStackDisplay } from "./useStackDisplay";
 import { ResourceArt } from "../items/ResourceArt";
 import { resourceLabel, type IndexedResource } from "../items/types";
@@ -10,7 +11,8 @@ import { McFloatingTip } from "../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
 import { isEditableKeyboardTarget } from "../original/keyboard";
 import { getUiScale } from "../original/ui-scale";
-import { clickSlot, clickTrash, sameItem, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
+import { clickSlot, clickToolboxSlot, clickTrash, sameItem, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
+import { fitsToolbox, TOOLBOX_SIZE } from "./toolbox";
 import { StorageSortIcon } from "./StorageSortIcon";
 import { useInventoryPosition } from "./useInventoryPosition";
 import { getInventory, useInventoryBagView, setInventory } from "./store";
@@ -25,6 +27,9 @@ type InventoryPanelProps = {
   onWarehouseShift?: (index: number) => void;
 };
 
+const TOOLBOX_HOVER_START = 37;
+const emptyToolbox: (Stack | null)[] = Array(TOOLBOX_SIZE).fill(null);
+
 let hotbarVisible = true;
 let hotbarSelection: number | null = null;
 
@@ -33,12 +38,14 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const embedded = targetDocument !== document;
   const guest = useContext(LanGuestActions);
   const [open, setOpen] = useState(false);
+  const [toolboxOpen, setToolboxOpen] = useState(false);
   const [showHotbar, setShowHotbar] = useState(hotbarVisible);
   const [selectedHotbar, setSelectedHotbar] = useState(hotbarSelection);
   const placement = useInventoryPosition(open, targetDocument);
   const { inventory, saveError } = useInventoryBagView();
   const displayResource = useStackDisplay([
     ...(open ? [...inventory.slots, inventory.trash] : !embedded && showHotbar ? inventory.slots.slice(HOTBAR_START) : []),
+    ...(open && toolboxOpen ? inventory.toolbox ?? [] : []),
     inventory.held,
   ]);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
@@ -157,7 +164,8 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
       const index = hoverRef.current;
       if ((key !== "r" && key !== "u") || embedded || !open || index === null ||
         !placement.panelRef.current?.matches(":hover") || ignoreKey(event)) return;
-      const stack = index === 36 ? inventory.trash : inventory.slots[index];
+      const stack = index >= TOOLBOX_HOVER_START ? inventory.toolbox?.[index - TOOLBOX_HOVER_START]
+        : index === 36 ? inventory.trash : inventory.slots[index];
       if (!stack) return;
       event.preventDefault();
       event.stopPropagation();
@@ -319,7 +327,18 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     if (guest) guest({ type: "bag", slot: index, right: false, mode: "shift" });
     else setInventory((value) => shiftSlot(value, index));
   };
-  const hovered = hover === 36 ? inventory.trash : hover !== null ? inventory.slots[hover] : null;
+  const hovered = hover === null ? null : hover >= TOOLBOX_HOVER_START ? inventory.toolbox?.[hover - TOOLBOX_HOVER_START]
+    : hover === 36 ? inventory.trash : inventory.slots[hover];
+  function interactWithToolboxSlot(index: number, right: boolean) {
+    const held = getInventory().held;
+    if (held && !fitsToolbox(held.resource)) {
+      setMessage("工具箱只可存放工具");
+      return;
+    }
+    setMessage("");
+    if (guest) guest({ type: "toolbox-slot", slot: index, right });
+    else setInventory(value => clickToolboxSlot(value, index, right));
+  }
   return createPortal(
     <>
       {!embedded && <OreFinderDialog inventory={inventory} guest={guest} />}
@@ -360,6 +379,11 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
           <header {...placement.dragHandlers}>
             <span>背包</span>
             <div className="inventory-window-actions">
+              <button type="button" title={toolboxOpen ? "收起工具箱" : "打开工具箱"}
+                aria-label={toolboxOpen ? "收起工具箱" : "打开工具箱"} aria-expanded={toolboxOpen}
+                onClick={() => { setHover(null); setToolboxOpen(value => !value); }}>
+                <Briefcase size={16} aria-hidden="true" />
+              </button>
               <button type="button" title="整理背包" aria-label="整理背包" onClick={() => {
                 if (guest) guest({ type: "bag-sort" });
                 else setInventory(sortBackpack);
@@ -379,6 +403,31 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
               </button>
             </div>
           </header>
+          {toolboxOpen && <section className="inventory-toolbox" aria-label="工具箱">
+            <div className="inventory-toolbox-title">工具箱</div>
+            <div className="inventory-grid" role="group" aria-label="27格工具箱">
+              {(inventory.toolbox ?? emptyToolbox).map((stack, index) => (
+                <button key={index} type="button" className="inventory-slot"
+                  aria-label={`工具箱第${index + 1}格${stack ? " " + resourceLabel(displayResource(stack.resource)) : " 空"}`}
+                  onPointerEnter={() => setHover(TOOLBOX_HOVER_START + index)}
+                  onPointerLeave={() => setHover(null)}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0 && event.button !== 2) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    nextPointer.current = { x: event.clientX, y: event.clientY };
+                    setPointer(nextPointer.current);
+                    interactWithToolboxSlot(index, event.button === 2);
+                  }}
+                  onClick={event => { if (event.detail === 0) interactWithToolboxSlot(index, false); }}>
+                  {stack && <>
+                    <ResourceArt resource={displayResource(stack.resource)} />
+                    <span className="inventory-count">{stack.count}</span>
+                  </>}
+                </button>
+              ))}
+            </div>
+          </section>}
           <div className="inventory-grid" role="group" aria-label="36格背包">
             {inventory.slots.map((stack, index) => (
               <button

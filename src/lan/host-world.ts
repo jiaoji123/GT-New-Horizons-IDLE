@@ -72,7 +72,7 @@ import { productionEnergy } from "../factory/energy/production-power";
 import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "../factory/machines/machine-transfer";
 import { transferBoardFluid } from "../factory/wires/card-fluid-slots";
 import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
-import { clickSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
+import { clickSlot, clickToolboxSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { configureOreFinder } from "../exploration/ore-finder";
 import { changeEquipment } from "../exploration/character/equipment";
 import { type IndexedResource } from "../items/types";
@@ -202,6 +202,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
           : clickSlot(bag, command.slot, command.right === true);
       return { ...board, inventory };
     }
+    case "toolbox-slot":
+      return { ...board, inventory: clickToolboxSlot(bag, command.slot, command.right === true) };
     case "bag-sort":
       return { ...board, inventory: sortBackpack(bag) };
     case "ore-finder-sample": {

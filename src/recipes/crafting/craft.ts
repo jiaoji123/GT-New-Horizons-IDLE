@@ -226,6 +226,18 @@ export function craftSuccessMessage(recipe: Recipe, count: number | undefined, s
 }
 
 export function craftTarget(recipe: Recipe, inventory: Inventory, target: CraftTarget = 1, outputSlots = inventory.slots.length): CraftOutcome {
+  const toolbox = inventory.toolbox;
+  if (!toolbox?.some(Boolean) || !isWorkbench(recipe)) return craftFromSupply(recipe, inventory, target, outputSlots);
+  const supplySize = inventory.slots.length;
+  const result = craftFromSupply(recipe, { ...inventory, slots: [...inventory.slots, ...toolbox] }, target, outputSlots);
+  if (!result.ok) return { ...result, inventory };
+  return {
+    ...result,
+    inventory: { ...result.inventory, slots: result.inventory.slots.slice(0, supplySize), toolbox: result.inventory.slots.slice(supplySize) },
+  };
+}
+
+function craftFromSupply(recipe: Recipe, inventory: Inventory, target: CraftTarget, outputSlots: number): CraftOutcome {
   if (blockedWorkbenchIds.has(recipe.id)) return { ok: false, inventory, message: "此配方已停用" };
   if (target === "all") {
     if (!isWorkbench(recipe)) return { ok: false, inventory, message: "只有工作台配方可以批量合成" };

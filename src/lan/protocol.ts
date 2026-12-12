@@ -24,6 +24,7 @@ export type LanCommand =
   | { type: "bag-hotbar"; slot: number; previous: number | null }
   | { type: "bag"; slot: number; right: boolean; mode?: "shift" | "gather" }
   | { type: "bag-distribute"; slots: number[]; right: boolean }
+  | { type: "toolbox-slot"; slot: number; right: boolean }
   | { type: "bag-sort" }
   | { type: "ore-finder-sample"; slot: number | null }
   | { type: "equipment-slot"; slot: EquipmentSlot; source: EquipmentSource }

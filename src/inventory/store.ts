@@ -40,13 +40,13 @@ const EMPTY_SLOTS:Inventory["slots"]=[];
 export function useInventorySlots(enabled=true) {
   return useSyncExternalStore(subscribe,()=>enabled?state.inventory.slots:EMPTY_SLOTS);
 }
-type BagView = Pick<Inventory,"slots"|"held"|"trash">;
+type BagView = Pick<Inventory,"slots"|"held"|"trash"|"toolbox">;
 let bagView:{inventory:BagView;saveError:boolean}|undefined;
 function readBagView() {
-  const {slots,held,trash}=state.inventory;
+  const {slots,held,trash,toolbox}=state.inventory;
   if(!bagView||bagView.inventory.slots!==slots||bagView.inventory.held!==held||
-    bagView.inventory.trash!==trash||bagView.saveError!==state.saveError)
-    bagView={inventory:{slots,held,trash},saveError:state.saveError};
+    bagView.inventory.trash!==trash||bagView.inventory.toolbox!==toolbox||bagView.saveError!==state.saveError)
+    bagView={inventory:{slots,held,trash,toolbox},saveError:state.saveError};
   return bagView;
 }
 export function useInventoryBagView() {

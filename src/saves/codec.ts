@@ -235,6 +235,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
     ...(quests && (quests.completed.length || quests.claimed.length || Object.keys(quests.crafted).length || Object.keys(quests.confirmed ?? {}).length) ? { quests } : {}),
     board,
     inventory: {
+      ...(inventory.toolbox?.some(Boolean) ? { toolbox: inventory.toolbox } : {}),
       ...(inventory.vendingWallet ? { vendingWallet: inventory.vendingWallet } : {}),
       ...(inventory.lootClaims ? { lootClaims: inventory.lootClaims } : {}),
       ...(inventory.exploration ? { exploration: inventory.exploration } : {}),
