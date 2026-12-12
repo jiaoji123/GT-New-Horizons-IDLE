@@ -1,0 +1,1897 @@
+{
+  "gregtech:gt.metaitem.03@5008": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5008",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3008",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5022": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5022",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3022",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5032": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5032",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3032",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5034": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5034",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3034",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5035": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5035",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3035",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5036": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5036",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3036",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5048": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5048",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3048",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5054": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5054",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3054",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5057": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5057",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3057",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5086": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5086",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3086",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5089": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5089",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3089",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5090": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5090",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3090",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5096": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5096",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3096",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5500": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30500",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29500",
+        2
+      ],
+      [
+        "ic2:itempartindustrialdiamond",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28500",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5500",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27500",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3500",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5501": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30501",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29501",
+        2
+      ],
+      [
+        "minecraft:emerald",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28501",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5501",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27501",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3501",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5502": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30502",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29502",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8502",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28502",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5502",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27502",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3502",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5503": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30503",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29503",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8503",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28503",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5503",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27503",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3503",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5504": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30504",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29504",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8504",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28504",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5504",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27504",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3504",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5505": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30505",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29505",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8505",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28505",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5505",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27505",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3505",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5507": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30507",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29507",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8507",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28507",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5507",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27507",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3507",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5508": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30508",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29508",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8508",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28508",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5508",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27508",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3508",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5509": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30509",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29509",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8509",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28509",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5509",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27509",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3509",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5510": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30510",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29510",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8510",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28510",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5510",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27510",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3510",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5511": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30511",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29511",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8511",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28511",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5511",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27511",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3511",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5512": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30512",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29512",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8512",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28512",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5512",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27512",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3512",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5513": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30513",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29513",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8513",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28513",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5513",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27513",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3513",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5514": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30514",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29514",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8514",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28514",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5514",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27514",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3514",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5516": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8516",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5516",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3516",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5522": {
+    "count": 2,
+    "items": [
+      [
+        "minecraft:quartz",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5522",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3522",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5523": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8523",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5523",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3523",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5524": {
+    "count": 6,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8524",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5524",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3524",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5525": {
+    "count": 6,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8525",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5525",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3525",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5526": {
+    "count": 6,
+    "items": [
+      [
+        "minecraft:dye@4",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5526",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3526",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5527": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30527",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29527",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8527",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28527",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5527",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27527",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3527",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5528": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.02@30528",
+        1
+      ],
+      [
+        "gregtech:gt.metaitem.02@29528",
+        2
+      ],
+      [
+        "gregtech:gt.metaitem.01@8528",
+        12
+      ],
+      [
+        "gregtech:gt.metaitem.02@28528",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5528",
+        10
+      ],
+      [
+        "gregtech:gt.metaitem.02@27528",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3528",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5530": {
+    "count": 4,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8530",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5530",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3530",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5534": {
+    "count": 3,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8534",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5534",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3534",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5535": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8538",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5010",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3010",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5537": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8537",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5537",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3537",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5538": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8538",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5010",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3010",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5540": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8540",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5540",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3540",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5541": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8541",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5541",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3541",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5542": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8542",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5542",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3542",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5543": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8543",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5543",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3543",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5544": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8544",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5544",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3544",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5545": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@8545",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5545",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3545",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5607": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5607",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3607",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5699": {
+    "count": 4,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5699",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3699",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5810": {
+    "count": 5,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5810",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3810",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5812": {
+    "count": 5,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5812",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3812",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5817": {
+    "count": 2,
+    "items": [
+      [
+        "bartworks:gt.bwmetageneratedgemexquisite@20",
+        1
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemflawless@20",
+        2
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgem@20",
+        12
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemflawed@20",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5817",
+        10
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemchipped@20",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3817",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5820": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5820",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3820",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5821": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5821",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3821",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5823": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5823",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3823",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5824": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5824",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3824",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5826": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5826",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3826",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5827": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5827",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3827",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5830": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5830",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3830",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5831": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5831",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3831",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5834": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5834",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3834",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5835": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5835",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3835",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5836": {
+    "count": 4,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5836",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3836",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5838": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5838",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3838",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5839": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5839",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3839",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5840": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5840",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3840",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5855": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5855",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3855",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5865": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5865",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3865",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5870": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5870",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3870",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5871": {
+    "count": 1,
+    "items": [
+      [
+        "biomesoplenty:gems@5",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@5871",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3871",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5877": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5877",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3877",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5878": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5878",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3878",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5882": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5882",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3882",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5883": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5883",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3883",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5901": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5901",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3901",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5902": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5902",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3902",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5903": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5903",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3903",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5904": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5904",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3904",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5906": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5906",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3906",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5907": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5907",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3907",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5908": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5908",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3908",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5909": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5909",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3909",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5911": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5911",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3911",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5913": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5913",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3913",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5914": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5914",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3914",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5915": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5915",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3915",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5916": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5916",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3916",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5917": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5917",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3917",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5919": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5919",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3919",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5920": {
+    "count": 1,
+    "items": [
+      [
+        "bartworks:gt.bwmetageneratedgemexquisite@21",
+        1
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemflawless@21",
+        2
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgem@21",
+        12
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemflawed@21",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5920",
+        10
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemchipped@21",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3920",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5921": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5921",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3921",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5923": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5923",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3923",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5924": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5924",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3924",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5927": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5927",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3927",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5928": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5928",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3928",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5929": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5929",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3929",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5930": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5930",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3930",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5931": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5931",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3931",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5932": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5932",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3932",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5933": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5933",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3933",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5934": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5934",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3934",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5935": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5935",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3935",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5936": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5936",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3936",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5937": {
+    "count": 2,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5937",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3937",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5938": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5938",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3938",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5942": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5942",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3942",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5943": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5943",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3943",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5944": {
+    "count": 2,
+    "items": [
+      [
+        "bartworks:gt.bwmetageneratedgemexquisite@22",
+        1
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemflawless@22",
+        2
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgem@22",
+        12
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemflawed@22",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@5944",
+        10
+      ],
+      [
+        "bartworks:gt.bwmetageneratedgemchipped@22",
+        5
+      ],
+      [
+        "gregtech:gt.metaitem.01@3944",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5945": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5945",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3945",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5946": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5946",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3946",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5948": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5948",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3948",
+        15
+      ]
+    ]
+  },
+  "gregtech:gt.metaitem.03@5949": {
+    "count": 1,
+    "items": [
+      [
+        "gregtech:gt.metaitem.01@5949",
+        15
+      ],
+      [
+        "gregtech:gt.metaitem.01@3949",
+        15
+      ]
+    ]
+  }
+}

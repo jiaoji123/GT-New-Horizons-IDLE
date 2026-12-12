@@ -32,6 +32,7 @@ import type { VeinState } from "../factory/resource-cards/veins/vein-core";
 import type { BoardNode } from "../factory/board/node-types";
 import { readSaveState, updateBackgroundFactories, useSaveSelection } from "../saves/store";
 import { chunkOres, compareOreStock } from "./world/overworld-ores";
+import { loadPoorOreDrops } from "./gathering/poor-ore-drops";
 import { RUBBER_LOG, RUBBER_LOGS_PER_TREE, RUBBER_TAPS_KEY, STICKY_RESIN, treetapRemaining } from "./gathering/rubber";
 import { twilightStructureAt } from "./world/twilight-structures";
 import { lootDungeonAt, netherFortressAt } from "./world/structures";
@@ -79,6 +80,7 @@ type HarvestJob = {
   dungeonBreakStage?: number;
   structureInstance?: number;
   pool: IndexedResource[];
+  poorOreDrops?: Awaited<ReturnType<typeof loadPoorOreDrops>>;
   extra?: IndexedResource;
   plantProduce?: IndexedResource;
   tree?: {
@@ -334,7 +336,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       const tree = remove?.wood
         ? { ...remove.wood, leaves: shearsId ? remove.wood.leaves : undefined, apples: false }
         : category === "surface" ? treeHarvest(itemId, shearsId) : undefined;
-      const [resource, sapling, apple, leaves, pool, extra, plantProduce] = await Promise.all([
+      const [resource, sapling, apple, leaves, pool, extra, plantProduce, poorOreDrops] = await Promise.all([
         loadItemResource(remove?.item ?? itemId),
         tree && loadItemResource(tree.sapling),
         tree?.apples ? loadItemResource("minecraft:apple") : undefined,
@@ -342,6 +344,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         Promise.all((rule?.pool ?? []).map(loadItemResource)),
         rule?.extra ? loadItemResource(rule.extra) : undefined,
         remove ? loadItemResource(itemId) : undefined,
+        category === "ore" && key.startsWith("small/") ? loadPoorOreDrops(itemId, world.dimension) : undefined,
       ]);
       const current = getInventory().expedition;
       if (pending.current !== request || !current || current.seed !== world.seed ||
@@ -351,7 +354,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
         if (!check.slots) { setMessage(check.error); return; }
       }
       setMessage("");
-      setJob({ category, key, chunk: selected, seed: world.seed, tools, resource, period, count, bucket: rule?.bucket, resin, pool, extra, plantProduce,
+      setJob({ category, key, chunk: selected, seed: world.seed, tools, resource, period, count, bucket: rule?.bucket, resin, pool, extra, plantProduce, poorOreDrops,
         tree: tree && sapling ? { sapling, apple, leaves, logs: tree.logs } : undefined });
     } catch {
       if (pending.current === request) setMessage("无法读取采集物品数据");
@@ -442,7 +445,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
       const stalk = "nextStalk" in entry ? entry.nextStalk : 0;
       const logs = job.tree ? (plant ? job.tree.logs : Math.min(entry.remaining, job.tree.logs)) : stalk || 1;
       const dropIndex = Math.floor(randomAt(job.seed, job.chunk.x, job.chunk.z, 11900 + harvested) * job.pool.length);
-      const drops = [{ resource: job.pool[dropIndex] ?? job.resource, count: job.tree || stalk ? logs : job.count }];
+      const drops = job.poorOreDrops?.(job.seed, job.chunk, harvested) ??
+        [{ resource: job.pool[dropIndex] ?? job.resource, count: job.tree || stalk ? logs : job.count }];
       if (plant?.nextPlantProduce && job.plantProduce) {
         drops.push({ resource: job.plantProduce, count: plant.nextPlantProduce });
       }
@@ -836,8 +840,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                   {gatheringRows}
                   <div className="expedition-mining-header">
                     <h3>矿物</h3>
-                    <button type="button" title="将此区块的全部矿物推送到当前画布"
-                      aria-label="推送矿脉" disabled={!onPlaceMining || !ores.some((entry) => entry.remaining > 0)}
+                    <button type="button" title="将此区块的矿脉推送到当前画布"
+                      aria-label="推送矿脉" disabled={!onPlaceMining || !ores.some((entry) => !entry.small)}
                       onClick={() => placeMining(selected, false)}><ArrowUpRight size={15} aria-hidden /></button>
                   </div>
                   {here && !tool && <p>在人物页签的工具栏装备镐。</p>}

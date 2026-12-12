@@ -1,5 +1,5 @@
 import { terrainForMining, terrainSnapshot, dimensionOf } from "../../../exploration/world/world";
-import { chunkOres } from "../../../exploration/world/overworld-ores";
+import { chunkVeinOres } from "../../../exploration/world/overworld-ores";
 import { chunkKey, validChunk, type Chunk, type Expedition } from "../../../exploration/world/world";
 import type { IndexedResource } from "../../../items/types";
 import type { BoardSave } from "../../board/persistence";
@@ -7,7 +7,7 @@ import { advanceVeinMining, extractVein, type VeinState } from "./vein-core";
 import { manualVeinTool } from "./manual-vein";
 import { miningDevice } from "./mining-devices";
 
-type Deposit = Pick<ReturnType<typeof chunkOres>[number], "key" | "amount" | "tier"> & { chunk: string };
+type Deposit = Pick<ReturnType<typeof chunkVeinOres>[number], "key" | "amount" | "tier"> & { chunk: string };
 type Ore = { id: string; name: string; weight: number; tier?: number };
 export type VeinBinding = { worldId: string; center: Chunk; range: number; ores: Ore[] };
 const topology = new WeakMap<VeinBinding, Map<string, Deposit[]>>();
@@ -19,8 +19,8 @@ function survey(world: Expedition, center: Chunk, range: number) {
     for (let x = center.x - half; x <= center.x + half; x++) {
       const chunk = { x, z };
       if (!validChunk(chunk)) continue;
-      for (const ore of chunkOres(world, chunk)) {
-        const entry = ores.get(ore.id) ?? { id: ore.id, name: ore.name.replace(/^散矿 · /, ""), weight: 0, tier: ore.tier };
+      for (const ore of chunkVeinOres(world, chunk)) {
+        const entry = ores.get(ore.id) ?? { id: ore.id, name: ore.name, weight: 0, tier: ore.tier };
         entry.tier = Math.min(entry.tier ?? ore.tier, ore.tier);
         entry.weight += ore.amount;
         ores.set(ore.id, entry);
