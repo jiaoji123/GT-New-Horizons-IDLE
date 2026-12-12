@@ -25716,5 +25716,911 @@
         "variants": "inputHatch"
       }
     ]
+  },
+  "gregtech:gt.blockmachines@15524": {
+    "name": "大型蒸汽涡轮",
+    "class": "MTELargeTurbineSteam",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/turbines/MTELargeTurbineSteam.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTELargeTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@9",
+        "label": "涡轮机械外壳",
+        "count": 13
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@13",
+        "label": "转子内管道",
+        "count": 12
+      },
+      {
+        "id": "gregtech:gt.blockframes@32",
+        "label": "涡轮框架",
+        "count": 14
+      },
+      {
+        "id": "gregtech:gt.blockmachines@33",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15525": {
+    "name": "大型高压蒸汽涡轮",
+    "class": "MTELargeTurbineHPSteam",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/turbines/MTELargeTurbineHPSteam.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTELargeTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@11",
+        "label": "涡轮机械外壳",
+        "count": 13
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@14",
+        "label": "转子内管道",
+        "count": 12
+      },
+      {
+        "id": "gregtech:gt.blockframes@28",
+        "label": "涡轮框架",
+        "count": 14
+      },
+      {
+        "id": "gregtech:gt.blockmachines@34",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15526": {
+    "name": "大型超临界蒸汽涡轮",
+    "class": "MTELargeTurbineSCSteam",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/turbines/MTELargeTurbineSCSteam.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTELargeTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "goodgenerator:supercriticalfluidturbinecasing",
+        "label": "涡轮机械外壳",
+        "count": 13
+      },
+      {
+        "id": "gregtech:gt.blockcasings9",
+        "label": "转子内管道",
+        "count": 12
+      },
+      {
+        "id": "gregtech:gt.blockframes@599",
+        "label": "涡轮框架",
+        "count": 14
+      },
+      {
+        "id": "gregtech:gt.blockmachines@36",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15527": {
+    "name": "大型燃气涡轮",
+    "class": "MTELargeTurbineGas",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/turbines/MTELargeTurbineGas.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTELargeTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@10",
+        "label": "涡轮机械外壳",
+        "count": 13
+      },
+      {
+        "id": "gregtech:gt.blockcasings11",
+        "label": "转子内管道",
+        "count": 12
+      },
+      {
+        "id": "gregtech:gt.blockframes@306",
+        "label": "涡轮框架",
+        "count": 14
+      },
+      {
+        "id": "gregtech:gt.blockmachines@34",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 0,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 1,
+        "variants": "muffler"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15528": {
+    "name": "大型等离子涡轮",
+    "class": "MTELargeTurbinePlasma",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/turbines/MTELargeTurbinePlasma.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTELargeTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@12",
+        "label": "涡轮机械外壳",
+        "count": 13
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@15",
+        "label": "转子内管道",
+        "count": 12
+      },
+      {
+        "id": "gregtech:gt.blockframes@316",
+        "label": "涡轮框架",
+        "count": 14
+      },
+      {
+        "id": "gregtech:gt.blockmachines@36",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@81",
+        "label": "输出总线",
+        "count": 0,
+        "variants": "outputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15519": {
+    "name": "特大蒸汽涡轮",
+    "class": "MTEXLTurbineSteam",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/xlturbines/MTEXLTurbineSteam.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTEXLTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1@1",
+        "label": "涡轮机械外壳",
+        "count": 440
+      },
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃",
+        "count": 36,
+        "variants": "glass"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils",
+        "label": "MV 超导线圈",
+        "count": 20
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@13",
+        "label": "转子内管道",
+        "count": 100
+      },
+      {
+        "id": "gregtech:gt.blockframes@305",
+        "label": "涡轮框架",
+        "count": 34
+      },
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1",
+        "label": "涡轮轴",
+        "count": 16
+      },
+      {
+        "id": "gregtech:gt.blockmachines@34",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithLaser"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15520": {
+    "name": "特大高压蒸汽涡轮",
+    "class": "MTEXLTurbineHPSteam",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/xlturbines/MTEXLTurbineHPSteam.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTEXLTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1@2",
+        "label": "涡轮机械外壳",
+        "count": 440
+      },
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃",
+        "count": 36,
+        "variants": "glass"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils",
+        "label": "MV 超导线圈",
+        "count": 20
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@14",
+        "label": "转子内管道",
+        "count": 100
+      },
+      {
+        "id": "gregtech:gt.blockframes@28",
+        "label": "涡轮框架",
+        "count": 34
+      },
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1",
+        "label": "涡轮轴",
+        "count": 16
+      },
+      {
+        "id": "gregtech:gt.blockmachines@35",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithLaser"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15521": {
+    "name": "特大超临界蒸汽涡轮",
+    "class": "MTEXLTurbineSCSteam",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/xlturbines/MTEXLTurbineSCSteam.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTEXLTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1@15",
+        "label": "涡轮机械外壳",
+        "count": 440
+      },
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃",
+        "count": 36,
+        "variants": "glass"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils",
+        "label": "MV 超导线圈",
+        "count": 20
+      },
+      {
+        "id": "gregtech:gt.blockcasings11@7",
+        "label": "转子内管道",
+        "count": 100
+      },
+      {
+        "id": "gregtech:gt.blockframes@324",
+        "label": "涡轮框架",
+        "count": 34
+      },
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1",
+        "label": "涡轮轴",
+        "count": 16
+      },
+      {
+        "id": "gregtech:gt.blockmachines@37",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithLaser"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15522": {
+    "name": "特大燃气涡轮",
+    "class": "MTEXLTurbineGas",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/xlturbines/MTEXLTurbineGas.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTEXLTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1@3",
+        "label": "涡轮机械外壳",
+        "count": 346
+      },
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃",
+        "count": 104,
+        "variants": "glass"
+      },
+      {
+        "id": "gregtech:gt.blockcasings.cyclotron_coils",
+        "label": "MV 超导线圈",
+        "count": 20
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@3",
+        "label": "钢齿轮箱",
+        "count": 7
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@13",
+        "label": "转子内管道",
+        "count": 76
+      },
+      {
+        "id": "gregtech:gt.blockframes@306",
+        "label": "涡轮框架",
+        "count": 80
+      },
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1",
+        "label": "涡轮轴",
+        "count": 16
+      },
+      {
+        "id": "gregtech:gt.blockmachines@36",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithLaser"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@91",
+        "label": "消声仓",
+        "count": 4,
+        "variants": "muffler"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@15523": {
+    "name": "特大等离子涡轮",
+    "class": "MTEXLTurbinePlasma",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/xlturbines/MTEXLTurbinePlasma.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkMachine",
+        "source": "MTEXLTurbineBase"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1@4",
+        "label": "涡轮机械外壳",
+        "count": 352
+      },
+      {
+        "id": "bartworks:bw_tieredglass",
+        "label": "硼玻璃",
+        "count": 36,
+        "variants": "glass"
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@3",
+        "label": "钢齿轮箱",
+        "count": 7
+      },
+      {
+        "id": "gregtech:gt.blockcasings2@15",
+        "label": "转子内管道",
+        "count": 72
+      },
+      {
+        "id": "gregtech:gt.blockcasings5@5",
+        "label": "硅岩线圈",
+        "count": 100
+      },
+      {
+        "id": "gregtech:gt.blockframes@316",
+        "label": "涡轮框架",
+        "count": 32
+      },
+      {
+        "id": "miscutils:gtplusplus.blockspecialcasings.1",
+        "label": "涡轮轴",
+        "count": 16
+      },
+      {
+        "id": "gregtech:gt.blockmachines@37",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithLaser"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@71",
+        "label": "输入总线",
+        "count": 0,
+        "variants": "inputBus"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@13101": {
+    "name": "固体氧化物燃料电池 Mk-I",
+    "class": "MTESOFuelCellMK1",
+    "sourcePath": "kekztech/common/tileentities/MTESOFuelCellMK1.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkCasingMin",
+        "source": "MTESOFuelCellMK1.checkMachine"
+      },
+      {
+        "kind": "checkHasMaintenanceHatch",
+        "source": "MTESOFuelCellMK1.checkMachine"
+      },
+      {
+        "kind": "checkHasInputHatch",
+        "source": "MTESOFuelCellMK1.checkMachine"
+      },
+      {
+        "kind": "checkHasOutputHatch",
+        "source": "MTESOFuelCellMK1.checkMachine"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4@1",
+        "label": "燃料电池机械外壳",
+        "count": 31
+      },
+      {
+        "id": "gregtech:gt.blockglass1@10",
+        "label": "强化玻璃",
+        "count": 6
+      },
+      {
+        "id": "kekztech:kekztech_yszceramicelectrolyteunit_block",
+        "label": "YSZ 陶瓷电解质单元",
+        "count": 3
+      },
+      {
+        "id": "gregtech:gt.blockmachines@33",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      }
+    ]
+  },
+  "gregtech:gt.blockmachines@13102": {
+    "name": "固体氧化物燃料电池 Mk-II",
+    "class": "MTESOFuelCellMK2",
+    "sourcePath": "kekztech/common/tileentities/MTESOFuelCellMK2.java",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      {
+        "kind": "checkCasingMin",
+        "source": "MTESOFuelCellMK2.checkMachine"
+      },
+      {
+        "kind": "checkHasMaintenanceHatch",
+        "source": "MTESOFuelCellMK2.checkMachine"
+      },
+      {
+        "kind": "checkHasInputHatch",
+        "source": "MTESOFuelCellMK2.checkMachine"
+      },
+      {
+        "kind": "checkHasOutputHatch",
+        "source": "MTESOFuelCellMK2.checkMachine"
+      }
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "mode": "spatial",
+    "baseline": [
+      {
+        "id": "gregtech:gt.blockcasings4",
+        "label": "燃料电池机械外壳",
+        "count": 31
+      },
+      {
+        "id": "gregtech:gt.blockglass1@10",
+        "label": "强化玻璃",
+        "count": 6
+      },
+      {
+        "id": "kekztech:kekztech_gdcceramicelectrolyteunit_block",
+        "label": "GDC 陶瓷电解质单元",
+        "count": 3
+      },
+      {
+        "id": "gregtech:gt.blockmachines@36",
+        "label": "动力仓",
+        "count": 1,
+        "variants": "dynamoWithMultiAmp"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@90",
+        "label": "维护仓",
+        "count": 1
+      },
+      {
+        "id": "gregtech:gt.blockmachines@51",
+        "label": "输入仓",
+        "count": 1,
+        "variants": "inputHatch"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@61",
+        "label": "输出仓",
+        "count": 1,
+        "variants": "outputHatch"
+      }
+    ]
   }
 }

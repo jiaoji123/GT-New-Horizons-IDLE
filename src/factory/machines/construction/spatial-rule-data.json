@@ -53380,5 +53380,2340 @@
     ],
     "minEnergyTier": 8,
     "upright": true
+  },
+  "gregtech:gt.blockmachines@15524": {
+    "layers": [
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ],
+      [
+        "---",
+        "C~C",
+        "BAB",
+        "BAB",
+        "EAE",
+        "EAE",
+        "BDB"
+      ],
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ]
+    ],
+    "zones": {
+      "E": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "D": [
+        3
+      ]
+    },
+    "fixed": {
+      "C": 0,
+      "A": 1,
+      "B": 2
+    },
+    "constraints": [
+      [
+        [
+          3
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ]
+    ],
+    "default": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "defaultMarkers": {
+      "3": "D"
+    },
+    "shellByMarker": {
+      "D": 3
+    }
+  },
+  "gregtech:gt.blockmachines@15525": {
+    "layers": [
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ],
+      [
+        "---",
+        "C~C",
+        "BAB",
+        "BAB",
+        "EAE",
+        "EAE",
+        "BDB"
+      ],
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ]
+    ],
+    "zones": {
+      "E": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "D": [
+        3
+      ]
+    },
+    "fixed": {
+      "C": 0,
+      "A": 1,
+      "B": 2
+    },
+    "constraints": [
+      [
+        [
+          3
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ]
+    ],
+    "default": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "defaultMarkers": {
+      "3": "D"
+    },
+    "shellByMarker": {
+      "D": 3
+    }
+  },
+  "gregtech:gt.blockmachines@15526": {
+    "layers": [
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ],
+      [
+        "---",
+        "C~C",
+        "BAB",
+        "BAB",
+        "EAE",
+        "EAE",
+        "BDB"
+      ],
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ]
+    ],
+    "zones": {
+      "E": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "D": [
+        3
+      ]
+    },
+    "fixed": {
+      "C": 0,
+      "A": 1,
+      "B": 2
+    },
+    "constraints": [
+      [
+        [
+          3
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ]
+    ],
+    "default": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "defaultMarkers": {
+      "3": "D"
+    },
+    "shellByMarker": {
+      "D": 3
+    }
+  },
+  "gregtech:gt.blockmachines@15527": {
+    "layers": [
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ],
+      [
+        "---",
+        "C~C",
+        "BAB",
+        "BAB",
+        "EAE",
+        "EAE",
+        "BDB"
+      ],
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ]
+    ],
+    "zones": {
+      "E": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "D": [
+        3
+      ]
+    },
+    "fixed": {
+      "C": 0,
+      "A": 1,
+      "B": 2
+    },
+    "constraints": [
+      [
+        [
+          3
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          9
+        ],
+        1
+      ]
+    ],
+    "default": [
+      3,
+      4,
+      5,
+      9
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "defaultMarkers": {
+      "3": "D"
+    },
+    "shellByMarker": {
+      "D": 3
+    }
+  },
+  "gregtech:gt.blockmachines@15528": {
+    "layers": [
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ],
+      [
+        "---",
+        "C~C",
+        "BAB",
+        "BAB",
+        "EAE",
+        "EAE",
+        "BDB"
+      ],
+      [
+        "---",
+        "CCC",
+        " B ",
+        " B ",
+        "AEA",
+        "AEA",
+        "B B"
+      ]
+    ],
+    "zones": {
+      "E": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "D": [
+        3
+      ]
+    },
+    "fixed": {
+      "C": 0,
+      "A": 1,
+      "B": 2
+    },
+    "constraints": [
+      [
+        [
+          3
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ]
+    ],
+    "default": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "defaultMarkers": {
+      "3": "D"
+    },
+    "shellByMarker": {
+      "D": 3
+    }
+  },
+  "gregtech:gt.blockmachines@15519": {
+    "layers": [
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFFFF  ",
+        "    F    ",
+        "         ",
+        "    F    ",
+        "  FFFFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        "   FFF   ",
+        "         "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFFFF  ",
+        "  F   F  ",
+        " F     F ",
+        " FC   CF ",
+        "F       F",
+        "F C   C F",
+        " F     F ",
+        "  FF FF  ",
+        "   FFF   ",
+        "  FF FF  ",
+        " F     F ",
+        "F       F",
+        "F       F",
+        " FC   CF ",
+        " F     F ",
+        "  F   F  ",
+        "   FFF   "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "    F    ",
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   FFF   ",
+        "  F   F  ",
+        " F     F ",
+        " F     F ",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        " F   C F ",
+        "  F   F  ",
+        " F C   F ",
+        "F       F",
+        "F    C  F",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        " F     F ",
+        "  F   F  "
+      ],
+      [
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   F F   ",
+        "   FCF   ",
+        "  F B F  ",
+        "  F B F  ",
+        "  A B A  ",
+        "  A   A  ",
+        "  A B A  ",
+        "  F B F  ",
+        " F     F ",
+        " F     F ",
+        "F   C   F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        " FC C  F ",
+        " F     F ",
+        " F  C CF ",
+        "F       F",
+        "F C C   F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "   F~F   ",
+        "   FDF   ",
+        "   FDF   ",
+        "  F   F  ",
+        "  FCECF  ",
+        "  FBEBF  ",
+        "  FBEBF  ",
+        "  ABEBA  ",
+        "  A E A  ",
+        "  ABEBA  ",
+        "  FBEBF  ",
+        " F  E  F ",
+        " F  E  F ",
+        "F  CCC  F",
+        "D   E   D",
+        "D   C   D",
+        "D   E   D",
+        "D   C   D",
+        "F   E   F",
+        "F  CCC  F",
+        " F  E  F ",
+        "F  CCC  F",
+        "F   E   F",
+        "D  CCC  D",
+        "D   E   D",
+        "D   C   D",
+        "D   E   D",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   F F   ",
+        "   FCF   ",
+        "  F B F  ",
+        "  F B F  ",
+        "  A B A  ",
+        "  A   A  ",
+        "  A B A  ",
+        "  F B F  ",
+        " F     F ",
+        " F     F ",
+        "F   C   F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        " F  C CF ",
+        " F     F ",
+        " FC C  F ",
+        "F       F",
+        "F   C C F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "    F    ",
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   FFF   ",
+        "  F   F  ",
+        " F     F ",
+        " F     F ",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        " F C   F ",
+        "  F   F  ",
+        " F   C F ",
+        "F       F",
+        "F  C    F",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        " F     F ",
+        "  F   F  "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFFFF  ",
+        "  F   F  ",
+        " F     F ",
+        " FC   CF ",
+        "F       F",
+        "F C   C F",
+        " F     F ",
+        "  FF FF  ",
+        "   FFF   ",
+        "  FF FF  ",
+        " F     F ",
+        "F       F",
+        "F       F",
+        " FC  CCF ",
+        " F     F ",
+        "  F   F  ",
+        "   FFF   "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFFFF  ",
+        "    F    ",
+        "         ",
+        "    F    ",
+        "  FFFFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        "   FFF   ",
+        "         "
+      ]
+    ],
+    "zones": {
+      "F": [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "fixed": {
+      "A": 1,
+      "B": 2,
+      "C": 3,
+      "D": 4,
+      "E": 5
+    },
+    "constraints": [
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1
+      ],
+      [
+        [
+          8
+        ],
+        1
+      ],
+      [
+        [
+          9
+        ],
+        1
+      ],
+      [
+        [
+          0
+        ],
+        372
+      ]
+    ],
+    "default": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "gregtech:gt.blockmachines@15520": {
+    "layers": [
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFFFF  ",
+        "    F    ",
+        "         ",
+        "    F    ",
+        "  FFFFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        "   FFF   ",
+        "         "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFFFF  ",
+        "  F   F  ",
+        " F     F ",
+        " FC   CF ",
+        "F       F",
+        "F C   C F",
+        " F     F ",
+        "  FF FF  ",
+        "   FFF   ",
+        "  FF FF  ",
+        " F     F ",
+        "F       F",
+        "F       F",
+        " FC   CF ",
+        " F     F ",
+        "  F   F  ",
+        "   FFF   "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "    F    ",
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   FFF   ",
+        "  F   F  ",
+        " F     F ",
+        " F     F ",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        " F   C F ",
+        "  F   F  ",
+        " F C   F ",
+        "F       F",
+        "F    C  F",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        " F     F ",
+        "  F   F  "
+      ],
+      [
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   F F   ",
+        "   FCF   ",
+        "  F B F  ",
+        "  F B F  ",
+        "  A B A  ",
+        "  A   A  ",
+        "  A B A  ",
+        "  F B F  ",
+        " F     F ",
+        " F     F ",
+        "F   C   F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        " FC C  F ",
+        " F     F ",
+        " F  C CF ",
+        "F       F",
+        "F C C   F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "   F~F   ",
+        "   FDF   ",
+        "   FDF   ",
+        "  F   F  ",
+        "  FCECF  ",
+        "  FBEBF  ",
+        "  FBEBF  ",
+        "  ABEBA  ",
+        "  A E A  ",
+        "  ABEBA  ",
+        "  FBEBF  ",
+        " F  E  F ",
+        " F  E  F ",
+        "F  CCC  F",
+        "D   E   D",
+        "D   C   D",
+        "D   E   D",
+        "D   C   D",
+        "F   E   F",
+        "F  CCC  F",
+        " F  E  F ",
+        "F  CCC  F",
+        "F   E   F",
+        "D  CCC  D",
+        "D   E   D",
+        "D   C   D",
+        "D   E   D",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   F F   ",
+        "   FCF   ",
+        "  F B F  ",
+        "  F B F  ",
+        "  A B A  ",
+        "  A   A  ",
+        "  A B A  ",
+        "  F B F  ",
+        " F     F ",
+        " F     F ",
+        "F   C   F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        " F  C CF ",
+        " F     F ",
+        " FC C  F ",
+        "F       F",
+        "F   C C F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "    F    ",
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   FFF   ",
+        "  F   F  ",
+        " F     F ",
+        " F     F ",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        " F C   F ",
+        "  F   F  ",
+        " F   C F ",
+        "F       F",
+        "F  C    F",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        " F     F ",
+        "  F   F  "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFFFF  ",
+        "  F   F  ",
+        " F     F ",
+        " FC   CF ",
+        "F       F",
+        "F C   C F",
+        " F     F ",
+        "  FF FF  ",
+        "   FFF   ",
+        "  FF FF  ",
+        " F     F ",
+        "F       F",
+        "F       F",
+        " FC  CCF ",
+        " F     F ",
+        "  F   F  ",
+        "   FFF   "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFFFF  ",
+        "    F    ",
+        "         ",
+        "    F    ",
+        "  FFFFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        "   FFF   ",
+        "         "
+      ]
+    ],
+    "zones": {
+      "F": [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "fixed": {
+      "A": 1,
+      "B": 2,
+      "C": 3,
+      "D": 4,
+      "E": 5
+    },
+    "constraints": [
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1
+      ],
+      [
+        [
+          8
+        ],
+        1
+      ],
+      [
+        [
+          9
+        ],
+        1
+      ],
+      [
+        [
+          0
+        ],
+        372
+      ]
+    ],
+    "default": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "gregtech:gt.blockmachines@15521": {
+    "layers": [
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFFFF  ",
+        "    F    ",
+        "         ",
+        "    F    ",
+        "  FFFFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        "   FFF   ",
+        "         "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFFFF  ",
+        "  F   F  ",
+        " F     F ",
+        " FC   CF ",
+        "F       F",
+        "F C   C F",
+        " F     F ",
+        "  FF FF  ",
+        "   FFF   ",
+        "  FF FF  ",
+        " F     F ",
+        "F       F",
+        "F       F",
+        " FC   CF ",
+        " F     F ",
+        "  F   F  ",
+        "   FFF   "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "    F    ",
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   FFF   ",
+        "  F   F  ",
+        " F     F ",
+        " F     F ",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        " F   C F ",
+        "  F   F  ",
+        " F C   F ",
+        "F       F",
+        "F    C  F",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        " F     F ",
+        "  F   F  "
+      ],
+      [
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   F F   ",
+        "   FCF   ",
+        "  F B F  ",
+        "  F B F  ",
+        "  A B A  ",
+        "  A   A  ",
+        "  A B A  ",
+        "  F B F  ",
+        " F     F ",
+        " F     F ",
+        "F   C   F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        " FC C  F ",
+        " F     F ",
+        " F  C CF ",
+        "F       F",
+        "F C C   F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "   F~F   ",
+        "   FDF   ",
+        "   FDF   ",
+        "  F   F  ",
+        "  FCECF  ",
+        "  FBEBF  ",
+        "  FBEBF  ",
+        "  ABEBA  ",
+        "  A E A  ",
+        "  ABEBA  ",
+        "  FBEBF  ",
+        " F  E  F ",
+        " F  E  F ",
+        "F  CCC  F",
+        "D   E   D",
+        "D   C   D",
+        "D   E   D",
+        "D   C   D",
+        "F   E   F",
+        "F  CCC  F",
+        " F  E  F ",
+        "F  CCC  F",
+        "F   E   F",
+        "D  CCC  D",
+        "D   E   D",
+        "D   C   D",
+        "D   E   D",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   F F   ",
+        "   FCF   ",
+        "  F B F  ",
+        "  F B F  ",
+        "  A B A  ",
+        "  A   A  ",
+        "  A B A  ",
+        "  F B F  ",
+        " F     F ",
+        " F     F ",
+        "F   C   F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        "F  C CC F",
+        "F       F",
+        " F  C CF ",
+        " F     F ",
+        " FC C  F ",
+        "F       F",
+        "F   C C F",
+        "F       F",
+        "F CC C  F",
+        "F       F",
+        "F       F",
+        " F     F "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "    F    ",
+        "    F    ",
+        "   FFF   ",
+        "   FFF   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   FFF   ",
+        "  F   F  ",
+        " F     F ",
+        " F     F ",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        "FCCC  CCF",
+        "F       F",
+        " F C   F ",
+        "  F   F  ",
+        " F   C F ",
+        "F       F",
+        "F  C    F",
+        "F       F",
+        "FCC  CCCF",
+        "F       F",
+        " F     F ",
+        "  F   F  "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFFFF  ",
+        "  F   F  ",
+        " F     F ",
+        " FC   CF ",
+        "F       F",
+        "F C   C F",
+        " F     F ",
+        "  FF FF  ",
+        "   FFF   ",
+        "  FF FF  ",
+        " F     F ",
+        "F       F",
+        "F       F",
+        " FC  CCF ",
+        " F     F ",
+        "  F   F  ",
+        "   FFF   "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   FFF   ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFFFF  ",
+        "    F    ",
+        "         ",
+        "    F    ",
+        "  FFFFF  ",
+        " FFFDFFF ",
+        " FFFDFFF ",
+        "  FFDFF  ",
+        "  FFDFF  ",
+        "   FFF   ",
+        "         "
+      ]
+    ],
+    "zones": {
+      "F": [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "fixed": {
+      "A": 1,
+      "B": 2,
+      "C": 3,
+      "D": 4,
+      "E": 5
+    },
+    "constraints": [
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1
+      ],
+      [
+        [
+          8
+        ],
+        1
+      ],
+      [
+        [
+          9
+        ],
+        1
+      ],
+      [
+        [
+          0
+        ],
+        372
+      ]
+    ],
+    "default": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "gregtech:gt.blockmachines@15522": {
+    "layers": [
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   G G   ",
+        "   GGG   ",
+        "  GGGGG  ",
+        "  GGAGG  ",
+        "  GAAAG  ",
+        "  GAAAG  ",
+        "  GAAAG  ",
+        "  GAAAG  ",
+        "  GAAAG  ",
+        "  GGAGG  ",
+        "  GGGGG  ",
+        " GGGGGGG ",
+        " GGGGGGG "
+      ],
+      [
+        "   GGG   ",
+        "   GGG   ",
+        "    G    ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   GGG   ",
+        "   G G   ",
+        "   G G   ",
+        "   G G   ",
+        "   GGG   ",
+        "  G G G  ",
+        " GG   GG ",
+        " E     E ",
+        " E     E ",
+        " E     E ",
+        " E     E ",
+        " E     E ",
+        " ED   DE ",
+        " E     E ",
+        " ED   DE ",
+        " E     E ",
+        "G       G",
+        "G       G"
+      ],
+      [
+        "  GEEEG  ",
+        "  G  DG  ",
+        "  GGGG   ",
+        "   GGG   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   GGG   ",
+        "  GGGGG  ",
+        "  E E E  ",
+        "  E E E  ",
+        "  E E E  ",
+        "  G   G  ",
+        " G     G ",
+        " G     G ",
+        "G       G",
+        "G    D  G",
+        "G       G",
+        "G  D    G",
+        "G       G",
+        "GDD  DDDG",
+        "G       G",
+        "GDDD  DDG",
+        "G       G",
+        "G       G",
+        "G       G"
+      ],
+      [
+        " GEEEEEG ",
+        " GD D  G ",
+        "  G B G  ",
+        "  G B G  ",
+        "  A B A  ",
+        "  A   A  ",
+        "  A B A  ",
+        "  G B G  ",
+        " GG   GG ",
+        " G     G ",
+        " G  D  G ",
+        " G     G ",
+        " G  D  G ",
+        "G       G",
+        "G   D   G",
+        "G       G",
+        "G D D   G",
+        "A       A",
+        "A   D D A",
+        "A       A",
+        "A DD D  A",
+        "A       A",
+        "G  D DD G",
+        "G       G",
+        "G       G",
+        "G       G"
+      ],
+      [
+        " GEE~EEG ",
+        " G DFD G ",
+        " GGBFBGG ",
+        "  GBFBG  ",
+        "  ABFBA  ",
+        "  A F A  ",
+        "  ABFBA  ",
+        "  GBFBG  ",
+        " GG F GG ",
+        "  E F E  ",
+        "  EDCDE  ",
+        "  E F E  ",
+        " G DCD G ",
+        " G  F  G ",
+        "G  DCD  G",
+        "G   F   G",
+        "A  DCD  A",
+        "A   F   A",
+        "A  DCD  A",
+        "A   F   A",
+        "A   C   A",
+        "A   F   A",
+        "A   C   A",
+        "G   F   G",
+        "G       G",
+        "G       G"
+      ],
+      [
+        " GEEEEEG ",
+        " G  D DG ",
+        "  G B G  ",
+        "  G B G  ",
+        "  A B A  ",
+        "  A   A  ",
+        "  A B A  ",
+        "  G B G  ",
+        " GG   GG ",
+        " G     G ",
+        " G  D  G ",
+        " G     G ",
+        " G  D  G ",
+        "G       G",
+        "G   D   G",
+        "G       G",
+        "G   D D G",
+        "A       A",
+        "A D D   A",
+        "A       A",
+        "A  D DD A",
+        "A       A",
+        "G DD D  G",
+        "G       G",
+        "G       G",
+        "G       G"
+      ],
+      [
+        "  GEEEG  ",
+        "  GD  G  ",
+        "   GGG   ",
+        "   GGG   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   GGG   ",
+        "  GGGGG  ",
+        "  E E E  ",
+        "  E E E  ",
+        "  E E E  ",
+        "  G   G  ",
+        " G     G ",
+        " G     G ",
+        "G       G",
+        "G  D    G",
+        "G       G",
+        "G    D  G",
+        "G       G",
+        "GDDD  DDG",
+        "G       G",
+        "GDD  DDDG",
+        "G       G",
+        "G       G",
+        "G       G"
+      ],
+      [
+        "   GGG   ",
+        "   GGG   ",
+        "    G    ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   GGG   ",
+        "   G G   ",
+        "   G G   ",
+        "   G G   ",
+        "   GGG   ",
+        "  G G G  ",
+        " GG   GG ",
+        " E     E ",
+        " E     E ",
+        " E     E ",
+        " E     E ",
+        " E     E ",
+        " ED   DE ",
+        " E     E ",
+        " ED   DE ",
+        " E     E ",
+        "G       G",
+        "G       G"
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "   G G   ",
+        "   GGG   ",
+        "  GGGGG  ",
+        "  GGAGG  ",
+        "  GAAAG  ",
+        "  GAAAG  ",
+        "  GAAAG  ",
+        "  GAAAG  ",
+        "  GAAAG  ",
+        "  GGAGG  ",
+        "  GGGGG  ",
+        " GGGGGGG ",
+        " GGGGGGG "
+      ]
+    ],
+    "zones": {
+      "G": [
+        0,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "fixed": {
+      "A": 1,
+      "B": 2,
+      "C": 3,
+      "D": 4,
+      "E": 5,
+      "F": 6
+    },
+    "constraints": [
+      [
+        [
+          7
+        ],
+        1
+      ],
+      [
+        [
+          8
+        ],
+        1
+      ],
+      [
+        [
+          9
+        ],
+        1
+      ],
+      [
+        [
+          11
+        ],
+        4,
+        4
+      ],
+      [
+        [
+          0
+        ],
+        340
+      ]
+    ],
+    "default": [
+      7,
+      8,
+      9,
+      11,
+      11,
+      11,
+      11
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "gregtech:gt.blockmachines@15523": {
+    "layers": [
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "    G    ",
+        "    G    ",
+        "   G G   ",
+        "   G G   ",
+        "   G G   ",
+        "  GGGGG  ",
+        "  GGGGG  ",
+        "  DGDGD  ",
+        "  DGDGD  ",
+        "  DGDGD  ",
+        "  GGGGG  ",
+        "  GGGGG  ",
+        "    G    "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "    G    ",
+        "    G    ",
+        "   G G   ",
+        "   G G   ",
+        "  GGGGG  ",
+        " GGGGGGG ",
+        " EDGDGDE ",
+        " EDGDGDE ",
+        " EDGDGDE ",
+        " G     G ",
+        " G     G ",
+        " D     D ",
+        " DC   CD ",
+        " D     D ",
+        " GC   CG ",
+        " G     G ",
+        "  GG GG  "
+      ],
+      [
+        "   GGG   ",
+        "   GEG   ",
+        "   GEG   ",
+        "   GEG   ",
+        "   GGG   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   GGG   ",
+        "  GG GG  ",
+        "  GG GG  ",
+        "  D D D  ",
+        "  D D D  ",
+        " GG   GG ",
+        " GG   GG ",
+        " D     D ",
+        " D     D ",
+        " D   C D ",
+        "G       G",
+        "G  C    G",
+        "D       D",
+        "DCC  CCCD",
+        "D       D",
+        "GCCC  CCG",
+        "G       G",
+        " G     G "
+      ],
+      [
+        "  G   G  ",
+        "  GEEEG  ",
+        "  G C G  ",
+        "  G   G  ",
+        "  G   G  ",
+        "  A   A  ",
+        "  A   A  ",
+        "  A   A  ",
+        "  G   G  ",
+        "  G   G  ",
+        "  G   G  ",
+        " G  C  G ",
+        " G     G ",
+        " G  C  G ",
+        " G     G ",
+        "GG  C  GG",
+        "GG     GG",
+        "GGC C  GG",
+        "G       G",
+        "G   C C G",
+        "G       G",
+        "G CC C  G",
+        "G       G",
+        "G  C CC G",
+        "G       G",
+        " G     G "
+      ],
+      [
+        "  G   G  ",
+        "  EE~EE  ",
+        "  ECFCE  ",
+        "  E F E  ",
+        "  G F G  ",
+        "  A F A  ",
+        "  A F A  ",
+        "  A F A  ",
+        "  G F G  ",
+        " G  F  G ",
+        " G  F  G ",
+        "  DCBCD  ",
+        "  D F D  ",
+        "GG CBC GG",
+        "GG  F  GG",
+        " D CBC D ",
+        " D  F  D ",
+        " D CBC D ",
+        "G   F   G",
+        "G  CBC  G",
+        "D   F   D",
+        "D   B   D",
+        "D   F   D",
+        "G   B   G",
+        "G   F   G",
+        "G       G"
+      ],
+      [
+        "  G   G  ",
+        "  GEEEG  ",
+        "  G C G  ",
+        "  G   G  ",
+        "  G   G  ",
+        "  A   A  ",
+        "  A   A  ",
+        "  A   A  ",
+        "  G   G  ",
+        "  G   G  ",
+        "  G   G  ",
+        " G  C  G ",
+        " G     G ",
+        " G  C  G ",
+        " G     G ",
+        "GG  C  GG",
+        "GG     GG",
+        "GG  C CGG",
+        "G       G",
+        "G C C   G",
+        "G       G",
+        "G  C CC G",
+        "G       G",
+        "G CC C  G",
+        "G       G",
+        " G     G "
+      ],
+      [
+        "   GGG   ",
+        "   GEG   ",
+        "   GEG   ",
+        "   GEG   ",
+        "   GGG   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   AAA   ",
+        "   GGG   ",
+        "  GG GG  ",
+        "  GG GG  ",
+        "  D D D  ",
+        "  D D D  ",
+        " GG   GG ",
+        " GG   GG ",
+        " D     D ",
+        " D     D ",
+        " D C   D ",
+        "G       G",
+        "G    C  G",
+        "D       D",
+        "DCCC  CCD",
+        "D       D",
+        "GCC  CCCG",
+        "G       G",
+        " G     G "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "    G    ",
+        "    G    ",
+        "   G G   ",
+        "   G G   ",
+        "  GGGGG  ",
+        " GGGGGGG ",
+        " EDGDGDE ",
+        " EDGDGDE ",
+        " EDGDGDE ",
+        " G     G ",
+        " G     G ",
+        " D     D ",
+        " DC   CD ",
+        " D     D ",
+        " GC   CG ",
+        " G     G ",
+        "  GG GG  "
+      ],
+      [
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "         ",
+        "    G    ",
+        "    G    ",
+        "   G G   ",
+        "   G G   ",
+        "   G G   ",
+        "  GGGGG  ",
+        "  GGGGG  ",
+        "  DGDGD  ",
+        "  DGDGD  ",
+        "  DGDGD  ",
+        "  GGGGG  ",
+        "  GGGGG  ",
+        "    G    "
+      ]
+    ],
+    "zones": {
+      "G": [
+        0,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "fixed": {
+      "A": 1,
+      "B": 2,
+      "C": 3,
+      "D": 4,
+      "E": 5,
+      "F": 6
+    },
+    "constraints": [
+      [
+        [
+          7
+        ],
+        1
+      ],
+      [
+        [
+          8
+        ],
+        1
+      ],
+      [
+        [
+          9
+        ],
+        1
+      ],
+      [
+        [
+          10
+        ],
+        1
+      ],
+      [
+        [
+          0
+        ],
+        330
+      ]
+    ],
+    "default": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "shareable": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "gregtech:gt.blockmachines@13101": {
+    "layers": [
+      [
+        "ccc",
+        "ccc",
+        "ccc",
+        "ccc",
+        "ccc"
+      ],
+      [
+        "c~c",
+        "geg",
+        "geg",
+        "geg",
+        "cdc"
+      ],
+      [
+        "ccc",
+        "ccc",
+        "ccc",
+        "ccc",
+        "ccc"
+      ]
+    ],
+    "zones": {
+      "d": [
+        3
+      ],
+      "c": [
+        0,
+        4,
+        5,
+        6
+      ]
+    },
+    "shellByMarker": {
+      "d": 3
+    },
+    "fixed": {
+      "g": 1,
+      "e": 2
+    },
+    "constraints": [
+      [
+        [
+          0
+        ],
+        12
+      ],
+      [
+        [
+          3
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "default": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "defaultMarkers": {
+      "3": "d"
+    }
+  },
+  "gregtech:gt.blockmachines@13102": {
+    "layers": [
+      [
+        "ccc",
+        "ccc",
+        "ccc",
+        "ccc",
+        "ccc"
+      ],
+      [
+        "c~c",
+        "geg",
+        "geg",
+        "geg",
+        "cdc"
+      ],
+      [
+        "ccc",
+        "ccc",
+        "ccc",
+        "ccc",
+        "ccc"
+      ]
+    ],
+    "zones": {
+      "d": [
+        3
+      ],
+      "c": [
+        0,
+        4,
+        5,
+        6
+      ]
+    },
+    "shellByMarker": {
+      "d": 3
+    },
+    "fixed": {
+      "g": 1,
+      "e": 2
+    },
+    "constraints": [
+      [
+        [
+          0
+        ],
+        12
+      ],
+      [
+        [
+          3
+        ],
+        1,
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "default": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "defaultMarkers": {
+      "3": "d"
+    }
   }
 }
