@@ -10,8 +10,8 @@ const { outputFiles } = await build({
   stdin: {
     resolveDir: root,
     contents: `
-      export { constructionParts, hasSteamStructureTier, steamStructureChoices } from "./${directory}/construction";
-      export { structureCells, roleOptions, supportsSpatialBuild, spatialStructureLevels,
+      export { constructionParts, hasSteamStructureTier } from "./${directory}/construction";
+      export { structureCells, roleOptions, spatialTierChoices, supportsSpatialBuild, spatialStructureLevels,
         NANO_FORGE, DISTILLATION_TOWER, BRICKED_FURNACE } from "./${directory}/spatial";
       export { EBF_ITEM } from "./src/factory/energy/model";
     `,
@@ -31,7 +31,7 @@ const [audit, inventory, faces, legacy] = await Promise.all([
   read(directory + "/structure-textures.json"),
 ]);
 const {
-  constructionParts, hasSteamStructureTier, steamStructureChoices, structureCells, roleOptions,
+  constructionParts, hasSteamStructureTier, structureCells, roleOptions, spatialTierChoices,
   supportsSpatialBuild, spatialStructureLevels, NANO_FORGE, DISTILLATION_TOWER, BRICKED_FURNACE, EBF_ITEM,
 } = runtime;
 
@@ -121,7 +121,7 @@ for (const [id, source] of Object.entries(audit)) {
   const variants = [];
   for (const selection of spatial ? previewVariants(id, parts) : []) {
     const groups = new Map();
-    const tierChoices = selection.steamTier ? steamStructureChoices(id, selection.steamTier) : {};
+    const tierChoices = spatialTierChoices(id, selection);
     const cells = structureCells(id, { ...selection, cells: {} });
     const keys = new Set(cells.map(cell => cell.key));
     if (keys.size !== cells.length || cells.filter(cell => cell.part === -1).length !== 1 ||

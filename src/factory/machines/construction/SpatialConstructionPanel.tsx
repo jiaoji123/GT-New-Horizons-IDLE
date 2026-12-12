@@ -9,9 +9,9 @@ import { LanGuestActions } from "../../../lan/guest-actions";
 import type { BoardMembership, BoardNode } from "../../board/node-types";
 import type { MachineNode } from "../MachineCard";
 import { EBF_ITEM, TIER_NAMES } from "../../energy/model";
-import { constructionParts, constructionStock, installedVariant, hasSteamStructureTier, steamStructureChoices, steamTierPart } from "./construction";
+import { constructionParts, constructionStock, installedVariant, hasSteamStructureTier } from "./construction";
 import { swapMachinePart } from "./construction-actions";
-import { allowsSpatialOrientation, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, spatialCasingRole, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
+import { allowsSpatialOrientation, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, spatialTierChoices, spatialCasingRole, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
@@ -122,7 +122,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const nano = itemId === NANO_FORGE;
   const state = spatialSnapshot(node);
   const steam=hasSteamStructureTier(itemId);
-  const tierChoices:Record<string,string>=steam?steamStructureChoices(itemId,state.steamTier??1):{};
+  const tierChoices:Record<string,string>=spatialTierChoices(itemId, state);
   const parts = constructionParts(itemId) ?? [];
   const layout = structureCells(itemId, state);
   const maxLayer = Math.max(...layout.map(({ y }) => y));
@@ -186,7 +186,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     const otherState = spatialSnapshot(other);
     const otherId = other.data.machineItemId;
     const otherParts = constructionParts(otherId) ?? [];
-    const otherTierChoices = otherState.steamTier ? steamStructureChoices(otherId, otherState.steamTier) : {};
+    const otherTierChoices = spatialTierChoices(otherId, otherState);
     const otherLayout = structureCells(otherId, otherState);
     const otherOutwardFace = outwardFaces(otherLayout);
     const otherPlaced = new Map<number, string>();
@@ -393,7 +393,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const add = adjustable && targetFor(role, true);
               const remove = adjustable && targetFor(role, false);
               return <div className="spatial-part" key={item.id}>
-                <ConstructionPartRow id={id} label={label} options={item.options} locked={busy || conflict || steamTierPart(itemId,item.id) || pending && placedByRole.has(role)}
+                <ConstructionPartRow id={id} label={label} options={item.options} locked={busy || conflict || Object.hasOwn(tierChoices, item.id) || pending && placedByRole.has(role)}
                   remaining={required} owned={constructionStock({slots}, id)} total={matching.length}
                   onSelect={(value) => {
                     if (role === 1 && coilOptions) {
@@ -409,7 +409,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                 {pending
                   ? <button type="button" disabled={!required || conflict || busy || !constructionStock({slots}, id)}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
-                  : <button type="button" disabled={!matching.length || id === installed || busy || steamTierPart(itemId,item.id)}
+                  : <button type="button" disabled={!matching.length || id === installed || busy || Object.hasOwn(tierChoices, item.id)}
                     onClick={() => sharedCoil ? apply({ kind: "upgrade-shared-coils", itemId: id }) : replacePart(item, id)}>
                     {sharedCoil ? "整组换件" : "换件"}</button>}
               </div>;

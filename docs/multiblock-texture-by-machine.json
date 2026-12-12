@@ -1,9 +1,9 @@
 {
   "summary": {
-    "controllers": 184,
-    "spatialControllers": 184,
+    "controllers": 189,
+    "spatialControllers": 189,
     "quantityOrBaselineOnly": 0,
-    "spatialVariants": 297,
+    "spatialVariants": 304,
     "inventoryCandidates": 952,
     "linkedInventoryCandidates": 929,
     "spatialVariantsWithNoKnownTextureGaps": 264,
@@ -14,15 +14,20 @@
       "bartworks:bw.werkstoffblockscasingadvanced.01@31850",
       "bartworks:bw.werkstoffblockscasingadvanced.01@32083",
       "bartworks:bw.werkstoffblockscasingadvanced.01@32091",
+      "gregtech:gt.blockcasings12@5",
+      "gregtech:gt.blockcasings12@6",
+      "gregtech:gt.blockcasings12@7",
       "gregtech:gt.blockcasings1@10",
       "gregtech:gt.blockcasings3@15",
       "gregtech:gt.blockcasings4@10",
       "gregtech:gt.blockcasings4@12",
+      "gregtech:gt.blockcasings4@13",
       "gregtech:gt.blockcasings4@14",
       "gregtech:gt.blockcasings4@3",
       "gregtech:gt.blockcasings4@9",
       "gregtech:gt.blockcasings8@2",
       "gregtech:gt.blockcasings8@3",
+      "gregtech:gt.blockcasings8@4",
       "gregtech:gt.blockframes@317",
       "gregtech:gt.blockframes@599",
       "gregtech:gt.blockglass1@10",
@@ -58,7 +63,13 @@
       "gregtech:gt.blockmachines@15530",
       "gregtech:gt.blockmachines@15531",
       "gregtech:gt.blockmachines@15532",
+      "gregtech:gt.blockmachines@15533",
+      "gregtech:gt.blockmachines@15534",
+      "gregtech:gt.blockmachines@15535",
       "gregtech:gt.blockmachines@15567",
+      "gregtech:gt.blockmachines@3019",
+      "gregtech:gt.blockmachines@31026",
+      "gregtech:gt.blockmachines@31088",
       "gregtech:gt.sheetmetal@397",
       "kekztech:kekztech_gdcceramicelectrolyteunit_block",
       "kekztech:kekztech_yszceramicelectrolyteunit_block",
@@ -69,7 +80,7 @@
       "miscutils:gtplusplus.blockspecialcasings.1@4"
     ],
     "resolvedTextureIds": 929,
-    "unresolvedTextureIds": 59
+    "unresolvedTextureIds": 70
   },
   "machines": {
     "gregtech:gt.blockmachines@140": {
@@ -88946,6 +88957,1765 @@
                 3
               ],
               "xyz": "1,0,4"
+            }
+          ]
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15533": {
+      "name": "大型内燃引擎",
+      "mode": "spatial",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeCombustionEngine.java",
+      "sourceShapeNames": [
+        "STRUCTURE_PIECE_MAIN"
+      ],
+      "sourceTierDeclarations": [],
+      "textureStatus": {
+        "gregtech:gt.blockmachines@15533": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings4@2": "jar-faces",
+        "gregtech:gt.blockcasings2@4": "jar-faces",
+        "gregtech:gt.blockcasings4@13": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings8": "jar-faces",
+        "gregtech:gt.blockframes@473": "runtime-block-faces",
+        "gregtech:gt.blockmachines@90": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@91": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@92": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@93": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@94": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@95": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@96": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@97": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@98": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@99": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@51": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@50": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@52": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@53": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@54": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@55": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@56": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@57": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@58": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@59": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12097": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12098": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12099": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12100": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12102": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@710": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@711": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@712": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@713": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@714": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@715": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@716": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@717": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@718": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@719": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12799": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@34": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@31": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@32": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@33": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15209": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15219": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15229": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@35": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15210": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15220": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@36": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15201": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15211": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15221": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@37": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15202": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15212": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15222": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@38": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15203": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15213": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15223": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16030": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@39": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15204": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15214": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15224": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16031": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11290": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15205": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15215": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15225": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16032": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11291": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15206": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15216": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15226": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16033": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11292": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15207": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15217": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15227": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16034": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11293": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15208": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15218": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15228": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16035": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15239": "runtime-machine-faces"
+      },
+      "variants": [
+        {
+          "selection": {},
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings4@2"
+            ],
+            "1": [
+              "gregtech:gt.blockcasings2@4"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings4@13"
+            ],
+            "3": [
+              "gregtech:gt.blockcasings8"
+            ],
+            "4": [
+              "gregtech:gt.blockframes@473"
+            ],
+            "5": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "6": [
+              "gregtech:gt.blockmachines@91",
+              "gregtech:gt.blockmachines@92",
+              "gregtech:gt.blockmachines@93",
+              "gregtech:gt.blockmachines@94",
+              "gregtech:gt.blockmachines@95",
+              "gregtech:gt.blockmachines@96",
+              "gregtech:gt.blockmachines@97",
+              "gregtech:gt.blockmachines@98",
+              "gregtech:gt.blockmachines@99"
+            ],
+            "7": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "8": [
+              "gregtech:gt.blockmachines@34",
+              "gregtech:gt.blockmachines@30",
+              "gregtech:gt.blockmachines@31",
+              "gregtech:gt.blockmachines@32",
+              "gregtech:gt.blockmachines@33",
+              "gregtech:gt.blockmachines@15209",
+              "gregtech:gt.blockmachines@15219",
+              "gregtech:gt.blockmachines@15229",
+              "gregtech:gt.blockmachines@35",
+              "gregtech:gt.blockmachines@15200",
+              "gregtech:gt.blockmachines@15210",
+              "gregtech:gt.blockmachines@15220",
+              "gregtech:gt.blockmachines@36",
+              "gregtech:gt.blockmachines@15201",
+              "gregtech:gt.blockmachines@15211",
+              "gregtech:gt.blockmachines@15221",
+              "gregtech:gt.blockmachines@37",
+              "gregtech:gt.blockmachines@15202",
+              "gregtech:gt.blockmachines@15212",
+              "gregtech:gt.blockmachines@15222",
+              "gregtech:gt.blockmachines@38",
+              "gregtech:gt.blockmachines@15203",
+              "gregtech:gt.blockmachines@15213",
+              "gregtech:gt.blockmachines@15223",
+              "gregtech:gt.blockmachines@16030",
+              "gregtech:gt.blockmachines@39",
+              "gregtech:gt.blockmachines@15204",
+              "gregtech:gt.blockmachines@15214",
+              "gregtech:gt.blockmachines@15224",
+              "gregtech:gt.blockmachines@16031",
+              "gregtech:gt.blockmachines@11290",
+              "gregtech:gt.blockmachines@15205",
+              "gregtech:gt.blockmachines@15215",
+              "gregtech:gt.blockmachines@15225",
+              "gregtech:gt.blockmachines@16032",
+              "gregtech:gt.blockmachines@11291",
+              "gregtech:gt.blockmachines@15206",
+              "gregtech:gt.blockmachines@15216",
+              "gregtech:gt.blockmachines@15226",
+              "gregtech:gt.blockmachines@16033",
+              "gregtech:gt.blockmachines@11292",
+              "gregtech:gt.blockmachines@15207",
+              "gregtech:gt.blockmachines@15217",
+              "gregtech:gt.blockmachines@15227",
+              "gregtech:gt.blockmachines@16034",
+              "gregtech:gt.blockmachines@11293",
+              "gregtech:gt.blockmachines@15208",
+              "gregtech:gt.blockmachines@15218",
+              "gregtech:gt.blockmachines@15228",
+              "gregtech:gt.blockmachines@16035",
+              "gregtech:gt.blockmachines@15239"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@15533",
+            "gregtech:gt.blockcasings4@13"
+          ],
+          "locations": [
+            {
+              "roles": [
+                4
+              ],
+              "xyz": "0,-1,0;2,-1,0;7,-1,0;0,-1,2;2,-1,2;7,-1,2;0,0,0;2,0,0;7,0,0;0,0,2;2,0,2;7,0,2;0,1,0;2,1,0;7,1,0;0,1,1;2,1,1;7,1,1;0,1,2;2,1,2;7,1,2"
+            },
+            {
+              "roles": [
+                3
+              ],
+              "xyz": "1,-1,0;3,-1,0;4,-1,0;5,-1,0;6,-1,0;0,-1,1;1,-1,1;2,-1,1;3,-1,1;4,-1,1;5,-1,1;6,-1,1;7,-1,1;1,-1,2;3,-1,2;4,-1,2;5,-1,2;6,-1,2;0,0,1"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "3,0,0;4,0,0;5,0,0;6,0,0;3,1,0;4,1,0;5,1,0;6,1,0"
+            },
+            {
+              "roles": [
+                0,
+                5,
+                6
+              ],
+              "xyz": "1,0,1;2,0,1;1,0,2;1,1,0;1,1,1;1,1,2;3,1,2;4,1,2;5,1,2;6,1,2"
+            },
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "3,0,1;4,0,1;5,0,1;6,0,1"
+            },
+            {
+              "roles": [
+                8
+              ],
+              "xyz": "7,0,1"
+            },
+            {
+              "roles": [
+                0,
+                7
+              ],
+              "xyz": "3,0,2;4,0,2;5,0,2;6,0,2;3,1,1;4,1,1;5,1,1;6,1,1"
+            }
+          ]
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15534": {
+      "name": "极限内燃引擎",
+      "mode": "spatial",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEExtremeCombustionEngine.java",
+      "sourceShapeNames": [
+        "STRUCTURE_PIECE_MAIN"
+      ],
+      "sourceTierDeclarations": [],
+      "textureStatus": {
+        "gregtech:gt.blockmachines@15534": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings4": "jar-faces",
+        "gregtech:gt.blockcasings4@12": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings2@3": "jar-faces",
+        "gregtech:gt.blockcasings3@15": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings8": "jar-faces",
+        "gregtech:gt.blockcasings8@1": "jar-faces",
+        "gregtech:gt.blockcasings8@4": "not-in-texture-inventory",
+        "gregtech:gt.blockframes@473": "runtime-block-faces",
+        "gregtech:gt.blockmachines@90": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@91": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@92": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@93": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@94": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@95": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@96": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@97": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@98": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@99": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@51": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@50": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@52": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@53": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@54": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@55": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@56": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@57": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@58": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@59": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12097": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12098": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12099": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12100": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12102": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@710": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@711": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@712": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@713": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@714": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@715": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@716": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@717": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@718": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@719": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12799": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@35": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@31": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@32": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@33": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@34": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15209": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15219": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15229": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15210": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15220": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@36": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15201": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15211": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15221": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@37": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15202": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15212": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15222": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@38": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15203": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15213": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15223": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16030": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@39": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15204": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15214": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15224": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16031": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11290": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15205": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15215": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15225": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16032": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11291": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15206": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15216": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15226": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16033": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11292": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15207": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15217": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15227": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16034": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11293": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15208": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15218": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15228": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16035": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15239": "runtime-machine-faces"
+      },
+      "variants": [
+        {
+          "selection": {},
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings4"
+            ],
+            "1": [
+              "gregtech:gt.blockcasings4@12"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings2@3"
+            ],
+            "3": [
+              "gregtech:gt.blockcasings3@15"
+            ],
+            "4": [
+              "gregtech:gt.blockcasings8"
+            ],
+            "5": [
+              "gregtech:gt.blockcasings8@1"
+            ],
+            "6": [
+              "gregtech:gt.blockcasings8@4"
+            ],
+            "7": [
+              "gregtech:gt.blockframes@473"
+            ],
+            "8": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "9": [
+              "gregtech:gt.blockmachines@91",
+              "gregtech:gt.blockmachines@92",
+              "gregtech:gt.blockmachines@93",
+              "gregtech:gt.blockmachines@94",
+              "gregtech:gt.blockmachines@95",
+              "gregtech:gt.blockmachines@96",
+              "gregtech:gt.blockmachines@97",
+              "gregtech:gt.blockmachines@98",
+              "gregtech:gt.blockmachines@99"
+            ],
+            "10": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "11": [
+              "gregtech:gt.blockmachines@35",
+              "gregtech:gt.blockmachines@30",
+              "gregtech:gt.blockmachines@31",
+              "gregtech:gt.blockmachines@32",
+              "gregtech:gt.blockmachines@33",
+              "gregtech:gt.blockmachines@34",
+              "gregtech:gt.blockmachines@15209",
+              "gregtech:gt.blockmachines@15219",
+              "gregtech:gt.blockmachines@15229",
+              "gregtech:gt.blockmachines@15200",
+              "gregtech:gt.blockmachines@15210",
+              "gregtech:gt.blockmachines@15220",
+              "gregtech:gt.blockmachines@36",
+              "gregtech:gt.blockmachines@15201",
+              "gregtech:gt.blockmachines@15211",
+              "gregtech:gt.blockmachines@15221",
+              "gregtech:gt.blockmachines@37",
+              "gregtech:gt.blockmachines@15202",
+              "gregtech:gt.blockmachines@15212",
+              "gregtech:gt.blockmachines@15222",
+              "gregtech:gt.blockmachines@38",
+              "gregtech:gt.blockmachines@15203",
+              "gregtech:gt.blockmachines@15213",
+              "gregtech:gt.blockmachines@15223",
+              "gregtech:gt.blockmachines@16030",
+              "gregtech:gt.blockmachines@39",
+              "gregtech:gt.blockmachines@15204",
+              "gregtech:gt.blockmachines@15214",
+              "gregtech:gt.blockmachines@15224",
+              "gregtech:gt.blockmachines@16031",
+              "gregtech:gt.blockmachines@11290",
+              "gregtech:gt.blockmachines@15205",
+              "gregtech:gt.blockmachines@15215",
+              "gregtech:gt.blockmachines@15225",
+              "gregtech:gt.blockmachines@16032",
+              "gregtech:gt.blockmachines@11291",
+              "gregtech:gt.blockmachines@15206",
+              "gregtech:gt.blockmachines@15216",
+              "gregtech:gt.blockmachines@15226",
+              "gregtech:gt.blockmachines@16033",
+              "gregtech:gt.blockmachines@11292",
+              "gregtech:gt.blockmachines@15207",
+              "gregtech:gt.blockmachines@15217",
+              "gregtech:gt.blockmachines@15227",
+              "gregtech:gt.blockmachines@16034",
+              "gregtech:gt.blockmachines@11293",
+              "gregtech:gt.blockmachines@15208",
+              "gregtech:gt.blockmachines@15218",
+              "gregtech:gt.blockmachines@15228",
+              "gregtech:gt.blockmachines@16035",
+              "gregtech:gt.blockmachines@15239"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@15534",
+            "gregtech:gt.blockcasings4@12",
+            "gregtech:gt.blockcasings3@15",
+            "gregtech:gt.blockcasings8@4"
+          ],
+          "locations": [
+            {
+              "roles": [
+                5
+              ],
+              "xyz": "0,-1,-1;2,-1,-1;4,-1,-1;9,-1,-1;0,-1,0;2,-1,0;4,-1,0;9,-1,0;0,-1,1;2,-1,1;4,-1,1;9,-1,1;0,-1,2;2,-1,2;4,-1,2;9,-1,2;0,-1,3;2,-1,3;4,-1,3;9,-1,3"
+            },
+            {
+              "roles": [
+                4
+              ],
+              "xyz": "1,-1,-1;3,-1,-1;5,-1,-1;6,-1,-1;7,-1,-1;8,-1,-1;1,-1,0;3,-1,0;5,-1,0;6,-1,0;7,-1,0;8,-1,0;1,-1,1;3,-1,1;5,-1,1;6,-1,1;7,-1,1;8,-1,1;1,-1,2;3,-1,2;5,-1,2;6,-1,2;7,-1,2;8,-1,2;1,-1,3;3,-1,3;5,-1,3;6,-1,3;7,-1,3;8,-1,3"
+            },
+            {
+              "roles": [
+                7
+              ],
+              "xyz": "0,0,-1;2,0,-1;4,0,-1;9,0,-1;0,0,3;2,0,3;4,0,3;9,0,3;0,1,-1;2,1,-1;4,1,-1;9,1,-1;0,1,3;2,1,3;4,1,3;9,1,3;4,2,-1;9,2,-1;0,2,0;2,2,0;0,2,1;2,2,1;0,2,2;2,2,2;4,2,3;9,2,3;4,3,0;9,3,0;4,3,1;9,3,1;4,3,2;9,3,2"
+            },
+            {
+              "roles": [
+                0,
+                8,
+                9
+              ],
+              "xyz": "0,0,0;2,0,0;4,0,0;9,0,0;0,0,1;1,0,1;2,0,1;4,0,1;9,0,1;0,0,2;1,0,2;2,0,2;4,0,2;9,0,2;0,1,0;1,1,0;2,1,0;4,1,0;9,1,0;0,1,1;1,1,1;2,1,1;0,1,2;1,1,2;2,1,2;4,1,2;9,1,2;4,2,0;9,2,0;4,2,1;9,2,1;4,2,2;9,2,2"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            },
+            {
+              "roles": [
+                3
+              ],
+              "xyz": "5,0,0;6,0,0;7,0,0;8,0,0;5,0,1;6,0,1;7,0,1;8,0,1;5,0,2;6,0,2;7,0,2;8,0,2"
+            },
+            {
+              "roles": [
+                1,
+                10
+              ],
+              "xyz": "5,1,0;6,1,0;7,1,0;8,1,0;5,1,2;6,1,2;7,1,2;8,1,2"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "3,1,1;4,1,1;5,1,1;6,1,1;7,1,1;8,1,1"
+            },
+            {
+              "roles": [
+                11
+              ],
+              "xyz": "9,1,1"
+            },
+            {
+              "roles": [
+                6
+              ],
+              "xyz": "5,2,0;6,2,0;7,2,0;8,2,0;5,2,1;6,2,1;7,2,1;8,2,1;5,2,2;6,2,2;7,2,2;8,2,2"
+            }
+          ]
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15535": {
+      "name": "通用化学燃料引擎",
+      "mode": "spatial",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEUniversalChemicalFuelEngine.java",
+      "sourceShapeNames": [
+        "STRUCTURE_PIECE_MAIN"
+      ],
+      "sourceTierDeclarations": [],
+      "textureStatus": {
+        "gregtech:gt.blockmachines@15535": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings4@2": "jar-faces",
+        "gregtech:gt.blockcasings2@14": "jar-faces",
+        "gregtech:gt.blockcasings4@3": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings4@13": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings8": "jar-faces",
+        "gregtech:gt.blockframes@473": "runtime-block-faces",
+        "gregtech:gt.blockmachines@90": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@91": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@92": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@93": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@94": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@95": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@96": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@97": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@98": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@99": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@51": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@50": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@52": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@53": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@54": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@55": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@56": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@57": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@58": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@59": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12097": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12098": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12099": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12100": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12102": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@710": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@711": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@712": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@713": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@714": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@715": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@716": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@717": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@718": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@719": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12799": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@36": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@31": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@32": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@33": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@34": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15209": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15219": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15229": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@35": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15210": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15220": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15201": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15211": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15221": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@37": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15202": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15212": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15222": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@38": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15203": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15213": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15223": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16030": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@39": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15204": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15214": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15224": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16031": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11290": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15205": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15215": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15225": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16032": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11291": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15206": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15216": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15226": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16033": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11292": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15207": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15217": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15227": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16034": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11293": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15208": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15218": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15228": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16035": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15239": "runtime-machine-faces"
+      },
+      "variants": [
+        {
+          "selection": {},
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings4@2"
+            ],
+            "1": [
+              "gregtech:gt.blockcasings2@14"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings4@3"
+            ],
+            "3": [
+              "gregtech:gt.blockcasings4@13"
+            ],
+            "4": [
+              "gregtech:gt.blockcasings8"
+            ],
+            "5": [
+              "gregtech:gt.blockframes@473"
+            ],
+            "6": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "7": [
+              "gregtech:gt.blockmachines@91",
+              "gregtech:gt.blockmachines@92",
+              "gregtech:gt.blockmachines@93",
+              "gregtech:gt.blockmachines@94",
+              "gregtech:gt.blockmachines@95",
+              "gregtech:gt.blockmachines@96",
+              "gregtech:gt.blockmachines@97",
+              "gregtech:gt.blockmachines@98",
+              "gregtech:gt.blockmachines@99"
+            ],
+            "8": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "9": [
+              "gregtech:gt.blockmachines@36",
+              "gregtech:gt.blockmachines@30",
+              "gregtech:gt.blockmachines@31",
+              "gregtech:gt.blockmachines@32",
+              "gregtech:gt.blockmachines@33",
+              "gregtech:gt.blockmachines@34",
+              "gregtech:gt.blockmachines@15209",
+              "gregtech:gt.blockmachines@15219",
+              "gregtech:gt.blockmachines@15229",
+              "gregtech:gt.blockmachines@35",
+              "gregtech:gt.blockmachines@15200",
+              "gregtech:gt.blockmachines@15210",
+              "gregtech:gt.blockmachines@15220",
+              "gregtech:gt.blockmachines@15201",
+              "gregtech:gt.blockmachines@15211",
+              "gregtech:gt.blockmachines@15221",
+              "gregtech:gt.blockmachines@37",
+              "gregtech:gt.blockmachines@15202",
+              "gregtech:gt.blockmachines@15212",
+              "gregtech:gt.blockmachines@15222",
+              "gregtech:gt.blockmachines@38",
+              "gregtech:gt.blockmachines@15203",
+              "gregtech:gt.blockmachines@15213",
+              "gregtech:gt.blockmachines@15223",
+              "gregtech:gt.blockmachines@16030",
+              "gregtech:gt.blockmachines@39",
+              "gregtech:gt.blockmachines@15204",
+              "gregtech:gt.blockmachines@15214",
+              "gregtech:gt.blockmachines@15224",
+              "gregtech:gt.blockmachines@16031",
+              "gregtech:gt.blockmachines@11290",
+              "gregtech:gt.blockmachines@15205",
+              "gregtech:gt.blockmachines@15215",
+              "gregtech:gt.blockmachines@15225",
+              "gregtech:gt.blockmachines@16032",
+              "gregtech:gt.blockmachines@11291",
+              "gregtech:gt.blockmachines@15206",
+              "gregtech:gt.blockmachines@15216",
+              "gregtech:gt.blockmachines@15226",
+              "gregtech:gt.blockmachines@16033",
+              "gregtech:gt.blockmachines@11292",
+              "gregtech:gt.blockmachines@15207",
+              "gregtech:gt.blockmachines@15217",
+              "gregtech:gt.blockmachines@15227",
+              "gregtech:gt.blockmachines@16034",
+              "gregtech:gt.blockmachines@11293",
+              "gregtech:gt.blockmachines@15208",
+              "gregtech:gt.blockmachines@15218",
+              "gregtech:gt.blockmachines@15228",
+              "gregtech:gt.blockmachines@16035",
+              "gregtech:gt.blockmachines@15239"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@15535",
+            "gregtech:gt.blockcasings4@3",
+            "gregtech:gt.blockcasings4@13"
+          ],
+          "locations": [
+            {
+              "roles": [
+                5
+              ],
+              "xyz": "0,-2,1;2,-2,1;0,-2,3;2,-2,3;0,-2,5;2,-2,5;0,-2,7;2,-2,7;0,-2,9;2,-2,9;0,-2,11;2,-2,11;-1,-1,1;3,-1,1;-1,-1,3;3,-1,3;-1,-1,5;3,-1,5;-1,-1,7;3,-1,7;-1,-1,9;3,-1,9;-1,-1,11;3,-1,11;-1,1,1;3,1,1;-1,1,3;3,1,3;-1,1,5;3,1,5;-1,1,7;3,1,7;-1,1,9;3,1,9;-1,1,11;3,1,11;-2,2,1;0,2,1;2,2,1;4,2,1;-2,2,3;0,2,3;2,2,3;4,2,3;-2,2,5;0,2,5;2,2,5;4,2,5;-2,2,7;0,2,7;2,2,7;4,2,7;-2,2,9;0,2,9;2,2,9;4,2,9;-2,2,11;0,2,11;2,2,11;4,2,11;-2,3,1;4,3,1;-2,3,3;4,3,3;-2,3,5;4,3,5;-2,3,7;4,3,7;-2,3,9;4,3,9;-2,3,11;4,3,11"
+            },
+            {
+              "roles": [
+                4
+              ],
+              "xyz": "1,-2,1;0,-2,2;1,-2,2;2,-2,2;1,-2,3;0,-2,4;1,-2,4;2,-2,4;1,-2,5;0,-2,6;1,-2,6;2,-2,6;1,-2,7;0,-2,8;1,-2,8;2,-2,8;1,-2,9;0,-2,10;1,-2,10;2,-2,10;1,-2,11;-1,0,1;3,0,1;-1,0,3;3,0,3;-1,0,5;3,0,5;-1,0,7;3,0,7;-1,0,9;3,0,9;-1,0,11;3,0,11;1,2,1;1,2,3;1,2,5;1,2,7;1,2,9;1,2,11"
+            },
+            {
+              "roles": [
+                0,
+                6,
+                7,
+                8
+              ],
+              "xyz": "0,-1,0;1,-1,0;2,-1,0;0,-1,1;1,-1,1;2,-1,1;1,-1,2;0,-1,3;1,-1,3;2,-1,3;1,-1,4;0,-1,5;1,-1,5;2,-1,5;1,-1,6;0,-1,7;1,-1,7;2,-1,7;1,-1,8;0,-1,9;1,-1,9;2,-1,9;1,-1,10;0,-1,11;1,-1,11;2,-1,11;0,-1,12;1,-1,12;2,-1,12;0,0,0;2,0,0;0,0,1;2,0,1;0,0,2;2,0,2;0,0,3;2,0,3;0,0,4;2,0,4;0,0,5;2,0,5;0,0,6;2,0,6;0,0,7;2,0,7;0,0,8;2,0,8;0,0,9;2,0,9;0,0,10;2,0,10;0,0,11;2,0,11;0,0,12;2,0,12;0,1,0;1,1,0;2,1,0;0,1,1;1,1,1;2,1,1;0,1,2;1,1,2;2,1,2;0,1,3;1,1,3;2,1,3;0,1,4;1,1,4;2,1,4;0,1,5;1,1,5;2,1,5;0,1,6;1,1,6;2,1,6;0,1,7;1,1,7;2,1,7;0,1,8;1,1,8;2,1,8;0,1,9;1,1,9;2,1,9;0,1,10;1,1,10;2,1,10;0,1,11;1,1,11;2,1,11;0,1,12;1,1,12;2,1,12;-1,3,1;3,3,1;-1,3,3;3,3,3;-1,3,5;3,3,5;-1,3,7;3,3,7;-1,3,9;3,3,9;-1,3,11;3,3,11;-2,4,1;4,4,1;-2,4,3;4,4,3;-2,4,5;4,4,5;-2,4,7;4,4,7;-2,4,9;4,4,9;-2,4,11;4,4,11"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "0,-1,2;2,-1,2;0,-1,4;2,-1,4;0,-1,6;2,-1,6;0,-1,8;2,-1,8;0,-1,10;2,-1,10"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            },
+            {
+              "roles": [
+                9
+              ],
+              "xyz": "1,0,12"
+            },
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "-1,2,1;3,2,1;-1,2,3;3,2,3;-1,2,5;3,2,5;-1,2,7;3,2,7;-1,2,9;3,2,9;-1,2,11;3,2,11"
+            },
+            {
+              "roles": [
+                3
+              ],
+              "xyz": "-1,2,2;3,2,2;-1,2,4;3,2,4;-1,2,6;3,2,6;-1,2,8;3,2,8;-1,2,10;3,2,10;-1,3,2;3,3,2;-1,3,4;3,3,4;-1,3,6;3,3,6;-1,3,8;3,3,8;-1,3,10;3,3,10"
+            }
+          ]
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31026": {
+      "name": "大型半流质发电机",
+      "mode": "spatial",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTELargeSemifluidGenerator.java",
+      "sourceShapeNames": [
+        "STRUCTURE_PIECE_MAIN"
+      ],
+      "sourceTierDeclarations": [],
+      "textureStatus": {
+        "gregtech:gt.blockmachines@31026": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings4@2": "jar-faces",
+        "gregtech:gt.blockcasings2@3": "jar-faces",
+        "gregtech:gt.blockcasings4@13": "not-in-texture-inventory",
+        "gregtech:gt.blockmachines@90": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@91": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@92": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@93": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@94": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@95": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@96": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@97": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@98": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@99": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@51": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@50": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@52": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@53": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@54": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@55": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@56": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@57": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@58": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@59": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12097": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12098": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12099": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12100": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12102": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@710": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@711": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@712": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@713": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@714": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@715": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@716": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@717": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@718": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@719": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12799": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@34": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@31": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@32": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@33": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15209": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15219": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15229": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@35": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15210": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15220": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@36": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15201": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15211": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15221": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@37": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15202": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15212": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15222": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@38": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15203": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15213": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15223": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16030": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@39": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15204": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15214": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15224": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16031": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11290": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15205": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15215": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15225": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16032": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11291": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15206": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15216": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15226": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16033": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11292": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15207": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15217": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15227": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16034": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11293": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15208": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15218": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15228": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16035": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15239": "runtime-machine-faces"
+      },
+      "variants": [
+        {
+          "selection": {},
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings4@2"
+            ],
+            "1": [
+              "gregtech:gt.blockcasings2@3"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings4@13"
+            ],
+            "3": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "4": [
+              "gregtech:gt.blockmachines@91",
+              "gregtech:gt.blockmachines@92",
+              "gregtech:gt.blockmachines@93",
+              "gregtech:gt.blockmachines@94",
+              "gregtech:gt.blockmachines@95",
+              "gregtech:gt.blockmachines@96",
+              "gregtech:gt.blockmachines@97",
+              "gregtech:gt.blockmachines@98",
+              "gregtech:gt.blockmachines@99"
+            ],
+            "5": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "6": [
+              "gregtech:gt.blockmachines@34",
+              "gregtech:gt.blockmachines@30",
+              "gregtech:gt.blockmachines@31",
+              "gregtech:gt.blockmachines@32",
+              "gregtech:gt.blockmachines@33",
+              "gregtech:gt.blockmachines@15209",
+              "gregtech:gt.blockmachines@15219",
+              "gregtech:gt.blockmachines@15229",
+              "gregtech:gt.blockmachines@35",
+              "gregtech:gt.blockmachines@15200",
+              "gregtech:gt.blockmachines@15210",
+              "gregtech:gt.blockmachines@15220",
+              "gregtech:gt.blockmachines@36",
+              "gregtech:gt.blockmachines@15201",
+              "gregtech:gt.blockmachines@15211",
+              "gregtech:gt.blockmachines@15221",
+              "gregtech:gt.blockmachines@37",
+              "gregtech:gt.blockmachines@15202",
+              "gregtech:gt.blockmachines@15212",
+              "gregtech:gt.blockmachines@15222",
+              "gregtech:gt.blockmachines@38",
+              "gregtech:gt.blockmachines@15203",
+              "gregtech:gt.blockmachines@15213",
+              "gregtech:gt.blockmachines@15223",
+              "gregtech:gt.blockmachines@16030",
+              "gregtech:gt.blockmachines@39",
+              "gregtech:gt.blockmachines@15204",
+              "gregtech:gt.blockmachines@15214",
+              "gregtech:gt.blockmachines@15224",
+              "gregtech:gt.blockmachines@16031",
+              "gregtech:gt.blockmachines@11290",
+              "gregtech:gt.blockmachines@15205",
+              "gregtech:gt.blockmachines@15215",
+              "gregtech:gt.blockmachines@15225",
+              "gregtech:gt.blockmachines@16032",
+              "gregtech:gt.blockmachines@11291",
+              "gregtech:gt.blockmachines@15206",
+              "gregtech:gt.blockmachines@15216",
+              "gregtech:gt.blockmachines@15226",
+              "gregtech:gt.blockmachines@16033",
+              "gregtech:gt.blockmachines@11292",
+              "gregtech:gt.blockmachines@15207",
+              "gregtech:gt.blockmachines@15217",
+              "gregtech:gt.blockmachines@15227",
+              "gregtech:gt.blockmachines@16034",
+              "gregtech:gt.blockmachines@11293",
+              "gregtech:gt.blockmachines@15208",
+              "gregtech:gt.blockmachines@15218",
+              "gregtech:gt.blockmachines@15228",
+              "gregtech:gt.blockmachines@16035",
+              "gregtech:gt.blockmachines@15239"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@31026",
+            "gregtech:gt.blockcasings4@13"
+          ],
+          "locations": [
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "0,-1,0;1,-1,0;2,-1,0;0,0,0;2,0,0;0,1,0;1,1,0;2,1,0"
+            },
+            {
+              "roles": [
+                0,
+                3,
+                4,
+                5
+              ],
+              "xyz": "0,-1,1;1,-1,1;2,-1,1;0,-1,2;1,-1,2;2,-1,2;0,-1,3;1,-1,3;2,-1,3;0,0,1;2,0,1;0,0,2;2,0,2;0,0,3;2,0,3;0,1,1;1,1,1;2,1,1;0,1,2;1,1,2;2,1,2;0,1,3;1,1,3;2,1,3"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            },
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "1,0,1;1,0,2"
+            },
+            {
+              "roles": [
+                6
+              ],
+              "xyz": "1,0,3"
+            }
+          ]
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31088": {
+      "name": "大型中和引擎",
+      "mode": "spatial",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeNeutralizationEngine.java",
+      "sourceShapeNames": [
+        "STRUCTURE_PIECE_MAIN"
+      ],
+      "sourceTierDeclarations": [
+        {
+          "kind": "casingTier",
+          "source": "getStructureCasingTier: meta 5–7"
+        }
+      ],
+      "textureStatus": {
+        "gregtech:gt.blockmachines@31088": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings12@5": "not-in-texture-inventory",
+        "gregtech:gt.blockframes@473": "runtime-block-faces",
+        "gregtech:gt.blockcasings8@1": "jar-faces",
+        "gregtech:gt.blockmachines@34": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@31": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@32": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@33": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15209": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15219": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15229": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@35": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15210": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15220": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@36": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15201": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15211": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15221": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@37": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15202": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15212": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15222": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@38": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15203": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15213": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15223": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16030": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@39": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15204": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15214": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15224": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16031": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11290": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15205": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15215": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15225": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16032": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11291": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15206": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15216": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15226": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16033": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11292": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15207": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15217": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15227": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16034": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@11293": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15208": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15218": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15228": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@16035": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@15239": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@90": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@51": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@50": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@52": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@53": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@54": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@55": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@56": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@57": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@58": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@59": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12097": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12098": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12099": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12100": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12102": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@200": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@710": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@711": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@712": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@713": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@714": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@715": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@716": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@717": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@718": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@719": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@12799": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@71": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@70": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@72": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@73": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@74": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@75": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@76": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@77": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@78": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@79": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30022": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30023": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30024": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30025": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30026": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30027": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30028": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30029": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@30030": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@2751": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@2752": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@2753": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@2754": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@2755": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@2756": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@2757": "runtime-machine-faces",
+        "gregtech:gt.blockmachines@3019": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings12@6": "not-in-texture-inventory",
+        "gregtech:gt.blockcasings12@7": "not-in-texture-inventory"
+      },
+      "variants": [
+        {
+          "selection": {
+            "structureTier": 1
+          },
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings12@5"
+            ],
+            "1": [
+              "gregtech:gt.blockframes@473"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings8@1"
+            ],
+            "3": [
+              "gregtech:gt.blockmachines@34",
+              "gregtech:gt.blockmachines@30",
+              "gregtech:gt.blockmachines@31",
+              "gregtech:gt.blockmachines@32",
+              "gregtech:gt.blockmachines@33",
+              "gregtech:gt.blockmachines@15209",
+              "gregtech:gt.blockmachines@15219",
+              "gregtech:gt.blockmachines@15229",
+              "gregtech:gt.blockmachines@35",
+              "gregtech:gt.blockmachines@15200",
+              "gregtech:gt.blockmachines@15210",
+              "gregtech:gt.blockmachines@15220",
+              "gregtech:gt.blockmachines@36",
+              "gregtech:gt.blockmachines@15201",
+              "gregtech:gt.blockmachines@15211",
+              "gregtech:gt.blockmachines@15221",
+              "gregtech:gt.blockmachines@37",
+              "gregtech:gt.blockmachines@15202",
+              "gregtech:gt.blockmachines@15212",
+              "gregtech:gt.blockmachines@15222",
+              "gregtech:gt.blockmachines@38",
+              "gregtech:gt.blockmachines@15203",
+              "gregtech:gt.blockmachines@15213",
+              "gregtech:gt.blockmachines@15223",
+              "gregtech:gt.blockmachines@16030",
+              "gregtech:gt.blockmachines@39",
+              "gregtech:gt.blockmachines@15204",
+              "gregtech:gt.blockmachines@15214",
+              "gregtech:gt.blockmachines@15224",
+              "gregtech:gt.blockmachines@16031",
+              "gregtech:gt.blockmachines@11290",
+              "gregtech:gt.blockmachines@15205",
+              "gregtech:gt.blockmachines@15215",
+              "gregtech:gt.blockmachines@15225",
+              "gregtech:gt.blockmachines@16032",
+              "gregtech:gt.blockmachines@11291",
+              "gregtech:gt.blockmachines@15206",
+              "gregtech:gt.blockmachines@15216",
+              "gregtech:gt.blockmachines@15226",
+              "gregtech:gt.blockmachines@16033",
+              "gregtech:gt.blockmachines@11292",
+              "gregtech:gt.blockmachines@15207",
+              "gregtech:gt.blockmachines@15217",
+              "gregtech:gt.blockmachines@15227",
+              "gregtech:gt.blockmachines@16034",
+              "gregtech:gt.blockmachines@11293",
+              "gregtech:gt.blockmachines@15208",
+              "gregtech:gt.blockmachines@15218",
+              "gregtech:gt.blockmachines@15228",
+              "gregtech:gt.blockmachines@16035",
+              "gregtech:gt.blockmachines@15239"
+            ],
+            "4": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "5": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "6": [
+              "gregtech:gt.blockmachines@71",
+              "gregtech:gt.blockmachines@70",
+              "gregtech:gt.blockmachines@72",
+              "gregtech:gt.blockmachines@73",
+              "gregtech:gt.blockmachines@74",
+              "gregtech:gt.blockmachines@75",
+              "gregtech:gt.blockmachines@76",
+              "gregtech:gt.blockmachines@77",
+              "gregtech:gt.blockmachines@78",
+              "gregtech:gt.blockmachines@79",
+              "gregtech:gt.blockmachines@30022",
+              "gregtech:gt.blockmachines@30023",
+              "gregtech:gt.blockmachines@30024",
+              "gregtech:gt.blockmachines@30025",
+              "gregtech:gt.blockmachines@30026",
+              "gregtech:gt.blockmachines@30027",
+              "gregtech:gt.blockmachines@30028",
+              "gregtech:gt.blockmachines@30029",
+              "gregtech:gt.blockmachines@30030",
+              "gregtech:gt.blockmachines@2751",
+              "gregtech:gt.blockmachines@2752",
+              "gregtech:gt.blockmachines@2753",
+              "gregtech:gt.blockmachines@2754",
+              "gregtech:gt.blockmachines@2755",
+              "gregtech:gt.blockmachines@2756",
+              "gregtech:gt.blockmachines@2757"
+            ],
+            "7": [
+              "gregtech:gt.blockmachines@3019"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@31088",
+            "gregtech:gt.blockcasings12@5",
+            "gregtech:gt.blockmachines@3019"
+          ],
+          "locations": [
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "-3,-5,0;-1,-5,0;3,-5,0;5,-5,0;-2,-5,1;0,-5,1;2,-5,1;4,-5,1;-3,-5,2;-1,-5,2;3,-5,2;5,-5,2;-2,-4,0;4,-4,0;-1,-4,1;3,-4,1;-2,-4,2;4,-4,2;-2,-3,0;4,-3,0;-1,-3,1;3,-3,1;-2,-3,2;4,-3,2;-1,-2,0;3,-2,0;-1,-2,2;3,-2,2;0,-1,0;1,-1,0;2,-1,0;0,-1,2;1,-1,2;2,-1,2"
+            },
+            {
+              "roles": [
+                0,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "xyz": "-3,-5,1;-1,-5,1;3,-5,1;5,-5,1;-3,-4,0;5,-4,0;-2,-4,1;4,-4,1;-3,-4,2;5,-4,2;-3,-3,0;5,-3,0;-2,-3,1;4,-3,1;-3,-3,2;5,-3,2;-3,-2,0;-2,-2,0;4,-2,0;5,-2,0;-1,-2,1;3,-2,1;-3,-2,2;-2,-2,2;4,-2,2;5,-2,2;-2,-1,0;-1,-1,0;3,-1,0;4,-1,0;0,-1,1;1,-1,1;2,-1,1;-2,-1,2;-1,-1,2;3,-1,2;4,-1,2;-1,0,0;0,0,0;2,0,0;3,0,0;-1,0,2;0,0,2;1,0,2;2,0,2;3,0,2"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "-4,-4,1;6,-4,1;-4,-3,1;6,-3,1;-4,-2,1;6,-2,1;-3,-1,1;5,-1,1;-2,0,1;4,0,1;-1,1,1;0,1,1;1,1,1;2,1,1;3,1,1"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            }
+          ]
+        },
+        {
+          "selection": {
+            "structureTier": 2
+          },
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings12@6"
+            ],
+            "1": [
+              "gregtech:gt.blockframes@473"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings8@1"
+            ],
+            "3": [
+              "gregtech:gt.blockmachines@34",
+              "gregtech:gt.blockmachines@30",
+              "gregtech:gt.blockmachines@31",
+              "gregtech:gt.blockmachines@32",
+              "gregtech:gt.blockmachines@33",
+              "gregtech:gt.blockmachines@15209",
+              "gregtech:gt.blockmachines@15219",
+              "gregtech:gt.blockmachines@15229",
+              "gregtech:gt.blockmachines@35",
+              "gregtech:gt.blockmachines@15200",
+              "gregtech:gt.blockmachines@15210",
+              "gregtech:gt.blockmachines@15220",
+              "gregtech:gt.blockmachines@36",
+              "gregtech:gt.blockmachines@15201",
+              "gregtech:gt.blockmachines@15211",
+              "gregtech:gt.blockmachines@15221",
+              "gregtech:gt.blockmachines@37",
+              "gregtech:gt.blockmachines@15202",
+              "gregtech:gt.blockmachines@15212",
+              "gregtech:gt.blockmachines@15222",
+              "gregtech:gt.blockmachines@38",
+              "gregtech:gt.blockmachines@15203",
+              "gregtech:gt.blockmachines@15213",
+              "gregtech:gt.blockmachines@15223",
+              "gregtech:gt.blockmachines@16030",
+              "gregtech:gt.blockmachines@39",
+              "gregtech:gt.blockmachines@15204",
+              "gregtech:gt.blockmachines@15214",
+              "gregtech:gt.blockmachines@15224",
+              "gregtech:gt.blockmachines@16031",
+              "gregtech:gt.blockmachines@11290",
+              "gregtech:gt.blockmachines@15205",
+              "gregtech:gt.blockmachines@15215",
+              "gregtech:gt.blockmachines@15225",
+              "gregtech:gt.blockmachines@16032",
+              "gregtech:gt.blockmachines@11291",
+              "gregtech:gt.blockmachines@15206",
+              "gregtech:gt.blockmachines@15216",
+              "gregtech:gt.blockmachines@15226",
+              "gregtech:gt.blockmachines@16033",
+              "gregtech:gt.blockmachines@11292",
+              "gregtech:gt.blockmachines@15207",
+              "gregtech:gt.blockmachines@15217",
+              "gregtech:gt.blockmachines@15227",
+              "gregtech:gt.blockmachines@16034",
+              "gregtech:gt.blockmachines@11293",
+              "gregtech:gt.blockmachines@15208",
+              "gregtech:gt.blockmachines@15218",
+              "gregtech:gt.blockmachines@15228",
+              "gregtech:gt.blockmachines@16035",
+              "gregtech:gt.blockmachines@15239"
+            ],
+            "4": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "5": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "6": [
+              "gregtech:gt.blockmachines@71",
+              "gregtech:gt.blockmachines@70",
+              "gregtech:gt.blockmachines@72",
+              "gregtech:gt.blockmachines@73",
+              "gregtech:gt.blockmachines@74",
+              "gregtech:gt.blockmachines@75",
+              "gregtech:gt.blockmachines@76",
+              "gregtech:gt.blockmachines@77",
+              "gregtech:gt.blockmachines@78",
+              "gregtech:gt.blockmachines@79",
+              "gregtech:gt.blockmachines@30022",
+              "gregtech:gt.blockmachines@30023",
+              "gregtech:gt.blockmachines@30024",
+              "gregtech:gt.blockmachines@30025",
+              "gregtech:gt.blockmachines@30026",
+              "gregtech:gt.blockmachines@30027",
+              "gregtech:gt.blockmachines@30028",
+              "gregtech:gt.blockmachines@30029",
+              "gregtech:gt.blockmachines@30030",
+              "gregtech:gt.blockmachines@2751",
+              "gregtech:gt.blockmachines@2752",
+              "gregtech:gt.blockmachines@2753",
+              "gregtech:gt.blockmachines@2754",
+              "gregtech:gt.blockmachines@2755",
+              "gregtech:gt.blockmachines@2756",
+              "gregtech:gt.blockmachines@2757"
+            ],
+            "7": [
+              "gregtech:gt.blockmachines@3019"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@31088",
+            "gregtech:gt.blockcasings12@6",
+            "gregtech:gt.blockmachines@3019"
+          ],
+          "locations": [
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "-3,-5,0;-1,-5,0;3,-5,0;5,-5,0;-2,-5,1;0,-5,1;2,-5,1;4,-5,1;-3,-5,2;-1,-5,2;3,-5,2;5,-5,2;-2,-4,0;4,-4,0;-1,-4,1;3,-4,1;-2,-4,2;4,-4,2;-2,-3,0;4,-3,0;-1,-3,1;3,-3,1;-2,-3,2;4,-3,2;-1,-2,0;3,-2,0;-1,-2,2;3,-2,2;0,-1,0;1,-1,0;2,-1,0;0,-1,2;1,-1,2;2,-1,2"
+            },
+            {
+              "roles": [
+                0,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "xyz": "-3,-5,1;-1,-5,1;3,-5,1;5,-5,1;-3,-4,0;5,-4,0;-2,-4,1;4,-4,1;-3,-4,2;5,-4,2;-3,-3,0;5,-3,0;-2,-3,1;4,-3,1;-3,-3,2;5,-3,2;-3,-2,0;-2,-2,0;4,-2,0;5,-2,0;-1,-2,1;3,-2,1;-3,-2,2;-2,-2,2;4,-2,2;5,-2,2;-2,-1,0;-1,-1,0;3,-1,0;4,-1,0;0,-1,1;1,-1,1;2,-1,1;-2,-1,2;-1,-1,2;3,-1,2;4,-1,2;-1,0,0;0,0,0;2,0,0;3,0,0;-1,0,2;0,0,2;1,0,2;2,0,2;3,0,2"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "-4,-4,1;6,-4,1;-4,-3,1;6,-3,1;-4,-2,1;6,-2,1;-3,-1,1;5,-1,1;-2,0,1;4,0,1;-1,1,1;0,1,1;1,1,1;2,1,1;3,1,1"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
+            }
+          ]
+        },
+        {
+          "selection": {
+            "structureTier": 3
+          },
+          "materials": {
+            "0": [
+              "gregtech:gt.blockcasings12@7"
+            ],
+            "1": [
+              "gregtech:gt.blockframes@473"
+            ],
+            "2": [
+              "gregtech:gt.blockcasings8@1"
+            ],
+            "3": [
+              "gregtech:gt.blockmachines@34",
+              "gregtech:gt.blockmachines@30",
+              "gregtech:gt.blockmachines@31",
+              "gregtech:gt.blockmachines@32",
+              "gregtech:gt.blockmachines@33",
+              "gregtech:gt.blockmachines@15209",
+              "gregtech:gt.blockmachines@15219",
+              "gregtech:gt.blockmachines@15229",
+              "gregtech:gt.blockmachines@35",
+              "gregtech:gt.blockmachines@15200",
+              "gregtech:gt.blockmachines@15210",
+              "gregtech:gt.blockmachines@15220",
+              "gregtech:gt.blockmachines@36",
+              "gregtech:gt.blockmachines@15201",
+              "gregtech:gt.blockmachines@15211",
+              "gregtech:gt.blockmachines@15221",
+              "gregtech:gt.blockmachines@37",
+              "gregtech:gt.blockmachines@15202",
+              "gregtech:gt.blockmachines@15212",
+              "gregtech:gt.blockmachines@15222",
+              "gregtech:gt.blockmachines@38",
+              "gregtech:gt.blockmachines@15203",
+              "gregtech:gt.blockmachines@15213",
+              "gregtech:gt.blockmachines@15223",
+              "gregtech:gt.blockmachines@16030",
+              "gregtech:gt.blockmachines@39",
+              "gregtech:gt.blockmachines@15204",
+              "gregtech:gt.blockmachines@15214",
+              "gregtech:gt.blockmachines@15224",
+              "gregtech:gt.blockmachines@16031",
+              "gregtech:gt.blockmachines@11290",
+              "gregtech:gt.blockmachines@15205",
+              "gregtech:gt.blockmachines@15215",
+              "gregtech:gt.blockmachines@15225",
+              "gregtech:gt.blockmachines@16032",
+              "gregtech:gt.blockmachines@11291",
+              "gregtech:gt.blockmachines@15206",
+              "gregtech:gt.blockmachines@15216",
+              "gregtech:gt.blockmachines@15226",
+              "gregtech:gt.blockmachines@16033",
+              "gregtech:gt.blockmachines@11292",
+              "gregtech:gt.blockmachines@15207",
+              "gregtech:gt.blockmachines@15217",
+              "gregtech:gt.blockmachines@15227",
+              "gregtech:gt.blockmachines@16034",
+              "gregtech:gt.blockmachines@11293",
+              "gregtech:gt.blockmachines@15208",
+              "gregtech:gt.blockmachines@15218",
+              "gregtech:gt.blockmachines@15228",
+              "gregtech:gt.blockmachines@16035",
+              "gregtech:gt.blockmachines@15239"
+            ],
+            "4": [
+              "gregtech:gt.blockmachines@90"
+            ],
+            "5": [
+              "gregtech:gt.blockmachines@51",
+              "gregtech:gt.blockmachines@50",
+              "gregtech:gt.blockmachines@52",
+              "gregtech:gt.blockmachines@53",
+              "gregtech:gt.blockmachines@54",
+              "gregtech:gt.blockmachines@55",
+              "gregtech:gt.blockmachines@56",
+              "gregtech:gt.blockmachines@57",
+              "gregtech:gt.blockmachines@58",
+              "gregtech:gt.blockmachines@59",
+              "gregtech:gt.blockmachines@12097",
+              "gregtech:gt.blockmachines@12098",
+              "gregtech:gt.blockmachines@12099",
+              "gregtech:gt.blockmachines@12100",
+              "gregtech:gt.blockmachines@12102",
+              "gregtech:gt.blockmachines@200",
+              "gregtech:gt.blockmachines@710",
+              "gregtech:gt.blockmachines@711",
+              "gregtech:gt.blockmachines@712",
+              "gregtech:gt.blockmachines@713",
+              "gregtech:gt.blockmachines@714",
+              "gregtech:gt.blockmachines@715",
+              "gregtech:gt.blockmachines@716",
+              "gregtech:gt.blockmachines@717",
+              "gregtech:gt.blockmachines@718",
+              "gregtech:gt.blockmachines@719",
+              "gregtech:gt.blockmachines@12799"
+            ],
+            "6": [
+              "gregtech:gt.blockmachines@71",
+              "gregtech:gt.blockmachines@70",
+              "gregtech:gt.blockmachines@72",
+              "gregtech:gt.blockmachines@73",
+              "gregtech:gt.blockmachines@74",
+              "gregtech:gt.blockmachines@75",
+              "gregtech:gt.blockmachines@76",
+              "gregtech:gt.blockmachines@77",
+              "gregtech:gt.blockmachines@78",
+              "gregtech:gt.blockmachines@79",
+              "gregtech:gt.blockmachines@30022",
+              "gregtech:gt.blockmachines@30023",
+              "gregtech:gt.blockmachines@30024",
+              "gregtech:gt.blockmachines@30025",
+              "gregtech:gt.blockmachines@30026",
+              "gregtech:gt.blockmachines@30027",
+              "gregtech:gt.blockmachines@30028",
+              "gregtech:gt.blockmachines@30029",
+              "gregtech:gt.blockmachines@30030",
+              "gregtech:gt.blockmachines@2751",
+              "gregtech:gt.blockmachines@2752",
+              "gregtech:gt.blockmachines@2753",
+              "gregtech:gt.blockmachines@2754",
+              "gregtech:gt.blockmachines@2755",
+              "gregtech:gt.blockmachines@2756",
+              "gregtech:gt.blockmachines@2757"
+            ],
+            "7": [
+              "gregtech:gt.blockmachines@3019"
+            ]
+          },
+          "missing": [
+            "gregtech:gt.blockmachines@31088",
+            "gregtech:gt.blockcasings12@7",
+            "gregtech:gt.blockmachines@3019"
+          ],
+          "locations": [
+            {
+              "roles": [
+                1
+              ],
+              "xyz": "-3,-5,0;-1,-5,0;3,-5,0;5,-5,0;-2,-5,1;0,-5,1;2,-5,1;4,-5,1;-3,-5,2;-1,-5,2;3,-5,2;5,-5,2;-2,-4,0;4,-4,0;-1,-4,1;3,-4,1;-2,-4,2;4,-4,2;-2,-3,0;4,-3,0;-1,-3,1;3,-3,1;-2,-3,2;4,-3,2;-1,-2,0;3,-2,0;-1,-2,2;3,-2,2;0,-1,0;1,-1,0;2,-1,0;0,-1,2;1,-1,2;2,-1,2"
+            },
+            {
+              "roles": [
+                0,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "xyz": "-3,-5,1;-1,-5,1;3,-5,1;5,-5,1;-3,-4,0;5,-4,0;-2,-4,1;4,-4,1;-3,-4,2;5,-4,2;-3,-3,0;5,-3,0;-2,-3,1;4,-3,1;-3,-3,2;5,-3,2;-3,-2,0;-2,-2,0;4,-2,0;5,-2,0;-1,-2,1;3,-2,1;-3,-2,2;-2,-2,2;4,-2,2;5,-2,2;-2,-1,0;-1,-1,0;3,-1,0;4,-1,0;0,-1,1;1,-1,1;2,-1,1;-2,-1,2;-1,-1,2;3,-1,2;4,-1,2;-1,0,0;0,0,0;2,0,0;3,0,0;-1,0,2;0,0,2;1,0,2;2,0,2;3,0,2"
+            },
+            {
+              "roles": [
+                2
+              ],
+              "xyz": "-4,-4,1;6,-4,1;-4,-3,1;6,-3,1;-4,-2,1;6,-2,1;-3,-1,1;5,-1,1;-2,0,1;4,0,1;-1,1,1;0,1,1;1,1,1;2,1,1;3,1,1"
+            },
+            {
+              "roles": [
+                -1
+              ],
+              "xyz": "1,0,0"
             }
           ]
         }

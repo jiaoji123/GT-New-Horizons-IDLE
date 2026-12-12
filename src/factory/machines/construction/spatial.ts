@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureControl?:"height"|"layers"|"rings"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -76,9 +76,15 @@ export function spatialStructureValueLabel(id: string | undefined, value: number
   if (def?.structureControl === "rings") return `${value} 环`;
   return def?.defaultStructureTier ? `${value} 段` : `T${value}`;
 }
-function sourceVariantId(id: string | undefined, state?: SpatialBuild) {
+function sourceVariantId(id: string | undefined, state?: Pick<SpatialBuild, "structureTier">) {
   const tier = state?.structureTier;
   return tier !== undefined && tier !== defaultSpatialStructureTier(id) ? `${id}#${tier}` : id ?? "";
+}
+export function spatialTierChoices(id: string | undefined, state?: Pick<SpatialBuild, "steamTier" | "structureTier">) {
+  return {
+    ...(hasSteamStructureTier(id) ? steamStructureChoices(id, state?.steamTier ?? 1) : {}),
+    ...sourceDefinitions[sourceVariantId(id, state)]?.tierMaterials,
+  };
 }
 export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM || id === DISTILLATION_TOWER || id === NANO_FORGE || !!sourceDefinitions[id??""];
 export type StructureCell = { x: number; y: number; z: number; key: string; part: number; zone?: "top" | "bottom" | "tower-base" | "tower-output" | "nano-port" | "nano-t4-port" | `source:${string}` };
@@ -427,7 +433,7 @@ export function validSpatialBuild(state: unknown, id?: string) {
   const layout = structureCells(id, state as SpatialBuild);
   const parts = constructionParts(id) ?? [];
   if (!validSpatialLayout(id,layout) || spatialEnergyError(id, state as SpatialBuild, layout)) return false;
-  const tierItems:Record<string,string>=hasSteamStructureTier(id)?steamStructureChoices(id,steamTier??1):{};
+  const tierItems:Record<string,string>=spatialTierChoices(id, { steamTier, structureTier });
   const installed = new Map<number, string>();
   const positions = new Map(layout.map(({ key, part }) => [key, part]));
   return Object.entries(cells).every(([key, item]) => {
@@ -552,7 +558,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
   if (!neighbors.length) return { shared, blocked, cavityConflict, hatchCandidates };
   const layout = ruleCells(node.data.machineItemId, state);
   const parts = constructionParts(node.data.machineItemId) ?? [];
-  const tierItems:Record<string,string>=hasSteamStructureTier(node.data.machineItemId)?steamStructureChoices(node.data.machineItemId,state.steamTier??1):{};
+  const tierItems:Record<string,string>=spatialTierChoices(node.data.machineItemId, state);
   const installedCoil = node.data.machineItemId === EBF_ITEM ? layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean) : undefined;
   const occupied = new Map<string, Array<{ cell: StructureCell; item?: string; owner: string; lava: boolean; acceptsLava: boolean; shareable: boolean }>>();
   for (const peer of neighbors) {
@@ -781,7 +787,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
   if (!allowsSpatialOrientation(itemId, spatialPose(state).turns)) return "请先调整为允许的控制器朝向";
   const layout = structureCells(itemId, state);
   const parts = constructionParts(itemId)!;
-  const tierItems:Record<string,string>=hasSteamStructureTier(itemId)?steamStructureChoices(itemId,state.steamTier??1):{};
+  const tierItems:Record<string,string>=spatialTierChoices(itemId, state);
   const requestedCoil = action.kind === "fill" ? action.choices?.[parts[1]?.id] :
     action.kind === "place" && layout.some((cell) => cell.key === action.key && cell.part === 1) ? action.itemId : undefined;
   const overlap = spatialOverlap(node, state, all, requestedCoil);

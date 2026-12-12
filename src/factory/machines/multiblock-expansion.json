@@ -1632,6 +1632,20 @@
         "id": "gregtech:gt.blockmachines@15415",
         "label": "太阳聚变异化器"
       }
+    ],
+    "neutralizationCasing": [
+      {
+        "id": "gregtech:gt.blockcasings12@5",
+        "label": "强化惰性机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings12@6",
+        "label": "精密静态机械方块"
+      },
+      {
+        "id": "gregtech:gt.blockcasings12@7",
+        "label": "究极静态机械方块"
+      }
     ]
   },
   "machines": {
@@ -10253,6 +10267,292 @@
           "label": "输出仓",
           "count": 1,
           "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15533": {
+      "name": "大型内燃引擎",
+      "source": "MTELargeCombustionEngine",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeCombustionEngine.java",
+      "baseline": "按当前 GTNH 模板搭建。动力仓固定在专用位置，维护、消声与流体输入按所在区域分别判定。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "稳定钛机械方块",
+          "count": 15
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@4",
+          "label": "钛齿轮箱",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@13",
+          "label": "引擎进气机械方块",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockcasings8",
+          "label": "化学惰性机械方块",
+          "count": 19
+        },
+        {
+          "id": "gregtech:gt.blockframes@473",
+          "label": "聚四氟乙烯框架",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@34",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "dynamoWithMultiAmp"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15534": {
+      "name": "极限内燃引擎",
+      "source": "MTEExtremeCombustionEngine",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEExtremeCombustionEngine.java",
+      "baseline": "按当前 GTNH 模板搭建。动力仓固定在专用位置，维护、消声与流体输入按所在区域分别判定。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4",
+          "label": "耐久钨钢机械方块",
+          "count": 31
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@12",
+          "label": "钨钢涡轮外壳",
+          "count": 7
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@3",
+          "label": "钢齿轮箱",
+          "count": 6
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@15",
+          "label": "钨钢火箱",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings8",
+          "label": "化学惰性机械方块",
+          "count": 30
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@1",
+          "label": "聚四氟乙烯管道机械方块",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@4",
+          "label": "极限引擎进气机械方块",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockframes@473",
+          "label": "聚四氟乙烯框架",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@35",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "dynamoWithMultiAmp"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15535": {
+      "name": "通用化学燃料引擎",
+      "source": "MTEUniversalChemicalFuelEngine",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEUniversalChemicalFuelEngine.java",
+      "baseline": "按当前 GTNH 模板搭建。动力仓固定在专用位置，维护、消声与流体输入按所在区域分别判定。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "稳定钛机械方块",
+          "count": 115
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@14",
+          "label": "钛管道机械方块",
+          "count": 12
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@3",
+          "label": "钛火箱",
+          "count": 10
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@13",
+          "label": "引擎进气机械方块",
+          "count": 20
+        },
+        {
+          "id": "gregtech:gt.blockcasings8",
+          "label": "化学惰性机械方块",
+          "count": 39
+        },
+        {
+          "id": "gregtech:gt.blockframes@473",
+          "label": "聚四氟乙烯框架",
+          "count": 72
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@36",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "dynamoWithMultiAmp"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31026": {
+      "name": "大型半流质发电机",
+      "source": "MTELargeSemifluidGenerator",
+      "sourcePath": "gtPlusPlus/xmod/gregtech/common/tileentities/machines/multi/production/MTELargeSemifluidGenerator.java",
+      "baseline": "按当前 GTNH 模板搭建。动力仓固定在专用位置，维护、消声与流体输入按所在区域分别判定。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@2",
+          "label": "稳定钛机械方块",
+          "count": 21
+        },
+        {
+          "id": "gregtech:gt.blockcasings2@3",
+          "label": "钢齿轮箱",
+          "count": 2
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@13",
+          "label": "引擎进气机械方块",
+          "count": 8
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@91",
+          "label": "消声仓",
+          "count": 1,
+          "variants": "muffler"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@34",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "dynamoWithMultiAmp"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@31088": {
+      "name": "大型中和引擎",
+      "source": "MTELargeNeutralizationEngine",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTELargeNeutralizationEngine.java",
+      "baseline": "11×7×3，最低 30 个同等级机械外壳。动力仓、维护仓、流体输入仓为必需；总线、有毒残留物传感器为可选。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@5",
+          "label": "强化惰性机械方块",
+          "count": 43,
+          "variants": "neutralizationCasing"
+        },
+        {
+          "id": "gregtech:gt.blockframes@473",
+          "label": "聚四氟乙烯框架",
+          "count": 34
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@1",
+          "label": "聚四氟乙烯管道机械方块",
+          "count": 15
+        },
+        {
+          "id": "gregtech:gt.blockmachines@34",
+          "label": "动力仓",
+          "count": 1,
+          "variants": "dynamoWithLaser"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@3019",
+          "label": "有毒残留物传感器仓",
+          "count": 0
         }
       ]
     }

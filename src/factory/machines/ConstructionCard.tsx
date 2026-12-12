@@ -11,9 +11,9 @@ import { CardTitle } from "../board/CardTitle";
 import { getInventory, setInventory, useInventorySlots } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
-import { applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
+import { applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, spatialTierChoices, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
 import {
-  quantityParts, adjustableQuantity, quantityChange, type ConstructionQuantities, hasSteamStructureTier, steamStructureChoices, steamStructureTier, steamTierPart,
+  quantityParts, adjustableQuantity, quantityChange, type ConstructionQuantities, hasSteamStructureTier, steamStructureTier,
   constructionStock,
   resolveConstructionPart,
   submittedPartCount,
@@ -37,7 +37,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const railcraft = !!railcraftFirebox(data.machineItemId);
   const locked = data.pendingConstruction !== true;
   const steamTier=data.spatialBuild?.steamTier??steamStructureTier(data.machineItemId,data.pendingConstruction,data.installedStructure)??(choices.structureTier==="2"?2:1);
-  const tierChoices:Record<string,string>=hasSteamStructureTier(data.machineItemId)?steamStructureChoices(data.machineItemId,steamTier):{};
+  const tierChoices:Record<string,string>=spatialTierChoices(data.machineItemId, { steamTier, structureTier: data.spatialBuild?.structureTier });
   const structure = railcraft ? railcraftLayout(locked ? data.nonRecipe?.settings : choices) : undefined;
   const smeltery = smelteryKind(data.machineItemId) === "furnace"
     ? data.smeltery?.layout ?? smelteryLayout(choices) : undefined;
@@ -211,7 +211,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
                 <ConstructionPartRow
                   key={key}
                   {...part}
-                  locked={part.locked || busy || conflict || steamTierPart(data.machineItemId,key)}
+                  locked={part.locked || busy || conflict || Object.hasOwn(tierChoices, key)}
                   owned={constructionStock({slots},part.id)}
                   remaining={remaining}
                   total={plan || quantities ? part.count : undefined}
