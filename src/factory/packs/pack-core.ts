@@ -1,3 +1,4 @@
+import { validWireFilter } from "../wires/wire-filter";
 import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
 import { machineInputCapacity } from "../machines/liquid-air-hatch";
 import { energyCapacity, electricMachineDefinition, electricRecipeStats, isElectricMachine, VOLTAGES } from "../energy/model";
@@ -50,6 +51,8 @@ export interface PackWire {
   transport?: NonNullable<Wire["data"]>["transport"];
   paused?: boolean;
   powerLimit?: NonNullable<Wire["data"]>["powerLimit"];
+  filter?: NonNullable<Wire["data"]>["filter"];
+  materialRateLimit?: number | null;
 }
 
 export interface PackState {
@@ -494,7 +497,9 @@ export function isPackState(value: unknown): value is PackState {
         typeof wire.innerHandleId === "string" &&
         typeof wire.outerNodeId === "string" &&
         typeof wire.outerHandleId === "string" &&
-        (wire.paused === undefined || typeof wire.paused === "boolean"),
+        (wire.paused === undefined || typeof wire.paused === "boolean") &&
+        (wire.filter === undefined || validWireFilter(wire.filter)) &&
+        (wire.materialRateLimit == null || Number.isFinite(wire.materialRateLimit) && wire.materialRateLimit >= 0),
     )
   )
     return false;

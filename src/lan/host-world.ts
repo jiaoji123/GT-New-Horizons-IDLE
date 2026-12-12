@@ -30,7 +30,7 @@ import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } fro
 import { getPowerStructureArt } from "../factory/power/structure-art";
 import { configureSource, isSteamTurbine, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
-import { installWireTransport, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
+import { configureMaterialWire, removeMaterialWireTransport, installWireTransport, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
 import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
 import { editMachineRecipes, allowedMachineRecipe, machineRecipeMaxTier } from "../factory/machines/edit-machine-recipes";
@@ -1198,10 +1198,20 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       return { ...board, nodes: [...board.nodes, node],
         edges: board.edges.flatMap((edge) => edge.id === wire.id ? [first, second] : [edge]), inventory: bag };
     }
+    case "wire-material-settings":
+    case "wire-remove-pipe": {
+      const edge = board.edges.find(wire => wire.id === command.id);
+      const kind = edge && wireMaterialKind(edge, find);
+      if (!edge || !kind) break;
+      const result = command.type === "wire-remove-pipe"
+        ? removeMaterialWireTransport(edge, bag, kind)
+        : { wire: configureMaterialWire(edge, kind, command.limit, command.filter), inventory: bag };
+      return { ...board, edges: board.edges.map(wire => wire.id === edge.id ? result.wire : wire), inventory: result.inventory };
+    }
     case "wire-install": {
       const edge = board.edges.find((wire) => wire.id === command.id);
       if (!edge || isCropFieldWire(edge) || isAccessWire(edge)) break;
-      const kind = readPort(find(edge.source), edge.sourceHandle)?.resource.kind;
+      const kind = wireMaterialKind(edge, find) ?? readPort(find(edge.source), edge.sourceHandle)?.resource.kind;
       const result = installWireTransport(edge, bag, kind, command.fromBag);
       return { ...board, edges: board.edges.map((wire) => wire.id === edge.id ? result.wire : wire), inventory: result.inventory };
     }

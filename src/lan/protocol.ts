@@ -120,6 +120,8 @@ export type LanCommand =
   | { type: "wire-container"; id: string; handle: string; x: number; y: number }
   | { type: "wire-insert"; id: string; x: number; y: number }
   | { type: "wire-points"; id: string; points: { x: number; y: number }[] }
+  | { type: "wire-material-settings"; id: string; limit?: number | null; filter?: import("../factory/wires/wire-filter").WireFilter }
+  | { type: "wire-remove-pipe"; id: string }
   | { type: "wire-install"; id: string; fromBag?: number }
   | { type: "wire-rate"; id: string; rate: number; unit: string; powerLimit?: { voltage: number; amps: number } }
   | { type: "wire-delete" | "wire-clear-path"; id: string }

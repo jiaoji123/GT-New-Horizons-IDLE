@@ -92,6 +92,8 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
       transport: edge.data.transport,
       paused: edge.data.paused,
       powerLimit: edge.data.powerLimit,
+      filter: edge.data.filter,
+      materialRateLimit: edge.data.materialRateLimit,
     });
   }
   const boardId = crypto.randomUUID(),
@@ -147,6 +149,8 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
         transport: wire.transport,
         paused: wire.paused,
         powerLimit: wire.powerLimit,
+        filter: wire.filter,
+        materialRateLimit: wire.materialRateLimit,
         unit: wire.unit as RateUnit,
         sourceRecipe: outerSource ? wire.sourceRecipe : packRecipe,
         targetRecipe: outerSource ? packRecipe : wire.targetRecipe,
@@ -203,7 +207,8 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
       if (!current?.data) return [];
       restoredExternal.add(current.id);
       const wire = { ...original, rate: current.data.rate, unit: current.data.unit,
-        transport: current.data.transport, paused: current.data.paused, powerLimit: current.data.powerLimit };
+        transport: current.data.transport, paused: current.data.paused, powerLimit: current.data.powerLimit,
+        filter: current.data.filter, materialRateLimit: current.data.materialRateLimit };
       return ({
         id: crypto.randomUUID(),
         type: "resource",
@@ -218,6 +223,8 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
           transport: wire.transport,
           paused: wire.paused,
           powerLimit: wire.powerLimit,
+          filter: wire.filter,
+          materialRateLimit: wire.materialRateLimit,
           unit: wire.unit,
           sourceRecipe: wire.sourceRecipe,
           targetRecipe: wire.targetRecipe,
@@ -255,6 +262,8 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
         transport: edge.data?.transport,
         paused: edge.data?.paused,
         powerLimit: edge.data?.powerLimit,
+        filter: edge.data?.filter,
+        materialRateLimit: edge.data?.materialRateLimit,
         unit: edge.data?.unit ?? "/s",
         sourceRecipe: outerSource ? (edge.data?.sourceRecipe ?? "") : inner.recipe,
         targetRecipe: outerSource ? inner.recipe : (edge.data?.targetRecipe ?? ""),

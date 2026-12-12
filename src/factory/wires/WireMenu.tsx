@@ -1,3 +1,4 @@
+import { WireSettings } from "./WireSettings";
 import { useContext, useEffect, useRef, useState } from "react";
 import { isCropFieldWire } from "../agriculture/breeding/crop-manager";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -23,11 +24,14 @@ export function WireMenu({
   const { deleteElements, getEdge, getNode, setEdges, updateEdgeData } = useReactFlow<BoardNode, Wire>();
   const guest = useContext(LanGuestActions);
   const [editing, setEditing] = useState(false);
+  const [settings, setSettings] = useState(false);
   const debug = useDebugMode();
   const edge = actualEdge ?? getEdge(target.id);
   if (!edge) return null;
   const kind = readPort(getNode(edge.source), edge.sourceHandle)?.resource.kind;
   const accessLink = isCropFieldWire(edge) || isAccessWire(edge);
+  const materialKind = wireMaterialKind(edge, getNode);
+  if (settings && materialKind && edge.data) return <WireSettings edge={edge} kind={materialKind} onClose={onClose} />;
   if (editing && debug) return kind === "power" ? <PowerDialog edge={edge} onClose={onClose} /> : <SpeedDialog edge={edge} onClose={onClose} />;
   return (
     <BoardMenu x={target.x} y={target.y} label="连线菜单" onClose={onClose}>
@@ -43,7 +47,8 @@ export function WireMenu({
           onClose();
         }}
       />
-      {wireMaterialKind(edge, getNode) && <MenuRow
+      {materialKind && <MenuRow label="连线设置" onClick={() => setSettings(true)} />}
+      {materialKind && <MenuRow
         label={edge.data?.paused ? "打开传输" : "关闭传输"}
         onClick={() => {
           const paused = !edge.data?.paused;

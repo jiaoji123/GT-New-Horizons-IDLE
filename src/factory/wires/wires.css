@@ -226,3 +226,40 @@
 .factory-flow-board :is(.react-flow__edge[data-port-flow-lit] .resource-wire, .resource-wire[data-hovered]) > polygon {
   filter: drop-shadow(0 0 4px rgba(255, 202, 84, 0.8));
 }
+
+.wire-settings-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.wire-settings-dialog {
+  pointer-events: auto;
+  width: min(380px, 95vw);
+  max-height: 90vh;
+  overflow: auto;
+}
+.wire-settings-dialog section { margin-bottom: 12px; }
+.wire-settings-dialog h3 { margin: 0 0 6px; font-size: 14px; }
+.wire-settings-dialog dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+}
+.wire-settings-dialog dd { margin: 0; }
+.wire-settings-slot {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+.wire-filter-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}

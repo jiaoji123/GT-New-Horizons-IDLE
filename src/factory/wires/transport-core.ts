@@ -1,3 +1,4 @@
+import { wireItemAllowed, type WireFilter } from "./wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamBufferCapacity, steamStored, steamRuntime, steamFuelKey } from "../machines/steam-buffer";
 import { tankRoom, depositTank, drainTank } from "../machines/rc-tank/model";
 import { createHatchTopologyCache, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput } from "../machines/construction/hatch-topology";
@@ -73,7 +74,7 @@ function availableFrom(node: BoardNode, port: { key: string; resource: { kind: s
   }
   return 0;
 }
-function transportSource(from: BoardNode, handle: string | null | undefined, to: BoardNode, target: ResourcePort | undefined, resolvePort = readPort) {
+function transportSource(from: BoardNode, handle: string | null | undefined, to: BoardNode, target: ResourcePort | undefined, resolvePort = readPort, filter?: WireFilter) {
   const port = resolvePort(from, handle);
   if (!port || port.unassignedDrawer || (to.type !== "trash" && !target)) return;
   if (to.type === "machine" && target?.key === AUTO_FURNACE_INPUT &&
@@ -81,6 +82,7 @@ function transportSource(from: BoardNode, handle: string | null | undefined, to:
   const itemPort = target && farmItemPort(target.key);
   const farm = to.type === "plant" && itemPort ? to.data.industrialFarm : undefined;
   const accepted = (resource: ResourcePort["resource"]) =>
+    (resource.kind !== "item" || wireItemAllowed(filter, resource.id)) &&
     (to.type === "trash" || (target?.recipe.startsWith("rc-tank:") || target?.unassignedDrawer || target?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX)
       ? target.resource.kind === resource.kind : matches(target!.resource, resource))) &&
     (to.type !== "machine" || !target || target.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) || !repeatsMachineInput(to.data, target.key, resource)) &&
@@ -604,7 +606,7 @@ export function createTransportStepper(request = fetch) {
           continue;
         }
         const scopedTarget = targetPort?.key.startsWith(MATERIAL_HATCH_PORT_PREFIX) ? targetPort : undefined;
-        let source = transportSource(from, edge.sourceHandle, to, targetPort, resolvePort);
+        let source = transportSource(from, edge.sourceHandle, to, targetPort, resolvePort, edge.data.filter);
         const originalPort = resolvePort(from, edge.sourceHandle);
         const kind = originalPort && materialHatchKind("outputs", originalPort.resource.kind);
         let sharedAvailable = Infinity;
@@ -613,7 +615,7 @@ export function createTransportStepper(request = fetch) {
           source = undefined;
           for (const { owner, key, count } of materialHatchOutputs(from.id, scopedSource.key, sharedHatches, byId)) {
             if (owner.id === to.id || typeof key !== "string") continue;
-            const candidate = transportSource(owner, portId("output", key), to, targetPort, resolvePort);
+            const candidate = transportSource(owner, portId("output", key), to, targetPort, resolvePort, edge.data.filter);
             if (!candidate || (scopedTarget &&
                 !depositMaterialHatch(to.id, scopedTarget.key, candidate.resource, 1, sharedHatches, byId, owner.id))) continue;
             source = candidate;
@@ -625,7 +627,7 @@ export function createTransportStepper(request = fetch) {
             (!source || !availableFrom(from, source)) && !independentHatchCount(sharedHatches, from.id, kind)) {
           for (const { owner, key, count } of reachableSharedOutputs(from.id, kind, sharedHatches, byId)) {
             if (owner.id === to.id) continue;
-            const candidate = transportSource(owner, portId("output", key), to, targetPort, resolvePort);
+            const candidate = transportSource(owner, portId("output", key), to, targetPort, resolvePort, edge.data.filter);
             if (!candidate || !(autoOutputKind(originalPort.key) ? candidate.resource.kind === originalPort.resource.kind
               : matches(originalPort.resource, candidate.resource))) continue;
             source = candidate;

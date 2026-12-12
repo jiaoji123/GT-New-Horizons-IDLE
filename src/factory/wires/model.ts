@@ -1,3 +1,4 @@
+import { validWireFilter, type WireFilter } from "./wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamBufferSlot, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
 import { energyPortMembers, installedEnergyPorts, installedMaterialPorts, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput, type HatchTopology } from "../machines/construction/hatch-topology";
 import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../machines/virtual-circuit";
@@ -56,6 +57,8 @@ export const rateFactors: Record<RateUnit, number> = {
 export type Wire = Edge<
   {
     rate: number;
+    materialRateLimit?: number | null;
+    filter?: WireFilter;
     transport?: Stack;
     powerLimit?: WirePowerLimit;
     awaitingDevice?: boolean;
@@ -466,6 +469,9 @@ export function validWire(value: Wire) {
     Number.isFinite(value.data.rate) &&
     value.data.rate >= 0 &&
     value.data.rate <= wireRateLimit(value) &&
+    (value.data.materialRateLimit == null || (Number.isFinite(value.data.materialRateLimit) &&
+      value.data.materialRateLimit >= 0 && value.data.materialRateLimit <= wireRateLimit(value))) &&
+    (value.data.filter === undefined || validWireFilter(value.data.filter)) &&
     Object.hasOwn(rateFactors, value.data.unit) &&
     (value.data.powerLimit === undefined || validWirePower(value.data.powerLimit)) &&
     (value.data.transport === undefined || validWireDevice(value.data.transport)) &&
