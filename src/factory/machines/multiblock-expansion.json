@@ -1712,6 +1712,34 @@
         "id": "gregtech:gt.blockconcretes@15",
         "label": "Smooth Light Concrete"
       }
+    ],
+    "dataBankIngress": [
+      {
+        "id": "gregtech:gt.blockmachines@145",
+        "label": "数据访问仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@146",
+        "label": "高级数据访问仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@147",
+        "label": "可自动化数据访问仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15442",
+        "label": "装配线接收连接器"
+      }
+    ],
+    "dataBankEgress": [
+      {
+        "id": "gregtech:gt.blockmachines@15443",
+        "label": "数据库发送连接器"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15447",
+        "label": "无线数据库发送连接器"
+      }
     ]
   },
   "machines": {
@@ -12696,6 +12724,339 @@
           "label": "消声仓",
           "count": 0,
           "variants": "muffler"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3016": {
+      "name": "束流反射镜",
+      "source": "MTEBeamMirror",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/beamcrafting/MTEBeamMirror.java",
+      "baseline": "按源码固定束流仓位置；反射镜可切换两级，分流器需要四个过滤束流输出仓。",
+      "parts": [
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "屏蔽加速器外壳",
+          "count": 31
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃",
+          "count": 5,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 9
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10503",
+          "label": "束流输入仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10504",
+          "label": "束流输出仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3017": {
+      "name": "束流分流器",
+      "source": "MTEBeamSplitter",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/beamcrafting/MTEBeamSplitter.java",
+      "baseline": "按源码固定束流仓位置；反射镜可切换两级，分流器需要四个过滤束流输出仓。",
+      "parts": [
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "屏蔽加速器外壳",
+          "count": 42
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃",
+          "count": 9,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 27
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10503",
+          "label": "束流输入仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@3014",
+          "label": "过滤束流输出仓",
+          "count": 4
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3018": {
+      "name": "束流稳定器",
+      "source": "MTEBeamStabilizer",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/beamcrafting/MTEBeamStabilizer.java",
+      "baseline": "按源码固定束流仓位置；反射镜可切换两级，分流器需要四个过滤束流输出仓。",
+      "parts": [
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "屏蔽加速器外壳",
+          "count": 95
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃",
+          "count": 9,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@10",
+          "label": "格栅机械方块",
+          "count": 15
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10503",
+          "label": "束流输入仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10504",
+          "label": "束流输出仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15350": {
+      "name": "能量注入仪",
+      "source": "MTEEnergyInfuser",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/MTEEnergyInfuser.java",
+      "baseline": "依据当前源码定义固定区与仓室区。专用运行和数据网络逻辑待接入。",
+      "parts": [
+        {
+          "id": "tectech:gt.blockcasingstt",
+          "label": "高功率外壳",
+          "count": 14
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@4",
+          "label": "能量注入外壳",
+          "count": 10
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@7",
+          "label": "能量注入线圈外壳",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "物品输入总线",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "物品输出总线",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 0,
+          "variants": "inputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15312": {
+      "name": "微波发生仪",
+      "source": "MTEMicrowave",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/MTEMicrowave.java",
+      "baseline": "依据当前源码定义固定区与仓室区。专用运行和数据网络逻辑待接入。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 69
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "物品输出总线",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "物品输入总线",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "流体输入仓",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "流体输出仓",
+          "count": 0,
+          "variants": "outputHatch"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15313": {
+      "name": "数据库",
+      "source": "MTEDataBank",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/MTEDataBank.java",
+      "baseline": "依据当前源码定义固定区与仓室区。专用运行和数据网络逻辑待接入。",
+      "parts": [
+        {
+          "id": "tectech:gt.blockcasingstt",
+          "label": "高功率外壳",
+          "count": 6
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@1",
+          "label": "数据库机械外壳",
+          "count": 16
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@2",
+          "label": "数据库框架外壳",
+          "count": 18
+        },
+        {
+          "id": "gregtech:gt.blockmachines@44",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@34",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@145",
+          "label": "数据访问仓",
+          "count": 1,
+          "variants": "dataBankIngress"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15443",
+          "label": "数据库发送连接器",
+          "count": 1,
+          "variants": "dataBankEgress"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15310": {
+      "name": "QoS加权网络交换机",
+      "source": "MTENetworkSwitch",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/MTENetworkSwitch.java",
+      "baseline": "3×3×3 固定布局。输入数据仓只能装在高级计算机外壳位置，普通与高级外壳都支持数据输出、能源和维护仓。",
+      "parts": [
+        {
+          "id": "tectech:gt.blockcasingstt@1",
+          "label": "计算机机械方块",
+          "count": 20
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@3",
+          "label": "高级计算机机械方块",
+          "count": 2
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学接收连接器",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学发送连接器",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15315": {
+      "name": "QoS静态网络交换机",
+      "source": "MTENetworkSwitchAdv",
+      "sourcePath": "tectech/thing/metaTileEntity/multi/MTENetworkSwitchAdv.java",
+      "baseline": "按建造入口支持 1～16 个中间段，中央高级外壳支持输入数据仓。发电仓可选；不要求维护仓。",
+      "parts": [
+        {
+          "id": "tectech:gt.blockcasingstt@1",
+          "label": "计算机机械方块",
+          "count": 20
+        },
+        {
+          "id": "tectech:gt.blockcasingstt@3",
+          "label": "高级计算机机械方块",
+          "count": 3
+        },
+        {
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学接收连接器",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15441",
+          "label": "光学发送连接器",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@32",
+          "label": "动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
         }
       ]
     }

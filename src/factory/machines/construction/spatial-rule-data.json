@@ -58640,5 +58640,2268 @@
     "shareable": [
       0
     ]
+  },
+  "gregtech:gt.blockmachines@3016": {
+    "layers": [
+      [
+        "E~E",
+        "BBB",
+        "BBB",
+        "BBB",
+        "BBB"
+      ],
+      [
+        "ECE",
+        "BAB",
+        "BAB",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "   ",
+        "   ",
+        "   ",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "   ",
+        "   ",
+        "   ",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "   ",
+        "   ",
+        "   ",
+        "EDE",
+        "EEE"
+      ]
+    ],
+    "zones": {
+      "C": [
+        3
+      ],
+      "D": [
+        4
+      ]
+    },
+    "fixed": {
+      "B": 0,
+      "A": 1,
+      "E": 2,
+      "C": 3,
+      "D": 4
+    },
+    "shellByMarker": {
+      "C": 3,
+      "D": 4
+    },
+    "constraints": [],
+    "default": [],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "exclusiveMarkers": [
+      "D"
+    ]
+  },
+  "gregtech:gt.blockmachines@3016#2": {
+    "layers": [
+      [
+        "E~E",
+        "BBB",
+        "BBB",
+        "BBB",
+        "BBB"
+      ],
+      [
+        "ECE",
+        "BAB",
+        "BAB",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "   ",
+        "   ",
+        "   ",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "   ",
+        "   ",
+        "   ",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "EDE",
+        "BAB",
+        "BAB",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "EEE",
+        "BBB",
+        "BBB",
+        "BBB",
+        "BBB"
+      ]
+    ],
+    "zones": {
+      "C": [
+        3
+      ],
+      "D": [
+        4
+      ]
+    },
+    "fixed": {
+      "B": 0,
+      "A": 1,
+      "E": 2,
+      "C": 3,
+      "D": 4
+    },
+    "shellByMarker": {
+      "C": 3,
+      "D": 4
+    },
+    "constraints": [],
+    "default": [],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "exclusiveMarkers": [
+      "D"
+    ]
+  },
+  "gregtech:gt.blockmachines@3017": {
+    "layers": [
+      [
+        "   E~E   ",
+        "    B    ",
+        "    B    ",
+        "    B    ",
+        "    B    ",
+        "   BBB   ",
+        "   BBB   ",
+        "  BBBBB  ",
+        "EEEEEEEEE"
+      ],
+      [
+        "   ECE   ",
+        "   B B   ",
+        "   A A   ",
+        "   A A   ",
+        "   B B   ",
+        "  B   B  ",
+        " BB   BB ",
+        "BB     BB",
+        "EDBDBDBDE"
+      ],
+      [
+        "   EEE   ",
+        "    B    ",
+        "    B    ",
+        "    B    ",
+        "    B    ",
+        "   BAB   ",
+        "   BAB   ",
+        "  BAAAB  ",
+        "EEEEEEEEE"
+      ]
+    ],
+    "zones": {
+      "C": [
+        3
+      ],
+      "D": [
+        4
+      ]
+    },
+    "fixed": {
+      "B": 0,
+      "A": 1,
+      "E": 2,
+      "C": 3,
+      "D": 4
+    },
+    "shellByMarker": {
+      "C": 3,
+      "D": 4
+    },
+    "constraints": [],
+    "default": [],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "exclusiveMarkers": []
+  },
+  "gregtech:gt.blockmachines@3018": {
+    "layers": [
+      [
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "  BBB  ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "       ",
+        "       ",
+        "       ",
+        "  BBB  ",
+        "       ",
+        "       ",
+        "       ",
+        " B B B ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "  E~E  ",
+        "  BBB  ",
+        "  BBB  ",
+        " BBBBB ",
+        "  BBB  ",
+        "  BBB  ",
+        "  BBB  ",
+        "B BBB B",
+        "  BBB  ",
+        "  BBB  ",
+        "  EEE  "
+      ],
+      [
+        "  ECE  ",
+        "  B B  ",
+        "  B B  ",
+        " BB BB ",
+        "  B B  ",
+        "  B B  ",
+        "  B B  ",
+        "BBB BBB",
+        "  B B  ",
+        "  B B  ",
+        "  EDE  "
+      ],
+      [
+        "  EEE  ",
+        "  BAB  ",
+        "  BAB  ",
+        " BBABB ",
+        "  BAB  ",
+        "  BAB  ",
+        "  BAB  ",
+        "B BAB B",
+        "  BAB  ",
+        "  BAB  ",
+        "  EEE  "
+      ],
+      [
+        "       ",
+        "       ",
+        "       ",
+        "  BBB  ",
+        "       ",
+        "       ",
+        "       ",
+        " B B B ",
+        "       ",
+        "       ",
+        "       "
+      ],
+      [
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "       ",
+        "  BBB  ",
+        "       ",
+        "       ",
+        "       "
+      ]
+    ],
+    "zones": {
+      "C": [
+        3
+      ],
+      "D": [
+        4
+      ]
+    },
+    "fixed": {
+      "B": 0,
+      "A": 1,
+      "E": 2,
+      "C": 3,
+      "D": 4
+    },
+    "shellByMarker": {
+      "C": 3,
+      "D": 4
+    },
+    "constraints": [],
+    "default": [],
+    "shareable": [
+      0,
+      1,
+      2
+    ],
+    "exclusiveMarkers": [
+      "D"
+    ]
+  },
+  "gregtech:gt.blockmachines@15350": {
+    "layers": [
+      [
+        "CCC",
+        "CCC",
+        "CCC"
+      ],
+      [
+        "BBB",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "A~A",
+        "AAA",
+        "AAA"
+      ],
+      [
+        "BBB",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "CCC",
+        "CCC",
+        "CCC"
+      ]
+    ],
+    "zones": {
+      "C": [
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "shellByMarker": {
+      "C": 0
+    },
+    "fixed": {
+      "A": 1,
+      "B": 2
+    },
+    "default": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "defaultMarkers": {
+      "3": "C",
+      "4": "C",
+      "5": "C",
+      "6": "C",
+      "7": "C"
+    },
+    "constraints": [
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ]
+  },
+  "gregtech:gt.blockmachines@15312": {
+    "layers": [
+      [
+        "ABBBA",
+        "BAAAB",
+        "BAAAB",
+        "BAAAB",
+        "ABBBA"
+      ],
+      [
+        "AA~AA",
+        "A---A",
+        "A---A",
+        "A---A",
+        "AAAAA"
+      ],
+      [
+        "AAAAA",
+        "A---A",
+        "A---A",
+        "A---A",
+        "AAAAA"
+      ],
+      [
+        "AAAAA",
+        "A---A",
+        "A---A",
+        "A---A",
+        "AAAAA"
+      ]
+    ],
+    "zones": {
+      "B": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "shellByMarker": {
+      "B": 0
+    },
+    "fixed": {
+      "A": 0
+    },
+    "default": [
+      1,
+      2,
+      3
+    ],
+    "defaultMarkers": {
+      "1": "B",
+      "2": "B",
+      "3": "B",
+      "4": "B",
+      "5": "B",
+      "6": "B"
+    },
+    "constraints": [
+      [
+        [
+          1
+        ],
+        1
+      ],
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0
+    ]
+  },
+  "gregtech:gt.blockmachines@15313": {
+    "layers": [
+      [
+        "BCCCB",
+        "BDDDB",
+        "BDDDB"
+      ],
+      [
+        "BC~CB",
+        "BAAAB",
+        "BDDDB"
+      ],
+      [
+        "BCCCB",
+        "BDDDB",
+        "BDDDB"
+      ]
+    ],
+    "zones": {
+      "C": [
+        0,
+        3,
+        4,
+        5
+      ],
+      "D": [
+        1,
+        6,
+        7
+      ]
+    },
+    "shellByMarker": {
+      "C": 0,
+      "D": 1
+    },
+    "fixed": {
+      "A": 1,
+      "B": 2
+    },
+    "default": [
+      3,
+      4,
+      6,
+      7
+    ],
+    "defaultMarkers": {
+      "3": "C",
+      "4": "C",
+      "5": "C",
+      "6": "D",
+      "7": "D"
+    },
+    "constraints": [
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ],
+      [
+        [
+          6
+        ],
+        1
+      ],
+      [
+        [
+          7
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1,
+      2
+    ]
+  },
+  "gregtech:gt.blockmachines@15310": {
+    "layers": [
+      [
+        "BBB",
+        "BAB",
+        "BBB"
+      ],
+      [
+        "B~B",
+        "AAA",
+        "BAB"
+      ],
+      [
+        "BBB",
+        "BAB",
+        "BBB"
+      ]
+    ],
+    "zones": {
+      "A": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "B": [
+        0,
+        2,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 1,
+      "B": 0
+    },
+    "fixed": {},
+    "default": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "defaultMarkers": {
+      "2": "A",
+      "3": "A",
+      "4": "A",
+      "5": "A"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ],
+      [
+        [
+          5
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ]
+  },
+  "gregtech:gt.blockmachines@15315": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#2": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#3": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#4": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#5": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#6": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#7": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#8": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#9": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#10": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#11": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#12": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#13": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#14": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#15": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
+  },
+  "gregtech:gt.blockmachines@15315#16": {
+    "layers": [
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ],
+      [
+        "A~A",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "CBC",
+        "ACA"
+      ],
+      [
+        "AAA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "ACA",
+        "AAA"
+      ]
+    ],
+    "zones": {
+      "A": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "C": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "shellByMarker": {
+      "A": 0,
+      "C": 1
+    },
+    "fixed": {
+      "B": 1
+    },
+    "default": [
+      2,
+      3,
+      4
+    ],
+    "defaultMarkers": {
+      "2": "C",
+      "3": "C",
+      "4": "C",
+      "5": "C"
+    },
+    "constraints": [
+      [
+        [
+          2
+        ],
+        1
+      ],
+      [
+        [
+          3
+        ],
+        1
+      ],
+      [
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "shareable": [
+      0,
+      1
+    ],
+    "defaultStructureTier": 1
   }
 }
