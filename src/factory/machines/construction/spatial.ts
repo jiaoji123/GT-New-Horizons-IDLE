@@ -42,7 +42,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { repeatLayer?: { index: number; maximum: number }; repeatDepth?: { index: number; width: number; maximum: number }; glassCellLimit?: { glass: number; cell: number }; capacitorGlass?: { glass: number; capacitor: number }; hatchTierFromPart?: { part: number; roles: number[]; min: number; firstTier: number; lastUncapped?: boolean }; uniformMaterialRoles?: number[]; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"|"length"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { repeatLayer?: { index: number; maximum: number }; repeatDepth?: { index: number; width: number; maximum: number }; glassCellLimit?: { glass: number; cell: number }; capacitorGlass?: { glass: number; capacitor: number }; hatchTierFromPart?: { part: number; roles: number[]; min: number; firstTier: number; lastUncapped?: boolean }; uniformMaterialRoles?: number[]; uniformHatchFamilyRole?: number; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"|"length"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -396,6 +396,15 @@ function spatialPartError(id: string | undefined, state: SpatialBuild, layout?: 
       .filter(cell => cell.part === role && state.cells[cell.key])
       .map(cell => state.cells[cell.key]);
     if (new Set(installed).size > 1) return "该类部件必须使用同一型号";
+  }
+  if (source?.uniformHatchFamilyRole !== undefined) {
+    const families = new Set<boolean>();
+    for (const site of layout ?? structureCells(id, state)) {
+      if (site.part !== source.uniformHatchFamilyRole) continue;
+      const hatch = hatchDefinition(state.cells[site.key]);
+      if (hatch) families.add(hatch.family === "能源仓");
+    }
+    if (families.size > 1) return "普通能源仓与异种能源仓不能混装";
   }
   if (source?.glassCellLimit) {
     const { glass, cell } = source.glassCellLimit;

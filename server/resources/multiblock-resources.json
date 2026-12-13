@@ -1,0 +1,26 @@
+[
+  {
+    "id": "gregtech:gt.blockcasings12@10",
+    "kind": "item",
+    "displayName": "Alchemically Resistant Thaumium Casing",
+    "translatedName": "抗炼金神秘锭外壳",
+    "iconPath": "/structure-blocks/alchemy/thaumium.png",
+    "recipeCount": 0
+  },
+  {
+    "id": "gregtech:gt.blockcasings12@11",
+    "kind": "item",
+    "displayName": "Alchemically Inert Void Casing",
+    "translatedName": "炼金惰性虚空金属外壳",
+    "iconPath": "/structure-blocks/alchemy/void.png",
+    "recipeCount": 0
+  },
+  {
+    "id": "gregtech:gt.blockcasings12@12",
+    "kind": "item",
+    "displayName": "Alchemically Immune Ichorium Casing",
+    "translatedName": "炼金免疫灵宝外壳",
+    "iconPath": "/structure-blocks/alchemy/ichorium.png",
+    "recipeCount": 0
+  }
+]

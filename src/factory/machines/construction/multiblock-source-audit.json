@@ -32485,5 +32485,682 @@
         1
       ]
     ]
+  },
+  "gregtech:gt.blockmachines@15750": {
+    "name": "熵变处理厂",
+    "class": "MTEEntropicProcessor",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEEntropicProcessor.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "checkHasAnyInput",
+      "checkHasAnyOutput",
+      "checkHasEnergyHatch",
+      "checkHasMaintenanceHatch",
+      "withHatches 最大 32"
+    ],
+    "shapeNames": [
+      "main"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings12@10",
+        "抗炼金神秘锭外壳",
+        93
+      ],
+      [
+        "thaumcraft:blockcosmeticopaque@2",
+        "保护玻璃",
+        24
+      ],
+      [
+        "thaumcraft:blockmetaldevice@9",
+        "炼金构造",
+        3
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV能源仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@9402": {
+    "name": "净水厂",
+    "class": "MTEPurificationPlant",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationPlant.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "checkHasAnyEnergy",
+      "checkHasMaintenanceHatch",
+      "F 接受空气或水"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings9@4",
+        "无菌净水厂外壳",
+        72
+      ],
+      [
+        "gregtech:gt.blockcasings9@3",
+        "高强度混凝土",
+        56
+      ],
+      [
+        "gregtech:gt.blockcasings9@5",
+        "强化无菌净水厂外壳",
+        77
+      ],
+      [
+        "gregtech:gt.blocktintedglass",
+        "染色工业玻璃",
+        6
+      ],
+      [
+        "gregtech:gt.blockframes@81",
+        "钨框架",
+        30
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV 能源仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@9500": {
+    "name": "纳米芯片组装复合体",
+    "class": "MTENanochipAssemblyComplex",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/MTENanochipAssemblyComplex.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "ImmutableMap.of(AssemblyHatchElement.AssemblyModule, 0, AssemblyHatchElement.IgnoredHatch, 0)",
+      "ImmutableMap.of(\n                        AssemblyHatchElement.VacuumConveyorHatch,\n                        1,\n                        InputBus,\n                        1,\n                        OutputBus,\n                        1,\n                        ExoticEnergy,\n                        1,\n                        Energy,\n                        0)",
+      "ImmutableMap.of(AssemblyHatchElement.IgnoredHatch, 0)"
+    ],
+    "checks": [
+      "checkOneEnergyHatchMaybeExotic",
+      "checkHasInputBus",
+      "checkHasOutputBus",
+      "模块位置允许外壳回退"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings12@1",
+        "纳米芯片网格接口外壳",
+        1721
+      ],
+      [
+        "gregtech:gt.blockcasings12@4",
+        "纳米芯片防火墙投影外壳",
+        32
+      ],
+      [
+        "gregtech:gt.blockcasings12@2",
+        "纳米芯片强化外壳",
+        3958
+      ],
+      [
+        "gregtech:gt.blockcasings12@3",
+        "纳米芯片计算矩阵外壳",
+        721
+      ],
+      [
+        "gregtech:gt.blockframes@324",
+        "硅岩框架",
+        53
+      ],
+      [
+        "gregtech:gt.blockglass1@8",
+        "纳米芯片复合体玻璃",
+        2226
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "LV 能源仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@10507": {
+    "name": "同步加速器",
+    "class": "MTESynchrotron",
+    "sourcePath": "gtnhlanth/common/tileentity/MTESynchrotron.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "ImmutableMap.of(Energy.or(ExoticEnergy), 4)",
+      "ImmutableMap.of(InputHatch, 2)",
+      "ImmutableMap.of(OutputHatch, 2)",
+      "BeamlineInput",
+      "BeamlineOutput",
+      "Maintenance"
+    ],
+    "checks": [
+      "入口和主体按偏移拼接",
+      "四个普通能源仓或四个异种能源仓",
+      "束流仓独占"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_ENTRANCE",
+      "STRUCTURE_PIECE_BASE"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhlanth:casing.shielded_accelerator",
+        "屏蔽加速器外壳",
+        1690
+      ],
+      [
+        "gregtech:gt.blockcasings@15",
+        "超导线圈方块",
+        90
+      ],
+      [
+        "gtnhlanth:casing.coolant_delivery",
+        "冷却输送外壳",
+        28
+      ],
+      [
+        "gtnhlanth:casing.niobium_cavity",
+        "铌谐振腔外壳",
+        64
+      ],
+      [
+        "gtnhlanth:casing.antenna_t1",
+        "天线外壳 T1",
+        4
+      ],
+      [
+        "bartworks:bw_tieredglass@3",
+        "LuV 硼玻璃",
+        16
+      ],
+      [
+        "gregtech:gt.blockmachines@10503",
+        "束流输入仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@10504",
+        "束流输出仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        2
+      ],
+      [
+        "gregtech:gt.blockmachines@61",
+        "输出仓（LV）",
+        2
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "能源仓",
+        4
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@14202": {
+    "name": "巨型工业蜂箱",
+    "class": "MTEMegaIndustrialApiary",
+    "sourcePath": "kubatech/tileentity/gregtech/multiblock/MTEMegaIndustrialApiary.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "InputBus, OutputBus, Energy, Maintenance"
+    ],
+    "checks": [
+      "checkCasingMin 190",
+      "checkHasMaintenanceHatch",
+      "checkHasOutputBus",
+      "花位属于养蜂运行检查"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN",
+      "STRUCTURE_PIECE_MAIN_SURVIVAL",
+      "STRUCTURE_PIECE_FLOWERS"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings@10",
+        "蜂箱外壳",
+        200
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        121
+      ],
+      [
+        "minecraft:dirt",
+        "泥土",
+        457
+      ],
+      [
+        "minecraft:planks",
+        "木板",
+        185
+      ],
+      [
+        "minecraft:wooden_slab",
+        "木台阶",
+        9
+      ],
+      [
+        "forestry:apiculture",
+        "蜂箱",
+        9
+      ],
+      [
+        "forestry:alveary",
+        "大型蜂箱",
+        18
+      ],
+      [
+        "forestry:alveary@5",
+        "湿度调节器",
+        20
+      ],
+      [
+        "forestry:alveary@6",
+        "稳定器",
+        12
+      ],
+      [
+        "forestry:alveary@4",
+        "加热器",
+        20
+      ],
+      [
+        "forestry:alveary@3",
+        "风扇",
+        24
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@46",
+        "LuV 能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@9510": {
+    "name": "纳米组件分流器",
+    "class": "MTESplitterModule",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTESplitterModule.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "ModuleHatchElement.RedstoneHatch"
+    ],
+    "checks": [
+      "校核共同底座和分流器自身的锚点",
+      "源码成型不要求必装红石仓"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings12@1",
+        "纳米芯片网格接口外壳",
+        107
+      ],
+      [
+        "gregtech:gt.blockcasings12@2",
+        "纳米芯片强化外壳",
+        62
+      ],
+      [
+        "gregtech:gt.blockframes@765",
+        "凯夫拉框架",
+        10
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@14001": {
+    "name": "戴森云地面单元",
+    "class": "TileEntityDysonSwarm",
+    "sourcePath": "gtnhintergalactic/tile/multi/TileEntityDysonSwarm.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "Dynamo, DynamoMulti",
+      "InputBus, InputHatch",
+      "InputData"
+    ],
+    "checks": [
+      "checkPiece(main, 10,18,3)",
+      "数据、动力、物品与流体输入各至少一个"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhintergalactic:dysonswarmparts",
+        "接收器基础外壳",
+        64
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@9",
+        "超高强度混凝土地板",
+        256
+      ],
+      [
+        "gregtech:gt.blockcasings5@8",
+        "觉醒龙线圈方块",
+        9
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@1",
+        "接收碟",
+        81
+      ],
+      [
+        "gregtech:gt.blockframes@374",
+        "高速钢-S 框架",
+        23
+      ],
+      [
+        "gregtech:gt.blockframes@28",
+        "钛框架",
+        16
+      ],
+      [
+        "gregtech:gt.blockcasings6@10",
+        "密封外壳 X",
+        1
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@2",
+        "部署单元基础外壳",
+        72
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@3",
+        "部署单元核心",
+        1
+      ],
+      [
+        "gregtech:gt.blockframes@985",
+        "UHV 超导基材框架",
+        64
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@4",
+        "部署单元超导磁体",
+        32
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@5",
+        "控制中心基础外壳",
+        138
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@6",
+        "控制中心初级绕组",
+        20
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@7",
+        "控制中心次级绕组",
+        12
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@8",
+        "控制中心环形外壳",
+        128
+      ],
+      [
+        "gregtech:gt.blockmachines@31",
+        "LV动力仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@71",
+        "输入总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@15440",
+        "光学接收连接器",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@14003": {
+    "name": "太空电梯",
+    "class": "TileEntitySpaceElevator",
+    "sourcePath": "gtnhintergalactic/tile/multi/elevator/TileEntitySpaceElevator.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "ImmutableMap.of(ElevatorHatchElement.IgnoredHatch, 0)",
+      "ElevatorUtil.ProjectModuleElement.ProjectModule"
+    ],
+    "checks": [
+      "控制器锚点 (17,39,14)",
+      "扩展锚点 (23,1,20)",
+      "I、M 保留原版模块和仓室预留外壳"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN",
+      "STRUCTURE_PIECE_EXTENDED"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gtnhintergalactic:gt.blockcasingsse",
+        "太空电梯基础外壳",
+        785
+      ],
+      [
+        "gtnhintergalactic:dysonswarmparts@9",
+        "超高强度混凝土",
+        800
+      ],
+      [
+        "gtnhintergalactic:gt.blockcasingsse@1",
+        "太空电梯支撑结构",
+        620
+      ],
+      [
+        "gtnhintergalactic:gt.blockcasingsse@2",
+        "太空电梯内部结构",
+        360
+      ],
+      [
+        "gregtech:gt.blockframes@129",
+        "中子素框架",
+        56
+      ],
+      [
+        "gtnhintergalactic:gt.blockcasingssemotor",
+        "太空电梯电机 Mk-I",
+        88
+      ],
+      [
+        "gtnhintergalactic:spaceelevatorcable",
+        "太空电梯缆绳",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@366": {
+    "name": "流体塑形机",
+    "class": "MTEFluidShaper",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTEFluidShaper.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [
+      "InputBus, InputHatch.or(SolidifierHatch), OutputBus, Maintenance, Energy"
+    ],
+    "checks": [
+      "控制器、左右重复段和两侧端板按源码偏移拼接",
+      "能源仓受玻璃等级限制"
+    ],
+    "shapeNames": [
+      "MS_LEFT_MID",
+      "MS_RIGHT_MID",
+      "MS_END",
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings10@13",
+        "流体塑形机外壳",
+        117
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        14
+      ],
+      [
+        "gregtech:gt.blockcasings10@14",
+        "流体塑形机散热片",
+        13
+      ],
+      [
+        "gregtech:gt.blockcasings@11",
+        "隔热机械方块",
+        4
+      ],
+      [
+        "gregtech:gt.blockcasings4@1",
+        "洁净不锈钢机械方块",
+        4
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@12698": {
+    "name": "风车",
+    "class": "MTEWindmill",
+    "sourcePath": "bartworks/common/tileentities/multis/MTEWindmill.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "checkCasingMin 40",
+      "tileEntityDispensers 非空",
+      "mDoor 不超过 2"
+    ],
+    "shapeNames": [
+      "STRUCTURE_PIECE_MAIN"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "minecraft:hardened_clay",
+        "陶瓦",
+        47
+      ],
+      [
+        "minecraft:planks",
+        "木板",
+        100
+      ],
+      [
+        "minecraft:brick_block",
+        "砖块",
+        44
+      ],
+      [
+        "bartworks:bwrotorblock",
+        "基础动能轴箱",
+        1
+      ],
+      [
+        "minecraft:dispenser",
+        "发射器",
+        1
+      ]
+    ]
   }
 }

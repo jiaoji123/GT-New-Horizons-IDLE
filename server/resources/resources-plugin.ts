@@ -1,3 +1,4 @@
+import multiblockResources from "./multiblock-resources.json";
 import neiControllers from "../../src/factory/machines/construction/nei-controller-catalog.json";
 import smelteryResources from "../../src/recipes/tinkers/smeltery-resources.json";
 import { buildSmelteryRecipes, smelteryRecipeMachineId } from "../recipes/smeltery-recipes";
@@ -79,7 +80,7 @@ async function loadIndex() {
   resources.push(...missingParts);
   const byResourceKey = new Map(resources.map((resource, index) =>
     [resource.kind + ":" + resource.id.toLowerCase(), index]));
-  for (const supplemental of smelteryResources) {
+  for (const supplemental of [...smelteryResources, ...(multiblockResources as IndexedResource[])]) {
     const key = supplemental.kind + ":" + supplemental.id;
     const index = byResourceKey.get(key);
     if (index === undefined) {

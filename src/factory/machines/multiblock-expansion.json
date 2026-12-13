@@ -2934,6 +2934,338 @@
         "id": "gregtech:gt.blockmachines@16022",
         "label": "UXV 16,777,216A Laser Source Hatch"
       }
+    ],
+    "entropyCasing": [
+      {
+        "id": "gregtech:gt.blockcasings12@10",
+        "label": "Alchemically Resistant Thaumium Casing"
+      },
+      {
+        "id": "gregtech:gt.blockcasings12@11",
+        "label": "Alchemically Inert Void Casing"
+      },
+      {
+        "id": "gregtech:gt.blockcasings12@12",
+        "label": "Alchemically Immune Ichorium Casing"
+      }
+    ],
+    "entropyConstruct": [
+      {
+        "id": "thaumcraft:blockmetaldevice@9",
+        "label": "Alchemical Construct"
+      },
+      {
+        "id": "thaumcraft:blockmetaldevice@3",
+        "label": "Advanced Alchemical Construct"
+      }
+    ],
+    "purificationTintedGlass": [
+      {
+        "id": "gregtech:gt.blocktintedglass",
+        "label": "Tinted Industrial Glass (White)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@1",
+        "label": "Tinted Industrial Glass (Light Gray)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@2",
+        "label": "Tinted Industrial Glass (Gray)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@3",
+        "label": "Tinted Industrial Glass (Black)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@4",
+        "label": "Tinted Industrial Glass (Brown)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@5",
+        "label": "Tinted Industrial Glass (Red)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@6",
+        "label": "Tinted Industrial Glass (Orange)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@7",
+        "label": "Tinted Industrial Glass (Yellow)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@8",
+        "label": "Tinted Industrial Glass (Lime)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@9",
+        "label": "Tinted Industrial Glass (Green)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@10",
+        "label": "Tinted Industrial Glass (Cyan)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@11",
+        "label": "Tinted Industrial Glass (Light Blue)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@12",
+        "label": "Tinted Industrial Glass (Blue)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@13",
+        "label": "Tinted Industrial Glass (Purple)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@14",
+        "label": "Tinted Industrial Glass (Magenta)"
+      },
+      {
+        "id": "gregtech:gt.blocktintedglass@15",
+        "label": "Tinted Industrial Glass (Pink)"
+      }
+    ],
+    "nanoVacuum": [
+      {
+        "id": "gregtech:gt.blockmachines@9501",
+        "label": "Vacuum Conveyor Input"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9502",
+        "label": "Vacuum Conveyor Output"
+      }
+    ],
+    "synchrotronAntenna": [
+      {
+        "id": "gtnhlanth:casing.antenna_t1",
+        "label": "Antenna Casing (T1)"
+      },
+      {
+        "id": "gtnhlanth:casing.antenna_t2",
+        "label": "Antenna Casing (T2)"
+      }
+    ],
+    "apiaryDirt": [
+      {
+        "id": "minecraft:dirt",
+        "label": "Dirt"
+      },
+      {
+        "id": "minecraft:grass",
+        "label": "Grass Block"
+      }
+    ],
+    "apiaryPlanks": [
+      {
+        "id": "minecraft:planks",
+        "label": "Oak Planks"
+      },
+      {
+        "id": "minecraft:planks@1",
+        "label": "Spruce Planks"
+      },
+      {
+        "id": "minecraft:planks@2",
+        "label": "Birch Planks"
+      },
+      {
+        "id": "minecraft:planks@3",
+        "label": "Jungle Planks"
+      },
+      {
+        "id": "minecraft:planks@4",
+        "label": "Acacia Planks"
+      },
+      {
+        "id": "minecraft:planks@5",
+        "label": "Dark Oak Planks"
+      }
+    ],
+    "apiarySlabs": [
+      {
+        "id": "minecraft:wooden_slab",
+        "label": "Oak Slab"
+      },
+      {
+        "id": "minecraft:wooden_slab@1",
+        "label": "Spruce Slab"
+      },
+      {
+        "id": "minecraft:wooden_slab@2",
+        "label": "Birch Slab"
+      },
+      {
+        "id": "minecraft:wooden_slab@3",
+        "label": "Jungle Slab"
+      },
+      {
+        "id": "minecraft:wooden_slab@4",
+        "label": "Acacia Slab"
+      },
+      {
+        "id": "minecraft:wooden_slab@5",
+        "label": "Dark Oak Slab"
+      }
+    ],
+    "splitterVacuum": [
+      {
+        "id": "gregtech:gt.blockmachines@9501",
+        "label": "Vacuum Conveyor Input"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@9502",
+        "label": "Vacuum Conveyor Output"
+      }
+    ],
+    "spaceElevatorMotor": [
+      {
+        "id": "gtnhintergalactic:gt.blockcasingssemotor",
+        "label": "Space Elevator Motor Mk-I"
+      },
+      {
+        "id": "gtnhintergalactic:gt.blockcasingssemotor@1",
+        "label": "Space Elevator Motor Mk-II"
+      },
+      {
+        "id": "gtnhintergalactic:gt.blockcasingssemotor@2",
+        "label": "Space Elevator Motor Mk-III"
+      },
+      {
+        "id": "gtnhintergalactic:gt.blockcasingssemotor@3",
+        "label": "Space Elevator Motor Mk-IV"
+      },
+      {
+        "id": "gtnhintergalactic:gt.blockcasingssemotor@4",
+        "label": "Space Elevator Motor Mk-V"
+      }
+    ],
+    "extendedElevatorMotor": [
+      {
+        "id": "gtnhintergalactic:gt.blockcasingssemotor@2",
+        "label": "Space Elevator Motor Mk-III"
+      },
+      {
+        "id": "gtnhintergalactic:gt.blockcasingssemotor@3",
+        "label": "Space Elevator Motor Mk-IV"
+      },
+      {
+        "id": "gtnhintergalactic:gt.blockcasingssemotor@4",
+        "label": "Space Elevator Motor Mk-V"
+      }
+    ],
+    "fluidShaperSolidifier": [
+      {
+        "id": "gregtech:gt.blockmachines@31781",
+        "label": "Solidifier Hatch I"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@31782",
+        "label": "Solidifier Hatch II"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@31783",
+        "label": "Solidifier Hatch III"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@31784",
+        "label": "Solidifier Hatch IV"
+      }
+    ],
+    "windmillClay": [
+      {
+        "id": "minecraft:hardened_clay",
+        "label": "Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay",
+        "label": "White Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@1",
+        "label": "Orange Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@2",
+        "label": "Magenta Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@3",
+        "label": "Light Blue Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@4",
+        "label": "Yellow Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@5",
+        "label": "Lime Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@6",
+        "label": "Pink Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@7",
+        "label": "Gray Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@8",
+        "label": "Light Gray Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@9",
+        "label": "Cyan Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@10",
+        "label": "Purple Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@11",
+        "label": "Blue Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@12",
+        "label": "Brown Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@13",
+        "label": "Green Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@14",
+        "label": "Red Terracotta"
+      },
+      {
+        "id": "minecraft:stained_hardened_clay@15",
+        "label": "Black Terracotta"
+      }
+    ],
+    "windmillWood": [
+      {
+        "id": "minecraft:planks",
+        "label": "Oak Planks"
+      },
+      {
+        "id": "minecraft:planks@1",
+        "label": "Spruce Planks"
+      },
+      {
+        "id": "minecraft:planks@2",
+        "label": "Birch Planks"
+      },
+      {
+        "id": "minecraft:planks@3",
+        "label": "Jungle Planks"
+      },
+      {
+        "id": "minecraft:planks@4",
+        "label": "Acacia Planks"
+      },
+      {
+        "id": "minecraft:planks@5",
+        "label": "Dark Oak Planks"
+      }
     ]
   },
   "machines": {
@@ -16436,6 +16768,694 @@
           "label": "IV 激光源仓",
           "count": 1,
           "variants": "annihilationLaser"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@15750": {
+      "name": "熵变处理厂",
+      "source": "MTEEntropicProcessor",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEEntropicProcessor.java",
+      "baseline": "采用已安装神秘时代的 GTNH 分支，炼金外壳与炼金构造各自须同档。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@10",
+          "label": "抗炼金神秘锭外壳",
+          "count": 93,
+          "variants": "entropyCasing"
+        },
+        {
+          "id": "thaumcraft:blockcosmeticopaque@2",
+          "label": "保护玻璃",
+          "count": 24
+        },
+        {
+          "id": "thaumcraft:blockmetaldevice@9",
+          "label": "炼金构造",
+          "count": 3,
+          "variants": "entropyConstruct"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 1,
+          "variants": "energyWithMultiAmp"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9402": {
+      "name": "净水厂",
+      "source": "MTEPurificationPlant",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/purification/MTEPurificationPlant.java",
+      "baseline": "能源仓及维护仓必需，水位按可用空气的源码规则预留。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings9@4",
+          "label": "无菌净水厂外壳",
+          "count": 72
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@3",
+          "label": "高强度混凝土",
+          "count": 56
+        },
+        {
+          "id": "gregtech:gt.blockcasings9@5",
+          "label": "强化无菌净水厂外壳",
+          "count": 77
+        },
+        {
+          "id": "gregtech:gt.blocktintedglass",
+          "label": "染色工业玻璃",
+          "count": 6,
+          "variants": "purificationTintedGlass"
+        },
+        {
+          "id": "gregtech:gt.blockframes@81",
+          "label": "钨框架",
+          "count": 30
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV 能源仓",
+          "count": 1,
+          "variants": "energyWithLaser"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9500": {
+      "name": "纳米芯片组装复合体",
+      "source": "MTENanochipAssemblyComplex",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/MTENanochipAssemblyComplex.java",
+      "baseline": "复合体搭建基准使用接口外壳填充模块预留位，能源仓恰好一个。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口外壳",
+          "count": 1721
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@4",
+          "label": "纳米芯片防火墙投影外壳",
+          "count": 32
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化外壳",
+          "count": 3958
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@3",
+          "label": "纳米芯片计算矩阵外壳",
+          "count": 721
+        },
+        {
+          "id": "gregtech:gt.blockframes@324",
+          "label": "硅岩框架",
+          "count": 53
+        },
+        {
+          "id": "gregtech:gt.blockglass1@8",
+          "label": "纳米芯片复合体玻璃",
+          "count": 2226
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV 能源仓",
+          "count": 1,
+          "variants": "energyWithLaser"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空传送输入接口",
+          "count": 0,
+          "variants": "nanoVacuum"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@10507": {
+      "name": "同步加速器",
+      "source": "MTESynchrotron",
+      "sourcePath": "gtnhlanth/common/tileentity/MTESynchrotron.java",
+      "baseline": "四个能源仓同类，天线材质须一致，硼玻璃至少 LuV。",
+      "parts": [
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "屏蔽加速器外壳",
+          "count": 1690
+        },
+        {
+          "id": "gregtech:gt.blockcasings@15",
+          "label": "超导线圈方块",
+          "count": 90
+        },
+        {
+          "id": "gtnhlanth:casing.coolant_delivery",
+          "label": "冷却输送外壳",
+          "count": 28
+        },
+        {
+          "id": "gtnhlanth:casing.niobium_cavity",
+          "label": "铌谐振腔外壳",
+          "count": 64
+        },
+        {
+          "id": "gtnhlanth:casing.antenna_t1",
+          "label": "天线外壳 T1",
+          "count": 4,
+          "variants": "synchrotronAntenna"
+        },
+        {
+          "id": "bartworks:bw_tieredglass@3",
+          "label": "LuV 硼玻璃",
+          "count": 16,
+          "variants": "glassLuV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10503",
+          "label": "束流输入仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10504",
+          "label": "束流输出仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 2,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 2,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "能源仓",
+          "count": 4,
+          "variants": "energyWithLaser"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14202": {
+      "name": "巨型工业蜂箱",
+      "source": "MTEMegaIndustrialApiary",
+      "sourcePath": "kubatech/tileentity/gregtech/multiblock/MTEMegaIndustrialApiary.java",
+      "baseline": "至少 190 块外壳，能源仓从 LuV 起，花位和水位按可留空处理。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings@10",
+          "label": "蜂箱外壳",
+          "count": 200
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 121,
+          "variants": "glass"
+        },
+        {
+          "id": "minecraft:dirt",
+          "label": "泥土",
+          "count": 457,
+          "variants": "apiaryDirt"
+        },
+        {
+          "id": "minecraft:planks",
+          "label": "木板",
+          "count": 185,
+          "variants": "apiaryPlanks"
+        },
+        {
+          "id": "minecraft:wooden_slab",
+          "label": "木台阶",
+          "count": 9,
+          "variants": "apiarySlabs"
+        },
+        {
+          "id": "forestry:apiculture",
+          "label": "蜂箱",
+          "count": 9
+        },
+        {
+          "id": "forestry:alveary",
+          "label": "大型蜂箱",
+          "count": 18
+        },
+        {
+          "id": "forestry:alveary@5",
+          "label": "湿度调节器",
+          "count": 20
+        },
+        {
+          "id": "forestry:alveary@6",
+          "label": "稳定器",
+          "count": 12
+        },
+        {
+          "id": "forestry:alveary@4",
+          "label": "加热器",
+          "count": 20
+        },
+        {
+          "id": "forestry:alveary@3",
+          "label": "风扇",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@46",
+          "label": "LuV 能源仓",
+          "count": 1,
+          "variants": "energyLuV"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@9510": {
+      "name": "纳米组件分流器",
+      "source": "MTESplitterModule",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/nanochip/modules/MTESplitterModule.java",
+      "baseline": "按标准底座和分流器上部拼接，红石输入仓可安装在两处类型的接口区。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings12@1",
+          "label": "纳米芯片网格接口外壳",
+          "count": 107
+        },
+        {
+          "id": "gregtech:gt.blockcasings12@2",
+          "label": "纳米芯片强化外壳",
+          "count": 62
+        },
+        {
+          "id": "gregtech:gt.blockframes@765",
+          "label": "凯夫拉框架",
+          "count": 10
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9501",
+          "label": "真空传送接口",
+          "count": 0,
+          "variants": "splitterVacuum"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@9515",
+          "label": "纳米芯片红石输入仓",
+          "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14001": {
+      "name": "戴森云地面单元",
+      "source": "TileEntityDysonSwarm",
+      "sourcePath": "gtnhintergalactic/tile/multi/TileEntityDysonSwarm.java",
+      "baseline": "三组分区分别容纳动力仓、物品与流体输入、光学数据接收。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:dysonswarmparts",
+          "label": "接收器基础外壳",
+          "count": 64
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@9",
+          "label": "超高强度混凝土地板",
+          "count": 256
+        },
+        {
+          "id": "gregtech:gt.blockcasings5@8",
+          "label": "觉醒龙线圈方块",
+          "count": 9
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@1",
+          "label": "接收碟",
+          "count": 81
+        },
+        {
+          "id": "gregtech:gt.blockframes@374",
+          "label": "高速钢-S 框架",
+          "count": 23
+        },
+        {
+          "id": "gregtech:gt.blockframes@28",
+          "label": "钛框架",
+          "count": 16
+        },
+        {
+          "id": "gregtech:gt.blockcasings6@10",
+          "label": "密封外壳 X",
+          "count": 1
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@2",
+          "label": "部署单元基础外壳",
+          "count": 72
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@3",
+          "label": "部署单元核心",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockframes@985",
+          "label": "UHV 超导基材框架",
+          "count": 64
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@4",
+          "label": "部署单元超导磁体",
+          "count": 32
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@5",
+          "label": "控制中心基础外壳",
+          "count": 138
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@6",
+          "label": "控制中心初级绕组",
+          "count": 20
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@7",
+          "label": "控制中心次级绕组",
+          "count": 12
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@8",
+          "label": "控制中心环形外壳",
+          "count": 128
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 1,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 1,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@15440",
+          "label": "光学接收连接器",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@14003": {
+      "name": "太空电梯",
+      "source": "TileEntitySpaceElevator",
+      "sourcePath": "gtnhintergalactic/tile/multi/elevator/TileEntitySpaceElevator.java",
+      "baseline": "基础结构及扩建结构按原版偏移拼接，扩建版本要求 Mk-III 或更高电机。",
+      "parts": [
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse",
+          "label": "太空电梯基础外壳",
+          "count": 785
+        },
+        {
+          "id": "gtnhintergalactic:dysonswarmparts@9",
+          "label": "超高强度混凝土",
+          "count": 800
+        },
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse@1",
+          "label": "太空电梯支撑结构",
+          "count": 620
+        },
+        {
+          "id": "gtnhintergalactic:gt.blockcasingsse@2",
+          "label": "太空电梯内部结构",
+          "count": 360
+        },
+        {
+          "id": "gregtech:gt.blockframes@129",
+          "label": "中子素框架",
+          "count": 56
+        },
+        {
+          "id": "gtnhintergalactic:gt.blockcasingssemotor",
+          "label": "太空电梯电机 Mk-I",
+          "count": 88,
+          "variants": "spaceElevatorMotor"
+        },
+        {
+          "id": "gtnhintergalactic:spaceelevatorcable",
+          "label": "太空电梯缆绳",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 0,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@61",
+          "label": "输出仓（LV）",
+          "count": 0,
+          "variants": "outputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "LV能源仓",
+          "count": 0,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31",
+          "label": "LV动力仓",
+          "count": 0,
+          "variants": "dynamoWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 0
+        },
+        {
+          "id": "gtnhintergalactic:gt.blockcasingssemotor@2",
+          "label": "太空电梯电机 Mk-III",
+          "count": 0,
+          "variants": "extendedElevatorMotor"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@366": {
+      "name": "流体塑形机",
+      "source": "MTEFluidShaper",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTEFluidShaper.java",
+      "baseline": "左右对称扩展 0～6 段，每增加一组最低外壳数量增加 20。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings10@13",
+          "label": "流体塑形机外壳",
+          "count": 117
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 14,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockcasings10@14",
+          "label": "流体塑形机散热片",
+          "count": 13
+        },
+        {
+          "id": "gregtech:gt.blockcasings@11",
+          "label": "隔热机械方块",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockcasings4@1",
+          "label": "洁净不锈钢机械方块",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "普通能源仓",
+          "count": 0,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@31781",
+          "label": "凝固仓 I",
+          "count": 0,
+          "variants": "fluidShaperSolidifier"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@12698": {
+      "name": "风车",
+      "source": "MTEWindmill",
+      "sourcePath": "bartworks/common/tileentities/multis/MTEWindmill.java",
+      "baseline": "至少 40 块陶瓦和一个发射器，陶瓦区最多两个用于成型判定的门位。",
+      "parts": [
+        {
+          "id": "minecraft:hardened_clay",
+          "label": "陶瓦",
+          "count": 47,
+          "variants": "windmillClay"
+        },
+        {
+          "id": "minecraft:planks",
+          "label": "木板",
+          "count": 100,
+          "variants": "windmillWood"
+        },
+        {
+          "id": "minecraft:brick_block",
+          "label": "砖块",
+          "count": 44
+        },
+        {
+          "id": "bartworks:bwrotorblock",
+          "label": "基础动能轴箱",
+          "count": 1
+        },
+        {
+          "id": "minecraft:dispenser",
+          "label": "发射器",
+          "count": 1
+        },
+        {
+          "id": "minecraft:wooden_door",
+          "label": "木门",
+          "count": 0
         }
       ]
     }
