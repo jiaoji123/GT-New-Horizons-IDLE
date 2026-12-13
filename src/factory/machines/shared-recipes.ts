@@ -43,6 +43,20 @@ export function machineSection(data: MachineData, key: string) {
   };
 }
 
+export function remapRecipeHatchContents(data: MachineData, remap: (index: number) => number | undefined) {
+  if (!data.hatchContents) return;
+  return Object.fromEntries(Object.entries(data.hatchContents).flatMap(([entry, positions]) => {
+    let parsed: unknown;
+    try { parsed = JSON.parse(entry); } catch { return [[entry, positions] as const]; }
+    if (!Array.isArray(parsed)) return [[entry, positions] as const];
+    const [side, handle, ...identity] = parsed;
+    if (typeof handle !== "string") return [[entry, positions] as const];
+    const { index, key } = machineSection(data, handle);
+    const next = remap(index);
+    return next === undefined ? [] : [[JSON.stringify([side, sharedSlot(next, key), ...identity]), positions] as const];
+  }));
+}
+
 export function patchMachineSection(data: MachineData, index: number, state: MachineRecipeState) {
   if (!index) return { ...data, machineRecipe: state };
   const shared = data.sharedRecipes!;

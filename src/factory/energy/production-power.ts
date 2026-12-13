@@ -111,6 +111,13 @@ export function productionInputAmps(data: MachineNode["data"], active?: Producti
   return energyAmps(energy) + (batches ? batches * Math.floor(2 * total / batches / VOLTAGES[energy.tier]) : 0);
 }
 
+/** The header shows one formed multiblock. The buffer and transfer paths still use the whole stack. */
+export function productionHeaderAmps(data: MachineNode["data"], inputAmps: number) {
+  const copies = data.aePatterns?.copies ?? 1;
+  if (copies <= 1 || (!data.spatialBuild && !data.installedStructure)) return inputAmps;
+  return Math.max(1, Math.floor(inputAmps / copies));
+}
+
 const assemblyDrawCache = new WeakMap<readonly BoardNode[], Map<string, ProductionDraw>>();
 
 export function activeAssemblyDraws(nodes: readonly BoardNode[]) {

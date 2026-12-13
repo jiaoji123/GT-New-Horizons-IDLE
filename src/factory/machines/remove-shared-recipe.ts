@@ -1,7 +1,7 @@
 import type { MachineNode } from "./MachineCard";
 import { STEAM_INPUT } from "./steam-buffer";
 import { hasMachineBuffers } from "./machine-recipes";
-import { machineSection, sharedRecipeOrder, sharedSlot } from "./shared-recipes";
+import { machineSection, remapRecipeHatchContents, sharedRecipeOrder, sharedSlot } from "./shared-recipes";
 import { portId, readPort, type Wire } from "../wires/model";
 
 export function removeSharedRecipe(node: MachineNode, section: number) {
@@ -19,6 +19,7 @@ export function removeSharedRecipe(node: MachineNode, section: number) {
     data: {
       ...data,
       machineRecipe: states[0],
+      hatchContents: remapRecipeHatchContents(data, index => index === section ? undefined : remap(index)),
       sharedRecipes: states.length > 1 ? { extra: states.slice(1), next, order } : undefined,
     },
     remapWires(wires: Wire[]) {

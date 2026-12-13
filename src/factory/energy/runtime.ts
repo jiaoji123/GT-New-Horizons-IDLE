@@ -619,15 +619,14 @@ export function stepEnergy(
             if (partitioned && amps <= 0) return { runtime, energy: remaining, shutdown: prior?.shutdown };
             const scoped = partitioned ? { ...remaining, amps } : remaining;
             if (prior?.shutdown || (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe) || !!hatchRecipeIssue(node.data, runtime.recipe, runtime))))
-              return { runtime, energy: prior?.energy ?? available, shutdown: prior?.shutdown };
+              return { runtime, energy: remaining, shutdown: prior?.shutdown };
             const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
             const result = advanceElectric(loan?.runtime ?? runtime, scoped, Math.random, node.data.machineItemId,
               copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits);
             if (partitioned) remainingAmps = Math.max(0, remainingAmps - Math.min(amps,
               Math.ceil(Math.max(0, remaining.stored - result.energy.stored) / VOLTAGES[supply.tier])));
             return { ...result, runtime: loan ? loan.settle(result.runtime) : result.runtime,
-              energy: energyLoan ? energyLoan.settle(result.energy) :
-                scoped === remaining ? result.energy : result.energy.stored === remaining.stored ? remaining : { ...remaining, stored: result.energy.stored },
+              energy: scoped === remaining ? result.energy : result.energy.stored === remaining.stored ? remaining : { ...remaining, stored: result.energy.stored },
               shutdown: prior?.shutdown || result.shutdown };
           }, state => {
             const native = machineParallelLimit(node.data.machineItemId, supply.tier, 1, state.recipe, supply, node.data.blastCoilId);
@@ -637,7 +636,7 @@ export function stepEnergy(
               step.data.machineRecipe !== node.data.machineRecipe && !step.data.machineRecipe.processing) {
             finishedAutomatic.add(id);
           }
-          return { data: step.result.shutdown ? { ...step.data, powerShutdown: true as const, nonRecipePaused: true } : step.data, energy: step.result.energy };
+          return { data: step.result.shutdown ? { ...step.data, powerShutdown: true as const, nonRecipePaused: true } : step.data, energy: energyLoan ? energyLoan.settle(step.result.energy) : step.result.energy };
         });
         const needsPowerUpdate = node.data.energy && node.data.energy !== previous;
         if (advanced.data === node.data && advanced.energy === previous && !needsPowerUpdate) return node;

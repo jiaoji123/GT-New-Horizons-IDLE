@@ -53,7 +53,7 @@ import { constructionParts, requiresConstruction, type PendingConstruction, type
 import { MachineAEProgress, MachinePatternPanel } from "../../ae/crafting/MachinePatternPanel";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, type MachinePatterns } from "../../ae/crafting/machine-patterns";
 import { ME_INTERFACE_ID } from "../../ae/crafting/assembler";
-import { sharedRecipeDraw, activeAssemblyDraws, productionEnergy, productionInputAmps, tuneProductionPower } from "../energy/production-power";
+import { sharedRecipeDraw, activeAssemblyDraws, productionEnergy, productionHeaderAmps, productionInputAmps, tuneProductionPower } from "../energy/production-power";
 import { EnergyControls } from "../energy/EnergyControls";
 import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel, furnaceStatus, type FurnaceState } from "./furnace/furnace";
 import { EnergyBar } from "../energy/EnergyBar";
@@ -352,6 +352,8 @@ const ProductionCard = memo(function ProductionCard({
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
   const nominal = showCounts ? undefined : packedMachineRate(data);
   const inputAmps = data.debugTuning?.amps ?? (hatchEnergy?.amps || productionInputAmps(data, activeDraw));
+  const headerAmps = productionHeaderAmps(data, inputAmps);
+  const stackedStructure = copies > 1 && !!(data.spatialBuild || data.installedStructure);
   const blast = data.machineItemId === EBF_ITEM && activeRuntime
     ? originalMachineRun(activeRuntime.recipe, energy, data.machineItemId, data.blastCoilId)?.blast : undefined;
   const availableHeat = blast ? blast.coilHeat + blast.voltageBonus
@@ -1175,11 +1177,14 @@ const ProductionCard = memo(function ProductionCard({
         <CardTitle id={id}>{title}{data.sharedRecipes ? ` · ${1 + data.sharedRecipes.extra.length} 个配方` : ""}</CardTitle>
         {data.aePatterns?.installed && <button className="cc-chip nodrag nopan" type="button"
           onClick={() => setPatternsOpen(true)} title="打开机器样板">样板</button>}
-        {electric && !steamTurbine && <EnergyControls data={data} energy={energy} runtime={activeRuntime} inputAmps={inputAmps}
+        {electric && !steamTurbine && <EnergyControls data={data} energy={stackedStructure ? { ...energy, amps: headerAmps } : energy} runtime={activeRuntime} inputAmps={headerAmps}
           activeDraw={activeDraw} onTune={canTunePower ? (part, value) => {
             const current = getNode(id);
             if (!current) return;
-            const patch = tuneProductionPower(current.data, part, value);
+            const currentCopies = current.data.aePatterns?.copies ?? 1;
+            const total = part === "amps" && value !== undefined && (current.data.spatialBuild || current.data.installedStructure)
+              ? value * currentCopies : value;
+            const patch = tuneProductionPower(current.data, part, total);
             if (patch) updateNodeData(id, patch);
           } : undefined} />}
         {steamTurbine && <EnergyControls data={data} energy={generatorEnergy} inputAmps={1} tierOnly tierRange={[1, 3]}

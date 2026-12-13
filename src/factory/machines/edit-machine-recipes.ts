@@ -10,7 +10,7 @@ import { bindHatchRecipeLimits, hatchRecipeIssue, hatchRecipeIssueText } from ".
 import { isFurnace } from "./furnace/furnace-fuels";
 import { createMachineRecipe, machinePorts, machineProfile, machineSlotKey, recipeFitsMachine, type MachineRecipeState } from "./machine-recipes";
 import { GIANT_OUTPUT_HATCH } from "./giant-output-hatch";
-import { machineSection, patchMachineSection, sharedRecipeOrder } from "./shared-recipes";
+import { machineSection, patchMachineSection, remapRecipeHatchContents, sharedRecipeOrder } from "./shared-recipes";
 import { recipeVirtualCircuit } from "./virtual-circuit";
 import { machineCacheDrops, switchMachineRecipeMode } from "./switch-recipe-mode";
 import { removeSharedRecipe } from "./remove-shared-recipe";
@@ -25,7 +25,7 @@ export function canEditMachineRecipes(node: BoardNode | undefined): node is Mach
   return !!d.machineItemId && !!machineProfile(d.machineItemId)?.recipeMaps.length &&
     !isFurnace(d.machineItemId) && !d.awaitingDevice && !d.pendingConstruction && !d.aePatterns?.installed &&
     !d.nonRecipe && !d.debugPower && !d.powerDevice && !powerDeviceKind(d.machineItemId) &&
-    !d.rcTank && !d.spatialBuild?.group;
+    !d.rcTank && !d.sharedStructureError && !d.structureStack;
 }
 export function machineRecipeMaxTier(node: Machine) {
   return isElectricMachine(node.data.machineItemId) ? TIER_NAMES[productionEnergy(node.data).tier] : undefined;
@@ -108,7 +108,8 @@ export function editMachineRecipes(node: Machine, edit: RecipeEdit, recipe: Reci
     return { node: { ...node, data: { ...result.data, virtualCircuit: recipeVirtualCircuit(node.data.machineItemId!, result.data.machineRecipe.recipe, result.data.virtualCircuit) } }, edges: result.remapWires(remaining), drops };
   }
   const next = { ...recipeState(data, recipe!), priority: old.priority, copyLimit: old.copyLimit };
-  data = patchMachineSection(data, edit.section, next);
+  data = { ...patchMachineSection(data, edit.section, next),
+    hatchContents: remapRecipeHatchContents(data, index => index === edit.section ? undefined : index) };
   if (!edit.section) data = { ...data, virtualCircuit: next.virtualCircuit };
   const updated = { ...node, data };
   return { node: updated, edges: remaining, drops };

@@ -154,7 +154,8 @@ export function commitSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode
     const stock = stockById.get(id);
     if (stock?.type !== "machine") return "机器已变化，请重新调整";
     const data = { ...node.data, nonRecipePaused: true, powerShutdown: undefined,
-      machineRecipe: stock.data.machineRecipe, automatic: stock.data.automatic, energy: stock.data.energy };
+      machineRecipe: stock.data.machineRecipe, sharedRecipes: stock.data.sharedRecipes,
+      automatic: stock.data.automatic, energy: stock.data.energy };
     const recipes = [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])].flatMap(state => {
       const updated = state && reconcileStructureRecipe(data, state, prizes);
       return updated ? [updated] : [];

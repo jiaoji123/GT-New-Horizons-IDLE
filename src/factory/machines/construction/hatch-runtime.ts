@@ -1,3 +1,4 @@
+import { machineSection, patchMachineSection, sharedSlot } from "../shared-recipes";
 import { distillationOutputLevels } from "./spatial";
 import { usableHatch } from "./hatch-data";
 import {
@@ -200,16 +201,19 @@ export function sharedRecipeInputs(node: MachineNode, runtime: MachineRecipeStat
           const amount = Math.min(remaining, entry.amount);
           const data = entry.port ? recordMaterialPort(peer.data, "inputs", entry.index ?? entry.key,
             entry.resource, entry.port, -amount) : peer.data;
-          const { automatic, machineRecipe: state } = data;
+          const { automatic } = data;
           if (automatic && entry.index !== undefined) {
             const inputs = automatic.inputs.slice();
             const slot = inputs[entry.index];
             const left = (slot.stack?.count ?? 0) - amount;
             inputs[entry.index] = { ...slot, stack: slot.stack && left > 0 ? { ...slot.stack, count: left } : undefined };
             nodes.set(peer.id, { ...peer, data: { ...data, automatic: { ...automatic, inputs } } });
-          } else if (state) nodes.set(peer.id, { ...peer, data: { ...data, machineRecipe: {
-            ...state, inputs: { ...state.inputs, [entry.key]: (state.inputs[entry.key] ?? 0) - amount },
-          } } });
+          } else {
+            const { index, key, state } = machineSection(data, entry.key);
+            if (state) nodes.set(peer.id, { ...peer, data: patchMachineSection(data, index, {
+              ...state, inputs: { ...state.inputs, [key]: (state.inputs[key] ?? 0) - amount },
+            }) });
+          }
           remaining -= amount;
         }
       }
@@ -272,12 +276,14 @@ function materialOccupancy(topology: HatchTopology, nodes: IndexedNodes, id: str
       capacities.set(port, materialCapacity(hatch));
       if (!slots.has(port)) slots.set(port, Array.from({ length: slotCount(hatch) }, () => ({ count: 0 })));
     }
-    const levels=side==="outputs" && kind==="fluid" && owner.data.machineRecipe
-      ? distillationOutputLevels(owner.data,owner.data.machineRecipe.recipe.outputs) : undefined;
-    return materialEntries(owner, side).flatMap(({ key, stack }) => stack.resource.kind === kind && stack.count > 0
-      ? [{ owner, key, stack, hatches: levels?.has(stack.resource.id)
-          ? hatches.filter(hatch=>hatch.members.some(m=>m.id===member && m.layer===levels.get(stack.resource.id))) : hatches,
-          left: stack.count }] : []);
+    return materialEntries(owner, side).flatMap(({ key, stack }) => {
+      if (stack.resource.kind !== kind || stack.count <= 0) return [];
+      const recipe = side === "outputs" && kind === "fluid" && typeof key === "string"
+        ? machineSection(owner.data, key).state?.recipe : undefined;
+      const level = recipe && distillationOutputLevels(owner.data, recipe.outputs)?.get(stack.resource.id);
+      return [{ owner, key, stack, hatches: level === undefined ? hatches :
+        hatches.filter(hatch => hatch.members.some(m => m.id === member && m.layer === level)), left: stack.count }];
+    });
   });
   for (const pinned of [true, false]) {
     for (const entry of entries) {
@@ -364,7 +370,7 @@ export function depositMaterialHatch(id: string, port: string, resource: Indexed
     if (owner === excluded) continue;
     const node = nodes.get(owner);
     if (node?.type !== "machine" || node.data.aePatterns?.mode === "ae") continue;
-    const { automatic, machineRecipe } = node.data;
+    const { automatic } = node.data;
     if (automatic) {
       const moved = Math.min(count, automaticRoom(automatic, resource, node.data.uniqueItemInputs));
       if (moved <= 0) continue;
@@ -376,35 +382,31 @@ export function depositMaterialHatch(id: string, port: string, resource: Indexed
       });
       return { node: { ...node, data }, count: moved };
     }
-    if (!machineRecipe) continue;
-    const circuit = recipeVirtualCircuit(node.data.machineItemId ?? "", machineRecipe.recipe, node.data.virtualCircuit);
-    for (const slot of machinePorts(machineRecipe.recipe.inputs)) {
-      if (suppliesVirtualCircuit(circuit, slot)) continue;
-      const key = machineSlotKey(slot);
-      if (!matches(slot, { ...resource, amount: 1 }) || repeatsMachineInput(node.data, key, resource)) continue;
-      const present = machineRecipe.inputs[key] ?? 0;
-      const actual = machineRecipe.inputItems?.[key] ?? slot;
-      if (present && (actual.id !== resource.id || (actual.nbt ?? "") !== (resource.nbt ?? ""))) continue;
-      const moved = Math.min(count, machineInputCapacity(slot, node.data.liquidAirHatch, machineRecipe) - present);
-      if (moved <= 0) continue;
-      return { node: { ...node, data: {
-        ...recordMaterialPort(node.data, "inputs", key, resource, port, moved),
-        machineRecipe: { ...machineRecipe, inputs: { ...machineRecipe.inputs, [key]: present + moved },
-          inputItems: resource.kind === "item" ? { ...machineRecipe.inputItems, [key]: resource } : machineRecipe.inputItems },
-      } }, count: moved };
+    for (const [section, state] of recipeSections(node.data).entries()) {
+      if (!state) continue;
+      const circuit = recipeVirtualCircuit(node.data.machineItemId ?? "", state.recipe, state.virtualCircuit ?? node.data.virtualCircuit);
+      for (const slot of machinePorts(state.recipe.inputs)) {
+        if (suppliesVirtualCircuit(circuit, slot)) continue;
+        const key = machineSlotKey(slot), handleKey = sharedSlot(section, key);
+        if (!matches(slot, { ...resource, amount: 1 }) || repeatsMachineInput(node.data, handleKey, resource)) continue;
+        const present = state.inputs[key] ?? 0;
+        const actual = state.inputItems?.[key] ?? slot;
+        if (present && (actual.id !== resource.id || (actual.nbt ?? "") !== (resource.nbt ?? ""))) continue;
+        const moved = Math.min(count, machineInputCapacity(slot, node.data.liquidAirHatch, state) - present);
+        if (moved <= 0) continue;
+        const data = recordMaterialPort(node.data, "inputs", handleKey, resource, port, moved);
+        return { node: { ...node, data: patchMachineSection(data, section, {
+          ...state, inputs: { ...state.inputs, [key]: present + moved },
+          inputItems: resource.kind === "item" ? { ...state.inputItems, [key]: resource } : state.inputItems,
+        }) }, count: moved };
+      }
     }
   }
 }
 function machineInputStocks(data: MachineNode["data"]): Content[] {
   if (data.automatic) return data.automatic.inputs.flatMap(({ stack, overflow, circuit }) =>
     stack && !overflow && !circuit ? [stack] : []);
-  const state = data.machineRecipe;
-  if (!state) return [];
-  return machinePorts(state.recipe.inputs).flatMap((slot) => {
-    const key = machineSlotKey(slot);
-    const count = state.inputs[key] ?? 0;
-    return count > 0 ? [{ resource: state.inputItems?.[key] ?? slot, count }] : [];
-  });
+  return recipeMaterialEntries(data, "inputs").map(({ stack }) => stack);
 }
 
 export function sharedInputEditFits(node: MachineNode, patch: Partial<MachineNode["data"]>, nodes: readonly BoardNode[]) {
@@ -442,16 +444,23 @@ export function sharedInputRoom(id: string, resource: IndexedResource, topology:
   return limit - left;
 }
 
+function recipeSections(data: MachineNode["data"]) {
+  return [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])];
+}
+
+function recipeMaterialEntries(data: MachineNode["data"], side: MaterialSide) {
+  return recipeSections(data).flatMap((state, index) => state ? machinePorts(state.recipe[side]).flatMap(port => {
+    const key = machineSlotKey(port);
+    const count = state[side][key] ?? 0;
+    const resource = (side === "inputs" ? state.inputItems?.[key] : undefined) ?? port;
+    return count > 0 ? [{ key: sharedSlot(index, key), stack: { resource, count } }] : [];
+  }) : []);
+}
+
 function outputEntries(node: MachineNode) {
   if (node.data.automatic) return Object.entries(node.data.automatic.outputs).flatMap(([key, stack]) =>
     stack.count > 0 ? [{ key, stack }] : []);
-  const state = node.data.machineRecipe;
-  if (!state) return [];
-  return machinePorts(state.recipe.outputs).flatMap((resource) => {
-    const key = machineSlotKey(resource);
-    const count = state.outputs[key] ?? 0;
-    return count > 0 ? [{ key, stack: { resource, count } }] : [];
-  });
+  return recipeMaterialEntries(node.data, "outputs");
 }
 
 export function reachableSharedOutputs(id: string, kind: "itemOutput" | "fluidOutput", topology: HatchTopology, nodes: IndexedNodes) {
@@ -494,13 +503,7 @@ type AutoDonor = { owner: string; stack: Stack; index?: number; key?: string; po
 function inputEntries(node: MachineNode): AutoDonor[] {
   if (node.data.automatic) return node.data.automatic.inputs.flatMap((slot, index) =>
     slot.stack && !slot.overflow && !slot.circuit ? [{ owner: node.id, stack: slot.stack, index }] : []);
-  const state = node.data.machineRecipe;
-  if (!state) return [];
-  return machinePorts(state.recipe.inputs).flatMap((port) => {
-    const key = machineSlotKey(port);
-    const count = state.inputs[key] ?? 0;
-    return count > 0 ? [{ owner: node.id, key, stack: { resource: state.inputItems?.[key] ?? port, count } }] : [];
-  });
+  return recipeMaterialEntries(node.data, "inputs").map(entry => ({ owner: node.id, ...entry }));
 }
 
 function sharedInputDonors(id: string, topology: HatchTopology, nodes: IndexedNodes): AutoDonor[] {
@@ -540,18 +543,18 @@ export function sharedAutomaticInputs(node: MachineNode, topology: HatchTopology
         if (peer?.type !== "machine") return;
         const data = entry.port ? recordMaterialPort(peer.data, "inputs", entry.index ?? entry.key!,
           entry.stack.resource, entry.port, -count) : peer.data;
-        const { automatic: donorAutomatic, machineRecipe } = data;
+        const { automatic: donorAutomatic } = data;
         if (donorAutomatic && entry.index !== undefined) {
           const inputs = donorAutomatic.inputs.slice();
           const slot = inputs[entry.index];
           const remaining = (slot.stack?.count ?? 0) - count;
           inputs[entry.index] = { ...slot, stack: slot.stack && remaining > 0 ? { ...slot.stack, count: remaining } : undefined };
           nodes.set(peer.id, { ...peer, data: { ...data, automatic: { ...donorAutomatic, inputs } } });
-        } else if (machineRecipe && entry.key) {
-          const key = entry.key;
-          nodes.set(peer.id, { ...peer, data: { ...data, machineRecipe: {
-            ...machineRecipe, inputs: { ...machineRecipe.inputs, [key]: (machineRecipe.inputs[key] ?? 0) - count },
-          } } });
+        } else if (entry.key) {
+          const { state, index, key } = machineSection(data, entry.key);
+          if (state) nodes.set(peer.id, { ...peer, data: patchMachineSection(data, index, {
+            ...state, inputs: { ...state.inputs, [key]: (state.inputs[key] ?? 0) - count },
+          }) });
         }
       });
       return { ...next, inputs: next.inputs.slice(0, localSlotCount) };
@@ -741,23 +744,26 @@ function moveStockToSurvivors(
         count -= moved;
       }
     } else if (machineRecipe) {
-      for (const slot of machinePorts(machineRecipe.recipe[side])) {
-        const current = data.machineRecipe!;
-        if (slot.kind !== resource.kind || (side === "inputs" ? !matches(slot, { ...resource, amount: 1 })
-          : slot.id !== resource.id || slot.nbt !== resource.nbt)) continue;
-        const key = machineSlotKey(slot);
-        const old = current[side][key] ?? 0;
-        const actual = current.inputItems?.[key] ?? slot;
-        if (side === "inputs" && old && (resource.id !== actual.id || resource.nbt !== actual.nbt)) continue;
-        const limit = side === "inputs" ? machineInputCapacity(slot, peer.data.liquidAirHatch, current) : machineOutputCapacity(current, slot);
-        const moved = Math.min(count, Math.max(0, limit - old));
-        if (!moved) continue;
-        count -= moved;
-        data = { ...recordMaterialPort(data, side, key, resource, port, moved), machineRecipe: {
-          ...current, [side]: { ...current[side], [key]: old + moved },
-          ...(side === "inputs" && resource.kind === "item" ? { inputItems: { ...current.inputItems, [key]: resource } } : {}),
-        } };
-        if (!count) break;
+      for (const [section, state] of recipeSections(data).entries()) {
+        if (!state || !count) continue;
+        for (const slot of machinePorts(state.recipe[side])) {
+          const key = machineSlotKey(slot), handleKey = sharedSlot(section, key);
+          const current = machineSection(data, handleKey).state!;
+          if (slot.kind !== resource.kind || (side === "inputs" ? !matches(slot, { ...resource, amount: 1 })
+            : slot.id !== resource.id || slot.nbt !== resource.nbt)) continue;
+          const old = current[side][key] ?? 0;
+          const actual = current.inputItems?.[key] ?? slot;
+          if (side === "inputs" && old && (resource.id !== actual.id || resource.nbt !== actual.nbt)) continue;
+          const limit = side === "inputs" ? machineInputCapacity(slot, peer.data.liquidAirHatch, current) : machineOutputCapacity(current, slot);
+          const moved = Math.min(count, Math.max(0, limit - old));
+          if (!moved) continue;
+          count -= moved;
+          data = patchMachineSection(recordMaterialPort(data, side, handleKey, resource, port, moved), section, {
+            ...current, [side]: { ...current[side], [key]: old + moved },
+            ...(side === "inputs" && resource.kind === "item" ? { inputItems: { ...current.inputItems, [key]: resource } } : {}),
+          });
+          if (!count) break;
+        }
       }
     }
     if (data !== peer.data) updated.set(peerId, { ...peer, data });
@@ -847,7 +853,7 @@ export function retainSharedMachineBuffers(nodes: readonly BoardNode[], removing
       return count;
     }
 
-    let state = node.data.machineRecipe;
+    let data = node.data;
     let automatic = node.data.automatic;
     if (automatic) {
       const inputs = automatic.inputs.map((slot, index) => {
@@ -859,15 +865,20 @@ export function retainSharedMachineBuffers(nodes: readonly BoardNode[], removing
         ...stock, count: move("outputs", key, stock),
       }]));
       automatic = { ...automatic, inputs, outputs };
-    } else if (state) {
-      for (const side of ["inputs", "outputs"] as const) {
-        for (const slot of machinePorts(state.recipe[side])) {
-          const key = machineSlotKey(slot);
-          const before = state[side][key] ?? 0;
-          const resource = side === "inputs" ? state.inputItems?.[key] ?? slot : slot;
-          const count = move(side, key, { resource, count: before });
-          if (count !== before) state = { ...state, [side]: { ...state[side], [key]: count } };
+    } else {
+      for (const [index, state] of recipeSections(data).entries()) {
+        if (!state) continue;
+        let next = state;
+        for (const side of ["inputs", "outputs"] as const) {
+          for (const slot of machinePorts(state.recipe[side])) {
+            const key = machineSlotKey(slot);
+            const before = state[side][key] ?? 0;
+            const resource = side === "inputs" ? state.inputItems?.[key] ?? slot : slot;
+            const count = move(side, sharedSlot(index, key), { resource, count: before });
+            if (count !== before) next = { ...next, [side]: { ...next[side], [key]: count } };
+          }
         }
+        if (next !== state) data = patchMachineSection(data, index, next);
       }
     }
     const energy = node.data.energy;
@@ -887,8 +898,8 @@ export function retainSharedMachineBuffers(nodes: readonly BoardNode[], removing
         remaining -= moved;
       }
     }
-    if (state !== node.data.machineRecipe || automatic !== node.data.automatic || energy && remaining !== energy.stored)
-      updated.set(id, { ...node, data: { ...node.data, machineRecipe: state, automatic,
+    if (data !== node.data || automatic !== node.data.automatic || energy && remaining !== energy.stored)
+      updated.set(id, { ...node, data: { ...data, automatic,
         energy: energy ? { ...energy, stored: remaining } : undefined } });
   }
   return { nodes: nodes.map((node) => updated.get(node.id)!), blocked };
