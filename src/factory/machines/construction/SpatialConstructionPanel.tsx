@@ -397,9 +397,9 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             {parts.map((item, role) => {
               const matching = layout.filter((entry) => entry.part === role);
               const required = matching.filter((entry) => !visible.cells[entry.key]).length;
-              const id = pending ? fillChoices[item.id] : requestedItem(item, role);
-              const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
               const installed = placedByRole.get(role) ?? node.data.installedStructure?.[item.id] ?? item.id;
+              const id = pending ? fillChoices[item.id] : formedFarm ? installed : requestedItem(item, role);
+              const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
               const sharedCoil = !!coilOptions && !pending && role === 1 && sharedInstalledPart(node, role, all);
               const adjustable = (!formedFarm || (role >= 8 && role <= 13)) && isAdjustable(role);
               if (!matching.length && !adjustable) return null;
@@ -435,7 +435,9 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             <label>部件 · {cell.key}
               <select value={cell.part} disabled={!alternatives.length || busy || conflict}
                 onChange={(event) => changeRole(cell, Number(event.target.value))}>
-                {[cell.part, ...alternatives].map((index) => <option key={index} value={index}>{parts[index].label}</option>)}
+                {[cell.part, ...alternatives].map((index) => <option key={index} value={index}>{index === cell.part && current
+                  ? parts[index].options?.find(option => option.id === current)?.label ?? parts[index].label
+                  : parts[index].label}</option>)}
               </select>
             </label>
             {pending && <button type="button" disabled={!!current || !choice || conflict || busy}
