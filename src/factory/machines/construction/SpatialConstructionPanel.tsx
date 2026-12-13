@@ -12,7 +12,7 @@ import type { BoardMembership, BoardNode } from "../../board/node-types";
 import type { MachineNode } from "../MachineCard";
 import { EBF_ITEM, TIER_NAMES } from "../../energy/model";
 import { constructionParts, constructionStock, installedVariant, hasSteamStructureTier } from "./construction";
-import { swapMachinePart } from "./construction-actions";
+import { swapBoardStructurePart } from "./construction-actions";
 import { CLEANROOM, allowsSpatialOrientation, applyFarmSpatialAction, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, spatialTierChoices, spatialCasingRole, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
@@ -147,6 +147,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const level = pending && installedCoil ? actualLevel : previewLevel ?? actualLevel;
   function requestedItem(part: BuildPart, role: number) {
     return tierChoices[part.id] ?? (role === 1 && coilOptions ? coilOptions?.[level - 1]?.id : choices[part.id]) ??
+      (!pending && itemId === INDUSTRIAL_FARM_ITEM ? placedByRole.get(role) : undefined) ??
       node.data.installedStructure?.[part.id] ?? part.id;
   }
   const plannedItem = (part: BuildPart, role: number) => placedByRole.get(role) ?? requestedItem(part, role);
@@ -285,8 +286,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     if (held && pending && !conflict && !visible.cells[key] && layout.some((entry) => entry.key === key && entry.part >= 0))
       apply({ kind: "place", key, itemId: held.resource.id });
   }
-  function replacePart(part: BuildPart, choice: string) {
-    const installed = installedVariant(part, node.data.installedStructure, node.data.blastCoilId);
+  function replacePart(part: BuildPart, choice: string, installedId: string) {
+    const installed = installedVariant(part, formedFarm ? { [part.id]: installedId } : node.data.installedStructure, node.data.blastCoilId);
     if (!installed || installed.id === choice || busy) return;
     if (guest) {
       setBusy(true);
@@ -297,8 +298,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       return;
     }
     const fresh = getNode(node.id);
-    if (fresh?.type !== "machine") return;
-    const result = swapMachinePart(fresh, getInventory(), getNodes(), part.id, choice,
+    if (fresh?.type !== "machine" && fresh?.type !== "plant") return;
+    const result = swapBoardStructurePart(fresh, getInventory(), getNodes(), part.id, choice,
       { id: installed.id, kind: "item", recipeCount: 0, translatedName: installed.label });
     if (typeof result === "string") return setMessage(result);
     setNodes((nodes) => nodes.map((entry) => entry.id === node.id ? result.node : entry));
@@ -398,7 +399,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const matching = layout.filter((entry) => entry.part === role);
               const required = matching.filter((entry) => !visible.cells[entry.key]).length;
               const installed = placedByRole.get(role) ?? node.data.installedStructure?.[item.id] ?? item.id;
-              const id = pending ? fillChoices[item.id] : formedFarm ? installed : requestedItem(item, role);
+              const id = pending ? fillChoices[item.id] : requestedItem(item, role);
               const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
               const sharedCoil = !!coilOptions && !pending && role === 1 && sharedInstalledPart(node, role, all);
               const adjustable = (!formedFarm || (role >= 8 && role <= 13)) && isAdjustable(role);
@@ -406,7 +407,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const add = adjustable && targetFor(role, true);
               const remove = adjustable && targetFor(role, false);
               return <div className="spatial-part" key={role}>
-                <ConstructionPartRow id={id} label={label} options={item.options} locked={formedFarm || busy || conflict || Object.hasOwn(tierChoices, item.id) || pending && placedByRole.has(role)}
+                <ConstructionPartRow id={id} label={label} options={item.options} locked={busy || conflict || Object.hasOwn(tierChoices, item.id) || pending && placedByRole.has(role)}
                   remaining={required} owned={constructionStock({slots}, id)} total={matching.length}
                   onSelect={(value) => {
                     if (role === 1 && coilOptions) {
@@ -422,8 +423,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                 {pending
                   ? <button type="button" disabled={!required || conflict || busy || !constructionStock({slots}, id)}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
-                  : !formedFarm && <button type="button" disabled={!matching.length || id === installed || busy || Object.hasOwn(tierChoices, item.id)}
-                    onClick={() => sharedCoil ? apply({ kind: "upgrade-shared-coils", itemId: id }) : replacePart(item, id)}>
+                  : <button type="button" disabled={!matching.length || id === installed || busy || Object.hasOwn(tierChoices, item.id)}
+                    onClick={() => sharedCoil ? apply({ kind: "upgrade-shared-coils", itemId: id }) : replacePart(item, id, installed)}>
                     {sharedCoil ? "整组换件" : "换件"}</button>}
               </div>;
             })}

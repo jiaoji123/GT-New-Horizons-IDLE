@@ -62,7 +62,7 @@ import { machineStackAmount, supportsBatchMachineStack, withdrawMachineCopies } 
 import { requiresConstruction } from "../factory/machines/construction/construction";
 import { preserveSharedHatchWires, retainSharedMachineBuffers, sharedInputEditFits } from "../factory/machines/construction/hatch-runtime";
 import { applyFarmSpatialAction, applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
-import { buildMachine, swapMachinePart } from "../factory/machines/construction/construction-actions";
+import { buildMachine, swapBoardStructurePart } from "../factory/machines/construction/construction-actions";
 import { loadItemResource } from "../factory/machines/useMachinePicture";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, replaceMachinePattern } from "../ae/crafting/machine-patterns";
 import { defaultPowerDevice, electricOutput, fuelDefinition, powerDeviceKind } from "../factory/energy/power-devices";
@@ -894,8 +894,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "structure": {
       const node = find(command.id);
-      if (node?.type !== "machine" || !data.resource || data.resource.id !== command.oldId) break;
-      const next = swapMachinePart(node, bag, board.nodes, command.key, command.replacementId, data.resource);
+      if ((node?.type !== "machine" && node?.type !== "plant") || !data.resource || data.resource.id !== command.oldId) break;
+      const next = swapBoardStructurePart(node, bag, board.nodes, command.key, command.replacementId, data.resource);
       if (typeof next === "string") throw new Error(next);
       return replace(next.node, next.inventory);
     }

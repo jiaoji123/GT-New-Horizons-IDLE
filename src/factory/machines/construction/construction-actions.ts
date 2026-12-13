@@ -12,7 +12,8 @@ import { energyHatchTier, productionEnergy } from "../../energy/production-power
 import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
 import { constructionParts, quantityParts, validQuantities, hasSteamStructureTier, steamStructureTier, steamStructureChoices, steamTierPart, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
 import { addMachinePayment } from "../machine-payments";
-import { applySpatialAction, supportsSpatialBuild, sharedInstalledPart, structureCells } from "./spatial";
+import { farmFluidCapacity, farmOutputCapacity, farmPower } from "../../agriculture/breeding/industrial-farm";
+import { activateSpatialFarm, asSpatialMachine, applySpatialAction, supportsSpatialBuild, sharedInstalledPart, structureCells } from "./spatial";
 import type { MachineNode } from "../MachineCard";
 
 export function buildMachine(node: MachineNode, inventory: Inventory, choices: Record<string, string>, debug = false) {
@@ -122,4 +123,32 @@ export function swapMachinePart(node: MachineNode, inventory: Inventory, world: 
     ...(node.data.machineItemId === EBF_ITEM && isBlastCoil(replacementId) ? { blastCoilId: replacementId } : {}),
   };
   return { node: { ...node, data }, inventory: next };
+}
+
+/** Replace a formed structure part through the same inventory transaction on the board and LAN host. */
+export function swapBoardStructurePart(node: Extract<BoardNode, { type: "machine" | "plant" }>,
+  inventory: Inventory, world: readonly BoardNode[], key: string, replacementId: string, old: IndexedResource) {
+  if (node.type === "machine") return swapMachinePart(node, inventory, world, key, replacementId, old);
+  const farm = node.data.industrialFarm;
+  const machine = asSpatialMachine(node);
+  if (!farm?.structure || !machine) return "该农场缺少结构记录";
+  if (farm.mode === "farm") return "请先切换到输入或输出模式，再调整结构";
+  const parts = constructionParts(machine.data.machineItemId);
+  const role = parts?.findIndex((part) => part.id === key) ?? -1;
+  const sites = structureCells(machine.data.machineItemId, farm.structure).filter((cell) => cell.part === role);
+  if (!sites.length || sites.some((site) => farm.structure?.cells[site.key] !== old.id))
+    return "当前部件已改变或无法替换";
+  const result = swapMachinePart({ ...machine, data: {
+    ...machine.data, installedStructure: { [key]: old.id }, paidParts: farm.paidParts,
+  } }, inventory, world, key, replacementId, old);
+  if (typeof result === "string") return result;
+  const converted = activateSpatialFarm(result.node);
+  if (converted.type !== "plant" || !converted.data.industrialFarm) return "替换后不符合农场结构规则";
+  const { structure, paidParts, units, energyTier } = converted.data.industrialFarm;
+  const updated = { ...farm, structure, paidParts, units, energyTier, elapsed: 0 };
+  if (farm.stored > farmPower(updated).capacity ||
+    Object.values(farm.inputs).some((count) => count > farmFluidCapacity(updated)) ||
+    Object.values(farm.outputs).some(({ count }) => count > farmOutputCapacity(updated)))
+    return "更换后的仓室容量不足，请先取出部分缓存";
+  return { node: { ...node, data: { ...node.data, industrialFarm: updated } }, inventory: result.inventory };
 }
