@@ -1,3 +1,4 @@
+import { debugCopyCard } from "./debug-copy-card";
 import { applyStructureStack, structureStackParts } from "../machines/construction/structure-stack";
 import { replacementController } from "../machines/construction/retired-controllers";
 import { WireSettings } from "../wires/WireSettings";
@@ -95,7 +96,7 @@ import { registerWorldReader } from "../../saves/store";
 import { bumpWorldRevision } from "../../saves/world-revision";
 import { emptyMachinePatterns } from "../../ae/crafting/machine-patterns";
 import { WithdrawMachineDialog } from "../machines/WithdrawMachineDialog";
-import { machineStackAmount, supportsBatchMachineStack, removableMachineCopies, withdrawMachineCopies } from "../machines/machine-stacking";
+import { OPEN_WITHDRAW_MACHINE, machineStackAmount, supportsBatchMachineStack, removableMachineCopies, withdrawMachineCopies } from "../machines/machine-stacking";
 import { requiresConstruction } from "../machines/construction/construction";
 import { StructurePanel } from "../machines/StructurePanel";
 import { SpatialConstructionPanel } from "../machines/construction/SpatialConstructionPanel";
@@ -305,6 +306,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const [structureId, setStructureId] = useState<string>();
   const [trashSettingsId, setTrashSettingsId] = useState<string>();
   const [withdrawMachineId, setWithdrawMachineId] = useState<string>();
+  useEffect(() => {
+    const open = (event: Event) => setWithdrawMachineId((event as CustomEvent<string>).detail);
+    window.addEventListener(OPEN_WITHDRAW_MACHINE, open);
+    return () => window.removeEventListener(OPEN_WITHDRAW_MACHINE, open);
+  }, []);
   const pendingSpatialPlacement = useRef<{ id: string; previous: Set<string> } | undefined>(undefined);
   const [stackPlacement, setStackPlacement] = useState<{ incoming: string; target: string }>();
   const closeStructure = useCallback(() => {
@@ -2638,7 +2644,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             const current = nodes.find(entry => entry.id === node.id);
             const result = withdrawMachineCopies(current, getInventory(), amount, nodes);
             if (typeof result === "string") { setBoardNotice(result); done(false); return; }
-            setNodes(entries => entries.map(entry => entry.id === node.id ? result.node : entry));
+            setNodes(entries => [...entries.map(entry => entry.id === node.id ? result.node : entry), ...result.drops]);
             setInventory(result.inventory);
             setBoardNotice(result.message);
             done(true);
@@ -2653,6 +2659,15 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           onBackgroundChange={setBackground}
           onAdjustStructure={setStructureId}
           onStackStructure={openStructureStack}
+          onDuplicate={id => {
+            if (!debugMode || guest) return;
+            const source = nodes.find(entry => entry.id === id);
+            if (!source) return;
+            const copied = debugCopyCard(source, nodes, edges, emptyCardPosition(nodes));
+            if (!copied) { setBoardNotice("画布空间不足，无法复制"); return; }
+            setNodes(entries => [...entries.map(entry => entry.selected ? { ...entry, selected: false } : entry), ...copied.nodes]);
+            setEdges(entries => [...entries, ...copied.edges]);
+          }}
           onConfigureTrash={setTrashSettingsId}
           onWithdrawMachine={setWithdrawMachineId}
           onGroupSelection={groupSelection}

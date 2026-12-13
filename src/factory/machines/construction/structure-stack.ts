@@ -14,11 +14,11 @@ export type StructureStackDraft = { copies: number; paid: MachinePayments };
 export type StructureStackAction = { kind: "open"; from?: string } |
   { kind: "count"; copies: number } | { kind: "submit"; itemId?: string } | { kind: "cancel" };
 
-export function structureStackParts(node: BoardNode | undefined) {
+export function structureStackParts(node: BoardNode | undefined, withdrawing = false) {
   if (node?.type !== "machine") return;
   const data = node.data;
   const id = data.machineItemId;
-  if (!id || data.pendingConstruction || data.awaitingDevice || data.sharedStructureError || data.aePatterns?.installed ||
+  if (!id || data.pendingConstruction || data.awaitingDevice || data.sharedStructureError || (!withdrawing && data.aePatterns?.installed) ||
       data.nonRecipe || !machineProfile(id)?.recipeMaps.length) return;
   const counts: MachinePayments = {};
   const add = (part: string, count = 1) => { counts[part] = (counts[part] ?? 0) + count; };
@@ -43,6 +43,14 @@ export function structureStackParts(node: BoardNode | undefined) {
   return [{ id, label: data.title + "控制器", count: 1 }, ...Object.entries(counts).map(([id, count]) => ({
     id, count, label: chineseResourceName({ id, kind: "item" }) ?? id,
   }))];
+}
+
+export function paidStructureCopies(node: Machine, parts: NonNullable<ReturnType<typeof structureStackParts>>) {
+  const data = node.data;
+  const count = (partId: string) => partId === data.machineItemId ? data.paidDevices?.[partId] ?? 0 : data.paidParts?.[partId] ?? 0;
+  const available = Math.min(...parts.map(part => Math.floor(count(part.id) / part.count)));
+  return Math.max(0, Math.min((data.aePatterns?.copies ?? 1) - 1,
+    data.paidStructureCopies ?? available - 1, available));
 }
 
 export function applyStructureStack(node: Machine, nodes: readonly BoardNode[], inventory: Inventory,
@@ -114,6 +122,7 @@ export function applyStructureStack(node: Machine, nodes: readonly BoardNode[], 
     if (id !== controller) paidParts = addMachinePayment(paidParts, id, count);
   }
   return update({ ...node.data, structureStack: undefined, paidParts,
+    paidStructureCopies: paidStructureCopies(node, parts) + (debug ? 0 : previous.copies),
     paidDevices: paid[controller] ? addMachinePayment(node.data.paidDevices, controller, paid[controller]) : node.data.paidDevices,
     aePatterns: { ...(node.data.aePatterns ?? emptyMachinePatterns()),
       copies: (node.data.aePatterns?.copies ?? 1) + previous.copies },

@@ -101,6 +101,7 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
             spatialBuild: node.data.spatialBuild,
             sharedStructureError: node.data.sharedStructureError,
             structureStack: node.data.structureStack,
+            paidStructureCopies: node.data.paidStructureCopies,
             paidDevices: node.data.paidDevices,
             paidParts: node.data.paidParts,
             rcTank: node.data.rcTank,

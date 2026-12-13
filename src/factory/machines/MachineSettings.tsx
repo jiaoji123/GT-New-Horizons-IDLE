@@ -162,11 +162,11 @@ function formulas(runtime: MachineRecipeState | undefined, energy: EnergyState |
   ];
 }
 
-export function MachineSettings<Id extends string>({ anchor, onClose, energy, inputAmps = 1, itemId, coilId, runtime, controls, pins, togglePin, message, settingsOnly = false, hideEmptyMessage = false, label = "机器设置" }: {
+export function MachineSettings<Id extends string>({ anchor, onClose, energy, inputAmps = 1, itemId, coilId, runtime, controls, pins, togglePin, message, settingsOnly = false, hideEmptyMessage = false, extraAction, label = "机器设置" }: {
   anchor: MenuAnchor; onClose: () => void; energy?: EnergyState; inputAmps?: number;
   itemId?: string; coilId?: string; runtime?: MachineRecipeState;
   controls: MachineSetting<Id>[]; pins: Id[]; togglePin: (id: Id) => void; message?: string;
-  settingsOnly?: boolean; hideEmptyMessage?: boolean; label?: string;
+  settingsOnly?: boolean; hideEmptyMessage?: boolean; extraAction?: ReactNode; label?: string;
 }) {
   const rows = settingsOnly ? [] : formulas(runtime, energy, itemId, inputAmps, coilId);
   const hasCoil = controls.some(({ id }) => id === "heating-coil");
@@ -177,7 +177,8 @@ export function MachineSettings<Id extends string>({ anchor, onClose, energy, in
         <h3>设置</h3>
         {controls.map(setting => <MachineSettingRow key={setting.id} setting={setting}
           pinned={pins.includes(setting.id)} onTogglePin={() => togglePin(setting.id)} />)}
-        {!controls.length && !hideEmptyMessage && <p className="machine-settings-empty">此机器没有可调整的设置。</p>}
+        {extraAction}
+        {!controls.length && !extraAction && !hideEmptyMessage && <p className="machine-settings-empty">此机器没有可调整的设置。</p>}
         {message && <div className="machine-settings-empty" role="status">{message}</div>}
       </section>
       {!settingsOnly && <section className="source-setting-column">

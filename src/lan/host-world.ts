@@ -926,7 +926,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "machine-withdraw": {
       const result = withdrawMachineCopies(find(command.id), bag, command.amount, board.nodes);
       if (typeof result === "string") throw new Error(result);
-      return replace(result.node, result.inventory);
+      const updated = replace(result.node, result.inventory);
+      return { ...updated, nodes: [...updated.nodes, ...result.drops] };
     }
     case "machine-stack": {
       const node = find(command.id);

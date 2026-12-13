@@ -85,7 +85,7 @@ export function planSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode[]
   return { changed, materials };
 }
 
-function reconcileRecipe(data: Machine["data"], state: MachineRecipeState, prizes: Stack[]) {
+export function reconcileStructureRecipe(data: Machine["data"], state: MachineRecipeState, prizes: Stack[]) {
   const invalid = hatchRecipeIssue(data, state.recipe, state);
   const next = bindHatchRecipeLimits(data, { ...state, processing: undefined, inputs: { ...state.inputs }, outputs: { ...state.outputs } });
   for (const side of ["inputs", "outputs"] as const) for (const port of machinePorts(state.recipe[side])) {
@@ -98,7 +98,7 @@ function reconcileRecipe(data: Machine["data"], state: MachineRecipeState, prize
   return invalid ? undefined : next;
 }
 
-function reconcileAutomatic(data: Machine["data"], prizes: Stack[]) {
+export function reconcileStructureAutomatic(data: Machine["data"], prizes: Stack[]) {
   const state = resizeAutomatic(data).automatic;
   if (!state) return;
   const inputs = state.inputs.flatMap(slot => {
@@ -156,11 +156,11 @@ export function commitSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode
     const data = { ...node.data, nonRecipePaused: true, powerShutdown: undefined,
       machineRecipe: stock.data.machineRecipe, automatic: stock.data.automatic, energy: stock.data.energy };
     const recipes = [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])].flatMap(state => {
-      const updated = state && reconcileRecipe(data, state, prizes);
+      const updated = state && reconcileStructureRecipe(data, state, prizes);
       return updated ? [updated] : [];
     });
     const extra = recipes.slice(1);
-    const automatic = reconcileAutomatic({ ...data, machineRecipe: recipes[0] }, prizes);
+    const automatic = reconcileStructureAutomatic({ ...data, machineRecipe: recipes[0] }, prizes);
     const energy = productionEnergy(data);
     plan.changed.set(id, { ...node, data: { ...data,
       machineRecipe: recipes[0], automatic, sharedRecipes: extra.length ? { extra, next: 0 } : undefined,

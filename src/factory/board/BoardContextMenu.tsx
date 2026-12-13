@@ -31,6 +31,7 @@ export function BoardContextMenu({
   onBackgroundChange,
   onAdjustStructure,
   onStackStructure,
+  onDuplicate,
   onConfigureTrash,
   onWithdrawMachine,
   onCreateEmptyDrawer,
@@ -43,6 +44,7 @@ export function BoardContextMenu({
   onBackgroundChange: (value: BoardBackground) => void;
   onAdjustStructure: (id: string) => void;
   onStackStructure: (id: string) => void;
+  onDuplicate: (id: string) => void;
   onConfigureTrash: (id: string) => void;
   onWithdrawMachine: (id: string) => void;
   onCreateEmptyDrawer: () => void;
@@ -149,7 +151,7 @@ export function BoardContextMenu({
         }} />
       ) : (
         <>
-          <MenuRow label="复制节点" onClick={onClose} />
+          {debugMode && !guest && node && <MenuRow label="复制节点" onClick={() => { onDuplicate(node.id); onClose(); }} />}
           {node?.type === "machine" && removableMachineCopies(node) > 0 && <MenuRow label="取出堆叠机器"
             onClick={() => { onClose(); onWithdrawMachine(node.id); }} />}
           {canEditMachineRecipes(node) && <MenuRow label="添加另一个配方" disabled={(node.data.sharedRecipes?.extra.length ?? 0) >= 63}

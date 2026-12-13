@@ -1,3 +1,4 @@
+import { OPEN_WITHDRAW_MACHINE, removableMachineCopies } from "./machine-stacking";
 import { StructureStackChecklist } from "./construction/StructureStackChecklist";
 import type { StructureStackDraft } from "./construction/structure-stack";
 import { fluidInContainer } from "../../inventory/fluid-containers";
@@ -168,6 +169,7 @@ export type MachineNode = Node<
     powerShutdown?: true;
     sharedStructureError?: true;
     structureStack?: StructureStackDraft;
+    paidStructureCopies?: number;
     boiler?: BoilerState;
     boilerFuel?: BoilerFuelSelection;
   },
@@ -1396,7 +1398,13 @@ const ProductionCard = memo(function ProductionCard({
             setInstallMessage("");
           }} />
       ) : panel && (
-        <MachineSettings anchor={panel} onClose={() => setPanel(undefined)} energy={electric ? energy : undefined}
+        <MachineSettings anchor={panel} onClose={() => setPanel(undefined)}
+          extraAction={(data.spatialBuild || data.installedStructure) && removableMachineCopies(getNode(id)) > 0
+            ? <button type="button" className="machine-settings-action" onClick={() => {
+              setPanel(undefined);
+              window.dispatchEvent(new CustomEvent(OPEN_WITHDRAW_MACHINE, { detail: id }));
+            }}>取出堆叠机器</button> : undefined}
+          energy={electric ? energy : undefined}
           inputAmps={inputAmps} itemId={data.machineItemId} coilId={data.blastCoilId} runtime={activeRuntime}
           controls={controls} pins={pins} togglePin={togglePin} message={installMessage} />
       )}

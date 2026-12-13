@@ -300,6 +300,8 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
           typeof n.data?.title === "string" && validProductionMeter(n.productionMeter) &&
           ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest" && n.type !== "trash") || validMachinePayments(n.data.paidDevices)) &&
           (n.type !== "machine" || (validMachinePayments(n.data.paidParts) &&
+            (n.data.paidStructureCopies === undefined || (Number.isSafeInteger(n.data.paidStructureCopies) &&
+              n.data.paidStructureCopies >= 0 && n.data.paidStructureCopies < (n.data.aePatterns?.copies ?? 1))) &&
             (n.data.structureStack === undefined || (n.data.structureStack &&
               Number.isSafeInteger(n.data.structureStack.copies) && n.data.structureStack.copies >= 1 &&
               n.data.structureStack.copies + (n.data.aePatterns?.copies ?? 1) <= MAX_MACHINE_COPIES &&
