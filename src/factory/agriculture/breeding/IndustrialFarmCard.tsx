@@ -185,6 +185,12 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
           <h3>设置</h3>
           {farm.built && <MachineSettingRow setting={modeSetting} pinned={!!farm.modePinned}
             onTogglePin={() => act({ action: "pin-mode", pinned: !farm.modePinned })} />}
+          {farm.built && <div className="machine-setting-control">
+            <span aria-hidden="true" />
+            <span className="machine-setting-label">清空流体输入</span>
+            <button type="button" className="machine-settings-action" aria-label="清空流体输入"
+              title="丢弃输入槽内缓存的全部流体" onClick={() => act({ action: "clear-fluid-input" })}>清空</button>
+          </div>}
         </section>
         <section className="source-setting-column source-setting-working">
           <h3>运行数据</h3>

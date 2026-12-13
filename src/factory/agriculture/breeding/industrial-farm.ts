@@ -35,6 +35,7 @@ export type IndustrialFarm = FarmSettings & {
 export type FarmAction =
   | { action: "configure"; settings: FarmSettings }
   | { action: "build" }
+  | { action: "clear-fluid-input" }
   | { action: "pin-mode"; pinned: boolean }
   | { action: "mode"; mode: IndustrialFarm["mode"] }
   | { action: "slot"; slot: "seed" | "subsoil" | "module1" | "module2"; right: boolean };
@@ -275,6 +276,9 @@ export function editIndustrialFarm(farm: IndustrialFarm, bag: Inventory, edit: F
     return { farm: { ...farm, built: complete, paidParts: submitted, submitted: complete ? undefined : submitted }, inventory: { ...bag, slots } };
   }
   if (!farm.built) return;
+  if (edit.action === "clear-fluid-input") {
+    return { farm: Object.keys(farm.inputs).length ? { ...farm, inputs: {} } : farm, inventory: bag };
+  }
   if (edit.action === "pin-mode") {
     if (typeof edit.pinned !== "boolean") return;
     return { farm: { ...farm, modePinned: edit.pinned || undefined }, inventory: bag };
