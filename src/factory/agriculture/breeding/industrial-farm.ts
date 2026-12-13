@@ -2,7 +2,7 @@ import { hatchDefinition } from "../../machines/construction/hatch-data";
 import type { SpatialBuild } from "../../machines/construction/spatial";
 import { validMachinePayments, type MachinePayments } from "../../machines/machine-payments";
 import { isDebugMode } from "../../board/debug-mode";
-import { VOLTAGES, TIER_NAMES } from "../../energy/model";
+import { VOLTAGES, TIER_NAMES, MAX_MACHINE_AMPS } from "../../energy/model";
 import { sameItem, type Inventory, type Stack } from "../../../inventory/model";
 import { industrialSeed } from "./core";
 import { cropGround, cropDetails, matchingBlock } from "./mutation-data";
@@ -32,10 +32,13 @@ export type IndustrialFarm = FarmSettings & {
   structure?: SpatialBuild;
   modePinned?: boolean;
   clearFluidPinned?: boolean;
+  debugEnergyTier?: number;
+  debugEnergyAmps?: number;
 };
 export type FarmAction =
   | { action: "configure"; settings: FarmSettings }
   | { action: "build" }
+  | { action: "tune-power"; part: "tier" | "amps"; value?: number }
   | { action: "clear-fluid-input" }
   | { action: "pin-mode" | "pin-clear-fluid"; pinned: boolean }
   | { action: "mode"; mode: IndustrialFarm["mode"] }
@@ -65,14 +68,14 @@ const fluids = {
   enriched: CROP_SUPPLY_RESOURCES.fertilizer.alternatives![0],
 };
 export function farmFluid(farm: IndustrialFarm, key: string) {
-  return key === "water" ? fluids.water : key === "fertilizer" ? farm.units.fertilizerunit ? fluids.enriched : fluids.fertilizer : undefined;
+  return key === "water" && farmFluidCapacity(farm, key) > 0 ? fluids.water : key === "fertilizer" && farmFluidCapacity(farm, key) > 0 ? farm.units.fertilizerunit ? fluids.enriched : fluids.fertilizer : undefined;
 }
-const farmPorts = new WeakMap<SpatialBuild, { amps: number; energy: number; fluid: number; output: number }>();
+const farmPorts = new WeakMap<SpatialBuild, { amps: number; energy: number; fluidHatches: { capacity: number; slots: number }[]; output: number }>();
 function installedFarmPorts(structure?: SpatialBuild) {
   if (!structure) return;
   const cached = farmPorts.get(structure);
   if (cached) return cached;
-  const ports = { amps: 0, energy: 0, fluid: 0, output: 0 };
+  const ports = { amps: 0, energy: 0, fluidHatches: [] as { capacity: number; slots: number }[], output: 0 };
   for (const item of Object.values(structure.cells)) {
     const hatch = hatchDefinition(item);
     if (!hatch) continue;
@@ -80,14 +83,26 @@ function installedFarmPorts(structure?: SpatialBuild) {
       ports.amps += hatch.maxAmps ?? 2;
       ports.energy += hatch.capacity;
     }
-    if (hatch.role === "fluidInput") ports.fluid += hatch.capacity * Math.max(1, hatch.slots);
+    if (hatch.role === "fluidInput") {
+      const slots = Math.max(1, hatch.slots);
+      ports.fluidHatches.push({ capacity: hatch.capacity * slots, slots });
+    }
     if (hatch.role === "itemOutput") ports.output += hatch.slots * 64;
   }
   farmPorts.set(structure, ports);
   return ports;
 }
 
-export const farmFluidCapacity = (farm: IndustrialFarm) => installedFarmPorts(farm.structure)?.fluid ?? 32000 * farm.tier;
+export function farmFluidCapacity(farm: IndustrialFarm, supply?: CropSupply) {
+  const hatches = installedFarmPorts(farm.structure)?.fluidHatches;
+  if (!hatches) return 32000 * farm.tier;
+  const total = hatches.reduce((sum, hatch) => sum + hatch.capacity, 0);
+  if (!supply) return total;
+  if (hatches.length === 1 && hatches[0].slots === 1) return supply === "water" ? total : 0;
+  if (hatches.length === 2) return hatches[supply === "water" ? 0 : 1].capacity;
+  const half = Math.floor(total / 2);
+  return supply === "water" ? total - half : half;
+}
 export const farmOutputCapacity = (farm: IndustrialFarm) => installedFarmPorts(farm.structure)?.output ?? 64 * (farm.tier + 1) ** 2;
 export const farmItemPort = (key: string) => key === FARM_SEED_PORT ? "seed" : key === FARM_SUBSOIL_PORT ? "subsoil" : undefined;
 export function addFarmItem(farm: IndustrialFarm, key: "seed" | "subsoil", incoming: Stack) {
@@ -143,24 +158,23 @@ export const farmUnitLabels: Record<Unit, string> = {
 };
 
 export function farmPower(farm: IndustrialFarm) {
-  const tier = farm.energyTier;
+  const tier = farm.debugEnergyTier ?? farm.energyTier;
   const u = farm.units;
   const ports = installedFarmPorts(farm.structure);
-  const amps = ports?.amps ?? 2;
+  const amps = farm.debugEnergyAmps ?? ports?.amps ?? 2;
   const available = VOLTAGES[tier] * amps;
   const base = Math.floor(VOLTAGES[farm.tier] * 30 / 32);
   const draw = base + Math.floor(base * u.growthaccelerationunit * 1.25) +
     Math.floor(base * (u.environmentalenhancementunit + u.fertilizerunit + u.advancedharvestingunit) * 0.5);
   const overclocks = u.overclockedgrowthaccelerationunit && available >= draw
     ? Math.floor(Math.log(available / draw) / Math.log(4)) : 0;
-  return { tier, amps, capacity: ports?.energy ?? available * 200, stored: farm.stored, reserve: 0,
+  return { tier, amps, capacity: ports?.energy ?? VOLTAGES[farm.energyTier] * 400, stored: farm.stored, reserve: 0,
     active: farm.built, draw: draw * 4 ** overclocks, overclocks, available };
 }
 
 export function farmStructureCapacityError(farm: IndustrialFarm) {
   const supplies = new Set(Object.values(fluidPotency).map(([supply]) => supply));
-  if (farm.stored > farmPower(farm).capacity ||
-    [...supplies].some(supply => farmInputCount(farm, supply) > farmFluidCapacity(farm)) ||
+  if ([...supplies].some(supply => farmInputCount(farm, supply) > farmFluidCapacity(farm, supply)) ||
     Object.values(farm.outputs).some(({ count }) => count > farmOutputCapacity(farm)))
     return "更换后的仓室容量不足，请先取出部分缓存";
 }
@@ -285,6 +299,14 @@ export function editIndustrialFarm(farm: IndustrialFarm, bag: Inventory, edit: F
     return { farm: { ...farm, built: complete, paidParts: submitted, submitted: complete ? undefined : submitted }, inventory: { ...bag, slots } };
   }
   if (!farm.built) return;
+  if (edit.action === "tune-power") {
+    if (!isDebugMode()) return;
+    if (edit.part === "tier" && (edit.value === undefined || whole(edit.value, 0, 13)))
+      return { farm: { ...farm, debugEnergyTier: edit.value }, inventory: bag };
+    if (edit.part === "amps" && (edit.value === undefined || whole(edit.value, 1, MAX_MACHINE_AMPS)))
+      return { farm: { ...farm, debugEnergyAmps: edit.value }, inventory: bag };
+    return;
+  }
   if (edit.action === "clear-fluid-input") {
     return { farm: Object.keys(farm.inputs).length ? { ...farm, inputs: {} } : farm, inventory: bag };
   }
@@ -332,6 +354,8 @@ export function validIndustrialFarm(value: unknown): value is IndustrialFarm {
   const stack = (item: Stack | null, limit: number) => item === null || (item &&
     whole(item.count, 1, limit) && item.resource?.kind === "item" && typeof item.resource.id === "string");
   return validSettings(farm) && typeof farm.built === "boolean" && FARM_MODES.includes(farm.mode) &&
+    (farm.debugEnergyTier === undefined || whole(farm.debugEnergyTier, 0, 13)) &&
+    (farm.debugEnergyAmps === undefined || whole(farm.debugEnergyAmps, 1, MAX_MACHINE_AMPS)) &&
     (farm.modePinned === undefined || typeof farm.modePinned === "boolean") &&
     (farm.clearFluidPinned === undefined || typeof farm.clearFluidPinned === "boolean") &&
     stack(farm.seed, farmCapacity(farm.tier)) && (!farm.seed || !!industrialSeed(farm.seed)) &&

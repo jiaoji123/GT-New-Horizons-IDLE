@@ -48,7 +48,7 @@ export function transferBoardFluid(node: BoardNode | undefined, side: "inputs" |
       for (const fluid of allowed) {
         if (incoming && incoming.id !== fluid.id) continue;
         const stored = farm.inputs[fluid.id] ?? 0;
-        const result = transferFluidContainer(bag, direction, fluid, stored, stored + farmFluidCapacity(farm) - total);
+        const result = transferFluidContainer(bag, direction, fluid, stored, stored + farmFluidCapacity(farm, supply) - total);
         if (result) return { node: { ...node, data: { ...node.data, industrialFarm: {
           ...farm, inputs: { ...farm.inputs, [fluid.id]: result.volume },
         } } }, inventory: result.inventory };

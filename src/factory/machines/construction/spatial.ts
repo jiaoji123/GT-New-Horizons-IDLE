@@ -1,5 +1,5 @@
 import { createPlant } from "../../agriculture/plant-core";
-import { createIndustrialFarm, farmStructureCapacityError, FARM_UNITS, INDUSTRIAL_FARM_ITEM } from "../../agriculture/breeding/industrial-farm";
+import { createIndustrialFarm, farmStructureCapacityError, farmPower, FARM_UNITS, INDUSTRIAL_FARM_ITEM } from "../../agriculture/breeding/industrial-farm";
 import { hatchKind, type HatchKind } from "./shared-hatches";
 import { hatchDefinition } from "./hatch-data";
 import type { BoardMembership, BoardNode } from "../../board/node-types";
@@ -977,8 +977,13 @@ export function applyFarmSpatialAction(node: Extract<BoardNode, { type: "plant" 
       current = result.nodes[0];
       bag = result.inventory;
     }
-    const capacityError = farmStructureCapacityError(current.data.industrialFarm!);
-    return capacityError || { inventory: bag, nodes: [current] };
+    const updated = current.data.industrialFarm;
+    if (!updated) return "无法应用农场结构";
+    const capacityError = farmStructureCapacityError(updated);
+    if (capacityError) return capacityError;
+    return { inventory: bag, nodes: [{ ...current, data: {
+      ...current.data, industrialFarm: { ...updated, stored: Math.min(updated.stored, farmPower(updated).capacity) },
+    } }] };
   }
   if (action.kind !== "swap-sites") return "请选择部件后点击换件";
   return applyFarmSiteAction(node, all, bag, action);

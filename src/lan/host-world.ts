@@ -292,7 +292,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "industrial-farm": {
       const node = find(command.id);
-      if (node?.type !== "plant" || !node.data.industrialFarm || !command.edit) break;
+      if (node?.type !== "plant" || !node.data.industrialFarm || !command.edit || command.edit.action === "tune-power") break;
       const next = editIndustrialFarm(node.data.industrialFarm, bag, command.edit);
       if (!next) break;
       const updated = { ...node, data: { ...node.data, industrialFarm: next.farm } };

@@ -11,7 +11,7 @@ import { smelteryKind } from "../smeltery/model";
 import { drawerResourceKey, smelteryPorts } from "../smeltery/ports";
 import { sourceFlows } from "../power/source-buffers";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLIES, cropSupply } from "../agriculture/breeding/crop-manager";
-import { FARM_SEED_PORT, FARM_SUBSOIL_PORT } from "../agriculture/breeding/industrial-farm";
+import { FARM_SEED_PORT, FARM_SUBSOIL_PORT, farmFluid } from "../agriculture/breeding/industrial-farm";
 import { LINK_ADD } from "../links/model";
 import { sharedSlot } from "../machines/shared-recipes";
 import { recipeVirtualCircuit, suppliesVirtualCircuit } from "../machines/virtual-circuit";
@@ -93,7 +93,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (node.type === "plant") {
     if (node.data.industrialFarm) return !node.data.industrialFarm.built ? [] : side === "output"
       ? Object.keys(node.data.industrialFarm.outputs).map((id) => portId(side, id))
-      : [ENERGY_SLOT, FARM_SEED_PORT, FARM_SUBSOIL_PORT, "water", "fertilizer"].map((id) => portId(side, id));
+      : [ENERGY_SLOT, FARM_SEED_PORT, FARM_SUBSOIL_PORT, ...CROP_SUPPLIES.filter(key => farmFluid(node.data.industrialFarm!, key))].map((id) => portId(side, id));
     if (node.data.breeding) return side === "input" ? [CROP_FIELD_TARGET] : [];
     if (node.data.cropManager) return side === "output"
       ? [CROP_FIELD_SOURCE, ...Object.keys(node.data.cropManager.outputs).map((id) => portId(side, id))]

@@ -12,7 +12,7 @@ import { energyHatchTier, productionEnergy } from "../../energy/production-power
 import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
 import { constructionParts, quantityParts, validQuantities, hasSteamStructureTier, steamStructureTier, steamStructureChoices, steamTierPart, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
 import { addMachinePayment } from "../machine-payments";
-import { farmStructureCapacityError } from "../../agriculture/breeding/industrial-farm";
+import { farmPower, farmStructureCapacityError } from "../../agriculture/breeding/industrial-farm";
 import { activateSpatialFarm, asSpatialMachine, applySpatialAction, supportsSpatialBuild, sharedInstalledPart, structureCells } from "./spatial";
 import type { MachineNode } from "../MachineCard";
 
@@ -148,5 +148,7 @@ export function swapBoardStructurePart(node: Extract<BoardNode, { type: "machine
   const updated = { ...farm, structure, paidParts, units, energyTier, elapsed: 0 };
   const capacityError = farmStructureCapacityError(updated);
   if (capacityError) return capacityError;
-  return { node: { ...node, data: { ...node.data, industrialFarm: updated } }, inventory: result.inventory };
+  return { node: { ...node, data: { ...node.data, industrialFarm: {
+    ...updated, stored: Math.min(updated.stored, farmPower(updated).capacity),
+  } } }, inventory: result.inventory };
 }

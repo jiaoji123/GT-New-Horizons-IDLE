@@ -6,6 +6,7 @@ import { formatStoredLitres } from "../../../items/fluid-amount";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { useContext, useLayoutEffect, useState } from "react";
 import { openCardActions } from "../../board/BoardContextMenu";
+import { useDebugMode } from "../../board/debug-mode";
 import { CardTitle } from "../../board/CardTitle";
 import { displayPower, displayRate, useBoardDisplay } from "../../board/display-settings";
 import type { BoardNode } from "../../board/node-types";
@@ -48,12 +49,14 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
   const transferFluid = useCardFluidSlot(id);
   const farm = data.industrialFarm!;
   const guest = useContext(LanGuestActions);
+  const canTunePower = useDebugMode() && !guest;
   const { getNode, updateNodeData } = useReactFlow<BoardNode, Wire>();
   const updateInternals = useBatchedNodeInternals();
   const [settings, setSettings] = useState<MenuAnchor>();
   const [notice, setNotice] = useState("");
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
-  const ports = Object.keys(farm.outputs).join("|");
+  const fluidPorts = CROP_SUPPLIES.filter(key => farmFluid(farm, key));
+  const ports = [...Object.keys(farm.outputs), ...fluidPorts].join("|");
   useLayoutEffect(() => updateInternals(id), [farm.built, farm.modePinned, farm.clearFluidPinned, id, ports, updateInternals]);
   const power = farmPower(farm);
   const energy = { tier: power.tier, amps: power.amps, stored: power.stored };
@@ -140,7 +143,8 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
         onClick={(event) => { const anchor = anchorOf(event.currentTarget); setSettings((open) => open ? undefined : anchor); }} />
       <CardTitle id={id}>{data.title}</CardTitle>
       {farm.built && <EnergyControls data={{ title: data.title, machineItemId: INDUSTRIAL_FARM_ITEM }}
-        energy={energy} inputAmps={power.amps} activeDraw={{ eut: power.draw, batches: 1 }} />}
+        energy={energy} inputAmps={power.amps} activeDraw={{ eut: power.draw, batches: 1 }} tierRange={[0, 13]}
+        onTune={canTunePower ? (part, value) => act({ action: "tune-power", part, value }) : undefined} />}
     </div>
     {!farm.built ? <div className="industrial-farm-construction nodrag nopan">
       <label>苗床 <select value={farm.tier} disabled={!!farm.submitted} onChange={(event) => act({ action: "configure", settings: {
@@ -165,7 +169,7 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
         {inventorySlot("subsoil", farm.subsoil)}
         {farm.units.environmentalenhancementunit > 0 && inventorySlot("module1", farm.modules[0])}
         {farm.units.environmentalenhancementunit > 1 && inventorySlot("module2", farm.modules[1])}
-        {CROP_SUPPLIES.map((key) => <LookupRow key={key} side="input" resource={farmFluid(farm, key)!}
+        {fluidPorts.map((key) => <LookupRow key={key} side="input" resource={farmFluid(farm, key)!}
           amount={{ text: formatStoredLitres(farmInputCount(farm, key)), unit: "L" }}
           handleId={portId("input", key)} keyboardBrowseOnly handlers={handlers}
           onSlotTransfer={(right) => transferFluid("inputs", key, right)} />)}

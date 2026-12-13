@@ -732,7 +732,7 @@ export function createTransportStepper(request = fetch) {
             to.type !== "tank" && to.type !== "chest" && to.type !== "trash") continue;
         if (!["item", "fluid"].includes(source.resource.kind)) continue;
         const fluid = source.resource.kind === "fluid",
-          capacity = farm ? (itemPort ? farmCapacity(farm.tier) : farmFluidCapacity(farm)) :
+          capacity = farm ? (itemPort ? farmCapacity(farm.tier) : farmFluidCapacity(farm, supplyKey)) :
             cropManager && supplyKey ? cropSupplyCapacity(cropManager, supplyKey) :
             to.type === "trash" || to.type === "chest"
               ? Infinity
