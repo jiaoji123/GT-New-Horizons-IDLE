@@ -11,6 +11,7 @@ import { CardTitle } from "../../board/CardTitle";
 import { displayPower, displayRate, useBoardDisplay } from "../../board/display-settings";
 import type { BoardNode } from "../../board/node-types";
 import { EnergyBar } from "../../energy/EnergyBar";
+import { useMachinePicture } from "../../machines/useMachinePicture";
 import { EnergyControls } from "../../energy/EnergyControls";
 import { ENERGY_SLOT, TIER_NAMES } from "../../energy/model";
 import { getInventory, setInventory } from "../../../inventory/store";
@@ -57,7 +58,10 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
   const fluidPorts = CROP_SUPPLIES.filter(key => farmFluid(farm, key));
   const ports = [...Object.keys(farm.outputs), ...fluidPorts].join("|");
-  useLayoutEffect(() => updateInternals(id), [farm.built, farm.modePinned, farm.clearFluidPinned, id, ports, updateInternals]);
+  useLayoutEffect(() => updateInternals(id), [farm.built, farm.modePinned, farm.clearFluidPinned, farm.units.environmentalenhancementunit, id, ports, updateInternals]);
+  const environmentSlots = farm.units.environmentalenhancementunit;
+  const blankModuleId = "cropsnh:environmentalmodule";
+  const blankModule = useMachinePicture(farm.built && environmentSlots > 0 ? blankModuleId : null);
   const power = farmPower(farm);
   const energy = { tier: power.tier, amps: power.amps, stored: power.stored };
   const cycle = farmCycle(farm);
@@ -116,20 +120,17 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
 
   function inventorySlot(slot: keyof typeof labels, stack: IndustrialFarm["seed"]) {
     const handle = slot === "seed" ? FARM_SEED_PORT : slot === "subsoil" ? FARM_SUBSOIL_PORT : undefined;
+    const placeholder = slot === "seed" ? seedPlaceholder : slot === "subsoil" ? subsoilPlaceholder : blankModule;
     const resource = stack ? { ...stack.resource, amount: 1,
-      translatedName: stack.resource.translatedName ?? chineseResourceName(stack.resource) } : handle
-      ? { id: handle, displayName: labels[slot], kind: "item", amount: 1, recipeCount: 0 } : undefined;
+      translatedName: stack.resource.translatedName ?? chineseResourceName(stack.resource) } :
+      { id: handle ?? blankModuleId, translatedName: labels[slot], kind: "item" as const, amount: 1, recipeCount: 0 };
     const interact = (right: boolean) => act({ action: "slot", slot, right }, "当前模式或物品不匹配");
-    if (!resource) return <button type="button" className="cc-row nodrag nopan industrial-farm-empty"
-      onClick={() => interact(false)} onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); interact(true); }}>
-      {labels[slot]}
-    </button>;
     return <LookupRow side="input" resource={resource} amount={{ text: String(stack?.count ?? 0) }}
       tip={slot === "seed" && stack && farm.mode === "output" ? "取出最后一粒种子会清空产物缓存" : labels[slot]}
       handleId={handle ? portId("input", handle) : undefined}
-      placeholderIcon={!stack && handle ? (
+      placeholderIcon={!stack ? (
         <span className="cc-icon recipe-resource-art industrial-farm-slot-ghost" aria-hidden="true">
-          <ResourceArt resource={slot === "seed" ? seedPlaceholder : subsoilPlaceholder} />
+          {placeholder && <ResourceArt resource={placeholder} />}
         </span>
       ) : undefined}
       keyboardBrowseOnly handlers={handlers} onSlotTransfer={interact} />;
@@ -167,14 +168,16 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
       <div className="cc-rail" data-side="input">
         {inventorySlot("seed", farm.seed)}
         {inventorySlot("subsoil", farm.subsoil)}
-        {farm.units.environmentalenhancementunit > 0 && inventorySlot("module1", farm.modules[0])}
-        {farm.units.environmentalenhancementunit > 1 && inventorySlot("module2", farm.modules[1])}
         {fluidPorts.map((key) => <LookupRow key={key} side="input" resource={farmFluid(farm, key)!}
           amount={{ text: formatStoredLitres(farmInputCount(farm, key)), unit: "L" }}
           handleId={portId("input", key)} keyboardBrowseOnly handlers={handlers}
           onSlotTransfer={(right) => transferFluid("inputs", key, right)} />)}
       </div>
-      <div className="cc-pic">
+      <div className="cc-pic" data-environment-slots={environmentSlots > 0 ? "" : undefined}>
+        {environmentSlots > 0 && <div className="industrial-farm-environment nodrag nopan">
+          {inventorySlot("module1", farm.modules[0])}
+          {environmentSlots > 1 && inventorySlot("module2", farm.modules[1])}
+        </div>}
         <img className="cc-art" src={INDUSTRIAL_FARM_ART} alt="" draggable={false} />
         <small>{farm.seed?.count ?? 0} / {farmCapacity(farm.tier)}</small>
         <progress value={farm.elapsed} max={FARM_CYCLE} aria-label="生产进度" />

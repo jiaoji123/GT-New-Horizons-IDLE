@@ -22,9 +22,35 @@
   justify-self: end;
 }
 .industrial-farm-note { padding: 4px 8px; color: #e6be76; }
-.industrial-farm-empty { width: 100%; min-height: 38px; cursor: pointer; color: #d6dae3; }
 .industrial-farm-card .cc-pic progress { width: 88%; accent-color: #d5ae59; }
 .industrial-farm-slot-ghost {
   filter: grayscale(1) brightness(0.12);
   opacity: 0.8;
+}
+
+.industrial-farm-card .cc-pic[data-environment-slots] {
+  padding-top: 31px;
+}
+.industrial-farm-environment {
+  position: absolute;
+  top: 3px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.industrial-farm-environment .cc-row[data-side="input"] {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.industrial-farm-environment .cc-icon {
+  width: 20px !important;
+  height: 20px !important;
+}
+.industrial-farm-environment .cc-num,
+.industrial-farm-environment .cc-pname {
+  display: none;
 }
