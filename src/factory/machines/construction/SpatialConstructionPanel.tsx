@@ -228,8 +228,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const choice = cell && part && plannedItem(part, cell.part);
   const { eligibleRoles, removalRole, adjustable: isAdjustable, targetFor } =
     spatialQuantityControls(itemId, layout, overlap.shared, cell);
-  const farmSite = (site: StructureCell | undefined) => !!site?.zone?.endsWith(":U");
-  const alternatives = cell && (!formedFarm || farmSite(cell)) ? eligibleRoles(cell) : [];
+  const alternatives = cell ? eligibleRoles(cell) : [];
   function changeRole(entry: StructureCell, role: number) {
     const change = { kind: "change-site" as const, key: entry.key, part: role, itemId: plannedItem(parts[role], role) };
     if (!formedFarm) return apply(change);
@@ -422,7 +421,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const id = pending ? fillChoices[item.id] : requestedItem(item, role);
               const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
               const sharedCoil = !!coilOptions && !pending && role === 1 && sharedInstalledPart(node, role, all);
-              const adjustable = (!formedFarm || (role >= 8 && role <= 13)) && isAdjustable(role);
+              const adjustable = isAdjustable(role);
               if (!matching.length && !adjustable) return null;
               const staged = formedFarm && farmChanges.some(change => change.from === role || change.part === role);
               const add = adjustable && targetFor(role, true);
@@ -465,7 +464,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             </label>
             {pending && <button type="button" disabled={!!current || !choice || conflict || busy}
               onClick={() => choice && apply({ kind: "place", key: cell.key, itemId: choice })}>{current ? "已安装" : "提交 1 个"}</button>}
-            {formedFarm && farmSite(cell) && <button type="button" disabled={!draftBySite.has(cell.key) || busy || conflict}
+            {formedFarm && (alternatives.length > 0 || draftBySite.has(cell.key)) && <button type="button" disabled={!draftBySite.has(cell.key) || busy || conflict}
               onClick={confirmFarmChanges}>换件</button>}
             {cell.zone && <button type="button" disabled={!swapTo || busy || farmChanges.length > 0}
               onClick={() => apply({ kind: "swap-sites", first: cell.key, second: swapTo })}>交换位置</button>}

@@ -12,7 +12,7 @@ import { energyHatchTier, productionEnergy } from "../../energy/production-power
 import { createWater, WATER_TANK_WALL_ITEM } from "../../resource-cards/water/water-core";
 import { constructionParts, quantityParts, validQuantities, hasSteamStructureTier, steamStructureTier, steamStructureChoices, steamTierPart, installedVariant, replaceConstructionPart, resolveConstructionPart, submitConstruction } from "./construction";
 import { addMachinePayment } from "../machine-payments";
-import { farmFluidCapacity, farmOutputCapacity, farmPower } from "../../agriculture/breeding/industrial-farm";
+import { farmStructureCapacityError } from "../../agriculture/breeding/industrial-farm";
 import { activateSpatialFarm, asSpatialMachine, applySpatialAction, supportsSpatialBuild, sharedInstalledPart, structureCells } from "./spatial";
 import type { MachineNode } from "../MachineCard";
 
@@ -146,9 +146,7 @@ export function swapBoardStructurePart(node: Extract<BoardNode, { type: "machine
   if (converted.type !== "plant" || !converted.data.industrialFarm) return "替换后不符合农场结构规则";
   const { structure, paidParts, units, energyTier } = converted.data.industrialFarm;
   const updated = { ...farm, structure, paidParts, units, energyTier, elapsed: 0 };
-  if (farm.stored > farmPower(updated).capacity ||
-    Object.values(farm.inputs).some((count) => count > farmFluidCapacity(updated)) ||
-    Object.values(farm.outputs).some(({ count }) => count > farmOutputCapacity(updated)))
-    return "更换后的仓室容量不足，请先取出部分缓存";
+  const capacityError = farmStructureCapacityError(updated);
+  if (capacityError) return capacityError;
   return { node: { ...node, data: { ...node.data, industrialFarm: updated } }, inventory: result.inventory };
 }

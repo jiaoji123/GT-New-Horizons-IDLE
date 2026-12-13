@@ -1,5 +1,5 @@
 import { createPlant } from "../../agriculture/plant-core";
-import { createIndustrialFarm, FARM_UNITS, INDUSTRIAL_FARM_ITEM } from "../../agriculture/breeding/industrial-farm";
+import { createIndustrialFarm, farmStructureCapacityError, FARM_UNITS, INDUSTRIAL_FARM_ITEM } from "../../agriculture/breeding/industrial-farm";
 import { hatchKind, type HatchKind } from "./shared-hatches";
 import { hatchDefinition } from "./hatch-data";
 import type { BoardMembership, BoardNode } from "../../board/node-types";
@@ -977,7 +977,8 @@ export function applyFarmSpatialAction(node: Extract<BoardNode, { type: "plant" 
       current = result.nodes[0];
       bag = result.inventory;
     }
-    return { inventory: bag, nodes: [current] };
+    const capacityError = farmStructureCapacityError(current.data.industrialFarm!);
+    return capacityError || { inventory: bag, nodes: [current] };
   }
   if (action.kind !== "swap-sites") return "请选择部件后点击换件";
   return applyFarmSiteAction(node, all, bag, action);
@@ -988,23 +989,16 @@ function applyFarmSiteAction(node: Extract<BoardNode, { type: "plant" }>,
   const farm = node.data.industrialFarm;
   const machine = asSpatialMachine(node);
   if (!farm?.structure || !machine) return "该农场缺少结构记录";
-  const layout = structureCells(INDUSTRIAL_FARM_ITEM, farm.structure);
-  const editableSite = (key: string) => layout.some(site =>
-    site.key === key && site.zone?.endsWith(":U"));
-  if (action.kind === "change-site" ? !editableSite(action.key)
-    : action.kind === "swap-sites" ? !editableSite(action.first) || !editableSite(action.second) : true)
-    return "成型后可调整升级单元与木框架的位置";
-
   const result = applySpatialAction(machine, all, bag, action);
   if (typeof result === "string") return result;
   const built = result.nodes.find(entry => entry.id === node.id);
   const updated = built?.type === "machine" ? activateSpatialFarm(built) : built;
   if (updated?.type !== "plant" || !updated.data.industrialFarm) return "无法应用农场结构";
-  const { units, structure, paidParts } = updated.data.industrialFarm;
+  const { units, structure, paidParts, energyTier } = updated.data.industrialFarm;
   if (farm.modules.some((module, index) => module && index >= units.environmentalenhancementunit))
     return "请先取出对应槽位的环境模块";
   return { inventory: result.inventory, nodes: [{ ...node, data: {
-    ...node.data, industrialFarm: { ...farm, units, structure, paidParts, elapsed: 0 },
+    ...node.data, industrialFarm: { ...farm, units, structure, paidParts, energyTier, elapsed: 0 },
   } }] };
 }
 

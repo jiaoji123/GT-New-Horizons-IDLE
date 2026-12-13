@@ -157,6 +157,14 @@ export function farmPower(farm: IndustrialFarm) {
     active: farm.built, draw: draw * 4 ** overclocks, overclocks, available };
 }
 
+export function farmStructureCapacityError(farm: IndustrialFarm) {
+  const supplies = new Set(Object.values(fluidPotency).map(([supply]) => supply));
+  if (farm.stored > farmPower(farm).capacity ||
+    [...supplies].some(supply => farmInputCount(farm, supply) > farmFluidCapacity(farm)) ||
+    Object.values(farm.outputs).some(({ count }) => count > farmOutputCapacity(farm)))
+    return "更换后的仓室容量不足，请先取出部分缓存";
+}
+
 const biomeTags = ["", "HOT", "COLD", "SPARSE", "DENSE", "WET", "DRY", "SAVANNA", "CONIFEROUS", "JUNGLE",
   "SPOOKY", "DEAD", "LUSH", "NETHER", "END", "MUSHROOM", "MAGICAL", "OCEAN", "RIVER", "MESA", "FOREST",
   "PLAINS", "MOUNTAIN", "HILLS", "SWAMP", "SANDY", "SNOWY", "WASTELAND", "BEACH"];
