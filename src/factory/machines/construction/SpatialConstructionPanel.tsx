@@ -1,3 +1,4 @@
+import { useDebugMode } from "../../board/debug-mode";
 import { INDUSTRIAL_FARM_ITEM } from "../../agriculture/breeding/industrial-farm";
 import { CleanroomDimensions } from "./CleanroomDimensions";
 import { hatchDefinition } from "./hatch-data";
@@ -106,6 +107,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   node: StructureMachine; all: BoardNode[]; onClose: () => void;
 }) {
   const guest = useContext(LanGuestActions);
+  const debug = useDebugMode() && !guest;
   const { getNodes, getNode, setNodes } = useReactFlow<BoardNode>();
   const slots = useInventorySlots();
   const [layer, setLayer] = useState(-1);
@@ -288,8 +290,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     const fresh = getNode(node.id);
     if (!fresh || (fresh.type !== "machine" && fresh.type !== "plant")) return;
     const result = fresh.type === "plant"
-      ? applyFarmSpatialAction(fresh, getNodes(), getInventory(), action)
-      : applySpatialAction(fresh, getNodes(), getInventory(), action);
+      ? applyFarmSpatialAction(fresh, getNodes(), getInventory(), action, debug)
+      : applySpatialAction(fresh, getNodes(), getInventory(), action, debug);
     if (typeof result === "string") { setMessage(result); return; }
     setNodes((nodes) => nodes.map((entry) => result.nodes.find(({ id }) => id === entry.id) ?? entry));
     setInventory(result.inventory);
@@ -319,7 +321,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     const fresh = getNode(node.id);
     if (fresh?.type !== "machine" && fresh?.type !== "plant") return;
     const result = swapBoardStructurePart(fresh, getInventory(), getNodes(), part.id, choice,
-      { id: installed.id, kind: "item", recipeCount: 0, translatedName: installed.label });
+      { id: installed.id, kind: "item", recipeCount: 0, translatedName: installed.label }, debug);
     if (typeof result === "string") return setMessage(result);
     setNodes((nodes) => nodes.map((entry) => entry.id === node.id ? result.node : entry));
     setInventory(result.inventory);
@@ -441,7 +443,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                   </>}
                 </span>
                 {pending
-                  ? <button type="button" disabled={!required || conflict || busy || !constructionStock({slots}, id)}
+                  ? <button type="button" disabled={!required || conflict || busy || (!debug && !constructionStock({slots}, id))}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
                   : <button type="button" disabled={busy || conflict || (!staged && (!matching.length || id === installed || Object.hasOwn(tierChoices, item.id)))}
                     onClick={() => staged ? confirmFarmChanges() : sharedCoil

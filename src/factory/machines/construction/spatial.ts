@@ -915,7 +915,7 @@ function finishSpatialFill(node: StructureMachine, state: SpatialBuild, bag: Inv
   return { nodes: [setConstruction(node, { ...state, nanoCatalyst: true }, true)], inventory: { ...bag, slots } };
 }
 
-function upgradeSharedCoils(node: StructureMachine, all: readonly BoardNode[], inventory: Inventory, itemId: string) {
+function upgradeSharedCoils(node: StructureMachine, all: readonly BoardNode[], inventory: Inventory, itemId: string, debug: boolean) {
   const machineId = node.data.machineItemId;
   const part = constructionParts(machineId)?.[1];
   const variant = part?.options?.find(({ id }) => id === itemId);
@@ -950,6 +950,7 @@ function upgradeSharedCoils(node: StructureMachine, all: readonly BoardNode[], i
     for (const cell of structureCells(machineId, state)) if (cell.part === 1) cells[cell.key] = itemId;
     updated.push(setConstruction(peer, { ...state, cells }, true));
   }
+  if (debug) return { nodes: updated, inventory };
   const count = coordinates.size;
   const next = replaceConstructionPart(inventory, { ...variant, count },
     { resource: { id: original, kind: "item", recipeCount: 0 }, count });
@@ -957,7 +958,7 @@ function upgradeSharedCoils(node: StructureMachine, all: readonly BoardNode[], i
 }
 
 export function applyFarmSpatialAction(node: Extract<BoardNode, { type: "plant" }>,
-  all: readonly BoardNode[], bag: Inventory, action: SpatialAction) {
+  all: readonly BoardNode[], bag: Inventory, action: SpatialAction, debug = false) {
   const farm = node.data.industrialFarm;
   if (!farm?.structure) return "该农场缺少结构记录";
   if (farm.mode === "farm") return "请先切换到输入或输出模式，再调整结构";
@@ -972,7 +973,7 @@ export function applyFarmSpatialAction(node: Extract<BoardNode, { type: "plant" 
     for (const change of action.changes) {
       if (change?.kind !== "change-site" || !original.has(change.key) || original.get(change.key) !== change.from)
         return "结构已改变，请重新选择换件位置";
-      const result = applyFarmSiteAction(current, all, bag, change);
+      const result = applyFarmSiteAction(current, all, bag, change, debug);
       if (typeof result === "string") return result;
       current = result.nodes[0];
       bag = result.inventory;
@@ -986,15 +987,15 @@ export function applyFarmSpatialAction(node: Extract<BoardNode, { type: "plant" 
     } }] };
   }
   if (action.kind !== "swap-sites") return "请选择部件后点击换件";
-  return applyFarmSiteAction(node, all, bag, action);
+  return applyFarmSiteAction(node, all, bag, action, debug);
 }
 
 function applyFarmSiteAction(node: Extract<BoardNode, { type: "plant" }>,
-  all: readonly BoardNode[], bag: Inventory, action: Extract<SpatialAction, { kind: "change-site" | "swap-sites" }>) {
+  all: readonly BoardNode[], bag: Inventory, action: Extract<SpatialAction, { kind: "change-site" | "swap-sites" }>, debug: boolean) {
   const farm = node.data.industrialFarm;
   const machine = asSpatialMachine(node);
   if (!farm?.structure || !machine) return "该农场缺少结构记录";
-  const result = applySpatialAction(machine, all, bag, action);
+  const result = applySpatialAction(machine, all, bag, action, debug);
   if (typeof result === "string") return result;
   const built = result.nodes.find(entry => entry.id === node.id);
   const updated = built?.type === "machine" ? activateSpatialFarm(built) : built;
@@ -1014,7 +1015,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
   const current = spatialSnapshot(node);
   if(!validSpatialBuild(current,itemId) || (sourceDefinitions[itemId??""] && !validSpatialProgress(current,node.data.pendingConstruction,itemId))) return "已有材料配置无法匹配该结构，请保留原卡片或重新搭建";
   const state: SpatialBuild = { ...current, cells: { ...current.cells } };
-  if (action.kind === "upgrade-shared-coils") return upgradeSharedCoils(node, all, bag, action.itemId);
+  if (action.kind === "upgrade-shared-coils") return upgradeSharedCoils(node, all, bag, action.itemId, debug);
   if (action.kind === "cavity") {
     if (itemId !== BRICKED_FURNACE || !brickLavaSites.includes(action.key) || typeof action.fill !== "boolean" ||
         (state.lava?.includes(action.key) ?? false) === action.fill) return "该炉腔不接受这次操作";
@@ -1022,13 +1023,14 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     const source = action.fill ? "minecraft:lava_bucket" : "minecraft:bucket";
     const result = action.fill ? "minecraft:bucket" : "minecraft:lava_bucket";
     const hand = bag.held;
-    if (!hand || hand.resource.id !== source) return "请手持对应的桶";
+    if (!debug && (!hand || hand.resource.id !== source)) return "请手持对应的桶";
     const next = { ...state, lava: action.fill ? [...state.lava ?? [], action.key] : state.lava?.filter((key) => key !== action.key) };
     const point = worldKey({ x: 1, y: Number(action.key.split(",")[1]), z: 1 }, state);
     if (spatialNeighbors(node, all).some((peer) => {
       const peerState = spatialSnapshot(peer);
       return ruleCells(peer.data.machineItemId, peerState).some((cell) => worldKey(cell, peerState) === point);
     })) return "重合的炉腔暂不能单独盛装岩浆";
+    if (debug || !hand) return { nodes: [setConstruction(node, next, !node.data.pendingConstruction)], inventory: bag };
     const stack = { resource: { id: result, kind: "item" as const, recipeCount: 0 }, count: 1 };
     if (hand.count === 1) return { nodes: [setConstruction(node, next, !node.data.pendingConstruction)], inventory: { ...bag, held: stack } };
     const stored = putInto(bag.slots, stack);
@@ -1097,7 +1099,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
       return "同类部件须使用相同型号";
     let slots = bag.slots;
     const old = state.cells[cell.key];
-    if (old) {
+    if (old && !debug) {
       const index = slots.findIndex((stack) => stack?.resource.id === action.itemId);
       const stock = slots[index];
       if (!stock) return "背包缺少替换部件";
@@ -1106,8 +1108,8 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
       const refund = putInto(slots, { resource: { id: old, kind: "item", recipeCount: 0 }, count: 1 });
       if (refund.rest) return "背包空间不足，无法返还旧部件";
       slots = refund.slots;
-      state.cells[cell.key] = action.itemId;
     }
+    if (old) state.cells[cell.key] = action.itemId;
     state.roles = { ...state.roles, [cell.key]: action.part };
     const energyError = spatialPartError(itemId, state);
     if (energyError) return energyError;
@@ -1130,7 +1132,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     const selected = action.kind === "place" ? action.itemId : installed ?? tierItems[part.id] ?? action.choices[part.id] ?? part.id;
     if (typeof selected !== "string" || tierItems[part.id]&&tierItems[part.id]!==selected || (part.id !== selected && !part.options?.some((option) => option.id === selected)) ||
       installed && installed !== selected) continue;
-    if (debug && action.kind === "fill") {
+    if (debug) {
       state.cells[cell.key] = selected;
       installedByRole.set(cell.part,selected);
       changed = true;
@@ -1151,5 +1153,5 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
     changed = true;
   }
   if (!changed) return "背包里没有适合该位置的材料";
-  return finishSpatialFill(node, state, { ...bag, slots }, layout.length - 1, debug && action.kind === "fill");
+  return finishSpatialFill(node, state, { ...bag, slots }, layout.length - 1, debug);
 }

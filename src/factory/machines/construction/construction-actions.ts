@@ -90,7 +90,7 @@ export function debugSubmitBlueprint(node: MachineNode, inventory: Inventory): B
 }
 
 export function swapMachinePart(node: MachineNode, inventory: Inventory, world: readonly BoardNode[],
-  key: string, replacementId: string, old: IndexedResource) {
+  key: string, replacementId: string, old: IndexedResource, debug = false) {
   if(steamTierPart(node.data.machineItemId,key)) return "蒸汽结构等级需整套统一，不能单独更换该部件";
   const parts = quantityParts(node.data.machineItemId, node.data.aePatterns?.copies, undefined,node.data.constructionQuantities);
   const index = parts?.findIndex((entry) => entry.id === key) ?? -1;
@@ -109,7 +109,7 @@ export function swapMachinePart(node: MachineNode, inventory: Inventory, world: 
   const oldCount = Math.min(part.count, paidParts[old.id] ?? 0);
   if (oldCount === paidParts[old.id]) delete paidParts[old.id];
   else if (oldCount) paidParts[old.id] -= oldCount;
-  const next = replaceConstructionPart(inventory, { ...replacement, count: part.count }, { resource: old, count: oldCount });
+  const next = debug ? inventory : replaceConstructionPart(inventory, { ...replacement, count: part.count }, { resource: old, count: oldCount });
   if (typeof next === "string") return next;
   const installedStructure = { ...node.data.installedStructure, [key]: replacementId };
   const spatialBuild = node.data.spatialBuild;
@@ -117,7 +117,7 @@ export function swapMachinePart(node: MachineNode, inventory: Inventory, world: 
   const spatialCells = spatialBuild && { ...spatialBuild.cells };
   if (spatialCells) for (const cell of structureCells(node.data.machineItemId, spatialBuild))
     if (baseParts[cell.part]?.id === key) spatialCells[cell.key] = replacementId;
-  const data = { ...node.data, installedStructure, paidParts: addMachinePayment(paidParts, replacementId, part.count),
+  const data = { ...node.data, installedStructure, paidParts: debug ? paidParts : addMachinePayment(paidParts, replacementId, part.count),
     ...(spatialBuild && spatialCells ? { spatialBuild: { ...spatialBuild, cells: spatialCells } } : {}),
     ...(energyHatchTier(key) !== undefined ? { energy: productionEnergy({ ...node.data, installedStructure }) } : {}),
     ...(node.data.machineItemId === EBF_ITEM && isBlastCoil(replacementId) ? { blastCoilId: replacementId } : {}),
@@ -127,8 +127,8 @@ export function swapMachinePart(node: MachineNode, inventory: Inventory, world: 
 
 /** Replace a formed structure part through the same inventory transaction on the board and LAN host. */
 export function swapBoardStructurePart(node: Extract<BoardNode, { type: "machine" | "plant" }>,
-  inventory: Inventory, world: readonly BoardNode[], key: string, replacementId: string, old: IndexedResource) {
-  if (node.type === "machine") return swapMachinePart(node, inventory, world, key, replacementId, old);
+  inventory: Inventory, world: readonly BoardNode[], key: string, replacementId: string, old: IndexedResource, debug = false) {
+  if (node.type === "machine") return swapMachinePart(node, inventory, world, key, replacementId, old, debug);
   const farm = node.data.industrialFarm;
   const machine = asSpatialMachine(node);
   if (!farm?.structure || !machine) return "该农场缺少结构记录";
@@ -140,7 +140,7 @@ export function swapBoardStructurePart(node: Extract<BoardNode, { type: "machine
     return "当前部件已改变或无法替换";
   const result = swapMachinePart({ ...machine, data: {
     ...machine.data, installedStructure: { [key]: old.id }, paidParts: farm.paidParts,
-  } }, inventory, world, key, replacementId, old);
+  } }, inventory, world, key, replacementId, old, debug);
   if (typeof result === "string") return result;
   const converted = activateSpatialFarm(result.node);
   if (converted.type !== "plant" || !converted.data.industrialFarm) return "替换后不符合农场结构规则";

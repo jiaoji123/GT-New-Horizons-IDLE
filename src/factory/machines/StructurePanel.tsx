@@ -1,3 +1,4 @@
+import { useDebugMode } from "../board/debug-mode";
 import { useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow } from "@xyflow/react";
@@ -25,6 +26,7 @@ function InstalledPart({ id, label, count }: { id: string; label: string; count:
 
 export function StructurePanel({ node, worldNodes, onClose }: { node: MachineNode; worldNodes: BoardNode[]; onClose: () => void }) {
   const guest = useContext(LanGuestActions);
+  const debug = useDebugMode() && !guest;
   const world = useRef(worldNodes);
   world.current = worldNodes;
   const { getNode, updateNodeData } = useReactFlow<BoardNode>();
@@ -61,18 +63,18 @@ export function StructurePanel({ node, worldNodes, onClose }: { node: MachineNod
       return;
     }
     try {
-      const resource = await loadItemResource(oldId);
+      const resource = debug ? { id: oldId, kind: "item" as const, recipeCount: 0 } : await loadItemResource(oldId);
       if (!active.current) return;
       const current = getNode(node.id);
       if (current?.type !== "machine" || current.data.pendingConstruction) return;
-      const next = swapMachinePart(current, getInventory(), world.current, key, newId, resource);
+      const next = swapMachinePart(current, getInventory(), world.current, key, newId, resource, debug);
       if (typeof next === "string") {
         setMessage(next);
         return;
       }
       updateNodeData(current.id, next.node.data);
       setInventory(next.inventory);
-      setMessage("已替换，旧部件已退回背包");
+      setMessage(debug ? "已更换部件" : "已替换，旧部件已退回背包");
     } catch {
       if (active.current) setMessage("旧部件信息读取失败，请重试");
     } finally {
