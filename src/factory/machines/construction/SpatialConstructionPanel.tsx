@@ -114,6 +114,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const [previewLevel, setLevel] = useState<number>();
   const [selected, setSelected] = useState("");
   const [choices, setChoices] = useState<Record<string, string>>({});
+  const [solidPreview, setSolidPreview] = useState(false);
   const [neighborDisplay, setNeighborDisplay] = useState<"solid" | "ghost" | "hidden">("solid");
   const [axis, setAxis] = useState(1);
   const [swapTo, setSwapTo] = useState("");
@@ -175,7 +176,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       (part && (cell.part === 1 && coilOptions ? requestedItem(part, cell.part) : plannedItem(part, cell.part)));
     const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower, nano,
       !brick && !tower && !nano && itemId !== EBF_ITEM, localSurface(cell, selectedItem));
-    if (!pending) block.installed = true;
+    if (!pending || solidPreview) block.installed = true;
     block.shared = Object.hasOwn(overlap.shared, cell.key);
     block.blocked = overlap.blocked.has(cell.key) || cell.part === -1 && (orientationConflict || overlap.cavityConflict && !overlap.blocked.size);
     drawn.add(coordinate(block));
@@ -259,7 +260,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
         return;
       }
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isEditableKeyboardTarget(event.target)) return;
-      const movement = { KeyW: [2, -1], KeyS: [2, 1], KeyA: [0, -1], KeyD: [0, 1],
+      const movement = { KeyW: [2, 1], KeyS: [2, -1], KeyA: [0, 1], KeyD: [0, -1],
         Space: [1, 1], ShiftLeft: [1, -1], ShiftRight: [1, -1] };
       const step = movement[event.code as keyof typeof movement];
       if (!movable || (!step && event.code !== "KeyR")) return;
@@ -338,7 +339,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       <div className="spatial-layout">
         <div className="spatial-preview">
           <Suspense fallback={<p>加载三维视图…</p>}>
-            <Viewport blocks={view} structureHeight={nano ? (state.nanoTier === 4 ? 86 : 48) : tower ? state.height ?? 3 : 4} selected={selected} secondary={swapTo} onBlock={chooseCell} />
+            <Viewport blocks={view} structureHeight={nano ? (state.nanoTier === 4 ? 86 : 48) : tower ? state.height ?? 3 : 4} selected={selected} secondary={swapTo} onBlock={chooseCell}
+              previewDisplay={pending ? { solid: solidPreview, toggle: () => setSolidPreview(value => !value) } : undefined} />
           </Suspense>
           {state.group && <div className="spatial-neighbor-controls">
             <button type="button" onClick={() => setNeighborDisplay(neighborDisplay === "solid" ? "ghost" :

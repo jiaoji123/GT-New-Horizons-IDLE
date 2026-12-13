@@ -1,6 +1,7 @@
+import { Box, BoxSelect, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
-  AmbientLight, BoxGeometry, Color, DirectionalLight, EdgesGeometry, GridHelper, LineBasicMaterial,
+  AmbientLight, BoxGeometry, Color, DirectionalLight, EdgesGeometry, LineBasicMaterial,
   InstancedMesh, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, OrthographicCamera,
   Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer,
 } from "three";
@@ -25,7 +26,8 @@ function sameBlocks(previous: ViewBlock[], next: ViewBlock[]) {
   });
 }
 
-export default function StructureViewport({ blocks, selected, secondary, onBlock, structureHeight = 4 }: {
+export default function StructureViewport({ blocks, selected, secondary, onBlock, structureHeight = 4, previewDisplay }: {
+  previewDisplay?: { solid: boolean; toggle: () => void };
   blocks: ViewBlock[]; structureHeight?: number; selected: string; secondary: string; onBlock: (key: string, right: boolean) => void;
 }) {
   const element = useRef<HTMLDivElement>(null);
@@ -72,9 +74,6 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     const sun = new DirectionalLight(0xffffff, 2);
     sun.position.set(-6, 9, -10);
     scene.add(sun);
-    const grid = new GridHelper(18, 18, 0x666b74, 0x353a43);
-    grid.position.set(1, -0.51, 1);
-    scene.add(grid);
     const box = new BoxGeometry(1, 1, 1);
     const edges = new EdgesGeometry(box);
     const materials = new Map<string, MeshLambertMaterial>();
@@ -239,7 +238,6 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       box.dispose();
       edges.dispose();
       hitBox.dispose();
-      grid.dispose();
       Object.values(outlines).forEach((line) => line.dispose());
       materials.forEach((mat) => { mat.map?.dispose(); mat.dispose(); });
       renderer.dispose();
@@ -257,6 +255,15 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
         onClick={() => onBlock(cell.key, false)} onContextMenu={(event) => { event.preventDefault(); onBlock(cell.key, true); }}>
         {cell.key}
       </button>)}</div> :
-      <button type="button" className="structure-reset-view" onClick={() => element.current?.dispatchEvent(new Event("structure-reset"))}>复位视角</button>}
+      <div className="structure-view-tools">
+        {previewDisplay && <button type="button" aria-label="待搭建方块实体显示" aria-pressed={previewDisplay.solid}
+          title={previewDisplay.solid ? "虚化待搭建方块" : "实体显示待搭建方块"} onClick={previewDisplay.toggle}>
+          {previewDisplay.solid ? <Box size={16} aria-hidden /> : <BoxSelect size={16} aria-hidden />}
+        </button>}
+        <button type="button" aria-label="复位视角" title="复位视角"
+          onClick={() => element.current?.dispatchEvent(new Event("structure-reset"))}>
+          <RotateCcw size={16} aria-hidden />
+        </button>
+      </div>}
   </div>;
 }

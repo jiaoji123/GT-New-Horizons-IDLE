@@ -24,7 +24,8 @@
 .structure-viewport { position: relative; min-height: 280px; height: min(440px, calc(52 * var(--ui-dvh))); background: #191c20; border: 1px solid #515660; }
 .structure-viewport-canvas { width: 100%; height: 100%; }
 .structure-viewport canvas { display: block; touch-action: none; }
-.structure-reset-view { position: absolute; top: 6px; right: 6px; }
+.structure-view-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; }
+.structure-view-tools > button { display: grid; place-items: center; box-sizing: border-box; width: 28px; height: 28px; padding: 0; }
 .structure-fallback { position: absolute; inset: 32px 6px 6px; overflow: auto; }
 .spatial-construction [role="status"] { margin: 6px 12px; }
 @media (max-width: 720px) {
