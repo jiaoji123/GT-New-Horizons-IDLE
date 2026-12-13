@@ -18,9 +18,9 @@
   padding: 2px 4px;
   border-bottom: 1px solid #393c44;
 }
-.construction-card .construction-quantity { display: flex; flex: none; gap: 2px; }
-.construction-card .construction-quantity > button { width: 23px; padding-inline: 0; }
-.construction-card .construction-quantity > button:disabled { opacity: .45; cursor: default; }
+:is(.construction-card, .machine-structure-stack) .construction-quantity { display: flex; flex: none; gap: 2px; }
+:is(.construction-card, .machine-structure-stack) .construction-quantity > button { width: 23px; padding-inline: 0; }
+:is(.construction-card, .machine-structure-stack) .construction-quantity > button:disabled { opacity: .45; cursor: default; }
 .construction-row > :last-child {
   margin-left: auto;
   white-space: nowrap;

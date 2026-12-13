@@ -44,19 +44,23 @@ export function StructureStackChecklist({ id, data }: { id: string; data: Extrac
   const max = MAX_MACHINE_COPIES - (data.aePatterns?.copies ?? 1);
   return <section className="machine-structure-stack nodrag nopan nowheel" aria-label="堆叠机器">
     <header><strong>堆叠机器</strong><span>新增 {draft.copies} 台</span></header>
+    <div className="machine-structure-stack-row machine-structure-stack-columns">
+      <div className="construction-row"><strong>所需部件</strong><span>背包 / 剩余需求</span></div>
+      <span aria-hidden />
+    </div>
     {parts?.map((part, index) => {
       const total = part.count * draft.copies;
       const remaining = total - (draft.paid[part.id] ?? 0);
       const owned = constructionStock({ slots }, part.id);
       return <div className="machine-structure-stack-row" key={part.id}>
         <ConstructionPartRow id={part.id} label={part.label} remaining={remaining} owned={owned}
-          total={total} locked onSelect={() => {}} />
-        {index === 0 && <>
+          total={total} fixedLabel locked onSelect={() => {}}
+          quantityControl={index === 0 ? <span className="construction-quantity">
           <button type="button" aria-label="减少控制器" disabled={busy || draft.copies <= min}
             onClick={() => apply({ kind: "count", copies: draft.copies - 1 })}>−</button>
           <button type="button" aria-label="增加控制器" disabled={busy || draft.copies >= max}
             onClick={() => apply({ kind: "count", copies: draft.copies + 1 })}>＋</button>
-        </>}
+          </span> : undefined} />
         <button type="button" disabled={busy || !remaining || (!debug && !owned)}
           onClick={() => apply({ kind: "submit", itemId: part.id })}>提交</button>
       </div>;

@@ -18,6 +18,7 @@ export function ConstructionPartRow({
   locked,
   onSelect,
   quantityControl,
+  fixedLabel,
 }: {
   id: string;
   label: string;
@@ -28,6 +29,7 @@ export function ConstructionPartRow({
   locked: boolean;
   onSelect: (id: string) => void;
   quantityControl?: ReactNode;
+  fixedLabel?: boolean;
 }) {
   const resource = useMachinePicture(id);
   const { open: browserOpen } = useRecipeBrowser();
@@ -71,7 +73,7 @@ export function ConstructionPartRow({
       >
         {resource && <ResourceArt resource={resource} iconPixelSize={26} />}
       </span>
-      <select
+      {fixedLabel ? <span className="construction-part-label" title={label}>{label}</span> : <select
         aria-label={`部件型号：${label}`}
         value={id}
         disabled={!options || locked}
@@ -87,7 +89,7 @@ export function ConstructionPartRow({
         ) : (
           <option value={id}>{resource ? resourceLabel(resource) : label}</option>
         )}
-      </select>
+      </select>}
       {quantityControl}
       <span title={total === undefined ? undefined : `结构共需 ${total} 个`}>
         {owned} / {remaining}{total === undefined ? "" : ` · 共 ${total}`}

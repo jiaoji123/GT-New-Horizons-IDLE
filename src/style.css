@@ -672,19 +672,33 @@ input:focus-visible {
 }
 .machine-structure-stack {
   grid-column: 1 / -1;
+  min-width: 0;
   display: grid;
   gap: 4px;
   padding: 6px;
   border-top: 1px solid var(--mc-edge, #515660);
 }
-.machine-structure-stack :is(header, footer, .machine-structure-stack-row) {
+.machine-structure-stack :is(header, footer) {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 .machine-structure-stack header { justify-content: space-between; }
 .machine-structure-stack footer { justify-content: flex-end; }
-.machine-structure-stack-row > .construction-row { min-width: 0; flex: 1; }
+.machine-structure-stack-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 4px;
+}
+.machine-structure-stack-row > button { min-width: 0; padding-inline: 0; }
+.machine-structure-stack-row > .construction-row { min-width: 0; gap: 4px; }
+.machine-structure-stack-row .construction-part-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .production-machine-card > .machine-structure-error {
   position: absolute;
