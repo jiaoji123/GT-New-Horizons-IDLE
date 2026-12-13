@@ -7,7 +7,7 @@ import { automaticDrawerResource, automaticInputKind } from "../machines/automat
 import { GameMenu } from "../../app/shell/GameMenu";
 import { createBreedingField } from "../agriculture/breeding/core";
 import { CROP_FIELD_SOURCE, CROP_FIELD_TARGET, cropLinkAllowed, cropManagerDevice, cropManagerDevices, createCropManager, isCropFieldWire } from "../agriculture/breeding/crop-manager";
-import { INDUSTRIAL_FARM_ART, INDUSTRIAL_FARM_ITEM, INDUSTRIAL_FARM_NAME, createIndustrialFarm } from "../agriculture/breeding/industrial-farm";
+import { INDUSTRIAL_FARM_ART, INDUSTRIAL_FARM_ITEM, INDUSTRIAL_FARM_NAME } from "../agriculture/breeding/industrial-farm";
 import { RenderBoundary } from "../../performance/RenderBoundary";
 import { clearPerformanceInteractions, markPerformanceInteraction, measurePerformance } from "../../performance/metrics";
 import { performanceScene } from "../../performance/PerformanceMonitor";
@@ -119,7 +119,6 @@ import { PowerPicker, type PickedPowerSource } from "../power/PowerPicker";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../power/placement";
 import { getPowerStructureArt } from "../power/structure-art";
 import { drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey } from "../smeltery/ports";
-import { VENDING_ITEM } from "../machines/vending/vending";
 import { isDryingRack } from "../machines/drying-rack/drying-rack";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { SMELTERY, CASTING_BASIN, CASTING_BASIN_NAME, CASTING_TABLE, smelteryKind } from "../smeltery/model";
@@ -1460,10 +1459,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       card = { ...base, type: "plant", data: {
         title: manager.label, paidDevices, plant: createPlant(), cropManager: createCropManager(manager.id),
       } };
-    } else if (choice.itemId === INDUSTRIAL_FARM_ITEM) {
-      card = { ...base, type: "plant", data: {
-        title: INDUSTRIAL_FARM_NAME, paidDevices, plant: createPlant(), industrialFarm: createIndustrialFarm(),
-      } };
     } else if (chest) {
       card = { ...base, type: "chest", data: {
         title: chest.label, chestId: chest.id, paidDevices, slots: Array(chest.slots).fill(null),
@@ -2377,11 +2372,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 const chest = chestForItem(held.resource.id);
                 if (chest) {
                   placeMachine({ id: chest.id, itemId: held.resource.id, label: chest.label },
-                    { x: event.clientX, y: event.clientY });
-                  return;
-                }
-                if (held.resource.id === VENDING_ITEM) {
-                  placeMachine({ id: VENDING_ITEM, itemId: VENDING_ITEM, label: "自动售货机" },
                     { x: event.clientX, y: event.clientY });
                   return;
                 }

@@ -3266,6 +3266,394 @@
         "id": "minecraft:planks@5",
         "label": "Dark Oak Planks"
       }
+    ],
+    "cleanroomHull": [
+      {
+        "id": "gregtech:gt.blockmachines@10",
+        "label": "ULV Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@11",
+        "label": "LV Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@12",
+        "label": "MV Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@13",
+        "label": "HV Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@14",
+        "label": "EV Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@15",
+        "label": "IV Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@16",
+        "label": "LuV Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@17",
+        "label": "ZPM Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@18",
+        "label": "UV Machine Hull"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@19",
+        "label": "UHV Machine Hull"
+      }
+    ],
+    "industrialSeedbed": [
+      {
+        "id": "cropsnh:cropsnh.seedbed@2",
+        "label": "Seed Bed (MV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@3",
+        "label": "Seed Bed (HV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@4",
+        "label": "Seed Bed (EV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@5",
+        "label": "Seed Bed (IV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@6",
+        "label": "Seed Bed (LuV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@7",
+        "label": "Seed Bed (ZPM)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@8",
+        "label": "Seed Bed (UV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@9",
+        "label": "Seed Bed (UHV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@10",
+        "label": "Seed Bed (UEV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@11",
+        "label": "Seed Bed (UIV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@12",
+        "label": "Seed Bed (UMV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.seedbed@13",
+        "label": "Seed Bed (UXV)"
+      }
+    ],
+    "industrialFarmUpgrade0": [
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@2",
+        "label": "Environmental Enhancement Unit (MV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@3",
+        "label": "Environmental Enhancement Unit (HV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@4",
+        "label": "Environmental Enhancement Unit (EV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@5",
+        "label": "Environmental Enhancement Unit (IV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@6",
+        "label": "Environmental Enhancement Unit (LuV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@7",
+        "label": "Environmental Enhancement Unit (ZPM)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@8",
+        "label": "Environmental Enhancement Unit (UV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@9",
+        "label": "Environmental Enhancement Unit (UHV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@10",
+        "label": "Environmental Enhancement Unit (UEV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@11",
+        "label": "Environmental Enhancement Unit (UIV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@12",
+        "label": "Environmental Enhancement Unit (UMV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.environmentalenhancementunit@13",
+        "label": "Environmental Enhancement Unit (UXV)"
+      }
+    ],
+    "industrialFarmUpgrade1": [
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@2",
+        "label": "Growth Acceleration Unit (MV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@3",
+        "label": "Growth Acceleration Unit (HV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@4",
+        "label": "Growth Acceleration Unit (EV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@5",
+        "label": "Growth Acceleration Unit (IV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@6",
+        "label": "Growth Acceleration Unit (LuV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@7",
+        "label": "Growth Acceleration Unit (ZPM)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@8",
+        "label": "Growth Acceleration Unit (UV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@9",
+        "label": "Growth Acceleration Unit (UHV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@10",
+        "label": "Growth Acceleration Unit (UEV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@11",
+        "label": "Growth Acceleration Unit (UIV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@12",
+        "label": "Growth Acceleration Unit (UMV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.growthaccelerationunit@13",
+        "label": "Growth Acceleration Unit (UXV)"
+      }
+    ],
+    "industrialFarmUpgrade2": [
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@2",
+        "label": "Fertilization Unit (MV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@3",
+        "label": "Fertilization Unit (HV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@4",
+        "label": "Fertilization Unit (EV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@5",
+        "label": "Fertilization Unit (IV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@6",
+        "label": "Fertilization Unit (LuV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@7",
+        "label": "Fertilization Unit (ZPM)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@8",
+        "label": "Fertilization Unit (UV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@9",
+        "label": "Fertilization Unit (UHV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@10",
+        "label": "Fertilization Unit (UEV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@11",
+        "label": "Fertilization Unit (UIV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@12",
+        "label": "Fertilization Unit (UMV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.fertilizerunit@13",
+        "label": "Fertilization Unit (UXV)"
+      }
+    ],
+    "industrialFarmUpgrade3": [
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@2",
+        "label": "Advanced Harvesting Unit (MV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@3",
+        "label": "Advanced Harvesting Unit (HV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@4",
+        "label": "Advanced Harvesting Unit (EV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@5",
+        "label": "Advanced Harvesting Unit (IV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@6",
+        "label": "Advanced Harvesting Unit (LuV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@7",
+        "label": "Advanced Harvesting Unit (ZPM)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@8",
+        "label": "Advanced Harvesting Unit (UV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@9",
+        "label": "Advanced Harvesting Unit (UHV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@10",
+        "label": "Advanced Harvesting Unit (UEV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@11",
+        "label": "Advanced Harvesting Unit (UIV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@12",
+        "label": "Advanced Harvesting Unit (UMV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.advancedharvestingunit@13",
+        "label": "Advanced Harvesting Unit (UXV)"
+      }
+    ],
+    "industrialFarmUpgrade4": [
+      {
+        "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7",
+        "label": "Overclocked Growth Acceleration Unit (ZPM)"
+      },
+      {
+        "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@8",
+        "label": "Overclocked Growth Acceleration Unit (UV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@9",
+        "label": "Overclocked Growth Acceleration Unit (UHV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@10",
+        "label": "Overclocked Growth Acceleration Unit (UEV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@11",
+        "label": "Overclocked Growth Acceleration Unit (UIV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@12",
+        "label": "Overclocked Growth Acceleration Unit (UMV)"
+      },
+      {
+        "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@13",
+        "label": "Overclocked Growth Acceleration Unit (UXV)"
+      }
+    ],
+    "lhcNeonite": [
+      {
+        "id": "chisel:neonite",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@1",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@2",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@3",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@4",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@5",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@6",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@7",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@8",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@9",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@10",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@11",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@12",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@13",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@14",
+        "label": "Neonite"
+      },
+      {
+        "id": "chisel:neonite@15",
+        "label": "Neonite"
+      }
     ]
   },
   "machines": {
@@ -17456,6 +17844,285 @@
           "id": "minecraft:wooden_door",
           "label": "木门",
           "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@2731": {
+      "name": "物质操纵者量子上行链路",
+      "source": "MTEMMUplink",
+      "sourcePath": "matter-manipulator-0.1.75-GTNH.jar!/uplink/MTEMMUplink.class",
+      "baseline": "输入仓、能源仓和维护仓必需，网格连接仓可选。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings8@7",
+          "label": "先进镀铱机械方块",
+          "count": 121
+        },
+        {
+          "id": "gregtech:gt.blockframes@325",
+          "label": "硅岩合金框架",
+          "count": 4
+        },
+        {
+          "id": "gregtech:gt.blockframes@868",
+          "label": "三元金属框架",
+          "count": 20
+        },
+        {
+          "id": "miscutils:miscutils.blockcasings@8",
+          "label": "物质生成线圈",
+          "count": 24
+        },
+        {
+          "id": "gregtech:gt.blockcasings8@10",
+          "label": "辐射硅岩合金外壳",
+          "count": 2
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "energyWithLaser"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockmachines@2732",
+          "label": "量子上行 ME 连接仓",
+          "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@2741": {
+      "name": "自动售货机",
+      "source": "MTEVendingMachine",
+      "sourcePath": "vendingmachine-0.4.103.jar!/blocks/MTEVendingMachine.class",
+      "baseline": "默认五块售货机外壳，可用一个 ME 上行仓替换。",
+      "parts": [
+        {
+          "id": "vendingmachine:casing",
+          "label": "自动售货机机械方块",
+          "count": 5
+        },
+        {
+          "id": "gregtech:gt.blockmachines@2742",
+          "label": "售货机 ME 上行仓",
+          "count": 0
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@1172": {
+      "name": "超净间控制器",
+      "source": "MTECleanroom",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/MTECleanroom.java",
+      "baseline": "顶面中心控制器、滤网、塑凝混凝土外壳，按本地配置限制非外壳块。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockreinforced@2",
+          "label": "塑凝混凝土",
+          "count": 31
+        },
+        {
+          "id": "gregtech:gt.blockcasings3@11",
+          "label": "过滤机械方块",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "普通能源仓",
+          "count": 1,
+          "variants": "ordinaryEnergy"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "bartworks:bw_tieredglass@1",
+          "label": "EV 强化硼玻璃",
+          "count": 0,
+          "variants": "glassEV"
+        },
+        {
+          "id": "minecraft:wooden_door",
+          "label": "木门",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@11",
+          "label": "LV 机器外壳",
+          "count": 0,
+          "variants": "cleanroomHull"
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@28055": {
+      "name": "工业农场",
+      "source": "MTEIndustrialFarm",
+      "sourcePath": "cropsnh-2.0.140.jar!/tileentity/multi/MTEIndustrialFarm.class",
+      "baseline": "由苗床等级确定长度，升级单元与苗床同档。",
+      "parts": [
+        {
+          "id": "cropsnh:cropsnh.casings1",
+          "label": "农业机械外壳",
+          "count": 27
+        },
+        {
+          "id": "bartworks:bw_tieredglass",
+          "label": "硼玻璃方块",
+          "count": 4,
+          "variants": "glass"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@71",
+          "label": "输入总线（LV）",
+          "count": 0,
+          "variants": "inputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 1,
+          "variants": "inputHatch"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@81",
+          "label": "输出总线（LV）",
+          "count": 1,
+          "variants": "outputBus"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "energyWithMultiAmp"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@90",
+          "label": "维护仓",
+          "count": 1
+        },
+        {
+          "id": "cropsnh:cropsnh.seedbed@2",
+          "label": "MV 苗床",
+          "count": 3,
+          "variants": "industrialSeedbed"
+        },
+        {
+          "id": "cropsnh:cropsnh.environmentalenhancementunit@2",
+          "label": "Environmental Enhancement Unit (MV)",
+          "count": 0,
+          "variants": "industrialFarmUpgrade0"
+        },
+        {
+          "id": "cropsnh:cropsnh.growthaccelerationunit@2",
+          "label": "Growth Acceleration Unit (MV)",
+          "count": 0,
+          "variants": "industrialFarmUpgrade1"
+        },
+        {
+          "id": "cropsnh:cropsnh.fertilizerunit@2",
+          "label": "Fertilization Unit (MV)",
+          "count": 0,
+          "variants": "industrialFarmUpgrade2"
+        },
+        {
+          "id": "cropsnh:cropsnh.advancedharvestingunit@2",
+          "label": "Advanced Harvesting Unit (MV)",
+          "count": 0,
+          "variants": "industrialFarmUpgrade3"
+        },
+        {
+          "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7",
+          "label": "Overclocked Growth Acceleration Unit (ZPM)",
+          "count": 0,
+          "variants": "industrialFarmUpgrade4"
+        },
+        {
+          "id": "gregtech:gt.blockframes@809",
+          "label": "木框架",
+          "count": 1
+        }
+      ]
+    },
+    "gregtech:gt.blockmachines@3013": {
+      "name": "大型强子对撞机",
+      "source": "MTELargeHadronCollider",
+      "sourcePath": "gregtech/common/tileentities/machines/multi/beamcrafting/MTELargeHadronCollider.java",
+      "baseline": "对撞主环与四种探测器可独立组合；恰好一个能源仓。",
+      "parts": [
+        {
+          "id": "gregtech:gt.blockcasings13@10",
+          "label": "对撞机外壳",
+          "count": 5665
+        },
+        {
+          "id": "gtnhlanth:casing.shielded_accelerator",
+          "label": "屏蔽加速器外壳",
+          "count": 16
+        },
+        {
+          "id": "gtnhlanth:tile.casing.shielded_accelerator_glass",
+          "label": "屏蔽加速器玻璃",
+          "count": 20
+        },
+        {
+          "id": "chisel:neonite",
+          "label": "霓石",
+          "count": 73,
+          "variants": "lhcNeonite"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@10503",
+          "label": "束流输入仓",
+          "count": 1
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@11",
+          "label": "CMS 探测外壳",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@12",
+          "label": "ATLAS 探测外壳",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@13",
+          "label": "ALICE 探测外壳",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockcasings13@14",
+          "label": "LHCb 探测外壳",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@3014",
+          "label": "过滤束流输出仓",
+          "count": 0
+        },
+        {
+          "id": "gregtech:gt.blockmachines@41",
+          "label": "能源仓",
+          "count": 1,
+          "variants": "energyWithLaser"
+        },
+        {
+          "id": "gregtech:gt.blockmachines@51",
+          "label": "输入仓（LV）",
+          "count": 0,
+          "variants": "inputHatch"
         }
       ]
     }

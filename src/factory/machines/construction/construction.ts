@@ -1,6 +1,5 @@
 import neiControllers from "./nei-controller-catalog.json";
 import { HATCH_DEFINITIONS, hatchDefinition, hatchLabel, hatchCapacityText, usableHatch, type HatchRole } from "./hatch-data";
-import { VENDING_CASING, VENDING_ITEM } from "../vending/vending";
 import { BRICK, DRAIN, TANK, brickCount, smelteryKind, smelteryLayout } from "../../smeltery/model";
 import { railcraftFirebox, railcraftLayout } from "../../power/railcraft-structure";
 import layouts from "../multiblock-layouts.json";
@@ -277,7 +276,6 @@ for(const [id,ports] of Object.entries(spatialExtraPorts)){
 }
 const describedParts = new WeakMap<readonly BuildPart[],readonly BuildPart[]>();
 export const constructionParts = (itemId?: string, copies = 1, settings?: Readonly<Record<string, string>>) => {
-  if (itemId === VENDING_ITEM) return [{ id: VENDING_CASING, label: "自动售货机机械方块", count: 5 * copies }];
   if (smelteryKind(itemId) === "furnace") {
     const layout = smelteryLayout(settings, true);
     return [

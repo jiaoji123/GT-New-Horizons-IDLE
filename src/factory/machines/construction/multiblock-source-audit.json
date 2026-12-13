@@ -33162,5 +33162,434 @@
         1
       ]
     ]
+  },
+  "gregtech:gt.blockmachines@2731": {
+    "name": "物质操纵者量子上行链路",
+    "class": "MTEMMUplink",
+    "sourcePath": "matter-manipulator-0.1.75-GTNH.jar!/uplink/MTEMMUplink.class",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "Structures.UPLINK 的 9×9 字符阵列",
+      "withHatches 最大 16",
+      "checkHasAnyEnergy / checkHasMaintenanceHatch / checkHasInputHatch"
+    ],
+    "shapeNames": [
+      "base"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings8@7",
+        "先进镀铱机械方块",
+        121
+      ],
+      [
+        "gregtech:gt.blockframes@325",
+        "硅岩合金框架",
+        4
+      ],
+      [
+        "gregtech:gt.blockframes@868",
+        "三元金属框架",
+        20
+      ],
+      [
+        "miscutils:miscutils.blockcasings@8",
+        "物质生成线圈",
+        24
+      ],
+      [
+        "gregtech:gt.blockcasings8@10",
+        "辐射硅岩合金外壳",
+        2
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@2741": {
+    "name": "自动售货机",
+    "class": "MTEVendingMachine",
+    "sourcePath": "vendingmachine-0.4.103.jar!/blocks/MTEVendingMachine.class",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "StructureDefinition main 三高两宽",
+      "addUplinkHatch 最多一个"
+    ],
+    "shapeNames": [
+      "base"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "vendingmachine:casing",
+        "自动售货机机械方块",
+        5
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@1172": {
+    "name": "超净间控制器",
+    "class": "MTECleanroom",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/MTECleanroom.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "GTNH 本地 MachineStats：最少 20 个塑凝混凝土，替换占比至多 30%",
+      "顶面内部至多一个控制器，其余为过滤外壳",
+      "恰好一个普通能源仓与一个维护仓"
+    ],
+    "shapeNames": [
+      "base",
+      "#2",
+      "#3",
+      "#4",
+      "#5",
+      "#6",
+      "#7",
+      "#8",
+      "#9",
+      "#10",
+      "#11",
+      "#12",
+      "#13",
+      "#14",
+      "#15",
+      "#16",
+      "#17",
+      "#18",
+      "#19",
+      "#20",
+      "#21",
+      "#22",
+      "#23",
+      "#24",
+      "#25",
+      "#26",
+      "#27",
+      "#28",
+      "#29",
+      "#30",
+      "#31",
+      "#32",
+      "#33",
+      "#34",
+      "#35",
+      "#36",
+      "#37",
+      "#38",
+      "#39",
+      "#40",
+      "#41",
+      "#42",
+      "#43",
+      "#44",
+      "#45",
+      "#46",
+      "#47",
+      "#48",
+      "#49",
+      "#50",
+      "#51",
+      "#52",
+      "#53",
+      "#54",
+      "#55",
+      "#56",
+      "#57",
+      "#58",
+      "#59",
+      "#60",
+      "#61",
+      "#62",
+      "#63",
+      "#64",
+      "#65",
+      "#66",
+      "#67",
+      "#68",
+      "#69",
+      "#70",
+      "#71",
+      "#72",
+      "#73",
+      "#74",
+      "#75",
+      "#76",
+      "#77",
+      "#78",
+      "#79",
+      "#80",
+      "#81",
+      "#82",
+      "#83",
+      "#84",
+      "#85",
+      "#86",
+      "#87",
+      "#88",
+      "#89",
+      "#90",
+      "#91",
+      "#92",
+      "#93",
+      "#94",
+      "#95",
+      "#96",
+      "#97",
+      "#98",
+      "#99",
+      "#100",
+      "#101",
+      "#102",
+      "#103",
+      "#104",
+      "#105",
+      "#106",
+      "#107",
+      "#108",
+      "#109",
+      "#110",
+      "#111",
+      "#112",
+      "#113",
+      "#114",
+      "#115",
+      "#116",
+      "#117",
+      "#118",
+      "#119",
+      "#120",
+      "#121",
+      "#122",
+      "#123",
+      "#124",
+      "#125",
+      "#126",
+      "#127",
+      "#128",
+      "#129",
+      "#130",
+      "#131",
+      "#132",
+      "#133",
+      "#134",
+      "#135",
+      "#136",
+      "#137",
+      "#138",
+      "#139",
+      "#140",
+      "#141",
+      "#142",
+      "#143",
+      "#144",
+      "#145",
+      "#146",
+      "#147",
+      "#148",
+      "#149",
+      "#150",
+      "#151",
+      "#152",
+      "#153",
+      "#154",
+      "#155",
+      "#156",
+      "#157",
+      "#158",
+      "#159",
+      "#160",
+      "#161",
+      "#162",
+      "#163",
+      "#164",
+      "#165",
+      "#166",
+      "#167",
+      "#168",
+      "#169",
+      "#170",
+      "#171",
+      "#172",
+      "#173",
+      "#174",
+      "#175",
+      "#176",
+      "#177",
+      "#178",
+      "#179",
+      "#180"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockreinforced@2",
+        "塑凝混凝土",
+        31
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "普通能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@28055": {
+    "name": "工业农场",
+    "class": "MTEIndustrialFarm",
+    "sourcePath": "cropsnh-2.0.140.jar!/tileentity/multi/MTEIndustrialFarm.class",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "三个片段取自 cropsnh JAR，首尾仓位分开",
+      "中段数按组件等级减一，范围 1～12",
+      "需要能源仓、维护仓、流体输入仓和物品输出总线"
+    ],
+    "shapeNames": [
+      "base",
+      "#3",
+      "#4",
+      "#5",
+      "#6",
+      "#7",
+      "#8",
+      "#9",
+      "#10",
+      "#11",
+      "#12",
+      "#13"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "cropsnh:cropsnh.casings1",
+        "农业机械外壳",
+        27
+      ],
+      [
+        "bartworks:bw_tieredglass",
+        "硼玻璃方块",
+        4
+      ],
+      [
+        "gregtech:gt.blockmachines@51",
+        "输入仓（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@81",
+        "输出总线（LV）",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "能源仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@90",
+        "维护仓",
+        1
+      ],
+      [
+        "cropsnh:cropsnh.seedbed@2",
+        "MV 苗床",
+        3
+      ],
+      [
+        "gregtech:gt.blockframes@809",
+        "木框架",
+        1
+      ]
+    ]
+  },
+  "gregtech:gt.blockmachines@3013": {
+    "name": "大型强子对撞机",
+    "class": "MTELargeHadronCollider",
+    "sourcePath": "gregtech/common/tileentities/machines/multi/beamcrafting/MTELargeHadronCollider.java",
+    "mode": "spatial",
+    "materials": [],
+    "hatches": [],
+    "checks": [
+      "使用 LHCStructureString 五个真实片段和 Java 偏移",
+      "电磁、弱力、强力、引力模块各独立可选",
+      "普通或异种能源仓合计恰好一个"
+    ],
+    "shapeNames": [
+      "base",
+      "#2",
+      "#3",
+      "#4",
+      "#5",
+      "#6",
+      "#7",
+      "#8",
+      "#9",
+      "#10",
+      "#11",
+      "#12",
+      "#13",
+      "#14",
+      "#15",
+      "#16"
+    ],
+    "tierDeclarations": [],
+    "baseline": [
+      [
+        "gregtech:gt.blockcasings13@10",
+        "对撞机外壳",
+        5665
+      ],
+      [
+        "gtnhlanth:casing.shielded_accelerator",
+        "屏蔽加速器外壳",
+        16
+      ],
+      [
+        "gtnhlanth:tile.casing.shielded_accelerator_glass",
+        "屏蔽加速器玻璃",
+        20
+      ],
+      [
+        "chisel:neonite",
+        "霓石",
+        73
+      ],
+      [
+        "gregtech:gt.blockmachines@10503",
+        "束流输入仓",
+        1
+      ],
+      [
+        "gregtech:gt.blockmachines@41",
+        "能源仓",
+        1
+      ]
+    ]
   }
 }

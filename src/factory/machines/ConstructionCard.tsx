@@ -1,3 +1,4 @@
+import { CleanroomDimensions } from "./construction/CleanroomDimensions";
 import { replacementController } from "./construction/retired-controllers";
 import { BlueprintPorts } from "./BlueprintPorts";
 import { ModPick } from "../../items/chrome/ModPick";
@@ -11,7 +12,7 @@ import { CardTitle } from "../board/CardTitle";
 import { getInventory, setInventory, useInventorySlots } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { buildMachine } from "./construction/construction-actions";
-import { applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, spatialTierChoices, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
+import { CLEANROOM, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, NANO_FORGE, nanoCatalyst, OPEN_SPATIAL_CONSTRUCTION, spatialOverlap, spatialQuantityControls, spatialSnapshot, spatialTierChoices, structureCells, supportsSpatialBuild, type SpatialAction, type StructureCell } from "./construction/spatial";
 import {
   quantityParts, adjustableQuantity, quantityChange, type ConstructionQuantities, hasSteamStructureTier, steamStructureTier,
   constructionStock,
@@ -189,7 +190,11 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
             disabled={busy || Object.keys(plan.state.cells).length>0}
             onChange={height=>applySpatial({kind:"height",height:Number(height)})}/>
         </div>}
-        {plan && spatialStructureLevels(data.machineItemId).length>0 && <div className="railcraft-construction-options">
+        {plan && data.machineItemId === CLEANROOM && <div className="railcraft-construction-options">
+          <CleanroomDimensions tier={plan.state.structureTier ?? 1} disabled={busy || !!Object.keys(plan.state.cells).length}
+            onChange={tier => applySpatial({ kind: "structure-tier", tier })} />
+        </div>}
+        {plan && data.machineItemId !== CLEANROOM && spatialStructureLevels(data.machineItemId).length>0 && <div className="railcraft-construction-options">
           <label>{spatialStructureControlLabel(data.machineItemId)}</label><ModPick label={spatialStructureControlLabel(data.machineItemId)}
             value={String(plan.state.structureTier ?? defaultSpatialStructureTier(data.machineItemId))}
             options={spatialStructureLevels(data.machineItemId).map(tier=>({value:String(tier),label:spatialStructureValueLabel(data.machineItemId,tier)}))}

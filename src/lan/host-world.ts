@@ -28,7 +28,7 @@ import { clickBreedingPlot, debugCropSeed, discardBreedingSeeds, fillBreedingPlo
 import { harvestBreedingCard } from "../factory/agriculture/breeding/field-harvest";
 import { cropFieldLocked, cropLinkAllowed, cropManagerDevice, createCropManager, isCropFieldWire, retierCropManager, setCropSupply, toggleCropManager } from "../factory/agriculture/breeding/crop-manager";
 import { createPlant } from "../factory/agriculture/plant-core";
-import { INDUSTRIAL_FARM_ITEM, INDUSTRIAL_FARM_NAME, createIndustrialFarm, editIndustrialFarm } from "../factory/agriculture/breeding/industrial-farm";
+import { editIndustrialFarm } from "../factory/agriculture/breeding/industrial-farm";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../factory/power/placement";
 import { getPowerStructureArt } from "../factory/power/structure-art";
 import { configureSource, isSteamTurbine, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
@@ -487,7 +487,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         : machineProfile(itemId));
       const manager = cropManagerDevice(itemId || undefined);
       const trashKind = trashKindForItem(itemId);
-      if (!itemId || (!profile && !source && !manager && !trashKind && itemId !== INDUSTRIAL_FARM_ITEM) || board.nodes.length >= 2000) break;
+      if (!itemId || (!profile && !source && !manager && !trashKind) || board.nodes.length >= 2000) break;
       const base = { id: crypto.randomUUID(), position, ...boardField };
       const amount = !free && !command.itemId && !command.adjacentTo && !source && held?.resource.kind === "item" &&
         command.bulk === true && supportsBatchMachineStack(itemId, profile?.structureArt)
@@ -495,8 +495,6 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const paidDevices = free ? undefined : { [itemId]: amount };
       const node: BoardNode = trashKind ? { ...base, type: "trash", data: trashData(trashKind, paidDevices) } : manager ? { ...base, type: "plant", data: {
         title: manager.label, paidDevices, plant: createPlant(), cropManager: createCropManager(manager.id),
-      } } : itemId === INDUSTRIAL_FARM_ITEM ? { ...base, type: "plant", data: {
-        title: INDUSTRIAL_FARM_NAME, paidDevices, plant: createPlant(), industrialFarm: createIndustrialFarm(),
       } } : { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: profile!.label, machineItemId: itemId }),
         paidDevices,

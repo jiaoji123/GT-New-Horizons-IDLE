@@ -1,3 +1,4 @@
+import { CleanroomDimensions } from "./CleanroomDimensions";
 import { hatchDefinition } from "./hatch-data";
 import { sharedHatchLabels } from "./shared-hatches";
 import { lazy, Suspense, useContext, useEffect, useState } from "react";
@@ -11,7 +12,7 @@ import type { MachineNode } from "../MachineCard";
 import { EBF_ITEM, TIER_NAMES } from "../../energy/model";
 import { constructionParts, constructionStock, installedVariant, hasSteamStructureTier } from "./construction";
 import { swapMachinePart } from "./construction-actions";
-import { allowsSpatialOrientation, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, spatialTierChoices, spatialCasingRole, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
+import { CLEANROOM, allowsSpatialOrientation, applySpatialAction, MACERATION_ARRAY, MACERATION_UPGRADE, spatialStructureLevels, defaultSpatialStructureTier, spatialStructureControlLabel, spatialStructureValueLabel, BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, nanoCatalyst, spatialQuantityControls, spatialTierChoices, spatialCasingRole, rotateSpatialTurns, rotateSpatialVector, sharedInstalledPart, spatialNeighbors, spatialOverlap, spatialPose, spatialPosition, spatialSnapshot, structureCells,
   type SpatialAction, type SpatialBuild, type SpatialVector, type StructureCell } from "./spatial";
 import type { ViewBlock } from "./StructureViewport";
 import { ConstructionPartRow } from "./ConstructionPartRow";
@@ -329,7 +330,14 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             </>}
           </div>}
           <div className="spatial-sliders">
-            {spatialStructureLevels(itemId).length>0 ? <label><span>{spatialStructureControlLabel(itemId)} · {spatialStructureValueLabel(itemId,state.structureTier ?? defaultSpatialStructureTier(itemId))}</span>
+            {itemId === CLEANROOM ? <CleanroomDimensions tier={state.structureTier ?? 1}
+              disabled={!pending || !!Object.keys(state.cells).length || busy}
+              onChange={tier => {
+                setLayer(-1);
+                setSelected("");
+                setSwapTo("");
+                apply({ kind: "structure-tier", tier });
+              }} /> : spatialStructureLevels(itemId).length>0 ? <label><span>{spatialStructureControlLabel(itemId)} · {spatialStructureValueLabel(itemId,state.structureTier ?? defaultSpatialStructureTier(itemId))}</span>
               <input type="range" aria-label={spatialStructureControlLabel(itemId)} min={Math.min(...spatialStructureLevels(itemId))}
                 max={Math.max(...spatialStructureLevels(itemId))} value={state.structureTier ?? defaultSpatialStructureTier(itemId)}
                 disabled={!pending||!!Object.keys(state.cells).length||busy} onChange={event=>{setLayer(-1);setSelected("");setSwapTo("");apply({kind:"structure-tier",tier:Number(event.target.value)});}}/></label> : steam ? <label><span>结构等级 · {state.steamTier===2?"T2 钢":"T1 青铜"}</span>

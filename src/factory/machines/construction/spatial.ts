@@ -21,7 +21,7 @@ const SHARING_SPAN = 64;
 type StructureMachine = MachineNode & BoardMembership;
 function layeredOutputLevels(id: string | undefined, state: SpatialBuild) {
   if (id === DISTILLATION_TOWER) return Array.from({ length: (state.height ?? 3) - 1 }, (_, index) => index + 2);
-  return sourceDefinitions[sourceVariantId(id, state)]?.outputLayers;
+  return sourceShape(sourceVariantId(id, state))?.outputLayers;
 }
 
 export function distillationOutputLevels(data: MachineNode["data"], outputs: readonly ResourceAmount[]) {
@@ -73,6 +73,68 @@ const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntr
     return entries;
   }),
 );
+export const CLEANROOM = "gregtech:gt.blockmachines@1172";
+const roomWidths = 13;
+const roomHeights = 12;
+const roomTiers = roomWidths * roomWidths * roomHeights;
+
+export function cleanroomDimensions(tier: number) {
+  const offset = tier - 1;
+  return {
+    width: 3 + Math.floor(offset / (roomWidths * roomHeights)),
+    depth: 3 + Math.floor(offset / roomHeights) % roomWidths,
+    height: 4 + offset % roomHeights,
+  };
+}
+
+export function cleanroomTier({ width, depth, height }: ReturnType<typeof cleanroomDimensions>) {
+  return 1 + (width - 3) * roomWidths * roomHeights + (depth - 3) * roomHeights + height - 4;
+}
+
+const cleanroomShapes = new Map<string, SourceShape>();
+function sourceShape(id: string): SourceShape | undefined {
+  const registered = sourceDefinitions[id];
+  if (registered || !id.startsWith(CLEANROOM + "#")) return registered;
+  const cached = cleanroomShapes.get(id);
+  if (cached) return cached;
+  const tier = Number(id.slice(CLEANROOM.length + 1));
+  if (!Number.isInteger(tier) || tier < 2 || tier > roomTiers) return undefined;
+  const base = sourceDefinitions[CLEANROOM];
+  if (!base) return undefined;
+  const { width, depth, height } = cleanroomDimensions(tier);
+  let shell = 0;
+  const layers = Array.from({ length: height }, (_, y) =>
+    Array.from({ length: depth }, (_, z) =>
+      Array.from({ length: width }, (_, x) => {
+        const xEdge = x === 0 || x === width - 1;
+        const zEdge = z === 0 || z === depth - 1;
+        if (y === height - 1 && !xEdge && !zEdge) {
+          return x === Math.floor(width / 2) && z === Math.floor(depth / 2) ? "~" : "F";
+        }
+        if (y === 0 || y === height - 1 || (xEdge && zEdge)) {
+          shell++;
+          return "S";
+        }
+        if (xEdge || zEdge) {
+          shell++;
+          return "W";
+        }
+        return " ";
+      }).join("")
+    )
+  );
+  const constraints: SourceShape["constraints"] = [
+    [[0], 20], [[2], 1, 1], [[3], 1, 1], [[2, 3, 4, 5, 6], 0, Math.floor((31 * shell - 1) / 100)],
+  ];
+  const shape = { ...base, layers, constraints };
+  if (cleanroomShapes.size >= 32) {
+    const oldest = cleanroomShapes.keys().next().value;
+    if (oldest !== undefined) cleanroomShapes.delete(oldest);
+  }
+  cleanroomShapes.set(id, shape);
+  return shape;
+}
+
 export const MACERATION_ARRAY="gregtech:gt.blockmachines@15539";
 export const MACERATION_UPGRADE="miscutils:mu-metaitem.01@32152";
 const structureLevels = new Map<string, number[]>();
@@ -83,10 +145,12 @@ for (const key of Object.keys(sourceDefinitions)) {
   levels.push(Number(tier));
   structureLevels.set(id, levels);
 }
+if (sourceDefinitions[CLEANROOM]) structureLevels.set(CLEANROOM, Array.from({ length: roomTiers }, (_, index) => index + 1));
 for (const levels of structureLevels.values()) levels.sort((a, b) => a - b);
 export function spatialStructureLevels(id?: string) { return structureLevels.get(id ?? "") ?? []; }
 export function defaultSpatialStructureTier(id?: string) { return sourceDefinitions[id ?? ""]?.defaultStructureTier ?? 1; }
 export function spatialStructureControlLabel(id?: string) {
+  if (id === CLEANROOM) return "房间尺寸";
   const def = sourceDefinitions[id ?? ""];
   if (def?.structureControl === "height") return "结构高度";
   if (def?.structureControl === "layers") return "塔段数量";
@@ -96,6 +160,10 @@ export function spatialStructureControlLabel(id?: string) {
   return def?.defaultStructureTier ? "结构长度" : "结构等级";
 }
 export function spatialStructureValueLabel(id: string | undefined, value: number) {
+  if (id === CLEANROOM) {
+    const { width, depth, height } = cleanroomDimensions(value);
+    return `${width}×${depth}×${height}`;
+  }
   const def = sourceDefinitions[id ?? ""];
   const label = def?.structureLabels?.[value - 1];
   if (label) return label;
@@ -110,7 +178,7 @@ function sourceVariantId(id: string | undefined, state?: Pick<SpatialBuild, "str
 export function spatialTierChoices(id: string | undefined, state?: Pick<SpatialBuild, "steamTier" | "structureTier">) {
   return {
     ...(hasSteamStructureTier(id) ? steamStructureChoices(id, state?.steamTier ?? 1) : {}),
-    ...sourceDefinitions[sourceVariantId(id, state)]?.tierMaterials,
+    ...sourceShape(sourceVariantId(id, state))?.tierMaterials,
   };
 }
 export const supportsSpatialBuild = (id?: string) => id === BRICKED_FURNACE || id === EBF_ITEM || id === DISTILLATION_TOWER || id === NANO_FORGE || !!sourceDefinitions[id??""];
@@ -192,10 +260,13 @@ const brickLavaSites = ["1,1,1", "1,2,1"];
 const validNanoTier = (tier: number) => Number.isInteger(tier) && tier >= 1 && tier <= nanoSizes.length;
 const validTowerHeight = (height: number) => Number.isInteger(height) && height >= 3 && height <= 12;
 const sourceTemplates = new Map<string, StructureCell[]>();
+const cleanroomTemplates = new Map<string, StructureCell[]>();
 function sourceTemplate(id: string) {
-  const cached = sourceTemplates.get(id);
+  const variableRoom = id.startsWith(CLEANROOM + "#");
+  const templates = variableRoom ? cleanroomTemplates : sourceTemplates;
+  const cached = templates.get(id);
   if (cached) return cached;
-  const def = sourceDefinitions[id];
+  const def = sourceShape(id);
   if (!def) return [];
   const cells: StructureCell[] = [];
   def.layers.forEach((layer, y) => layer.forEach((row, z) => {
@@ -225,7 +296,11 @@ function sourceTemplate(id: string) {
     const x = cell.x - controller.x + 1, y = cell.y - controller.y, z = cell.z - controller.z;
     return { ...cell, x, y, z, key: [x, y, z].join(",") };
   }) : cells;
-  sourceTemplates.set(id, template);
+  if (variableRoom && templates.size >= 12) {
+    const oldest = templates.keys().next().value;
+    if (oldest !== undefined) templates.delete(oldest);
+  }
+  templates.set(id, template);
   return template;
 }
 const template = (id?: string, state?: SpatialBuild) => id === DISTILLATION_TOWER
@@ -239,7 +314,7 @@ export function structureCells(id?: string, state?: SpatialBuild) {
 }
 
 export function roleOptions(cell: StructureCell) {
-  if(cell.zone?.startsWith("source:")){const zone=cell.zone.slice(7), split=zone.lastIndexOf(":");return sourceDefinitions[zone.slice(0,split)]?.zones[zone.slice(split+1)]??[];}
+  if(cell.zone?.startsWith("source:")){const zone=cell.zone.slice(7), split=zone.lastIndexOf(":");return sourceShape(zone.slice(0,split))?.zones[zone.slice(split+1)]??[];}
   switch (cell.zone) {
     case "nano-t4-port": return [15, 2, 4, 5, 6];
     case "nano-port": return [1, 2, 3, 4, 5, 6];
@@ -253,7 +328,7 @@ export function roleOptions(cell: StructureCell) {
 const allowsRole = (cell: StructureCell, part: number) => cell.part !== -1 && roleOptions(cell).includes(part);
 function spatialConstraints(id:string|undefined,layout:StructureCell[]):CountConstraint[] {
   const variant=layout.find(cell=>cell.zone?.startsWith("source:"));
-  const def=sourceDefinitions[variant?layoutMachine(variant):id??""];
+  const def=sourceShape(variant?layoutMachine(variant):id??"");
   if(def) return def.constraints.map(([roles,min,max])=>({roles,range:[min,max]}));
   if(id===DISTILLATION_TOWER){
     const height=1+Math.max(...layout.map(cell=>cell.y));
@@ -269,7 +344,7 @@ function spatialConstraints(id:string|undefined,layout:StructureCell[]):CountCon
 function validSpatialLayout(id:string|undefined, layout:StructureCell[]) {
   if(!satisfiesCounts(countRoles(layout.map(cell=>cell.part)),spatialConstraints(id,layout))) return false;
   const sourceCell = layout.find(cell => cell.zone?.startsWith("source:"));
-  const definition = sourceDefinitions[sourceCell ? layoutMachine(sourceCell) : id ?? ""];
+  const definition = sourceShape(sourceCell ? layoutMachine(sourceCell) : id ?? "");
   if (definition?.requiredAlternatives?.length) {
     const counts = countRoles(layout.map(cell => cell.part));
     if (!definition.requiredAlternatives.some(([roles, min]) => satisfiesCounts(counts, [{ roles, range: [min] }]))) return false;
@@ -309,7 +384,7 @@ export function spatialQuantityControls(itemId: string | undefined, layout: Stru
   shared: Readonly<Record<string,string>>, preferred?: StructureCell) {
   const tower = itemId === DISTILLATION_TOWER, nano = itemId === NANO_FORGE;
   const sourceVariant=layout.find(cell=>cell.zone?.startsWith("source:"));
-  const sourceDef=sourceDefinitions[sourceVariant?layoutMachine(sourceVariant):itemId??""];
+  const sourceDef=sourceShape(sourceVariant?layoutMachine(sourceVariant):itemId??"");
   const candidates = new Map<string,StructureCell>(), eligibility = new Map<string,number[]>();
   const roleKey = (entry: StructureCell) => `${entry.zone}:${entry.part}:${tower ? entry.y : 0}`;
   const unshared = (entry: StructureCell) => !Object.hasOwn(shared,entry.key);
@@ -390,7 +465,7 @@ export function migrateBrickSpatialLayout(node: MachineNode): MachineNode {
 }
 
 function spatialPartError(id: string | undefined, state: SpatialBuild, layout?: StructureCell[]) {
-  const source = sourceDefinitions[sourceVariantId(id, state)];
+  const source = sourceShape(sourceVariantId(id, state));
   for (const role of source?.uniformMaterialRoles ?? []) {
     const installed = (layout ?? structureCells(id, state))
       .filter(cell => cell.part === role && state.cells[cell.key])
@@ -627,7 +702,7 @@ const sharedRoles: Record<string, readonly number[]> = {
   [NANO_FORGE]: [0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
 };
 const shareable = (id: string | undefined, state: SpatialBuild, cell: StructureCell, item?: string) => {
-  const source = sourceDefinitions[sourceVariantId(id, state)];
+  const source = sourceShape(sourceVariantId(id, state));
   if (source?.exclusiveRoles?.includes(cell.part)) return false;
   if (cell.zone?.startsWith("source:") && source?.exclusiveMarkers?.includes(cell.zone.slice(-1))) return false;
   return !!((sharedRoles[id ?? ""] ?? source?.shareable)?.includes(cell.part) || (item && hatchKind(item)));
