@@ -91,6 +91,7 @@ export function debugSubmitBlueprint(node: MachineNode, inventory: Inventory): B
 
 export function swapMachinePart(node: MachineNode, inventory: Inventory, world: readonly BoardNode[],
   key: string, replacementId: string, old: IndexedResource, debug = false) {
+  if ((node.data.aePatterns?.copies ?? 1) > 1 || node.data.structureStack) return "请先取消堆叠清单或使用独立机器换件";
   if(steamTierPart(node.data.machineItemId,key)) return "蒸汽结构等级需整套统一，不能单独更换该部件";
   const parts = quantityParts(node.data.machineItemId, node.data.aePatterns?.copies, undefined,node.data.constructionQuantities);
   const index = parts?.findIndex((entry) => entry.id === key) ?? -1;

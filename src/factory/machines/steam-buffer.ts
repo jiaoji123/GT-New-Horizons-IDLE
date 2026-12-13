@@ -1,7 +1,7 @@
 import type { MachineNode } from "./MachineCard";
 import type { Recipe, ResourceAmount } from "../../recipes/types";
 import { steamMachine, STEAM_FUEL_ID, STEAM_WATER_PUMP_MAP } from "./steam-machines";
-import { constructionHatchParts } from "./construction/construction";
+import { constructionHatchParts, machineHatchPartCounts } from "./construction/construction";
 import { isSteamFuelSlot, machineSlotKey, type MachineRecipeState } from "./machine-recipes";
 
 type Data = MachineNode["data"];
@@ -15,7 +15,7 @@ export const isSteamBufferSlot = (recipe: Recipe, slot: ResourceAmount) =>
 export function steamBufferCapacity(data: Data) {
   if (!isSteamConsumer(data.machineItemId)) return 0;
   if (["bronze", "steel"].includes(steamMachine(data.machineItemId!)!.pressure)) return 16_000 * (data.aePatterns?.copies ?? 1);
-  return constructionHatchParts(data.machineItemId!, data.installedStructure, data.spatialBuild ? data.paidParts : undefined,data.constructionQuantities)
+  return constructionHatchParts(data.machineItemId!, data.installedStructure, machineHatchPartCounts(data),data.constructionQuantities)
     .reduce((sum, { hatch, count }) => hatch.id === STEAM_HATCH ? sum + hatch.capacity * hatch.slots * count : sum, 0);
 }
 export const steamStored = (data: Data) => data.steamBuffer ?? 0;

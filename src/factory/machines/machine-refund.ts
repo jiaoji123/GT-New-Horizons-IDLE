@@ -30,6 +30,7 @@ export function machineHardwareRefunds(data: MachineNode["data"]): Stack[] {
   return [
     ...recorded(data.paidDevices),
     ...recorded(paidParts),
+    ...recorded(data.structureStack?.paid),
     ...(data.liquidAirHatch ? [stackFor(LIQUID_AIR_HATCH)] : []),
   ];
 }
@@ -92,7 +93,12 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
     const shared = groupedStructureBlocks(node);
     const sharedPartIds = new Set(shared.map(({ item }) => item));
     const items = node.type === "machine" ? machineRefunds(shared.length ? { ...node.data,
-      paidParts: Object.fromEntries(Object.entries(node.data.paidParts ?? {}).filter(([id]) => !sharedPartIds.has(id))) } : node.data)
+      paidParts: Object.fromEntries(Object.entries(node.data.paidParts ?? {}).flatMap(([id, count]) => {
+        if (!sharedPartIds.has(id)) return [[id, count]];
+        if ((node.data.aePatterns?.copies ?? 1) <= 1) return [];
+        const extra = count - shared.filter(block => block.item === id).length;
+        return extra > 0 ? [[id, extra]] : [];
+      })) } : node.data)
       : node.type === "plant" || node.type === "water" || node.type === "chest" || node.type === "trash" ? recorded(node.data.paidDevices) : [];
     for (const { key, item } of shared) {
       if (retained.has(key) || refunded.has(key)) continue;

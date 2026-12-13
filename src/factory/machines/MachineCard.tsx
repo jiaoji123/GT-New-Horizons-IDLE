@@ -1,3 +1,5 @@
+import { StructureStackChecklist } from "./construction/StructureStackChecklist";
+import type { StructureStackDraft } from "./construction/structure-stack";
 import { fluidInContainer } from "../../inventory/fluid-containers";
 import { STEAM_INPUT, isSteamBufferSlot, isSteamConsumer, steamStored, steamRuntime } from "./steam-buffer";
 import { SteamBufferBar } from "./SteamBufferBar";
@@ -165,6 +167,7 @@ export type MachineNode = Node<
     pinnedSettings?: MachineSettingId[];
     powerShutdown?: true;
     sharedStructureError?: true;
+    structureStack?: StructureStackDraft;
     boiler?: BoilerState;
     boilerFuel?: BoilerFuelSelection;
   },
@@ -1365,6 +1368,7 @@ const ProductionCard = memo(function ProductionCard({
       {(electric || generator || isSteamConsumer(data.machineItemId)) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}
       </span>}
+      {data.structureStack && <StructureStackChecklist id={id} data={data} />}
       {pins.length > 0 && <PinnedMachineSettings controls={controls} pins={pins} />}
       {patternsOpen && <MachinePatternPanel id={id} data={data} close={() => setPatternsOpen(false)} />}
       {panel && nonRecipe && !furnaceMachine ? (

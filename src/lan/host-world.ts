@@ -1,3 +1,4 @@
+import { applyStructureStack } from "../factory/machines/construction/structure-stack";
 import { commitSharedSiteEdits } from "../factory/machines/construction/shared-site-editor";
 import { replacementController } from "../factory/machines/construction/retired-controllers";
 import { trashData, trashKindForItem } from "../factory/containers/trash/model";
@@ -868,6 +869,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!result.ok) throw new Error(result.message);
       const output = data.recipe.outputs[0];
       return { ...board, nodes: result.nodes, inventory: result.inventory, quests: addQuestCraft(board.quests, craftedItemKey(output), result.count) };
+    }
+    case "structure-stack": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !command.action) break;
+      const next = applyStructureStack(node, board.nodes, bag, command.action);
+      if (typeof next === "string") throw new Error(next);
+      return { ...board, ...next };
     }
     case "spatial-construction": {
       const node = find(command.id);

@@ -1,3 +1,4 @@
+import type { StructureStackAction } from "../factory/machines/construction/structure-stack";
 import type { WorldDelta } from "./world-delta";
 import type { AELink } from "../ae/storage/model";
 import type { AssemblyOfferId } from "../ae/crafting/assembly-orders";
@@ -18,6 +19,7 @@ export type QuestAction =
 export type PendingRecipeWire = { nodeId: string; handleId: string; recipe: string; side: "input" | "output" };
 
 export type LanCommand =
+  | { type: "structure-stack"; id: string; action: StructureStackAction }
   | { type: "spatial-construction"; id: string; action: SpatialAction }
   | { type: "quest"; id: string; chapterId: string; action: QuestAction }
   | { type: "bag-return-held"; preferred: number | null }

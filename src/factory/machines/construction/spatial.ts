@@ -824,7 +824,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
       const key = worldKey(cell, peerState);
       if (peer.data.sharedStructureError && cell.part >= 0 && !peerState.cells[cell.key]) continue;
       const claim = { cell, item: peerState.cells[cell.key], owner: peer.data.title, lava: peerState.lava?.includes(cell.key) ?? false,
-        acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: shareable(peer.data.machineItemId, peerState, cell, peerState.cells[cell.key]) };
+        acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: (peer.data.aePatterns?.copies ?? 1) === 1 && shareable(peer.data.machineItemId, peerState, cell, peerState.cells[cell.key]) };
       const entries = occupied.get(key);
       if (entries) entries.push(claim);
       else occupied.set(key, [claim]);
@@ -871,7 +871,7 @@ export function attachSpatialMachine(node: StructureMachine, previousPeer: Board
   const peer = asSpatialMachine(previousPeer);
   if (!peer || !node.data.pendingConstruction || !supportsSpatialBuild(node.data.machineItemId) ||
     !supportsSpatialBuild(peer.data.machineItemId) || !sameBoard(node, peer) || peer.data.pendingConstruction ||
-    peer.data.awaitingDevice || peer.data.sharedRecipes || (peer.data.aePatterns?.copies ?? 1) !== 1) return;
+    peer.data.awaitingDevice || peer.data.sharedRecipes) return;
   const target = spatialSnapshot(peer);
   if (!validSpatialBuild(target,peer.data.machineItemId) || !validSpatialProgress(target, undefined, peer.data.machineItemId)) return;
   const group = target.group ?? peer.id;

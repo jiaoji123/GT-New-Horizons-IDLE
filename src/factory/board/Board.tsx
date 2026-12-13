@@ -1,3 +1,4 @@
+import { applyStructureStack, structureStackParts } from "../machines/construction/structure-stack";
 import { replacementController } from "../machines/construction/retired-controllers";
 import { WireSettings } from "../wires/WireSettings";
 import { trashAccepts, trashData, trashKindForItem, trashVariants } from "../containers/trash/model";
@@ -305,7 +306,27 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const [trashSettingsId, setTrashSettingsId] = useState<string>();
   const [withdrawMachineId, setWithdrawMachineId] = useState<string>();
   const pendingSpatialPlacement = useRef<{ id: string; previous: Set<string> } | undefined>(undefined);
-  const closeStructure = useCallback(() => setStructureId(undefined), []);
+  const [stackPlacement, setStackPlacement] = useState<{ incoming: string; target: string }>();
+  const closeStructure = useCallback(() => {
+    setStructureId(undefined);
+    setStackPlacement(undefined);
+  }, []);
+  function openStructureStack(id: string, from?: string) {
+    if (guest) {
+      guest({ type: "structure-stack", id, action: { kind: "open", from } }, accepted => {
+        if (accepted && from) closeStructure();
+        if (!accepted) setBoardNotice("无法打开堆叠清单");
+      });
+      return;
+    }
+    const current = getNodes();
+    const target = current.find(entry => entry.id === id);
+    if (target?.type !== "machine") return;
+    const result = applyStructureStack(target, current, getInventory(), { kind: "open", from });
+    if (typeof result === "string") { setBoardNotice(result); return; }
+    setNodes(result.nodes);
+    if (from) closeStructure();
+  }
   useEffect(() => {
     const open = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
@@ -1484,6 +1505,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       setNodes((current) => current.map((entry) => entry.id === updates.id ? updates : entry));
       card = result.node;
       setStructureId(card.id);
+      setStackPlacement({ incoming: card.id, target: adjacentTo });
     }
     addPlacedCard(card, !!click);
     if (nextInventory !== inventory) {
@@ -1778,6 +1800,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     if (!added) return;
     pendingSpatialPlacement.current = undefined;
     setStructureId(added.id);
+    setStackPlacement({ incoming: added.id, target: placement.id });
   }, [nodes]);
   const trashSettingsNode = trashSettingsId ? visibleNodes.find(node => node.id === trashSettingsId) : undefined;
   const structureNode = structureId ? asSpatialMachine(visibleNodes.find((node) => node.id === structureId)) : undefined;
@@ -2629,6 +2652,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           background={background}
           onBackgroundChange={setBackground}
           onAdjustStructure={setStructureId}
+          onStackStructure={openStructureStack}
           onConfigureTrash={setTrashSettingsId}
           onWithdrawMachine={setWithdrawMachineId}
           onGroupSelection={groupSelection}
@@ -2657,7 +2681,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         kind={trashSettingsNode.data.kind ?? "item"} onClose={() => setTrashSettingsId(undefined)} />}
       {structureNode?.type === "machine" && (
         (supportsSpatialBuild(structureNode.data.machineItemId) && (structureNode.data.aePatterns?.copies ?? 1) === 1
-          ? <SpatialConstructionPanel key={structureNode.id} node={structureNode} all={nodes} onClose={closeStructure} />
+          ? <SpatialConstructionPanel key={structureNode.id} node={structureNode} all={nodes} onClose={closeStructure}
+            onStack={stackPlacement?.incoming === structureNode.id && structureNode.data.pendingConstruction === true &&
+              nodes.some(entry => entry.id === stackPlacement.target && entry.type === "machine" &&
+                entry.data.machineItemId === structureNode.data.machineItemId && structureStackParts(entry))
+              ? () => openStructureStack(stackPlacement.target, structureNode.id) : undefined} />
           : <StructurePanel key={structureNode.id} node={structureNode} worldNodes={nodes} onClose={closeStructure} />)
       )}
       {wireMenu && (

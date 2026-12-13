@@ -1,3 +1,4 @@
+import type { MachineNode } from "../MachineCard";
 import neiControllers from "./nei-controller-catalog.json";
 import { HATCH_DEFINITIONS, hatchDefinition, hatchLabel, hatchCapacityText, usableHatch, type HatchRole } from "./hatch-data";
 import { BRICK, DRAIN, TANK, brickCount, smelteryKind, smelteryLayout } from "../../smeltery/model";
@@ -369,6 +370,29 @@ export function adjustableQuantity(itemId:string|undefined,partId:string) {
   const range=itemId ? rules[itemId]?.roles[quantityRole(partId)] : undefined;
   return !!range&&range[0]!==range[1];
 }
+const stackedHatchCounts = new WeakMap<object, Map<number, Record<string, number>>>();
+
+export function machineHatchPartCounts(data: MachineNode["data"]) {
+  const copies = data.aePatterns?.copies ?? 1;
+  const identity = data.spatialBuild ?? data.installedStructure;
+  if (copies <= 1 || !identity) return data.spatialBuild ? data.paidParts : undefined;
+  let cached = stackedHatchCounts.get(identity);
+  if (!cached) { cached = new Map(); stackedHatchCounts.set(identity, cached); }
+  const previous = cached.get(copies);
+  if (previous) return previous;
+  const result: Record<string, number> = {};
+  if (data.spatialBuild) {
+    for (const id of Object.values(data.spatialBuild.cells)) result[id] = (result[id] ?? 0) + copies;
+  } else {
+    for (const part of quantityParts(data.machineItemId, 1, undefined, data.constructionQuantities) ?? []) {
+      const id = data.installedStructure?.[part.id] ?? part.id;
+      result[id] = (result[id] ?? 0) + part.count * copies;
+    }
+  }
+  cached.set(copies, result);
+  return result;
+}
+
 export function constructionHatchParts(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>, counts?:ConstructionQuantities) {
   return (actual ? Object.entries(actual).map(([id,count]) => ({id,count})) :
     (quantityParts(itemId,1,undefined,counts) ?? []).map(part => ({id: structure?.[part.id] ?? part.id, count: part.count})))

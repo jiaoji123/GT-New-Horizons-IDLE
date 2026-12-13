@@ -1,3 +1,4 @@
+import { structureStackParts } from "../machines/construction/structure-stack";
 import { removableMachineCopies } from "../machines/machine-stacking";
 import { canEditMachineRecipes, machineRecipeMaxTier } from "../machines/edit-machine-recipes";
 import { switchEmptyDrawer } from "../smeltery/drawer-deposit";
@@ -29,6 +30,7 @@ export function BoardContextMenu({
   background,
   onBackgroundChange,
   onAdjustStructure,
+  onStackStructure,
   onConfigureTrash,
   onWithdrawMachine,
   onCreateEmptyDrawer,
@@ -40,6 +42,7 @@ export function BoardContextMenu({
   background: BoardBackground;
   onBackgroundChange: (value: BoardBackground) => void;
   onAdjustStructure: (id: string) => void;
+  onStackStructure: (id: string) => void;
   onConfigureTrash: (id: string) => void;
   onWithdrawMachine: (id: string) => void;
   onCreateEmptyDrawer: () => void;
@@ -196,6 +199,11 @@ export function BoardContextMenu({
                 onAdjustStructure(node.id);
               }} />
             )}
+          {node?.type === "machine" && structureStackParts(node) && <MenuRow label="堆叠机器"
+            disabled={!!node.data.structureStack} onClick={() => {
+              onClose();
+              onStackStructure(node.id);
+            }} />}
           {node?.type === "ae" && <MenuRow
             label={node.data.ae.enabled ? "关闭AE核心" : "开启AE核心"}
             onClick={() => {

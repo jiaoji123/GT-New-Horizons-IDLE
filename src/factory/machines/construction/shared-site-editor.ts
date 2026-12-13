@@ -58,6 +58,8 @@ export function planSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode[]
     materials.set(edit.item, (materials.get(edit.item) ?? 0) + 1);
     for (const { owner, key } of claims) {
       const machine = changed.get(owner) ?? machines.get(owner)!;
+      if ((machine.data.aePatterns?.copies ?? 1) > 1 || machine.data.structureStack)
+        return "此位置涉及堆叠机器或待提交的堆叠清单";
       const next = applySharedSiteItem(machine, key, edit.item, claims.length > 1);
       if (!next) return "该位置包含控制器或固定部件";
       if (owner === edit.owner && next.data.spatialBuild?.cells[key] !== edit.item)

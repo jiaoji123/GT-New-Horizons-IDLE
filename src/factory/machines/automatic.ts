@@ -9,7 +9,7 @@ import { fluidInContainer, fluidTransferSide, transferFluidContainer } from "../
 import type { IndexedResource } from "../../items/types";
 import basicLayouts from "./basic-slot-layouts.json";
 import { distillationOutputLevels, spatialRecipeFits } from "./construction/spatial";
-import { constructionMaterialSlots } from "./construction/construction";
+import { constructionMaterialSlots, machineHatchPartCounts } from "./construction/construction";
 import inputLayouts from "./automatic-slot-layouts.json";
 import { steamMachine, STEAM_SMOKER_MAP, STEAM_WATER_PUMP_MAP } from "./steam-machines";
 import { BLAST_FURNACE_MAP, isFurnace } from "./furnace/furnace-fuels";
@@ -75,7 +75,7 @@ export function automaticLayout(data: Data) {
   if (single) return [single[0], single[1], counts[2], single[2], single[3]];
   if (steam && steam.pressure !== "multi" && steam.pressure !== "pump")
     return [meta === "118" || meta === "119" ? 2 : 1, 0, 0, 1, 0];
-  const fitted = constructionMaterialSlots(itemId, data.installedStructure, data.spatialBuild ? data.paidParts : undefined,data.constructionQuantities);
+  const fitted = constructionMaterialSlots(itemId, data.installedStructure, machineHatchPartCounts(data),data.constructionQuantities);
   if (!fitted) return counts;
   return [Math.min(10000,fitted[0]), Math.min(10000,fitted[1]),
     counts[2] && fitted[0] ? 1 : 0, Math.min(20000,fitted[2]), Math.min(20000,fitted[3])];

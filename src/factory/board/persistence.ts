@@ -299,7 +299,11 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
           (n.groupId === undefined || typeof n.groupId === "string") &&
           typeof n.data?.title === "string" && validProductionMeter(n.productionMeter) &&
           ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest" && n.type !== "trash") || validMachinePayments(n.data.paidDevices)) &&
-          (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
+          (n.type !== "machine" || (validMachinePayments(n.data.paidParts) &&
+            (n.data.structureStack === undefined || (n.data.structureStack &&
+              Number.isSafeInteger(n.data.structureStack.copies) && n.data.structureStack.copies >= 1 &&
+              n.data.structureStack.copies + (n.data.aePatterns?.copies ?? 1) <= MAX_MACHINE_COPIES &&
+              !!n.data.structureStack.paid && validMachinePayments(n.data.structureStack.paid))))) &&
           (n.type !== "machine" || n.data.spatialBuild === undefined ||
             (n.data.sharedStructureError === true
               ? !!n.data.spatialBuild.group && n.data.nonRecipePaused === true && !n.data.pendingConstruction &&

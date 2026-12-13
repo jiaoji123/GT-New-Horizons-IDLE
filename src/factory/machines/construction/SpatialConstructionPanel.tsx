@@ -105,8 +105,8 @@ function piece(cell: StructureCell, brick: boolean, state: SpatialBuild, origin:
   };
 }
 
-export function SpatialConstructionPanel({ node, all, onClose }: {
-  node: StructureMachine; all: BoardNode[]; onClose: () => void;
+export function SpatialConstructionPanel({ node, all, onClose, onStack }: {
+  node: StructureMachine; all: BoardNode[]; onClose: () => void; onStack?: () => void;
 }) {
   const guest = useContext(LanGuestActions);
   const debug = useDebugMode() && !guest;
@@ -576,7 +576,8 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
           </>}
         </aside>
       </div>
-      <footer><button type="button" disabled={!pending || conflict || busy || !!neighborEdits.length}
+      <footer>{onStack && <button type="button" disabled={busy} onClick={onStack}>堆叠模式</button>}
+        <button type="button" disabled={!pending || conflict || busy || !!neighborEdits.length}
         onClick={() => apply({ kind: "fill", choices: fillChoices })}>一键提交</button></footer>
       {(conflict || message) && <p role="status">{orientationConflict ? "当前控制器朝向不符合结构规则" : conflict ? "结构与相邻机器冲突，请移动或旋转" : message}</p>}
     </section>

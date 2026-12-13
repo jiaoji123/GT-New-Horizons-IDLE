@@ -670,6 +670,22 @@ input:focus-visible {
 .factory-flow-board .production-machine-card {
   cursor: grab;
 }
+.machine-structure-stack {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border-top: 1px solid var(--mc-edge, #515660);
+}
+.machine-structure-stack :is(header, footer, .machine-structure-stack-row) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.machine-structure-stack header { justify-content: space-between; }
+.machine-structure-stack footer { justify-content: flex-end; }
+.machine-structure-stack-row > .construction-row { min-width: 0; flex: 1; }
+
 .production-machine-card > .machine-structure-error {
   position: absolute;
   z-index: 5;

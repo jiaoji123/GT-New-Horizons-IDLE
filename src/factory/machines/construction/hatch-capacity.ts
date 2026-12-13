@@ -1,7 +1,7 @@
 import { isSteamBufferSlot, steamBufferCapacity, STEAM_HATCH } from "../steam-buffer";
 import { structureCells, distillationOutputLevels } from "./spatial";
 import { usableHatch } from "./hatch-data";
-import { constructionHatchParts } from "./construction";
+import { constructionHatchParts, machineHatchPartCounts } from "./construction";
 import type { HatchRole } from "./hatch-data";
 import type { MachineNode } from "../MachineCard";
 import { machinePorts, machineSlotKey, GIANT_OUTPUT_CAPACITY, type MachineRecipeState } from "../machine-recipes";
@@ -12,12 +12,12 @@ type Data=MachineNode["data"];
 const cache=new WeakMap<object,Map<string,number[]|undefined>>();
 export function materialHatchLimits(data: Data, role: HatchRole): number[] | undefined {
   if (!data.machineItemId || data.pendingConstruction || !data.installedStructure && !data.spatialBuild) return;
-  const identity=data.spatialBuild ? data.paidParts ?? data.installedStructure ?? data.spatialBuild : data.installedStructure!;
+  const identity=machineHatchPartCounts(data) ?? (data.spatialBuild ? data.paidParts ?? data.installedStructure ?? data.spatialBuild : data.installedStructure!);
   const key=data.machineItemId+":"+role;
   let byRole=cache.get(identity);
   if(!byRole){byRole=new Map();cache.set(identity,byRole);}
   if(byRole.has(key)) return byRole.get(key);
-  const parts=constructionHatchParts(data.machineItemId,data.installedStructure,data.spatialBuild ? data.paidParts : undefined,data.constructionQuantities);
+  const parts=constructionHatchParts(data.machineItemId,data.installedStructure,machineHatchPartCounts(data),data.constructionQuantities);
   // A known machine with no installed material hatches has zero slots,
   // not an unknown/unlimited layout. Machines with built-in IO remain unknown.
   const material = ({ hatch }: { hatch: { role: HatchRole; slots: number } }) =>
@@ -31,6 +31,7 @@ export function materialHatchLimits(data: Data, role: HatchRole): number[] | und
 }
 type Limits = MachineRecipeState["hatchLimits"];
 type CachedLimits = {
+  copies: number | undefined;
   spatial: Data["spatialBuild"];
   installed: Data["installedStructure"];
   paid: Data["paidParts"];
@@ -100,8 +101,8 @@ export function bindHatchRecipeLimits(data: Data, state: MachineRecipeState): Ma
     const variant = data.machineItemId + ":" + String(circuitFor(data,state.recipe,state.virtualCircuit) ?? 0);
     let cached = variants.get(variant);
     if (!cached || cached.spatial !== data.spatialBuild || cached.installed !== data.installedStructure ||
-        cached.paid !== data.paidParts || cached.pending !== data.pendingConstruction) {
-      cached = { spatial: data.spatialBuild, installed: data.installedStructure, paid: data.paidParts,
+        cached.paid !== data.paidParts || cached.copies !== data.aePatterns?.copies || cached.pending !== data.pendingConstruction) {
+      cached = { copies: data.aePatterns?.copies, spatial: data.spatialBuild, installed: data.installedStructure, paid: data.paidParts,
         pending: data.pendingConstruction, value: calculateHatchRecipeLimits(data, state) };
       variants.set(variant, cached);
     }
@@ -142,7 +143,7 @@ export function hatchRecipeIssue(data: Data, recipe: Recipe, state?: MachineReci
   let variants = structures.get(identity);
   if (!variants) structures.set(identity, variants = new Map());
   const circuit = circuitFor(data,recipe,state?.virtualCircuit);
-  const key = [data.machineItemId,circuit,data.automatic ? 1 : 0,data.liquidAirHatch ? 1 : 0,
+  const key = [data.machineItemId,data.aePatterns?.copies,circuit,data.automatic ? 1 : 0,data.liquidAirHatch ? 1 : 0,
     ...(state?.giantOutputs ?? [])].join("|");
   if (variants.has(key)) return variants.get(key);
   const rows: HatchRecipeIssue["rows"] = [], capacities: HatchRecipeIssue["capacities"] = [];

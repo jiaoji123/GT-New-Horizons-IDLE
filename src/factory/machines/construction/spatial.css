@@ -1,5 +1,5 @@
 .spatial-construction { width: min(850px, calc(96 * var(--ui-vw))); }
-.spatial-construction footer { display: flex; justify-content: flex-end; padding: 8px 12px; }
+.spatial-construction footer { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 12px; }
 .spatial-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 47%); gap: 12px; padding: 0 12px; }
 .spatial-layout aside { display: grid; align-content: start; gap: 6px; }
 .spatial-parts { display: grid; gap: 3px; }
