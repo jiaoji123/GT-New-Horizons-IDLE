@@ -54,7 +54,7 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
   const [notice, setNotice] = useState("");
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
   const ports = Object.keys(farm.outputs).join("|");
-  useLayoutEffect(() => updateInternals(id), [farm.built, farm.modePinned, id, ports, updateInternals]);
+  useLayoutEffect(() => updateInternals(id), [farm.built, farm.modePinned, farm.clearFluidPinned, id, ports, updateInternals]);
   const power = farmPower(farm);
   const energy = { tier: power.tier, amps: power.amps, stored: power.stored };
   const cycle = farmCycle(farm);
@@ -98,6 +98,18 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
     pinnedControl: <ModPick label="农场模式" options={modeOptions} value={farm.mode}
       content={`模式 · ${modes[farm.mode]}`} onChange={mode => act({ action: "mode", mode })} />,
   };
+
+  const clearFluidSetting: MachineSetting<"clear-fluid"> = {
+    id: "clear-fluid",
+    label: "清空流体",
+    control: <button type="button" className="machine-settings-action"
+      title="丢弃输入槽内缓存的全部流体" onClick={() => act({ action: "clear-fluid-input" })}>
+      <span className="machine-action-full">清空流体</span><span className="machine-action-value">清空</span>
+    </button>,
+  };
+  const pinnedSettings: Array<"farm-mode" | "clear-fluid"> = [];
+  if (farm.modePinned) pinnedSettings.push("farm-mode");
+  if (farm.clearFluidPinned) pinnedSettings.push("clear-fluid");
 
   function inventorySlot(slot: keyof typeof labels, stack: IndustrialFarm["seed"]) {
     const handle = slot === "seed" ? FARM_SEED_PORT : slot === "subsoil" ? FARM_SUBSOIL_PORT : undefined;
@@ -172,7 +184,7 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
           handleId={portId("output", key)} keyboardBrowseOnly handlers={handlers}
           onSlotTransfer={showCounts ? (right) => take(key, right) : undefined} />)}
       </div>
-      <PinnedMachineSettings controls={[modeSetting]} pins={farm.modePinned ? ["farm-mode"] : []} />
+      <PinnedMachineSettings controls={[modeSetting, clearFluidSetting]} pins={pinnedSettings} />
       <EnergyBar energy={energy} capacity={power.capacity} inputAmps={power.amps}>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
       </EnergyBar>
@@ -185,12 +197,8 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
           <h3>设置</h3>
           {farm.built && <MachineSettingRow setting={modeSetting} pinned={!!farm.modePinned}
             onTogglePin={() => act({ action: "pin-mode", pinned: !farm.modePinned })} />}
-          {farm.built && <div className="machine-setting-control">
-            <span aria-hidden="true" />
-            <span className="machine-setting-label">清空流体输入</span>
-            <button type="button" className="machine-settings-action" aria-label="清空流体输入"
-              title="丢弃输入槽内缓存的全部流体" onClick={() => act({ action: "clear-fluid-input" })}>清空</button>
-          </div>}
+          {farm.built && <MachineSettingRow setting={clearFluidSetting} pinned={!!farm.clearFluidPinned}
+            onTogglePin={() => act({ action: "pin-clear-fluid", pinned: !farm.clearFluidPinned })} />}
         </section>
         <section className="source-setting-column source-setting-working">
           <h3>运行数据</h3>

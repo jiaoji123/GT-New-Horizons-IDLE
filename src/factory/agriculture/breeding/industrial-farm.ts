@@ -31,12 +31,13 @@ export type IndustrialFarm = FarmSettings & {
   paidParts?: MachinePayments;
   structure?: SpatialBuild;
   modePinned?: boolean;
+  clearFluidPinned?: boolean;
 };
 export type FarmAction =
   | { action: "configure"; settings: FarmSettings }
   | { action: "build" }
   | { action: "clear-fluid-input" }
-  | { action: "pin-mode"; pinned: boolean }
+  | { action: "pin-mode" | "pin-clear-fluid"; pinned: boolean }
   | { action: "mode"; mode: IndustrialFarm["mode"] }
   | { action: "slot"; slot: "seed" | "subsoil" | "module1" | "module2"; right: boolean };
 
@@ -279,9 +280,10 @@ export function editIndustrialFarm(farm: IndustrialFarm, bag: Inventory, edit: F
   if (edit.action === "clear-fluid-input") {
     return { farm: Object.keys(farm.inputs).length ? { ...farm, inputs: {} } : farm, inventory: bag };
   }
-  if (edit.action === "pin-mode") {
+  if (edit.action === "pin-mode" || edit.action === "pin-clear-fluid") {
     if (typeof edit.pinned !== "boolean") return;
-    return { farm: { ...farm, modePinned: edit.pinned || undefined }, inventory: bag };
+    const field = edit.action === "pin-mode" ? "modePinned" : "clearFluidPinned";
+    return { farm: { ...farm, [field]: edit.pinned || undefined }, inventory: bag };
   }
   if (edit.action === "mode") {
     if (!FARM_MODES.includes(edit.mode)) return;
@@ -323,6 +325,7 @@ export function validIndustrialFarm(value: unknown): value is IndustrialFarm {
     whole(item.count, 1, limit) && item.resource?.kind === "item" && typeof item.resource.id === "string");
   return validSettings(farm) && typeof farm.built === "boolean" && FARM_MODES.includes(farm.mode) &&
     (farm.modePinned === undefined || typeof farm.modePinned === "boolean") &&
+    (farm.clearFluidPinned === undefined || typeof farm.clearFluidPinned === "boolean") &&
     stack(farm.seed, farmCapacity(farm.tier)) && (!farm.seed || !!industrialSeed(farm.seed)) &&
     stack(farm.subsoil, farmCapacity(farm.tier)) && Array.isArray(farm.modules) &&
     farm.modules.length === 2 && farm.modules.every((item) => stack(item, 1) && (!item || moduleTag(item))) &&
