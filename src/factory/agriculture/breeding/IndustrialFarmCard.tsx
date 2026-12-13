@@ -1,5 +1,4 @@
 import { chineseResourceName } from "../../../localization/resource-names";
-import { OPEN_SPATIAL_CONSTRUCTION } from "../../machines/construction/spatial";
 import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { formatStoredLitres } from "../../../items/fluid-amount";
@@ -118,8 +117,6 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
       <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="工业农场设置"
         onClick={(event) => { const anchor = anchorOf(event.currentTarget); setSettings((open) => open ? undefined : anchor); }} />
       <CardTitle id={id}>{data.title}</CardTitle>
-      {farm.structure && <button type="button" className="cc-key nodrag"
-        onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SPATIAL_CONSTRUCTION, { detail: id }))}>三维结构</button>}
       {farm.built && <EnergyControls data={{ title: data.title, machineItemId: INDUSTRIAL_FARM_ITEM }}
         energy={energy} inputAmps={power.amps} activeDraw={{ eut: power.draw, batches: 1 }} />}
     </div>
