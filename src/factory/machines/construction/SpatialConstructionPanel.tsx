@@ -117,6 +117,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const [swapTo, setSwapTo] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [farmChanges, setFarmChanges] = useState<Extract<SpatialAction, { kind: "replace-farm-sites" }>["changes"]>([]);
   const itemId = node.data.machineItemId;
   const pending = !!node.data.pendingConstruction;
   const brick = itemId === BRICKED_FURNACE;
@@ -126,7 +127,13 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const steam=hasSteamStructureTier(itemId);
   const tierChoices:Record<string,string>=spatialTierChoices(itemId, state);
   const parts = constructionParts(itemId) ?? [];
-  const layout = structureCells(itemId, state);
+  const formedFarm = !pending && itemId === INDUSTRIAL_FARM_ITEM;
+  const installedLayout = structureCells(itemId, state);
+  const draftBySite = new Map(farmChanges.map(change => [change.key, change]));
+  const layout = installedLayout.map(site => {
+    const change = draftBySite.get(site.key);
+    return change ? { ...site, part: change.part } : site;
+  });
   const maxLayer = Math.max(...layout.map(({ y }) => y));
   const minLayer = Math.min(...layout.map(({ y }) => y));
   const neighbors = spatialNeighbors(node, all).filter((peer) => !peer.data.pendingConstruction);
@@ -139,7 +146,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const conflict = !!overlap.blocked.size || overlap.cavityConflict || orientationConflict;
   const visible = { ...state, cells: { ...state.cells, ...overlap.shared } };
   const movable = pending && !!state.group && !Object.keys(state.cells).length && !state.lava?.length;
-  const placedByRole = new Map(layout.flatMap((cell) => visible.cells[cell.key]
+  const placedByRole = new Map(installedLayout.flatMap((cell) => visible.cells[cell.key]
     ? [[cell.part, visible.cells[cell.key]] as const] : []));
   const installedCoil = layout.map((cell) => cell.part === 1 ? state.cells[cell.key] : undefined).find(Boolean) ?? node.data.blastCoilId;
   const previewCoil = installedCoil ?? placedByRole.get(1);
@@ -162,7 +169,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   };
   const view: ViewBlock[] = layout.filter((cell) => layer < 0 || cell.y === minLayer + layer).map((cell) => {
     const part = parts[cell.part];
-    const selectedItem = cell.part === -1 ? itemId : visible.cells[cell.key] ??
+    const selectedItem = cell.part === -1 ? itemId : draftBySite.get(cell.key)?.itemId ?? visible.cells[cell.key] ??
       (part && (cell.part === 1 && coilOptions ? requestedItem(part, cell.part) : plannedItem(part, cell.part)));
     const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower, nano,
       !brick && !tower && !nano && itemId !== EBF_ITEM, localSurface(cell, selectedItem));
@@ -217,15 +224,22 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   }
   const cell = layout.find(({ key }) => key === selected);
   const part = cell && parts[cell.part];
-  const current = cell && visible.cells[cell.key];
+  const current = cell && (draftBySite.get(cell.key)?.itemId ?? visible.cells[cell.key]);
   const choice = cell && part && plannedItem(part, cell.part);
   const { eligibleRoles, removalRole, adjustable: isAdjustable, targetFor } =
     spatialQuantityControls(itemId, layout, overlap.shared, cell);
-  const formedFarm = !pending && itemId === INDUSTRIAL_FARM_ITEM;
   const farmSite = (site: StructureCell | undefined) => !!site?.zone?.endsWith(":U");
   const alternatives = cell && (!formedFarm || farmSite(cell)) ? eligibleRoles(cell) : [];
-  const changeRole = (entry: StructureCell, role: number) =>
-    apply({ kind: "change-site", key: entry.key, part: role, itemId: plannedItem(parts[role], role) });
+  function changeRole(entry: StructureCell, role: number) {
+    const change = { kind: "change-site" as const, key: entry.key, part: role, itemId: plannedItem(parts[role], role) };
+    if (!formedFarm) return apply(change);
+    const from = installedLayout.find(site => site.key === entry.key)?.part;
+    if (from === undefined) return;
+    setFarmChanges(previous => {
+      const rest = previous.filter(site => site.key !== entry.key);
+      return role === from ? rest : [...rest, { ...change, from }];
+    });
+  }
 
   function transform(index: number, amount: number, rotate = false) {
     if (!movable) return;
@@ -257,12 +271,17 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     return () => window.removeEventListener("keydown", key, true);
   });
 
+  function confirmFarmChanges() {
+    if (farmChanges.length) apply({ kind: "replace-farm-sites", changes: farmChanges });
+  }
+
   function apply(action: SpatialAction) {
     if (busy) return;
     if (guest) {
       setBusy(true);
       guest({ type: "spatial-construction", id: node.id, action }, (ok) => {
         setBusy(false);
+        if (ok && action.kind === "replace-farm-sites") setFarmChanges([]);
         setMessage(ok ? "" : "无法提交此操作");
       });
       return;
@@ -275,6 +294,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     if (typeof result === "string") { setMessage(result); return; }
     setNodes((nodes) => nodes.map((entry) => result.nodes.find(({ id }) => id === entry.id) ?? entry));
     setInventory(result.inventory);
+    if (action.kind === "replace-farm-sites") setFarmChanges([]);
     setMessage("");
   }
   function chooseCell(key: string, right: boolean) {
@@ -404,6 +424,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const sharedCoil = !!coilOptions && !pending && role === 1 && sharedInstalledPart(node, role, all);
               const adjustable = (!formedFarm || (role >= 8 && role <= 13)) && isAdjustable(role);
               if (!matching.length && !adjustable) return null;
+              const staged = formedFarm && farmChanges.some(change => change.from === role || change.part === role);
               const add = adjustable && targetFor(role, true);
               const remove = adjustable && targetFor(role, false);
               return <div className="spatial-part" key={role}>
@@ -423,8 +444,9 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                 {pending
                   ? <button type="button" disabled={!required || conflict || busy || !constructionStock({slots}, id)}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
-                  : <button type="button" disabled={!matching.length || id === installed || busy || Object.hasOwn(tierChoices, item.id)}
-                    onClick={() => sharedCoil ? apply({ kind: "upgrade-shared-coils", itemId: id }) : replacePart(item, id, installed)}>
+                  : <button type="button" disabled={busy || conflict || (!staged && (!matching.length || id === installed || Object.hasOwn(tierChoices, item.id)))}
+                    onClick={() => staged ? confirmFarmChanges() : sharedCoil
+                      ? apply({ kind: "upgrade-shared-coils", itemId: id }) : replacePart(item, id, installed)}>
                     {sharedCoil ? "整组换件" : "换件"}</button>}
               </div>;
             })}
@@ -443,7 +465,9 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
             </label>
             {pending && <button type="button" disabled={!!current || !choice || conflict || busy}
               onClick={() => choice && apply({ kind: "place", key: cell.key, itemId: choice })}>{current ? "已安装" : "提交 1 个"}</button>}
-            {cell.zone && <button type="button" disabled={!swapTo || busy}
+            {formedFarm && farmSite(cell) && <button type="button" disabled={!draftBySite.has(cell.key) || busy || conflict}
+              onClick={confirmFarmChanges}>换件</button>}
+            {cell.zone && <button type="button" disabled={!swapTo || busy || farmChanges.length > 0}
               onClick={() => apply({ kind: "swap-sites", first: cell.key, second: swapTo })}>交换位置</button>}
           </>}
         </aside>

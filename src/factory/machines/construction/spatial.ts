@@ -192,6 +192,7 @@ export type SpatialAction =
   | { kind: "place"; key: string; itemId: string }
   | { kind: "fill"; choices: Record<string, string>; part?: number }
   | { kind: "change-site"; key: string; part: number; itemId: string }
+  | { kind: "replace-farm-sites"; changes: (Extract<SpatialAction, { kind: "change-site" }> & { from: number })[] }
   | { kind: "upgrade-shared-coils"; itemId: string }
   | { kind: "cavity"; key: string; fill: boolean }
   | { kind: "nano-tier"; tier: number }
@@ -958,9 +959,35 @@ function upgradeSharedCoils(node: StructureMachine, all: readonly BoardNode[], i
 export function applyFarmSpatialAction(node: Extract<BoardNode, { type: "plant" }>,
   all: readonly BoardNode[], bag: Inventory, action: SpatialAction) {
   const farm = node.data.industrialFarm;
+  if (!farm?.structure) return "该农场缺少结构记录";
+  if (farm.mode === "farm") return "请先切换到输入或输出模式，再调整结构";
+  if (!action || typeof action !== "object") return "换件清单无效";
+  if (action.kind === "replace-farm-sites") {
+    if (!Array.isArray(action.changes) || !action.changes.length ||
+        action.changes.length > Object.keys(farm.structure.cells).length ||
+        new Set(action.changes.map(change => change?.key)).size !== action.changes.length)
+      return "换件清单无效";
+    const original = new Map(structureCells(INDUSTRIAL_FARM_ITEM, farm.structure).map(site => [site.key, site.part]));
+    let current = node;
+    for (const change of action.changes) {
+      if (change?.kind !== "change-site" || !original.has(change.key) || original.get(change.key) !== change.from)
+        return "结构已改变，请重新选择换件位置";
+      const result = applyFarmSiteAction(current, all, bag, change);
+      if (typeof result === "string") return result;
+      current = result.nodes[0];
+      bag = result.inventory;
+    }
+    return { inventory: bag, nodes: [current] };
+  }
+  if (action.kind !== "swap-sites") return "请选择部件后点击换件";
+  return applyFarmSiteAction(node, all, bag, action);
+}
+
+function applyFarmSiteAction(node: Extract<BoardNode, { type: "plant" }>,
+  all: readonly BoardNode[], bag: Inventory, action: Extract<SpatialAction, { kind: "change-site" | "swap-sites" }>) {
+  const farm = node.data.industrialFarm;
   const machine = asSpatialMachine(node);
   if (!farm?.structure || !machine) return "该农场缺少结构记录";
-  if (farm.mode === "farm") return "请先切换到输入或输出模式，再调整结构";
   const layout = structureCells(INDUSTRIAL_FARM_ITEM, farm.structure);
   const editableSite = (key: string) => layout.some(site =>
     site.key === key && site.zone?.endsWith(":U"));
