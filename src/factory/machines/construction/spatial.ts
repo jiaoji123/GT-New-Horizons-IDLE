@@ -955,6 +955,32 @@ function upgradeSharedCoils(node: StructureMachine, all: readonly BoardNode[], i
   return typeof next === "string" ? next : { nodes: updated, inventory: next };
 }
 
+export function applyFarmSpatialAction(node: Extract<BoardNode, { type: "plant" }>,
+  all: readonly BoardNode[], bag: Inventory, action: SpatialAction) {
+  const farm = node.data.industrialFarm;
+  const machine = asSpatialMachine(node);
+  if (!farm?.structure || !machine) return "该农场缺少结构记录";
+  if (farm.mode === "farm") return "请先切换到输入或输出模式，再调整结构";
+  const layout = structureCells(INDUSTRIAL_FARM_ITEM, farm.structure);
+  const editableSite = (key: string) => layout.some(site =>
+    site.key === key && site.zone?.endsWith(":U"));
+  if (action.kind === "change-site" ? !editableSite(action.key)
+    : action.kind === "swap-sites" ? !editableSite(action.first) || !editableSite(action.second) : true)
+    return "成型后可调整升级单元与木框架的位置";
+
+  const result = applySpatialAction(machine, all, bag, action);
+  if (typeof result === "string") return result;
+  const built = result.nodes.find(entry => entry.id === node.id);
+  const updated = built?.type === "machine" ? activateSpatialFarm(built) : built;
+  if (updated?.type !== "plant" || !updated.data.industrialFarm) return "无法应用农场结构";
+  const { units, structure, paidParts } = updated.data.industrialFarm;
+  if (farm.modules.some((module, index) => module && index >= units.environmentalenhancementunit))
+    return "请先取出对应槽位的环境模块";
+  return { inventory: result.inventory, nodes: [{ ...node, data: {
+    ...node.data, industrialFarm: { ...farm, units, structure, paidParts, elapsed: 0 },
+  } }] };
+}
+
 export function applySpatialAction(node: StructureMachine, all: readonly BoardNode[], bag: Inventory, action: SpatialAction, debug = false) {
   const itemId = node.data.machineItemId;
   if (!supportsSpatialBuild(itemId) || node.data.awaitingDevice || (node.data.importedCopies ?? node.data.aePatterns?.copies ?? 1) !== 1 ||

@@ -61,7 +61,7 @@ import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, i
 import { machineStackAmount, supportsBatchMachineStack, withdrawMachineCopies } from "../factory/machines/machine-stacking";
 import { requiresConstruction } from "../factory/machines/construction/construction";
 import { preserveSharedHatchWires, retainSharedMachineBuffers, sharedInputEditFits } from "../factory/machines/construction/hatch-runtime";
-import { applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
+import { applyFarmSpatialAction, applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
 import { buildMachine, swapMachinePart } from "../factory/machines/construction/construction-actions";
 import { loadItemResource } from "../factory/machines/useMachinePicture";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, replaceMachinePattern } from "../ae/crafting/machine-patterns";
@@ -869,8 +869,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "spatial-construction": {
       const node = find(command.id);
-      if (node?.type !== "machine") break;
-      const next = applySpatialAction(node, board.nodes, bag, command.action);
+      if (!node || (node.type !== "machine" && node.type !== "plant")) break;
+      const next = node.type === "plant"
+        ? applyFarmSpatialAction(node, board.nodes, bag, command.action)
+        : applySpatialAction(node, board.nodes, bag, command.action);
       if (typeof next === "string") throw new Error(next);
       return { ...board, nodes: board.nodes.map((entry) => next.nodes.find(({ id }) => id === entry.id) ?? entry),
         inventory: next.inventory };

@@ -188,8 +188,9 @@ export function BoardContextMenu({
               else { updateNodeData(node.id, { cropManager: next }); onClose(); }
             }} />}
           <MenuRow label="替换配方" disabled={!profile} onClick={replaceRecipe} />
-          {node?.type === "machine" && !node.data.pendingConstruction &&
-            constructionParts(node.data.machineItemId) && (
+          {node && ((node.type === "machine" && !node.data.pendingConstruction &&
+            constructionParts(node.data.machineItemId)) ||
+            (node.type === "plant" && node.data.industrialFarm?.structure)) && (
               <MenuRow label="调整结构" onClick={() => {
                 onClose();
                 onAdjustStructure(node.id);
