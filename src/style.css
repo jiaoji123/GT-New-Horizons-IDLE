@@ -670,6 +670,24 @@ input:focus-visible {
 .factory-flow-board .production-machine-card {
   cursor: grab;
 }
+.production-machine-card > .machine-structure-error {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  display: grid;
+  gap: 3px;
+  padding: 6px 10px;
+  border: 1px solid #f07979;
+  border-radius: 3px;
+  background: #3b1e23;
+  color: #ffd4d4;
+  text-align: center;
+  pointer-events: none;
+}
 .factory-flow-board .react-flow__node.dragging .production-machine-card {
   cursor: grabbing;
 }

@@ -1,3 +1,7 @@
+import { McFloatingTip, itemTipLines } from "../../../items/nei/McTip";
+import { chineseResourceName } from "../../../localization/resource-names";
+import { resourceLabel } from "../../../items/types";
+import { useMachinePicture } from "../useMachinePicture";
 import { Box, BoxSelect, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -11,6 +15,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 export type ViewBlock = {
   key: string; x: number; y: number; z: number;
   art: string; faces?: readonly string[]; overlay?: { art: string; face: 0 | 1 | 2 | 3 | 4 | 5 };
+  hoverItemId?: string;
   installed: boolean; shared?: boolean; blocked?: boolean; neighbor?: "solid" | "ghost";
 };
 const artColors: Record<string, number> = { coil: 0xcc794c, firebricks: 0x9b7a54, heatproof: 0x93969d, lava: 0xff681f };
@@ -22,7 +27,7 @@ function sameBlocks(previous: ViewBlock[], next: ViewBlock[]) {
     return a.key === b.key && a.x === b.x && a.y === b.y && a.z === b.z && a.art === b.art &&
       a.faces?.join(",") === b.faces?.join(",") &&
       a.overlay?.art === b.overlay?.art && a.overlay?.face === b.overlay?.face && a.installed === b.installed &&
-      a.shared === b.shared && a.blocked === b.blocked && a.neighbor === b.neighbor;
+      a.hoverItemId === b.hoverItemId && a.shared === b.shared && a.blocked === b.blocked && a.neighbor === b.neighbor;
   });
 }
 
@@ -41,6 +46,8 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
   latest.current = { blocks, selected, secondary, structureHeight };
   const frameHeight = useRef<((height: number) => void) | undefined>(undefined);
   const [failed, setFailed] = useState(false);
+  const [hover, setHover] = useState<{ id: string; x: number; y: number }>();
+  const indexedItem = useMachinePicture(hover?.id ?? null);
 
   useEffect(() => {
     const host = element.current;
@@ -54,16 +61,16 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     scene.background = new Color(0x191c20);
     const height = latest.current.structureHeight;
     const camera = new OrthographicCamera(-5, 5, 5, -5, 0.05, 275);
-    camera.position.set(-6, 7 + (height - 4) / 2, -10);
+    camera.position.set(-7, 7 + (height - 4) / 2, -11);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(1, (height - 1) / 2, 1);
+    controls.target.set(0, (height - 1) / 2, 0);
     camera.zoom = Math.min(1, 8 / height);
     controls.minZoom = 0.065;
     controls.maxZoom = 4;
     controls.update();
     frameHeight.current = (nextHeight) => {
-      controls.target.set(1, (nextHeight - 1) / 2, 1);
-      camera.position.set(-6, 7 + (nextHeight - 4) / 2, -10);
+      controls.target.set(0, (nextHeight - 1) / 2, 0);
+      camera.position.set(-7, 7 + (nextHeight - 4) / 2, -11);
       camera.zoom = Math.min(1, 8 / nextHeight);
       camera.updateProjectionMatrix();
       controls.update();
@@ -161,6 +168,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
         mesh.position.set(cell.x, cell.y, cell.z);
         mesh.userData.key = cell.key;
         mesh.userData.neighbor = !!cell.neighbor;
+        mesh.userData.hoverItemId = cell.hoverItemId;
         if (cell.overlay) {
           const faces = Array.from({ length: 6 }, () => hitBox as MeshBasicMaterial | MeshLambertMaterial);
           faces[cell.overlay.face] = material(cell.overlay.art, cell.installed, cell.neighbor === "ghost");
@@ -182,6 +190,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
         for (const [index, cell] of entries.entries()) mesh.setMatrixAt(index, matrix.makeTranslation(cell.x, cell.y, cell.z));
         mesh.userData.keys = entries.map(({ key }) => key);
         mesh.userData.neighbors = entries.map(({ neighbor }) => !!neighbor);
+        mesh.userData.hoverItemIds = entries.map(({ hoverItemId }) => hoverItemId);
         mesh.instanceMatrix.needsUpdate = true;
         meshes.push(mesh);
         scene.add(mesh);
@@ -212,7 +221,32 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     const cursor = new Vector2();
     const ray = new Raycaster();
     let starting: { x: number; y: number; id: number; right: boolean } | undefined;
+    function hitsAt(x: number, y: number) {
+      const bounds = renderer.domElement.getBoundingClientRect();
+      cursor.set((x - bounds.left) / bounds.width * 2 - 1, 1 - (y - bounds.top) / bounds.height * 2);
+      ray.setFromCamera(cursor, camera);
+      return ray.intersectObjects(meshes.filter(({ userData }) => userData.key || userData.keys), false);
+    }
+    let hoverFrame = 0;
+    const hideTip = () => {
+      if (hoverFrame) cancelAnimationFrame(hoverFrame);
+      hoverFrame = 0;
+      setHover(undefined);
+    };
+    const move = (event: PointerEvent) => {
+      if (event.buttons || event.pointerType === "touch") { hideTip(); return; }
+      if (hoverFrame) cancelAnimationFrame(hoverFrame);
+      const { clientX: x, clientY: y } = event;
+      hoverFrame = requestAnimationFrame(() => {
+        hoverFrame = 0;
+        const hit = hitsAt(x, y)[0];
+        const id = hit && (hit.instanceId === undefined ? hit.object.userData.hoverItemId :
+          hit.object.userData.hoverItemIds?.[hit.instanceId]);
+        setHover(id ? { id, x, y } : undefined);
+      });
+    };
     const down = (event: PointerEvent) => {
+      hideTip();
       if (event.button === 0 || event.button === 2) starting = { x: event.clientX, y: event.clientY, id: event.pointerId, right: event.button === 2 };
     };
     const cancel = () => { starting = undefined; };
@@ -220,10 +254,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       const origin = starting;
       cancel();
       if (!origin || origin.id !== event.pointerId || Math.hypot(origin.x - event.clientX, origin.y - event.clientY) > 4) return;
-      const bounds = renderer.domElement.getBoundingClientRect();
-      cursor.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
-      ray.setFromCamera(cursor, camera);
-      const hits = ray.intersectObjects(meshes.filter(({ userData }) => userData.key || userData.keys), false);
+      const hits = hitsAt(event.clientX, event.clientY);
       const key = hits.map(({ object, instanceId }) => {
         const neighbor = instanceId === undefined ? object.userData.neighbor : object.userData.neighbors?.[instanceId];
         if (neighbor && !pickNearby.current) return undefined;
@@ -233,11 +264,15 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
     };
     renderer.domElement.addEventListener("pointerdown", down);
     renderer.domElement.addEventListener("pointerup", up);
+    renderer.domElement.addEventListener("pointermove", move);
+    renderer.domElement.addEventListener("pointerleave", hideTip);
+    renderer.domElement.addEventListener("wheel", hideTip);
     renderer.domElement.addEventListener("pointercancel", cancel);
     measure();
     drawing.current(latest.current.blocks, latest.current.selected, latest.current.secondary);
     return () => {
       active = false;
+      if (hoverFrame) cancelAnimationFrame(hoverFrame);
       drawing.current = undefined;
       frameHeight.current = undefined;
       clearMeshes();
@@ -255,8 +290,15 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
   }, []);
   useEffect(() => frameHeight.current?.(structureHeight), [structureHeight]);
   useEffect(() => drawing.current?.(blocks, selected, secondary), [blocks, selected, secondary]);
+  useEffect(() => {
+    setHover(current => current && !blocks.some(block => block.hoverItemId === current.id) ? undefined : current);
+  }, [blocks]);
 
+  const tip = hover && (indexedItem ?? { id: hover.id, kind: "item", recipeCount: 0 });
   return <div className="structure-viewport">
+    {hover && tip && <McFloatingTip x={hover.x} y={hover.y} lines={itemTipLines({
+      id: tip.id, name: chineseResourceName(tip) ?? resourceLabel(tip), extra: [hover.id],
+    })} />}
     <div ref={element} className="structure-viewport-canvas" aria-label="三维结构" />
     {failed ? <div className="structure-fallback"><p>三维视图不可用，请按层点击坐标。</p>
       {blocks.filter((cell) => !cell.neighbor).map((cell) => <button type="button" key={cell.key}

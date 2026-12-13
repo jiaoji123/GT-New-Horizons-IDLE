@@ -163,7 +163,10 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   }).find(Boolean) || "";
   const canEditNeighbors = !!state.group && editablePeers.some(peer => all.some(entry => entry.id === peer.id && entry.type === "machine"));
   const pose = spatialPose(state);
-  const viewOrigin = neighbors.length ? spatialPose(spatialSnapshot(neighbors[0])).offset : pose.offset;
+  const [viewOrigin] = useState(() => {
+    const controller = installedLayout.find(cell => cell.part === -1);
+    return controller ? spatialPosition(controller, state) : pose.offset;
+  });
   const coilOptions = itemId === EBF_ITEM ? parts[1]?.options : undefined;
   const overlap = spatialOverlap(node, state, previewNodes, pending && previewLevel ? coilOptions?.[previewLevel - 1]?.id : undefined);
   const orientationConflict = !allowsSpatialOrientation(itemId, pose.turns);
@@ -185,7 +188,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   }
   const plannedItem = (part: BuildPart, role: number) => placedByRole.get(role) ?? requestedItem(part, role);
   const fillChoices = Object.fromEntries(parts.map((part, role) => [part.id, plannedItem(part, role)]));
-  const drawn = new Set<string>();
+  const drawn = new Map<string, ViewBlock>();
   const coordinate = ({ x, y, z }: ViewBlock) => [x, y, z].join(",");
   const localOutwardFace = outwardFaces(layout);
   const localSurface = (cell: StructureCell, id?: string) => {
@@ -202,7 +205,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     if (!pending || solidPreview) block.installed = true;
     block.shared = Object.hasOwn(overlap.shared, cell.key);
     block.blocked = overlap.blocked.has(cell.key) || cell.part === -1 && (orientationConflict || overlap.cavityConflict && !overlap.blocked.size);
-    drawn.add(coordinate(block));
+    drawn.set(coordinate(block), block);
     return block;
   });
   function addLava(build: SpatialBuild, neighbor?: "solid" | "ghost") {
@@ -214,7 +217,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       block.art = "lava";
       block.installed = true;
       view.push(block);
-      drawn.add(coordinate(block));
+      drawn.set(coordinate(block), block);
     }
   }
   addLava(state);
@@ -241,11 +244,16 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       } : undefined;
       const block = piece(cell, otherId === BRICKED_FURNACE, otherState, viewOrigin, neighborDisplay, otherItem, otherId === DISTILLATION_TOWER, otherId === NANO_FORGE,
         ![BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, EBF_ITEM].includes(otherId ?? ""), surface);
-      if (drawn.has(coordinate(block))) continue;
+      const overlapping = drawn.get(coordinate(block));
+      if (overlapping) {
+        overlapping.hoverItemId ??= otherItem;
+        continue;
+      }
+      block.hoverItemId = otherItem;
       block.installed = true;
       block.key = `${other.id}:${cell.key}`;
       view.push(block);
-      drawn.add(coordinate(block));
+      drawn.set(coordinate(block), block);
     }
     if (otherId === BRICKED_FURNACE) addLava(otherState, neighborDisplay);
   }

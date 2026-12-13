@@ -1106,7 +1106,6 @@ const ProductionCard = memo(function ProductionCard({
           </div>
         )}
         {aeMode && <MachineAEProgress id={id} availableHeat={availableHeat} tier={energy.tier} paused={data.nonRecipePaused} shutdown={data.powerShutdown} finishOnPause={finishesCurrentBatch} />}
-        {data.sharedStructureError && <small role="status">结构错误 · 请调整仓室后手动开机</small>}
         {installMessage && <small role="status">{installMessage}</small>}
         {timedMachine && !shared && (
           <div className="furnace-work nodrag nopan nowheel">
@@ -1146,6 +1145,10 @@ const ProductionCard = memo(function ProductionCard({
       data-selected={selected ? "" : undefined}
       onPointerUpCapture={install}
     >
+      {data.sharedStructureError && <div className="machine-structure-error" role="status">
+        <strong>结构错误</strong>
+        <span>请调整仓室后手动开机</span>
+      </div>}
       <div className="cc-head card-drag">
         <button
           type="button"
