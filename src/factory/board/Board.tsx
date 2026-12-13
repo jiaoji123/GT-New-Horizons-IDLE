@@ -2614,7 +2614,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 onClick={() => setMinimapOpen((open) => !open)}>小地图</button>
               <BoardFps />
               {!guest && <BoardTps />}
-              <button type="button" className="mb-key" onClick={packSelection}>打包所选</button>
+              <button type="button" className="mb-key" disabled={!selectedNodes.length} onClick={packSelection}>打包所选</button>
               <button type="button" className="mb-key"
                 onClick={() => void fitView({ padding: 0.25, maxZoom: 1 })}>适应画布</button>
               <button type="button" className="mb-key" aria-label="放大" title="放大"
@@ -2659,6 +2659,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           onBackgroundChange={setBackground}
           onAdjustStructure={setStructureId}
           onStackStructure={openStructureStack}
+          selectedCount={selectedNodes.length}
           onDuplicate={id => {
             if (!debugMode || guest) return;
             const source = nodes.find(entry => entry.id === id);

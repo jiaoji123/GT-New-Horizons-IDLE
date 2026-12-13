@@ -52,7 +52,7 @@ export function sharedWorkOrder(topology: HatchTopology, nodes: IndexedNodes) {
 }
 
 const hatchEnergyCapacity = (hatch: SpatialHatch) =>
-  usableHatch(hatch.item)?.capacity ?? energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 });
+  (usableHatch(hatch.item)?.capacity ?? energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 })) * (hatch.copies ?? 1);
 
 const orderedEnergyHatches = (topology: HatchTopology, id: string) =>
   (topology.byMachine.get(id) ?? []).filter(({ kind }) => kind === "energy")
@@ -223,7 +223,7 @@ export function sharedRecipeInputs(node: MachineNode, runtime: MachineRecipeStat
 }
 
 function slotCount(hatch: SpatialHatch) {
-  return usableHatch(hatch.item)?.slots ?? 1;
+  return (usableHatch(hatch.item)?.slots ?? 1) * (hatch.copies ?? 1);
 }
 const materialCapacity = (hatch: SpatialHatch) => usableHatch(hatch.item)?.capacity ?? (hatch.kind.startsWith("item") ? 64 : 64000);
 
@@ -578,11 +578,11 @@ export function hatchEnergyView(topology: HatchTopology, id: string) {
       using: members.length > 1 ? members.map(({ data }) => data.title) : [] };
     bar.cap += hatchEnergyCapacity(hatch);
     bar.stored += amounts.get(hatch.key)?.total ?? 0;
-    bar.amps += usableHatch(hatch.item)?.ratedAmps ?? 2;
+    bar.amps += (usableHatch(hatch.item)?.ratedAmps ?? 2) * (hatch.copies ?? 1);
     bar.ports.push(hatch.energyPort);
     bars.set(signature, bar);
   }
-  return { amps: own.reduce((sum,hatch)=>sum+(usableHatch(hatch.item)?.ratedAmps??2),0), bars: [...bars.values()].map((bar) => ({ ...bar, key: groupedEnergyPort(bar.ports) })) };
+  return { amps: own.reduce((sum,hatch)=>sum+(usableHatch(hatch.item)?.ratedAmps??2)*(hatch.copies??1),0), bars: [...bars.values()].map((bar) => ({ ...bar, key: groupedEnergyPort(bar.ports) })) };
 }
 
 
@@ -686,7 +686,7 @@ export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) 
           voltage !== VOLTAGES[energyHatchTier(hatch.item) ?? 0]))) continue;
       const room = Math.max(0, hatchEnergyCapacity(hatch) - (amounts.get(hatch.key)?.total ?? 0));
       if (!room) continue;
-      const budget = Math.min(room, Math.max(0, (usableHatch(hatch.item)?.maxAmps ?? 2) - (used.get(hatch.key) ?? 0)) * voltage);
+      const budget = Math.min(room, Math.max(0, (usableHatch(hatch.item)?.maxAmps ?? 2) * (hatch.copies ?? 1) - (used.get(hatch.key) ?? 0)) * voltage);
       accounts.push({ key: hatch.key, port: hatch.energyPort, budget });
     }
     const budget = accounts.reduce((sum, entry) => sum + entry.budget, 0);

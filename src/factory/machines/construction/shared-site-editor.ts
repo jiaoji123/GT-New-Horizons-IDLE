@@ -15,7 +15,7 @@ import { readPort, wireStillFits, type Wire } from "../../wires/model";
 type Machine = Extract<BoardNode, { type: "machine" }>;
 export type SharedSiteEdit = { owner: string; key: string; old: string; item: string };
 
-export function planSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode[], edits: readonly SharedSiteEdit[]) {
+export function planSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode[], edits: readonly SharedSiteEdit[], debug = false) {
   if (!anchor.data.spatialBuild?.group || !Array.isArray(edits) || !edits.length || edits.length > 512)
     return "没有可提交的仓室调整";
   const group = [anchor, ...spatialNeighbors(anchor, nodes)];
@@ -33,6 +33,7 @@ export function planSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode[]
   }
   const changed = new Map<string, Machine>();
   const materials = new Map<string, number>();
+  const addMaterial = (id: string, delta: number) => materials.set(id, (materials.get(id) ?? 0) + delta);
   const farmPositions = new Set(group.filter(peer => nodes.some(node => node.id === peer.id && node.type === "plant"))
     .flatMap(peer => {
       const state = spatialSnapshot(peer);
@@ -54,18 +55,36 @@ export function planSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode[]
       return "仓室已变化，请重新选择位置";
     edited.add(site.coordinate);
     if (edit.old === edit.item) continue;
-    if (edit.old) materials.set(edit.old, (materials.get(edit.old) ?? 0) - 1);
-    materials.set(edit.item, (materials.get(edit.item) ?? 0) + 1);
+    if (edit.old) addMaterial(edit.old, -1);
+    addMaterial(edit.item, 1);
     for (const { owner, key } of claims) {
       const machine = changed.get(owner) ?? machines.get(owner)!;
-      if ((machine.data.aePatterns?.copies ?? 1) > 1 || machine.data.structureStack)
-        return "此位置涉及堆叠机器或待提交的堆叠清单";
+      if (machine.data.structureStack) return "请先完成或取消该机器的堆叠清单";
       const next = applySharedSiteItem(machine, key, edit.item, claims.length > 1);
       if (!next) return "该位置包含控制器或固定部件";
       if (owner === edit.owner && next.data.spatialBuild?.cells[key] !== edit.item)
         return "该型号不能放在重合位置";
-      if (machine.data.spatialBuild?.cells[key] !== next.data.spatialBuild?.cells[key])
-        changed.set(owner, next);
+      const old = machine.data.spatialBuild?.cells[key];
+      const replacement = next.data.spatialBuild?.cells[key];
+      if (old === replacement) continue;
+      const copies = machine.data.aePatterns?.copies ?? 1;
+      if (copies > 1) {
+        const paidParts = { ...machine.data.paidParts };
+        if (old) {
+          const credit = Math.min(copies, paidParts[old] ?? 0);
+          if (credit) {
+            paidParts[old] -= credit;
+            if (!paidParts[old]) delete paidParts[old];
+          }
+          addMaterial(old, -Math.max(0, credit - 1));
+        }
+        if (replacement) {
+          addMaterial(replacement, copies - 1);
+          if (!debug) paidParts[replacement] = (paidParts[replacement] ?? 0) + copies;
+        }
+        next.data.paidParts = paidParts;
+      }
+      changed.set(owner, next);
     }
   }
   for (const [id, node] of changed) {
@@ -125,7 +144,7 @@ export function reconcileStructureAutomatic(data: Machine["data"], prizes: Stack
 
 export function commitSharedSiteEdits(anchor: Machine, nodes: readonly BoardNode[], edges: Wire[],
   inventory: Inventory, edits: readonly SharedSiteEdit[], debug = false) {
-  const plan = planSharedSiteEdits(anchor, nodes, edits);
+  const plan = planSharedSiteEdits(anchor, nodes, edits, debug);
   if (typeof plan === "string") return plan;
   let slots = inventory.slots.slice();
   if (!debug) {

@@ -32,6 +32,7 @@ export function BoardContextMenu({
   onAdjustStructure,
   onStackStructure,
   onDuplicate,
+  selectedCount,
   onConfigureTrash,
   onWithdrawMachine,
   onCreateEmptyDrawer,
@@ -45,6 +46,7 @@ export function BoardContextMenu({
   onAdjustStructure: (id: string) => void;
   onStackStructure: (id: string) => void;
   onDuplicate: (id: string) => void;
+  selectedCount: number;
   onConfigureTrash: (id: string) => void;
   onWithdrawMachine: (id: string) => void;
   onCreateEmptyDrawer: () => void;
@@ -60,7 +62,6 @@ export function BoardContextMenu({
   const annotation = node?.type === "annotation" ? node.data.annotation : undefined;
   const emptyDrawer = (node?.type === "buffer" || node?.type === "tank") && isSmelteryDrawerKey(node.data.resource.id);
   const switchedDrawer = emptyDrawer ? switchEmptyDrawer(node, getEdges()) : undefined;
-  const selectedCount = getNodes().filter((item) => item.selected).length;
   const packSelection = () => {
     onClose();
     window.dispatchEvent(new Event("fzgtnh-base:pack-selection"));

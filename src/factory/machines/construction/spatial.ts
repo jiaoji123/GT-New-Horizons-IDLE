@@ -824,7 +824,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
       const key = worldKey(cell, peerState);
       if (peer.data.sharedStructureError && cell.part >= 0 && !peerState.cells[cell.key]) continue;
       const claim = { cell, item: peerState.cells[cell.key], owner: peer.data.title, lava: peerState.lava?.includes(cell.key) ?? false,
-        acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: (peer.data.aePatterns?.copies ?? 1) === 1 && shareable(peer.data.machineItemId, peerState, cell, peerState.cells[cell.key]) };
+        acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: shareable(peer.data.machineItemId, peerState, cell, peerState.cells[cell.key]) };
       const entries = occupied.get(key);
       if (entries) entries.push(claim);
       else occupied.set(key, [claim]);
@@ -871,7 +871,7 @@ export function attachSpatialMachine(node: StructureMachine, previousPeer: Board
   const peer = asSpatialMachine(previousPeer);
   if (!peer || !node.data.pendingConstruction || !supportsSpatialBuild(node.data.machineItemId) ||
     !supportsSpatialBuild(peer.data.machineItemId) || !sameBoard(node, peer) || peer.data.pendingConstruction ||
-    peer.data.awaitingDevice || peer.data.sharedRecipes) return;
+    peer.data.awaitingDevice || peer.data.structureStack) return;
   const target = spatialSnapshot(peer);
   if (!validSpatialBuild(target,peer.data.machineItemId) || !validSpatialProgress(target, undefined, peer.data.machineItemId)) return;
   const group = target.group ?? peer.id;
@@ -919,7 +919,8 @@ export function setConstruction(node: StructureMachine, state: SpatialBuild, com
     installedStructure[parts[cell.part].id] = item;
   }
   return { ...node, data: activateImportedStack({
-    ...node.data, constructionQuantities: undefined, spatialBuild: state, paidParts,
+    ...node.data, constructionQuantities: undefined, spatialBuild: state,
+    paidParts: completed && (node.data.aePatterns?.copies ?? 1) > 1 ? node.data.paidParts : paidParts,
     pendingConstruction: completed ? undefined : Object.keys(paidParts).length ? paidParts : true,
     installedStructure: completed ? installedStructure : undefined,
     blastCoilId: completed && node.data.machineItemId === EBF_ITEM ? installedStructure[parts[1].id] : undefined,
@@ -972,22 +973,39 @@ function upgradeSharedCoils(node: StructureMachine, all: readonly BoardNode[], i
     for (const owner of owners.get(key) ?? []) connected.set(owner.id, owner);
   }
   const updated: StructureMachine[] = [];
+  let extraCost = 0, extraRefund = 0;
   for (const peer of connected.values()) {
     const state = spatialSnapshot(peer);
     if (peer.data.pendingConstruction || peer.data.blastCoilId !== original ||
         !validSpatialProgress(state, undefined, machineId) ||
         !allowsSpatialOrientation(machineId, spatialPose(state).turns) ||
-        peer.data.machineRecipe?.processing ||
+        peer.data.structureStack || peer.data.machineRecipe?.processing || peer.data.sharedRecipes?.extra.some(state => state.processing) ||
         all.some((entry) => entry.type === "ae" && entry.data.ae.orders?.some((order) => orderUses(order, peer.id))))
       return "请先完成共用炉组的搭建、加工和 AE 订单";
     const cells = { ...state.cells };
     for (const cell of structureCells(machineId, state)) if (cell.part === 1) cells[cell.key] = itemId;
-    updated.push(setConstruction(peer, { ...state, cells }, true));
+    const copies = peer.data.aePatterns?.copies ?? 1;
+    if (copies === 1) {
+      updated.push(setConstruction(peer, { ...state, cells }, true));
+      continue;
+    }
+    const coilCount = (blocks.get(peer.id) ?? []).length;
+    const paidParts = { ...peer.data.paidParts };
+    const credit = Math.min(coilCount * copies, paidParts[original] ?? 0);
+    if (credit) {
+      paidParts[original] -= credit;
+      if (!paidParts[original]) delete paidParts[original];
+    }
+    const extra = coilCount * (copies - 1);
+    extraCost += extra;
+    extraRefund += Math.max(0, credit - coilCount);
+    if (!debug) paidParts[itemId] = (paidParts[itemId] ?? 0) + coilCount * copies;
+    updated.push(setConstruction({ ...peer, data: { ...peer.data, paidParts } }, { ...state, cells }, true));
   }
   if (debug) return { nodes: updated, inventory };
   const count = coordinates.size;
-  const next = replaceConstructionPart(inventory, { ...variant, count },
-    { resource: { id: original, kind: "item", recipeCount: 0 }, count });
+  const next = replaceConstructionPart(inventory, { ...variant, count: count + extraCost },
+    { resource: { id: original, kind: "item", recipeCount: 0 }, count: count + extraRefund });
   return typeof next === "string" ? next : { nodes: updated, inventory: next };
 }
 
@@ -1044,8 +1062,9 @@ function applyFarmSiteAction(node: Extract<BoardNode, { type: "plant" }>,
 
 export function applySpatialAction(node: StructureMachine, all: readonly BoardNode[], bag: Inventory, action: SpatialAction, debug = false) {
   const itemId = node.data.machineItemId;
-  if (!supportsSpatialBuild(itemId) || node.data.awaitingDevice || (node.data.importedCopies ?? node.data.aePatterns?.copies ?? 1) !== 1 ||
-    node.data.sharedRecipes || !action || typeof action !== "object") return "该机器无法使用三维搭建";
+  const copies = node.data.aePatterns?.copies ?? 1;
+  if (!supportsSpatialBuild(itemId) || node.data.awaitingDevice || node.data.structureStack ||
+    (node.data.pendingConstruction && (node.data.importedCopies ?? copies) !== 1) || !action || typeof action !== "object") return "该机器无法使用三维搭建";
   const current = spatialSnapshot(node);
   if(!validSpatialBuild(current,itemId) || (sourceDefinitions[itemId??""] && !validSpatialProgress(current,node.data.pendingConstruction,itemId))) return "已有材料配置无法匹配该结构，请保留原卡片或重新搭建";
   const state: SpatialBuild = { ...current, cells: { ...current.cells } };
@@ -1107,7 +1126,7 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
   const overlap = spatialOverlap(node, state, all, requestedCoil);
   if (overlap.blocked.size || overlap.cavityConflict) return "结构与相邻机器冲突，请先移动或旋转";
   if (!node.data.pendingConstruction && (!node.data.spatialBuild && Object.keys(state.cells).length !== layout.length - 1 ||
-    node.data.machineRecipe?.processing || all.some((entry) => entry.type === "ae" &&
+    node.data.machineRecipe?.processing || node.data.sharedRecipes?.extra.some(state => state.processing) || all.some((entry) => entry.type === "ae" &&
       entry.data.ae.orders?.some((order) => orderUses(order, node.id)))))
     return "请等机器完成加工和订单，旧结构需有完整材料记录";
   const isShared = (cell: StructureCell) => Object.hasOwn(overlap.shared, cell.key);
@@ -1133,6 +1152,21 @@ export function applySpatialAction(node: StructureMachine, all: readonly BoardNo
       return "同类部件须使用相同型号";
     let slots = bag.slots;
     const old = state.cells[cell.key];
+    if (old && copies > 1) {
+      const paidParts = { ...node.data.paidParts };
+      const count = Math.min(copies, paidParts[old] ?? 0);
+      const next = debug ? bag : replaceConstructionPart(bag, { ...part, id: action.itemId, count: copies },
+        { resource: { kind: "item", id: old, recipeCount: 0 }, count });
+      if (typeof next === "string") return next;
+      if (count && paidParts[old] === count) delete paidParts[old];
+      else if (count) paidParts[old] -= count;
+      if (!debug) paidParts[action.itemId] = (paidParts[action.itemId] ?? 0) + copies;
+      state.cells[cell.key] = action.itemId;
+      state.roles = { ...state.roles, [cell.key]: action.part };
+      const error = spatialPartError(itemId, state);
+      if (error) return error;
+      return { nodes: [setConstruction({ ...node, data: { ...node.data, paidParts } }, state, true)], inventory: next };
+    }
     if (old && !debug) {
       const index = slots.findIndex((stack) => stack?.resource.id === action.itemId);
       const stock = slots[index];

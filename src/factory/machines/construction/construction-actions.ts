@@ -91,19 +91,22 @@ export function debugSubmitBlueprint(node: MachineNode, inventory: Inventory): B
 
 export function swapMachinePart(node: MachineNode, inventory: Inventory, world: readonly BoardNode[],
   key: string, replacementId: string, old: IndexedResource, debug = false) {
-  if ((node.data.aePatterns?.copies ?? 1) > 1 || node.data.structureStack) return "请先取消堆叠清单或使用独立机器换件";
+  if (node.data.structureStack) return "请先取消堆叠清单再换件";
   if(steamTierPart(node.data.machineItemId,key)) return "蒸汽结构等级需整套统一，不能单独更换该部件";
-  const parts = quantityParts(node.data.machineItemId, node.data.aePatterns?.copies, undefined,node.data.constructionQuantities);
+  const copies = node.data.aePatterns?.copies ?? 1;
+  const parts = quantityParts(node.data.machineItemId, 1, undefined, node.data.constructionQuantities);
   const index = parts?.findIndex((entry) => entry.id === key) ?? -1;
   const currentPart = parts?.[index];
-  const part = currentPart && node.data.spatialBuild ? { ...currentPart,
-    count: structureCells(node.data.machineItemId, node.data.spatialBuild).filter((cell) => cell.part === index).length } : currentPart;
+  const spatial = node.data.spatialBuild;
+  const count = spatial ? structureCells(node.data.machineItemId, spatial).filter(cell => cell.part === index).length
+    : currentPart?.count ?? 0;
+  const part = currentPart && { ...currentPart, count: count * copies };
   if (sharedInstalledPart(node, index, world)) return "该部件与其他结构共用，暂不能单独更换";
   const replacement = part?.options?.find((entry) => entry.id === replacementId);
   if (node.data.pendingConstruction || !part?.count || !replacement || old.id === replacementId ||
     installedVariant(part, node.data.installedStructure, node.data.blastCoilId)?.id !== old.id)
     return "当前部件已改变或无法替换";
-  if (node.data.machineRecipe?.processing || world.some((entry) =>
+  if (node.data.machineRecipe?.processing || node.data.sharedRecipes?.extra.some(state => state.processing) || world.some((entry) =>
     entry.type === "ae" && entry.data.ae.orders?.some((order) => orderUses(order, node.id))))
     return "请等当前加工和 AE 订单完成后再替换";
   const paidParts = { ...node.data.paidParts };
@@ -118,11 +121,11 @@ export function swapMachinePart(node: MachineNode, inventory: Inventory, world: 
   const spatialCells = spatialBuild && { ...spatialBuild.cells };
   if (spatialCells) for (const cell of structureCells(node.data.machineItemId, spatialBuild))
     if (baseParts[cell.part]?.id === key) spatialCells[cell.key] = replacementId;
-  const data = { ...node.data, installedStructure, paidParts: debug ? paidParts : addMachinePayment(paidParts, replacementId, part.count),
+  const data: MachineNode["data"] = { ...node.data, installedStructure, paidParts: debug ? paidParts : addMachinePayment(paidParts, replacementId, part.count),
     ...(spatialBuild && spatialCells ? { spatialBuild: { ...spatialBuild, cells: spatialCells } } : {}),
-    ...(energyHatchTier(key) !== undefined ? { energy: productionEnergy({ ...node.data, installedStructure }) } : {}),
     ...(node.data.machineItemId === EBF_ITEM && isBlastCoil(replacementId) ? { blastCoilId: replacementId } : {}),
   };
+  if (energyHatchTier(key) !== undefined) data.energy = productionEnergy(data);
   return { node: { ...node, data }, inventory: next };
 }
 

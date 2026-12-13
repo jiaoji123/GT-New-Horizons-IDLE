@@ -413,7 +413,7 @@ export function stepEnergy(
       const targetKey = readPort(to, edge.targetHandle)?.key;
       const scoped = energyPortMembers(targetKey);
       const hatch = scoped && to.type === "machine"
-        ? installedEnergyPorts(to.data.machineItemId, to.data.spatialBuild).find(({ key }) => scoped.includes(key)) : undefined;
+        ? installedEnergyPorts(to.data.machineItemId, to.data.spatialBuild, to.id, to.data.aePatterns?.copies).find(({ key }) => scoped.includes(key)) : undefined;
       const targetTier = hatch ? energyHatchTier(hatch.item) ?? target.tier : target.tier;
       if (!fromPack && !toPack && !toTrash && source.tier !== targetTier) {
         flow.problem = source.tier > targetTier ? "过压，拒绝传输" : "电压不匹配，需要变压器";

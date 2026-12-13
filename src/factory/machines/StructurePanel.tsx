@@ -48,7 +48,8 @@ export function StructurePanel({ node, worldNodes, onClose }: { node: MachineNod
       window.removeEventListener("keydown", escape);
     };
   }, [onClose]);
-  const parts = quantityParts(node.data.machineItemId, node.data.aePatterns?.copies,undefined,node.data.constructionQuantities);
+  const copies = node.data.aePatterns?.copies ?? 1;
+  const parts = quantityParts(node.data.machineItemId, 1, undefined, node.data.constructionQuantities);
   if (!parts) return null;
 
   const swap = async (key: string, oldId: string, newId: string) => {
@@ -108,7 +109,7 @@ export function StructurePanel({ node, worldNodes, onClose }: { node: MachineNod
             return (
               <div className="structure-row" key={part.id}>
                 {installed ? (
-                  <InstalledPart {...installed} count={part.count} />
+                  <InstalledPart {...installed} count={part.count * copies} />
                 ) : (
                   <span>{part.label} · 未记录</span>
                 )}

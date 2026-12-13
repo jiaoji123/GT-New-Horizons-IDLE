@@ -44,8 +44,8 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
   if (!selected.length) {
     throw new Error("请先选择要打包的卡片");
   }
-  if (selected.some((node) => node.type === "machine" && node.data.sharedRecipes))
-    throw new Error("共享多配方机器暂不支持打包");
+  if (selected.some(node => node.type === "machine" && node.data.sharedRecipes))
+    throw new Error("所选卡片含多配方机器，当前打包模式只支持单配方机器");
   const rejected = selected.find(
     (node) =>
       ["vein", "oil", "ae", "assembler", "chest"].includes(node.type),

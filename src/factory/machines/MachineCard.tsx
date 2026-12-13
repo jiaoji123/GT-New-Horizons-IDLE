@@ -287,7 +287,7 @@ const ProductionCard = memo(function ProductionCard({
   const hatchLayout = useHatchTopologyView(data.spatialBuild?.group ? id : undefined);
   const groupRow = hatchLayout?.rows.get(id);
   const hatchEnergy = hatchLayout && hatchEnergyView(hatchLayout, id);
-  const hiddenEnergyPorts = installedEnergyPorts(data.machineItemId, data.spatialBuild)
+  const hiddenEnergyPorts = installedEnergyPorts(data.machineItemId, data.spatialBuild, id, data.aePatterns?.copies)
     .filter(({ key }) => !hatchEnergy?.bars.some((port) => port.key === key));
   const visibleEnergyKeys = hatchEnergy?.bars.map(({ key }) => key) ?? [];
 

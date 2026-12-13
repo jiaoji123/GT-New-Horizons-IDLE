@@ -7,6 +7,7 @@ export type SpatialHatch = {
   key: string;
   kind: HatchKind;
   item: string;
+  copies?: number;
   energyPort?: string;
   materialPort?: string;
   members: { id: string; cell: string; layer: number }[];
@@ -46,33 +47,43 @@ function materialHatchPort(group: string, position: ReturnType<typeof spatialPos
   return MATERIAL_HATCH_PORT_PREFIX + JSON.stringify([group, position, item]);
 }
 
-const materialPorts = new WeakMap<SpatialBuild, Map<string | undefined, { key: string; kind: HatchKind }[]>>();
-const energyPorts = new WeakMap<SpatialBuild, Map<string | undefined, { key: string; item: string }[]>>();
+function hatchInstances(itemId: string | undefined, state: SpatialBuild, owner?: string, copies = 1) {
+  const group = state.group!;
+  return installedHatches(itemId, state).flatMap(hatch => {
+    const shared = { ...hatch, group, copies: 1 };
+    return copies > 1 && owner
+      ? [shared, { ...hatch, group: JSON.stringify([group, owner, "stack"]), copies: copies - 1 }]
+      : [shared];
+  });
+}
 
-export function installedMaterialPorts(itemId?: string, state?: SpatialBuild) {
+const materialPorts = new WeakMap<SpatialBuild, Map<string | undefined, { key: string; kind: HatchKind }[]>>();
+const energyPorts = new WeakMap<SpatialBuild, Map<string | undefined, { key: string; item: string; copies: number }[]>>();
+
+export function installedMaterialPorts(itemId?: string, state?: SpatialBuild, owner?: string, copies = 1) {
   if (!state?.group) return [];
-  const group = state.group;
+  const cacheKey = copies > 1 ? JSON.stringify([itemId, owner, copies]) : itemId;
   let variants = materialPorts.get(state);
   if (!variants) materialPorts.set(state, variants = new Map());
-  let ports = variants.get(itemId);
+  let ports = variants.get(cacheKey);
   if (!ports) {
-    ports = installedHatches(itemId, state).flatMap(({ kind, position, item }) =>
+    ports = hatchInstances(itemId, state, owner, copies).flatMap(({ kind, position, item, group }) =>
       kind !== "energy" ? [{ key: materialHatchPort(group, position, item), kind }] : []);
-    variants.set(itemId, ports);
+    variants.set(cacheKey, ports);
   }
   return ports;
 }
 
-export function installedEnergyPorts(itemId?: string, state?: SpatialBuild) {
+export function installedEnergyPorts(itemId?: string, state?: SpatialBuild, owner?: string, copies = 1) {
   if (!state?.group) return [];
-  const group = state.group;
+  const cacheKey = copies > 1 ? JSON.stringify([itemId, owner, copies]) : itemId;
   let variants = energyPorts.get(state);
   if (!variants) energyPorts.set(state, variants = new Map());
-  let ports = variants.get(itemId);
+  let ports = variants.get(cacheKey);
   if (!ports) {
-    ports = installedHatches(itemId, state).flatMap(({ kind, position, item }) =>
-      kind === "energy" ? [{ key: energyHatchPort(group, position, item), item }] : []);
-    variants.set(itemId, ports);
+    ports = hatchInstances(itemId, state, owner, copies).flatMap(({ kind, position, item, group, copies: count }) =>
+      kind === "energy" ? [{ key: energyHatchPort(group, position, item), item, copies: count }] : []);
+    variants.set(cacheKey, ports);
   }
   return ports;
 }
@@ -104,14 +115,14 @@ function buildHatchStructure(machines: readonly MachineNode[]) {
 
   for (const node of machines) {
     const state = node.data.spatialBuild!;
-    for (const { position, cell, layer, item, kind } of installedHatches(node.data.machineItemId, state)) {
+    for (const { position, cell, layer, item, kind, group, copies } of hatchInstances(node.data.machineItemId, state, node.id, node.data.aePatterns?.copies)) {
       // Item identity is part of the key so an incompatible legacy overlap cannot become a shared port.
-      const key = JSON.stringify([node.board ?? "main", state.group, position, item]);
+      const key = JSON.stringify([node.board ?? "main", group, position, item]);
       let hatch = hatches.get(key);
       if (!hatch) {
-        hatch = { key, kind, item, members: [],
-          energyPort: kind === "energy" ? energyHatchPort(state.group!, position, item) : undefined,
-          materialPort: kind !== "energy" ? materialHatchPort(state.group!, position, item) : undefined };
+        hatch = { key, kind, item, copies, members: [],
+          energyPort: kind === "energy" ? energyHatchPort(group, position, item) : undefined,
+          materialPort: kind !== "energy" ? materialHatchPort(group, position, item) : undefined };
         hatches.set(key, hatch);
       }
       hatch.members.push({ id: node.id, cell, layer });
@@ -162,7 +173,8 @@ export function createHatchTopologyCache(): typeof hatchTopology {
     const sameStructure = machines.length === previous.length && machines.every((node, i) => {
       const old = previous[i];
       return node.id === old.id && node.board === old.board &&
-        node.data.machineItemId === old.data.machineItemId && node.data.spatialBuild === old.data.spatialBuild;
+        node.data.machineItemId === old.data.machineItemId && node.data.spatialBuild === old.data.spatialBuild &&
+        node.data.aePatterns?.copies === old.data.aePatterns?.copies;
     });
     if (sameStructure && machines.every((node, i) => node === previous[i])) return result;
     if (!sameStructure) structure = buildHatchStructure(machines);

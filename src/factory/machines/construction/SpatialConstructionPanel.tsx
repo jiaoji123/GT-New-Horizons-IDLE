@@ -128,6 +128,7 @@ export function SpatialConstructionPanel({ node, all, onClose, onStack }: {
   const [farmChanges, setFarmChanges] = useState<Extract<SpatialAction, { kind: "replace-farm-sites" }>["changes"]>([]);
   const itemId = node.data.machineItemId;
   const pending = !!node.data.pendingConstruction;
+  const copies = node.data.aePatterns?.copies ?? 1;
   const brick = itemId === BRICKED_FURNACE;
   const tower = itemId === DISTILLATION_TOWER;
   const nano = itemId === NANO_FORGE;
@@ -493,7 +494,7 @@ export function SpatialConstructionPanel({ node, all, onClose, onStack }: {
           {typeof plan === "string" && <p role="status">{plan}</p>}
           {plan && typeof plan !== "string" && !!plan.changed.size && <p>确认后中断加工并关机：{[...plan.changed.values()]
             .map(peer => peer.data.title + (peer.data.sharedStructureError ? "（结构错误）" : "")).join("、")}</p>}
-          <strong>{pending ? `已就位 ${Object.keys(visible.cells).length} / ${layout.length - 1}` : "结构已成型"}</strong>
+          <strong>{pending ? `已就位 ${Object.keys(visible.cells).length} / ${layout.length - 1}` : `结构已成型${copies > 1 ? ` · ×${copies}` : ""}`}</strong>
           {brick && <div className="spatial-neighbor-controls">
             {[1, 2].map((y) => {
               const key = `1,${y},1`;
@@ -533,7 +534,7 @@ export function SpatialConstructionPanel({ node, all, onClose, onStack }: {
               const remove = adjustable && targetFor(role, false);
               return <div className="spatial-part" key={role}>
                 <ConstructionPartRow id={id} label={label} options={item.options} locked={busy || conflict || Object.hasOwn(tierChoices, item.id) || pending && placedByRole.has(role)}
-                  remaining={required} owned={constructionStock({slots}, id)} total={matching.length}
+                  remaining={required * copies} owned={constructionStock({slots}, id)} total={matching.length * copies}
                   onSelect={(value) => {
                     if (role === 1 && coilOptions) {
                       setLevel(coilOptions.findIndex((option) => option.id === value) + 1);

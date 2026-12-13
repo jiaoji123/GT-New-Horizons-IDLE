@@ -165,7 +165,7 @@ export function readPort(
   }
   if (node.type === "machine" && key.startsWith(MATERIAL_HATCH_PORT_PREFIX)) {
     if (node.data.aePatterns?.mode === "ae" || node.data.pendingConstruction) return;
-    const port = installedMaterialPorts(node.data.machineItemId, node.data.spatialBuild).find((entry) => entry.key === key);
+    const port = installedMaterialPorts(node.data.machineItemId, node.data.spatialBuild, node.id, node.data.aePatterns?.copies).find((entry) => entry.key === key);
     if (!port || (port.kind.endsWith("Input") ? "inputs" : "outputs") !== side) return;
     return { key, side, recipe: `material-hatch:${key}`, resource: {
       id: key, kind: port.kind.startsWith("item") ? "item" : "fluid", amount: 1, recipeCount: 0,
@@ -173,7 +173,7 @@ export function readPort(
   }
   const energyPorts = node.type === "machine" ? energyPortMembers(key) : undefined;
   if (node.type === "machine" && energyPorts) {
-    const installed = installedEnergyPorts(node.data.machineItemId, node.data.spatialBuild);
+    const installed = installedEnergyPorts(node.data.machineItemId, node.data.spatialBuild, node.id, node.data.aePatterns?.copies);
     if (side !== "inputs" || node.data.debugPower || !hasPowerInput(node.data.machineItemId) ||
         !energyPorts.every((member) => installed.some((port) => port.key === member))) return;
     return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
