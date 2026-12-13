@@ -2696,7 +2696,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       {trashSettingsNode?.type === "trash" && <WireSettings key={trashSettingsNode.id} trash={trashSettingsNode}
         kind={trashSettingsNode.data.kind ?? "item"} onClose={() => setTrashSettingsId(undefined)} />}
       {structureNode?.type === "machine" && (
-        (supportsSpatialBuild(structureNode.data.machineItemId) && (structureNode.data.aePatterns?.copies ?? 1) === 1
+        (supportsSpatialBuild(structureNode.data.machineItemId)
           ? <SpatialConstructionPanel key={structureNode.id} node={structureNode} all={nodes} onClose={closeStructure}
             onStack={stackPlacement?.incoming === structureNode.id && structureNode.data.pendingConstruction === true &&
               nodes.some(entry => entry.id === stackPlacement.target && entry.type === "machine" &&

@@ -50,6 +50,12 @@ export function debugCopyCard(source: BoardNode, nodes: readonly BoardNode[], ed
       const pack = node.data.pack;
       pack.boardId = boards.get(pack.boardId)!;
       pack.parentBoard = boards.get(pack.parentBoard) ?? pack.parentBoard;
+      pack.parkedWires = pack.parkedWires?.flatMap(wire => {
+        const source = ids.get(wire.source), target = ids.get(wire.target);
+        return source && target ? [{ ...wire, id: crypto.randomUUID(), source, target,
+          board: wire.board ? boards.get(wire.board) ?? wire.board : undefined,
+        }] : [];
+      });
       pack.wires = pack.wires.flatMap(wire => {
         const innerNodeId = ids.get(wire.innerNodeId), outerNodeId = ids.get(wire.outerNodeId);
         return innerNodeId && outerNodeId ? [{ ...wire, innerNodeId, outerNodeId }] : [];

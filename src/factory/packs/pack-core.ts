@@ -1,3 +1,4 @@
+import { sharedRecipeOrder } from "../machines/shared-recipes";
 import { validWireFilter } from "../wires/wire-filter";
 import { carryRuleStructure, originalMachineRun } from "../energy/machine-rules";
 import { machineInputCapacity } from "../machines/liquid-air-hatch";
@@ -14,7 +15,7 @@ import { plantDefinition } from "../agriculture/definitions";
 import { hasPlantDefinition } from "../agriculture/definitions";
 import { harvestDevice } from "../agriculture/harvest-devices";
 import { WATER_ID, WATER_PER_SECOND } from "../resource-cards/water/water-core";
-import { readPort, type Wire } from "../wires/model";
+import { readPort, validWire, type Wire } from "../wires/model";
 
 /** Items and fluids a packed card buffers for one resource, in its own units. */
 export const PACK_ITEM_CAPACITY = 64;
@@ -73,6 +74,7 @@ export interface PackState {
   energy: number;
   energyCapacity: number;
   wires: PackWire[];
+  parkedWires?: Wire[];
 }
 
 export interface PackSink {
@@ -111,16 +113,20 @@ const addTotal = (
 export function packedMachineRate(
   data: Extract<BoardNode, { type: "machine" }>["data"],
   useRunningRound = false,
+  allocatedCopies?: number,
 ) {
   const { machineItemId, machineRecipe, blastCoilId, aePatterns, pendingConstruction, awaitingDevice } = data;
   if (!machineRecipe || data.nonRecipePaused || data.powerShutdown || aePatterns?.mode === "ae" || pendingConstruction || awaitingDevice) return;
   const recipe = machineRecipe.recipe;
-  const copies = aePatterns?.copies ?? 1;
+  const totalCopies = aePatterns?.copies ?? 1;
+  const copies = allocatedCopies ?? totalCopies;
   if (!isElectricMachine(machineItemId))
     return recipe.durationTicks > 0 ? { recipe, rate: copies * 20 / recipe.durationTicks, eut: 0 } : undefined;
 
   const supplied = productionEnergy(data);
-  const energy = carryRuleStructure(supplied, { ...supplied, stored: Infinity });
+  const energy = carryRuleStructure(supplied, { ...supplied, stored: Infinity,
+    amps: allocatedCopies === undefined ? supplied.amps : Math.max(1, Math.floor((supplied.amps ?? 1) * copies / totalCopies)),
+  });
   const required = blastHeatRequired(recipe, machineItemId);
   const blast = originalMachineRun(recipe, energy, machineItemId, blastCoilId)?.blast;
   const available = blast ? blast.coilHeat + blast.voltageBonus : blastHeatAvailable(machineItemId, blastCoilId, energy.tier);
@@ -148,6 +154,29 @@ export function packedMachineRate(
   if (!(batches > 0)) return;
   const round = calculateElectricRound(base, energy, batches, machineItemId, required, available, blastCoilId, copies);
   return { recipe, rate: batches * 20 / round.durationTicks, eut: round.eut, durationTicks: round.durationTicks };
+}
+
+function packedMachineRates(data: Extract<BoardNode, { type: "machine" }>["data"], useRunningRound: boolean) {
+  const shared = data.sharedRecipes;
+  if (!shared || !data.machineRecipe) {
+    const work = packedMachineRate(data, useRunningRound);
+    return work ? [work] : [];
+  }
+  const states = [data.machineRecipe, ...shared.extra];
+  const order = sharedRecipeOrder(shared);
+  const running = order.filter(index => states[index].processing);
+  const idle = order.filter(index => !states[index].processing)
+    .sort((a, b) => (states[b].priority ?? 0) - (states[a].priority ?? 0));
+  let free = data.aePatterns?.copies ?? 1;
+  return [...running, ...idle].flatMap(index => {
+    const machineRecipe = states[index];
+    const copies = Math.min(free, machineRecipe.processing?.reservedCopies ?? machineRecipe.copyLimit ?? free);
+    if (copies <= 0) return [];
+    const work = packedMachineRate({ ...data, machineRecipe }, useRunningRound, copies);
+    if (!work) return [];
+    free -= copies;
+    return [work];
+  });
 }
 
 function collect(nodes: readonly BoardNode[], totals: Totals, simulation: boolean, useRunningRound: boolean) {
@@ -202,14 +231,16 @@ function collect(nodes: readonly BoardNode[], totals: Totals, simulation: boolea
         totals.euT -= VOLTAGES[output.tier] * output.amps;
       continue;
     }
-    const work = packedMachineRate(node.data, useRunningRound);
-    if (!work) continue;
-    totals.euT += work.eut;
-    for (const input of work.recipe.inputs)
-      if (input.consumed !== false)
-        addTotal(totals.consumed, input.kind as "item" | "fluid", input.id, input.amount * work.rate * (input.consumeChance ?? 1));
-    for (const output of work.recipe.outputs)
-      addTotal(totals.produced, output.kind as "item" | "fluid", output.id, output.amount * work.rate * (output.chance ?? 1));
+    const works = packedMachineRates(node.data, useRunningRound);
+    if (!works.length) continue;
+    for (const work of works) {
+      totals.euT += work.eut;
+      for (const input of work.recipe.inputs)
+        if (input.consumed !== false)
+          addTotal(totals.consumed, input.kind as "item" | "fluid", input.id, input.amount * work.rate * (input.consumeChance ?? 1));
+      for (const output of work.recipe.outputs)
+        addTotal(totals.produced, output.kind as "item" | "fluid", output.id, output.amount * work.rate * (output.chance ?? 1));
+    }
     if (isFurnace(itemId)) {
       const id = node.data.furnace?.fuelId ?? FURNACE_FUEL;
       const seconds = fuelSeconds({ id, kind: "item", recipeCount: 0 }, itemId) || FURNACE_SECONDS_PER_FUEL;
@@ -473,7 +504,9 @@ export function isPackState(value: unknown): value is PackState {
     !Number.isFinite(pack.energyCapacity) ||
     pack.energyCapacity < 0 ||
     !Array.isArray(pack.flows) ||
-    !Array.isArray(pack.wires)
+    !Array.isArray(pack.wires) ||
+    (pack.parkedWires !== undefined && (!Array.isArray(pack.parkedWires) || pack.parkedWires.length > 10000 ||
+      !pack.parkedWires.every(wire => wire && validWire(wire))))
   )
     return false;
   if (

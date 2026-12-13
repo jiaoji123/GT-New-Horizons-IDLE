@@ -147,7 +147,8 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
       slots = result.slots;
     }
   }
-  const refund = refundRemovedWirePipes(wires, slots === inventory.slots ? inventory : { ...inventory, slots },
+  const parkedWires = nodes.flatMap(node => node.type === "pack" ? node.data.pack.parkedWires ?? [] : []);
+  const refund = refundRemovedWirePipes([...wires, ...parkedWires], slots === inventory.slots ? inventory : { ...inventory, slots },
     (wire, stack) => {
       const drop = multiblocks.get(wire.source) ?? multiblocks.get(wire.target);
       if (!drop) return false;

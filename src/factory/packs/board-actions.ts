@@ -44,15 +44,7 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
   if (!selected.length) {
     throw new Error("请先选择要打包的卡片");
   }
-  if (selected.some(node => node.type === "machine" && node.data.sharedRecipes))
-    throw new Error("所选卡片含多配方机器，当前打包模式只支持单配方机器");
-  const rejected = selected.find(
-    (node) =>
-      ["vein", "oil", "ae", "assembler", "chest"].includes(node.type),
-  );
-  if (rejected) {
-    throw new Error("矿脉、油田、AE 核心、分子装配室和箱子不能打包");
-  }
+  if (nodes.length >= 2000) throw new Error("画布卡片已达存档上限");
   const innerIds = new Set(selected.map((node) => node.id));
   const aeTargets = aeTargetIds(nodes);
   const liveIds = new Set(selected.filter((node) => aeTargets.has(node.id) || node.type === "power").map((node) => node.id));
@@ -62,7 +54,7 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
       !liveIds.has(sourceInside ? edge.source : edge.target);
   });
   const wires: PackWire[] = [];
-  let ignored = 0;
+  const originalEdges = new Map<PackWire, Wire>();
   for (const edge of crossing) {
     const innerIsTarget = innerIds.has(edge.target);
     const innerNodeId = innerIsTarget ? edge.target : edge.source,
@@ -74,10 +66,9 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
       innerHandleId,
     );
     if (!port || !edge.data) {
-      ignored += 1;
       continue;
     }
-    wires.push({
+    const saved: PackWire = {
       key: port.resource.id,
       kind: port.resource.kind as PackWire["kind"],
       direction: innerIsTarget ? "input" : "output",
@@ -94,7 +85,9 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
       powerLimit: edge.data.powerLimit,
       filter: edge.data.filter,
       materialRateLimit: edge.data.materialRateLimit,
-    });
+    };
+    wires.push(saved);
+    originalEdges.set(saved, edge);
   }
   const boardId = crypto.randomUUID(),
     packId = crypto.randomUUID(),
@@ -109,7 +102,7 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
       innerEdges,
       aeTargets,
     );
-  // Keep the crossing wires the pack can stand for; the rest are dropped rather than blocking the whole pack.
+  // Bridge ports the pack can represent and retain the remaining wires until unpacking.
   const matched = wires.filter((wire) =>
     wire.kind === "power"
       ? wire.direction === packPowerSide(created)
@@ -120,8 +113,9 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
             flow.resourceKind === wire.kind,
         ),
   );
-  ignored += wires.length - matched.length;
-  const pack = { ...created, wires: matched };
+  const bridged = new Set(matched.map(wire => originalEdges.get(wire)?.id));
+  const parkedWires = crossing.filter(wire => !bridged.has(wire.id));
+  const pack = { ...created, wires: matched, parkedWires: parkedWires.length ? parkedWires : undefined };
   const center = selected.reduce(
       (sum, node) => ({ x: sum.x + node.position.x, y: sum.y + node.position.y }),
       { x: 0, y: 0 },
@@ -161,7 +155,9 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
   const nextNodes = [
     ...nodes.map((node) =>
       innerIds.has(node.id)
-        ? moveToBoard({ ...node, groupId: node.groupId && innerIds.has(node.groupId) ? node.groupId : undefined }, boardId, false)
+        ? moveToBoard({ ...node, groupId: node.groupId && innerIds.has(node.groupId) ? node.groupId : undefined,
+          ...(node.type === "pack" ? { data: { ...node.data, pack: { ...node.data.pack, parentBoard: boardId } } } : {}),
+        } as BoardNode, boardId, false)
         : { ...node, selected: false },
     ),
     {
@@ -183,8 +179,8 @@ export function packBoard(nodes: BoardNode[], edges: Wire[], ids: readonly strin
       ),
     ...rewired,
   ];
-  const message = ignored
-      ? `已打包 ${selected.length} 张卡片，忽略了 ${ignored} 条无法统计的连线`
+  const message = parkedWires.length
+      ? `已打包 ${selected.length} 张卡片，${parkedWires.length} 条边界连线将在拆包时恢复`
       : `已打包 ${selected.length} 张卡片`;
   return { nodes: nextNodes, edges: nextEdges, message };
 }
@@ -233,6 +229,7 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
       }) as Wire;
     },
   );
+  restored.push(...(pack.parkedWires ?? []).map(wire => ({ ...wire, board: parentField.board })));
   const innerNodes = nodes.filter((node) => boardOf(node) === pack.boardId);
   // Wires made to the pack after it was packed are reattached to a matching inner port where one exists.
   for (const edge of edges.filter((item) => item.source === packId || item.target === packId)) {
@@ -275,7 +272,8 @@ export function unpackBoard(nodes: BoardNode[], edges: Wire[], packId: string) {
       .filter((node) => node.id !== packId)
       .map((node) =>
         boardOf(node) === pack.boardId
-          ? moveToBoard(node, parentField.board, true)
+          ? moveToBoard(node.type === "pack" ? { ...node, data: { ...node.data,
+              pack: { ...node.data.pack, parentBoard: pack.parentBoard } } } : node, parentField.board, true)
           : node,
       );
   const innerIds = new Set(innerNodes.map((node) => node.id));

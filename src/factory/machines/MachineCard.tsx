@@ -353,7 +353,7 @@ const ProductionCard = memo(function ProductionCard({
   const nominal = showCounts ? undefined : packedMachineRate(data);
   const inputAmps = data.debugTuning?.amps ?? (hatchEnergy?.amps || productionInputAmps(data, activeDraw));
   const headerAmps = productionHeaderAmps(data, inputAmps);
-  const stackedStructure = copies > 1 && !!(data.spatialBuild || data.installedStructure);
+  const showRatedHatchAmps = !!(data.spatialBuild || data.installedStructure);
   const blast = data.machineItemId === EBF_ITEM && activeRuntime
     ? originalMachineRun(activeRuntime.recipe, energy, data.machineItemId, data.blastCoilId)?.blast : undefined;
   const availableHeat = blast ? blast.coilHeat + blast.voltageBonus
@@ -1177,7 +1177,7 @@ const ProductionCard = memo(function ProductionCard({
         <CardTitle id={id}>{title}{data.sharedRecipes ? ` · ${1 + data.sharedRecipes.extra.length} 个配方` : ""}</CardTitle>
         {data.aePatterns?.installed && <button className="cc-chip nodrag nopan" type="button"
           onClick={() => setPatternsOpen(true)} title="打开机器样板">样板</button>}
-        {electric && !steamTurbine && <EnergyControls data={data} energy={stackedStructure ? { ...energy, amps: headerAmps } : energy} runtime={activeRuntime} inputAmps={headerAmps}
+        {electric && !steamTurbine && <EnergyControls data={data} energy={showRatedHatchAmps ? { ...energy, amps: headerAmps } : energy} runtime={activeRuntime} inputAmps={headerAmps}
           activeDraw={activeDraw} onTune={canTunePower ? (part, value) => {
             const current = getNode(id);
             if (!current) return;

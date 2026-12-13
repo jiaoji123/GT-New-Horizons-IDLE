@@ -114,8 +114,10 @@ export function productionInputAmps(data: MachineNode["data"], active?: Producti
 /** The header shows one formed multiblock. The buffer and transfer paths still use the whole stack. */
 export function productionHeaderAmps(data: MachineNode["data"], inputAmps: number) {
   const copies = data.aePatterns?.copies ?? 1;
-  if (copies <= 1 || (!data.spatialBuild && !data.installedStructure)) return inputAmps;
-  return Math.max(1, Math.floor(inputAmps / copies));
+  if (!data.spatialBuild && !data.installedStructure) return inputAmps;
+  const rated = data.debugTuning?.amps ?? installedHatchCounts(data)
+    .reduce((total, hatch) => total + hatch.count * hatch.amps, 0);
+  return Math.max(1, Math.floor((rated || inputAmps) / copies));
 }
 
 const assemblyDrawCache = new WeakMap<readonly BoardNode[], Map<string, ProductionDraw>>();
