@@ -12,7 +12,7 @@ const { outputFiles } = await build({
     contents: `
       export { constructionParts, hasSteamStructureTier } from "./${directory}/construction";
       export { structureCells, roleOptions, spatialTierChoices, supportsSpatialBuild, spatialStructureLevels,
-        NANO_FORGE, DISTILLATION_TOWER, BRICKED_FURNACE } from "./${directory}/spatial";
+        CLEANROOM, NANO_FORGE, DISTILLATION_TOWER, BRICKED_FURNACE } from "./${directory}/spatial";
       export { EBF_ITEM } from "./src/factory/energy/model";
     `,
   },
@@ -32,7 +32,7 @@ const [audit, inventory, faces, legacy] = await Promise.all([
 ]);
 const {
   constructionParts, hasSteamStructureTier, structureCells, roleOptions, spatialTierChoices,
-  supportsSpatialBuild, spatialStructureLevels, NANO_FORGE, DISTILLATION_TOWER, BRICKED_FURNACE, EBF_ITEM,
+  supportsSpatialBuild, spatialStructureLevels, CLEANROOM, NANO_FORGE, DISTILLATION_TOWER, BRICKED_FURNACE, EBF_ITEM,
 } = runtime;
 
 function previewVariants(id, parts) {
@@ -40,6 +40,8 @@ function previewVariants(id, parts) {
   if (id === DISTILLATION_TOWER) return Array.from({ length: 10 }, (_, i) => ({ height: i + 3 }));
   if (id === EBF_ITEM) return parts[1].options.map(({ id: coil }) => ({ coil }));
   const tiers = spatialStructureLevels(id);
+  // Room dimensions reuse the same material set. A larger room also includes ceiling filters.
+  if (id === CLEANROOM) return [tiers[0], tiers[tiers.length - 1]].map(structureTier => ({ structureTier }));
   const shapes = tiers.length ? tiers.map(structureTier => ({ structureTier })) : [{}];
   return hasSteamStructureTier(id)
     ? shapes.flatMap(shape => [1, 2].map(steamTier => ({ ...shape, steamTier })))
