@@ -1,5 +1,5 @@
 import { STEAM_RESOURCE, steamStored } from "./steam-buffer";
-import type { Stack } from "../../inventory/model";
+import { sameItem, type Stack } from "../../inventory/model";
 import type { Wire } from "../wires/model";
 import { LOOT_CARD_LIFETIME_MS, type LootNode } from "../containers/loot/loot-card";
 import { changeAutomaticMode } from "./automatic";
@@ -57,14 +57,36 @@ export function switchMachineRecipeMode(node: Extract<BoardNode, { type: "machin
 }
 
 export function machineCacheDrops(node: Pick<BoardNode, "position" | "board">, prizes: Stack[], nodeCount: number) {
-  const stacks: Stack[] = [];
+  const grouped: Stack[] = [];
+  const itemsById = new Map<string, Stack[]>();
   for (const stack of prizes) {
     if (!stack || stack.count <= 0) continue;
-    if (stack.resource.kind === "fluid") stacks.push(stack);
-    else if (stack.resource.kind === "item") {
-      if (stacks.length + Math.ceil(stack.count / 64) > (2000 - nodeCount) * 36) return;
-      for (let count = stack.count; count > 0; count -= 64) stacks.push({ ...stack, count: Math.min(count, 64) });
+    if (stack.resource.kind === "fluid") {
+      grouped.push(stack);
+      continue;
     }
+    if (stack.resource.kind !== "item") continue;
+    const variants = itemsById.get(stack.resource.id) ?? [];
+    const matching = variants.find(item => sameItem(item, stack));
+    if (matching) {
+      matching.count += stack.count;
+      continue;
+    }
+    const item = { ...stack };
+    variants.push(item);
+    itemsById.set(stack.resource.id, variants);
+    grouped.push(item);
+  }
+  const stacks: Stack[] = [];
+  const slotLimit = (2000 - nodeCount) * 36;
+  for (const stack of grouped) {
+    if (stack.resource.kind === "fluid") {
+      stacks.push(stack);
+      continue;
+    }
+    if (stacks.length + Math.ceil(stack.count / 64) > slotLimit) return;
+    for (let count = stack.count; count > 0; count -= 64)
+      stacks.push({ ...stack, count: Math.min(count, 64) });
   }
   const drops: LootNode[] = [];
   if (nodeCount + Math.ceil(stacks.length / 36) > 2000) return;
