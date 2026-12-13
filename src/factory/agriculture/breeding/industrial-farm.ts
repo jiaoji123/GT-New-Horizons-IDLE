@@ -1,3 +1,5 @@
+import { hatchDefinition } from "../../machines/construction/hatch-data";
+import type { SpatialBuild } from "../../machines/construction/spatial";
 import { validMachinePayments, type MachinePayments } from "../../machines/machine-payments";
 import { isDebugMode } from "../../board/debug-mode";
 import { VOLTAGES, TIER_NAMES } from "../../energy/model";
@@ -27,6 +29,7 @@ export type IndustrialFarm = FarmSettings & {
   outputs: Record<string, { count: number; carry: number }>;
   submitted?: Record<string, number>;
   paidParts?: MachinePayments;
+  structure?: SpatialBuild;
 };
 export type FarmAction =
   | { action: "configure"; settings: FarmSettings }
@@ -60,8 +63,28 @@ const fluids = {
 export function farmFluid(farm: IndustrialFarm, key: string) {
   return key === "water" ? fluids.water : key === "fertilizer" ? farm.units.fertilizerunit ? fluids.enriched : fluids.fertilizer : undefined;
 }
-export const farmFluidCapacity = (farm: IndustrialFarm) => 32000 * farm.tier;
-export const farmOutputCapacity = (farm: IndustrialFarm) => 64 * (farm.tier + 1) ** 2;
+const farmPorts = new WeakMap<SpatialBuild, { amps: number; energy: number; fluid: number; output: number }>();
+function installedFarmPorts(structure?: SpatialBuild) {
+  if (!structure) return;
+  const cached = farmPorts.get(structure);
+  if (cached) return cached;
+  const ports = { amps: 0, energy: 0, fluid: 0, output: 0 };
+  for (const item of Object.values(structure.cells)) {
+    const hatch = hatchDefinition(item);
+    if (!hatch) continue;
+    if (hatch.role === "energy") {
+      ports.amps += hatch.maxAmps ?? 2;
+      ports.energy += hatch.capacity;
+    }
+    if (hatch.role === "fluidInput") ports.fluid += hatch.capacity * Math.max(1, hatch.slots);
+    if (hatch.role === "itemOutput") ports.output += hatch.slots * 64;
+  }
+  farmPorts.set(structure, ports);
+  return ports;
+}
+
+export const farmFluidCapacity = (farm: IndustrialFarm) => installedFarmPorts(farm.structure)?.fluid ?? 32000 * farm.tier;
+export const farmOutputCapacity = (farm: IndustrialFarm) => installedFarmPorts(farm.structure)?.output ?? 64 * (farm.tier + 1) ** 2;
 export const farmItemPort = (key: string) => key === FARM_SEED_PORT ? "seed" : key === FARM_SUBSOIL_PORT ? "subsoil" : undefined;
 export function addFarmItem(farm: IndustrialFarm, key: "seed" | "subsoil", incoming: Stack) {
   if (!farm.built || farm.mode !== "input" || incoming.resource.kind !== "item") return;
@@ -82,7 +105,7 @@ export function farmInputCount(farm: IndustrialFarm, key: string) {
   return Object.entries(farm.inputs).reduce((sum, [id, count]) => sum + (fluidPotency[id]?.[0] === key ? count : 0), 0);
 }
 function validSettings(value: FarmSettings) {
-  if (!value || !whole(value.tier, 2, 13) || !whole(value.energyTier, 2, 13) || !value.units) return false;
+  if (!value || !whole(value.tier, 2, 13) || !whole(value.energyTier, 0, 13) || !value.units) return false;
   const u = value.units;
   return FARM_UNITS.every((key) => whole(u[key], 0, 12)) &&
     FARM_UNITS.reduce((sum, key) => sum + u[key], 0) <= value.tier - 1 &&
@@ -118,13 +141,15 @@ export const farmUnitLabels: Record<Unit, string> = {
 export function farmPower(farm: IndustrialFarm) {
   const tier = farm.energyTier;
   const u = farm.units;
-  const available = VOLTAGES[tier] * 2;
+  const ports = installedFarmPorts(farm.structure);
+  const amps = ports?.amps ?? 2;
+  const available = VOLTAGES[tier] * amps;
   const base = Math.floor(VOLTAGES[farm.tier] * 30 / 32);
   const draw = base + Math.floor(base * u.growthaccelerationunit * 1.25) +
     Math.floor(base * (u.environmentalenhancementunit + u.fertilizerunit + u.advancedharvestingunit) * 0.5);
   const overclocks = u.overclockedgrowthaccelerationunit && available >= draw
     ? Math.floor(Math.log(available / draw) / Math.log(4)) : 0;
-  return { tier, amps: 2, capacity: available * 200, stored: farm.stored, reserve: 0,
+  return { tier, amps, capacity: ports?.energy ?? available * 200, stored: farm.stored, reserve: 0,
     active: farm.built, draw: draw * 4 ** overclocks, overclocks, available };
 }
 

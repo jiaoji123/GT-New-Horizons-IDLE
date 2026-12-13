@@ -11,7 +11,7 @@ import { adaptSavedSteamRecipe, isCraftingStation } from "../machines/machine-re
 import { validMachineSettingPins } from "../machines/machine-setting-pins";
 import { validBreedingField } from "../agriculture/breeding/core";
 import { validCropManager } from "../agriculture/breeding/crop-manager";
-import { validIndustrialFarm } from "../agriculture/breeding/industrial-farm";
+import { INDUSTRIAL_FARM_ITEM, validIndustrialFarm } from "../agriculture/breeding/industrial-farm";
 import { validProductionMeter } from "../overview/production-meter";
 import { validFactoryLink } from "../links/model";
 import { validMachineTuning } from "../energy/machine-tuning";
@@ -27,7 +27,7 @@ import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-ra
 import { validRcTank, RC_TANK_INPUT, RC_TANK_OUTPUT, tankPortRecipe, rcTankWireRate } from "../machines/rc-tank/model";
 import { CASTING_BASIN_NAME, DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure, validQuantities } from "../machines/construction/construction";
-import { migrateBrickSpatialLayout, validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
+import { activateSpatialFarm, migrateBrickSpatialLayout, validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
 import { isMachineRecipeState } from "../machines/machine-recipes";
 import { portId, readPort, validWire, type Wire } from "../wires/model";
 import { isVeinState } from "../resource-cards/veins/vein-core";
@@ -160,7 +160,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
           const { spatialBuild: _retiredStructure, ...data } = node.data;
           node = { ...node, data };
         } else {
-          node = migrateBrickSpatialLayout(node);
+          node = activateSpatialFarm(migrateBrickSpatialLayout(node));
         }
       }
       if (node.type === "machine" && node.data?.automatic) {
@@ -384,7 +384,10 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
                 ? isPlantState(n.data.plant) && (n.data.breeding === undefined || validBreedingField(n.data.breeding)) &&
                   (n.data.cropManager === undefined || (n.data.breeding === undefined && validCropManager(n.data.cropManager))) &&
                   (n.data.industrialFarm === undefined || (n.data.breeding === undefined &&
-                    n.data.cropManager === undefined && validIndustrialFarm(n.data.industrialFarm)))
+                    n.data.cropManager === undefined && validIndustrialFarm(n.data.industrialFarm) &&
+                    (!n.data.industrialFarm.structure ||
+                      (validSpatialBuild(n.data.industrialFarm.structure, INDUSTRIAL_FARM_ITEM) &&
+                       validSpatialProgress(n.data.industrialFarm.structure, undefined, INDUSTRIAL_FARM_ITEM)))))
                 : n.type === "oil"
                   ? isOilState(n.data.oil)
                   : n.type === "water"

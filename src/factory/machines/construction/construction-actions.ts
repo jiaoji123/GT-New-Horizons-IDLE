@@ -24,8 +24,8 @@ export function buildMachine(node: MachineNode, inventory: Inventory, choices: R
     const result=applySpatialAction(node,[],inventory,{kind:"fill",choices},debug);
     if(typeof result==="string") return result;
     const built=result.nodes.find(entry=>entry.id===node.id);
-    if(!built || built.type!=="machine") return "未能提交结构";
-    return {node:built,inventory:result.inventory,complete:!built.data.pendingConstruction};
+    if(!built || (built.type!=="machine" && built.type!=="plant")) return "未能提交结构";
+    return {node:built,inventory:result.inventory,complete:built.type === "plant" || !built.data.pendingConstruction};
   }
   const info = node.data.nonRecipe;
   const firebox = info && railcraftFirebox(node.data.machineItemId);

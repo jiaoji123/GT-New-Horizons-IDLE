@@ -1,3 +1,5 @@
+import { createPlant } from "../../agriculture/plant-core";
+import { createIndustrialFarm, FARM_UNITS, INDUSTRIAL_FARM_ITEM } from "../../agriculture/breeding/industrial-farm";
 import { hatchKind, type HatchKind } from "./shared-hatches";
 import { hatchDefinition } from "./hatch-data";
 import type { BoardMembership, BoardNode } from "../../board/node-types";
@@ -42,7 +44,7 @@ export function spatialRecipeFits(data: MachineNode["data"], recipe: Recipe) {
   return !levels || recipe.outputs.filter(({ kind }) => kind === "fluid").length <= levels.length;
 }
 
-type SourceShape = { repeatLayer?: { index: number; maximum: number }; repeatDepth?: { index: number; width: number; maximum: number }; glassCellLimit?: { glass: number; cell: number }; capacitorGlass?: { glass: number; capacitor: number }; hatchTierFromPart?: { part: number; roles: number[]; min: number; firstTier: number; lastUncapped?: boolean }; uniformMaterialRoles?: number[]; uniformHatchFamilyRole?: number; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"|"length"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
+type SourceShape = { repeatLayer?: { index: number; maximum: number }; repeatDepth?: { index: number; width: number; maximum: number }; glassCellLimit?: { glass: number; cell: number }; capacitorGlass?: { glass: number; capacitor: number }; hatchTierFromPart?: { part: number; roles: number[]; min: number; firstTier: number; lastUncapped?: boolean }; uniformMaterialRoles?: number[]; uniformHatchFamilyRole?: number; tierMaterials?: Record<string, string>; layers:string[][]; zones:Record<string,number[]>; fixed:Record<string,number>; upright?: boolean; horizontal?: boolean; singleExoticEnergy?: boolean; minEnergyTier?: number; glassEnergy?: { role: number; limitEnergyTier?: boolean; laserSourceRole?: number }; exclusiveMarkers?: string[]; exclusiveRoles?: number[]; exclusiveRolePairs?: [number, number][]; shellByMarker?:Record<string,number>; constraints:[number[],number,number?][]; shareable:number[]; default:number[]; defaultMarkers?:Record<number,string|string[]>; defaultStructureTier?:number; structureLabels?: string[]; structureControl?:"height"|"layers"|"rings"|"length"; outputLayers?:number[]; requiredAlternatives?:[number[],number][]; machineCasingRole?:number; zoneConstraints?: (CountConstraint & { markers: string[] })[] };
 const sourceEntries = sourceShapes as unknown as Record<string, SourceShape | { alias: string }>;
 const sourceDefinitions: Readonly<Record<string, SourceShape>> = Object.fromEntries(
   Object.entries(sourceEntries).flatMap(([id, entry]) => {
@@ -345,6 +347,8 @@ function validSpatialLayout(id:string|undefined, layout:StructureCell[]) {
   if(!satisfiesCounts(countRoles(layout.map(cell=>cell.part)),spatialConstraints(id,layout))) return false;
   const sourceCell = layout.find(cell => cell.zone?.startsWith("source:"));
   const definition = sourceShape(sourceCell ? layoutMachine(sourceCell) : id ?? "");
+  if (definition?.exclusiveRolePairs?.some(([a, b]) =>
+    layout.some(cell => cell.part === a) && layout.some(cell => cell.part === b))) return false;
   if (definition?.requiredAlternatives?.length) {
     const counts = countRoles(layout.map(cell => cell.part));
     if (!definition.requiredAlternatives.some(([roles, min]) => satisfiesCounts(counts, [{ roles, range: [min] }]))) return false;
@@ -374,10 +378,10 @@ export function replaceableRoles(layout: StructureCell[], cell: StructureCell) {
 
 /** The checklist and the 3D editor use exactly the same role/site selection.
  * Collapse equivalent positions to avoid repeatedly checking a large nano structure. */
-export function spatialCasingRole(itemId: string | undefined, cell: StructureCell) {
+export function spatialCasingRole(_itemId: string | undefined, cell: StructureCell) {
   if (cell.zone === "nano-t4-port") return 15;
   if (cell.zone === "nano-port") return 1;
-  return cell.zone?.startsWith("source:") ? sourceDefinitions[itemId ?? ""]?.shellByMarker?.[cell.zone.slice(-1)] ?? 0 : 0;
+  return cell.zone?.startsWith("source:") ? sourceShape(layoutMachine(cell))?.shellByMarker?.[cell.zone.slice(-1)] ?? 0 : 0;
 }
 
 export function spatialQuantityControls(itemId: string | undefined, layout: StructureCell[],
@@ -401,18 +405,24 @@ export function spatialQuantityControls(itemId: string | undefined, layout: Stru
     return roles;
   };
   const casingRole = (entry: StructureCell) => spatialCasingRole(itemId, entry);
-  const adjustable = (role: number) => sourceDef ? role>0 && !Object.values(sourceDef.shellByMarker??{}).includes(role) && Object.values(sourceDef.zones).some(roles=>roles.includes(role)) &&
+  const wood = itemId === INDUSTRIAL_FARM_ITEM ? 13 : -1;
+  const adjustable = (role: number) => role === wood || (sourceDef ? role>0 && !Object.values(sourceDef.shellByMarker??{}).includes(role) && Object.values(sourceDef.zones).some(roles=>roles.includes(role)) &&
     constructionParts(itemId)?.[role]?.id!=="gregtech:gt.blockmachines@90" && !spatialConstraints(itemId,layout).some(c=>c.roles.length===1&&c.roles[0]===role&&c.range[0]===c.range[1]) : nano ? role >= 2 && role <= 6 && role !== 3 : tower ? role >= 1 && role !== 4 :
-    itemId === EBF_ITEM && role >= 2 && role <= 7 && role !== 6;
+    itemId === EBF_ITEM && role >= 2 && role <= 7 && role !== 6);
   const targetFor = (role: number, add: boolean) => {
     const fits = (entry: StructureCell) => {
       const shell = casingRole(entry);
+      if (role === wood) return add
+        ? entry.part !== wood && shell === wood && eligibleRoles(entry).includes(wood)
+        : entry.part === wood && eligibleRoles(entry).length > 0;
       return (add ? entry.part === shell : entry.part === role) && eligibleRoles(entry).includes(add ? role : shell);
     };
     if (preferred && fits(preferred)) return preferred;
     for (const entry of candidates.values()) if (fits(entry)) return entry;
   };
-  return { eligibleRoles, casingRole, adjustable, targetFor };
+  const removalRole = (entry: StructureCell) =>
+    entry.part === wood ? eligibleRoles(entry)[0] : casingRole(entry);
+  return { eligibleRoles, casingRole, adjustable, targetFor, removalRole };
 }
 
 export function spatialSnapshot(node: MachineNode): SpatialBuild {
@@ -688,10 +698,41 @@ export function spatialPosition({ x, y, z }: Pick<StructureCell, "x" | "y" | "z"
 const sameBoard = (a: StructureMachine, b: StructureMachine) => (a.board ?? "main") === (b.board ?? "main");
 const worldKey = (cell: Pick<StructureCell, "x" | "y" | "z">, state: SpatialBuild) => spatialPosition(cell, state).join(",");
 
+export function asSpatialMachine(node: BoardNode | undefined): StructureMachine | undefined {
+  if (node?.type === "machine") return node;
+  if (node?.type !== "plant" || !node.data.industrialFarm?.structure) return;
+  return { ...node, type: "machine", data: {
+    title: node.data.title, machineItemId: INDUSTRIAL_FARM_ITEM,
+    spatialBuild: node.data.industrialFarm.structure,
+  } };
+}
+
+export function activateSpatialFarm(node: StructureMachine): BoardNode {
+  if (node.data.machineItemId !== INDUSTRIAL_FARM_ITEM || node.data.pendingConstruction || !node.data.spatialBuild) return node;
+  const structure = node.data.spatialBuild;
+  if (!validSpatialBuild(structure, INDUSTRIAL_FARM_ITEM) ||
+      !validSpatialProgress(structure, undefined, INDUSTRIAL_FARM_ITEM)) return node;
+  const farm = createIndustrialFarm();
+  let energyTier = 0;
+  for (const item of Object.values(structure.cells)) {
+    const unit = FARM_UNITS.find(key => item.startsWith(`cropsnh:cropsnh.${key}@`));
+    if (unit) farm.units[unit]++;
+    const hatch = hatchDefinition(item);
+    if (hatch?.role === "energy") energyTier = Math.max(energyTier, Math.min(13, hatch.tier));
+  }
+  return { ...node, type: "plant", data: {
+    title: node.data.title, paidDevices: node.data.paidDevices, plant: createPlant(),
+    industrialFarm: { ...farm, structure, built: true, tier: structure.structureTier ?? 2, energyTier,
+      paidParts: node.data.paidParts },
+  } };
+}
+
 export function spatialNeighbors(node: StructureMachine, all: readonly BoardNode[]) {
   const group = node.data.spatialBuild?.group;
-  return group ? all.filter((peer): peer is StructureMachine => peer.type === "machine" && peer.id !== node.id &&
-    sameBoard(node, peer) && peer.data.spatialBuild?.group === group) : [];
+  return group ? all.flatMap((entry) => {
+    const peer = asSpatialMachine(entry);
+    return peer && peer.id !== node.id && sameBoard(node, peer) && peer.data.spatialBuild?.group === group ? [peer] : [];
+  }) : [];
 }
 
 // Machine definitions opt in passive roles. Standard hatch variants are checked separately.
@@ -710,8 +751,9 @@ const shareable = (id: string | undefined, state: SpatialBuild, cell: StructureC
 const blockKey = (node: StructureMachine, state: SpatialBuild, cell: StructureCell, item: string) =>
   JSON.stringify([node.board ?? "main", state.group, worldKey(cell, state), item]);
 
-export function groupedStructureBlocks(node: BoardNode) {
-  if (node.type !== "machine" || !node.data.spatialBuild?.group) return [];
+export function groupedStructureBlocks(entry: BoardNode) {
+  const node = asSpatialMachine(entry);
+  if (!node?.data.spatialBuild?.group) return [];
   const state = node.data.spatialBuild;
   return structureCells(node.data.machineItemId, state).flatMap((cell) => {
     const item = state.cells[cell.key];
@@ -790,8 +832,9 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
   return { shared, blocked, cavityConflict, hatchCandidates };
 }
 
-export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | undefined, all: readonly BoardNode[]) {
-  if (peer?.type !== "machine" || !node.data.pendingConstruction || !supportsSpatialBuild(node.data.machineItemId) ||
+export function attachSpatialMachine(node: StructureMachine, previousPeer: BoardNode | undefined, all: readonly BoardNode[]) {
+  const peer = asSpatialMachine(previousPeer);
+  if (!peer || !node.data.pendingConstruction || !supportsSpatialBuild(node.data.machineItemId) ||
     !supportsSpatialBuild(peer.data.machineItemId) || !sameBoard(node, peer) || peer.data.pendingConstruction ||
     peer.data.awaitingDevice || peer.data.sharedRecipes || (peer.data.aePatterns?.copies ?? 1) !== 1) return;
   const target = spatialSnapshot(peer);
@@ -823,7 +866,10 @@ export function attachSpatialMachine(node: StructureMachine, peer: BoardNode | u
     const state: SpatialBuild = { ...incomingState, pose };
     const next = setConstruction(node, state, false);
     const overlap = spatialOverlap(next, state, world);
-    if (!overlap.blocked.size && !overlap.cavityConflict) return { node: next, peer: attached };
+    if (!overlap.blocked.size && !overlap.cavityConflict) return { node: next, peer: previousPeer?.type === "plant" && previousPeer.data.industrialFarm
+      ? { ...previousPeer, data: { ...previousPeer.data, industrialFarm: {
+        ...previousPeer.data.industrialFarm, structure: attached.data.spatialBuild,
+      } } } : attached };
   }
 }
 
@@ -857,7 +903,7 @@ function finishSpatialFill(node: StructureMachine, state: SpatialBuild, bag: Inv
     return {nodes:[setConstruction(node,{...state,tierUpgradePaid:true},true)],inventory:{...bag,slots}};
   }
   if (!completed || node.data.machineItemId !== NANO_FORGE)
-    return { nodes: [setConstruction(node, state, completed)], inventory: bag };
+    return { nodes: [activateSpatialFarm(setConstruction(node, state, completed))], inventory: bag };
   if (debug) return { nodes: [setConstruction(node, { ...state, nanoCatalyst: true }, true)], inventory: bag };
   const id = nanoCatalyst(state);
   const slots = bag.slots.slice();

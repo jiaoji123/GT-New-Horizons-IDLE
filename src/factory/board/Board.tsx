@@ -100,7 +100,7 @@ import { SpatialConstructionPanel } from "../machines/construction/SpatialConstr
 import { preserveSharedHatchWires, retainSharedMachineBuffers } from "../machines/construction/hatch-runtime";
 import { createHatchTopologyCache, ownsMaterialInput } from "../machines/construction/hatch-topology";
 import { newRcTank, rcTankMaterial, rcTankWireRate } from "../machines/rc-tank/model";
-import { attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
+import { asSpatialMachine, attachSpatialMachine, OPEN_SPATIAL_CONSTRUCTION, supportsSpatialBuild } from "../machines/construction/spatial";
 import { getInventory, setInventory, useHasHeldItem } from "../../inventory/store";
 import { getInventoryPosition } from "../../inventory/position-store";
 import { useBoardCameraControls } from "../../original/board-camera-controls";
@@ -1779,7 +1779,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     setStructureId(added.id);
   }, [nodes]);
   const trashSettingsNode = trashSettingsId ? visibleNodes.find(node => node.id === trashSettingsId) : undefined;
-  const structureNode = structureId ? visibleNodes.find((node) => node.id === structureId) : undefined;
+  const structureNode = structureId ? asSpatialMachine(visibleNodes.find((node) => node.id === structureId)) : undefined;
   return (
     <>
     <main className="app ui-scale-shell" inert={canvasLocked}>
@@ -2329,11 +2329,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 return { nodes: deleting, edges: deletingEdges };
               }}
               onNodeClick={(event, node) => {
+                const machine = asSpatialMachine(node);
                 if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey ||
-                    node.type !== "machine" || node.data.pendingConstruction ||
+                    !machine || machine.data.pendingConstruction ||
                     (event.target as Element).closest("button,input,select,textarea,[data-port],.react-flow__handle")) return;
                 const held = getInventory().held?.resource;
-                if (held?.kind !== "item" || !supportsSpatialBuild(node.data.machineItemId) || !supportsSpatialBuild(held.id)) return;
+                if (held?.kind !== "item" || !supportsSpatialBuild(machine.data.machineItemId) || !supportsSpatialBuild(held.id)) return;
                 const itemId = held.id;
                 placeMachine({ id: itemId, itemId, label: machineProfile(itemId)?.label ?? node.data.title },
                   { x: event.clientX, y: event.clientY }, false, undefined, node.id);

@@ -56,7 +56,7 @@ export function switchMachineRecipeMode(node: Extract<BoardNode, { type: "machin
   return { node: { ...node, data }, edges: remainingEdges, drops };
 }
 
-export function machineCacheDrops(node: Extract<BoardNode, { type: "machine" }>, prizes: Stack[], nodeCount: number) {
+export function machineCacheDrops(node: Pick<BoardNode, "position" | "board">, prizes: Stack[], nodeCount: number) {
   const stacks: Stack[] = [];
   for (const stack of prizes) {
     if (!stack || stack.count <= 0) continue;

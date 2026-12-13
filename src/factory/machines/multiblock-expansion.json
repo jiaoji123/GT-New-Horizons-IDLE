@@ -3312,281 +3312,281 @@
     "industrialSeedbed": [
       {
         "id": "cropsnh:cropsnh.seedbed@2",
-        "label": "Seed Bed (MV)"
+        "label": "苗床（MV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@3",
-        "label": "Seed Bed (HV)"
+        "label": "苗床（HV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@4",
-        "label": "Seed Bed (EV)"
+        "label": "苗床（EV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@5",
-        "label": "Seed Bed (IV)"
+        "label": "苗床（IV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@6",
-        "label": "Seed Bed (LuV)"
+        "label": "苗床（LuV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@7",
-        "label": "Seed Bed (ZPM)"
+        "label": "苗床（ZPM）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@8",
-        "label": "Seed Bed (UV)"
+        "label": "苗床（UV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@9",
-        "label": "Seed Bed (UHV)"
+        "label": "苗床（UHV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@10",
-        "label": "Seed Bed (UEV)"
+        "label": "苗床（UEV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@11",
-        "label": "Seed Bed (UIV)"
+        "label": "苗床（UIV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@12",
-        "label": "Seed Bed (UMV)"
+        "label": "苗床（UMV）"
       },
       {
         "id": "cropsnh:cropsnh.seedbed@13",
-        "label": "Seed Bed (UXV)"
+        "label": "苗床（UXV）"
       }
     ],
     "industrialFarmUpgrade0": [
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@2",
-        "label": "Environmental Enhancement Unit (MV)"
+        "label": "环境优化单元（MV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@3",
-        "label": "Environmental Enhancement Unit (HV)"
+        "label": "环境优化单元（HV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@4",
-        "label": "Environmental Enhancement Unit (EV)"
+        "label": "环境优化单元（EV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@5",
-        "label": "Environmental Enhancement Unit (IV)"
+        "label": "环境优化单元（IV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@6",
-        "label": "Environmental Enhancement Unit (LuV)"
+        "label": "环境优化单元（LuV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@7",
-        "label": "Environmental Enhancement Unit (ZPM)"
+        "label": "环境优化单元（ZPM）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@8",
-        "label": "Environmental Enhancement Unit (UV)"
+        "label": "环境优化单元（UV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@9",
-        "label": "Environmental Enhancement Unit (UHV)"
+        "label": "环境优化单元（UHV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@10",
-        "label": "Environmental Enhancement Unit (UEV)"
+        "label": "环境优化单元（UEV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@11",
-        "label": "Environmental Enhancement Unit (UIV)"
+        "label": "环境优化单元（UIV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@12",
-        "label": "Environmental Enhancement Unit (UMV)"
+        "label": "环境优化单元（UMV）"
       },
       {
         "id": "cropsnh:cropsnh.environmentalenhancementunit@13",
-        "label": "Environmental Enhancement Unit (UXV)"
+        "label": "环境优化单元（UXV）"
       }
     ],
     "industrialFarmUpgrade1": [
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@2",
-        "label": "Growth Acceleration Unit (MV)"
+        "label": "生长加速模块（MV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@3",
-        "label": "Growth Acceleration Unit (HV)"
+        "label": "生长加速模块（HV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@4",
-        "label": "Growth Acceleration Unit (EV)"
+        "label": "生长加速模块（EV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@5",
-        "label": "Growth Acceleration Unit (IV)"
+        "label": "生长加速模块（IV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@6",
-        "label": "Growth Acceleration Unit (LuV)"
+        "label": "生长加速模块（LuV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@7",
-        "label": "Growth Acceleration Unit (ZPM)"
+        "label": "生长加速模块（ZPM）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@8",
-        "label": "Growth Acceleration Unit (UV)"
+        "label": "生长加速模块（UV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@9",
-        "label": "Growth Acceleration Unit (UHV)"
+        "label": "生长加速模块（UHV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@10",
-        "label": "Growth Acceleration Unit (UEV)"
+        "label": "生长加速模块（UEV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@11",
-        "label": "Growth Acceleration Unit (UIV)"
+        "label": "生长加速模块（UIV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@12",
-        "label": "Growth Acceleration Unit (UMV)"
+        "label": "生长加速模块（UMV）"
       },
       {
         "id": "cropsnh:cropsnh.growthaccelerationunit@13",
-        "label": "Growth Acceleration Unit (UXV)"
+        "label": "生长加速模块（UXV）"
       }
     ],
     "industrialFarmUpgrade2": [
       {
         "id": "cropsnh:cropsnh.fertilizerunit@2",
-        "label": "Fertilization Unit (MV)"
+        "label": "施肥模块（MV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@3",
-        "label": "Fertilization Unit (HV)"
+        "label": "施肥模块（HV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@4",
-        "label": "Fertilization Unit (EV)"
+        "label": "施肥模块（EV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@5",
-        "label": "Fertilization Unit (IV)"
+        "label": "施肥模块（IV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@6",
-        "label": "Fertilization Unit (LuV)"
+        "label": "施肥模块（LuV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@7",
-        "label": "Fertilization Unit (ZPM)"
+        "label": "施肥模块（ZPM）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@8",
-        "label": "Fertilization Unit (UV)"
+        "label": "施肥模块（UV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@9",
-        "label": "Fertilization Unit (UHV)"
+        "label": "施肥模块（UHV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@10",
-        "label": "Fertilization Unit (UEV)"
+        "label": "施肥模块（UEV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@11",
-        "label": "Fertilization Unit (UIV)"
+        "label": "施肥模块（UIV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@12",
-        "label": "Fertilization Unit (UMV)"
+        "label": "施肥模块（UMV）"
       },
       {
         "id": "cropsnh:cropsnh.fertilizerunit@13",
-        "label": "Fertilization Unit (UXV)"
+        "label": "施肥模块（UXV）"
       }
     ],
     "industrialFarmUpgrade3": [
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@2",
-        "label": "Advanced Harvesting Unit (MV)"
+        "label": "进阶收获模块（MV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@3",
-        "label": "Advanced Harvesting Unit (HV)"
+        "label": "进阶收获模块（HV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@4",
-        "label": "Advanced Harvesting Unit (EV)"
+        "label": "进阶收获模块（EV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@5",
-        "label": "Advanced Harvesting Unit (IV)"
+        "label": "进阶收获模块（IV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@6",
-        "label": "Advanced Harvesting Unit (LuV)"
+        "label": "进阶收获模块（LuV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@7",
-        "label": "Advanced Harvesting Unit (ZPM)"
+        "label": "进阶收获模块（ZPM）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@8",
-        "label": "Advanced Harvesting Unit (UV)"
+        "label": "进阶收获模块（UV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@9",
-        "label": "Advanced Harvesting Unit (UHV)"
+        "label": "进阶收获模块（UHV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@10",
-        "label": "Advanced Harvesting Unit (UEV)"
+        "label": "进阶收获模块（UEV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@11",
-        "label": "Advanced Harvesting Unit (UIV)"
+        "label": "进阶收获模块（UIV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@12",
-        "label": "Advanced Harvesting Unit (UMV)"
+        "label": "进阶收获模块（UMV）"
       },
       {
         "id": "cropsnh:cropsnh.advancedharvestingunit@13",
-        "label": "Advanced Harvesting Unit (UXV)"
+        "label": "进阶收获模块（UXV）"
       }
     ],
     "industrialFarmUpgrade4": [
       {
         "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7",
-        "label": "Overclocked Growth Acceleration Unit (ZPM)"
+        "label": "超频生长加速模块（ZPM）"
       },
       {
         "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@8",
-        "label": "Overclocked Growth Acceleration Unit (UV)"
+        "label": "超频生长加速模块（UV）"
       },
       {
         "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@9",
-        "label": "Overclocked Growth Acceleration Unit (UHV)"
+        "label": "超频生长加速模块（UHV）"
       },
       {
         "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@10",
-        "label": "Overclocked Growth Acceleration Unit (UEV)"
+        "label": "超频生长加速模块（UEV）"
       },
       {
         "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@11",
-        "label": "Overclocked Growth Acceleration Unit (UIV)"
+        "label": "超频生长加速模块（UIV）"
       },
       {
         "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@12",
-        "label": "Overclocked Growth Acceleration Unit (UMV)"
+        "label": "超频生长加速模块（UMV）"
       },
       {
         "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@13",
-        "label": "Overclocked Growth Acceleration Unit (UXV)"
+        "label": "超频生长加速模块（UXV）"
       }
     ],
     "lhcNeonite": [
@@ -18002,8 +18002,8 @@
           "variants": "outputBus"
         },
         {
-          "id": "gregtech:gt.blockmachines@41",
-          "label": "能源仓",
+          "id": "gregtech:gt.blockmachines@42",
+          "label": "MV 能源仓",
           "count": 1,
           "variants": "energyWithMultiAmp"
         },
@@ -18014,37 +18014,37 @@
         },
         {
           "id": "cropsnh:cropsnh.seedbed@2",
-          "label": "MV 苗床",
+          "label": "苗床（MV）",
           "count": 3,
           "variants": "industrialSeedbed"
         },
         {
           "id": "cropsnh:cropsnh.environmentalenhancementunit@2",
-          "label": "Environmental Enhancement Unit (MV)",
+          "label": "环境优化单元（MV）",
           "count": 0,
           "variants": "industrialFarmUpgrade0"
         },
         {
           "id": "cropsnh:cropsnh.growthaccelerationunit@2",
-          "label": "Growth Acceleration Unit (MV)",
+          "label": "生长加速模块（MV）",
           "count": 0,
           "variants": "industrialFarmUpgrade1"
         },
         {
           "id": "cropsnh:cropsnh.fertilizerunit@2",
-          "label": "Fertilization Unit (MV)",
+          "label": "施肥模块（MV）",
           "count": 0,
           "variants": "industrialFarmUpgrade2"
         },
         {
           "id": "cropsnh:cropsnh.advancedharvestingunit@2",
-          "label": "Advanced Harvesting Unit (MV)",
+          "label": "进阶收获模块（MV）",
           "count": 0,
           "variants": "industrialFarmUpgrade3"
         },
         {
           "id": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7",
-          "label": "Overclocked Growth Acceleration Unit (ZPM)",
+          "label": "超频生长加速模块（ZPM）",
           "count": 0,
           "variants": "industrialFarmUpgrade4"
         },

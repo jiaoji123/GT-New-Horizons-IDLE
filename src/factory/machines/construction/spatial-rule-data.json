@@ -87120,6 +87120,34 @@
         ],
         1,
         1
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -87133,6 +87161,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -87163,6 +87196,15 @@
       "10 段 · UIV",
       "11 段 · UMV",
       "12 段 · UXV"
+    ],
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
     ]
   },
   "gregtech:gt.blockmachines@28055#3": {
@@ -87266,6 +87308,34 @@
         ],
         2,
         2
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -87279,6 +87349,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -87293,7 +87368,16 @@
       "cropsnh:cropsnh.advancedharvestingunit@2": "cropsnh:cropsnh.advancedharvestingunit@3"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#4": {
     "layers": [
@@ -87401,6 +87485,34 @@
         ],
         3,
         3
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -87414,6 +87526,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -87428,7 +87545,16 @@
       "cropsnh:cropsnh.advancedharvestingunit@2": "cropsnh:cropsnh.advancedharvestingunit@4"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#5": {
     "layers": [
@@ -87541,6 +87667,34 @@
         ],
         4,
         4
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -87554,6 +87708,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -87568,7 +87727,16 @@
       "cropsnh:cropsnh.advancedharvestingunit@2": "cropsnh:cropsnh.advancedharvestingunit@5"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#6": {
     "layers": [
@@ -87686,6 +87854,34 @@
         ],
         5,
         5
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -87699,6 +87895,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -87713,7 +87914,16 @@
       "cropsnh:cropsnh.advancedharvestingunit@2": "cropsnh:cropsnh.advancedharvestingunit@6"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#7": {
     "layers": [
@@ -87837,6 +88047,34 @@
         ],
         6,
         6
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -87850,6 +88088,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -87865,7 +88108,16 @@
       "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#8": {
     "layers": [
@@ -87994,6 +88246,34 @@
         ],
         7,
         7
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -88007,6 +88287,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -88022,7 +88307,16 @@
       "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@8"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#9": {
     "layers": [
@@ -88156,6 +88450,34 @@
         ],
         8,
         8
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -88169,6 +88491,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -88184,7 +88511,16 @@
       "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@9"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#10": {
     "layers": [
@@ -88323,6 +88659,34 @@
         ],
         9,
         9
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -88336,6 +88700,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -88351,7 +88720,16 @@
       "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@10"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#11": {
     "layers": [
@@ -88495,6 +88873,34 @@
         ],
         10,
         10
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -88508,6 +88914,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -88523,7 +88934,16 @@
       "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@11"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#12": {
     "layers": [
@@ -88672,6 +89092,34 @@
         ],
         11,
         11
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -88685,6 +89133,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -88700,7 +89153,16 @@
       "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@12"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@28055#13": {
     "layers": [
@@ -88854,6 +89316,34 @@
         ],
         12,
         12
+      ],
+      [
+        [
+          8
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          10
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          11
+        ],
+        0,
+        2
+      ],
+      [
+        [
+          12
+        ],
+        0,
+        1
       ]
     ],
     "shareable": [
@@ -88867,6 +89357,11 @@
       13
     ],
     "exclusiveRoles": [
+      2,
+      3,
+      4,
+      5,
+      6,
       8,
       9,
       10,
@@ -88882,7 +89377,16 @@
       "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7": "cropsnh:cropsnh.overclockedgrowthaccelerationunit@13"
     },
     "upright": true,
-    "horizontal": true
+    "horizontal": true,
+    "shellByMarker": {
+      "U": 13
+    },
+    "exclusiveRolePairs": [
+      [
+        9,
+        12
+      ]
+    ]
   },
   "gregtech:gt.blockmachines@3013": {
     "layers": [

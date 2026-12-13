@@ -105,7 +105,8 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
   const changeQuantity = (cell:StructureCell,role:number) => {
     const item = rows?.find(row=>row.role===role)?.part ?? parts?.[role];
     if (!item) return;
-    applySpatial({kind:"change-site",key:cell.key,part:role,itemId:item.id});
+    const requiredItem = spatialTierChoices(data.machineItemId, plan?.state)[parts?.[role]?.id ?? ""];
+    applySpatial({ kind: "change-site", key: cell.key, part: role, itemId: requiredItem ?? item.id });
   };
   const picture = useMachinePicture(data.machineItemId);
   const picturePath = data.machineItemId === WATER_TANK_WALL_ITEM ? WATER_TANK_ART : picture?.iconPath;
@@ -223,7 +224,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
                   onSelect={(id) => setChoices((previous) => ({ ...previous, [key]:id }))}
                   quantityControl={adjustable && plan ? <span className="construction-quantity">
                     <button type="button" aria-label={`减少${part.label}`} disabled={!remove || busy || conflict}
-                      onClick={()=>remove && changeQuantity(remove,plan.controls.casingRole(remove))}>−</button>
+                      onClick={()=>remove && changeQuantity(remove,plan.controls.removalRole(remove))}>−</button>
                     <button type="button" aria-label={`增加${part.label}`} disabled={!add || busy || conflict}
                       onClick={()=>add && changeQuantity(add,role)}>＋</button>
                   </span> : adjustable ? <span className="construction-quantity">

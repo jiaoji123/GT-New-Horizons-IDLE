@@ -80,7 +80,8 @@ function machineRefunds(data: MachineNode["data"]): Stack[] {
 export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inventory,
   world: readonly BoardNode[], wires: readonly Wire[]) {
   const multiblocks = new Map(nodes.flatMap(node =>
-    node.type === "machine" && (node.data.spatialBuild || node.data.rcTank || requiresConstruction(node.data.machineItemId))
+    (node.type === "machine" && (node.data.spatialBuild || node.data.rcTank || requiresConstruction(node.data.machineItemId))) ||
+    (node.type === "plant" && !!node.data.industrialFarm?.structure)
       ? [[node.id, { node, prizes: [] as Stack[] }] as const]
       : []));
   let slots = inventory.slots;
@@ -123,7 +124,7 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
     }
     if (node.type === "plant") {
       const farm = node.data.industrialFarm;
-      items.push(...recorded(farm?.paidParts ?? farm?.submitted));
+      items.push(...recorded(farm?.paidParts ?? farm?.submitted).filter(({ resource }) => !sharedPartIds.has(resource.id)));
       for (const item of [farm?.seed, farm?.subsoil, ...(farm?.modules ?? [])]) if (item) items.push(item);
       for (const [id, output] of Object.entries(farm?.outputs ?? node.data.cropManager?.outputs ?? {})) {
         const resource = cropProduct(id);

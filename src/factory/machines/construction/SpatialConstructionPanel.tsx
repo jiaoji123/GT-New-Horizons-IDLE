@@ -1,3 +1,4 @@
+import { INDUSTRIAL_FARM_ITEM } from "../../agriculture/breeding/industrial-farm";
 import { CleanroomDimensions } from "./CleanroomDimensions";
 import { hatchDefinition } from "./hatch-data";
 import { sharedHatchLabels } from "./shared-hatches";
@@ -217,9 +218,9 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   const part = cell && parts[cell.part];
   const current = cell && visible.cells[cell.key];
   const choice = cell && part && plannedItem(part, cell.part);
-  const { eligibleRoles, casingRole, adjustable: isAdjustable, targetFor } =
+  const { eligibleRoles, removalRole, adjustable: isAdjustable, targetFor } =
     spatialQuantityControls(itemId, layout, overlap.shared, cell);
-  const alternatives = cell ? eligibleRoles(cell) : [];
+  const alternatives = cell && (pending || itemId !== INDUSTRIAL_FARM_ITEM) ? eligibleRoles(cell) : [];
   const changeRole = (entry: StructureCell, role: number) =>
     apply({ kind: "change-site", key: entry.key, part: role, itemId: plannedItem(parts[role], role) });
 
@@ -396,7 +397,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
               const label = item.options?.find((option) => option.id === id)?.label ?? item.label;
               const installed = placedByRole.get(role) ?? node.data.installedStructure?.[item.id] ?? item.id;
               const sharedCoil = !!coilOptions && !pending && role === 1 && sharedInstalledPart(node, role, all);
-              const adjustable = isAdjustable(role);
+              const adjustable = (pending || itemId !== INDUSTRIAL_FARM_ITEM) && isAdjustable(role);
               if (!matching.length && !adjustable) return null;
               const add = adjustable && targetFor(role, true);
               const remove = adjustable && targetFor(role, false);
@@ -410,7 +411,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                   }} />
                 <span className="spatial-quantity">
                   {adjustable && <>
-                    <button type="button" aria-label={`减少${item.label}`} disabled={!remove || busy} onClick={() => remove && changeRole(remove, casingRole(remove))}>−</button>
+                    <button type="button" aria-label={`减少${item.label}`} disabled={!remove || busy} onClick={() => remove && changeRole(remove, removalRole(remove))}>−</button>
                     <button type="button" aria-label={`增加${item.label}`} disabled={!add || busy} onClick={() => add && changeRole(add, role)}>＋</button>
                   </>}
                 </span>
