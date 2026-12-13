@@ -11158,7 +11158,7 @@
       "baseline": "采用新版锅炉 3×5×3 矩阵。底层火箱允许输入和维护、消声仓，上层外壳允许输出仓。最低外壳 24、火箱 3。原版工具提示与实际矩阵的管道数不同，以矩阵 3 个为准。",
       "parts": [
         {
-          "id": "gregtech:gt.blockcasings1@10",
+          "id": "gregtech:gt.blockcasings@10",
           "label": "青铜锅炉外壳",
           "count": 32
         },

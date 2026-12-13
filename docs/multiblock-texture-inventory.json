@@ -1,14 +1,38 @@
 {
+  "appliedenergistics2:tile.blockquartzlamp": {
+    "status": "runtime-block-faces"
+  },
   "avaritia:resource_block": {
     "status": "runtime-block-faces"
   },
   "avaritia:resource_block@1": {
     "status": "runtime-block-faces"
   },
+  "bartworks:bw.werkstoffblockscasing.01@31850": {
+    "status": "runtime-block-faces"
+  },
+  "bartworks:bw.werkstoffblockscasing.01@32083": {
+    "status": "runtime-block-faces"
+  },
   "bartworks:bw.werkstoffblockscasing.01@32090": {
     "status": "runtime-block-faces"
   },
+  "bartworks:bw.werkstoffblockscasing.01@32091": {
+    "status": "runtime-block-faces"
+  },
+  "bartworks:bw.werkstoffblockscasingadvanced.01@31850": {
+    "status": "runtime-block-faces"
+  },
+  "bartworks:bw.werkstoffblockscasingadvanced.01@32083": {
+    "status": "runtime-block-faces"
+  },
+  "bartworks:bw.werkstoffblockscasingadvanced.01@32091": {
+    "status": "runtime-block-faces"
+  },
   "bartworks:bw.werkstoffblockscasingadvanced.01@32100": {
+    "status": "runtime-block-faces"
+  },
+  "bartworks:bw.werkstoffblockscasingadvanced.01@88": {
     "status": "runtime-block-faces"
   },
   "bartworks:bw_extraglass@1": {
@@ -26,6 +50,9 @@
       "assets/bartworks/textures/blocks/InfinityReinforcedBoronSilicateGlassBlockTransparent.png",
       "assets/bartworks/textures/blocks/InfinityReinforcedBoronSilicateGlassBlockTransparent.png"
     ]
+  },
+  "bartworks:bw_extraglass@3": {
+    "status": "runtime-block-faces"
   },
   "bartworks:bw_machinery_casings": {
     "status": "runtime-block-faces"
@@ -121,10 +148,334 @@
       "assets/bartworks/textures/blocks/HexaniteReinforcedBoronSilicateGlassBlock.png"
     ]
   },
+  "bartworks:bwrotorblock": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@1": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@10": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@11": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@12": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@13": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@14": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@15": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@2": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@3": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@4": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@5": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@6": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@7": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@8": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:hempcrete@9": {
+    "status": "runtime-block-faces"
+  },
   "chisel:neonite": {
     "status": "runtime-block-faces"
   },
+  "chisel:neonite@1": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@10": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@11": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@12": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@13": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@14": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@15": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@2": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@3": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@4": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@5": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@6": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@7": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@8": {
+    "status": "runtime-block-faces"
+  },
+  "chisel:neonite@9": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@10": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@11": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@12": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@13": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@2": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@3": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@4": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@5": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@6": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@7": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@8": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.advancedharvestingunit@9": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.casings1": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@10": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@11": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@12": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@13": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@2": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@3": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@4": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@5": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@6": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@7": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@8": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.environmentalenhancementunit@9": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@10": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@11": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@12": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@13": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@2": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@3": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@4": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@5": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@6": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@7": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@8": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.fertilizerunit@9": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@10": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@11": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@12": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@13": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@2": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@3": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@4": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@5": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@6": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@7": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@8": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.growthaccelerationunit@9": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.overclockedgrowthaccelerationunit@10": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.overclockedgrowthaccelerationunit@11": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.overclockedgrowthaccelerationunit@12": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.overclockedgrowthaccelerationunit@13": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.overclockedgrowthaccelerationunit@7": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.overclockedgrowthaccelerationunit@8": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.overclockedgrowthaccelerationunit@9": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@10": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@11": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@12": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@13": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@2": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@3": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@4": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@5": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@6": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@7": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@8": {
+    "status": "runtime-block-faces"
+  },
+  "cropsnh:cropsnh.seedbed@9": {
+    "status": "runtime-block-faces"
+  },
   "extrautilities:spike_base_diamond": {
+    "status": "runtime-block-faces"
+  },
+  "forestry:alveary": {
+    "status": "runtime-block-faces"
+  },
+  "forestry:alveary@3": {
+    "status": "runtime-block-faces"
+  },
+  "forestry:alveary@4": {
+    "status": "runtime-block-faces"
+  },
+  "forestry:alveary@5": {
+    "status": "runtime-block-faces"
+  },
+  "forestry:alveary@6": {
+    "status": "runtime-block-faces"
+  },
+  "forestry:apiculture": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:antimatterannihilationmatrix": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:antimattercontainmentcasing": {
     "status": "runtime-block-faces"
   },
   "goodgenerator:compactfusioncoil": {
@@ -246,6 +597,27 @@
       "assets/goodgenerator/textures/blocks/compAsslineCasing/9.png"
     ]
   },
+  "goodgenerator:essentiacell": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:essentiacell@1": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:essentiacell@2": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:essentiacell@3": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:essentiafiltercasing": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:essentiaoutputhatch": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:essentiaoutputhatch_me": {
+    "status": "runtime-block-faces"
+  },
   "goodgenerator:fieldrestrictingglass": {
     "status": "jar-faces",
     "paths": [
@@ -288,6 +660,15 @@
       "assets/goodgenerator/textures/blocks/FRF_Coils/4.png",
       "assets/goodgenerator/textures/blocks/FRF_Coils/4.png"
     ]
+  },
+  "goodgenerator:gravitystabilizationcasing": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:magiccasing": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:magneticfluxcasing": {
+    "status": "runtime-block-faces"
   },
   "goodgenerator:mar_casing": {
     "status": "runtime-block-faces"
@@ -332,6 +713,9 @@
       "assets/goodgenerator/textures/blocks/pressureResistantWalls.png"
     ]
   },
+  "goodgenerator:protomatteractivationcoil": {
+    "status": "runtime-block-faces"
+  },
   "goodgenerator:radiationprotectionsteelframe": {
     "status": "jar-faces",
     "paths": [
@@ -350,6 +734,39 @@
       "assets/goodgenerator/textures/blocks/supercriticalFluidTurbineCasing.png",
       "assets/goodgenerator/textures/blocks/supercriticalFluidTurbineCasing.png"
     ]
+  },
+  "goodgenerator:yottafluidtankcasing": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@1": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@2": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@3": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@4": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@5": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@6": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@7": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@8": {
+    "status": "runtime-block-faces"
+  },
+  "goodgenerator:yottafluidtankcells@9": {
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings": {
     "status": "jar-faces",
@@ -641,6 +1058,15 @@
       "assets/gregtech/textures/blocks/iconsets/NANOCHIP_MESH_INTERFACE_CASING.png"
     ]
   },
+  "gregtech:gt.blockcasings12@10": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings12@11": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings12@12": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockcasings12@13": {
     "status": "jar-faces",
     "paths": [
@@ -657,6 +1083,9 @@
       "assets/gregtech/textures/blocks/iconsets/FORMING_CORE.png"
     ]
   },
+  "gregtech:gt.blockcasings12@15": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockcasings12@2": {
     "status": "jar-faces",
     "paths": [
@@ -664,6 +1093,21 @@
       "assets/gregtech/textures/blocks/iconsets/NANOCHIP_REINFORCEMENT_CASING.png",
       "assets/gregtech/textures/blocks/iconsets/NANOCHIP_REINFORCEMENT_CASING.png"
     ]
+  },
+  "gregtech:gt.blockcasings12@3": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings12@4": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings12@5": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings12@6": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings12@7": {
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings12@9": {
     "status": "jar-faces",
@@ -688,6 +1132,21 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GRAPHITE_MODERATOR.png",
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_GRAPHITE_MODERATOR.png"
     ]
+  },
+  "gregtech:gt.blockcasings13@10": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings13@11": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings13@12": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings13@13": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings13@14": {
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings13@15": {
     "status": "runtime-block-faces"
@@ -908,6 +1367,9 @@
   "gregtech:gt.blockcasings3@14": {
     "status": "runtime-block-faces"
   },
+  "gregtech:gt.blockcasings3@15": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockcasings3@4": {
     "status": "jar-faces",
     "paths": [
@@ -932,6 +1394,9 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_CLEAN_STAINLESSSTEEL.png"
     ]
   },
+  "gregtech:gt.blockcasings4@10": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockcasings4@11": {
     "status": "jar-faces",
     "paths": [
@@ -939,6 +1404,15 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_TURBINE_TITANIUM.png",
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_TURBINE_TITANIUM.png"
     ]
+  },
+  "gregtech:gt.blockcasings4@12": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings4@13": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings4@14": {
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings4@15": {
     "status": "jar-faces",
@@ -955,6 +1429,9 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png",
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_STABLE_TITANIUM.png"
     ]
+  },
+  "gregtech:gt.blockcasings4@3": {
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings4@6": {
     "status": "jar-faces",
@@ -979,6 +1456,9 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION_2.png",
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_FUSION_2.png"
     ]
+  },
+  "gregtech:gt.blockcasings4@9": {
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings5": {
     "status": "existing-face",
@@ -1036,6 +1516,9 @@
     "status": "existing-face",
     "art": "coil-9"
   },
+  "gregtech:gt.blockcasings6@10": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockcasings8": {
     "status": "jar-faces",
     "paths": [
@@ -1092,6 +1575,15 @@
       "assets/gregtech/textures/blocks/iconsets/INFINITY_COOLED_CASING.png"
     ]
   },
+  "gregtech:gt.blockcasings8@2": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings8@3": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings8@4": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockcasings8@5": {
     "status": "jar-faces",
     "paths": [
@@ -1100,6 +1592,9 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_ADVANCEDRADIATIONPROOF.png"
     ]
   },
+  "gregtech:gt.blockcasings8@6": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockcasings8@7": {
     "status": "jar-faces",
     "paths": [
@@ -1107,6 +1602,9 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_IRIDIUM.png",
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_IRIDIUM.png"
     ]
+  },
+  "gregtech:gt.blockcasings8@8": {
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings9": {
     "status": "jar-faces",
@@ -1168,6 +1666,9 @@
     ]
   },
   "gregtech:gt.blockcasings9@2": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockcasings9@3": {
     "status": "runtime-block-faces"
   },
   "gregtech:gt.blockcasings9@4": {
@@ -1377,6 +1878,57 @@
       "assets/gregtech/textures/blocks/iconsets/MACHINE_CASING_PIPE_TUNGSTENSTEEL.png"
     ]
   },
+  "gregtech:gt.blockconcretes": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@1": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@10": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@11": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@12": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@13": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@14": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@15": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@2": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@3": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@4": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@5": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@6": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@7": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@8": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockconcretes@9": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockframes@103": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockframes@129": {
     "status": "runtime-block-faces"
   },
@@ -1403,6 +1955,9 @@
     "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@316": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockframes@317": {
     "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@319": {
@@ -1441,7 +1996,13 @@
   "gregtech:gt.blockframes@367": {
     "status": "runtime-block-faces"
   },
+  "gregtech:gt.blockframes@370": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockframes@372": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockframes@374": {
     "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@389": {
@@ -1480,7 +2041,16 @@
   "gregtech:gt.blockframes@588": {
     "status": "runtime-block-faces"
   },
+  "gregtech:gt.blockframes@599": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.blockframes@649": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockframes@765": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockframes@809": {
     "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@81": {
@@ -1490,6 +2060,9 @@
     "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@86": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blockframes@868": {
     "status": "runtime-block-faces"
   },
   "gregtech:gt.blockframes@976": {
@@ -1519,6 +2092,9 @@
       "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_COATED_UV_RESISTANT_GLASS.png",
       "assets/gregtech/textures/blocks/iconsets/NEUTRONIUM_COATED_UV_RESISTANT_GLASS.png"
     ]
+  },
+  "gregtech:gt.blockglass1@10": {
+    "status": "runtime-block-faces"
   },
   "gregtech:gt.blockglass1@2": {
     "status": "runtime-block-faces"
@@ -1610,7 +2186,13 @@
   "gregtech:gt.blockmachines@10504": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@10505": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@10506": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@10507": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@10508": {
@@ -1646,6 +2228,15 @@
   "gregtech:gt.blockmachines@11303": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@1154": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@1157": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@1158": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@1160": {
     "status": "runtime-machine-faces"
   },
@@ -1653,6 +2244,18 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@1170": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@1172": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@1177": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@1178": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@1179": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@1193": {
@@ -1665,6 +2268,15 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12020": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12021": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12022": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12097": {
@@ -1709,6 +2321,12 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@126": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12697": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12698": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@127": {
@@ -1764,13 +2382,31 @@
     "status": "needs-runtime-face",
     "role": "material"
   },
+  "gregtech:gt.blockmachines@12729": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12733": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@12735": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12737": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@12739": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12740": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12741": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@12791": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@12792": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@12799": {
@@ -1783,6 +2419,27 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@13": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@13001": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@13101": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@13102": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@13104": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@13106": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@13109": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@13115": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@135": {
@@ -1809,6 +2466,12 @@
   "gregtech:gt.blockmachines@140": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@14001": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@14003": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@14004": {
     "status": "runtime-machine-faces"
   },
@@ -1827,16 +2490,49 @@
   "gregtech:gt.blockmachines@14009": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@14010": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@14011": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@14012": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@14013": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@14014": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@14050": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@141": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@14101": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@142": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@14201": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@14202": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@14203": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@14204": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@143": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@144": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@145": {
@@ -1848,7 +2544,13 @@
   "gregtech:gt.blockmachines@147": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@149": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@15": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15040": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15100": {
@@ -2292,7 +2994,31 @@
   "gregtech:gt.blockmachines@15299": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@15300": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15310": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15311": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15312": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15313": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15314": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15315": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@15331": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15350": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15410": {
@@ -2325,7 +3051,25 @@
   "gregtech:gt.blockmachines@15441": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@15442": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15443": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15444": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15447": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15450": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@15451": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15452": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15476": {
@@ -2358,6 +3102,57 @@
   "gregtech:gt.blockmachines@15518": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@15519": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15520": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15521": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15522": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15523": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15524": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15525": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15526": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15527": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15528": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15529": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15530": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15531": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15532": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15533": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15534": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15535": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@15536": {
     "status": "runtime-machine-faces"
   },
@@ -2373,6 +3168,9 @@
   "gregtech:gt.blockmachines@15540": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@15541": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@15542": {
     "status": "runtime-machine-faces"
   },
@@ -2380,6 +3178,9 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15544": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15545": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15546": {
@@ -2421,10 +3222,16 @@
   "gregtech:gt.blockmachines@15558": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@15559": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@15560": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15563": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15564": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15565": {
@@ -2433,7 +3240,16 @@
   "gregtech:gt.blockmachines@15566": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@15567": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15568": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@15569": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15750": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15751": {
@@ -2443,6 +3259,9 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15754": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15755": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15756": {
@@ -2455,6 +3274,12 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@15759": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15760": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@15761": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@16": {
@@ -2499,6 +3324,93 @@
   "gregtech:gt.blockmachines@17": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@17000": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17002": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17003": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17004": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17005": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17006": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17007": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17008": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17009": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17010": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17011": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17012": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17013": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17014": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17015": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17018": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17019": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17020": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17021": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17022": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17023": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17024": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17025": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17026": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17027": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17028": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17029": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17030": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@17031": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@18": {
     "status": "runtime-machine-faces"
   },
@@ -2517,7 +3429,34 @@
   "gregtech:gt.blockmachines@2713": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@2719": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@2720": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@2721": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@2722": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@2723": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@2730": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@2731": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@2732": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@2741": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@2742": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@2743": {
@@ -2569,6 +3508,9 @@
   "gregtech:gt.blockmachines@2758": {
     "status": "needs-runtime-face",
     "role": "material"
+  },
+  "gregtech:gt.blockmachines@28055": {
+    "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@30": {
     "status": "runtime-machine-faces"
@@ -2657,7 +3599,25 @@
   "gregtech:gt.blockmachines@3012": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@3013": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@3014": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@3015": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@3016": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@3017": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@3018": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@3019": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31": {
@@ -2667,6 +3627,9 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31023": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@31026": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31027": {
@@ -2699,10 +3662,16 @@
   "gregtech:gt.blockmachines@31051": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@31070": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@31077": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31078": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@31079": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31080": {
@@ -2726,13 +3695,67 @@
   "gregtech:gt.blockmachines@31087": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@31088": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@31150": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@31151": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@31781": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@31782": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@31783": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@31784": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@32": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32003": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32004": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32005": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32006": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32007": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32008": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32009": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32010": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32011": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32012": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32013": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32014": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32015": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@32017": {
@@ -2756,7 +3779,34 @@
   "gregtech:gt.blockmachines@32023": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@32024": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32025": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@32026": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32027": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32028": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32029": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32761": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32762": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32763": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@32764": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@33": {
@@ -2784,6 +3834,9 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@360": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@366": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@367": {
@@ -2942,6 +3995,12 @@
   "gregtech:gt.blockmachines@73": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@730": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@731": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@74": {
     "status": "runtime-machine-faces"
   },
@@ -2978,6 +4037,9 @@
   "gregtech:gt.blockmachines@810": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@812": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@82": {
     "status": "runtime-machine-faces"
   },
@@ -2997,6 +4059,9 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@86": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@861": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@863": {
@@ -3020,6 +4085,24 @@
   "gregtech:gt.blockmachines@90": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@902": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@903": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@904": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@905": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@906": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@907": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@91": {
     "status": "runtime-machine-faces"
   },
@@ -3032,7 +4115,13 @@
   "gregtech:gt.blockmachines@94": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@9400": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@9401": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@9402": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9403": {
@@ -3080,6 +4169,9 @@
   "gregtech:gt.blockmachines@95": {
     "status": "runtime-machine-faces"
   },
+  "gregtech:gt.blockmachines@9500": {
+    "status": "runtime-machine-faces"
+  },
   "gregtech:gt.blockmachines@9501": {
     "status": "runtime-machine-faces"
   },
@@ -3102,6 +4194,9 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9509": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@9510": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@9511": {
@@ -3147,6 +4242,9 @@
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@995": {
+    "status": "runtime-machine-faces"
+  },
+  "gregtech:gt.blockmachines@996": {
     "status": "runtime-machine-faces"
   },
   "gregtech:gt.blockmachines@998": {
@@ -3201,6 +4299,51 @@
       "assets/gregtech/textures/blocks/iconsets/GLASS_TINTED_INDUSTRIAL_WHITE.png"
     ]
   },
+  "gregtech:gt.blocktintedglass@1": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@10": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@11": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@12": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@13": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@14": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@15": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@2": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@3": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@4": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@5": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@6": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@7": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@8": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.blocktintedglass@9": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.foundrycasings": {
     "status": "jar-faces",
     "paths": [
@@ -3247,7 +4390,13 @@
   "gregtech:gt.sheetmetal@390": {
     "status": "runtime-block-faces"
   },
+  "gregtech:gt.sheetmetal@397": {
+    "status": "runtime-block-faces"
+  },
   "gregtech:gt.sheetmetal@81": {
+    "status": "runtime-block-faces"
+  },
+  "gregtech:gt.sheetmetal@84": {
     "status": "runtime-block-faces"
   },
   "gregtech:gt.sheetmetal@86": {
@@ -3256,7 +4405,73 @@
   "gregtech:gt.sheetmetal@974": {
     "status": "runtime-block-faces"
   },
+  "gtnhintergalactic:dysonswarmparts": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@1": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@2": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@3": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@4": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@5": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@6": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@7": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@8": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:dysonswarmparts@9": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:gassiphoncasing": {
+    "status": "runtime-block-faces"
+  },
   "gtnhintergalactic:gt.blockcasingsse": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:gt.blockcasingsse@1": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:gt.blockcasingsse@2": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:gt.blockcasingssemotor": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:gt.blockcasingssemotor@1": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:gt.blockcasingssemotor@2": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:gt.blockcasingssemotor@3": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:gt.blockcasingssemotor@4": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhintergalactic:spaceelevatorcable": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhlanth:casing.antenna_t1": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhlanth:casing.antenna_t2": {
+    "status": "runtime-block-faces"
+  },
+  "gtnhlanth:casing.coolant_delivery": {
     "status": "runtime-block-faces"
   },
   "gtnhlanth:casing.electrode": {
@@ -3282,6 +4497,9 @@
       "assets/gtnhlanth/textures/blocks/casing.focus_manipulator.png",
       "assets/gtnhlanth/textures/blocks/casing.focus_manipulator.png"
     ]
+  },
+  "gtnhlanth:casing.niobium_cavity": {
+    "status": "runtime-block-faces"
   },
   "gtnhlanth:casing.shielded_accelerator": {
     "status": "jar-faces",
@@ -3315,6 +4533,78 @@
       "assets/gtnhlanth/textures/blocks/casing.shielded_accelerator_glass.png"
     ]
   },
+  "kekztech:kekztech_gdcceramicelectrolyteunit_block": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@1": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@10": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@2": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@3": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@4": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@5": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@6": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@7": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@8": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_lapotronicenergyunit_block@9": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@1": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@10": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@2": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@3": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@4": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@5": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@6": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@7": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@8": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_tfftstoragefield_block@9": {
+    "status": "runtime-block-faces"
+  },
+  "kekztech:kekztech_yszceramicelectrolyteunit_block": {
+    "status": "runtime-block-faces"
+  },
   "kubatech:defc.casing@10": {
     "status": "runtime-block-faces"
   },
@@ -3331,6 +4621,24 @@
     "status": "runtime-block-faces"
   },
   "kubatech:defc.casing@9": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:brick_block": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:dirt": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:dispenser": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:glass": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:grass": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:hardened_clay": {
     "status": "runtime-block-faces"
   },
   "minecraft:iron_bars": {
@@ -3352,11 +4660,98 @@
   "minecraft:lava": {
     "status": "runtime-block-faces"
   },
+  "minecraft:planks": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:planks@1": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:planks@2": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:planks@3": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:planks@4": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:planks@5": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@1": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@10": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@11": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@12": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@13": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@14": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@15": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@2": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@3": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@4": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@5": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@6": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@7": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@8": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:stained_hardened_clay@9": {
+    "status": "runtime-block-faces"
+  },
   "minecraft:water": {
     "status": "needs-runtime-face",
     "role": "material"
   },
   "minecraft:water_bucket": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:wooden_door": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:wooden_slab": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:wooden_slab@1": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:wooden_slab@2": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:wooden_slab@3": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:wooden_slab@4": {
+    "status": "runtime-block-faces"
+  },
+  "minecraft:wooden_slab@5": {
     "status": "runtime-block-faces"
   },
   "miscutils:blockframegteglinsteel": {
@@ -3381,6 +4776,9 @@
     "status": "runtime-block-faces"
   },
   "miscutils:blockframegtstaballoy": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:blockframegttalonite": {
     "status": "runtime-block-faces"
   },
   "miscutils:blockframegttantalumcarbide": {
@@ -3437,6 +4835,9 @@
       "assets/gregtech/textures/blocks/iconsets/CUTTING_FACTORY_FRAME.png"
     ]
   },
+  "miscutils:gtplusplus.blockcasings.2@15": {
+    "status": "runtime-block-faces"
+  },
   "miscutils:gtplusplus.blockcasings.2@2": {
     "status": "jar-faces",
     "paths": [
@@ -3471,6 +4872,12 @@
       "assets/gregtech/textures/blocks/iconsets/LARGE_SIEVE_GRATE.png",
       "assets/gregtech/textures/blocks/iconsets/LARGE_SIEVE_GRATE.png"
     ]
+  },
+  "miscutils:gtplusplus.blockcasings.2@7": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockcasings.2@8": {
+    "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.2@9": {
     "status": "jar-faces",
@@ -3539,6 +4946,21 @@
       "assets/gregtech/textures/blocks/iconsets/MULTI-USE_CASING.png"
     ]
   },
+  "miscutils:gtplusplus.blockcasings.3@4": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockcasings.3@5": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockcasings.3@6": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockcasings.3@7": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockcasings.3@8": {
+    "status": "runtime-block-faces"
+  },
   "miscutils:gtplusplus.blockcasings.3@9": {
     "status": "jar-faces",
     "paths": [
@@ -3548,6 +4970,9 @@
     ]
   },
   "miscutils:gtplusplus.blockcasings.4@10": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockcasings.4@11": {
     "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockcasings.4@4": {
@@ -3610,6 +5035,9 @@
   "miscutils:gtplusplus.blockspecialcasings.1": {
     "status": "runtime-block-faces"
   },
+  "miscutils:gtplusplus.blockspecialcasings.1@1": {
+    "status": "runtime-block-faces"
+  },
   "miscutils:gtplusplus.blockspecialcasings.1@11": {
     "status": "runtime-block-faces"
   },
@@ -3617,6 +5045,21 @@
     "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@13": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@14": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@15": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@2": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@3": {
+    "status": "runtime-block-faces"
+  },
+  "miscutils:gtplusplus.blockspecialcasings.1@4": {
     "status": "runtime-block-faces"
   },
   "miscutils:gtplusplus.blockspecialcasings.1@6": {
@@ -3784,6 +5227,18 @@
       "assets/gregtech/textures/blocks/iconsets/MATTER_FABRICATOR_CASING.png"
     ]
   },
+  "projred|illumination:projectred.illumination.lamp@10": {
+    "status": "runtime-block-faces"
+  },
+  "projred|illumination:projectred.illumination.lamp@26": {
+    "status": "runtime-block-faces"
+  },
+  "randomthings:fertilizeddirt": {
+    "status": "runtime-block-faces"
+  },
+  "randomthings:fertilizeddirt_tilled": {
+    "status": "runtime-block-faces"
+  },
   "tconstruct:lavatank@1": {
     "status": "needs-runtime-face",
     "role": "material"
@@ -3800,6 +5255,12 @@
     "status": "needs-runtime-face",
     "role": "material"
   },
+  "tectech:gt.blockcasingsba0": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingsba0@1": {
+    "status": "runtime-block-faces"
+  },
   "tectech:gt.blockcasingsba0@10": {
     "status": "runtime-block-faces"
   },
@@ -3809,6 +5270,33 @@
   "tectech:gt.blockcasingsba0@12": {
     "status": "runtime-block-faces"
   },
+  "tectech:gt.blockcasingsba0@2": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingsba0@3": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingsba0@4": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingsba0@5": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingsba0@6": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingsba0@7": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingsba0@8": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingsba0@9": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingstt": {
+    "status": "runtime-block-faces"
+  },
   "tectech:gt.blockcasingstt@1": {
     "status": "runtime-block-faces"
   },
@@ -3816,6 +5304,12 @@
     "status": "runtime-block-faces"
   },
   "tectech:gt.blockcasingstt@3": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingstt@4": {
+    "status": "runtime-block-faces"
+  },
+  "tectech:gt.blockcasingstt@7": {
     "status": "runtime-block-faces"
   },
   "tectech:gt.godforgecasing": {
@@ -3978,5 +5472,20 @@
       "assets/tectech/textures/blocks/blockSpatiallyTranscendentGravitationalLens.png",
       "assets/tectech/textures/blocks/blockSpatiallyTranscendentGravitationalLens.png"
     ]
+  },
+  "thaumcraft:blockcosmeticopaque@2": {
+    "status": "runtime-block-faces"
+  },
+  "thaumcraft:blockmetaldevice@3": {
+    "status": "runtime-block-faces"
+  },
+  "thaumcraft:blockmetaldevice@9": {
+    "status": "runtime-block-faces"
+  },
+  "thaumicbases:advalchfurnace": {
+    "status": "runtime-block-faces"
+  },
+  "vendingmachine:casing": {
+    "status": "runtime-block-faces"
   }
 }
