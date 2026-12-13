@@ -202,6 +202,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       (part && (cell.part === 1 && coilOptions ? requestedItem(part, cell.part) : plannedItem(part, cell.part)));
     const block = piece(cell, brick, visible, viewOrigin, undefined, selectedItem, tower, nano,
       !brick && !tower && !nano && itemId !== EBF_ITEM, localSurface(cell, selectedItem));
+    block.hoverItemId = cell.part === -1 ? itemId : state.cells[cell.key];
     if (!pending || solidPreview) block.installed = true;
     block.shared = Object.hasOwn(overlap.shared, cell.key);
     block.blocked = overlap.blocked.has(cell.key) || cell.part === -1 && (orientationConflict || overlap.cavityConflict && !overlap.blocked.size);
