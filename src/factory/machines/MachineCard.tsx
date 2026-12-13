@@ -164,6 +164,7 @@ export type MachineNode = Node<
     nonRecipePaused?: boolean;
     pinnedSettings?: MachineSettingId[];
     powerShutdown?: true;
+    sharedStructureError?: true;
     boiler?: BoilerState;
     boilerFuel?: BoilerFuelSelection;
   },
@@ -904,7 +905,7 @@ const ProductionCard = memo(function ProductionCard({
       controls.push({ id: "power", label: "机器开关", control: <button type="button" className="machine-settings-action"
         onClick={() => {
           if (guest) guest({ type: "nonrecipe-toggle", id, paused: !paused });
-          else updateNodeData(id, { nonRecipePaused: !paused, powerShutdown: undefined });
+          else if (!data.sharedStructureError) updateNodeData(id, { nonRecipePaused: !paused, powerShutdown: undefined });
         }}><span className="machine-action-full">{paused ? "开启机器" : "关闭机器"}</span>
         <span className="machine-action-value">{paused ? "开启" : "关闭"}</span></button> });
     }
@@ -1105,6 +1106,7 @@ const ProductionCard = memo(function ProductionCard({
           </div>
         )}
         {aeMode && <MachineAEProgress id={id} availableHeat={availableHeat} tier={energy.tier} paused={data.nonRecipePaused} shutdown={data.powerShutdown} finishOnPause={finishesCurrentBatch} />}
+        {data.sharedStructureError && <small role="status">结构错误 · 请调整仓室后手动开机</small>}
         {installMessage && <small role="status">{installMessage}</small>}
         {timedMachine && !shared && (
           <div className="furnace-work nodrag nopan nowheel">

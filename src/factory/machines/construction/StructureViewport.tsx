@@ -26,13 +26,16 @@ function sameBlocks(previous: ViewBlock[], next: ViewBlock[]) {
   });
 }
 
-export default function StructureViewport({ blocks, selected, secondary, onBlock, structureHeight = 4, previewDisplay }: {
+export default function StructureViewport({ blocks, selected, secondary, onBlock, structureHeight = 4, previewDisplay, pickNeighbors = false }: {
+  pickNeighbors?: boolean;
   previewDisplay?: { solid: boolean; toggle: () => void };
   blocks: ViewBlock[]; structureHeight?: number; selected: string; secondary: string; onBlock: (key: string, right: boolean) => void;
 }) {
   const element = useRef<HTMLDivElement>(null);
   const click = useRef(onBlock);
   click.current = onBlock;
+  const pickNearby = useRef(pickNeighbors);
+  pickNearby.current = pickNeighbors;
   const drawing = useRef<((blocks: ViewBlock[], selected: string, secondary: string) => void) | undefined>(undefined);
   const latest = useRef({ blocks, selected, secondary, structureHeight });
   latest.current = { blocks, selected, secondary, structureHeight };
@@ -156,7 +159,8 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
         const surface = blockMaterial(cell);
         const mesh = new Mesh(box, surface);
         mesh.position.set(cell.x, cell.y, cell.z);
-        mesh.userData.key = cell.neighbor ? "" : cell.key;
+        mesh.userData.key = cell.key;
+        mesh.userData.neighbor = !!cell.neighbor;
         if (cell.overlay) {
           const faces = Array.from({ length: 6 }, () => hitBox as MeshBasicMaterial | MeshLambertMaterial);
           faces[cell.overlay.face] = material(cell.overlay.art, cell.installed, cell.neighbor === "ghost");
@@ -177,6 +181,7 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
         const mesh = new InstancedMesh(box, surface, entries.length);
         for (const [index, cell] of entries.entries()) mesh.setMatrixAt(index, matrix.makeTranslation(cell.x, cell.y, cell.z));
         mesh.userData.keys = entries.map(({ key }) => key);
+        mesh.userData.neighbors = entries.map(({ neighbor }) => !!neighbor);
         mesh.instanceMatrix.needsUpdate = true;
         meshes.push(mesh);
         scene.add(mesh);
@@ -219,8 +224,11 @@ export default function StructureViewport({ blocks, selected, secondary, onBlock
       cursor.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
       ray.setFromCamera(cursor, camera);
       const hits = ray.intersectObjects(meshes.filter(({ userData }) => userData.key || userData.keys), false);
-      const key = hits.map(({ object, instanceId }) => instanceId === undefined ? object.userData.key :
-        object.userData.keys?.[instanceId]).find(Boolean);
+      const key = hits.map(({ object, instanceId }) => {
+        const neighbor = instanceId === undefined ? object.userData.neighbor : object.userData.neighbors?.[instanceId];
+        if (neighbor && !pickNearby.current) return undefined;
+        return instanceId === undefined ? object.userData.key : object.userData.keys?.[instanceId];
+      }).find(Boolean);
       click.current(key ?? "", origin.right);
     };
     renderer.domElement.addEventListener("pointerdown", down);

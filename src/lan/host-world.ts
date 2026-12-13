@@ -1,3 +1,4 @@
+import { commitSharedSiteEdits } from "../factory/machines/construction/shared-site-editor";
 import { replacementController } from "../factory/machines/construction/retired-controllers";
 import { trashData, trashKindForItem } from "../factory/containers/trash/model";
 import { validWireFilter } from "../factory/wires/wire-filter";
@@ -530,6 +531,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node?.type === "water")
         return replace({ ...node, data: { ...node.data, water: { ...node.data.water, paused: command.paused } } });
       if (node?.type !== "machine" || (!node.data.nonRecipe && !isElectricMachine(node.data.machineItemId))) break;
+      if (node.data.sharedStructureError && !command.paused) break;
       return replace({ ...node, data: { ...node.data, nonRecipePaused: command.paused, powerShutdown: undefined } });
     }
     case "nonrecipe-setting": {
@@ -870,6 +872,12 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "spatial-construction": {
       const node = find(command.id);
       if (!node || (node.type !== "machine" && node.type !== "plant")) break;
+      if (command.action?.kind === "shared-site-edits") {
+        if (node.type !== "machine") break;
+        const result = commitSharedSiteEdits(node, board.nodes, board.edges, bag, command.action.edits);
+        if (typeof result === "string") throw new Error(result);
+        return { ...board, ...result };
+      }
       const next = node.type === "plant"
         ? applyFarmSpatialAction(node, board.nodes, bag, command.action)
         : applySpatialAction(node, board.nodes, bag, command.action);

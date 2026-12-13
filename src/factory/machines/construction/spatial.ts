@@ -189,6 +189,7 @@ export type SpatialVector = [number, number, number];
 export type SpatialPose = { offset: SpatialVector; turns: SpatialVector };
 export type SpatialBuild = { cells: Record<string, string>; group?: string; column?: number; roles?: Record<string, number>; pose?: SpatialPose; brickLayout?: 2; height?: number; nanoTier?: number; steamTier?: number; structureTier?: number; tierUpgradePaid?: boolean; nanoCatalyst?: boolean; lava?: string[] };
 export type SpatialAction =
+  | { kind: "shared-site-edits"; edits: import("./shared-site-editor").SharedSiteEdit[] }
   | { kind: "place"; key: string; itemId: string }
   | { kind: "fill"; choices: Record<string, string>; part?: number }
   | { kind: "change-site"; key: string; part: number; itemId: string }
@@ -598,7 +599,7 @@ function spatialPartError(id: string | undefined, state: SpatialBuild, layout?: 
   if (rule.limitEnergyTier && installed.some(hatch => hatch.tier > glassTier)) return "能源仓电压等级不能超过硼玻璃等级";
 }
 
-export function validSpatialBuild(state: unknown, id?: string) {
+export function validSpatialBuild(state: unknown, id?: string, allowUnformed = false) {
   if (!state || typeof state !== "object" || Array.isArray(state) || !supportsSpatialBuild(id)) return false;
   const { cells, roles, group, column, pose, brickLayout, height, nanoTier, steamTier, structureTier, tierUpgradePaid, nanoCatalyst: catalyst, lava } = state as SpatialBuild;
   if (!cells || typeof cells !== "object" || Array.isArray(cells)) return false;
@@ -623,7 +624,7 @@ export function validSpatialBuild(state: unknown, id?: string) {
   })) return false;
   const layout = structureCells(id, state as SpatialBuild);
   const parts = constructionParts(id) ?? [];
-  if (!validSpatialLayout(id,layout) || spatialPartError(id, state as SpatialBuild, layout)) return false;
+  if (!allowUnformed && (!validSpatialLayout(id,layout) || spatialPartError(id, state as SpatialBuild, layout))) return false;
   const tierItems:Record<string,string>=spatialTierChoices(id, { steamTier, structureTier });
   const installed = new Map<number, string>();
   const positions = new Map(layout.map(({ key, part }) => [key, part]));
@@ -633,7 +634,7 @@ export function validSpatialBuild(state: unknown, id?: string) {
     if (!part || (part.id !== item && !part.options?.some((option) => option.id === item)) || tierItems[part.id] && tierItems[part.id]!==item) return false;
     const previous = installed.get(index!);
     installed.set(index!, item);
-    return previous === undefined || previous === item;
+    return allowUnformed || previous === undefined || previous === item;
   });
 }
 
@@ -762,6 +763,38 @@ export function groupedStructureBlocks(entry: BoardNode) {
   });
 }
 
+export function editableSharedSite(node: StructureMachine, key: string) {
+  const state = spatialSnapshot(node);
+  const id = node.data.machineItemId;
+  const cell = structureCells(id, state).find(site => site.key === key && site.part >= 0 && site.zone);
+  if (!cell) return;
+  const parts = constructionParts(id) ?? [];
+  const tiers: Record<string, string> = spatialTierChoices(id, state);
+  const choices = roleOptions(cell).flatMap(role => {
+    const part = parts[role];
+    if (!part) return [];
+    const tier = tiers[part.id];
+    return [part, ...(part.options ?? [])].filter(option => !tier || option.id === tier)
+      .map(option => ({ id: option.id, label: option.label, role }));
+  });
+  return { cell, choices, coordinate: worldKey(cell, state) };
+}
+
+export function applySharedSiteItem(node: StructureMachine, key: string, item: string, shared: boolean) {
+  const site = editableSharedSite(node, key);
+  if (!site) return;
+  const state = spatialSnapshot(node);
+  const role = site.choices.find(choice => choice.id === item && choice.role === site.cell.part) ??
+    site.choices.find(choice => choice.id === item);
+  const cells = { ...state.cells };
+  const roles = { ...state.roles };
+  if (role && (!shared || shareable(node.data.machineItemId, state, { ...site.cell, part: role.role }, item))) {
+    cells[key] = item;
+    roles[key] = role.role;
+  } else delete cells[key];
+  return setConstruction(node, { ...state, cells, roles }, true);
+}
+
 export function sharedInstalledPart(node: StructureMachine, part: number, all: readonly BoardNode[]) {
   const installed = new Set(groupedStructureBlocks(node).filter((block) => block.part === part).map(({ key }) => key));
   return installed.size > 0 &&
@@ -789,6 +822,7 @@ export function spatialOverlap(node: StructureMachine, state: SpatialBuild, all:
     if (peer.data.pendingConstruction && !Object.keys(peerState.cells).length) continue;
     for (const cell of ruleCells(peer.data.machineItemId, peerState)) {
       const key = worldKey(cell, peerState);
+      if (peer.data.sharedStructureError && cell.part >= 0 && !peerState.cells[cell.key]) continue;
       const claim = { cell, item: peerState.cells[cell.key], owner: peer.data.title, lava: peerState.lava?.includes(cell.key) ?? false,
         acceptsLava: peer.data.machineItemId === BRICKED_FURNACE && brickLavaSites.includes(cell.key), shareable: shareable(peer.data.machineItemId, peerState, cell, peerState.cells[cell.key]) };
       const entries = occupied.get(key);
@@ -874,7 +908,7 @@ export function attachSpatialMachine(node: StructureMachine, previousPeer: Board
   }
 }
 
-function setConstruction(node: StructureMachine, state: SpatialBuild, completed: boolean): StructureMachine {
+export function setConstruction(node: StructureMachine, state: SpatialBuild, completed: boolean): StructureMachine {
   const parts = constructionParts(node.data.machineItemId) ?? [];
   const paidParts: Record<string, number> = {};
   const installedStructure: Record<string, string> = {};

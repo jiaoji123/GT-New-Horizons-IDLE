@@ -99,6 +99,7 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
             installedStructure: node.data.installedStructure,
             constructionQuantities: node.data.constructionQuantities,
             spatialBuild: node.data.spatialBuild,
+            sharedStructureError: node.data.sharedStructureError,
             paidDevices: node.data.paidDevices,
             paidParts: node.data.paidParts,
             rcTank: node.data.rcTank,
@@ -290,7 +291,7 @@ export function packWorld(snapshot: WorldSnapshot): PackedWorld {
     return Object.fromEntries(
       Object.entries(value)
         .filter(([, v]) => v !== undefined)
-        .map(([key, v]) => [key, compact(key === "spatialBuild"
+        .map(([key, v]) => [key, compact(key === "spatialBuild" && !value.sharedStructureError
           ? packStructure(v, typeof value.machineItemId === "string" ? value.machineItemId : undefined,
             value.pendingConstruction === undefined)
           : v)]),
@@ -392,7 +393,7 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
     for (const [key, item] of Object.entries(value)) {
       if (key === "spatialBuild" && typeof value.machineItemId === "string" &&
           replacementController(value.machineItemId)) continue;
-      const next = key === "spatialBuild" && object(item)
+      const next = key === "spatialBuild" && object(item) && !value.sharedStructureError
         ? unpackStructure(item, typeof value.machineItemId === "string" ? value.machineItemId : undefined, value.pendingConstruction)
         : hydrate(item, key);
       if (next !== removed) entries.push([key, next]);

@@ -1,3 +1,5 @@
+import { commitSharedSiteEdits, planSharedSiteEdits, type SharedSiteEdit } from "./shared-site-editor";
+import { editableSharedSite } from "./spatial";
 import { useDebugMode } from "../../board/debug-mode";
 import { INDUSTRIAL_FARM_ITEM } from "../../agriculture/breeding/industrial-farm";
 import { CleanroomDimensions } from "./CleanroomDimensions";
@@ -108,12 +110,15 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
 }) {
   const guest = useContext(LanGuestActions);
   const debug = useDebugMode() && !guest;
-  const { getNodes, getNode, setNodes } = useReactFlow<BoardNode>();
+  const { getNodes, getNode, setNodes, getEdges, setEdges } = useReactFlow<BoardNode>();
   const slots = useInventorySlots();
   const [layer, setLayer] = useState(-1);
   const [previewLevel, setLevel] = useState<number>();
   const [selected, setSelected] = useState("");
   const [choices, setChoices] = useState<Record<string, string>>({});
+  const [editNeighbors, setEditNeighbors] = useState(false);
+  const [neighborEdits, setNeighborEdits] = useState<SharedSiteEdit[]>([]);
+  const [neighborSite, setNeighborSite] = useState<{ owner: string; key: string }>();
   const [solidPreview, setSolidPreview] = useState(false);
   const [neighborDisplay, setNeighborDisplay] = useState<"solid" | "ghost" | "hidden">("solid");
   const [axis, setAxis] = useState(1);
@@ -139,15 +144,33 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   });
   const maxLayer = Math.max(...layout.map(({ y }) => y));
   const minLayer = Math.min(...layout.map(({ y }) => y));
-  const neighbors = spatialNeighbors(node, all).filter((peer) => !peer.data.pendingConstruction);
+  const originalNeighbors = spatialNeighbors(node, all).filter(peer => !peer.data.pendingConstruction);
+  const plan = neighborEdits.length ? planSharedSiteEdits(node, all, neighborEdits) : undefined;
+  const previewNodes = plan && typeof plan !== "string" ? all.map(entry => plan.changed.get(entry.id) ?? entry) : all;
+  const neighbors = spatialNeighbors(node, previewNodes).filter(peer => !peer.data.pendingConstruction);
+  const editablePeers = pending ? originalNeighbors : [node, ...originalNeighbors];
+  const originalPeer = editablePeers.find(peer => peer.id === neighborSite?.owner);
+  const editSite = originalPeer && neighborSite && editableSharedSite(originalPeer, neighborSite.key);
+  const editAtSite = editSite && neighborEdits.find(edit => {
+    const peer = editablePeers.find(entry => entry.id === edit.owner);
+    return peer && editableSharedSite(peer, edit.key)?.coordinate === editSite.coordinate;
+  });
+  const installedNeighborItem = editSite && editablePeers.map(peer => {
+    const build = spatialSnapshot(peer);
+    const site = structureCells(peer.data.machineItemId, build)
+      .find(cell => spatialPosition(cell, build).join(",") === editSite.coordinate);
+    return site && build.cells[site.key];
+  }).find(Boolean) || "";
+  const canEditNeighbors = !!state.group && editablePeers.some(peer => all.some(entry => entry.id === peer.id && entry.type === "machine"));
   const pose = spatialPose(state);
   const viewOrigin = neighbors.length ? spatialPose(spatialSnapshot(neighbors[0])).offset : pose.offset;
   const coilOptions = itemId === EBF_ITEM ? parts[1]?.options : undefined;
-  const overlap = spatialOverlap(node, state, all, pending && previewLevel ? coilOptions?.[previewLevel - 1]?.id : undefined);
+  const overlap = spatialOverlap(node, state, previewNodes, pending && previewLevel ? coilOptions?.[previewLevel - 1]?.id : undefined);
   const orientationConflict = !allowsSpatialOrientation(itemId, pose.turns);
   const hatchCandidates = orientationConflict ? [] : overlap.hatchCandidates;
   const conflict = !!overlap.blocked.size || overlap.cavityConflict || orientationConflict;
-  const visible = { ...state, cells: { ...state.cells, ...overlap.shared } };
+  const projectedState = plan && typeof plan !== "string" ? plan.changed.get(node.id)?.data.spatialBuild : undefined;
+  const visible = { ...state, cells: { ...(projectedState?.cells ?? state.cells), ...overlap.shared } };
   const movable = pending && !!state.group && !Object.keys(state.cells).length && !state.lava?.length;
   const placedByRole = new Map(installedLayout.flatMap((cell) => visible.cells[cell.key]
     ? [[cell.part, visible.cells[cell.key]] as const] : []));
@@ -220,6 +243,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
         ![BRICKED_FURNACE, DISTILLATION_TOWER, NANO_FORGE, EBF_ITEM].includes(otherId ?? ""), surface);
       if (drawn.has(coordinate(block))) continue;
       block.installed = true;
+      block.key = `${other.id}:${cell.key}`;
       view.push(block);
       drawn.add(coordinate(block));
     }
@@ -278,7 +302,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
   }
 
   function apply(action: SpatialAction) {
-    if (busy) return;
+    if (busy || neighborEdits.length && (action.kind === "place" || action.kind === "fill")) return;
     if (guest) {
       setBusy(true);
       guest({ type: "spatial-construction", id: node.id, action }, (ok) => {
@@ -299,6 +323,46 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
     if (action.kind === "replace-farm-sites") setFarmChanges([]);
     setMessage("");
   }
+  function confirmNeighborEdits() {
+    if (!neighborEdits.length || busy) return;
+    if (guest) {
+      setBusy(true);
+      guest({ type: "spatial-construction", id: node.id, action: { kind: "shared-site-edits", edits: neighborEdits } }, accepted => {
+        setBusy(false);
+        setMessage(accepted ? "已调整相邻结构" : "无法调整相邻结构");
+        if (accepted) setNeighborEdits([]);
+      });
+      return;
+    }
+    const fresh = getNode(node.id);
+    const result = fresh?.type === "machine" && commitSharedSiteEdits(fresh, getNodes(), getEdges(), getInventory(), neighborEdits, debug);
+    if (!result) return;
+    if (typeof result === "string") { setMessage(result); return; }
+    setNodes(result.nodes);
+    setEdges(result.edges);
+    setInventory(result.inventory);
+    setNeighborEdits([]);
+    setMessage("已调整相邻结构");
+  }
+
+  function chooseViewportBlock(key: string, right: boolean) {
+    if (!editNeighbors) return chooseCell(key, right);
+    if (right) return;
+    const local = layout.find(cell => cell.key === key);
+    const point = local && spatialPosition(local, state).join(",");
+    for (const peer of editablePeers) {
+      if (!all.some(entry => entry.id === peer.id && entry.type === "machine")) continue;
+      const build = spatialSnapshot(peer);
+      const localKey = key.startsWith(peer.id + ":") ? key.slice(peer.id.length + 1) :
+        point && structureCells(peer.data.machineItemId, build).find(site => spatialPosition(site, build).join(",") === point)?.key;
+      if (localKey && editableSharedSite(peer, localKey)) {
+        setNeighborSite({ owner: peer.id, key: localKey });
+        return;
+      }
+    }
+    setNeighborSite(undefined);
+  }
+
   function chooseCell(key: string, right: boolean) {
     if (!key) { setSelected(""); setSwapTo(""); return; }
     if (right) { setSwapTo(selected && key !== selected ? key : ""); return; }
@@ -339,7 +403,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
       <div className="spatial-layout">
         <div className="spatial-preview">
           <Suspense fallback={<p>加载三维视图…</p>}>
-            <Viewport blocks={view} structureHeight={nano ? (state.nanoTier === 4 ? 86 : 48) : tower ? state.height ?? 3 : 4} selected={selected} secondary={swapTo} onBlock={chooseCell}
+            <Viewport blocks={view} structureHeight={nano ? (state.nanoTier === 4 ? 86 : 48) : tower ? state.height ?? 3 : 4} selected={editNeighbors && neighborSite ? (neighborSite.owner === node.id ? neighborSite.key : `${neighborSite.owner}:${neighborSite.key}`) : selected} secondary={swapTo} onBlock={chooseViewportBlock} pickNeighbors={editNeighbors}
               previewDisplay={pending ? { solid: solidPreview, toggle: () => setSolidPreview(value => !value) } : undefined} />
           </Suspense>
           {state.group && <div className="spatial-neighbor-controls">
@@ -392,6 +456,34 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
           </div>
         </div>
         <aside>
+          {canEditNeighbors && <div className="spatial-neighbor-controls">
+            <button type="button" aria-pressed={editNeighbors} onClick={() => {
+              setEditNeighbors(value => !value);
+              if (neighborDisplay === "hidden") setNeighborDisplay("solid");
+            }}>编辑相邻仓室</button>
+            <button type="button" disabled={!neighborEdits.length || busy || typeof plan === "string"}
+              onClick={confirmNeighborEdits}>应用仓室调整{neighborEdits.length ? ` · ${neighborEdits.length} 处` : ""}</button>
+            {!!neighborEdits.length && <button type="button" disabled={busy} onClick={() => setNeighborEdits([])}>取消调整</button>}
+          </div>}
+          {editNeighbors && editSite && originalPeer && neighborSite && <label>
+            {originalPeer.data.title} · {neighborSite.key}
+            <select aria-label="相邻仓室型号" value={editAtSite?.item ?? installedNeighborItem}
+              onChange={event => {
+                const item = event.target.value;
+                setNeighborEdits(previous => {
+                  const rest = previous.filter(edit => edit !== editAtSite);
+                  const old = editAtSite?.old ?? installedNeighborItem;
+                  return item === old ? rest : [...rest, { ...neighborSite, old, item }];
+                });
+              }}>
+              {!(editSite.choices.some(choice => choice.id === installedNeighborItem)) &&
+                <option value={installedNeighborItem} disabled>选择替换部件</option>}
+              {editSite.choices.map(choice => <option key={`${choice.role}:${choice.id}`} value={choice.id}>{choice.label}</option>)}
+            </select>
+          </label>}
+          {typeof plan === "string" && <p role="status">{plan}</p>}
+          {plan && typeof plan !== "string" && !!plan.changed.size && <p>确认后中断加工并关机：{[...plan.changed.values()]
+            .map(peer => peer.data.title + (peer.data.sharedStructureError ? "（结构错误）" : "")).join("、")}</p>}
           <strong>{pending ? `已就位 ${Object.keys(visible.cells).length} / ${layout.length - 1}` : "结构已成型"}</strong>
           {brick && <div className="spatial-neighbor-controls">
             {[1, 2].map((y) => {
@@ -445,7 +537,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
                   </>}
                 </span>
                 {pending
-                  ? <button type="button" disabled={!required || conflict || busy || (!debug && !constructionStock({slots}, id))}
+                  ? <button type="button" disabled={!required || conflict || busy || !!neighborEdits.length || (!debug && !constructionStock({slots}, id))}
                     onClick={() => apply({ kind: "fill", choices: fillChoices, part: role })}>提交</button>
                   : <button type="button" disabled={busy || conflict || (!staged && (!matching.length || id === installed || Object.hasOwn(tierChoices, item.id)))}
                     onClick={() => staged ? confirmFarmChanges() : sharedCoil
@@ -475,7 +567,7 @@ export function SpatialConstructionPanel({ node, all, onClose }: {
           </>}
         </aside>
       </div>
-      <footer><button type="button" disabled={!pending || conflict || busy}
+      <footer><button type="button" disabled={!pending || conflict || busy || !!neighborEdits.length}
         onClick={() => apply({ kind: "fill", choices: fillChoices })}>一键提交</button></footer>
       {(conflict || message) && <p role="status">{orientationConflict ? "当前控制器朝向不符合结构规则" : conflict ? "结构与相邻机器冲突，请移动或旋转" : message}</p>}
     </section>

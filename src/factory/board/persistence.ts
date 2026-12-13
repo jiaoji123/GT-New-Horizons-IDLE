@@ -301,7 +301,11 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
           ((n.type !== "machine" && n.type !== "plant" && n.type !== "water" && n.type !== "chest" && n.type !== "trash") || validMachinePayments(n.data.paidDevices)) &&
           (n.type !== "machine" || validMachinePayments(n.data.paidParts)) &&
           (n.type !== "machine" || n.data.spatialBuild === undefined ||
-            validSavedSpatial(n.data.spatialBuild, n.data.pendingConstruction, n.data.machineItemId, reuseCompletedStructures)) &&
+            (n.data.sharedStructureError === true
+              ? !!n.data.spatialBuild.group && n.data.nonRecipePaused === true && !n.data.pendingConstruction &&
+                validSpatialBuild(n.data.spatialBuild, n.data.machineItemId, true)
+              : n.data.sharedStructureError === undefined &&
+                validSavedSpatial(n.data.spatialBuild, n.data.pendingConstruction, n.data.machineItemId, reuseCompletedStructures))) &&
           (n.type === "annotation" ? validAnnotation(n.data.annotation, n.id)
             : n.type === "group-frame" ? validColorTag(n.data.color) && typeof n.data.collapsed === "boolean" &&
               Number.isFinite(n.data.width) && n.data.width >= groupMinimum.width &&
