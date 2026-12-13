@@ -24,7 +24,7 @@ import { wireDisplayCategory, type WireCategory, type SavedWireCategory } from "
 import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
 import type { ArrangeInput, ArrangeResult } from "../../original/routing/board-arrange";
 import type { ArrangePhase, ArrangeReply, ArrangeRequest } from "./arrange.worker.ts";
-import { refundRemovedWirePipes, rcTankReconnectRate } from "../wires/transport-devices";
+import { rcTankReconnectRate } from "../wires/transport-devices";
 import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
@@ -2303,27 +2303,27 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   return false;
                 }
                 const updatedStock = new Map(retainedStock.filter((node, index) => node !== nodes[index]).map((node) => [node.id, node]));
-                const cardsRefund = refundRemovedCards(retainedStock.filter((node) => affected.has(node.id)), inventory, retainedStock);
                 const selectedWires = new Set(deletingEdges.filter((edge) => edge.selected ||
                   (!affected.has(edge.source) && !affected.has(edge.target))).map((edge) => edge.id));
                 const preservedWires = preserveSharedHatchWires(nodes, edges, affected, selectedWires, retainedStock);
                 const removedWires = edges.filter((edge) => !preservedWires.has(edge.id) &&
                   (selectedWires.has(edge.id) || affected.has(edge.source) || affected.has(edge.target)));
-                const refund = typeof cardsRefund === "string" ? cardsRefund : refundRemovedWirePipes(removedWires, cardsRefund);
+                const refund = refundRemovedCards(retainedStock.filter((node) => affected.has(node.id)), inventory, retainedStock, removedWires);
                 if (typeof refund === "string") {
                   setBoardNotice(refund);
                   return false;
                 }
                 try { archiveCores(factoryScope, cores); }
                 catch (error) { setBoardNotice(`核心找回存档写入失败，已取消删除：${String(error)}`); return false; }
-                if (refund !== inventory || preservedWires.size || updatedStock.size || affected.size > deleting.length || removedWires.length > deletingEdges.length) {
+                if (refund.inventory !== inventory || refund.drops.length || preservedWires.size || updatedStock.size || affected.size > deleting.length || removedWires.length > deletingEdges.length) {
                   const removedEdges = new Set(removedWires.map((edge) => edge.id));
                   flushSync(() => {
-                    if (affected.size) setNodes((current) => current.flatMap((node) =>
-                      affected.has(node.id) ? [] : [updatedStock.get(node.id) ?? node]));
+                    if (affected.size) setNodes((current) => [...current.flatMap((node) =>
+                      affected.has(node.id) ? [] : [updatedStock.get(node.id) ?? node]), ...refund.drops]);
                     setEdges((current) => current.flatMap((edge) => removedEdges.has(edge.id) ? [] : [preservedWires.get(edge.id) ?? edge]));
-                    setInventory(refund);
+                    setInventory(refund.inventory);
                   });
+                  if (refund.drops.length) setBoardNotice("背包空间不足，剩余拆除物品已掉落在画布");
                   return false;
                 }
                 return { nodes: deleting, edges: deletingEdges };

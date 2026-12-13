@@ -99,7 +99,8 @@ export function validWireDevice(value: unknown) {
   const stack = value as Stack | undefined;
   return !!stack && stack.count === 1 && !!stack.resource && !!transportDevice(stack.resource);
 }
-export function refundRemovedWirePipes(wires: readonly Wire[], inventory: Inventory) {
+export function refundRemovedWirePipes(wires: readonly Wire[], inventory: Inventory,
+  handleOverflow?: (wire: Wire, stack: Stack) => boolean) {
   let slots = inventory.slots;
   for (const wire of wires) {
     const pipe = wire.data?.transport;
@@ -107,7 +108,8 @@ export function refundRemovedWirePipes(wires: readonly Wire[], inventory: Invent
     const kind = transportDevice(pipe.resource)?.kind;
     if (kind !== "item" && kind !== "fluid") continue;
     const returned = putInto(slots, pipe);
-    if (returned.rest) return "背包空间不足，无法返还管道";
+    if (returned.rest && !handleOverflow?.(wire, returned.rest))
+      return "背包空间不足，无法返还管道";
     slots = returned.slots;
   }
   return slots === inventory.slots ? inventory : { ...inventory, slots };

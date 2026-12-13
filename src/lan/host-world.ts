@@ -403,9 +403,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const removedWires = board.edges.filter((wire) => !preservedWires.has(wire.id) &&
         (selectedWires.has(wire.id) || ids.has(wire.source) || ids.has(wire.target)));
       const removedWireIds = new Set(removedWires.map((wire) => wire.id));
-      const cardsRefund = refundRemovedCards(retainedStock.filter((node) => ids.has(node.id)), bag, retainedStock);
-      if (typeof cardsRefund === "string") throw new Error(cardsRefund);
-      const refund = refundRemovedWirePipes(removedWires, cardsRefund);
+      const refund = refundRemovedCards(retainedStock.filter((node) => ids.has(node.id)), bag, retainedStock, removedWires);
       if (typeof refund === "string") throw new Error(refund);
       archive(saveId, pending.filter((node): node is AENode => node.type === "ae"));
       const nodes = retainedStock.filter((node) => !ids.has(node.id)).map((node) => {
@@ -413,8 +411,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         return { ...node, data: { ...node.data, ae: { ...node.data.ae,
           links: node.data.ae.links.filter((link) => !ids.has(link.target)) } } };
       });
-      return { ...board, nodes, edges: board.edges.flatMap((wire) =>
-        removedWireIds.has(wire.id) ? [] : [preservedWires.get(wire.id) ?? wire]), inventory: refund };
+      return { ...board, nodes: [...nodes, ...refund.drops], edges: board.edges.flatMap((wire) =>
+        removedWireIds.has(wire.id) ? [] : [preservedWires.get(wire.id) ?? wire]), inventory: refund.inventory };
     }
     case "loot-take-selected": {
       if (!Array.isArray(command.ids) || command.ids.length > board.nodes.length ||
