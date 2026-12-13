@@ -1,6 +1,7 @@
 import { Compass } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { PerformanceMonitor, type performanceScene } from "../../performance/PerformanceMonitor";
+import { DebugWrench } from "../../factory/board/DebugWrench";
 import { toggleDebugMode, useDebugMode } from "../../factory/board/debug-mode";
 import { QuestBookButton } from "../../quests/QuestBook";
 import { ModSettings } from "../../items/chrome/ModSettings";
@@ -59,8 +60,9 @@ export function GameMenu({ page, children, guest = false, exploration, onLeaveEx
     <span className="factory-plans-top-spacer" />
     <div className="game-menu-group">
       {children}
-      {page === "exploration" && !guest && <button type="button" aria-pressed={debug} onClick={toggleDebugMode}>
-        DEBUG {debug ? "已开启" : "已关闭"}
+      {page === "exploration" && !guest && <button type="button" data-icon aria-pressed={debug} aria-label="DEBUG 模式"
+        title={debug ? "DEBUG 已开启" : "DEBUG 已关闭"} onClick={toggleDebugMode}>
+        <DebugWrench active={debug} />
       </button>}
       <QuestBookButton />
       <PerformanceMonitor guest={guest} readScene={readScene} />

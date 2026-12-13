@@ -28,6 +28,7 @@ import { rcTankReconnectRate } from "../wires/transport-devices";
 import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
+import { DebugWrench } from "./DebugWrench";
 import { BoardEquipment } from "../../exploration/character/BoardEquipment";
 import { BoardFps } from "./BoardFps";
 import { BoardTps } from "./BoardTps";
@@ -2451,10 +2452,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               </button>
               <LootGamesButton />
               <div ref={debugRef} className="board-debug">
-                <button type="button" className="mb-key" data-icon title="DEBUG（O）"
-                  aria-label="DEBUG" aria-keyshortcuts="O" aria-haspopup="dialog" aria-expanded={debugOpen}
+                <button type="button" className="mb-key" data-icon title={`DEBUG ${debugMode ? "已开启" : "已关闭"}（O）`}
+                  aria-label={`DEBUG ${debugMode ? "已开启" : "已关闭"}`} aria-keyshortcuts="O" aria-haspopup="dialog" aria-expanded={debugOpen}
                   onClick={() => debugOpen ? closeDebug() : setDebugOpen(true)}>
-                  <PixelIcon name="bug" />
+                  <DebugWrench active={debugMode} />
                 </button>
                 {debugOpen && <div className="board-debug-panel" role="region" aria-label="DEBUG 工具">
                   {!guest && <button type="button" aria-pressed={debugMode} onClick={toggleDebugMode}>
