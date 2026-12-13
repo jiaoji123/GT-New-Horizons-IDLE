@@ -37,6 +37,21 @@ export function HeatingCoilPick({ value, options, onChange, pinned }: {
     </span>} />;
 }
 
+export function MachineSettingRow({ setting, pinned, onTogglePin }: {
+  setting: MachineSetting<string>; pinned: boolean; onTogglePin: () => void;
+}) {
+  const { id, label, control } = setting;
+  return <div className="machine-setting-control" data-setting={id}>
+    <button className="machine-setting-pin" type="button" aria-pressed={pinned}
+      aria-label={(pinned ? "取消固定" : "固定") + label}
+      title={pinned ? "取消固定" : "固定到卡片"} onClick={onTogglePin}>
+      <Pin size={13} aria-hidden />
+    </button>
+    <span className="machine-setting-label">{label}</span>
+    {control}
+  </div>;
+}
+
 export function PinnedMachineSettings<Id extends string>({ controls, pins }: {
   controls: MachineSetting<Id>[]; pins: Id[];
 }) {
@@ -160,15 +175,8 @@ export function MachineSettings<Id extends string>({ anchor, onClose, energy, in
     <div className="source-setting-columns" data-heating-coil={hasCoil || undefined} data-settings-only={settingsOnly || undefined}>
       <section className="source-setting-column">
         <h3>设置</h3>
-        {controls.map(({ id, label, control }) => <div className="machine-setting-control" data-setting={id} key={id}>
-          <button className="machine-setting-pin" type="button" aria-pressed={pins.includes(id)}
-            aria-label={(pins.includes(id) ? "取消固定" : "固定") + label}
-            title={(pins.includes(id) ? "取消固定" : "固定到卡片")} onClick={() => togglePin(id)}>
-            <Pin size={13} aria-hidden />
-          </button>
-          <span className="machine-setting-label">{label}</span>
-          {control}
-        </div>)}
+        {controls.map(setting => <MachineSettingRow key={setting.id} setting={setting}
+          pinned={pins.includes(setting.id)} onTogglePin={() => togglePin(setting.id)} />)}
         {!controls.length && !hideEmptyMessage && <p className="machine-settings-empty">此机器没有可调整的设置。</p>}
         {message && <div className="machine-settings-empty" role="status">{message}</div>}
       </section>

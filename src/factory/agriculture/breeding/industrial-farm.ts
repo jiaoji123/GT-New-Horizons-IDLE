@@ -30,10 +30,12 @@ export type IndustrialFarm = FarmSettings & {
   submitted?: Record<string, number>;
   paidParts?: MachinePayments;
   structure?: SpatialBuild;
+  modePinned?: boolean;
 };
 export type FarmAction =
   | { action: "configure"; settings: FarmSettings }
   | { action: "build" }
+  | { action: "pin-mode"; pinned: boolean }
   | { action: "mode"; mode: IndustrialFarm["mode"] }
   | { action: "slot"; slot: "seed" | "subsoil" | "module1" | "module2"; right: boolean };
 
@@ -273,6 +275,10 @@ export function editIndustrialFarm(farm: IndustrialFarm, bag: Inventory, edit: F
     return { farm: { ...farm, built: complete, paidParts: submitted, submitted: complete ? undefined : submitted }, inventory: { ...bag, slots } };
   }
   if (!farm.built) return;
+  if (edit.action === "pin-mode") {
+    if (typeof edit.pinned !== "boolean") return;
+    return { farm: { ...farm, modePinned: edit.pinned || undefined }, inventory: bag };
+  }
   if (edit.action === "mode") {
     if (!FARM_MODES.includes(edit.mode)) return;
     return { farm: { ...farm, mode: edit.mode, elapsed: 0 }, inventory: bag };
@@ -312,6 +318,7 @@ export function validIndustrialFarm(value: unknown): value is IndustrialFarm {
   const stack = (item: Stack | null, limit: number) => item === null || (item &&
     whole(item.count, 1, limit) && item.resource?.kind === "item" && typeof item.resource.id === "string");
   return validSettings(farm) && typeof farm.built === "boolean" && FARM_MODES.includes(farm.mode) &&
+    (farm.modePinned === undefined || typeof farm.modePinned === "boolean") &&
     stack(farm.seed, farmCapacity(farm.tier)) && (!farm.seed || !!industrialSeed(farm.seed)) &&
     stack(farm.subsoil, farmCapacity(farm.tier)) && Array.isArray(farm.modules) &&
     farm.modules.length === 2 && farm.modules.every((item) => stack(item, 1) && (!item || moduleTag(item))) &&

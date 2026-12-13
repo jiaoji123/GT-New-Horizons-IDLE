@@ -1,3 +1,4 @@
+import { MachineSettingRow, PinnedMachineSettings, type MachineSetting } from "../../machines/MachineSettings";
 import { chineseResourceName } from "../../../localization/resource-names";
 import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
@@ -53,7 +54,7 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
   const [notice, setNotice] = useState("");
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
   const ports = Object.keys(farm.outputs).join("|");
-  useLayoutEffect(() => updateInternals(id), [farm.built, id, ports, updateInternals]);
+  useLayoutEffect(() => updateInternals(id), [farm.built, farm.modePinned, id, ports, updateInternals]);
   const power = farmPower(farm);
   const energy = { tier: power.tier, amps: power.amps, stored: power.stored };
   const cycle = farmCycle(farm);
@@ -88,6 +89,15 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
     updateNodeData(id, result.node.data, { replace: true });
     setInventory(result.inventory);
   }
+
+  const modeSetting: MachineSetting<"farm-mode"> = {
+    id: "farm-mode",
+    label: "模式",
+    control: <ModPick nested label="模式" options={modeOptions} value={farm.mode}
+      onChange={mode => act({ action: "mode", mode })} />,
+    pinnedControl: <ModPick label="农场模式" options={modeOptions} value={farm.mode}
+      content={`模式 · ${modes[farm.mode]}`} onChange={mode => act({ action: "mode", mode })} />,
+  };
 
   function inventorySlot(slot: keyof typeof labels, stack: IndustrialFarm["seed"]) {
     const handle = slot === "seed" ? FARM_SEED_PORT : slot === "subsoil" ? FARM_SUBSOIL_PORT : undefined;
@@ -162,21 +172,19 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
           handleId={portId("output", key)} keyboardBrowseOnly handlers={handlers}
           onSlotTransfer={showCounts ? (right) => take(key, right) : undefined} />)}
       </div>
+      <PinnedMachineSettings controls={[modeSetting]} pins={farm.modePinned ? ["farm-mode"] : []} />
       <EnergyBar energy={energy} capacity={power.capacity} inputAmps={power.amps}>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
       </EnergyBar>
     </>}
     {notice && <div className="industrial-farm-note" role="status">{notice}</div>}
     {settings && <MenuPortal anchor={settings} width={590} maxHeight={320} label="工业农场设置"
-      onClose={() => setSettings(undefined)} className="source-settings" keepOpenOn="[data-cm-child]">
+      onClose={() => setSettings(undefined)} className="source-settings machine-settings-sheet" keepOpenOn="[data-cm-child]">
       <div className="source-setting-columns">
         <section className="source-setting-column">
           <h3>设置</h3>
-          <div className="source-setting-tile">
-            <span>模式</span>
-            <ModPick nested label="模式" options={modeOptions} value={farm.mode} disabled={!farm.built}
-              onChange={(mode) => act({ action: "mode", mode })} />
-          </div>
+          {farm.built && <MachineSettingRow setting={modeSetting} pinned={!!farm.modePinned}
+            onTogglePin={() => act({ action: "pin-mode", pinned: !farm.modePinned })} />}
         </section>
         <section className="source-setting-column source-setting-working">
           <h3>运行数据</h3>
