@@ -739,14 +739,29 @@ input:focus-visible {
 }
 
 
-/* Constructed multiblock rails: five standard 40px rows, independently scrollable. */
+/* Constructed multiblock rails scroll after five standard 40px rows. */
+.factory-flow-board .production-machine-card[data-hatch-scroll] {
+  --multiblock-rail-height: 200px;
+}
 .factory-flow-board .production-machine-card[data-hatch-scroll] .cc-rail {
-  min-height: 200px;
-  max-height: 200px;
+  max-height: var(--multiblock-rail-height);
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: #646871 #24262b;
+}
+.factory-flow-board .production-machine-card[data-hatch-scroll] > .cc-rail {
+  min-height: var(--multiblock-rail-height);
+}
+.factory-flow-board .production-machine-card[data-hatch-scroll]
+  .machine-shared-section:first-child > .machine-shared-center {
+  justify-content: flex-start;
+}
+.factory-flow-board .production-machine-card[data-hatch-scroll]
+  .machine-shared-section:first-child > .machine-shared-center > .cc-pic {
+  box-sizing: border-box;
+  flex: none;
+  height: calc(var(--multiblock-rail-height) - 2px);
 }
 .factory-flow-board .production-machine-card[data-hatch-scroll] .cc-rail > .machine-buffer-rows {
   flex: none;
