@@ -5,13 +5,15 @@ import { getInventory, setInventory, useSyncTimeVialLedger } from "../../invento
 import { McFloatingTip } from "../../items/nei/McTip";
 import { formatVialTime, grantTimeVialMinutes, timeVialBalance, timeVialLedger } from "./time-vial";
 
+import "./time-vial.css";
+
 function TimeVialDebugDialog({ availableMs, close }: { availableMs: number; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   useEffect(() => { dialog.current?.showModal(); }, []);
   return createPortal(
-    <dialog ref={dialog} className="wire-rate-dialog ui-zoom" aria-label="设置时间之瓶可用时长"
+    <dialog ref={dialog} className="wire-rate-dialog time-vial-dialog ui-zoom" aria-label="设置时间之瓶可用时长"
       onCancel={(event) => { event.preventDefault(); close(); }}>
       <form onSubmit={(event) => {
         event.preventDefault();
