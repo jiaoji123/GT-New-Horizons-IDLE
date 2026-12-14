@@ -106,3 +106,5 @@ GT-New-Horizons-IDLE/
 画布、背包、探索和配方浏览器的按键见 [游戏快捷键](docs/游戏快捷键.md)。
 
 玩家使用文档从 [玩家 Wiki](docs/wiki/README.md) 开始。
+
+发电设备的完成度、GTNH 规则和等级数据见 [发电设备清单](docs/GTNH%202.9.0%20发电设备清单和完成度.md)。

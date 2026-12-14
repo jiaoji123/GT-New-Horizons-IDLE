@@ -1,0 +1,108 @@
+﻿来源,类别,设备,FZ sourceId,目录物品 ID,等级,FZ 完成度,基线 EU/t,输入 明细（每秒，流体 L／物品件）,副产物 明细（每秒）,GTNH NEI 控制器实现（仅目录 ID 命中时）
+FZ 默认基线,单方块发电,蒸汽轮机,steam-turbine,gregtech:gt.blockmachines@1120,LV,A,32,Steam [steam] = 1540 L/s,,
+FZ 等级变体,单方块发电,蒸汽轮机,steam-turbine,,LV,A,32,Steam [steam] = 1540 L/s,,
+FZ 等级变体,单方块发电,蒸汽轮机,steam-turbine,,MV,A,128,Steam [steam] = 6933.333333333333 L/s,,
+FZ 等级变体,单方块发电,蒸汽轮机,steam-turbine,,HV,A,512,Steam [steam] = 30960 L/s,,
+FZ 默认基线,单方块发电,燃气轮机,gas-turbine,gregtech:gt.blockmachines@1115,LV,B,32,Benzene [benzene] = 1.9298245614035088 L/s,,
+FZ 等级变体,单方块发电,燃气轮机,gas-turbine,,LV,B,32,Benzene [benzene] = 1.9298245614035088 L/s,,
+FZ 等级变体,单方块发电,燃气轮机,gas-turbine,,MV,B,128,Benzene [benzene] = 8.024691358024691 L/s,,
+FZ 等级变体,单方块发电,燃气轮机,gas-turbine,,HV,B,512,Benzene [benzene] = 33.72549019607843 L/s,,
+FZ 等级变体,单方块发电,燃气轮机,gas-turbine,,EV,B,2048,Benzene [benzene] = 190.37037037037038 L/s,,
+FZ 等级变体,单方块发电,燃气轮机,gas-turbine,,IV,B,8192,Benzene [benzene] = 912 L/s,,
+FZ 默认基线,单方块发电,内燃发电机,combustion-generator,gregtech:gt.blockmachines@1110,LV,B,32,Diesel [fuel] = 1.4473684210526316 L/s,,
+FZ 等级变体,单方块发电,内燃发电机,combustion-generator,,LV,B,32,Diesel [fuel] = 1.4473684210526316 L/s,,
+FZ 等级变体,单方块发电,内燃发电机,combustion-generator,,MV,B,128,Diesel [fuel] = 6.018518518518518 L/s,,
+FZ 等级变体,单方块发电,内燃发电机,combustion-generator,,HV,B,512,Diesel [fuel] = 25.294117647058822 L/s,,
+FZ 等级变体,单方块发电,内燃发电机,combustion-generator,,EV,B,2048,Diesel [fuel] = 131.7948717948718 L/s,,
+FZ 等级变体,单方块发电,内燃发电机,combustion-generator,,IV,B,8192,Diesel [fuel] = 684 L/s,,
+FZ 默认基线,单方块发电,半流质发电机,semifluid-generator,gregtech:gt.blockmachines@837,LV,B,32,Creosote Oil [creosote] = 14.666666666666666 L/s,,
+FZ 等级变体,单方块发电,半流质发电机,semifluid-generator,,LV,B,32,Creosote Oil [creosote] = 14.666666666666666 L/s,,
+FZ 等级变体,单方块发电,半流质发电机,semifluid-generator,,MV,B,128,Creosote Oil [creosote] = 60.46511627906977 L/s,,
+FZ 等级变体,单方块发电,半流质发电机,semifluid-generator,,HV,B,512,Creosote Oil [creosote] = 258 L/s,,
+FZ 等级变体,单方块发电,半流质发电机,semifluid-generator,,EV,B,2048,Creosote Oil [creosote] = 1082.1052631578948 L/s,,
+FZ 等级变体,单方块发电,半流质发电机,semifluid-generator,,IV,B,8192,Creosote Oil [creosote] = 4560 L/s,,
+FZ 默认基线,单方块发电,酸液发电机,acid-generator,gregtech:gt.blockmachines@12793,LV,B,32,Sulfuric Acid [sulfuricacid] = 24.444444444444443 L/s,,
+FZ 等级变体,单方块发电,酸液发电机,acid-generator,,LV,B,32,Sulfuric Acid [sulfuricacid] = 24.444444444444443 L/s,,
+FZ 等级变体,单方块发电,酸液发电机,acid-generator,,MV,B,128,Sulfuric Acid [sulfuricacid] = 100 L/s,,
+FZ 等级变体,单方块发电,酸液发电机,acid-generator,,HV,B,512,Sulfuric Acid [sulfuricacid] = 412.8 L/s,,
+FZ 等级变体,单方块发电,酸液发电机,acid-generator,,EV,B,2048,Sulfuric Acid [sulfuricacid] = 1713.3333333333333 L/s,,
+FZ 等级变体,单方块发电,酸液发电机,acid-generator,,IV,B,8192,Sulfuric Acid [sulfuricacid] = 11725.714285714286 L/s,,
+FZ 默认基线,单方块发电,地热发电机,geothermal-engine,gregtech:gt.blockmachines@830,EV,B,2048,Lava [lava] = 1787.8260869565217 L/s,,
+FZ 等级变体,单方块发电,地热发电机,geothermal-engine,,EV,B,2048,Lava [lava] = 1787.8260869565217 L/s,,
+FZ 等级变体,单方块发电,地热发电机,geothermal-engine,,IV,B,8192,Lava [lava] = 8208 L/s,,
+FZ 等级变体,单方块发电,地热发电机,geothermal-engine,,LuV,B,32768,Lava [lava] = 36444.444444444445 L/s,,
+FZ 默认基线,单方块发电,火箭燃料发电机,rocket-fuel-generator,gregtech:gt.blockmachines@996,EV,B,2048,RP-1 (red) [fluid.rocketfuelmixb] = 100.53789731051344 L/s,,gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTELargeRocketEngine
+FZ 等级变体,单方块发电,火箭燃料发电机,rocket-fuel-generator,,EV,B,2048,RP-1 (red) [fluid.rocketfuelmixb] = 100.53789731051344 L/s,,
+FZ 等级变体,单方块发电,火箭燃料发电机,rocket-fuel-generator,,IV,B,8192,RP-1 (red) [fluid.rocketfuelmixb] = 458.54748603351953 L/s,,
+FZ 等级变体,单方块发电,火箭燃料发电机,rocket-fuel-generator,,LuV,B,32768,RP-1 (red) [fluid.rocketfuelmixb] = 2136.8078175895766 L/s,,
+FZ 默认基线,单方块发电,等离子发电机,plasma-generator,gregtech:gt.blockmachines@1196,LuV,B,2048,Helium Plasma [plasma.helium] = 1.00390625 L/s,,
+FZ 等级变体,单方块发电,等离子发电机,plasma-generator,,EV,B,2048,Helium Plasma [plasma.helium] = 1.00390625 L/s,,
+FZ 等级变体,单方块发电,等离子发电机,plasma-generator,,IV,B,8192,Helium Plasma [plasma.helium] = 3.33984375 L/s,,
+FZ 等级变体,单方块发电,等离子发电机,plasma-generator,,LuV,B,32768,Helium Plasma [plasma.helium] = 11.439732142857142 L/s,,
+FZ 等级变体,单方块发电,等离子发电机,plasma-generator,,ZPM,B,131072,Helium Plasma [plasma.helium] = 40.01953125 L/s,,
+FZ 等级变体,单方块发电,等离子发电机,plasma-generator,,UV,B,524288,Helium Plasma [plasma.helium] = 142.25694444444446 L/s,,
+FZ 默认基线,单方块发电,单方块硅岩反应堆,naquadah-reactor,gregtech:gt.blockmachines@1190,EV,B,2048,Enriched Naquadah Bolt (EV) [tconstruct:boltpart@1576] = 0.001028 件/s,Naquadah Bolt [tconstruct:boltpart@1574] = 0.001028 件/s,
+FZ 等级变体,单方块发电,单方块硅岩反应堆,naquadah-reactor,,EV,B,2048,Enriched Naquadah Bolt (EV) [tconstruct:boltpart@1576] = 0.001028 件/s,Naquadah Bolt [tconstruct:boltpart@1574] = 0.001028 件/s,
+FZ 等级变体,单方块发电,单方块硅岩反应堆,naquadah-reactor,,IV,B,8192,Enriched Naquadah Rod (IV) [gregtech:gt.metaitem.01@23326] = 0.00065664 件/s,Naquadah Rod [gregtech:gt.metaitem.01@23324] = 0.00065664 件/s,
+FZ 等级变体,单方块发电,单方块硅岩反应堆,naquadah-reactor,,LuV,B,32768,Long Enriched Naquadah Rod (LuV) [gregtech:gt.metaitem.02@22326] = 0.0008746666666666667 件/s,Long Naquadah Rod [gregtech:gt.metaitem.02@22324] = 0.0008746666666666667 件/s,
+FZ 等级变体,单方块发电,单方块硅岩反应堆,naquadah-reactor,,ZPM,B,131072,Naquadria Bolt (ZPM) [gregtech:gt.metaitem.01@26327] = 0.00524544 件/s,Naquadah Bolt [tconstruct:boltpart@1574] = 0.00524544 件/s,
+FZ 等级变体,单方块发电,单方块硅岩反应堆,naquadah-reactor,,UV,B,524288,Naquadria Rod (UV) [gregtech:gt.metaitem.01@23327] = 0.004195328 件/s,Naquadah Rod [gregtech:gt.metaitem.01@23324] = 0.004195328 件/s,
+FZ 默认基线,单方块发电,魔力能量转换器,magic-energy-converter,gregtech:gt.blockmachines@1123,LV,B,32,Quicksilver [thaumcraft:itemresource@3] = 0.010855263157894738 件/s,,
+FZ 等级变体,单方块发电,魔力能量转换器,magic-energy-converter,,LV,B,32,Quicksilver [thaumcraft:itemresource@3] = 0.010855263157894738 件/s,,
+FZ 等级变体,单方块发电,魔力能量转换器,magic-energy-converter,,MV,B,128,Quicksilver [thaumcraft:itemresource@3] = 0.04513888888888889 件/s,,
+FZ 等级变体,单方块发电,魔力能量转换器,magic-energy-converter,,HV,B,512,Quicksilver [thaumcraft:itemresource@3] = 0.18970588235294117 件/s,,
+FZ 默认基线,单方块发电,魔力能量吸收器,magic-energy-absorber,gregtech:gt.blockmachines@1127,LV,C,32,Magic Tallow [thaumcraft:itemresource@4] = 0.18333333333333332 件/s,,
+FZ 等级变体,单方块发电,魔力能量吸收器,magic-energy-absorber,,LV,C,32,Magic Tallow [thaumcraft:itemresource@4] = 0.18333333333333332 件/s,,
+FZ 等级变体,单方块发电,魔力能量吸收器,magic-energy-absorber,,MV,C,128,Magic Tallow [thaumcraft:itemresource@4] = 0.8125 件/s,,
+FZ 等级变体,单方块发电,魔力能量吸收器,magic-energy-absorber,,HV,C,512,Magic Tallow [thaumcraft:itemresource@4] = 3.6857142857142855 件/s,,
+FZ 等级变体,单方块发电,魔力能量吸收器,magic-energy-absorber,,EV,C,2048,Magic Tallow [thaumcraft:itemresource@4] = 17.133333333333333 件/s,,
+FZ 默认基线,单方块发电,放射性同位素热电发生器,rtg,gregtech:gt.blockmachines@869,IV,C,60,Pu Pellet [miscutils:mu-metaitem.01@32041] = 5.774199965304788e-07 件/s,,
+FZ 默认基线,引擎与燃料电池,大型内燃引擎,large-combustion-engine,gregtech:gt.blockmachines@15533,EV,B,2048,Diesel [fuel] = 80 L/s; Lubricant [lubricant] = 0.27944111776447106 L/s,,gregtech.common.tileentities.machines.multi.MTELargeCombustionEngine
+FZ 默认基线,引擎与燃料电池,极限内燃引擎,extreme-combustion-engine,gregtech:gt.blockmachines@15534,IV,B,10900,Jet Fuel No.3 [jet fuel no.3] = 100 L/s; Lubricant [lubricant] = 0.27944111776447106 L/s,,gregtech.common.tileentities.machines.multi.MTEExtremeCombustionEngine
+FZ 默认基线,引擎与燃料电池,大型半流质发电机,large-semifluid-generator,gregtech:gt.blockmachines@31026,EV,B,2048,Creosote Oil [creosote] = 840 L/s; Lubricant [lubricant] = 0.27944111776447106 L/s,,gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTELargeSemifluidGenerator
+FZ 默认基线,引擎与燃料电池,大型火箭引擎 F-1A,large-rocket-engine,gregtech:gt.blockmachines@996,IV,C,59860.55050509874,RP-1 (red) [fluid.rocketfuelmixb] = 500 L/s; Air [air] = 7307.196106579436 L/s; Carbon Dioxide [carbondioxide] = 0.27944111776447106 L/s,,gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTELargeRocketEngine
+FZ 默认基线,引擎与燃料电池,大型中和引擎,large-neutralization-engine,gregtech:gt.blockmachines@31088,EV,C,2000,Molten Redstone [molten.redstone] = 1000 L/s,,gregtech.common.tileentities.machines.multi.MTELargeNeutralizationEngine
+FZ 默认基线,引擎与燃料电池,通用化学燃料引擎,universal-chemical-fuel-engine,gregtech:gt.blockmachines@15535,LuV,B,56177.850932831956,RP-1 (red) [fluid.rocketfuelmixb] = 500 L/s; Combustion Promoter [combustionpromotor] = 100 L/s,,gregtech.common.tileentities.machines.multi.MTEUniversalChemicalFuelEngine
+FZ 默认基线,引擎与燃料电池,固体氧化物燃料电池 Mk-I,solid-oxide-fuel-cell-1,gregtech:gt.blockmachines@13101,HV,B,2048,Benzene [benzene] = 113 L/s; Oxygen [oxygen] = 100 L/s,Steam [steam] = 20000 L/s,kekztech.common.tileentities.MTESOFuelCellMK1
+FZ 默认基线,引擎与燃料电池,固体氧化物燃料电池 Mk-II,solid-oxide-fuel-cell-2,gregtech:gt.blockmachines@13102,LuV,B,24576,Benzene [benzene] = 1365 L/s; Oxygen [oxygen] = 2000 L/s,SH Steam [ic2superheatedsteam] = 96000 L/s,kekztech.common.tileentities.MTESOFuelCellMK2
+FZ 默认基线,锅炉和换热器,小型燃煤锅炉,small-coal-boiler,gregtech:gt.blockmachines@100,ULV,B,0,Coal [minecraft:coal] = 0.002717391304347826 件/s; Water [water] = 0.75 L/s,Steam [steam] = 120 L/s,
+FZ 默认基线,锅炉和换热器,高压燃煤锅炉,large-coal-boiler,gregtech:gt.blockmachines@101,LV,B,0,Coal [minecraft:coal] = 0.006097560975609756 件/s; Water [water] = 1.875 L/s,Steam [steam] = 300 L/s,
+FZ 默认基线,锅炉和换热器,简易／进阶太阳能锅炉,solar-boiler,gregtech:gt.blockmachines@105,ULV,C,0,Distilled Water [ic2distilledwater] = 0.75 L/s,Steam [steam] = 120 L/s,
+FZ 默认基线,锅炉和换热器,强化熔岩锅炉,lava-boiler,gregtech:gt.blockmachines@102,LV,B,0,Lava [lava] = 2.857142857142857 L/s; Water [water] = 3.75 L/s,Steam [steam] = 600 L/s; Obsidian [minecraft:obsidian] = 0.002857142857142857 件/s,
+FZ 默认基线,锅炉和换热器,进阶锅炉 LV/MV/HV,advanced-boiler,gregtech:gt.blockmachines@753,LV,B,0,Coal [minecraft:coal] = 0.005877167205406994 件/s; Water [water] = 4.6875 L/s,Steam [steam] = 750 L/s,
+FZ 等级变体,锅炉和换热器,进阶锅炉 LV/MV/HV,advanced-boiler,,LV,B,0,Coal [minecraft:coal] = 0.005877167205406994 件/s; Water [water] = 4.6875 L/s,Steam [steam] = 750 L/s,
+FZ 等级变体,锅炉和换热器,进阶锅炉 LV/MV/HV,advanced-boiler,,MV,B,0,Coal [minecraft:coal] = 0.005877167205406994 件/s; Water [water] = 9.375 L/s,Steam [steam] = 1500 L/s,
+FZ 等级变体,锅炉和换热器,进阶锅炉 LV/MV/HV,advanced-boiler,,HV,B,0,Coal [minecraft:coal] = 0.005877167205406994 件/s; Water [water] = 14.0625 L/s,Steam [steam] = 2250 L/s,
+FZ 默认基线,锅炉和换热器,大型青铜锅炉,large-bronze-boiler,gregtech:gt.blockmachines@15529,MV,B,0,Fish Oil [fishoil] = 2500 L/s; Water [water] = 120 L/s,Steam [steam] = 19200 L/s,gregtech.common.tileentities.machines.multi.MTELargeBoilerBronze
+FZ 默认基线,锅炉和换热器,大型钢锅炉,large-steel-boiler,gregtech:gt.blockmachines@15530,HV,B,0,Fish Oil [fishoil] = 5000 L/s; Water [water] = 300 L/s,Steam [steam] = 48000 L/s,gregtech.common.tileentities.machines.multi.MTELargeBoilerSteel
+FZ 默认基线,锅炉和换热器,大型钛锅炉,large-titanium-boiler,gregtech:gt.blockmachines@15531,EV,B,0,Ether [ether] = 121.21212121212122 L/s; Water [water] = 400 L/s,SH Steam [ic2superheatedsteam] = 64000 L/s,gregtech.common.tileentities.machines.multi.MTELargeBoilerTitanium
+FZ 默认基线,锅炉和换热器,大型钨钢锅炉,large-tungstensteel-boiler,gregtech:gt.blockmachines@15532,IV,B,0,Ether [ether] = 243.90243902439028 L/s; Water [water] = 1600 L/s,SH Steam [ic2superheatedsteam] = 256000 L/s,gregtech.common.tileentities.machines.multi.MTELargeBoilerTungstenSteel
+FZ 默认基线,锅炉和换热器,Railcraft 蒸汽锅炉,railcraft-boiler,railcraft:machine.beta@5,ULV,B,0,Coal [minecraft:coal] = 0.2025 件/s; Water [water] = 45 L/s,Steam [steam] = 7200 L/s,
+FZ 默认基线,锅炉和换热器,地热锅炉,thermal-boiler,gregtech:gt.blockmachines@15557,IV,B,0,Lava [lava] = 1000 L/s; Water [water] = 100 L/s,Steam [steam] = 16000 L/s; Pahoehoe Lava [ic2pahoehoelava] = 1000 L/s,gregtech.common.tileentities.machines.multi.MTEThermalBoiler
+FZ 默认基线,锅炉和换热器,大型热交换机,large-heat-exchanger,gregtech:gt.blockmachines@1154,EV,B,0,Lava [lava] = 1000 L/s; Distilled Water [ic2distilledwater] = 500 L/s,SH Steam [ic2superheatedsteam] = 80000 L/s; Pahoehoe Lava [ic2pahoehoelava] = 1000 L/s,gregtech.common.tileentities.machines.multi.MTEHeatExchanger
+FZ 默认基线,锅炉和换热器,Whakawhiti Wera XL 特大热交换机,whakawhiti-wera-xl,gregtech:gt.blockmachines@31079,LuV,B,0,Lava [lava] = 32000 L/s; Distilled Water [ic2distilledwater] = 16000 L/s,SH Steam [ic2superheatedsteam] = 2560000 L/s; Pahoehoe Lava [ic2pahoehoelava] = 32000 L/s,gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced.MTEAdvHeatExchanger
+FZ 默认基线,锅炉和换热器,超级热交换机,extreme-heat-exchanger,gregtech:gt.blockmachines@32017,IV,B,0,Lava [lava] = 80000 L/s; Distilled Water [ic2distilledwater] = 40000 L/s,SC Steam [supercriticalsteam] = 6400000 L/s; Pahoehoe Lava [ic2pahoehoelava] = 80000 L/s,goodgenerator.blocks.tileEntity.MTEExtremeHeatExchanger
+FZ 默认基线,大型与特大涡轮,大型蒸汽涡轮,large-steam-turbine,gregtech:gt.blockmachines@15524,HV,B,50,Steam [steam] = 2000 L/s,Distilled Water [ic2distilledwater] = 12.5 L/s,gregtech.common.tileentities.machines.multi.turbines.MTELargeTurbineSteam
+FZ 默认基线,大型与特大涡轮,大型高压蒸汽涡轮,large-hp-steam-turbine,gregtech:gt.blockmachines@15525,EV,B,100,SH Steam [ic2superheatedsteam] = 2000 L/s,Steam [steam] = 2000 L/s,gregtech.common.tileentities.machines.multi.turbines.MTELargeTurbineHPSteam
+FZ 默认基线,大型与特大涡轮,大型超临界蒸汽涡轮,large-sc-steam-turbine,gregtech:gt.blockmachines@15526,LuV,B,100,SC Steam [supercriticalsteam] = 2000 L/s,SH Steam [ic2superheatedsteam] = 2000 L/s,gregtech.common.tileentities.machines.multi.turbines.MTELargeTurbineSCSteam
+FZ 默认基线,大型与特大涡轮,特大蒸汽涡轮,xl-turbo-steam-turbine,gregtech:gt.blockmachines@15519,EV,B,102400,Steam [steam] = 2048000 L/s,Distilled Water [ic2distilledwater] = 12800 L/s,gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSteam
+FZ 默认基线,大型与特大涡轮,特大高压蒸汽涡轮,xl-turbo-hp-steam-turbine,gregtech:gt.blockmachines@15520,IV,B,204800,SH Steam [ic2superheatedsteam] = 2048000 L/s,Steam [steam] = 2048000 L/s,gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineHPSteam
+FZ 默认基线,大型与特大涡轮,特大超临界蒸汽涡轮,xl-turbo-sc-steam-turbine,gregtech:gt.blockmachines@15521,ZPM,B,204800,SC Steam [supercriticalsteam] = 2048000 L/s,SH Steam [ic2superheatedsteam] = 2048000 L/s,gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineSCSteam
+FZ 默认基线,大型与特大涡轮,大型燃气涡轮,large-gas-turbine,gregtech:gt.blockmachines@15527,EV,B,100,Benzene [benzene] = 20 L/s,,gregtech.common.tileentities.machines.multi.turbines.MTELargeTurbineGas
+FZ 默认基线,大型与特大涡轮,特大燃气涡轮,xl-turbo-gas-turbine,gregtech:gt.blockmachines@15522,LuV,B,204800,Nitrobenzene [nitrobenzene] = 1280 L/s,,gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbineGas
+FZ 默认基线,大型与特大涡轮,大型等离子涡轮,large-plasma-generator,gregtech:gt.blockmachines@15528,LuV,B,8192,Helium Plasma [plasma.helium] = 2 L/s,Helium [helium] = 2 L/s,gregtech.common.tileentities.machines.multi.turbines.MTELargeTurbinePlasma
+FZ 默认基线,大型与特大涡轮,特大等离子涡轮,xl-turbo-plasma-turbine,gregtech:gt.blockmachines@15523,ZPM,B,2684354,Helium Plasma [plasma.helium] = 1050 L/s,Helium [helium] = 1050 L/s,gregtech.common.tileentities.machines.multi.xlturbines.MTEXLTurbinePlasma
+FZ 默认基线,反应堆与地热,钍高温反应堆,thtr,gregtech:gt.blockmachines@12733,ZPM,C,-3840,Coolant [ic2coolant] = 96000 L/s; TRISO pebble [bartworks:bw.thtrmaterials@4] = 0.10416666666666667 件/s,Hot Coolant [ic2hotcoolant] = 96000 L/s; Burned Out TRISO pebble ball [bartworks:bw.thtrmaterials@5] = 0.0016049382716049382 件/s; Burned Out TRISO pebble [bartworks:bw.thtrmaterials@6] = 0.0014506172839506173 件/s,bartworks.common.tileentities.multis.MTEThoriumHighTempReactor
+FZ 默认基线,反应堆与地热,高温气冷反应堆,htgr,gregtech:gt.blockmachines@12791,ZPM,C,-1536,Coolant [ic2coolant] = 244060 L/s; Distilled Water [ic2distilledwater] = 48800 L/s; TRISO Fuel (Glowstone) [kubatech:htgr_item_triso_fuel@8] = 1.4019074612850793 件/s; Helium [helium] = 25.346534653465348 L/s,Hot Coolant [ic2hotcoolant] = 244060 L/s; Steam [steam] = 7808000 L/s; Burned Out TRISO Fuel (Glowstone) [kubatech:htgr_item_burned_triso_fuel@8] = 1.4019074612850793 件/s,kubatech.tileentity.gregtech.multiblock.MTEHighTempGasCooledReactor
+FZ 默认基线,反应堆与地热,液态氟钍反应堆,lftr,gregtech:gt.blockmachines@751,IV,B,32768,LFTR Fuel 1 [molten.lftrfuel1] = 1 L/s; Li2BeF4 [molten.lithiumtetrafluoroberyllatelftb] = 2 L/s,U-Salt [molten.uraniumdepletedmoltensaltusalt] = 0.25 L/s; T-Salt [molten.thoriumdepletedmoltensalttsalt] = 0.5 L/s; UF6 [molten.uraniumhexafluoride] = 0.06 L/s; Uranium-233 [molten.uranium233] = 0.36666666666666664 L/s,gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTENuclearReactor
+FZ 默认基线,反应堆与地热,IC2 流体核反应堆,ic2-fluid-reactor,ic2:blockgenerator@5,EV,C,0,Coolant [ic2coolant] = 1380 L/s,Hot Coolant [ic2hotcoolant] = 1380 L/s,
+FZ 默认基线,反应堆与地热,真空核反应堆,vacuum-reactor,ic2:blockgenerator@5,EV,C,43600,Quad Fuel Rod (Uranium) [gregtech:gt.roduranium4] = 0.002 件/s; 360k He Coolant Cell [gregtech:gt.360k_helium_coolantcell] = 0.03164444444444444 件/s,Quad Fuel Rod (Depleted Uranium) [gregtech:gt.depletedroduranium4] = 0.002 件/s; 360k He Coolant Cell [gregtech:gt.360k_helium_coolantcell] = 0.03164444444444444 件/s,
+FZ 默认基线,反应堆与地热,深地热泵,dehp,gregtech:gt.blockmachines@12729,IV,C,-480,Distilled Water [ic2distilledwater] = 3220 L/s,SH Steam [ic2superheatedsteam] = 512000 L/s,bartworks.common.tileentities.multis.MTEDeepEarthHeatingPump
+FZ 默认基线,太阳能,太阳能塔,solar-tower,gregtech:gt.blockmachines@863,EV,B,0,Cold Solar Salt [molten.solarsaltcold] = 883 L/s,Hot Solar Salt [molten.solarsalthot] = 883 L/s,gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTESolarTower
+FZ 默认基线,太阳能,格雷太阳能板,solar-panel,gregtech:gt.metaitem.01@32752,MV,D,32,,,
+FZ 默认基线,终局设备,大型硅岩反应堆,large-naquadah-reactor,gregtech:gt.blockmachines@15537,UV,B,975000,Naq Fuel Mk-I [naquadah based liquid fuel mki] = 0.3333333333333333 L/s; Liquid Air [liquidair] = 2400 L/s,Naquadah Based Liquid Fuel MkI (Depleted) [naquadah based liquid fuel mki (depleted)] = 0.3333333333333333 L/s,gregtech.common.tileentities.machines.multi.MTELargeNaquadahReactor
+FZ 默认基线,终局设备,核聚变控制电脑,fusion-reactor,gregtech:gt.blockmachines@1193,LuV,C,-1920,Deuterium [deuterium] = 156 L/s; Helium-3 [helium-3] = 156 L/s,Helium Plasma [plasma.helium] = 156 L/s,gregtech.common.tileentities.machines.multi.MTEFusionComputer1
+FZ 默认基线,终局设备,压缩核聚变控制电脑,compact-fusion-reactor,gregtech:gt.blockmachines@32019,LuV,C,-122880,Deuterium [deuterium] = 10000 L/s; Helium-3 [helium-3] = 10000 L/s,Helium Plasma [plasma.helium] = 10000 L/s,goodgenerator.blocks.tileEntity.MTELargeFusionComputer1
+FZ 默认基线,终局设备,和谐之眼,eye-of-harmony,gregtech:gt.blockmachines@15410,UMV,D,-64360384069.87556,Hydrogen [hydrogen] = 55555.555555555555 L/s; Helium [helium] = 55555.555555555555 L/s,,tectech.thing.metaTileEntity.multi.MTEEyeOfHarmony
+FZ 默认基线,终局设备,反物质生产和湮灭,antimatter,goodgenerator:antimatterannihilationmatrix,UMV,C,16394126632028.107,Molten Tengam [molten.tengampurified] = 792.5843803659014 L/s; Molten SpaceTime [molten.spacetime] = 792.5843803659014 L/s; Molten Shirabon [molten.shirabon] = 45.35210337528105 L/s; Naquadah Based Liquid Fuel MkV (Depleted) [naquadah based liquid fuel mkv (depleted)] = 85.64401250779028 L/s; Protomatter [protomatter] = 386.2691900613739 L/s; Molten Superconductor Base UMV [molten.superconductorumvbase] = 386.2691900613739 L/s,,
+FZ 默认基线,终局设备,戴森云地面单元,dyson-swarm,gregtech:gt.blockmachines@14001,UIV,C,1000000000,Cryotheum [cryotheum] = 1000 L/s,,gtnhintergalactic.tile.multi.TileEntityDysonSwarm
