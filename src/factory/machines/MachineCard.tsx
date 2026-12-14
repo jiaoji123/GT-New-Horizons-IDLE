@@ -1,3 +1,5 @@
+import { CraftingStationSettings } from "./CraftingStationSettings";
+import { craftingStationArt, type StationAccess } from "./crafting-station-access";
 import { OPEN_WITHDRAW_MACHINE, removableMachineCopies } from "./machine-stacking";
 import { StructureStackChecklist } from "./construction/StructureStackChecklist";
 import type { StructureStackDraft } from "./construction/structure-stack";
@@ -97,7 +99,6 @@ import { LookupRow, type LookupHandlers } from "../../recipes/browser/LookupRow"
 import {
   DEFAULT_MACHINE_ITEM,
   WORKBENCH_ITEM,
-  CRAFTING_STATION_ITEM,
   isCraftingStation,
   isManualWorkbench,
   machineProfile,
@@ -136,6 +137,7 @@ export type MachineNode = Node<
     cauldron?: CauldronFill;
     machineItemId?: string;
     stationWiresHidden?: boolean;
+    stationAccess?: StationAccess;
     paidDevices?: MachinePayments;
     paidParts?: MachinePayments;
     rcTank?: RcTankState;
@@ -181,7 +183,9 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
   const stationWireView = useContext(CraftingStationWireView);
   const tinkers = tinkersStationLabel(data.machineItemId);
   const [assemblyOpen, setAssemblyOpen] = useState(false);
-  const picture = useMachinePicture(tinkers ? data.machineItemId! : station ? CRAFTING_STATION_ITEM : WORKBENCH_ITEM);
+  const [stationSettings, setStationSettings] = useState<MenuAnchor>();
+  const loaded = useMachinePicture(station ? null : tinkers ? data.machineItemId! : WORKBENCH_ITEM);
+  const picture = station ? craftingStationArt : loaded;
   const updateInternals = useBatchedNodeInternals();
   useLayoutEffect(() => updateInternals(id), [id, station, updateInternals]);
   const open = () => {
@@ -199,6 +203,10 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
         <CardTitle id={id}>{data.title}</CardTitle>
         {station && <StationWireToggle hidden={data.stationWiresHidden ?? stationWireView.hidden}
           disabled={stationWireView.disabled} onToggle={() => stationWireView.toggle(id)} />}
+        {station && <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="合成站设置"
+          onClick={event => { const anchor = anchorOf(event.currentTarget); setStationSettings(value => value ? undefined : anchor); }}>
+          <span className="cc-key-glyph" aria-hidden />
+        </button>}
       </div>
       <div className="cc-pic" role="button" tabIndex={0} aria-label={tinkers ? "打开" + tinkers : station ? "打开合成站配方" : "打开工作台配方"}
         onKeyDown={(event) => {
@@ -215,9 +223,13 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
           <span className="cc-machine base-machine-art">
             <ResourceArt resource={picture} iconPixelSize={109} />
           </span>
-        ) : <div className="base-machine-placeholder" aria-label={station ? "加载合成站图片" : "加载工作台图片"} />}
+        ) : <div className="base-machine-placeholder" aria-label="加载工作台图片" />}
+        {station && <small className="crafting-station-count">×{data.aePatterns?.copies ?? 1}</small>}
       </div>
-      <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden
+      {stationSettings && <CraftingStationSettings id={id} access={data.stationAccess} anchor={stationSettings}
+        close={() => setStationSettings(undefined)} />}
+      <div className="cc-glance" data-node-detail="glance" data-name={data.title}
+        data-count={station ? `×${data.aePatterns?.copies ?? 1}` : undefined} aria-hidden
         style={picture?.iconPath ? { backgroundImage: `url(${JSON.stringify(picture.iconPath)})` } : undefined} />
     </div>
   );

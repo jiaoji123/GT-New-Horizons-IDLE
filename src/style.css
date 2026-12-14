@@ -766,3 +766,10 @@ input:focus-visible {
 .factory-flow-board .production-machine-card[data-hatch-scroll] .cc-rail > .machine-buffer-rows {
   flex: none;
 }
+
+.cc-pic > .crafting-station-count {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  pointer-events: none;
+}

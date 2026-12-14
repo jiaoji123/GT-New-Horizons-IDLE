@@ -12,7 +12,6 @@ export function craftFromStation(recipe: Recipe, inventory: Inventory, target: C
   const station = byId.get(stationId);
   if (station?.type !== "machine" || !isCraftingStation(station.data.machineItemId))
     return { ok: false as const, inventory, nodes, message: "合成站已移除" };
-  if (target === "all") return { ...craftTarget(recipe, inventory, target), nodes };
 
   const ids = new Set(edges.filter((edge) => edge.target === stationId &&
     isCraftingStationWire(edge) && wireStillFits(edge, (id) => byId.get(id))).map((edge) => edge.source));

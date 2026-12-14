@@ -1,3 +1,4 @@
+import { CRAFTING_STATION_ICON } from "../factory/machines/crafting-station-access";
 import { readResourceDrag, resourceDropEvent, type ResourceDrop } from "../items/resource-drag";
 import { inventoryTipLines } from "./stack-tip";
 import { memo, useCallback, useContext, useEffect, useRef, useState, type DragEvent } from "react";
@@ -8,7 +9,7 @@ import { useStackDisplay } from "./useStackDisplay";
 import { ResourceArt } from "../items/ResourceArt";
 import { resourceLabel, type IndexedResource } from "../items/types";
 import { McFloatingTip } from "../items/nei/McTip";
-import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
+import { openRecipeBrowser, openWorkbenchRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
 import { isEditableKeyboardTarget } from "../original/keyboard";
 import { getUiScale } from "../original/ui-scale";
 import { clickSlot, clickToolboxSlot, clickTrash, moveSlotToTrash, sameItem, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
@@ -23,6 +24,7 @@ import "./inventory.css";
 type Gesture = { indices: number[]; right: boolean; distribute: boolean };
 type InventoryPanelProps = {
   targetDocument?: Document;
+  craftingStation?: { id: string; title: string };
   onEquip?: (index: number, slot: string) => boolean;
   onWarehouseShift?: (index: number) => void;
 };
@@ -33,7 +35,7 @@ const emptyToolbox: (Stack | null)[] = Array(TOOLBOX_SIZE).fill(null);
 let hotbarVisible = true;
 let hotbarSelection: number | null = null;
 
-function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseShift }: InventoryPanelProps) {
+function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseShift, craftingStation }: InventoryPanelProps) {
   const targetWindow = targetDocument.defaultView ?? window;
   const embedded = targetDocument !== document;
   const guest = useContext(LanGuestActions);
@@ -389,6 +391,10 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
           <header {...placement.dragHandlers}>
             <span>背包</span>
             <div className="inventory-window-actions">
+              {craftingStation && <button type="button" title={`打开合成站 · ${craftingStation.title}`}
+                aria-label={`打开合成站 · ${craftingStation.title}`} onClick={() => openWorkbenchRecipeBrowser(craftingStation.id)}>
+                <img src={CRAFTING_STATION_ICON} width={16} height={16} alt="" draggable={false} />
+              </button>}
               <button type="button" title={toolboxOpen ? "收起工具箱" : "打开工具箱"}
                 aria-label={toolboxOpen ? "收起工具箱" : "打开工具箱"} aria-expanded={toolboxOpen}
                 onClick={() => { setHover(null); setToolboxOpen(value => !value); }}>

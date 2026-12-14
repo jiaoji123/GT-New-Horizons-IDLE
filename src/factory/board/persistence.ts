@@ -1,3 +1,4 @@
+import { validStationAccess } from "../machines/crafting-station-access";
 import { replacementController } from "../machines/construction/retired-controllers";
 import { validWireFilter } from "../wires/wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
@@ -318,6 +319,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
               Number.isFinite(n.data.height) && n.data.height >= groupMinimum.height
             : n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
+              (n.data.stationAccess === undefined || (isCraftingStation(n.data.machineItemId) && validStationAccess(n.data.stationAccess))) &&
               (n.data.stationWiresHidden === undefined || (isCraftingStation(n.data.machineItemId) && typeof n.data.stationWiresHidden === "boolean")) &&
               (n.data.rcTank === undefined || validRcTank(n.data.rcTank, n.data.machineItemId)) &&
               (n.data.steamBuffer === undefined || (isSteamConsumer(n.data.machineItemId) &&

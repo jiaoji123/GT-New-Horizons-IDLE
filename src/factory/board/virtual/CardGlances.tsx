@@ -1,3 +1,4 @@
+import { CRAFTING_STATION_ICON } from "../../machines/crafting-station-access";
 import { isSteamConsumer } from "../../machines/steam-buffer";
 import { SteamBufferBar } from "../../machines/SteamBufferBar";
 import { memo, useEffect, useState, type CSSProperties } from "react";
@@ -7,7 +8,7 @@ import type { BufferNode } from "../../wires/BufferCard";
 import type { TankNode } from "../../containers/fluids/FluidBufferCard";
 import { useMachineCatalog } from "../../machines/useMachineCatalog";
 import { useMachinePicture, loadResource } from "../../machines/useMachinePicture";
-import { machineProfile } from "../../machines/machine-recipes";
+import { isCraftingStation, machineProfile } from "../../machines/machine-recipes";
 import { tunedMachineItem } from "../../energy/machine-tuning";
 import { isElectricMachine } from "../../energy/model";
 import { sharedRecipeDraw, productionEnergy, productionInputAmps } from "../../energy/production-power";
@@ -42,6 +43,8 @@ import { PixelBolt } from "../../../items/chrome/pixel-icons";
 export const supportsMachineGlance = (_props:NodeProps<MachineNode>) => true;
 export const MachineGlance = memo(function MachineGlance(props:NodeProps<MachineNode>) {
   const {data,selected}=props;
+  if (isCraftingStation(data.machineItemId)) return <SimpleFace title={data.title} selected={selected}
+    art={CRAFTING_STATION_ICON} count={`×${data.aePatterns?.copies ?? 1}`} />;
   if(data.rcTank?.built) return <div className="cc-card base-empty-card rc-tank-card" data-node-glance-root="" data-selected={selected?"":undefined}>
     <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden style={{backgroundImage:"url(/power-art/railcraft-reservoir.png)"}}/>
     <RcTankCapacityBar tank={data.rcTank} itemId={data.machineItemId}/>

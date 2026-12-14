@@ -1,3 +1,4 @@
+import { updateStationAccess } from "../factory/machines/crafting-station-access";
 import { applyStructureStack } from "../factory/machines/construction/structure-stack";
 import { commitSharedSiteEdits } from "../factory/machines/construction/shared-site-editor";
 import { replacementController } from "../factory/machines/construction/retired-controllers";
@@ -865,6 +866,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const inventory = takeAssembly(bag, node.data.machineItemId, command.tool, command.parts);
       if (!inventory) break;
       return { ...board, inventory, quests: addQuestCraft(board.quests, command.tool, 1) };
+    }
+    case "station-access": {
+      const nodes = updateStationAccess(board.nodes, command.id, command.access);
+      if (typeof nodes === "string") throw new Error(nodes);
+      return { ...board, nodes };
     }
     case "craft": {
       if (!data.recipe) break;

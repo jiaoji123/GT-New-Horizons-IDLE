@@ -84,6 +84,7 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
             title: node.data.title,
             machineItemId: node.data.machineItemId,
             stationWiresHidden: node.data.stationWiresHidden,
+            stationAccess: node.data.stationAccess,
             machineRecipe: node.data.machineRecipe,
             automatic: node.data.automatic,
             steamBuffer: node.data.steamBuffer,

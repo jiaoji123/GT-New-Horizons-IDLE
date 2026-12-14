@@ -19,6 +19,7 @@ export type QuestAction =
 export type PendingRecipeWire = { nodeId: string; handleId: string; recipe: string; side: "input" | "output" };
 
 export type LanCommand =
+  | { type: "station-access"; id: string; access: import("../factory/machines/crafting-station-access").StationAccess }
   | { type: "structure-stack"; id: string; action: StructureStackAction }
   | { type: "spatial-construction"; id: string; action: SpatialAction }
   | { type: "quest"; id: string; chapterId: string; action: QuestAction }

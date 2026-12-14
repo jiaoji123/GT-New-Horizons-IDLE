@@ -1,3 +1,6 @@
+import { StationAccessSettings } from "../machines/CraftingStationSettings";
+import { updateStationAccess, type StationAccess } from "../machines/crafting-station-access";
+import { openWorkbenchRecipeBrowser } from "../../recipes/browser/browser-state";
 import { debugCopyCard } from "./debug-copy-card";
 import { applyStructureStack, structureStackParts } from "../machines/construction/structure-stack";
 import { replacementController } from "../machines/construction/retired-controllers";
@@ -660,6 +663,42 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const arrangeMeter = useRef<HTMLDivElement>(null);
   const arrangeScoreCount = useRef<HTMLSpanElement>(null);
   const canvasLocked = loading.running || !!arrangeStage;
+  const backpackStation = boardNodes.find(node => node.type === "machine" &&
+    isCraftingStation(node.data.machineItemId) && node.data.stationAccess?.backpack);
+  const stationHotkeys = useMemo(() => new Map(boardNodes.flatMap(node => node.type === "machine" &&
+    isCraftingStation(node.data.machineItemId) && node.data.stationAccess?.key
+    ? [[node.data.stationAccess.key, node.id] as const] : [])), [boardNodes]);
+  const stationSettings = useMemo(() => ({
+    configure(id: string, access: StationAccess, complete: (error?: string) => void) {
+      const next = updateStationAccess(nodes, id, access);
+      if (typeof next === "string") { complete(next); return; }
+      if (guest) {
+        guest({ type: "station-access", id, access }, accepted => complete(accepted ? undefined : "合成站设置未保存"));
+        return;
+      }
+      setNodes(current => {
+        const updated = updateStationAccess(current, id, access);
+        return typeof updated === "string" ? current : updated;
+      });
+      complete();
+    },
+  }), [guest, nodes, setNodes]);
+  useEffect(() => {
+    if (canvasLocked || !stationHotkeys.size) return;
+    const open = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.shiftKey || event.ctrlKey ||
+          event.metaKey || event.altKey || isEditableKeyboardTarget(event.target) ||
+          document.querySelector('[role="dialog"], [role="menu"], [data-mod-settings]')) return;
+      const station = stationHotkeys.get(event.key.toUpperCase());
+      if (!station) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openWorkbenchRecipeBrowser(station);
+    };
+    window.addEventListener("keydown", open, true);
+    return () => window.removeEventListener("keydown", open, true);
+  }, [canvasLocked, stationHotkeys]);
+
   const decorationNodes=useStableRows(boardNodes,(a,b)=>sameMembership(a,b)&&a.position.x===b.position.x&&a.position.y===b.position.y&&
     ((a.type!=="annotation"&&a.type!=="group-frame")||a.data===b.data));
   useDecorationHistory(decorationNodes, activeBoard, !!guest || canvasLocked, dragging, setNodes);
@@ -1891,6 +1930,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             <WireVisibilityProvider edges={routedEdges}>
             <RenderBoundary section="reactFlow">
             <GroupCanvas.Provider value={groupCanvas}>
+            <StationAccessSettings.Provider value={stationSettings}>
             <CraftingStationWireView.Provider value={stationWireView}>
             <CanvasChestView.Provider value={chestView}>
             <ReactFlow<BoardNode, Wire>
@@ -2456,6 +2496,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             </ReactFlow>
             </CanvasChestView.Provider>
             </CraftingStationWireView.Provider>
+            </StationAccessSettings.Provider>
             </GroupCanvas.Provider>
             </RenderBoundary>
             </WireVisibilityProvider>
@@ -2623,7 +2664,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 onClick={() => void zoomOut()}>−</button>
             </div>
           </div>
-          <InventoryPanel />
+          <InventoryPanel craftingStation={backpackStation ? { id: backpackStation.id, title: backpackStation.data.title } : undefined} />
         </div>
         <RenderBoundary section="reactResources"><ResourceIndexPane open={resourcesOpen} onToggle={toggleResources} /></RenderBoundary>
       </div>

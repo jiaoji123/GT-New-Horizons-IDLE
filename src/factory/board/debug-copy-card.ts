@@ -25,6 +25,7 @@ export function debugCopyCard(source: BoardNode, nodes: readonly BoardNode[], ed
     if (original === source) node.position = position;
     else if (node.board) node.board = boards.get(node.board) ?? node.board;
     if (node.groupId) node.groupId = ids.get(node.groupId) ?? (original === source ? node.groupId : undefined);
+    if (node.type === "machine") node.data.stationAccess = undefined;
     if (node.type === "machine" && node.data.spatialBuild?.group) {
       const { group, column, pose, ...structure } = node.data.spatialBuild;
       node.data.spatialBuild = node.data.sharedStructureError ? {
