@@ -91,8 +91,9 @@ export function TimeVialButton({ held, toggle, debug, cancelHeld }: {
         if (!getInventory().held) toggle();
       }}>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-        strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M6 1.5h4M6.5 1.5v3L4.2 6.8a2 2 0 0 0-.6 1.4v4.3a1.5 1.5 0 0 0 1.5 1.5h5.8a1.5 1.5 0 0 0 1.5-1.5V8.2a2 2 0 0 0-.6-1.4L9.5 4.5v-3M8 8v2l1.4 1" />
+        strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M5.5 2h5M6 4.5h4l2.3 2.2c.8.8 1.2 1.8 1.2 2.9v1.2c0 2-1.3 3.2-3.2 3.2H5.7c-1.9 0-3.2-1.2-3.2-3.2V9.6c0-1.1.4-2.1 1.2-2.9L6 4.5Z" />
+        <path d="M5.4 10.1H10.6" />
       </svg>
     </button>
     {debug && debugOpen && <TimeVialDebugDialog availableMs={availableMs} close={() => setDebugOpen(false)} />}

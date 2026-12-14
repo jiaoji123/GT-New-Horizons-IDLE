@@ -1,3 +1,7 @@
+## 调整时间之瓶工具栏图标
+
+- TimeVialButton 加宽瓶身、缩短瓶颈并简化内部线条，按 16 像素尺寸绘制。无存档变化。已检查代码差异，待手验工具栏图标识别度。提交 ID 见本条所在提交。
+
 ## 更换时间之瓶图标
 
 - TimeVialButton 与 time-vial.css 改用原始物品贴图的 10 帧序列及 5 tick 帧间隔；工具栏使用简约轮廓。贴图及 MIT 许可来自 Keriils/TimeVial 的 d3c24e37b850da353d953af1a954c9dafced103d，位于 public/power-art。
