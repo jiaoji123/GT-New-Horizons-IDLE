@@ -3,7 +3,7 @@ import { applyWorldDelta } from "./world-delta";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { Board } from "../factory/board/Board";
-import { clickSlot, clickTrash, distribute, gather, shiftSlot, sortBackpack, emptyInventory, type Inventory } from "../inventory/model";
+import { clickSlot, clickTrash, moveSlotToTrash, distribute, gather, shiftSlot, sortBackpack, emptyInventory, type Inventory } from "../inventory/model";
 import { replaceInventory, setInventoryReadOnly } from "../inventory/store";
 import { EMPTY_QUEST_PROGRESS, RemoteQuestProgress } from "../quests/progress";
 import { LanGuestActions, type GuestActionSettled, type SendGuestAction } from "./guest-actions";
@@ -78,6 +78,8 @@ export function LanGuest({ code, host }: { code: string; host?: string }) {
           display = distribute(display, command.slots, command.right);
         } else if (command.type === "bag-sort") {
           display = sortBackpack(display);
+        } else if (command.type === "bag-trash-slot") {
+          display = moveSlotToTrash(display, command.slot, command.toolbox);
         } else if (command.type === "bag-trash") {
           if (!command.heldOnly || display.held) display = clickTrash(display, command.right);
         } else break;

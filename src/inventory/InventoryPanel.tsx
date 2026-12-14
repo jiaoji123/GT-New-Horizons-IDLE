@@ -11,7 +11,7 @@ import { McFloatingTip } from "../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../recipes/browser/browser-state";
 import { isEditableKeyboardTarget } from "../original/keyboard";
 import { getUiScale } from "../original/ui-scale";
-import { clickSlot, clickToolboxSlot, clickTrash, sameItem, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
+import { clickSlot, clickToolboxSlot, clickTrash, moveSlotToTrash, sameItem, distribute, gather, shiftSlot, sortBackpack, HOTBAR_START, returnHeldToBackpack, selectHotbarSlot, type Stack } from "./model";
 import { fitsToolbox, TOOLBOX_SIZE } from "./toolbox";
 import { StorageSortIcon } from "./StorageSortIcon";
 import { useInventoryPosition } from "./useInventoryPosition";
@@ -86,8 +86,8 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const hoverRef = useRef(hover);
   hoverRef.current = hover;
   useEffect(() => {
-    const ignoreKey = (event: KeyboardEvent) =>
-      event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
+    const ignoreKey = (event: KeyboardEvent, allowRepeat = false) =>
+      event.defaultPrevented || (!allowRepeat && event.repeat) || event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
       (embedded ? (event.target as Element | null)?.closest?.("input, textarea, select, [contenteditable]") :
         isEditableKeyboardTarget(event.target)) ||
       targetDocument.querySelector('[data-mod-settings], [role="menu"], .tinkers-assembly-overlay:not([data-browser-open])');
@@ -159,11 +159,21 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     };
 
     // Backpack hover shortcuts must run before the focused exploration page handles keys.
-    const onBrowseKey = (event: KeyboardEvent) => {
+    const onSlotKey = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       const index = hoverRef.current;
-      if ((key !== "r" && key !== "u") || embedded || !open || index === null ||
-        !placement.panelRef.current?.matches(":hover") || ignoreKey(event)) return;
+      if ((key !== "r" && key !== "u" && key !== "delete") || embedded || !open || index === null ||
+        !placement.panelRef.current?.matches(":hover") || ignoreKey(event, key === "delete")) return;
+      if (key === "delete") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (index === 36 || event.shiftKey || event.repeat) return;
+        const toolbox = index >= TOOLBOX_HOVER_START;
+        const slot = toolbox ? index - TOOLBOX_HOVER_START : index;
+        if (guest) guest({ type: "bag-trash-slot", slot, toolbox });
+        else setInventory(value => moveSlotToTrash(value, slot, toolbox));
+        return;
+      }
       const stack = index >= TOOLBOX_HOVER_START ? inventory.toolbox?.[index - TOOLBOX_HOVER_START]
         : index === 36 ? inventory.trash : inventory.slots[index];
       if (!stack) return;
@@ -174,11 +184,11 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     };
     const toggle = () => setOpen((value) => !value);
     targetWindow.addEventListener("fzgtnh-base:toggle-backpack", toggle);
-    targetWindow.addEventListener("keydown", onBrowseKey, true);
+    targetWindow.addEventListener("keydown", onSlotKey, true);
     targetWindow.addEventListener("keydown", onHotbarKey, true);
     targetWindow.addEventListener("keydown", onBackpackKey);
     return () => {
-      targetWindow.removeEventListener("keydown", onBrowseKey, true);
+      targetWindow.removeEventListener("keydown", onSlotKey, true);
       targetWindow.removeEventListener("keydown", onHotbarKey, true);
       targetWindow.removeEventListener("keydown", onBackpackKey);
       targetWindow.removeEventListener("fzgtnh-base:toggle-backpack", toggle);

@@ -278,6 +278,16 @@ export function gather(value: Inventory): Inventory {
   return { ...value, slots, held: { ...value.held, count } };
 }
 
+export function moveSlotToTrash(value: Inventory, index: number, toolbox = false): Inventory {
+  const slots = toolbox ? value.toolbox : value.slots;
+  if (!slots || !Number.isInteger(index) || index < 0 || index >= slots.length) return value;
+  const stack = slots[index];
+  if (!stack) return value;
+  const next = slots.slice();
+  next[index] = null;
+  return toolbox ? { ...value, toolbox: next, trash: stack } : { ...value, slots: next, trash: stack };
+}
+
 // A new deposit replaces the previous trash stack; an empty hand can retrieve it.
 export function clickTrash(value: Inventory, right: boolean): Inventory {
   if (!value.held) {

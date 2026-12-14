@@ -77,7 +77,7 @@ import { productionEnergy } from "../factory/energy/production-power";
 import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "../factory/machines/machine-transfer";
 import { transferBoardFluid } from "../factory/wires/card-fluid-slots";
 import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
-import { clickSlot, clickToolboxSlot, clickTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
+import { clickSlot, clickToolboxSlot, clickTrash, moveSlotToTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
 import { configureOreFinder } from "../exploration/ore-finder";
 import { changeEquipment } from "../exploration/character/equipment";
 import { type IndexedResource } from "../items/types";
@@ -233,6 +233,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         command.slots.some((slot) => !Number.isInteger(slot) || slot < 0 || slot >= bag.slots.length)) break;
       return { ...board, inventory: distribute(bag, command.slots, command.right === true) };
     }
+    case "bag-trash-slot":
+      if (typeof command.toolbox !== "boolean") break;
+      return { ...board, inventory: moveSlotToTrash(bag, command.slot, command.toolbox) };
     case "bag-trash":
       return { ...board, inventory: command.heldOnly && !bag.held ? bag : clickTrash(bag, command.right === true) };
     case "special-place": {
