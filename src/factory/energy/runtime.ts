@@ -20,6 +20,7 @@ import {
   sourceInputEnergy,
   sourceOutputEnergy,
   electricOutput,
+  type ElectricPort,
   advanceGenerator,
   defaultPowerDevice,
   powerDeviceKind,
@@ -47,6 +48,7 @@ import {
   electricRecipeStats,
   electricMachineDefinition,
   energyAmps,
+  energyCapacity,
   suppliesGlobalPower,
   type EnergyState,
 } from "./model";
@@ -172,6 +174,7 @@ export function advanceElectric(
   coilId?: string,
   liquidAirHatch = false,
   destinationFits?: (runtime: MachineRecipeState) => boolean,
+  pauseOnShortage = false,
 ): { runtime: MachineRecipeState | undefined; energy: EnergyState; shutdown?: true } {
   const canFinish = (batch: MachineRecipeState) => outputRoom(batch) && (destinationFits?.(batch) ?? true);
   // Inputs are already reserved: restarting repeats the work, never the material debit.
@@ -180,9 +183,11 @@ export function advanceElectric(
     const work = Math.min(1 / 20, Math.max(0, round.durationTicks / 20 - runtime.processing.progressSeconds));
     if (work <= 1e-8)
       return { runtime: canFinish(runtime) ? finishMachineRound(runtime, random) : runtime, energy };
-    if (work > 0 && energy.stored + 1e-8 < round.eut * 20 * work)
+    if (work > 0 && energy.stored + 1e-8 < round.eut * 20 * work) {
+      if (pauseOnShortage) return { runtime, energy };
       return { runtime: { ...runtime, processing: { ...runtime.processing, progressSeconds: 0 } },
         energy: { ...energy, stored: 0 }, shutdown: true };
+    }
   }
   if (!runtime || electricStatus(runtime, energy, itemId, coilId, copies, liquidAirHatch) !== "正在加工")
     return { runtime, energy };
@@ -211,6 +216,22 @@ export function advanceElectric(
   } else next = { ...next, processing: { ...next.processing!, progressSeconds: Math.min(progress, duration) } };
   return { runtime: next, energy: { ...energy, stored: remaining } };
 }
+function vialPowerDemand(data: Extract<BoardNode, { type: "machine" }>["data"], energy: EnergyState) {
+  const full = { ...energy, stored: energyCapacity(energy) };
+  const recipes = [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])];
+  const copies = data.aePatterns?.copies ?? 1;
+  let demand = 0;
+  for (const runtime of recipes) {
+    if (!runtime || (!runtime.processing && data.nonRecipePaused) ||
+        (!runtime.processing && (!spatialRecipeFits(data, runtime.recipe) || hatchRecipeIssue(data, runtime.recipe, runtime)))) continue;
+    if (electricStatus(runtime, full, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch) !== "正在加工") continue;
+    const { round } = electricRoundPreview(runtime, full, data.machineItemId, data.blastCoilId, copies);
+    const remaining = round.durationTicks - (runtime.processing?.progressSeconds ?? 0) * 20;
+    if (remaining > 1e-8) demand += round.eut * Math.min(1, remaining);
+  }
+  return Math.max(0, Math.min(demand, energyCapacity(energy)) - energy.stored);
+}
+
 // Snapshot source budgets before transfers. Newly received EU cannot circulate again in the same tick.
 export function stepEnergy(
   nodes: BoardNode[],
@@ -229,6 +250,19 @@ export function stepEnergy(
   const topology = resolveHatches(nodes);
   const workOrder = topology.groups.length ? sharedWorkOrder(topology, byId) : [...byId.keys()];
   const owners = factoryOwners(nodes);
+  const vialTargets = new Set(nodes.flatMap((node) =>
+    node.type === "machine" && node.data.timeVialBoost && isElectricMachine(node.data.machineItemId) ? [node.id] : []));
+  const vialInputs = new Map<string, Wire[]>();
+  const vialSources = new Set<string>();
+  if (vialTargets.size) for (const edge of edges) {
+    if (!vialTargets.has(edge.target) || !edge.data?.rate) continue;
+    const from = byId.get(edge.source);
+    if (!from || readPort(from, edge.sourceHandle)?.resource.kind !== "power") continue;
+    const incoming = vialInputs.get(edge.target) ?? [];
+    incoming.push(edge);
+    vialInputs.set(edge.target, incoming);
+    vialSources.add(edge.source);
+  }
   const totals = new Map<
     string,
     { amount: number; problem: string; source: string; target: string }
@@ -250,6 +284,7 @@ export function stepEnergy(
     const sourceBudget = new Map<string, number>(),
       targetBudget = new Map<string, number>();
     const directTargets = globalSupply ? new Set<string>() : undefined;
+    const openingStock = new Map<string, number>();
     for (const node of byId.values()) {
       if (node.type === "trash") {
         targetBudget.set(node.id, Infinity);
@@ -275,6 +310,7 @@ export function stepEnergy(
       }
       if (node.type === "power") {
         sourceBudget.set(node.id, Math.max(0, node.data.stored));
+        if (vialSources.has(node.id)) openingStock.set(node.id, node.data.stored);
         targetBudget.set(node.id, VOLTAGES[node.data.tier] ?? 32);
         continue;
       }
@@ -303,6 +339,8 @@ export function stepEnergy(
       if (node.type !== "machine") continue;
       const output = electricOutput(node),
         input = electricInput(node, draws?.get(node.id));
+      if (output?.active && !output.infinite && vialSources.has(node.id))
+        openingStock.set(node.id, Math.max(0, output.stored - output.reserve));
       if (output)
         sourceBudget.set(
           node.id,
@@ -334,17 +372,17 @@ export function stepEnergy(
       });
       changed = true;
     }
-    for (let n = 0; n < edges.length; n++) {
-      const edge = edges[(n + turn + tick) % edges.length];
+    type ExtraPowerStep = { sent: Map<string, number>; received: Map<string, number>; hatchLimit: typeof sharedLimit };
+    const deliverPower = (edge: Wire, extra?: ExtraPowerStep, requested = Infinity): number => {
       const from = byId.get(edge.source),
         to = byId.get(edge.target);
       const resource = from && readPort(from, edge.sourceHandle)?.resource;
-      if (!from || !to || resource?.kind !== "power" || (to.type === "trash" && !trashAllows(to.data, resource))) continue;
+      if (!from || !to || resource?.kind !== "power" || (to.type === "trash" && !trashAllows(to.data, resource))) return 0;
       const fromPack = from.type === "pack",
         toPack = to.type === "pack",
         toTrash = to.type === "trash";
-      if (!fromPack && from.type !== "machine" && from.type !== "power") continue;
-      if (!toPack && !toTrash && to.type !== "machine" && to.type !== "power" && to.type !== "plant") continue;
+      if (!fromPack && from.type !== "machine" && from.type !== "power") return 0;
+      if (!toPack && !toTrash && to.type !== "machine" && to.type !== "power" && to.type !== "plant") return 0;
       const flow = totals.get(edge.id) ?? {
         amount: 0,
         problem: "",
@@ -352,11 +390,11 @@ export function stepEnergy(
         target: to.id,
       };
       totals.set(edge.id, flow);
-      if (directTargets?.has(to.id)) {
+      if (!extra && directTargets?.has(to.id)) {
         flow.problem = "";
-        continue;
+        return 0;
       }
-      const source = fromPack
+      const source: ElectricPort | undefined = fromPack
           ? {
               capacity: 0,
               stored: 0,
@@ -408,11 +446,11 @@ export function stepEnergy(
               : electricInput(to, draws?.get(to.id));
       if (!source || !target || !wireStillFits(edge, (id) => byId.get(id))) {
         flow.problem = "端口已变化";
-        continue;
+        return 0;
       }
       if (!source.active || !target.active) {
         flow.problem = "设备已关闭或未安装电池";
-        continue;
+        return 0;
       }
       // A packed factory has no voltage of its own: any power line may feed it, and its own output feeds any line.
       const targetKey = readPort(to, edge.targetHandle)?.key;
@@ -422,21 +460,30 @@ export function stepEnergy(
       const targetTier = hatch ? energyHatchTier(hatch.item) ?? target.tier : target.tier;
       if (!fromPack && !toPack && !toTrash && source.tier !== targetTier) {
         flow.problem = source.tier > targetTier ? "过压，拒绝传输" : "电压不匹配，需要变压器";
-        continue;
+        return 0;
       }
       const limit = edge.data?.powerLimit;
       const receivingVoltage = (toPack || toTrash) && limit ? limit.voltage : VOLTAGES[targetTier];
       const packetVoltage = fromPack ? receivingVoltage : VOLTAGES[source.tier];
       if (limit && packetVoltage > limit.voltage) {
         flow.problem = "超过线缆额定电压";
-        continue;
+        return 0;
       }
       const wirePower = limit ? Math.min((edge.data?.rate ?? 0) / 20, packetVoltage * limit.amps) : (edge.data?.rate ?? 0) / 20;
-      const available = sourceBudget.get(from.id) ?? 0,
-        accepted = targetBudget.get(to.id) ?? 0;
-      const physical = to.type === "machine" && !to.data.nonRecipe ? sharedLimit(to.id, receivingVoltage, targetKey) : undefined;
+      const available = extra ? Math.min(
+        openingStock.get(from.id) ?? 0,
+        Math.max(0, source.stored - source.reserve),
+        Math.max(0, Math.min(VOLTAGES[source.tier] * source.amps, source.outputLimit ?? Infinity)
+          - (extra.sent.get(from.id) ?? 0)),
+      ) : sourceBudget.get(from.id) ?? 0;
+      const accepted = extra
+        ? Math.max(0, VOLTAGES[target.tier] * target.amps - (extra.received.get(to.id) ?? 0))
+        : targetBudget.get(to.id) ?? 0;
+      const physical = to.type === "machine" && !to.data.nonRecipe
+        ? (extra?.hatchLimit ?? sharedLimit)(to.id, receivingVoltage, targetKey) : undefined;
       const amount = Math.min(
         available,
+        requested,
         physical?.rate ?? accepted,
         wirePower,
         physical?.room ?? (target.capacity - target.stored),
@@ -451,11 +498,18 @@ export function stepEnergy(
             : !available
               ? "输出能力或电源缓存不足"
               : "输入电流达到上限";
-        continue;
+        return 0;
       }
       const additions = physical?.record(amount);
-      sourceBudget.set(from.id, available - amount);
-      targetBudget.set(to.id, accepted - amount);
+      if (extra) {
+        extra.sent.set(from.id, (extra.sent.get(from.id) ?? 0) + amount);
+        extra.received.set(to.id, (extra.received.get(to.id) ?? 0) + amount);
+      } else {
+        sourceBudget.set(from.id, available - amount);
+        targetBudget.set(to.id, accepted - amount);
+      }
+      const opening = openingStock.get(from.id);
+      if (opening !== undefined) openingStock.set(from.id, Math.max(0, opening - amount));
       if (fromPack) {
         const pack = from.type === "pack" ? from.data.pack : undefined;
         if (pack)
@@ -493,7 +547,7 @@ export function stepEnergy(
         flow.amount += amount;
         flow.problem = "";
         changed = true;
-        continue;
+        return amount;
       }
       if (latest.type === "pack") {
         byId.set(to.id, {
@@ -509,7 +563,7 @@ export function stepEnergy(
         flow.amount += amount;
         flow.problem = "";
         changed = true;
-        continue;
+        return amount;
       }
       if (latest.type === "power") {
         byId.set(to.id, {
@@ -522,7 +576,7 @@ export function stepEnergy(
         flow.amount += amount;
         flow.problem = "";
         changed = true;
-        continue;
+        return amount;
       }
       if (latest.type === "plant" && latest.data.industrialFarm) {
         byId.set(to.id, { ...latest, data: { ...latest.data, industrialFarm: {
@@ -531,7 +585,7 @@ export function stepEnergy(
         flow.amount += amount;
         flow.problem = "";
         changed = true;
-        continue;
+        return amount;
       }
       if (latest.type === "plant" && latest.data.cropManager) {
         byId.set(to.id, { ...latest, data: { ...latest.data, cropManager: {
@@ -540,9 +594,9 @@ export function stepEnergy(
         flow.amount += amount;
         flow.problem = "";
         changed = true;
-        continue;
+        return amount;
       }
-      if (latest.type !== "machine") continue;
+      if (latest.type !== "machine") return 0;
       if (latest.data.powerDevice)
         byId.set(to.id, {
           ...latest,
@@ -572,20 +626,48 @@ export function stepEnergy(
       flow.amount += amount;
       flow.problem = "";
       changed = true;
+      return amount;
+    };
+    for (let n = 0; n < edges.length; n++)
+      deliverPower(edges[(n + turn + tick) % edges.length]);
+
+    // Virtual ticks share a source's rated output across receivers. Only
+    // storage present before the ordinary transfers can fund these draws.
+    const vialSteps = new Map<number, ExtraPowerStep>();
+    function replenishVialPower(node: Extract<BoardNode, { type: "machine" }>, extraTick: number) {
+      const incoming = vialInputs.get(node.id);
+      if (!incoming?.length) return node;
+      const base = productionEnergy(node.data);
+      const supply = topology.rows.has(node.id) ? sharedEnergyDraw(node, base, topology, byId).energy : base;
+      let deficit = vialPowerDemand(node.data, supply);
+      if (!deficit) return node;
+      let step = vialSteps.get(extraTick);
+      if (!step) {
+        step = { sent: new Map(), received: new Map(), hatchLimit: sharedPowerLimits(topology, byId) };
+        vialSteps.set(extraTick, step);
+      }
+      for (let i = 0; i < incoming.length && deficit > 1e-8; i++) {
+        const edge = incoming[(i + turn + tick + extraTick) % incoming.length];
+        deficit -= deliverPower(edge, step, deficit);
+      }
+      const updated = byId.get(node.id);
+      return updated?.type === "machine" ? updated : node;
     }
     for (const id of workOrder) {
       const original = byId.get(id)!;
       if (original.type !== "machine") continue;
-      const measured = advanceWithTimeVial(original, original.data.timeVialBoost, (node) => {
+      const measured = advanceWithTimeVial(original, original.data.timeVialBoost, (current, extraTick) => {
+        const data = current.data;
         if (
-          node.data.pendingConstruction || node.data.awaitingDevice ||
-          node.data.aePatterns?.mode === "ae" ||
-          node.data.powerShutdown ||
-          (node.data.nonRecipePaused && (!node.data.machineItemId?.startsWith("gregtech:") ||
-            (!node.data.machineRecipe?.processing && !node.data.sharedRecipes?.extra.some((state) => state.processing)))) ||
-          sourcePowerDemand(node.data.nonRecipe) > 0 || finishedAutomatic.has(id) || !isElectricMachine(node.data.machineItemId)
+          data.pendingConstruction || data.awaitingDevice ||
+          data.aePatterns?.mode === "ae" ||
+          data.powerShutdown ||
+          (data.nonRecipePaused && (!data.machineItemId?.startsWith("gregtech:") ||
+            (!data.machineRecipe?.processing && !data.sharedRecipes?.extra.some((state) => state.processing)))) ||
+          sourcePowerDemand(data.nonRecipe) > 0 || finishedAutomatic.has(id) || !isElectricMachine(data.machineItemId)
         )
-          return node;
+          return current;
+        const node = extraTick ? replenishVialPower(current, extraTick) : current;
         const advancedNode = captureProduction(node, () => {
           const previous = productionEnergy(node.data);
           const advanced = spendFactoryEnergy(node, previous, byId, owners, (available) => {
@@ -601,7 +683,7 @@ export function stepEnergy(
               if (!staged) return { data: node.data, energy: available };
               const result = advanceElectric(staged.data.machineRecipe, supply, Math.random,
                 node.data.machineItemId, 1, node.data.blastCoilId, node.data.liquidAirHatch,
-                (batch) => staged.canFinish(batch) && sharedOutputsFit(id, batch, topology, byId));
+                (batch) => staged.canFinish(batch) && sharedOutputsFit(id, batch, topology, byId), extraTick > 0);
               if (result.runtime === staged.data.machineRecipe && result.energy === supply)
                 return { data: node.data, energy: available };
               const settled = settleAutomatic({ ...staged.data, machineRecipe: result.runtime }, staged);
@@ -625,7 +707,7 @@ export function stepEnergy(
                 return { runtime, energy: remaining, shutdown: prior?.shutdown };
               const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
               const result = advanceElectric(loan?.runtime ?? runtime, scoped, Math.random, node.data.machineItemId,
-                copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits);
+                copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits, extraTick > 0);
               if (partitioned) remainingAmps = Math.max(0, remainingAmps - Math.min(amps,
                 Math.ceil(Math.max(0, remaining.stored - result.energy.stored) / VOLTAGES[supply.tier])));
               return { ...result, runtime: loan ? loan.settle(result.runtime) : result.runtime,

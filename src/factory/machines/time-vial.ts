@@ -77,12 +77,12 @@ export function formatVialTime(ms: number) {
   return `${Math.floor(seconds / 3600)} 小时 ${Math.floor(seconds / 60) % 60} 分 ${seconds % 60} 秒`;
 }
 
-export function advanceWithTimeVial<T>(node: T, boost: TimeVialBoost | undefined, advance: (value: T) => T) {
-  let current = advance(node);
+export function advanceWithTimeVial<T>(node: T, boost: TimeVialBoost | undefined, advance: (value: T, tick: number) => T) {
+  let current = advance(node, 0);
   if (!boost || current === node) return current;
   const deadline = performance.now() + 1;
-  for (let i = 0; i < boost.rate && performance.now() < deadline; i++) {
-    const next = advance(current);
+  for (let i = 1; i < boost.rate && performance.now() < deadline; i++) {
+    const next = advance(current, i);
     if (next === current) break;
     current = next;
   }
