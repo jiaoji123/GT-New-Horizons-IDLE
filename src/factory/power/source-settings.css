@@ -255,6 +255,12 @@
 .machine-settings-sheet .source-setting-fact [data-tone="bad"] { color: #e06060; }
 .machine-coil-footer { padding: 5px 13px; border-top: 1px solid #2c2e34; color: #8a8d96; }
 
+.machine-settings-sheet .machine-setting-control:is([data-setting="station-shortcut"], [data-setting="station-backpack"]) {
+  grid-template-columns: 21px minmax(0, 1fr) 76px;
+}
+.machine-settings-sheet .machine-setting-control:is([data-setting="station-shortcut"], [data-setting="station-backpack"]) > .machine-setting-label {
+  white-space: nowrap;
+}
 .machine-settings-sheet .machine-setting-control[data-setting="station-shortcut"] > .pn-pick-key,
 .machine-settings-sheet .machine-setting-control[data-setting="station-backpack"] > .machine-settings-action {
   position: relative;
