@@ -177,9 +177,11 @@ export function advanceElectric(
   pauseOnShortage = false,
 ): { runtime: MachineRecipeState | undefined; energy: EnergyState; shutdown?: true } {
   const canFinish = (batch: MachineRecipeState) => outputRoom(batch) && (destinationFits?.(batch) ?? true);
+  // An extra tick of an already started batch uses the round validated on start.
+  const activeRound = pauseOnShortage ? runtime?.processing?.round : undefined;
   // Inputs are already reserved: restarting repeats the work, never the material debit.
   if (runtime?.processing) {
-    const { round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
+    const round = activeRound ?? electricRoundPreview(runtime, energy, itemId, coilId, copies).round;
     const work = Math.min(1 / 20, Math.max(0, round.durationTicks / 20 - runtime.processing.progressSeconds));
     if (work <= 1e-8)
       return { runtime: canFinish(runtime) ? finishMachineRound(runtime, random) : runtime, energy };
@@ -189,9 +191,16 @@ export function advanceElectric(
         energy: { ...energy, stored: 0 }, shutdown: true };
     }
   }
-  if (!runtime || electricStatus(runtime, energy, itemId, coilId, copies, liquidAirHatch) !== "正在加工")
+  if (!runtime) return { runtime, energy };
+  if (activeRound) {
+    if (energy.stored + 1e-8 < activeRound.eut || VOLTAGES[energy.tier] * energyAmps(energy) < activeRound.eut)
+      return { runtime, energy };
+  } else if (electricStatus(runtime, energy, itemId, coilId, copies, liquidAirHatch) !== "正在加工") {
     return { runtime, energy };
-  let { batches, round } = electricRoundPreview(runtime, energy, itemId, coilId, copies);
+  }
+  let { batches, round } = activeRound
+    ? { batches: runtime.processing?.batches ?? 1, round: activeRound }
+    : electricRoundPreview(runtime, energy, itemId, coilId, copies);
   let next = runtime;
   if (!next.processing) {
     if (destinationFits) {
@@ -217,19 +226,26 @@ export function advanceElectric(
   return { runtime: next, energy: { ...energy, stored: remaining } };
 }
 function vialPowerDemand(data: Extract<BoardNode, { type: "machine" }>["data"], energy: EnergyState) {
-  const full = { ...energy, stored: energyCapacity(energy) };
+  const capacity = energyCapacity(energy);
+  const full = { ...energy, stored: capacity };
   const recipes = [data.machineRecipe, ...(data.sharedRecipes?.extra ?? [])];
   const copies = data.aePatterns?.copies ?? 1;
   let demand = 0;
   for (const runtime of recipes) {
-    if (!runtime || (!runtime.processing && data.nonRecipePaused) ||
-        (!runtime.processing && (!spatialRecipeFits(data, runtime.recipe) || hatchRecipeIssue(data, runtime.recipe, runtime)))) continue;
-    if (electricStatus(runtime, full, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch) !== "正在加工") continue;
-    const { round } = electricRoundPreview(runtime, full, data.machineItemId, data.blastCoilId, copies);
-    const remaining = round.durationTicks - (runtime.processing?.progressSeconds ?? 0) * 20;
-    if (remaining > 1e-8) demand += round.eut * Math.min(1, remaining);
+    if (!runtime) continue;
+    if (runtime.processing) {
+      // The active round already reserved inputs and resolved overclocks.
+      const round = runtime.processing.round ?? electricRoundPreview(runtime, energy, data.machineItemId, data.blastCoilId, copies).round;
+      const remaining = round.durationTicks - runtime.processing.progressSeconds * 20;
+      if (remaining > 1e-8 && round.eut <= VOLTAGES[energy.tier] * energyAmps(energy))
+        demand += round.eut * Math.min(1, remaining);
+      continue;
+    }
+    if (data.nonRecipePaused || !spatialRecipeFits(data, runtime.recipe) || hatchRecipeIssue(data, runtime.recipe, runtime) ||
+        electricStatus(runtime, full, data.machineItemId, data.blastCoilId, copies, data.liquidAirHatch) !== "正在加工") continue;
+    demand += electricRoundPreview(runtime, full, data.machineItemId, data.blastCoilId, copies).round.eut;
   }
-  return Math.min(demand, energyCapacity(energy));
+  return Math.min(demand, capacity);
 }
 
 // Snapshot source budgets before transfers. Newly received EU cannot circulate again in the same tick.
@@ -650,10 +666,16 @@ export function stepEnergy(
       const updated = byId.get(node.id);
       return updated?.type === "machine" ? updated : node;
     }
+    // Bound the total extra electrical work in one ordinary tick as well as
+    // the time each boosted card can spend, so many vials cannot stall it.
+    let vialBudgetMs = 24;
     for (const id of workOrder) {
       const original = byId.get(id)!;
       if (original.type !== "machine") continue;
-      const measured = advanceWithTimeVial(original, original.data.timeVialBoost, (current, extraTick) => {
+      const boost = original.data.timeVialBoost;
+      const started = boost ? performance.now() : 0;
+      const budget = boost ? Math.max(0, Math.min(vialBudgetMs, Math.max(1, boost.rate / 8))) : 0;
+      const measured = advanceWithTimeVial(original, boost, (current, extraTick) => {
         const data = current.data;
         if (
           data.pendingConstruction || data.awaitingDevice ||
@@ -734,8 +756,9 @@ export function stepEnergy(
         // machine had enough local EU. Any pre-charge already paid counts.
         const chargedBefore = Math.max(0, previous.stored - before.stored);
         const spent = Math.max(0, previous.stored - productionEnergy(advancedNode.data).stored);
-        return replenishVialPower(advancedNode, extraTick, Math.min(spent, demand - chargedBefore));
-      });
+        return replenishVialPower(advancedNode, extraTick, spent - chargedBefore);
+      }, budget);
+      if (boost) vialBudgetMs -= performance.now() - started;
       if (measured !== original) changed = true;
     }
   }
