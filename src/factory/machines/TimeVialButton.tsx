@@ -33,6 +33,7 @@ export function TimeVialButton({ held, toggle }: { held: boolean; toggle: () => 
     </button>
     {hover && <McFloatingTip x={hover.x} y={hover.y} lines={[
       { text: "时间之瓶", tone: "name" },
+      { text: "每次使用消耗 1 分钟，刷新 30 秒加速" },
       { text: `存档累计在线 · ${formatVialTime(ledger.onlineMs)}` },
       { text: `可用时长 · ${formatVialTime(availableMs)}` },
       { text: `今日赠送剩余 · ${formatVialTime(dailyMs)}／2 小时` },

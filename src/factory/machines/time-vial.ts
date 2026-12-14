@@ -10,6 +10,7 @@ const DAILY_MS = 2 * 60 * 60 * 1000;
 const START_RATE = 4;
 const MAX_RATE = 128;
 const DURATION_MS = 30_000;
+const CLICK_COST_MS = 60_000;
 const RATES = [4, 8, 16, 32, 64, 128];
 
 function localDay() {
@@ -45,16 +46,14 @@ export function validTimeVialBoost(value: unknown): value is TimeVialBoost {
 
 export function applyTimeVial(saved: TimeVialLedger | undefined, previous?: TimeVialBoost):
   { error: string } | { ledger: TimeVialLedger; boost: TimeVialBoost; cost: number } {
-  if (previous && previous.rate >= MAX_RATE) return { error: "已达到时间之瓶的最高倍率" };
   const ledger = timeVialLedger(saved);
   const { dailyMs, availableMs } = timeVialBalance(ledger);
-  const remainingMs = previous?.remainingMs ?? DURATION_MS;
-  const cost = Math.ceil(remainingMs / 50) * 50 * (previous?.rate ?? START_RATE);
+  const cost = CLICK_COST_MS;
   if (cost > availableMs) return { error: `可用时间不足，需要 ${formatVialTime(cost)}` };
   const gift = Math.min(cost, dailyMs);
   return {
     ledger: { ...ledger, giftSpentMs: ledger.giftSpentMs + gift, onlineSpentMs: ledger.onlineSpentMs + cost - gift },
-    boost: { rate: previous ? previous.rate * 2 : START_RATE, remainingMs },
+    boost: { rate: previous ? Math.min(previous.rate * 2, MAX_RATE) : START_RATE, remainingMs: DURATION_MS },
     cost,
   };
 }
