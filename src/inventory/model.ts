@@ -4,6 +4,7 @@ import { resourceMultiplierFields, validResourceMultiplier } from "../exploratio
 import type { IndexedResource } from "../items/types";
 import { batteryCharge, SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "../factory/energy/battery-data";
 import { DIMENSIONS, chunkKey, fitsEquipmentSlot, toolSlots, MAX_VISITED_CHUNKS, validChunk, type Expedition } from "../exploration/world/world";
+import { validTimeVialLedger, type TimeVialLedger } from "../factory/machines/time-vial";
 import { fitsToolbox, TOOLBOX_SIZE } from "./toolbox";
 export type Stack = { resource: IndexedResource; count: number; chargeEU?: number; wear?: number };
 export const EXPLORATION_WAREHOUSE_SIZE = 108;
@@ -12,7 +13,7 @@ export type ExplorationStorage = {
   equipment: Record<string, Stack>;
   receipts: Record<string, number>;
 };
-export type Inventory = { slots: (Stack | null)[]; toolbox?: (Stack | null)[]; held: Stack | null; trash: Stack | null; lootClaims?: Record<string, number>; exploration?: ExplorationStorage; expedition?: Expedition; vendingWallet?: Wallet };
+export type Inventory = { slots: (Stack | null)[]; toolbox?: (Stack | null)[]; held: Stack | null; trash: Stack | null; lootClaims?: Record<string, number>; exploration?: ExplorationStorage; expedition?: Expedition; vendingWallet?: Wallet; timeVial?: TimeVialLedger };
 const KEY = "fzgtnh-base.inventory.v1";
 export const sameItem = (a: Stack, b: Stack) =>
   a.resource.kind === b.resource.kind &&
@@ -76,6 +77,7 @@ export function parseInventory(value: unknown): Inventory | null {
         candidate.toolbox.every(slot => valid(slot) && (!slot || fitsToolbox(slot.resource))))) &&
       valid(candidate.held) &&
       valid(candidate.trash ?? null) &&
+      (candidate.timeVial === undefined || validTimeVialLedger(candidate.timeVial)) &&
       (candidate.vendingWallet === undefined || validVendingWallet(candidate.vendingWallet))
     )
       {

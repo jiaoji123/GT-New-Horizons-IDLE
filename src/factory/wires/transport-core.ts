@@ -22,6 +22,7 @@ import { linkCapacity } from "../links/model";
 import { machineInputCapacity } from "../machines/liquid-air-hatch";
 import { advanceSharedRecipe, machineSection, patchMachineSection } from "../machines/shared-recipes";
 import { AUTO_FURNACE_INPUT, FURNACE_OUTPUT, advanceAutomaticFurnace, createFurnaceRecipeLookup, legacyAutomaticInput } from "../machines/furnace/furnace-auto";
+import { advanceWithTimeVial } from "../machines/time-vial";
 import { electricStatus, stepEnergy } from "../energy/runtime";
 import { activeAssemblyDraws, productionEnergy } from "../energy/production-power";
 import { stepAE } from "../../ae/networks/runtime";
@@ -403,7 +404,9 @@ export function createTransportStepper(request = fetch) {
         list.push(node);
         byBoard.set(board, list);
       }
-      const nodes = poweredNodes.map((node) => captureProduction(node, () => {
+      const nodes = poweredNodes.map((original) => advanceWithTimeVial(original,
+        original.type === "machine" ? original.data.timeVialBoost : undefined,
+        (node) => captureProduction(node, () => {
           if (node.type === "machine" && node.data.aePatterns?.mode === "ae") return node;
           if (node.type === "machine" && !node.data.pendingConstruction && !node.data.awaitingDevice) {
             if (node.data.dryingRack) {
@@ -557,7 +560,7 @@ export function createTransportStepper(request = fetch) {
           if (next === node.data.vein) return node;
           mined = true;
           return { ...node, data: { ...node.data, vein: next } };
-        })),
+        }))),
         byId = new Map(nodes.map((node) => {
           const prepared = staged.get(node.id);
           if (node.type === "machine" && prepared) return [node.id, { ...node, data: settleAutomatic(node.data, prepared) }] as const;
@@ -566,7 +569,7 @@ export function createTransportStepper(request = fetch) {
       let changed = mined;
       for (const [id, node] of byId) {
         if (node.type !== "machine") continue;
-        const next = advanceSourceBuffers(node, dt);
+        const next = advanceWithTimeVial(node, node.data.timeVialBoost, (current) => advanceSourceBuffers(current, dt));
         if (next === node) continue;
         byId.set(id, next);
         changed = true;
@@ -1021,6 +1024,13 @@ export function createTransportStepper(request = fetch) {
         changed = true;
       }
       if (changed) persistMaterialHatches(sharedHatches, byId);
+      for (const [id, node] of byId) {
+        if (node.type !== "machine" || !node.data.timeVialBoost) continue;
+        const remainingMs = node.data.timeVialBoost.remainingMs - Math.round(dt * 1000);
+        byId.set(id, { ...node, data: { ...node.data, timeVialBoost: remainingMs > 0
+          ? { ...node.data.timeVialBoost, remainingMs } : undefined } });
+        changed = true;
+      }
       turn++;
       const result = changed
         ? world.nodes.map((node) => byId.get(node.id) ?? localChanges.get(node.id) ?? node)

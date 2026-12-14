@@ -28,6 +28,9 @@ function subscribe(listener: () => void) {
 export function useInventory() {
   return useSyncExternalStore(subscribe, () => state);
 }
+export function useSyncTimeVialLedger() {
+  return useSyncExternalStore(subscribe, () => state.inventory.timeVial);
+}
 export function useHasHeldItem() {
   return useSyncExternalStore(subscribe, () => !!state.inventory.held);
 }

@@ -1,4 +1,5 @@
 import { trashAllows } from "../containers/trash/model";
+import { advanceWithTimeVial } from "../machines/time-vial";
 import { sourcePowerDemand } from "../power/generator";
 import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
 import { energyPortMembers, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
@@ -237,9 +238,10 @@ export function stepEnergy(
   for (let tick = 0; tick < ticks; tick++) {
     const sharedLimit = sharedPowerLimits(topology, byId);
     for (const [id, node] of byId) {
-      if (node.type !== "machine" || !powerDeviceKind(node.data.machineItemId)) continue;
-      const old = node.data.powerDevice,
-        next = advanceGenerator(old ?? defaultPowerDevice(node.data.machineItemId!));
+      if (node.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice || !powerDeviceKind(node.data.machineItemId)) continue;
+      const old = node.data.powerDevice;
+      const initial = old ?? defaultPowerDevice(node.data.machineItemId!);
+      const next = advanceWithTimeVial(initial, node.data.timeVialBoost, advanceGenerator);
       if (next !== old) {
         byId.set(id, captureProduction(node, () => ({ ...node, data: { ...node.data, powerDevice: next } })));
         changed = true;
@@ -572,78 +574,81 @@ export function stepEnergy(
       changed = true;
     }
     for (const id of workOrder) {
-      const node = byId.get(id)!;
-      if (
-        node.type !== "machine" ||
-        node.data.aePatterns?.mode === "ae" ||
-        node.data.powerShutdown ||
-        (node.data.nonRecipePaused && (!node.data.machineItemId?.startsWith("gregtech:") ||
-          (!node.data.machineRecipe?.processing && !node.data.sharedRecipes?.extra.some((state) => state.processing)))) ||
-        sourcePowerDemand(node.data.nonRecipe) > 0 || finishedAutomatic.has(id) || !isElectricMachine(node.data.machineItemId)
-      )
-        continue;
-      const measured = captureProduction(node, () => {
-        const previous = productionEnergy(node.data);
-        const advanced = spendFactoryEnergy(node, previous, byId, owners, (available) => {
-          const inGroup = topology.rows.has(id);
-          const energyLoan = inGroup ? sharedEnergyDraw(node, available, topology, byId) : undefined;
-          const supply = energyLoan?.energy ?? available;
-          if (inGroup && node.data.automatic && automaticLookup) {
-            const loan = sharedAutomaticInputs(node, topology, byId);
-            const staged = stageAutomatic({ ...node.data, automatic: loan.automatic }, automaticLookup,
-              (runtime) => ["正在加工", "缺电暂停"].includes(electricStatus(runtime, supply,
-                node.data.machineItemId, node.data.blastCoilId, 1, node.data.liquidAirHatch)),
-              (runtime) => machineParallelLimit(node.data.machineItemId, supply.tier, 1, runtime.recipe, supply, node.data.blastCoilId));
-            if (!staged) return { data: node.data, energy: available };
-            const result = advanceElectric(staged.data.machineRecipe, supply, Math.random,
-              node.data.machineItemId, 1, node.data.blastCoilId, node.data.liquidAirHatch,
-              (batch) => staged.canFinish(batch) && sharedOutputsFit(id, batch, topology, byId));
-            if (result.runtime === staged.data.machineRecipe && result.energy === supply)
-              return { data: node.data, energy: available };
-            const settled = settleAutomatic({ ...staged.data, machineRecipe: result.runtime }, staged);
-            const automatic = loan.settle(settled.automatic!);
-            return { data: { ...settled, automatic,
-              ...(result.shutdown ? { powerShutdown: true as const, nonRecipePaused: true } : {}) },
-              energy: energyLoan ? energyLoan.settle(result.energy) : result.energy };
-          }
-          const checks = finishChecks?.get(id);
-          const destinationFits = inGroup ? (batch: MachineRecipeState) =>
-            (!checks || checks(batch)) && sharedOutputsFit(id, batch, topology, byId) : checks;
-          const totalCopies = node.data.aePatterns?.copies ?? 1;
-          let remainingAmps = energyAmps(supply);
-          const step = advanceSharedRecipe<ReturnType<typeof advanceElectric>>(node.data, (runtime, _section, copies, prior) => {
-            const remaining = prior?.energy ?? supply;
-            const partitioned = !!node.data.sharedRecipes && totalCopies > 1;
-            const amps = Math.min(remainingAmps, Math.max(1, Math.floor(energyAmps(supply) * copies / totalCopies)));
-            if (partitioned && amps <= 0) return { runtime, energy: remaining, shutdown: prior?.shutdown };
-            const scoped = partitioned ? { ...remaining, amps } : remaining;
-            if (prior?.shutdown || (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe) || !!hatchRecipeIssue(node.data, runtime.recipe, runtime))))
-              return { runtime, energy: remaining, shutdown: prior?.shutdown };
-            const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
-            const result = advanceElectric(loan?.runtime ?? runtime, scoped, Math.random, node.data.machineItemId,
-              copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits);
-            if (partitioned) remainingAmps = Math.max(0, remainingAmps - Math.min(amps,
-              Math.ceil(Math.max(0, remaining.stored - result.energy.stored) / VOLTAGES[supply.tier])));
-            return { ...result, runtime: loan ? loan.settle(result.runtime) : result.runtime,
-              energy: scoped === remaining ? result.energy : result.energy.stored === remaining.stored ? remaining : { ...remaining, stored: result.energy.stored },
-              shutdown: prior?.shutdown || result.shutdown };
-          }, state => {
-            const native = machineParallelLimit(node.data.machineItemId, supply.tier, 1, state.recipe, supply, node.data.blastCoilId);
-            return Math.ceil((state.processing?.batches ?? 1) / Math.max(1, native));
+      const original = byId.get(id)!;
+      if (original.type !== "machine") continue;
+      const measured = advanceWithTimeVial(original, original.data.timeVialBoost, (node) => {
+        if (
+          node.data.pendingConstruction || node.data.awaitingDevice ||
+          node.data.aePatterns?.mode === "ae" ||
+          node.data.powerShutdown ||
+          (node.data.nonRecipePaused && (!node.data.machineItemId?.startsWith("gregtech:") ||
+            (!node.data.machineRecipe?.processing && !node.data.sharedRecipes?.extra.some((state) => state.processing)))) ||
+          sourcePowerDemand(node.data.nonRecipe) > 0 || finishedAutomatic.has(id) || !isElectricMachine(node.data.machineItemId)
+        )
+          return node;
+        const advancedNode = captureProduction(node, () => {
+          const previous = productionEnergy(node.data);
+          const advanced = spendFactoryEnergy(node, previous, byId, owners, (available) => {
+            const inGroup = topology.rows.has(id);
+            const energyLoan = inGroup ? sharedEnergyDraw(node, available, topology, byId) : undefined;
+            const supply = energyLoan?.energy ?? available;
+            if (inGroup && node.data.automatic && automaticLookup) {
+              const loan = sharedAutomaticInputs(node, topology, byId);
+              const staged = stageAutomatic({ ...node.data, automatic: loan.automatic }, automaticLookup,
+                (runtime) => ["正在加工", "缺电暂停"].includes(electricStatus(runtime, supply,
+                  node.data.machineItemId, node.data.blastCoilId, 1, node.data.liquidAirHatch)),
+                (runtime) => machineParallelLimit(node.data.machineItemId, supply.tier, 1, runtime.recipe, supply, node.data.blastCoilId));
+              if (!staged) return { data: node.data, energy: available };
+              const result = advanceElectric(staged.data.machineRecipe, supply, Math.random,
+                node.data.machineItemId, 1, node.data.blastCoilId, node.data.liquidAirHatch,
+                (batch) => staged.canFinish(batch) && sharedOutputsFit(id, batch, topology, byId));
+              if (result.runtime === staged.data.machineRecipe && result.energy === supply)
+                return { data: node.data, energy: available };
+              const settled = settleAutomatic({ ...staged.data, machineRecipe: result.runtime }, staged);
+              const automatic = loan.settle(settled.automatic!);
+              return { data: { ...settled, automatic,
+                ...(result.shutdown ? { powerShutdown: true as const, nonRecipePaused: true } : {}) },
+                energy: energyLoan ? energyLoan.settle(result.energy) : result.energy };
+            }
+            const checks = finishChecks?.get(id);
+            const destinationFits = inGroup ? (batch: MachineRecipeState) =>
+              (!checks || checks(batch)) && sharedOutputsFit(id, batch, topology, byId) : checks;
+            const totalCopies = node.data.aePatterns?.copies ?? 1;
+            let remainingAmps = energyAmps(supply);
+            const step = advanceSharedRecipe<ReturnType<typeof advanceElectric>>(node.data, (runtime, _section, copies, prior) => {
+              const remaining = prior?.energy ?? supply;
+              const partitioned = !!node.data.sharedRecipes && totalCopies > 1;
+              const amps = Math.min(remainingAmps, Math.max(1, Math.floor(energyAmps(supply) * copies / totalCopies)));
+              if (partitioned && amps <= 0) return { runtime, energy: remaining, shutdown: prior?.shutdown };
+              const scoped = partitioned ? { ...remaining, amps } : remaining;
+              if (prior?.shutdown || (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe) || !!hatchRecipeIssue(node.data, runtime.recipe, runtime))))
+                return { runtime, energy: remaining, shutdown: prior?.shutdown };
+              const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
+              const result = advanceElectric(loan?.runtime ?? runtime, scoped, Math.random, node.data.machineItemId,
+                copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits);
+              if (partitioned) remainingAmps = Math.max(0, remainingAmps - Math.min(amps,
+                Math.ceil(Math.max(0, remaining.stored - result.energy.stored) / VOLTAGES[supply.tier])));
+              return { ...result, runtime: loan ? loan.settle(result.runtime) : result.runtime,
+                energy: scoped === remaining ? result.energy : result.energy.stored === remaining.stored ? remaining : { ...remaining, stored: result.energy.stored },
+                shutdown: prior?.shutdown || result.shutdown };
+            }, state => {
+              const native = machineParallelLimit(node.data.machineItemId, supply.tier, 1, state.recipe, supply, node.data.blastCoilId);
+              return Math.ceil((state.processing?.batches ?? 1) / Math.max(1, native));
+            });
+            if (finishChecks?.has(id) && step.data.machineRecipe &&
+                step.data.machineRecipe !== node.data.machineRecipe && !step.data.machineRecipe.processing) {
+              finishedAutomatic.add(id);
+            }
+            return { data: step.result.shutdown ? { ...step.data, powerShutdown: true as const, nonRecipePaused: true } : step.data, energy: energyLoan ? energyLoan.settle(step.result.energy) : step.result.energy };
           });
-          if (finishChecks?.has(id) && step.data.machineRecipe &&
-              step.data.machineRecipe !== node.data.machineRecipe && !step.data.machineRecipe.processing) {
-            finishedAutomatic.add(id);
-          }
-          return { data: step.result.shutdown ? { ...step.data, powerShutdown: true as const, nonRecipePaused: true } : step.data, energy: energyLoan ? energyLoan.settle(step.result.energy) : step.result.energy };
-        });
-        const needsPowerUpdate = node.data.energy && node.data.energy !== previous;
-        if (advanced.data === node.data && advanced.energy === previous && !needsPowerUpdate) return node;
-        return { ...node, data: { ...advanced.data, energy: advanced.energy } };
-        });
-      if (measured === node) continue;
-      byId.set(id, measured);
-      changed = true;
+          const needsPowerUpdate = node.data.energy && node.data.energy !== previous;
+          if (advanced.data === node.data && advanced.energy === previous && !needsPowerUpdate) return node;
+          return { ...node, data: { ...advanced.data, energy: advanced.energy } };
+          });
+        if (advancedNode !== node) byId.set(id, advancedNode);
+        return advancedNode;
+      });
+      if (measured !== original) changed = true;
     }
   }
   const status = new Map<string, PowerFlow>();

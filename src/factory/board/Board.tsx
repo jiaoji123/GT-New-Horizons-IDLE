@@ -34,6 +34,9 @@ import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
 import { DebugWrench } from "./DebugWrench";
+import { TimeVialButton } from "../machines/TimeVialButton";
+import { applyTimeVial, formatVialTime } from "../machines/time-vial";
+import { isFurnace } from "../machines/furnace/furnace-fuels";
 import { BoardEquipment } from "../../exploration/character/BoardEquipment";
 import { BoardFps } from "./BoardFps";
 import { BoardTps } from "./BoardTps";
@@ -50,8 +53,8 @@ import { ProductionDiagnosticsMenu } from "./ProductionDiagnosticsMenu";
 import { WireDisplayMenu } from "./WireDisplayMenu";
 import { BoardDisplayTools } from "./BoardDisplayTools";
 import { AddCardMenu, type CardChoice } from "./AddCardMenu";
-import { defaultSource, ENERGY_SLOT } from "../energy/model";
-import { electricOutput } from "../energy/power-devices";
+import { defaultSource, ENERGY_SLOT, isElectricMachine } from "../energy/model";
+import { electricOutput, powerDeviceKind } from "../energy/power-devices";
 import type { MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { findConnectionSnap, isPointOverCard, nodePorts } from "../wires/snap";
 import { WireVisibilityProvider } from "../wires/WireVisibility";
@@ -377,6 +380,21 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const instanceRef = useRef<ReactFlowInstance<BoardNode, Wire> | null>(null);
   const shiftHeld = useKeyPress("Shift");
   const hasHeldItem = useHasHeldItem();
+  const [timeVialHeld, setTimeVialHeld] = useState(false);
+  useEffect(() => {
+    if (hasHeldItem) setTimeVialHeld(false);
+  }, [hasHeldItem]);
+  useEffect(() => {
+    if (!timeVialHeld) return;
+    const cancel = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setTimeVialHeld(false);
+    };
+    window.addEventListener("keydown", cancel, true);
+    return () => window.removeEventListener("keydown", cancel, true);
+  }, [timeVialHeld]);
   // The pane drag starts only with an empty hand. Do not switch Flow's
   // internal key watcher on/off: it can retain a pressed Shift across changes.
   useLayoutEffect(() => {
@@ -1899,6 +1917,31 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             if (flowStore.getState().userSelectionRect)
               flowStore.setState({ userSelectionRect: null, userSelectionActive: false });
           }}
+          onClickCapture={(event) => {
+            if (!timeVialHeld || guest || canvasLocked || getInventory().held || event.button !== 0) return;
+            const target = event.target as Element;
+            if (target.closest("button,input,select,textarea,[data-port],.react-flow__handle")) return;
+            const id = target.closest(".react-flow__node[data-id]")?.getAttribute("data-id");
+            if (!id) return;
+            const node = latestVisibleNodes.current.find((entry) => entry.id === id);
+            if (node?.type !== "machine") return;
+            event.preventDefault();
+            event.stopPropagation();
+            const data = node.data;
+            if (data.awaitingDevice || data.pendingConstruction || data.debugPower || data.aePatterns?.mode === "ae" ||
+                (!data.nonRecipe && !data.dryingRack && !data.smeltery && !data.caster && !data.machineRecipe &&
+                  !isElectricMachine(data.machineItemId) && !isFurnace(data.machineItemId ?? "") && powerDeviceKind(data.machineItemId) !== "generator")) {
+              setBoardNotice("这张卡片没有可加速的机器运行逻辑");
+              return;
+            }
+            const bag = getInventory();
+            const result = applyTimeVial(bag.timeVial, data.timeVialBoost);
+            if ("error" in result) { setBoardNotice(result.error); return; }
+            setNodes((current) => current.map((entry) => entry.id === id && entry.type === "machine"
+              ? { ...entry, data: { ...entry.data, timeVialBoost: result.boost } } : entry));
+            setInventory({ ...bag, timeVial: result.ledger });
+            setBoardNotice(`时间之瓶 ×${result.boost.rate} · 消耗 ${formatVialTime(result.cost)}`);
+          }}
           data-hover-resource={hoverResource ? "" : undefined}
           style={
             {
@@ -2617,6 +2660,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 </div>}
               </div>
               <BoardEquipment guest={guest} locked={canvasLocked} />
+              {!guest && <TimeVialButton held={timeVialHeld && !hasHeldItem}
+                toggle={() => setTimeVialHeld((held) => !held)} />}
             </div>
             {(selectedMachines || (!guest && visibleNodes.filter((node) => node.selected).length >= 2)) && (
               <div className="canvas-combine-actions nodrag nopan">

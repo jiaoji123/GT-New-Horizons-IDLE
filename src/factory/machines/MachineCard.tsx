@@ -153,6 +153,7 @@ export type MachineNode = Node<
     importedTier?: number;
     importedCopies?: number;
     pendingConstruction?: PendingConstruction;
+    timeVialBoost?: import("./time-vial").TimeVialBoost;
     blastCoilId?: string;
     installedStructure?: InstalledStructure;
     constructionQuantities?: ConstructionQuantities;
@@ -1394,6 +1395,9 @@ const ProductionCard = memo(function ProductionCard({
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
       {generator && <EnergyBar energy={generatorEnergy} outputAmps={sourceOutputAmps(generatorEnergy, generator.euPerTick * (steamTurbine ? copies : 1))} />}
+      {data.timeVialBoost && <small style={{ gridColumn: "1 / -1", textAlign: "center", color: "#9bd9ff" }} title="时间之瓶额外推进倍率">
+        ◷ ×{data.timeVialBoost.rate} · {Math.ceil(data.timeVialBoost.remainingMs / 1000)} 秒
+      </small>}
       {(electric || generator || sourceEnergy || isSteamConsumer(data.machineItemId)) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}
       </span>}

@@ -46,6 +46,7 @@ import { bufferCapacity, validBufferUpgrade } from "../wires/buffer-upgrades";
 import { isBlastCoil } from "../energy/blast-heat";
 import { EBF_ITEM, ENERGY_SLOT, validEnergy, validDebugPower, validTier, isElectricMachine } from "../energy/model";
 import { validPowerDevice, powerDeviceKind } from "../energy/power-devices";
+import { validTimeVialBoost } from "../machines/time-vial";
 import { migratePowerDevices } from "../energy/migrate-power";
 import { chestById } from "../containers/chests/chests";
 import { MAX_MACHINE_COPIES, validMachinePatterns } from "../../ae/crafting/machine-patterns";
@@ -335,6 +336,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
               (n.data.constructionQuantities === undefined || validQuantities(n.data.machineItemId,n.data.constructionQuantities,n.data.importedCopies)) &&
               (n.data.installedStructure === undefined || (!n.data.pendingConstruction &&
                 validInstalledStructure(n.data.installedStructure, n.data.machineItemId))) &&
+              (n.data.timeVialBoost === undefined || validTimeVialBoost(n.data.timeVialBoost)) &&
               (n.data.nonRecipePaused === undefined || typeof n.data.nonRecipePaused === "boolean") &&
               (n.data.pinnedSettings === undefined || validMachineSettingPins(n.data.pinnedSettings)) &&
               (n.data.powerShutdown === undefined || (n.data.powerShutdown === true && n.data.nonRecipePaused === true)) &&

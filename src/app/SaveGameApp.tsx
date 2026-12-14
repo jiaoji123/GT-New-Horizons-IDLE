@@ -6,6 +6,8 @@ import { ErrorBoundary } from "../ErrorBoundary";
 import { initializeSaves, openLanWorldCopy, requestAutosave, sameSaveFields, saveCurrent, setSaveManager, useSaveSelection, type SaveState } from "../saves/store";
 import { GAME_TITLE, ReturnToTitle } from "./shell/GameMenu";
 import { FactoryClock, FactoryPlans } from "../home/FactoryPlans";
+import { getInventory, setInventory } from "../inventory/store";
+import { timeVialLedger } from "../factory/machines/time-vial";
 import { SaveManager } from "./title/SaveManager";
 import { lanCall, type HostRoom } from "../lan/protocol";
 import "../lan/lan.css";
@@ -36,6 +38,20 @@ export function SaveGameApp() {
   const [serverAddress, setServerAddress] = useState("");
   const [returningToTitle, setReturningToTitle] = useState(false);
   const [mode, setMode] = useState<"title" | "single" | "settings">("title");
+  useEffect(() => {
+    if (mode !== "single" || !state.id) return;
+    let previous = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const elapsed = Math.floor(now - previous);
+      previous = now;
+      if (elapsed <= 0) return;
+      const bag = getInventory();
+      const ledger = timeVialLedger(bag.timeVial);
+      setInventory({ ...bag, timeVial: { ...ledger, onlineMs: ledger.onlineMs + elapsed } });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [mode, state.id, state.revision]);
   const [selectionRevision, setSelectionRevision] = useState<number>();
   useEffect(() => {
     if (selectionRevision === undefined || state.manager) return;
