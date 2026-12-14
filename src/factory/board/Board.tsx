@@ -34,7 +34,6 @@ import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
 import { DebugWrench } from "./DebugWrench";
-import { FactorySpeedControls } from "./FactorySpeedControls";
 import { TimeVialButton } from "../machines/TimeVialButton";
 import { applyTimeVial, formatVialTime } from "../machines/time-vial";
 import { isFurnace } from "../machines/furnace/furnace-fuels";
@@ -2575,7 +2574,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   {!guest && <button type="button" aria-pressed={debugMode} onClick={toggleDebugMode}>
                     DEBUG 模式：{debugMode ? "开启" : "关闭"}
                   </button>}
-                  {!guest && debugMode && <FactorySpeedControls />}
                   {!guest && debugMode && <button type="button" onClick={submitBlueprints}>
                     一键提交画布设备
                   </button>}

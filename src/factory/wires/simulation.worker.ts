@@ -1,4 +1,3 @@
-import { runSimulationSteps } from "./simulation-speed";
 import { createTransportStepper, type TransportCheckpoint } from "./transport-core";
 import { loadMachineCatalog } from "../machines/load-machine-catalog";
 import { readPowerFlows, type PowerFlow } from "../energy/network-status";
@@ -79,16 +78,15 @@ self.onmessage = async ({ data }: MessageEvent<SimulationRequest>) => {
       if (!data.acceptPrevious || job.checkpoint || !engine.proposedCheckpoint)
         engine.transport.restore(engine.checkpoint);
       let next = engine.nodes;
-      const stepsCompleted = runSimulationSteps(job.steps, job.budgetMs, (last) => {
+      for (let step = 0; step < job.steps; step++)
         next = engine.transport.step({ nodes: next, edges: engine.edges, expedition: terrain, boundMining: mining.apply },
-          job.dt / job.steps, job.activeBoard, job.background || (!last && job.budgetMs === undefined));
-      });
+          job.dt / job.steps, job.activeBoard, job.background || step < job.steps - 1);
       engine.proposal = next;
       engine.proposedCheckpoint = engine.transport.checkpoint();
       const flows = job.background ? EMPTY_FLOWS : readPowerFlows();
       const flowPatch = runtimePatch(engine.flows, flows);
       engine.flows = flows;
-      return { scope: job.scope, changes: nodeDeltas(engine.nodes, next), stepsCompleted,
+      return { scope: job.scope, changes: nodeDeltas(engine.nodes, next),
         checkpoint: runtimePatch(engine.checkpoint, engine.proposedCheckpoint), flows: flowPatch };
     });
     proposedTerrain = miningSnapshot(mining.world);

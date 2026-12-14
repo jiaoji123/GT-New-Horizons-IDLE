@@ -63,7 +63,6 @@ export type SimulationScope = {
   checkpoint?: RuntimePatch;
   dt: number;
   steps: number;
-  budgetMs?: number;
   activeBoard: string;
   background: boolean;
 };
@@ -76,7 +75,6 @@ export type SimulationRequest = {
 export type SimulationResult = {
   scope: string;
   changes: NodeDelta[];
-  stepsCompleted: number;
   checkpoint: TransportCheckpoint;
   flows: Map<string, PowerFlow>;
 };
