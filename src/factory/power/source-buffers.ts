@@ -6,6 +6,7 @@ import type { MachineNode } from "../machines/MachineCard";
 import type { Stack } from "../../inventory/model";
 import { chineseResourceName } from "../../localization/resource-names";
 import { energyCapacity, TIER_NAMES } from "../energy/model";
+import { sourceInputEnergy, sourceOutputEnergy } from "../energy/power-devices";
 import { meterResource } from "../overview/production-meter";
 import { boilerFlowFor, defaultBoilerState } from "./boiler";
 import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerator, type GeneratorFlow } from "./generator";
@@ -142,16 +143,20 @@ export function transferSourceSlot(data: MachineNode["data"], side: "inputs" | "
 }
 
 export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
-  if (node.data.nonRecipePaused || !node.data.nonRecipe) return node;
+  if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const model = sourceFlows(node.data);
-  // A blocked generator may still list lubricant. It must not consume inputs at zero output.
-  if (!model || (!model.outputs.length && (model.eut <= 0 || !model.inputs.length))) return node;
+  // A zero-output source must not burn fuel. Solar is the supported passive source.
+  if (!model || (!model.outputs.length &&
+      (model.eut <= 0 || (!model.inputs.length && node.data.nonRecipe.sourceId !== "solar-panel")))) return node;
   const state = node.data.boiler ?? defaultBoilerState();
   const inputs = { ...state.inputs };
   const outputs = { ...state.outputs };
-  const energy = model.eut > 0 ? nonRecipeEnergy(node.data.nonRecipe, node.data.energy, node.data.aePatterns?.copies) : undefined;
+  const energy = model.eut > 0 ? sourceOutputEnergy(node.data) : undefined;
+  const consumption = model.eut < 0 ? sourceInputEnergy(node.data) : undefined;
+  if (model.eut < 0 && !consumption) return node;
   const energyRate = model.eut * 20;
   let seconds = energy ? Math.min(dt, (energyCapacity(energy) - energy.stored) / energyRate) : dt;
+  if (consumption) seconds = Math.min(seconds, consumption.stored / -energyRate);
   const solid = model.inputs.filter((flow) => flow.unit === "item" && flow.perSecond > 0);
   const fluids = model.inputs.filter((flow) => flow.unit === "L" && flow.perSecond > 0);
   for (const flow of fluids)
@@ -188,6 +193,7 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   }
   return { ...measured, data: { ...node.data,
     boiler: { ...state, inputs, outputs, waterDebt: 0, fuelTotal, fuelRemaining: solid.length ? Math.max(0, fuelRemaining - seconds) : 0 },
-    ...(energy ? { energy: { ...energy, stored: Math.min(energyCapacity(energy), energy.stored + seconds * energyRate) } } : {}),
+    ...(energy ? { energy: { ...energy, stored: Math.min(energyCapacity(energy), energy.stored + seconds * energyRate) } }
+      : consumption ? { energy: { ...consumption, stored: Math.max(0, consumption.stored + seconds * energyRate) } } : {}),
   } };
 }

@@ -32,7 +32,6 @@ import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { isCraftingStation, machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, CHEST_PORT, TRASH_INPUT, normalizeConnection, portId } from "./model";
 import { generatorSlotKey } from "../power/generator";
-import { boilerFlowFor } from "../power/boiler";
 import { OIL_ID } from "../resource-cards/oil/oil-core";
 import { WATER_ID } from "../resource-cards/water/water-core";
 export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
@@ -50,7 +49,8 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
     const model = sourceFlows(node.data);
     if (model) {
       const ports = model[side === "input" ? "inputs" : "outputs"].map((flow) => portId(side, generatorSlotKey(flow.resource)));
-      if (side === "output" && !boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel))
+      if ((side === "output" && model.eut > 0) ||
+          (side === "input" && model.eut < 0 && model.outputs.length > 0))
         ports.unshift(portId(side, ENERGY_SLOT));
       return ports;
     }

@@ -1,7 +1,8 @@
 import fuels from "./generator-fuels.json";
+import { constructionHatchParts, machineHatchPartCounts } from "../machines/construction/construction";
 import { productionEnergy, productionInputAmps, type ProductionDraw } from "./production-power";
-import { VOLTAGES, energyCapacity, isElectricMachine } from "./model";
-import { nonRecipeEnergy, nonRecipeGenerator, STEAM_TURBINE_MINIMUM_EU } from "../power/generator";
+import { VOLTAGES, energyCapacity, isElectricMachine, type EnergyState } from "./model";
+import { nonRecipeEnergy, nonRecipeGenerator, sourcePowerDemand, STEAM_TURBINE_MINIMUM_EU } from "../power/generator";
 import type { MachineNode } from "../machines/MachineCard";
 import { LITHIUM_CAPACITY } from "./battery-data";
 export const POWER_DEVICE_ITEMS = [
@@ -94,7 +95,28 @@ export interface ElectricPort {
   /** Continuous generator output in EU/t, before wire and receiver limits. */
   outputLimit?: number;
 }
+/** The buffer used for non-recipe machines that draw EU while producing material. */
+export function sourceInputEnergy(data: MachineNode["data"]) {
+  if (!sourcePowerDemand(data.nonRecipe)) return;
+  if (data.debugTuning) return productionEnergy(data);
+  return sourceHatchEnergy(data, "energy") ?? nonRecipeEnergy(data.nonRecipe, data.energy);
+}
+
+export function sourceInputAmps(data: MachineNode["data"], energy: EnergyState) {
+  if (data.debugTuning) return productionInputAmps(data);
+  if (energy.hatchCapacity !== undefined) return energy.amps ?? 1;
+  return Math.max(1, Math.ceil(sourcePowerDemand(data.nonRecipe) / VOLTAGES[energy.tier]));
+}
+
 export function electricInput(node: MachineNode, draw?: ProductionDraw): ElectricPort | undefined {
+  if (node.data.awaitingDevice || node.data.pendingConstruction) return;
+  if (node.data.nonRecipe) {
+    const energy = sourceInputEnergy(node.data);
+    if (!energy) return;
+    const amps = sourceInputAmps(node.data, energy);
+    return { tier: energy.tier, amps, capacity: energyCapacity(energy), stored: energy.stored, reserve: 0,
+      active: !node.data.nonRecipePaused && !node.data.powerShutdown };
+  }
   const device =
     node.data.powerDevice ??
     (powerDeviceKind(node.data.machineItemId)
@@ -131,7 +153,33 @@ export function electricInput(node: MachineNode, draw?: ProductionDraw): Electri
     active: true,
   };
 }
+function sourceHatchEnergy(data: MachineNode["data"], role: "energy" | "dynamo") {
+  if (!data.machineItemId || (!data.installedStructure && !data.spatialBuild)) return;
+  const hatches = constructionHatchParts(data.machineItemId, data.installedStructure,
+    machineHatchPartCounts(data), data.constructionQuantities).filter(({ hatch }) => hatch.role === role);
+  if (!hatches.length) return;
+  // An aggregate port services only the hatches of its voltage.
+  const tier = Math.max(...hatches.map(({ hatch }) => hatch.tier));
+  const rated = hatches.filter(({ hatch }) => hatch.tier === tier);
+  const amps = rated.reduce((total, { hatch, count }) =>
+    total + count * ((role === "energy" ? hatch.maxAmps : hatch.ratedAmps) ?? 1), 0);
+  const hatchCapacity = rated.reduce((total, { hatch, count }) => total + count * hatch.capacity, 0);
+  if (amps <= 0 || hatchCapacity <= 0) return;
+  return { tier, amps, hatchCapacity, stored: Math.min(data.energy?.stored ?? 0, hatchCapacity) };
+}
+
+export function sourceOutputEnergy(data: MachineNode["data"]) {
+  const copies = data.nonRecipe?.sourceId === "steam-turbine" ? data.aePatterns?.copies ?? 1 : 1;
+  return sourceHatchEnergy(data, "dynamo") ?? nonRecipeEnergy(data.nonRecipe, data.energy, copies);
+}
+
+export function sourceOutputAmps(energy: EnergyState, euPerTick: number) {
+  const rated = Math.max(1, Math.ceil(euPerTick / VOLTAGES[energy.tier]));
+  return energy.hatchCapacity === undefined ? rated : Math.min(energy.amps ?? rated, rated);
+}
+
 export function electricOutput(node: MachineNode): ElectricPort | undefined {
+  if (node.data.awaitingDevice || node.data.pendingConstruction) return;
   const debug = node.data.debugPower;
   if (debug)
     return {
@@ -145,18 +193,19 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
     };
   const nonRecipe = nonRecipeGenerator(node.data.nonRecipe);
   if (node.data.nonRecipe && nonRecipe) {
+    if (nonRecipe.euPerTick <= 0) return;
     const turbine = node.data.nonRecipe.sourceId === "steam-turbine";
     const copies = turbine ? node.data.aePatterns?.copies ?? 1 : 1;
-    const energy = nonRecipeEnergy(node.data.nonRecipe, node.data.energy, copies);
+    const energy = sourceOutputEnergy(node.data);
     const reserve = turbine ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
     return {
       tier: energy.tier,
-      amps: turbine ? copies : Math.max(1, Math.ceil(nonRecipe.euPerTick / VOLTAGES[energy.tier])),
+      amps: sourceOutputAmps(energy, nonRecipe.euPerTick * copies),
       outputLimit: nonRecipe.euPerTick * copies,
       stored: energy.stored,
       capacity: energyCapacity(energy),
       reserve,
-      active: !node.data.nonRecipePaused && energy.stored > reserve,
+      active: !node.data.nonRecipePaused && !node.data.powerShutdown && energy.stored > reserve,
     };
   }
   const state =

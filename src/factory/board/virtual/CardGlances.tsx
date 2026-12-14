@@ -10,9 +10,10 @@ import { useMachineCatalog } from "../../machines/useMachineCatalog";
 import { useMachinePicture, loadResource } from "../../machines/useMachinePicture";
 import { isCraftingStation, machineProfile } from "../../machines/machine-recipes";
 import { tunedMachineItem } from "../../energy/machine-tuning";
-import { isElectricMachine, VOLTAGES } from "../../energy/model";
+import { isElectricMachine } from "../../energy/model";
 import { sharedRecipeDraw, productionEnergy, productionInputAmps } from "../../energy/production-power";
 import { electricRoundPreview } from "../../energy/runtime";
+import { sourceInputAmps, sourceInputEnergy, sourceOutputAmps, sourceOutputEnergy } from "../../energy/power-devices";
 import { EnergyBar } from "../../energy/EnergyBar";
 import { CAULDRON_ITEM } from "../../containers/cauldron/cauldron";
 import { VENDING_ART, VENDING_ITEM } from "../../machines/vending/vending";
@@ -54,7 +55,9 @@ export const MachineGlance = memo(function MachineGlance(props:NodeProps<Machine
 const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProps<MachineNode>){
   useMachineCatalog();
   const turbine=isSteamTurbine(data);
-  const generator=data.nonRecipe && !boilerFlowFor(data.nonRecipe.sourceId,data.boilerFuel) && nonRecipeGenerator(data.nonRecipe);
+  const sourcePower=data.nonRecipe && !boilerFlowFor(data.nonRecipe.sourceId,data.boilerFuel) ? nonRecipeGenerator(data.nonRecipe) : undefined;
+  const generator=sourcePower && sourcePower.euPerTick > 0 ? sourcePower : undefined;
+  const sourceEnergy=!data.pendingConstruction ? sourceInputEnergy(data) : undefined;
   const visualId=(turbine?steamTurbineItem(nonRecipeEnergy(data.nonRecipe,data.energy).tier):undefined)??tunedMachineItem(data.machineItemId,data.debugTuning?.tier);
   const profile=machineProfile(visualId);
   const picture=useMachinePicture(visualId??null);
@@ -66,16 +69,16 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
       (data.nonRecipe.sourceId==="railcraft-boiler"?railcraftBoilerArt(data.machineItemId,{size:"3x3x4",...data.nonRecipe.settings}):undefined)??getPowerStructureArt(data.nonRecipe.sourceId)??profile?.structureArt??picture?.iconPath:
       profile?.structureArt??picture?.iconPath;
   const title=visualId!==data.machineItemId?profile?.label??(visualId&&chineseResourceName({kind:"item",id:visualId}))??data.title:data.title==="机器"?profile?.label??"熔炉":data.title;
-  const electric=isElectricMachine(data.machineItemId)&&!data.pendingConstruction;
+  const electric=!data.nonRecipe&&isElectricMachine(data.machineItemId)&&!data.pendingConstruction;
   const copies=data.dryingRack?.length??data.aePatterns?.copies??1;
   const runtime=data.sharedRecipes?.extra.find(state=>state.processing)??(data.aePatterns?.mode==="ae"?undefined:data.machineRecipe);
-  const energy=generator?nonRecipeEnergy(data.nonRecipe,data.energy,copies):electric?productionEnergy(data):undefined;
-  const draw=electric&&data.sharedRecipes ? sharedRecipeDraw(data) : electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
+  const energy=generator?sourceOutputEnergy(data):sourceEnergy??(electric?productionEnergy(data):undefined);
+  const draw=sourceEnergy ? -(sourcePower?.euPerTick ?? 0) : electric&&data.sharedRecipes ? sharedRecipeDraw(data) : electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
   return <div className="cc-card base-empty-card production-machine-card" data-node-glance-root="" data-selected={selected?"":undefined}>
     <div className="cc-glance" data-node-detail="glance" data-count={data.powerDevice ? Math.floor(data.powerDevice.stored).toLocaleString()+" EU" : `×${copies}`} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
       data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
     {!data.pendingConstruction&&isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
-    {energy&&<EnergyBar energy={energy} inputAmps={generator?undefined:data.debugTuning?.amps??productionInputAmps(data)} outputAmps={generator ? (turbine ? copies : Math.max(1, Math.ceil(generator.euPerTick / VOLTAGES[energy.tier]))) : undefined} recipeDraw={generator ? undefined : draw}/>}
+    {energy&&<EnergyBar energy={energy} inputAmps={generator ? undefined : sourceEnergy ? sourceInputAmps(data, sourceEnergy) : data.debugTuning?.amps??productionInputAmps(data)} outputAmps={generator ? sourceOutputAmps(energy, generator.euPerTick * (turbine ? copies : 1)) : undefined} recipeDraw={generator ? undefined : draw}/>}
     {(energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId)))&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}
   </div>;
 });

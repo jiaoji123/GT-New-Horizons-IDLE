@@ -61,13 +61,13 @@ import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel, furnaceStatus, ty
 import { EnergyBar } from "../energy/EnergyBar";
 import { DebugPowerCard } from "../energy/DebugPowerCard";
 import { PowerDeviceCard } from "../energy/PowerDeviceCard";
-import { powerDeviceKind, type PowerDeviceState } from "../energy/power-devices";
+import { powerDeviceKind, sourceInputAmps, sourceInputEnergy, sourceOutputAmps, sourceOutputEnergy, type PowerDeviceState } from "../energy/power-devices";
 import { blastHeatAvailable, blastHeatRequired, isBlastCoil } from "../energy/blast-heat";
 import { originalMachineRun } from "../energy/machine-rules";
 import { EBF_ITEM } from "../energy/model";
 import { electricRoundPreview, electricStatus } from "../energy/runtime";
 import { timedStatus } from "./timed";
-import { ENERGY_SLOT, VOLTAGES, isElectricMachine, type EnergyState, type DebugPower } from "../energy/model";
+import { ENERGY_SLOT, isElectricMachine, type EnergyState, type DebugPower } from "../energy/model";
 import { isFurnace, FURNACE_FUEL_SLOT, coalPlaceholder, fuelSeconds, furnaceFuelIds } from "./furnace/furnace-fuels";
 import { PortHandle } from "../wires/PortHandle";
 import { PART_BUILDER_PORT, CRAFTING_STATION_PORT, portId, wireStillFits } from "../wires/model";
@@ -352,10 +352,12 @@ const ProductionCard = memo(function ProductionCard({
   const boiler = nonRecipe
     ? boilerFlowFor(nonRecipe.sourceId, data.boilerFuel)
     : undefined;
-  const generator = nonRecipe && !boiler ? nonRecipeGenerator(nonRecipe) : undefined;
+  const sourcePower = nonRecipe && !boiler ? nonRecipeGenerator(nonRecipe) : undefined;
+  const generator = sourcePower && sourcePower.euPerTick > 0 ? sourcePower : undefined;
+  const sourceEnergy = sourceInputEnergy(data);
   const boilerState = data.boiler ?? defaultBoilerState();
-  const generatorEnergy = nonRecipeEnergy(nonRecipe, data.energy, copies);
-  const electric = isElectricMachine(data.machineItemId);
+  const generatorEnergy = generator ? sourceOutputEnergy(data) : nonRecipeEnergy(nonRecipe, data.energy, copies);
+  const electric = !nonRecipe && isElectricMachine(data.machineItemId);
   const energy = productionEnergy(data);
   const activeDraw = useStore(
     (flow) => aeMode ? activeAssemblyDraws(flow.nodes as BoardNode[]).get(id) : undefined,
@@ -1356,7 +1358,7 @@ const ProductionCard = memo(function ProductionCard({
         className="cc-glance"
         data-node-detail="glance"
         data-count={`×${copies}`}
-        data-count-on-energy={electric || generator || isSteamConsumer(data.machineItemId) || undefined}
+        data-count-on-energy={electric || generator || sourceEnergy || isSteamConsumer(data.machineItemId) || undefined}
         data-name={title}
         aria-hidden
         style={
@@ -1367,6 +1369,10 @@ const ProductionCard = memo(function ProductionCard({
       />
       {isSteamConsumer(data.machineItemId) && <SteamBufferBar data={data} runtime={activeRuntime}
         transfer={(right) => transfer("inputs", STEAM_INPUT, right)} />}
+      {sourceEnergy && <EnergyBar energy={sourceEnergy} inputAmps={sourceInputAmps(data, sourceEnergy)}
+        recipeDraw={-(sourcePower?.euPerTick ?? 0)}>
+        <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
+      </EnergyBar>}
       {electric && !hatchEnergy && <EnergyBar energy={energy} inputAmps={inputAmps}
         recipeDraw={shared ? sharedRecipeDraw(data) : activeRuntime ? electricStats.eut : null}>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
@@ -1387,8 +1393,8 @@ const ProductionCard = memo(function ProductionCard({
         {[...new Set(legacyEnergyGroups.split("\n").filter(Boolean))].map((key) =>
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
-      {generator && <EnergyBar energy={generatorEnergy} outputAmps={steamTurbine ? copies : Math.max(1, Math.ceil(generator.euPerTick / VOLTAGES[generatorEnergy.tier]))} />}
-      {(electric || generator || isSteamConsumer(data.machineItemId)) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
+      {generator && <EnergyBar energy={generatorEnergy} outputAmps={sourceOutputAmps(generatorEnergy, generator.euPerTick * (steamTurbine ? copies : 1))} />}
+      {(electric || generator || sourceEnergy || isSteamConsumer(data.machineItemId)) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}
       </span>}
       {data.structureStack && <StructureStackChecklist id={id} data={data} />}

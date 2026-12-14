@@ -2144,7 +2144,7 @@
   "id": "solar-panel",
   "name": "Solar Panel",
   "group": "passive",
-  "tier": "MV",
+  "tier": "LV",
   "euPerTick": 32,
   "inputs": [],
   "outputs": []

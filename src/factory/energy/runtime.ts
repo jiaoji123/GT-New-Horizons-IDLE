@@ -1,5 +1,5 @@
 import { trashAllows } from "../containers/trash/model";
-import { nonRecipeEnergy } from "../power/generator";
+import { sourcePowerDemand } from "../power/generator";
 import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
 import { energyPortMembers, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
 import { sharedAutomaticInputs, sharedDebugChargeRoom, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
@@ -16,6 +16,8 @@ import { factoryOwners } from "../../ae/networks/factory-links";
 import { packPowerSide, spendFactoryEnergy } from "../packs/factory-energy";
 import {
   electricInput,
+  sourceInputEnergy,
+  sourceOutputEnergy,
   electricOutput,
   advanceGenerator,
   defaultPowerDevice,
@@ -317,7 +319,7 @@ export function stepEnergy(
       }
       // Supply the local buffer before resolving cables so connected generators keep their EU.
       directTargets?.add(node.id);
-      const room = sharedDebugChargeRoom(node.id, topology, byId, input.capacity - input.stored);
+      const room = node.data.nonRecipe ? input.capacity - input.stored : sharedDebugChargeRoom(node.id, topology, byId, input.capacity - input.stored);
       if (room <= 0) continue;
       const deviceKind = powerDeviceKind(node.data.machineItemId);
       const device = node.data.powerDevice ??
@@ -326,7 +328,7 @@ export function stepEnergy(
         ...node,
         data: device
           ? { ...node.data, powerDevice: { ...device, stored: input.stored + room } }
-          : { ...node.data, energy: { ...productionEnergy(node.data), stored: input.stored + room } },
+          : { ...node.data, energy: { ...(sourceInputEnergy(node.data) ?? productionEnergy(node.data)), stored: input.stored + room } },
       });
       changed = true;
     }
@@ -430,7 +432,7 @@ export function stepEnergy(
       const wirePower = limit ? Math.min((edge.data?.rate ?? 0) / 20, packetVoltage * limit.amps) : (edge.data?.rate ?? 0) / 20;
       const available = sourceBudget.get(from.id) ?? 0,
         accepted = targetBudget.get(to.id) ?? 0;
-      const physical = to.type === "machine" ? sharedLimit(to.id, receivingVoltage, targetKey) : undefined;
+      const physical = to.type === "machine" && !to.data.nonRecipe ? sharedLimit(to.id, receivingVoltage, targetKey) : undefined;
       const amount = Math.min(
         available,
         physical?.rate ?? accepted,
@@ -465,9 +467,7 @@ export function stepEnergy(
           data: { ...from.data, stored: Math.max(0, from.data.stored - amount) },
         });
       else if (from.type === "machine" && from.data.nonRecipe) {
-        const energy = from.data.nonRecipe.sourceId === "steam-turbine"
-          ? nonRecipeEnergy(from.data.nonRecipe, from.data.energy, from.data.aePatterns?.copies)
-          : from.data.energy ?? { tier: source.tier, stored: source.stored, amps: source.amps };
+        const energy = sourceOutputEnergy(from.data);
         byId.set(from.id, {
           ...from,
           data: {
@@ -553,7 +553,7 @@ export function stepEnergy(
           },
         });
       else {
-        const energy = productionEnergy(latest.data);
+        const energy = sourceInputEnergy(latest.data) ?? productionEnergy(latest.data);
         const hatchStored = { ...energy.hatchStored };
         for (const [port, eu] of Object.entries(additions ?? {}))
           hatchStored[port] = (hatchStored[port] ?? 0) + eu;
@@ -579,7 +579,7 @@ export function stepEnergy(
         node.data.powerShutdown ||
         (node.data.nonRecipePaused && (!node.data.machineItemId?.startsWith("gregtech:") ||
           (!node.data.machineRecipe?.processing && !node.data.sharedRecipes?.extra.some((state) => state.processing)))) ||
-        finishedAutomatic.has(id) || !isElectricMachine(node.data.machineItemId)
+        sourcePowerDemand(node.data.nonRecipe) > 0 || finishedAutomatic.has(id) || !isElectricMachine(node.data.machineItemId)
       )
         continue;
       const measured = captureProduction(node, () => {

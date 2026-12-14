@@ -41,7 +41,7 @@ import { matchesModSearch } from "../../src/localization/mod-names";
 import { buildMachineCatalog } from "../../src/factory/machines/machine-catalog";
 import { sortResourceMatches, getResourceModId } from "./resource-sort";
 import { createIconPack, ICON_PACK_DIR } from "./icon-pack";
-import { NON_RECIPE_GROUPS, NON_RECIPE_SOURCES } from "../../src/factory/power/non-recipe-sources";
+import { NON_RECIPE_GROUPS, NON_RECIPE_SOURCES, ROCKET_GENERATOR_VARIANTS } from "../../src/factory/power/non-recipe-sources";
 import powerTiers from "../../src/factory/power/power-tiers.json";
 import { GENERATORS_MAP } from "../recipes/generator-maps";
 import { cropsNhSeedResources } from "../../src/factory/agriculture/breeding/seed-resources";
@@ -318,6 +318,8 @@ function powerVariants(
   source: (typeof NON_RECIPE_SOURCES)[number],
   byId: Map<string, IndexedResource>,
 ): Array<{ tier: string; itemId?: string; resource?: IndexedResource }> {
+  if (source.id === "rocket-fuel-generator")
+    return ROCKET_GENERATOR_VARIANTS.map((variant) => ({ ...variant, resource: byId.get(variant.itemId) }));
   const base = source.itemId ? byId.get(source.itemId) : undefined;
   const tiers = (powerTiers as Record<string, string[]>)[source.id];
   if (!tiers?.length)

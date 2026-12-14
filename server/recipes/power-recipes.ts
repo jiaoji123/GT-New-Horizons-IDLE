@@ -7,7 +7,7 @@ import { chineseResourceName } from "../../src/localization/resource-names";
  */
 import flows from "../../src/factory/power/power-flows.json";
 import variants from "../../src/factory/power/power-variants.json";
-import { NON_RECIPE_SOURCES } from "../../src/factory/power/non-recipe-sources";
+import { NON_RECIPE_SOURCES, ROCKET_GENERATOR_VARIANTS } from "../../src/factory/power/non-recipe-sources";
 import type { Clause, Recipe, ResourceAmount } from "../../src/recipes/types";
 import type { IndexedResource } from "../../src/items/types";
 import { TIERS } from "../../src/recipes/types";
@@ -82,7 +82,11 @@ export function buildPowerRecipes(resources: IndexedResource[], map: string): Re
           const base = catalog.get(`item:${definition?.itemId}`);
           let label = base?.translatedName || base?.displayName || `${source.name} ${variant.tier}`,
             itemId = definition?.itemId;
-          if (itemMatch && index > 0) {
+          if (source.id === "rocket-fuel-generator") {
+            itemId = ROCKET_GENERATOR_VARIANTS.find((entry) => entry.tier === variant.tier)?.itemId;
+            const resource = catalog.get(`item:${itemId}`);
+            label = resource?.translatedName || resource?.displayName || `${source.name} ${variant.tier}`;
+          } else if (itemMatch && index > 0) {
             const candidate = catalog.get(
               `item:${itemMatch[1]}${Number(itemMatch[2]) + index}`,
             );

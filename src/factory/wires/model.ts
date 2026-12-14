@@ -156,7 +156,8 @@ export function readPort(
   if (node.type === "machine" && node.data.nonRecipe) {
     const model = sourceFlows(node.data);
     if (model) {
-      if (key === ENERGY_SLOT && side === "outputs" && !boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel))
+      if (key === ENERGY_SLOT && ((side === "outputs" && model.eut > 0) ||
+          (side === "inputs" && model.eut < 0 && model.outputs.length > 0)))
         return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
       const flow = model[side].find((entry) => generatorSlotKey(entry.resource) === key);
       if (flow) return { key, side, resource: generatorResource(flow), recipe: `${boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel) ? "boiler" : "generator"}:${node.id}:${key}` };

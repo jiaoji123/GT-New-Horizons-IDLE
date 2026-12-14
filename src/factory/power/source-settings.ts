@@ -45,7 +45,7 @@ export function modeledGenerator(info: NonRecipeInfo): GeneratorModel | undefine
   const cached = runtimeModels.get(info);
   if (cached) return cached;
   const model = plannerModel(info)?.model;
-  if (!model || !Number.isFinite(model.euPerTick) || model.euPerTick < 0) return;
+  if (!model || !Number.isFinite(model.euPerTick)) return;
   const resolve = (lines: typeof model.inputs) => lines.filter((flow) => flow.perSecond > 0).map((flow) => {
     const resource = resolvePowerResource(flow.name) ?? solidFuelByName(flow.name)?.resource;
     return resource && Number.isFinite(flow.perSecond) ? { ...flow, resource } : undefined;

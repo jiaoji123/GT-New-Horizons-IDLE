@@ -143,11 +143,14 @@ function generatorConfiguration(info: NonRecipeInfo) {
   if (cached) return cached;
   const baseline = generatorFlowFor(info.sourceId, info.tier);
   const modeled = BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
-    (baseline && baseline.euPerTick > 0 && Object.keys(info.settings ?? {}).length > 0)
+    (baseline && baseline.euPerTick !== 0 && Object.keys(info.settings ?? {}).length > 0)
     ? modeledGenerator(info) : undefined;
   const configuredTier = info.settings?.tier;
-  const tier = modeled && configuredTier && TIERS.some((entry) => entry === configuredTier)
-    ? configuredTier : info.tier;
+  const panelTier = info.settings?.panel;
+  const tier = info.sourceId === "solar-panel"
+    ? (modeled && panelTier && TIERS.some((entry) => entry === panelTier) ? panelTier : "LV")
+    : modeled && configuredTier && TIERS.some((entry) => entry === configuredTier)
+      ? configuredTier : info.tier;
   const result = { model: modeled ?? baseline, tier };
   generatorCache.set(info, result);
   return result;
@@ -160,6 +163,11 @@ export function nonRecipeGenerator(info: NonRecipeInfo | undefined) {
 // GTNH 2.9.0 MTEBasicGenerator: 80 voltage packets plus the 512 EU minimum.
 export const STEAM_TURBINE_MINIMUM_EU = 512;
 
+export function sourcePowerDemand(info?: NonRecipeInfo) {
+  const model = nonRecipeGenerator(info);
+  return model && model.euPerTick < 0 && model.outputs.length ? -model.euPerTick : 0;
+}
+
 export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState, copies = 1): EnergyState {
   const tier = info && generatorConfiguration(info).tier;
   const base = defaultGeneratorEnergy(tier);
@@ -168,6 +176,6 @@ export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState, copie
     return { tier: base.tier, amps: copies, hatchCapacity, stored: Math.min(saved?.stored ?? 0, hatchCapacity) };
   }
   if (!saved) return base;
-  if (saved.tier === base.tier) return saved;
-  return { ...saved, tier: base.tier, stored: Math.min(saved.stored, energyCapacity(base)) };
+  if (saved.tier === base.tier && saved.hatchCapacity === undefined) return saved;
+  return { ...base, stored: Math.min(saved.stored, energyCapacity(base)) };
 }

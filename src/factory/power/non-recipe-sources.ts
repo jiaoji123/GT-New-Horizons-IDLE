@@ -28,6 +28,13 @@ export interface NonRecipeSource {
 export const SIMPLE_SOLAR_BOILER = "gregtech:gt.blockmachines@105";
 export const ADVANCED_SOLAR_BOILER = "gregtech:gt.blockmachines@114";
 
+// Fixed MTE ids from GTNH 2.9.0, distinct from the F-1A multiblock controller.
+export const ROCKET_GENERATOR_VARIANTS = [
+  { tier: "EV", itemId: "gregtech:gt.blockmachines@793" },
+  { tier: "IV", itemId: "gregtech:gt.blockmachines@794" },
+  { tier: "LuV", itemId: "gregtech:gt.blockmachines@795" },
+] as const;
+
 export const NON_RECIPE_SOURCES: NonRecipeSource[] = [
   { id: "steam-turbine", name: "Steam Turbine", group: "burners", tier: "LV", blurb: "Turns 7, 8 or 9 L of steam into 3 EU (LV, MV, HV).", itemId: "gregtech:gt.blockmachines@1120" },
   { id: "gas-turbine", name: "Gas Turbine", group: "burners", tier: "LV", blurb: "Burns benzene and the other gas fuels.", itemId: "gregtech:gt.blockmachines@1115" },
@@ -35,7 +42,7 @@ export const NON_RECIPE_SOURCES: NonRecipeSource[] = [
   { id: "semifluid-generator", name: "Semifluid Generator", group: "burners", tier: "LV", blurb: "Burns heavy oils and semifluids.", itemId: "gregtech:gt.blockmachines@837" },
   { id: "acid-generator", name: "Acid Generator", group: "burners", tier: "LV", blurb: "Burns the acid-line fluids.", itemId: "gregtech:gt.blockmachines@12793" },
   { id: "geothermal-engine", name: "Geothermal Engine", group: "burners", tier: "EV", blurb: "Burns lava, cryotheum and pyrotheum.", itemId: "gregtech:gt.blockmachines@830" },
-  { id: "rocket-fuel-generator", name: "Rocket Fuel Generator", group: "burners", tier: "EV", blurb: "Burns mixed rocket fuels.", itemId: "gregtech:gt.blockmachines@996" },
+  { id: "rocket-fuel-generator", name: "Rocket Fuel Generator", group: "burners", tier: "EV", blurb: "Burns mixed rocket fuels.", itemId: ROCKET_GENERATOR_VARIANTS[0].itemId },
   { id: "plasma-generator", name: "Plasma Generator", group: "burners", tier: "LuV", blurb: "Burns plasma from fusion.", itemId: "gregtech:gt.blockmachines@1196" },
   { id: "naquadah-reactor", name: "Naquadah Reactor", group: "burners", tier: "EV", blurb: "Depletes naquadah and tiberium rods.", itemId: "gregtech:gt.blockmachines@1190" },
   { id: "magic-energy-converter", name: "Magic Energy Converter", group: "burners", tier: "LV", blurb: "Consumes magical items for power.", itemId: "gregtech:gt.blockmachines@1123" },
@@ -80,7 +87,7 @@ export const NON_RECIPE_SOURCES: NonRecipeSource[] = [
   { id: "vacuum-reactor", name: "Vacuum Reactor", group: "reactors", tier: "EV", blurb: "Actively cooled nuke. Wire a freezer to recool its cells.", itemId: "ic2:blockgenerator@5" },
   { id: "dehp", name: "Deep Earth Heating Pump", group: "reactors", tier: "IV", blurb: "Geothermal steam or hot coolant.", itemId: "gregtech:gt.blockmachines@12729" },
   { id: "solar-tower", name: "Solar Tower", group: "passive", tier: "EV", blurb: "Heliostats heat solar salt. No fuel.", itemId: "gregtech:gt.blockmachines@863" },
-  { id: "solar-panel", name: "Solar Panel", group: "passive", tier: "MV", blurb: "Flat daytime EU from sunlight.", itemId: "gregtech:gt.metaitem.01@32752" },
+  { id: "solar-panel", name: "Solar Panel", group: "passive", tier: "LV", blurb: "Flat daytime EU from sunlight.", itemId: "gregtech:gt.metaitem.01@32752" },
   { id: "large-naquadah-reactor", name: "Large Naquadah Reactor", group: "endgame", tier: "UV", blurb: "Naquadah fuel times coolant and booster.", itemId: "gregtech:gt.blockmachines@15537" },
   { id: "fusion-reactor", name: "Fusion Reactor", group: "endgame", tier: "LuV", blurb: "Makes plasma; charges its own drain.", itemId: "gregtech:gt.blockmachines@1193" },
   { id: "compact-fusion-reactor", name: "Compact Fusion Reactor", group: "endgame", tier: "LuV", blurb: "The fusion recipes at 64x the scale.", itemId: "gregtech:gt.blockmachines@32019" },

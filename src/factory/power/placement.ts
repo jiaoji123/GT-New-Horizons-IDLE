@@ -1,7 +1,7 @@
 import type { MachineNode } from "../machines/MachineCard";
 import type { PickedPowerSource } from "./PowerPicker";
-import { ADVANCED_SOLAR_BOILER, NON_RECIPE_GROUPS, NON_RECIPE_SOURCES } from "./non-recipe-sources";
-import { defaultGeneratorEnergy, generatorFlow } from "./generator";
+import { ADVANCED_SOLAR_BOILER, NON_RECIPE_GROUPS, NON_RECIPE_SOURCES, ROCKET_GENERATOR_VARIANTS } from "./non-recipe-sources";
+import { generatorFlow, nonRecipeEnergy } from "./generator";
 import { boilerFlow, defaultBoilerState } from "./boiler";
 import { powerDeviceKind } from "../energy/power-devices";
 import { chineseResourceName } from "../../localization/resource-names";
@@ -35,6 +35,13 @@ export function powerChoiceForItem(itemId: string, sources: readonly PickedPower
     const simple = NON_RECIPE_SOURCES.find((source) => source.id === "solar-boiler")!;
     return { ...simple, itemId, name: "进阶太阳能锅炉" };
   }
+  const rocket = ROCKET_GENERATOR_VARIANTS.find((variant) => variant.itemId === itemId);
+  if (rocket) {
+    const definition = sources.find((source) => source.id === "rocket-fuel-generator")
+      ?? NON_RECIPE_SOURCES.find((source) => source.id === "rocket-fuel-generator")!;
+    const found = definition.variants?.find((variant) => variant.itemId === itemId);
+    return { ...definition, ...rocket, resource: found?.resource };
+  }
   const exact = sources.find((source) => source.itemId === itemId);
   if (exact) return exact;
   for (const source of sources) {
@@ -45,19 +52,20 @@ export function powerChoiceForItem(itemId: string, sources: readonly PickedPower
 
 export function powerPlacementData(source: PickedPowerSource): MachineNode["data"] {
   const firebox = railcraftFirebox(source.itemId);
+  const nonRecipe = {
+    sourceId: source.id,
+    group: NON_RECIPE_GROUPS.find((entry) => entry.id === source.group)?.zh ?? source.group,
+    tier: source.tier,
+    name: source.name,
+  };
   return {
     title: firebox ? (firebox === "solid" ? "Railcraft 固态燃料锅炉" : "Railcraft 液态燃料锅炉")
       : source.resource?.translatedName ||
       (source.itemId && chineseResourceName({ id: source.itemId, kind: "item", displayName: source.name })) ||
       source.resource?.displayName || source.name,
     machineItemId: source.itemId,
-    nonRecipe: {
-      sourceId: source.id,
-      group: NON_RECIPE_GROUPS.find((entry) => entry.id === source.group)?.zh ?? source.group,
-      tier: source.tier,
-      name: source.name,
-    },
+    nonRecipe,
     ...(generatorFlow(source.id) ? boilerFlow(source.id) ? { boiler: defaultBoilerState() }
-      : { energy: defaultGeneratorEnergy(source.tier) } : {}),
+      : { energy: nonRecipeEnergy(nonRecipe) } : {}),
   };
 }
