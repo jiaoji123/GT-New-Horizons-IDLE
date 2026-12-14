@@ -8,6 +8,8 @@ import type { BoardNode } from "../board/node-types";
 import type { Wire } from "./model";
 import type { Expedition } from "../../exploration/world/world";
 import { markTransportPaused, recordTransportStep, TRANSPORT_INTERVAL_MS } from "./transport-clock";
+import { factorySpeed, recordFactorySpeed } from "../board/factory-speed";
+import { factoryBatch, runSimulationSteps } from "./simulation-speed";
 import { createTransportStepper } from "./transport-core";
 import { createSimulationClient } from "./simulation-client";
 import { applyNodeDeltas, applyRuntimePatch, sameRuntimeNodes, sameRuntimeEdges } from "./simulation-protocol";
@@ -19,9 +21,9 @@ const STEPS_PER_PAINT_UPDATE = 4;
 const WORKER_MIN_NODES = 24;
 const SCOPE = "foreground";
 
-function workerEligible(nodes: BoardNode[]) {
+function workerEligible(nodes: BoardNode[], accelerated = false) {
   const manual = manualVeinJob();
-  return (nodes.length >= WORKER_MIN_NODES || hasBoundMining(nodes)) &&
+  return (accelerated || nodes.length >= WORKER_MIN_NODES || hasBoundMining(nodes)) &&
     (!manual || !nodes.some((node) => node.id === manual.id));
 }
 
@@ -78,15 +80,18 @@ export function TransportController({
       }
       const previousLast = last;
       last = now;
-      const eligible = workerEligible(world.nodes);
+      const savedWorld = readSaveState();
+      const rate = factorySpeed(savedWorld, savedWorld.factoryId);
+      const batch = factoryBatch(dt, STEPS_PER_PAINT_UPDATE, rate);
+      const accelerated = rate > 1;
+      const eligible = workerEligible(world.nodes, accelerated);
       if (!eligible) client.cancel();
       const tryWorker = !forceLocalNext && client.available && eligible;
       forceLocalNext = false;
       if (tryWorker) {
-        const savedWorld = readSaveState();
         const terrain = usesMining ? miningSnapshot(getInventory().expedition) : undefined;
         const sent = client.request([{ ...world, scope: SCOPE, checkpoint: transport.checkpoint(),
-          dt, steps: STEPS_PER_PAINT_UPDATE, activeBoard, background: false }], terrain, (reply) => {
+          ...batch, budgetMs: accelerated ? 28 : undefined, activeBoard, background: false }], terrain, (reply) => {
           try {
             if (disposed || isWorldPaused()) return;
             const reject = () => {
@@ -100,7 +105,8 @@ export function TransportController({
             const current = readWorld(), save = readSaveState();
             const expedition = getInventory().expedition;
             if (disposed || isWorldPaused() || save.id !== savedWorld.id || save.revision !== savedWorld.revision || save.factoryId !== savedWorld.factoryId) return;
-            if (!workerEligible(current.nodes) || !sameRuntimeNodes(world.nodes, current.nodes) ||
+            if (factorySpeed(save, save.factoryId) !== rate) return;
+            if (!workerEligible(current.nodes, accelerated) || !sameRuntimeNodes(world.nodes, current.nodes) ||
                 !sameRuntimeEdges(world.edges, current.edges) ||
                 (usesMining && !sameMiningSnapshot(terrain, miningSnapshot(expedition)))) return reject();
             const result = reply.results[0];
@@ -117,7 +123,9 @@ export function TransportController({
             });
             transport.restore(result.checkpoint);
             publishPowerFlows(result.flows);
-            for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) recordTransportStep();
+            for (let step = 0; step < result.stepsCompleted; step++) recordTransportStep();
+            recordFactorySpeed(savedWorld, savedWorld.factoryId, (now - previousLast) / 1000,
+              batch.dt * result.stepsCompleted / batch.steps);
             return { nodes: new Map([[SCOPE, applied]]), mining: proposed };
           } finally { releaseMiningTransaction(token); }
         }, () => { last = previousLast; releaseMiningTransaction(token); });
@@ -136,11 +144,13 @@ export function TransportController({
         let nodes = world.nodes;
         const inventory = getInventory();
         const mining = boundMining(inventory.expedition);
-        for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) {
+        const completed = runSimulationSteps(batch.steps, accelerated ? 7 : undefined, (lastStep) => {
           nodes = transport.step({ ...world, nodes, expedition: inventory.expedition, boundMining: mining.apply },
-            dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
+            batch.dt / batch.steps, activeBoard, !lastStep && !accelerated);
           recordTransportStep();
-        }
+        });
+        recordFactorySpeed(savedWorld, savedWorld.factoryId, (now - previousLast) / 1000,
+          batch.dt * completed / batch.steps);
         if (sharesWorld) {
           // Synchronous fallback still commits the card buffers and ledger together.
           const nextExpedition = mining.world;

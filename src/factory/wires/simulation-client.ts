@@ -22,7 +22,7 @@ registerPerformanceGauge("生产线程发送连线记录累计", () => edgesSent
 type World = { nodes: BoardNode[]; edges: Wire[] };
 type Mirror = World & { checkpoint: TransportCheckpoint; flows?: Map<string, PowerFlow> };
 export type SimulationJob = World & {
-  scope: string; checkpoint: TransportCheckpoint; dt: number; steps: number;
+  scope: string; checkpoint: TransportCheckpoint; dt: number; steps: number; budgetMs?: number;
   activeBoard: string; background: boolean;
 };
 type Result = Exclude<SimulationReply, { error: string }>;
@@ -150,7 +150,7 @@ export function createSimulationClient(kind: keyof typeof workerCounts = "foregr
               order: orderChanged ? world.nodes.map((node) => node.id) : undefined,
               nodes,
               edgeOrder, edges,
-              checkpoint: runtimePatch(previous?.checkpoint, world.checkpoint), dt: world.dt, steps: world.steps,
+              checkpoint: runtimePatch(previous?.checkpoint, world.checkpoint), dt: world.dt, steps: world.steps, budgetMs: world.budgetMs,
               activeBoard: world.activeBoard, background: world.background,
             };
           }),

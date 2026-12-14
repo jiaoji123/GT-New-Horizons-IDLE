@@ -5,6 +5,8 @@ import { getInventory, setInventory } from "../inventory/store";
 import { isWorldPaused, readSaveState, transferBetweenFactories, updateBackgroundFactories, useSaveSelection } from "../saves/store";
 import { hasLiveFactoryLinks } from "../factory/links/runtime";
 import { MAIN_BOARD } from "../factory/packs/pack-core";
+import { factorySpeed, recordFactorySpeed } from "../factory/board/factory-speed";
+import { factoryBatch, runSimulationSteps } from "../factory/wires/simulation-speed";
 import { createTransportStepper } from "../factory/wires/transport-core";
 import { TRANSPORT_INTERVAL_MS } from "../factory/wires/transport-clock";
 import { createSimulationClient } from "../factory/wires/simulation-client";
@@ -99,11 +101,17 @@ export function FactoryClock() {
         const tryWorker = client.available && !hasManual && !forceLocalNext;
         forceLocalNext = false;
         if (hasManual) client.cancel();
+        const batches = new Map(plans.map((plan) => {
+          const rate = factorySpeed(saved, plan.id);
+          return [plan.id, { rate, ...factoryBatch(dt, BACKGROUND_STEPS, rate) }] as const;
+        }));
         if (tryWorker) {
           const terrain = usesMining ? miningSnapshot(getInventory().expedition) : undefined;
           const jobs = plans.map((plan) => ({
             scope: plan.id, nodes: plan.board.nodes, edges: edgesOf(plan),
-            checkpoint: stepperFor(plan.id).checkpoint(), dt, steps: BACKGROUND_STEPS,
+            checkpoint: stepperFor(plan.id).checkpoint(),
+            dt: batches.get(plan.id)!.dt, steps: batches.get(plan.id)!.steps,
+            budgetMs: batches.get(plan.id)!.rate > 1 ? 12 : undefined,
             activeBoard: MAIN_BOARD, background: true,
           }));
           inFlight = { factoryId: saved.factoryId, revision: saved.revision, previousLast };
@@ -121,6 +129,7 @@ export function FactoryClock() {
                 last = previousLast;
                 return;
               }
+              if (latestPlans.some((plan) => factorySpeed(latest, plan.id) !== batches.get(plan.id)?.rate)) return;
               const currentManual = manualVeinJob();
               const expedition = getInventory().expedition;
               if ((currentManual && latestPlans.some((plan) => plan.board.nodes.some((node) => node.id === currentManual.id))) ||
@@ -147,7 +156,12 @@ export function FactoryClock() {
                 });
                 if (nextExpedition !== expedition) setInventory((bag) => ({ ...bag, expedition: nextExpedition }));
               });
-              for (const [scope, result] of results) stepperFor(scope).restore(result.checkpoint);
+              for (const [scope, result] of results) {
+                stepperFor(scope).restore(result.checkpoint);
+                const batch = batches.get(scope)!;
+                recordFactorySpeed(saved, scope, (now - previousLast) / 1000,
+                  batch.dt * result.stepsCompleted / batch.steps);
+              }
               return { nodes, mining: proposed };
             } finally {
               inFlight = undefined;
@@ -167,9 +181,13 @@ export function FactoryClock() {
         for (const plan of plans) {
           let next = plan.board.nodes;
           const stepper = stepperFor(plan.id);
-          for (let i = 0; i < BACKGROUND_STEPS; i++)
+          const batch = batches.get(plan.id)!;
+          const completed = runSimulationSteps(batch.steps, batch.rate > 1 ? 4 : undefined, () => {
             next = stepper.step({ nodes: next, edges: edgesOf(plan), expedition, boundMining: mining.apply },
-              dt / BACKGROUND_STEPS, MAIN_BOARD, true);
+              batch.dt / batch.steps, MAIN_BOARD, true);
+          });
+          recordFactorySpeed(saved, plan.id, (now - previousLast) / 1000,
+            batch.dt * completed / batch.steps);
           nodes.set(plan.id, next);
         }
         const nextExpedition = mining.world;
