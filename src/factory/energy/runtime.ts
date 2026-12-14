@@ -229,7 +229,7 @@ function vialPowerDemand(data: Extract<BoardNode, { type: "machine" }>["data"], 
     const remaining = round.durationTicks - (runtime.processing?.progressSeconds ?? 0) * 20;
     if (remaining > 1e-8) demand += round.eut * Math.min(1, remaining);
   }
-  return Math.max(0, Math.min(demand, energyCapacity(energy)) - energy.stored);
+  return Math.min(demand, energyCapacity(energy));
 }
 
 // Snapshot source budgets before transfers. Newly received EU cannot circulate again in the same tick.
@@ -634,13 +634,10 @@ export function stepEnergy(
     // Virtual ticks share a source's rated output across receivers. Only
     // storage present before the ordinary transfers can fund these draws.
     const vialSteps = new Map<number, ExtraPowerStep>();
-    function replenishVialPower(node: Extract<BoardNode, { type: "machine" }>, extraTick: number) {
+    function replenishVialPower(node: Extract<BoardNode, { type: "machine" }>, extraTick: number, requested: number) {
       const incoming = vialInputs.get(node.id);
-      if (!incoming?.length) return node;
-      const base = productionEnergy(node.data);
-      const supply = topology.rows.has(node.id) ? sharedEnergyDraw(node, base, topology, byId).energy : base;
-      let deficit = vialPowerDemand(node.data, supply);
-      if (!deficit) return node;
+      if (!incoming?.length || requested <= 1e-8) return node;
+      let deficit = requested;
       let step = vialSteps.get(extraTick);
       if (!step) {
         step = { sent: new Map(), received: new Map(), hatchLimit: sharedPowerLimits(topology, byId) };
@@ -667,9 +664,13 @@ export function stepEnergy(
           sourcePowerDemand(data.nonRecipe) > 0 || finishedAutomatic.has(id) || !isElectricMachine(data.machineItemId)
         )
           return current;
-        const node = extraTick ? replenishVialPower(current, extraTick) : current;
+        const canPull = extraTick > 0 && vialInputs.has(id);
+        const before = productionEnergy(current.data);
+        const supply = canPull && topology.rows.has(id) ? sharedEnergyDraw(current, before, topology, byId).energy : before;
+        const demand = canPull ? vialPowerDemand(data, supply) : 0;
+        const node = canPull ? replenishVialPower(current, extraTick, demand - supply.stored) : current;
+        const previous = node === current ? before : productionEnergy(node.data);
         const advancedNode = captureProduction(node, () => {
-          const previous = productionEnergy(node.data);
           const advanced = spendFactoryEnergy(node, previous, byId, owners, (available) => {
             const inGroup = topology.rows.has(id);
             const energyLoan = inGroup ? sharedEnergyDraw(node, available, topology, byId) : undefined;
@@ -728,7 +729,12 @@ export function stepEnergy(
           return { ...node, data: { ...advanced.data, energy: advanced.energy } };
           });
         if (advancedNode !== node) byId.set(id, advancedNode);
-        return advancedNode;
+        if (!canPull || advancedNode === node) return advancedNode;
+        // Pay from the attached source as each extra tick runs, even if the
+        // machine had enough local EU. Any pre-charge already paid counts.
+        const chargedBefore = Math.max(0, previous.stored - before.stored);
+        const spent = Math.max(0, previous.stored - productionEnergy(advancedNode.data).stored);
+        return replenishVialPower(advancedNode, extraTick, Math.min(spent, demand - chargedBefore));
       });
       if (measured !== original) changed = true;
     }
