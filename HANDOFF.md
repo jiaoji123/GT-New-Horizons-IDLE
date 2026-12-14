@@ -12,7 +12,7 @@
 
 ## 最新本地便携包
 
-- Windows x64 便携包由本地 main 的 2ce0121 构建，位于 portable/FZGTNH-Portable-local-20261214-2ce0121-windows-x64.zip，附 SHA-256。旧便携包已清除。已核对归档主要文件，游戏内启动待人工验证。
+- Windows x64 便携包由本地 main 的 1bb1c75 构建，位于 portable/FZGTNH-Portable-local-20261214-1bb1c75-windows-x64.zip，附 SHA-256。已核对归档主要文件，游戏内启动待人工验证。
 
 ## 打包选择与堆叠结构调整
 
