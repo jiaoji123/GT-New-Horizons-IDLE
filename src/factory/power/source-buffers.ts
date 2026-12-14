@@ -11,6 +11,12 @@ import { boilerFlowFor, defaultBoilerState } from "./boiler";
 import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerator, type GeneratorFlow } from "./generator";
 
 export const sourceSlotCapacity = (flow: GeneratorFlow) => flow.unit === "L" ? 64_000 : 64;
+export function sourceInputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
+  if (!isSteamTurbine(data)) return sourceSlotCapacity(flow);
+  const tier = nonRecipeEnergy(data.nonRecipe).tier;
+  // GTNH 2.9.0 MTESteamTurbine: 24,000 L times the machine tier.
+  return 24_000 * tier * (data.aePatterns?.copies ?? 1);
+}
 export function sourceOutputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
   const info = data.nonRecipe;
   if (info?.sourceId === RAILCRAFT_BOILER_ID && info.settings?.firebox && flow.resource.id === "steam")
@@ -40,7 +46,13 @@ export function sourceFlows(data: MachineNode["data"]) {
     eut: 0,
   };
   const generator = nonRecipeGenerator(data.nonRecipe);
-  return generator && { inputs: generator.inputs, outputs: generator.outputs, eut: generator.euPerTick };
+  if (!generator) return;
+  const copies = isSteamTurbine(data) ? data.aePatterns?.copies ?? 1 : 1;
+  return {
+    inputs: copies === 1 ? generator.inputs : generator.inputs.map((flow) => ({ ...flow, perSecond: flow.perSecond * copies })),
+    outputs: generator.outputs,
+    eut: generator.euPerTick * copies,
+  };
 }
 
 export function sourceSettingsInfo(data: MachineNode["data"]) {
@@ -71,7 +83,7 @@ export function tuneSteamTurbine(data: MachineNode["data"], tier: number) {
   const settings = { ...data.nonRecipe.settings };
   delete settings.tier;
   const nonRecipe = { ...data.nonRecipe, tier: TIER_NAMES[tier], settings };
-  return { ...data, machineItemId, title, nonRecipe, energy: nonRecipeEnergy(nonRecipe, data.energy) };
+  return { ...data, machineItemId, title, nonRecipe, energy: nonRecipeEnergy(nonRecipe, data.energy, data.aePatterns?.copies) };
 }
 export function configureSource(data: MachineNode["data"], key: string, value: string) {
   const info = data.nonRecipe;
@@ -137,7 +149,7 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   const state = node.data.boiler ?? defaultBoilerState();
   const inputs = { ...state.inputs };
   const outputs = { ...state.outputs };
-  const energy = model.eut > 0 ? nonRecipeEnergy(node.data.nonRecipe, node.data.energy) : undefined;
+  const energy = model.eut > 0 ? nonRecipeEnergy(node.data.nonRecipe, node.data.energy, node.data.aePatterns?.copies) : undefined;
   const energyRate = model.eut * 20;
   let seconds = energy ? Math.min(dt, (energyCapacity(energy) - energy.stored) / energyRate) : dt;
   const solid = model.inputs.filter((flow) => flow.unit === "item" && flow.perSecond > 0);

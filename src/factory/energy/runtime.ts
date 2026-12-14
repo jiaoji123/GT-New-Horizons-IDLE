@@ -1,4 +1,5 @@
 import { trashAllows } from "../containers/trash/model";
+import { nonRecipeEnergy } from "../power/generator";
 import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../machines/automatic";
 import { energyPortMembers, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
 import { sharedAutomaticInputs, sharedDebugChargeRoom, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
@@ -464,11 +465,9 @@ export function stepEnergy(
           data: { ...from.data, stored: Math.max(0, from.data.stored - amount) },
         });
       else if (from.type === "machine" && from.data.nonRecipe) {
-        const energy = from.data.energy ?? {
-          tier: source.tier,
-          stored: source.stored,
-          amps: source.amps,
-        };
+        const energy = from.data.nonRecipe.sourceId === "steam-turbine"
+          ? nonRecipeEnergy(from.data.nonRecipe, from.data.energy, from.data.aePatterns?.copies)
+          : from.data.energy ?? { tier: source.tier, stored: source.stored, amps: source.amps };
         byId.set(from.id, {
           ...from,
           data: {

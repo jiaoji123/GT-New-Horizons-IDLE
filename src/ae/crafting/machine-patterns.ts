@@ -118,7 +118,8 @@ export function validMachinePatterns(node: MachineNode) {
   if (settings === undefined) return true;
   return (
     !!settings &&
-    isPatternMachine(node) &&
+    (isPatternMachine(node) ||
+      (node.data.nonRecipe?.sourceId === "steam-turbine" && settings.mode === "fixed" && settings.installed === false)) &&
     Number.isInteger(settings.copies) &&
     settings.copies >= 1 &&
     settings.copies <= MAX_MACHINE_COPIES &&

@@ -8,11 +8,11 @@ import {
   type EnergyState,
 } from "./model";
 import "./energy.css";
-export function EnergyBar({ energy, inputAmps = energyAmps(energy), capacity = energyCapacity(energy), recipeDraw, children }: {
-  energy: EnergyState; inputAmps?: number; capacity?: number; recipeDraw?: number | null; children?: ReactNode;
+export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, capacity = energyCapacity(energy), recipeDraw, children }: {
+  energy: EnergyState; inputAmps?: number; outputAmps?: number; capacity?: number; recipeDraw?: number | null; children?: ReactNode;
 }) {
   const [hover, setHover] = useState<{ x: number; y: number }>();
-  const info = `${TIER_NAMES[energy.tier]} ${VOLTAGES[energy.tier]} V · 最大输入 ${inputAmps} A`;
+  const info = `${TIER_NAMES[energy.tier]} ${VOLTAGES[energy.tier]} V · 最大${outputAmps === undefined ? "输入" : "输出"} ${outputAmps ?? inputAmps} A`;
   const stored = `${Math.floor(energy.stored).toLocaleString()} / ${capacity.toLocaleString()} EU`;
   const lines: McTipLine[] = [{ text: "电量缓存", tone: "name" }, { text: info }, { text: stored },
     { text: recipeDraw == null ? "当前配方耗电 · 等待加工" : `当前配方耗电 · ${recipeDraw.toLocaleString()} EU/t` }];
@@ -21,14 +21,14 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), capacity = e
     <div
       className="cc-foot cc-row energy-bar nodrag"
       data-node-energy=""
-      data-side="input"
-      data-port=""
+      data-side={outputAmps === undefined ? "input" : undefined}
+      data-port={outputAmps === undefined ? "" : undefined}
       role="progressbar"
       aria-label="电量缓存"
       aria-valuemin={0}
       aria-valuemax={capacity}
       aria-valuenow={energy.stored}
-      title={recipeDraw === undefined ? `${info}\n${stored}\n拖动整条缓存条连接电源，电源须为同电压等级` : undefined}
+      title={recipeDraw === undefined ? `${info}\n${stored}${outputAmps === undefined ? "\n拖动整条缓存条连接电源，电源须为同电压等级" : ""}` : undefined}
       onPointerMove={recipeDraw === undefined ? undefined : (event) => {
         if (event.buttons === 0) setHover({ x: event.clientX, y: event.clientY });
       }}

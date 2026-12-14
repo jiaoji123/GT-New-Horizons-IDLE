@@ -1,7 +1,7 @@
 import fuels from "./generator-fuels.json";
 import { productionEnergy, productionInputAmps, type ProductionDraw } from "./production-power";
 import { VOLTAGES, energyCapacity, isElectricMachine } from "./model";
-import { nonRecipeEnergy, nonRecipeGenerator } from "../power/generator";
+import { nonRecipeEnergy, nonRecipeGenerator, STEAM_TURBINE_MINIMUM_EU } from "../power/generator";
 import type { MachineNode } from "../machines/MachineCard";
 import { LITHIUM_CAPACITY } from "./battery-data";
 export const POWER_DEVICE_ITEMS = [
@@ -145,15 +145,18 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
     };
   const nonRecipe = nonRecipeGenerator(node.data.nonRecipe);
   if (node.data.nonRecipe && nonRecipe) {
-    const energy = nonRecipeEnergy(node.data.nonRecipe, node.data.energy);
+    const turbine = node.data.nonRecipe.sourceId === "steam-turbine";
+    const copies = turbine ? node.data.aePatterns?.copies ?? 1 : 1;
+    const energy = nonRecipeEnergy(node.data.nonRecipe, node.data.energy, copies);
+    const reserve = turbine ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
     return {
       tier: energy.tier,
-      amps: Math.max(1, Math.ceil(nonRecipe.euPerTick / VOLTAGES[energy.tier])),
-      outputLimit: nonRecipe.euPerTick,
+      amps: turbine ? copies : Math.max(1, Math.ceil(nonRecipe.euPerTick / VOLTAGES[energy.tier])),
+      outputLimit: nonRecipe.euPerTick * copies,
       stored: energy.stored,
       capacity: energyCapacity(energy),
-      reserve: 0,
-      active: !node.data.nonRecipePaused && energy.stored > 0,
+      reserve,
+      active: !node.data.nonRecipePaused && energy.stored > reserve,
     };
   }
   const state =

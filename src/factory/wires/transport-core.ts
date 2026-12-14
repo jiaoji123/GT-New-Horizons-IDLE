@@ -33,7 +33,7 @@ import { BLAST_FURNACE_ITEM, isFurnace, FURNACE_FUEL_SLOT } from "../machines/fu
 import { machineParallelLimit } from "../energy/machine-behavior";
 import { isElectricMachine, suppliesGlobalPower } from "../energy/model";
 import { defaultBoilerState } from "../power/boiler";
-import { advanceSourceBuffers, sourceFlows } from "../power/source-buffers";
+import { advanceSourceBuffers, sourceFlows, sourceInputCapacity, isSteamTurbine } from "../power/source-buffers";
 import { aeTargetIds, factoryOwners } from "../../ae/networks/factory-links";
 import type { BoardNode } from "../board/node-types";
 import { chestOutputSlots, defaultChestRouting, takeChestOutput } from "../containers/chests/chest-routing";
@@ -731,8 +731,12 @@ export function createTransportStepper(request = fetch) {
         if (!cropManager && !farm && to.type !== "machine" && to.type !== "pack" && to.type !== "factoryLink" && to.type !== "buffer" &&
             to.type !== "tank" && to.type !== "chest" && to.type !== "trash") continue;
         if (!["item", "fluid"].includes(source.resource.kind)) continue;
+        const sourceTarget = to.type === "machine" ? sourceFlows(to.data)?.inputs.find((flow) =>
+          target.key === `${flow.resource.kind}:${flow.resource.id}`) : undefined;
         const fluid = source.resource.kind === "fluid",
-          capacity = farm ? (itemPort ? farmCapacity(farm.tier) : farmFluidCapacity(farm, supplyKey)) :
+          capacity = sourceTarget && to.type === "machine" && isSteamTurbine(to.data)
+            ? sourceInputCapacity(to.data, sourceTarget)
+            : farm ? (itemPort ? farmCapacity(farm.tier) : farmFluidCapacity(farm, supplyKey)) :
             cropManager && supplyKey ? cropSupplyCapacity(cropManager, supplyKey) :
             to.type === "trash" || to.type === "chest"
               ? Infinity
@@ -746,8 +750,6 @@ export function createTransportStepper(request = fetch) {
                   : machineInputCapacity(target.resource, to.type === "machine" && to.data.liquidAirHatch, to.type === "machine" ? machineSection(to.data,target.key).state : undefined);
         const targetSection = to.type === "machine" ? machineSection(to.data, target.key) : undefined;
         const runtime = targetSection?.state;
-        const sourceTarget = to.type === "machine" && !!sourceFlows(to.data)?.inputs.some((flow) =>
-          target.key === `${flow.resource.kind}:${flow.resource.id}`);
         const generatorTarget = to.type === "machine" && target.key === generatorFuelHandle;
         const fuelTarget =
           to.type === "machine" &&

@@ -1,4 +1,4 @@
-import { energyCapacity, type EnergyState } from "../energy/model";
+import { energyCapacity, VOLTAGES, type EnergyState } from "../energy/model";
 import { BUFFERED_COMBUSTION_ENGINES, modeledGenerator } from "./source-settings";
 import type { NonRecipeInfo } from "../machines/MachineCard";
 /**
@@ -157,9 +157,16 @@ export function nonRecipeGenerator(info: NonRecipeInfo | undefined) {
   return info && generatorConfiguration(info).model;
 }
 
-export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState): EnergyState {
+// GTNH 2.9.0 MTEBasicGenerator: 80 voltage packets plus the 512 EU minimum.
+export const STEAM_TURBINE_MINIMUM_EU = 512;
+
+export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState, copies = 1): EnergyState {
   const tier = info && generatorConfiguration(info).tier;
   const base = defaultGeneratorEnergy(tier);
+  if (info?.sourceId === "steam-turbine") {
+    const hatchCapacity = (80 * VOLTAGES[base.tier] + STEAM_TURBINE_MINIMUM_EU) * copies;
+    return { tier: base.tier, amps: copies, hatchCapacity, stored: Math.min(saved?.stored ?? 0, hatchCapacity) };
+  }
   if (!saved) return base;
   if (saved.tier === base.tier) return saved;
   return { ...saved, tier: base.tier, stored: Math.min(saved.stored, energyCapacity(base)) };

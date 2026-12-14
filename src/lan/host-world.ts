@@ -941,8 +941,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "machine-stack": {
       const node = find(command.id);
       const itemId = node?.type === "machine" ? node.data.machineItemId : undefined;
-      const profile = itemId && machineProfile(itemId);
-      if (node?.type !== "machine" || !itemId || !profile || !isPatternMachine(node) || !bag.held) break;
+      const profile = itemId ? machineProfile(itemId) : undefined;
+      if (node?.type !== "machine" || !itemId || !bag.held) break;
+      const turbine = isSteamTurbine(node.data);
+      if (turbine ? bag.held.resource.kind !== "item" || bag.held.resource.id !== itemId
+        : !profile || !isPatternMachine(node)) break;
       const settings = node.data.aePatterns ?? emptyMachinePatterns();
       if (bag.held.resource.id === ME_INTERFACE_ID) {
         if (node.data.automatic) throw new Error("请退出自动配方后安装 ME 接口");
@@ -950,9 +953,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         if (settings.installed) throw new Error("已经安装 ME 接口");
         return replace({ ...node, data: { ...node.data, aePatterns: { ...settings, installed: true } } }, consumeHeld());
       }
-      if (bag.held.resource.id !== itemId || requiresConstruction(itemId, profile.structureArt)) break;
+      if (bag.held.resource.id !== itemId || (!turbine && requiresConstruction(itemId, profile?.structureArt))) break;
       if (settings.copies >= MAX_MACHINE_COPIES) throw new Error("机器堆叠已达上限");
-      const amount = machineStackAmount(bag.held.count, settings.copies, command.bulk === true && supportsBatchMachineStack(itemId, profile.structureArt));
+      const amount = machineStackAmount(bag.held.count, settings.copies, command.bulk === true && (turbine || supportsBatchMachineStack(itemId, profile?.structureArt)));
       return replace({ ...node, data: { ...node.data, paidDevices: addMachinePayment(node.data.paidDevices, itemId, amount),
         aePatterns: { ...settings, copies: settings.copies + amount } } },
         { ...bag, held: bag.held.count > amount ? { ...bag.held, count: bag.held.count - amount } : null });

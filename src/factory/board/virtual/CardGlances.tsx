@@ -69,13 +69,13 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
   const electric=isElectricMachine(data.machineItemId)&&!data.pendingConstruction;
   const copies=data.dryingRack?.length??data.aePatterns?.copies??1;
   const runtime=data.sharedRecipes?.extra.find(state=>state.processing)??(data.aePatterns?.mode==="ae"?undefined:data.machineRecipe);
-  const energy=generator?nonRecipeEnergy(data.nonRecipe,data.energy):electric?productionEnergy(data):undefined;
+  const energy=generator?nonRecipeEnergy(data.nonRecipe,data.energy,copies):electric?productionEnergy(data):undefined;
   const draw=electric&&data.sharedRecipes ? sharedRecipeDraw(data) : electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
   return <div className="cc-card base-empty-card production-machine-card" data-node-glance-root="" data-selected={selected?"":undefined}>
     <div className="cc-glance" data-node-detail="glance" data-count={data.powerDevice ? Math.floor(data.powerDevice.stored).toLocaleString()+" EU" : `×${copies}`} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
       data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
     {!data.pendingConstruction&&isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
-    {energy&&<EnergyBar energy={energy} inputAmps={generator?undefined:data.debugTuning?.amps??productionInputAmps(data)} recipeDraw={draw}/>}
+    {energy&&<EnergyBar energy={energy} inputAmps={generator?undefined:data.debugTuning?.amps??productionInputAmps(data)} outputAmps={turbine?copies:undefined} recipeDraw={turbine?undefined:draw}/>}
     {(energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId)))&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}
   </div>;
 });

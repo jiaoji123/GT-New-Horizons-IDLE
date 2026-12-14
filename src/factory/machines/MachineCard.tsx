@@ -26,7 +26,7 @@ import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
 import { automaticAwaitingOutput, automaticLayout, automaticInputKey, automaticPort, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
-import { configureSource, isSteamTurbine, steamTurbineItem, tuneSteamTurbine, sourceFlows, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
+import { configureSource, isSteamTurbine, steamTurbineItem, tuneSteamTurbine, sourceFlows, sourceInputCapacity, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
 import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
@@ -354,7 +354,7 @@ const ProductionCard = memo(function ProductionCard({
     : undefined;
   const generator = nonRecipe && !boiler ? nonRecipeGenerator(nonRecipe) : undefined;
   const boilerState = data.boiler ?? defaultBoilerState();
-  const generatorEnergy = nonRecipeEnergy(nonRecipe, data.energy);
+  const generatorEnergy = nonRecipeEnergy(nonRecipe, data.energy, copies);
   const electric = isElectricMachine(data.machineItemId);
   const energy = productionEnergy(data);
   const activeDraw = useStore(
@@ -465,16 +465,19 @@ const ProductionCard = memo(function ProductionCard({
       return;
     }
     if (target.closest("button, input, select, .cc-row, .machine-shared-priority")) return;
-    if (!held || node?.type !== "machine" || !profile || !isPatternMachine(node)) return;
+    if (!held || node?.type !== "machine") return;
+    const turbine = isSteamTurbine(node.data);
+    if (turbine ? held.resource.kind !== "item" || held.resource.id !== node.data.machineItemId
+      : !profile || !isPatternMachine(node)) return;
     const itemId = node.data.machineItemId ?? DEFAULT_MACHINE_ITEM;
     const installingInterface = held.resource.id === ME_INTERFACE_ID;
     if (!installingInterface && held.resource.id !== itemId) return;
-    if (!installingInterface && requiresConstruction(itemId, profile.structureArt)) return;
+    if (!installingInterface && !turbine && requiresConstruction(itemId, profile?.structureArt)) return;
     event.preventDefault();
     event.stopPropagation();
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
     if (guest) {
-      guest({ type: "machine-stack", id, bulk: event.shiftKey && !installingInterface && supportsBatchMachineStack(itemId) });
+      guest({ type: "machine-stack", id, bulk: event.shiftKey && !installingInterface && (turbine || supportsBatchMachineStack(itemId)) });
       return;
     }
     const settings = node.data.aePatterns ?? emptyMachinePatterns();
@@ -491,7 +494,7 @@ const ProductionCard = memo(function ProductionCard({
       return;
     }
     const amount = installingInterface ? 1 :
-      machineStackAmount(held.count, settings.copies, event.shiftKey && supportsBatchMachineStack(itemId));
+      machineStackAmount(held.count, settings.copies, event.shiftKey && (turbine || supportsBatchMachineStack(itemId)));
     updateNodeData(id, { aePatterns: installingInterface
       ? { ...settings, installed: true } : { ...settings, copies: settings.copies + amount },
       ...(installingInterface ? {} : { paidDevices: addMachinePayment(node.data.paidDevices, itemId, amount) }),
@@ -786,7 +789,8 @@ const ProductionCard = memo(function ProductionCard({
           resource={{ ...generatorResource(flow), amount: count }}
           amount={showCounts ? { text: count.toLocaleString() } : displayRate(flow.perSecond, rateUnit, flow.unit === "L")}
           handleId={portId(direction, key)} keyboardBrowseOnly handlers={handlers}
-          tip={side === "outputs" && flow.unit === "L" ? `缓存上限 ${sourceOutputCapacity(data, flow).toLocaleString()} L` : undefined}
+          tip={flow.unit === "L" && (side === "outputs" || steamTurbine)
+            ? `缓存上限 ${(side === "inputs" ? sourceInputCapacity(data, flow) : sourceOutputCapacity(data, flow)).toLocaleString()} L` : undefined}
           onSlotTransfer={(showCounts || flow.unit === "L") ? (right) => transfer(side, key, right) : undefined}
         />;
       })}
@@ -1330,7 +1334,7 @@ const ProductionCard = memo(function ProductionCard({
             <div className="cc-row" data-power="" data-side="output" data-port="">
               <span className="cc-bolt" />
               <span className="cc-num" data-unit={generatorReadout.unit}>
-                {generatorReadout.text}
+                {steamTurbine && copies > 1 ? `${copies} × ` : ""}{generatorReadout.text}
               </span>
               <span className="cc-pname">电力</span>
               <PortHandle side="output" id={portId("output", ENERGY_SLOT)} />
@@ -1383,7 +1387,7 @@ const ProductionCard = memo(function ProductionCard({
         {[...new Set(legacyEnergyGroups.split("\n").filter(Boolean))].map((key) =>
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
-      {generator && <EnergyBar energy={generatorEnergy} />}
+      {generator && <EnergyBar energy={generatorEnergy} outputAmps={steamTurbine ? copies : undefined} />}
       {(electric || generator || isSteamConsumer(data.machineItemId)) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}
       </span>}
