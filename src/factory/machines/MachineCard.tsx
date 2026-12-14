@@ -67,7 +67,7 @@ import { originalMachineRun } from "../energy/machine-rules";
 import { EBF_ITEM } from "../energy/model";
 import { electricRoundPreview, electricStatus } from "../energy/runtime";
 import { timedStatus } from "./timed";
-import { ENERGY_SLOT, isElectricMachine, type EnergyState, type DebugPower } from "../energy/model";
+import { ENERGY_SLOT, VOLTAGES, isElectricMachine, type EnergyState, type DebugPower } from "../energy/model";
 import { isFurnace, FURNACE_FUEL_SLOT, coalPlaceholder, fuelSeconds, furnaceFuelIds } from "./furnace/furnace-fuels";
 import { PortHandle } from "../wires/PortHandle";
 import { PART_BUILDER_PORT, CRAFTING_STATION_PORT, portId, wireStillFits } from "../wires/model";
@@ -1387,7 +1387,7 @@ const ProductionCard = memo(function ProductionCard({
         {[...new Set(legacyEnergyGroups.split("\n").filter(Boolean))].map((key) =>
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
-      {generator && <EnergyBar energy={generatorEnergy} outputAmps={steamTurbine ? copies : undefined} />}
+      {generator && <EnergyBar energy={generatorEnergy} outputAmps={steamTurbine ? copies : Math.max(1, Math.ceil(generator.euPerTick / VOLTAGES[generatorEnergy.tier]))} />}
       {(electric || generator || isSteamConsumer(data.machineItemId)) && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>
         ×{copies}
       </span>}

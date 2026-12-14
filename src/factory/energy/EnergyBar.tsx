@@ -14,8 +14,10 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, 
   const [hover, setHover] = useState<{ x: number; y: number }>();
   const info = `${TIER_NAMES[energy.tier]} ${VOLTAGES[energy.tier]} V · 最大${outputAmps === undefined ? "输入" : "输出"} ${outputAmps ?? inputAmps} A`;
   const stored = `${Math.floor(energy.stored).toLocaleString()} / ${capacity.toLocaleString()} EU`;
-  const lines: McTipLine[] = [{ text: "电量缓存", tone: "name" }, { text: info }, { text: stored },
-    { text: recipeDraw == null ? "当前配方耗电 · 等待加工" : `当前配方耗电 · ${recipeDraw.toLocaleString()} EU/t` }];
+  const showTip = outputAmps !== undefined || recipeDraw !== undefined;
+  const lines: McTipLine[] = [{ text: "电量缓存", tone: "name" }, { text: info }, { text: stored }];
+  if (outputAmps === undefined)
+    lines.push({ text: recipeDraw == null ? "当前配方耗电 · 等待加工" : `当前配方耗电 · ${recipeDraw.toLocaleString()} EU/t` });
   const percent = Math.min(100, (energy.stored / capacity) * 100);
   return (
     <div
@@ -28,8 +30,8 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, 
       aria-valuemin={0}
       aria-valuemax={capacity}
       aria-valuenow={energy.stored}
-      title={recipeDraw === undefined ? `${info}\n${stored}${outputAmps === undefined ? "\n拖动整条缓存条连接电源，电源须为同电压等级" : ""}` : undefined}
-      onPointerMove={recipeDraw === undefined ? undefined : (event) => {
+      title={showTip ? undefined : `${info}\n${stored}\n拖动整条缓存条连接电源，电源须为同电压等级`}
+      onPointerMove={!showTip ? undefined : (event) => {
         if (event.buttons === 0) setHover({ x: event.clientX, y: event.clientY });
       }}
       onPointerLeave={() => setHover(undefined)}
@@ -44,7 +46,7 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, 
         <span data-energy-label="capacity">{capacity.toLocaleString()} EU</span>
       </span>
       {children}
-      {recipeDraw !== undefined && hover && <McFloatingTip lines={lines} x={hover.x} y={hover.y} />}
+      {showTip && hover && <McFloatingTip lines={lines} x={hover.x} y={hover.y} />}
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
 import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
+import { EnergyBar } from "./EnergyBar";
 import { ENERGY_SLOT, TIER_NAMES, VOLTAGES } from "./model";
 import { SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "./battery-data";
 import {
@@ -231,7 +232,9 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
           />
         )}
       </div>
-      <div
+      {state.kind === "generator" ? (
+        <EnergyBar energy={{ tier: outputTier, stored: state.stored }} capacity={capacity} outputAmps={output?.amps ?? 0} />
+      ) : <div
         className="cc-foot cc-row energy-bar nodrag"
         data-node-energy=""
         role="progressbar"
@@ -245,10 +248,8 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
         <span>
           ⚡ {state.stored.toLocaleString()} / {capacity.toLocaleString()} EU
         </span>
-        {state.kind !== "generator" && (
-          <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
-        )}
-      </div>
+        <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
+      </div>}
       {settingsOpen && <div className="base-card-panel nodrag nopan nowheel">
         {state.kind === "generator" && <>
             <div className="nodrag nopan nowheel">

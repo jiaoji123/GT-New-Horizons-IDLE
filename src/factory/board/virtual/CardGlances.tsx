@@ -10,7 +10,7 @@ import { useMachineCatalog } from "../../machines/useMachineCatalog";
 import { useMachinePicture, loadResource } from "../../machines/useMachinePicture";
 import { isCraftingStation, machineProfile } from "../../machines/machine-recipes";
 import { tunedMachineItem } from "../../energy/machine-tuning";
-import { isElectricMachine } from "../../energy/model";
+import { isElectricMachine, VOLTAGES } from "../../energy/model";
 import { sharedRecipeDraw, productionEnergy, productionInputAmps } from "../../energy/production-power";
 import { electricRoundPreview } from "../../energy/runtime";
 import { EnergyBar } from "../../energy/EnergyBar";
@@ -75,7 +75,7 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
     <div className="cc-glance" data-node-detail="glance" data-count={data.powerDevice ? Math.floor(data.powerDevice.stored).toLocaleString()+" EU" : `×${copies}`} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
       data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
     {!data.pendingConstruction&&isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
-    {energy&&<EnergyBar energy={energy} inputAmps={generator?undefined:data.debugTuning?.amps??productionInputAmps(data)} outputAmps={turbine?copies:undefined} recipeDraw={turbine?undefined:draw}/>}
+    {energy&&<EnergyBar energy={energy} inputAmps={generator?undefined:data.debugTuning?.amps??productionInputAmps(data)} outputAmps={generator ? (turbine ? copies : Math.max(1, Math.ceil(generator.euPerTick / VOLTAGES[energy.tier]))) : undefined} recipeDraw={generator ? undefined : draw}/>}
     {(energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId)))&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}
   </div>;
 });
