@@ -200,13 +200,13 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
       <div className="cc-head card-drag">
         <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
           aria-haspopup="menu" onClick={(event) => openCardActions(id, event.currentTarget)} />
-        <CardTitle id={id}>{data.title}</CardTitle>
-        {station && <StationWireToggle hidden={data.stationWiresHidden ?? stationWireView.hidden}
-          disabled={stationWireView.disabled} onToggle={() => stationWireView.toggle(id)} />}
         {station && <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="合成站设置"
           onClick={event => { const anchor = anchorOf(event.currentTarget); setStationSettings(value => value ? undefined : anchor); }}>
           <span className="cc-key-glyph" aria-hidden />
         </button>}
+        <CardTitle id={id}>{data.title}</CardTitle>
+        {station && <StationWireToggle hidden={data.stationWiresHidden ?? stationWireView.hidden}
+          disabled={stationWireView.disabled} onToggle={() => stationWireView.toggle(id)} />}
       </div>
       <div className="cc-pic" role="button" tabIndex={0} aria-label={tinkers ? "打开" + tinkers : station ? "打开合成站配方" : "打开工作台配方"}
         onKeyDown={(event) => {

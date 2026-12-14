@@ -254,3 +254,16 @@
 .machine-settings-sheet .source-setting-fact [data-tone="good"] { color: #7fd94a; }
 .machine-settings-sheet .source-setting-fact [data-tone="bad"] { color: #e06060; }
 .machine-coil-footer { padding: 5px 13px; border-top: 1px solid #2c2e34; color: #8a8d96; }
+
+.machine-settings-sheet .machine-setting-control[data-setting="station-shortcut"] > .pn-pick-key,
+.machine-settings-sheet .machine-setting-control[data-setting="station-backpack"] > .machine-settings-action {
+  position: relative;
+  justify-content: center;
+}
+.machine-settings-sheet .machine-setting-control[data-setting="station-shortcut"] .pn-pick-arrow {
+  position: absolute;
+  right: 8px;
+}
+.machine-setting-control[data-setting="station-backpack"] input {
+  margin: 0;
+}

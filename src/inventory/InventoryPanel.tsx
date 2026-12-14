@@ -1,4 +1,4 @@
-import { CRAFTING_STATION_ICON } from "../factory/machines/crafting-station-access";
+import { PixelIcon } from "../items/chrome/pixel-icons";
 import { readResourceDrag, resourceDropEvent, type ResourceDrop } from "../items/resource-drag";
 import { inventoryTipLines } from "./stack-tip";
 import { memo, useCallback, useContext, useEffect, useRef, useState, type DragEvent } from "react";
@@ -393,7 +393,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
             <div className="inventory-window-actions">
               {craftingStation && <button type="button" title={`打开合成站 · ${craftingStation.title}`}
                 aria-label={`打开合成站 · ${craftingStation.title}`} onClick={() => openWorkbenchRecipeBrowser(craftingStation.id)}>
-                <img src={CRAFTING_STATION_ICON} width={16} height={16} alt="" draggable={false} />
+                <PixelIcon name="craftingTable" style={{ width: 16, height: 16 }} />
               </button>}
               <button type="button" title={toolboxOpen ? "收起工具箱" : "打开工具箱"}
                 aria-label={toolboxOpen ? "收起工具箱" : "打开工具箱"} aria-expanded={toolboxOpen}

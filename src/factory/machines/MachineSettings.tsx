@@ -38,15 +38,15 @@ export function HeatingCoilPick({ value, options, onChange, pinned }: {
 }
 
 export function MachineSettingRow({ setting, pinned, onTogglePin }: {
-  setting: MachineSetting<string>; pinned: boolean; onTogglePin: () => void;
+  setting: MachineSetting<string>; pinned?: boolean; onTogglePin?: () => void;
 }) {
   const { id, label, control } = setting;
   return <div className="machine-setting-control" data-setting={id}>
-    <button className="machine-setting-pin" type="button" aria-pressed={pinned}
+    {onTogglePin ? <button className="machine-setting-pin" type="button" aria-pressed={pinned}
       aria-label={(pinned ? "取消固定" : "固定") + label}
       title={pinned ? "取消固定" : "固定到卡片"} onClick={onTogglePin}>
       <Pin size={13} aria-hidden />
-    </button>
+    </button> : <span aria-hidden />}
     <span className="machine-setting-label">{label}</span>
     {control}
   </div>;
