@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FlaskConical } from "lucide-react";
 import { getInventory, setInventory, useSyncTimeVialLedger } from "../../inventory/store";
 import { McFloatingTip } from "../../items/nei/McTip";
 import { formatVialTime, grantTimeVialMinutes, timeVialBalance, timeVialLedger } from "./time-vial";
@@ -91,7 +90,10 @@ export function TimeVialButton({ held, toggle, debug, cancelHeld }: {
         setHover(undefined);
         if (!getInventory().held) toggle();
       }}>
-      <FlaskConical size={16} aria-hidden />
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+        strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M6 1.5h4M6.5 1.5v3L4.2 6.8a2 2 0 0 0-.6 1.4v4.3a1.5 1.5 0 0 0 1.5 1.5h5.8a1.5 1.5 0 0 0 1.5-1.5V8.2a2 2 0 0 0-.6-1.4L9.5 4.5v-3M8 8v2l1.4 1" />
+      </svg>
     </button>
     {debug && debugOpen && <TimeVialDebugDialog availableMs={availableMs} close={() => setDebugOpen(false)} />}
     {hover && <McFloatingTip x={hover.x} y={hover.y} lines={[
@@ -101,9 +103,9 @@ export function TimeVialButton({ held, toggle, debug, cancelHeld }: {
       { text: `可用时长 · ${formatVialTime(availableMs)}` },
       { text: `今日赠送剩余 · ${formatVialTime(dailyMs)}／2 小时` },
     ]} />}
-    {held && createPortal(<span ref={cursor} aria-hidden style={{
-      position: "fixed", left: 0, top: 0, transform: `translate(${position.current.x + 13}px, ${position.current.y + 13}px)`,
-      color: "#9bd9ff", filter: "drop-shadow(1px 2px 2px #000)", zIndex: 9999, pointerEvents: "none",
-    }}><FlaskConical size={26} fill="#254d73" /></span>, document.body)}
+    {held && createPortal(<span ref={cursor} className="time-vial-cursor" aria-hidden style={{
+      transform: `translate(${position.current.x + 13}px, ${position.current.y + 13}px)`,
+      backgroundImage: `url(${import.meta.env.BASE_URL}power-art/time-vial.png)`,
+    }} />, document.body)}
   </>;
 }

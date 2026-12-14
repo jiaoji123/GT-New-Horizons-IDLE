@@ -1,3 +1,26 @@
 .time-vial-dialog footer {
   margin-top: 12px;
 }
+
+.time-vial-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  z-index: 9999;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: 28px 280px;
+  filter: drop-shadow(1px 2px 2px #000);
+  animation: time-vial-frames 2.5s steps(10) infinite;
+}
+
+@keyframes time-vial-frames {
+  to { background-position-y: -280px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time-vial-cursor { animation: none; }
+}
