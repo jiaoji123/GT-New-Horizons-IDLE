@@ -1,14 +1,60 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FlaskConical } from "lucide-react";
-import { getInventory, useSyncTimeVialLedger } from "../../inventory/store";
+import { getInventory, setInventory, useSyncTimeVialLedger } from "../../inventory/store";
 import { McFloatingTip } from "../../items/nei/McTip";
-import { formatVialTime, timeVialBalance, timeVialLedger } from "./time-vial";
+import { formatVialTime, grantTimeVialMinutes, timeVialBalance, timeVialLedger } from "./time-vial";
 
-export function TimeVialButton({ held, toggle }: { held: boolean; toggle: () => void }) {
+function TimeVialDebugDialog({ availableMs, close }: { availableMs: number; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  return createPortal(
+    <dialog ref={dialog} className="wire-rate-dialog ui-zoom" aria-label="设置时间之瓶可用时长"
+      onCancel={(event) => { event.preventDefault(); close(); }}>
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        const bag = getInventory();
+        const ledger = grantTimeVialMinutes(bag.timeVial, /^\d+$/.test(value.trim()) ? Number(value) : 0);
+        if (!ledger) { setError("请输入有效的正整数分钟数"); return; }
+        setInventory({ ...bag, timeVial: ledger });
+        close();
+      }}>
+        <header>设置时间之瓶可用时长<button type="button" onClick={close} aria-label="关闭">×</button></header>
+        <p>当前可用时长 · {formatVialTime(availableMs)}</p>
+        <label>增加时长（分钟） <input autoFocus type="text" inputMode="numeric" value={value}
+          onChange={(event) => { setValue(event.target.value); setError(""); }} /></label>
+        {error && <p role="alert">{error}</p>}
+        <footer>
+          <button type="button" onClick={close}>取消</button>
+          <button type="submit" disabled={!value.trim()}>确认增加</button>
+        </footer>
+      </form>
+    </dialog>, document.body);
+}
+
+export function TimeVialButton({ held, toggle, debug, cancelHeld }: {
+  held: boolean; toggle: () => void; debug: boolean; cancelHeld: () => void;
+}) {
   const saved = useSyncTimeVialLedger();
   const [hover, setHover] = useState<{ x: number; y: number }>();
   const cursor = useRef<HTMLSpanElement>(null);
+  const [debugOpen, setDebugOpen] = useState(false);
+  const holdTimer = useRef<number>();
+  const suppressClick = useRef(false);
+  function stopHold() {
+    window.clearTimeout(holdTimer.current);
+    holdTimer.current = undefined;
+  }
+  useEffect(() => {
+    if (!debug) setDebugOpen(false);
+    window.addEventListener("blur", stopHold);
+    return () => {
+      stopHold();
+      window.removeEventListener("blur", stopHold);
+    };
+  }, [debug]);
   const position = useRef({ x: -100, y: -100 });
   useEffect(() => {
     if (!held) return;
@@ -24,13 +70,28 @@ export function TimeVialButton({ held, toggle }: { held: boolean; toggle: () => 
   return <>
     <button type="button" className="mb-key nodrag nopan" data-icon data-open={held || undefined}
       aria-label="时间之瓶" aria-pressed={held} onPointerMove={(event) => setHover({ x: event.clientX, y: event.clientY })}
-      onPointerLeave={() => setHover(undefined)} onClick={(event) => {
+      onPointerDown={(event) => {
+        suppressClick.current = false;
+        if (!debug || event.button !== 0) return;
+        stopHold();
+        holdTimer.current = window.setTimeout(() => {
+          holdTimer.current = undefined;
+          suppressClick.current = true;
+          setHover(undefined);
+          cancelHeld();
+          setDebugOpen(true);
+        }, 10_000);
+      }}
+      onPointerUp={stopHold} onPointerCancel={stopHold}
+      onPointerLeave={() => { setHover(undefined); stopHold(); }} onClick={(event) => {
+        if (suppressClick.current) { suppressClick.current = false; return; }
         position.current = { x: event.clientX, y: event.clientY };
         setHover(undefined);
         if (!getInventory().held) toggle();
       }}>
       <FlaskConical size={16} aria-hidden />
     </button>
+    {debug && debugOpen && <TimeVialDebugDialog availableMs={availableMs} close={() => setDebugOpen(false)} />}
     {hover && <McFloatingTip x={hover.x} y={hover.y} lines={[
       { text: "时间之瓶", tone: "name" },
       { text: "每次使用消耗 1 分钟，刷新 30 秒加速" },

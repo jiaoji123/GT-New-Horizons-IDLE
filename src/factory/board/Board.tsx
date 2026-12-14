@@ -2660,7 +2660,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 </div>}
               </div>
               <BoardEquipment guest={guest} locked={canvasLocked} />
-              {!guest && <TimeVialButton held={timeVialHeld && !hasHeldItem}
+              {!guest && <TimeVialButton held={timeVialHeld && !hasHeldItem} debug={debugMode} cancelHeld={() => setTimeVialHeld(false)}
                 toggle={() => setTimeVialHeld((held) => !held)} />}
             </div>
             {(selectedMachines || (!guest && visibleNodes.filter((node) => node.selected).length >= 2)) && (
