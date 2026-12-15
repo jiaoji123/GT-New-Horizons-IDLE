@@ -36,7 +36,7 @@ import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } fro
 import { getPowerStructureArt } from "../factory/power/structure-art";
 import { configureSource, isSteamTurbine, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
-import { configureMaterialWire, removeMaterialWireTransport, installWireTransport, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
+import { configureMaterialWire, removeMaterialWireTransport, installWireTransport, pruneDisconnectedWires, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
 import { installLiquidAirHatch } from "../factory/machines/liquid-air-hatch";
 import { editMachineRecipes, allowedMachineRecipe, machineRecipeMaxTier } from "../factory/machines/edit-machine-recipes";
@@ -161,6 +161,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
   const find = (id?: string) => board.nodes.find((node) => node.id === id);
   const replace = (node: BoardNode, inventory = bag) => ({ ...board, inventory,
     nodes: board.nodes.map((entry) => entry.id === node.id ? node : entry) });
+  const prune = (next: Board & { inventory: Inventory }, stillFits: (wire: Wire) => boolean) => {
+    const result = pruneDisconnectedWires(next.edges, next.inventory, stillFits);
+    if (result.cableBlocked) throw new Error("背包空间不足，无法返还断开的线缆");
+    return { ...next, edges: result.edges, inventory: result.inventory };
+  };
   const consumeHeld = () => ({ ...bag, held: bag.held && bag.held.count > 1
     ? { ...bag.held, count: bag.held.count - 1 } : null });
   const setFuel = (node: MachineNode, fuelId: string) => {
@@ -304,8 +309,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const updated = { ...node, data: { ...node.data, industrialFarm: next.farm } };
       const result = replace(updated, next.inventory);
       if (next.farm.outputs === node.data.industrialFarm.outputs) return result;
-      return { ...result, edges: result.edges.filter((edge) =>
-        edge.source !== node.id || wireStillFits(edge, (id) => id === node.id ? updated : find(id))) };
+      return prune(result, (edge) =>
+        edge.source !== node.id || wireStillFits(edge, (id) => id === node.id ? updated : find(id)));
     }
     case "crop-manager-toggle": {
       const node = find(command.id);
@@ -329,8 +334,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         (command.key !== "water" && command.key !== "fertilizer") || typeof command.enabled !== "boolean") break;
       const cropManager = setCropSupply(node.data.cropManager, command.key, command.enabled);
       const updated = { ...node, data: { ...node.data, cropManager } };
-      return { ...replace(updated), edges: board.edges.filter((edge) => edge.target !== node.id ||
-        wireStillFits(edge, (id) => id === node.id ? updated : find(id))) };
+      return prune(replace(updated), (edge) => edge.target !== node.id ||
+        wireStillFits(edge, (id) => id === node.id ? updated : find(id)));
     }
     case "special-action": {
       const node = find(command.id);
@@ -553,8 +558,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const next = configureSource(node.data, command.key, command.value);
       if (!next) break;
       const updated = { ...node, data: next };
-      return { ...replace(updated), edges: board.edges.filter((edge) =>
-        (edge.source !== node.id && edge.target !== node.id) || wireStillFits(edge, (id) => id === node.id ? updated : find(id))) };
+      return prune(replace(updated), (edge) =>
+        (edge.source !== node.id && edge.target !== node.id) || wireStillFits(edge, (id) => id === node.id ? updated : find(id)));
     }
     case "giant-output-hatch": {
       const node = find(command.id);
@@ -758,14 +763,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const machineRecipe = bindHatchRecipeLimits(node.data,createMachineRecipe(data.recipe, node.data.machineItemId));
       const next = replace({ ...node, data: { ...node.data, machineRecipe, virtualCircuit } });
       const lookup = (id: string) => next.nodes.find((item) => item.id === id);
-      const edges = next.edges.filter((edge) => (edge.source !== node.id && edge.target !== node.id) || wireStillFits(edge, lookup));
+      const pruned = prune(next, (edge) => (edge.source !== node.id && edge.target !== node.id) || wireStillFits(edge, lookup));
       const pending = command.pendingWire;
       if (pending) {
         const origin = find(pending.nodeId);
         const from = typeof pending.handleId === "string" ? readPort(origin, pending.handleId) : undefined;
         if (!origin || origin.id === node.id || (origin.board ?? MAIN_BOARD) !== (node.board ?? MAIN_BOARD) ||
           node.data.machineRecipe || !from || from.resource.kind === "power" || from.recipe !== pending.recipe ||
-          (pending.side !== "input" && pending.side !== "output") || edges.length >= 10000)
+          (pending.side !== "input" && pending.side !== "output") || pruned.edges.length >= 10000)
           throw new Error("连线起点或机器已改变，请重新拖动连线");
         const ports = machinePorts(machineRecipe.recipe[pending.side === "input" ? "inputs" : "outputs"]);
         for (const port of ports) {
@@ -777,14 +782,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
           if (!connection) continue;
           const output = readPort(lookup(connection.source), connection.sourceHandle)!;
           const input = readPort(lookup(connection.target), connection.targetHandle)!;
-          edges.push({ ...connection, id: crypto.randomUUID(), type: "resource", board: node.board,
+          const edge: Wire = { ...connection, id: crypto.randomUUID(), type: "resource", board: node.board,
             data: { sourceRecipe: output.recipe, targetRecipe: input.recipe,
-              rate: 0, unit: "/s" } });
-          return { ...next, edges };
+              rate: 0, unit: "/s" } };
+          return { ...pruned, edges: [...pruned.edges, edge] };
         }
         throw new Error("该配方没有匹配的连线槽位");
       }
-      return { ...next, edges };
+      return pruned;
     }
     case "vending-slot":
     case "vending-deposit":
@@ -998,8 +1003,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         boiler: boiler && { ...boiler, fuelRemaining: 0, fuelTotal: 0 } } };
       if (!sourceSettingsFit(updated.data)) break;
       const next = replace(updated);
-      return { ...next, edges: next.edges.filter((wire) => (wire.source !== node.id && wire.target !== node.id) ||
-        wireStillFits(wire, (id) => id === node.id ? updated : find(id))) };
+      return prune(next, (wire) => (wire.source !== node.id && wire.target !== node.id) ||
+        wireStillFits(wire, (id) => id === node.id ? updated : find(id)));
     }
     case "power-device-toggle":
     case "power-device-slot":

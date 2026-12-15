@@ -29,7 +29,7 @@ import { wireDisplayCategory, type WireCategory, type SavedWireCategory } from "
 import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
 import type { ArrangeInput, ArrangeResult } from "../../original/routing/board-arrange";
 import type { ArrangePhase, ArrangeReply, ArrangeRequest } from "./arrange.worker.ts";
-import { rcTankReconnectRate } from "../wires/transport-devices";
+import { pruneDisconnectedWires, rcTankReconnectRate } from "../wires/transport-devices";
 import { refundRemovedCards } from "../machines/machine-refund";
 import { debugSubmitBlueprint } from "../machines/construction/construction-actions";
 import { toggleDebugMode, useDebugMode } from "./debug-mode";
@@ -1198,7 +1198,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   // frame to frame, so the whole edge list is only checked when a node's data or identity actually changed.
   const validatedNodes = useRef<BoardNode[]>([]);
   useEffect(() => {
+    if (guest) return;
     const previous = validatedNodes.current;
+    if (previous === allPortNodes) return;
     const before = new Map(previous.map(node=>[node.id,node]));
     const byId = new Map(allPortNodes.map(node=>[node.id,node]));
     const changed = new Set<string>();
@@ -1209,12 +1211,17 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     for(const node of previous)if(!byId.has(node.id))changed.add(node.id);
     validatedNodes.current = allPortNodes;
     if(!changed.size)return;
-    setEdges((current) => {
-      const valid = current.filter((edge) =>
-        (!changed.has(edge.source)&&!changed.has(edge.target)) || wireStillFits(edge,(id)=>byId.get(id)));
-      return valid.length === current.length ? current : valid;
-    });
-  }, [allPortNodes, setEdges]);
+    const inventory = getInventory();
+    const result = pruneDisconnectedWires(edges, inventory, (edge) =>
+      (!changed.has(edge.source) && !changed.has(edge.target)) || wireStillFits(edge, (id) => byId.get(id)));
+    if (result.edges !== edges) {
+      const kept = new Set(result.edges.map((edge) => edge.id));
+      const removed = new Set(edges.filter((edge) => !kept.has(edge.id)).map((edge) => edge.id));
+      setEdges((current) => current.filter((edge) => !removed.has(edge.id)));
+    }
+    if (result.inventory !== inventory) setInventory(result.inventory);
+    if (result.cableBlocked) setBoardNotice("背包空间不足，请清出空位后删除断开的连线以取回线缆");
+  }, [allPortNodes, edges, guest, setEdges, setBoardNotice]);
   useEffect(() => {
     const menu = (event: Event) => {
       setBoardMenu(undefined);

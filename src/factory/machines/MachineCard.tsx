@@ -1424,8 +1424,6 @@ const ProductionCard = memo(function ProductionCard({
             }
             const updated = { ...current, data: next };
             updateNodeData(id, updated.data);
-            setEdges((edges) => edges.filter((edge) => (edge.source !== id && edge.target !== id) ||
-              wireStillFits(edge, (key) => key === id ? updated : getNode(key))));
             setInstallMessage("");
           }} />
       ) : panel && (

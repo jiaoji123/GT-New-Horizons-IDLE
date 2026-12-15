@@ -106,13 +106,31 @@ export function refundRemovedWirePipes(wires: readonly Wire[], inventory: Invent
     const pipe = wire.data?.transport;
     if (!pipe) continue;
     const kind = transportDevice(pipe.resource)?.kind;
-    if (kind !== "item" && kind !== "fluid") continue;
+    if (kind !== "item" && kind !== "fluid" && kind !== "power") continue;
     const returned = putInto(slots, pipe);
     if (returned.rest && !handleOverflow?.(wire, returned.rest))
-      return "背包空间不足，无法返还管道";
+      return kind === "power" ? "背包空间不足，无法返还线缆" : "背包空间不足，无法返还管道";
     slots = returned.slots;
   }
   return slots === inventory.slots ? inventory : { ...inventory, slots };
+}
+
+export function pruneDisconnectedWires(edges: Wire[], inventory: Inventory, stillFits: (wire: Wire) => boolean) {
+  let nextInventory = inventory;
+  let cableBlocked = false;
+  const kept = edges.filter((wire) => {
+    if (stillFits(wire)) return true;
+    const cable = wire.data?.transport;
+    if (!cable || transportDevice(cable.resource)?.kind !== "power") return false;
+    const refund = refundRemovedWirePipes([wire], nextInventory);
+    if (typeof refund === "string") {
+      cableBlocked = true;
+      return true;
+    }
+    nextInventory = refund;
+    return false;
+  });
+  return { edges: kept.length === edges.length ? edges : kept, inventory: nextInventory, cableBlocked };
 }
 
 export function installWireTransport(wire: Wire, bag: Inventory, kind: string | undefined, fromBag?: number) {
