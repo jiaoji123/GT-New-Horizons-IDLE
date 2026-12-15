@@ -25,6 +25,8 @@ const colors = [
 ];
 
 function formattedText(text: string) {
+  // GregTech supplies this subscript zero in its private-use font page.
+  text = text.replaceAll("\uE01A", "₀");
   if (!text.includes("§")) return text;
   let color: string | undefined;
   let formats = new Set<string>();

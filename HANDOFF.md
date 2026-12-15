@@ -1,5 +1,7 @@
 ## GTNH 物品提示导出
 
+- 共用悬停提示将 GregTech 私用字体中的下标零（U+E01A）显示为标准 Unicode 下标零。钢线缆的材料式显示为 Fe₅₀C，原始导出数据保留。
+
 - `python tools/import-item-tooltips.py <导出 JSON> <resource-index.json.gz>` 按不区分大小写的物品 ID 和 Meta 补齐两份本地资源索引，已有提示优先。带 NBT 的提示按原始标签或可解析的规范 JSON 精确匹配。可传 `--translations` 配对英文、简体中文语言文件，并可传 `--shift-export` 导入额外的 Shift 文本。当前本地资源索引有 39,980 条普通物品提示，数据包不进 Git。
 - 共用悬停提示解析 Minecraft 颜色、粗体、斜体、下划线、删除线、重置和混淆效果。控制器展开后使用普通搭建入口的默认材料清单。当前无单独的 Shift 导出文件。改动尚待在游戏界面验证。
 
