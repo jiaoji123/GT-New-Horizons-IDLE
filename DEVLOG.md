@@ -1,3 +1,7 @@
+## 制作 GTNH 物品提示导出器
+
+- `tools/item-tooltip-exporter/ItemTooltipExporter.java` 在客户端分批导出 NEI 物品与提示，按条目保留失败信息，完成后替换目标 JSON。`build.ps1` 使用本地 Forge 和 Gson 构建 JAR，产物在 Git 忽略的 `portable`。无游戏存档变化。已编译并检查 JAR 内容，待用实际实例核对切割机和钴线缆提示。提交 ID 见本条所在提交。
+
 ## 导出最新本地便携包
 
 - 从本地 main 的 72d103a 构建 Windows x64 便携包，归档及 SHA-256 位于 Git 忽略的 portable 目录。已校验数据、归档完整性、中文启动脚本以及内置运行时。未启动游戏，待人工解压启动。无代码或存档格式变化。提交 ID 见本条所在提交。
