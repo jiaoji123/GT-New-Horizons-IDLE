@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.stream.JsonWriter;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
@@ -20,19 +21,19 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @Mod(modid = "fzgtnhitemtooltipdump", name = "FZGTNH Item Tooltip Exporter",
-     version = "1.0.0", acceptedMinecraftVersions = "[1.7.10]",
+     version = "1.0.1", acceptedMinecraftVersions = "[1.7.10]",
      acceptableRemoteVersions = "*", dependencies = "required-after:NotEnoughItems")
 public final class ItemTooltipExporter {
-    private static final Logger LOG = Logger.getLogger("FZGTNH Item Tooltip Export");
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     private Access access;
     private Job job;
     private boolean keyWasDown;
     private boolean unavailable;
+    private boolean autoStarted;
+    private Object lastItemList;
+    private int readyTicks;
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
@@ -48,7 +49,7 @@ public final class ItemTooltipExporter {
             if (access == null) access = new Access();
         } catch (Exception | LinkageError error) {
             unavailable = true;
-            LOG.log(Level.SEVERE, "Could not initialize item tooltip exporter", error);
+            FMLLog.severe("FZGTNH item tooltip exporter initialization failed: %s", error);
             return;
         }
         try {
@@ -59,20 +60,26 @@ public final class ItemTooltipExporter {
             Object player = access.player.get(minecraft);
             if (player == null) return;
             int modifiers = access.modifiers();
+            List<?> items = (List<?>) access.items.get(null);
+            if (!autoStarted) {
+                readyTicks = items != null && !items.isEmpty() && items == lastItemList ? readyTicks + 1 : 0;
+                lastItemList = items;
+            }
             if (start && job != null) {
                 abort();
-                LOG.info("Item tooltip export cancelled");
+                access.status(player, "已取消导出物品提示");
                 return;
             }
-            if (start && access.screen.get(minecraft) == null) {
-                List<?> items = (List<?>) access.items.get(null);
+            if (start || (!autoStarted && readyTicks >= 20 && modifiers == 0)) {
                 if (items == null || items.isEmpty()) {
-                    LOG.warning("NEI item list is empty. Open your inventory, wait for the item list, and try again.");
+                    access.status(player, "NEI 物品列表尚未加载，请打开背包等待物品列表出现");
                     return;
                 }
+                autoStarted = true;
+                lastItemList = null;
                 String locale = (String) access.language.get(access.settings.get(minecraft));
                 job = new Job(items, locale, modifiers);
-                LOG.info("Exporting " + items.size() + " NEI entries to " + job.target);
+                access.status(player, "开始导出 " + items.size() + " 条 NEI 物品提示");
             }
             if (job == null || modifiers != job.modifiers) return;
             long deadline = System.nanoTime() + 6_000_000;
@@ -80,17 +87,17 @@ public final class ItemTooltipExporter {
                 job.write(access, player);
                 if (job.index == job.items.size()) {
                     job.finish();
-                    LOG.info("Item tooltip export finished: " + job.target + " (" + job.errors + " entries with errors)");
+                    access.status(player, "导出完成：" + job.target.getFileName() + "，失败 " + job.errors + " 条");
                     job = null;
                     return;
                 }
             } while (System.nanoTime() < deadline);
         } catch (Exception | LinkageError error) {
-            LOG.log(Level.SEVERE, "Item tooltip export failed", error);
+            FMLLog.severe("FZGTNH item tooltip export failed: %s", error);
             try {
                 abort();
             } catch (Exception cleanupError) {
-                LOG.log(Level.WARNING, "Could not clean up temporary export", cleanupError);
+                FMLLog.warning("Could not clean up temporary item tooltip export: %s", cleanupError);
             }
         }
     }
@@ -167,7 +174,6 @@ public final class ItemTooltipExporter {
         final Class<?> client = Class.forName("net.minecraft.client.Minecraft");
         final Method minecraft = method(client, "func_71410_x", "getMinecraft");
         final Field player = field(client, "field_71439_g", "thePlayer");
-        final Field screen = field(client, "field_71462_r", "currentScreen");
         final Field settings = field(client, "field_71474_y", "gameSettings");
         final Field language = field(settings.getType(), "field_74363_ab", "language");
         final Field items = Class.forName("codechicken.nei.ItemList").getField("items");
@@ -184,6 +190,18 @@ public final class ItemTooltipExporter {
             .getMethod("findUniqueIdentifierFor", Class.forName("net.minecraft.item.Item"));
 
         Access() throws Exception {}
+
+        void status(Object player, String message) {
+            FMLLog.info("FZGTNH item tooltip exporter: %s", message);
+            try {
+                Object component = Class.forName("net.minecraft.util.ChatComponentText")
+                    .getConstructor(String.class).newInstance(message);
+                method(player.getClass(), "func_145747_a", "addChatMessage",
+                    Class.forName("net.minecraft.util.IChatComponent")).invoke(player, component);
+            } catch (ReflectiveOperationException | LinkageError ignored) {
+                // The Forge log still carries the status if chat is unavailable.
+            }
+        }
 
         void read(Object entry, Object player, JsonObject row) throws Exception {
             Object current = copy.invoke(entry);
@@ -215,7 +233,7 @@ public final class ItemTooltipExporter {
                 | ((down(leftAlt) || down(rightAlt)) ? 4 : 0);
         }
 
-        static Method method(Class<?> type, String runtime, String dev, Class<?>... parameters) throws Exception {
+        static Method method(Class<?> type, String runtime, String dev, Class<?>... parameters) throws NoSuchMethodException {
             try { return type.getMethod(runtime, parameters); }
             catch (NoSuchMethodException ignored) { return type.getMethod(dev, parameters); }
         }

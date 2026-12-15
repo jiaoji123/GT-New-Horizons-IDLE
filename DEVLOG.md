@@ -1,3 +1,7 @@
+## 修正物品提示导出器的启动入口
+
+- 实例日志显示 Forge 已加载 1.0.0，用户按 F8 后未生成导出文件。1.0.1 在 NEI 列表就绪后自动运行，在聊天栏和 Forge 日志报告状态。修改导出器及构建脚本，无存档变化。已编译并核对 JAR，待实例内确认自动导出。提交 ID 见本条所在提交。
+
 ## 制作 GTNH 物品提示导出器
 
 - `tools/item-tooltip-exporter/ItemTooltipExporter.java` 在客户端分批导出 NEI 物品与提示，按条目保留失败信息，完成后替换目标 JSON。`build.ps1` 使用本地 Forge 和 Gson 构建 JAR，产物在 Git 忽略的 `portable`。无游戏存档变化。已编译并检查 JAR 内容，待用实际实例核对切割机和钴线缆提示。提交 ID 见本条所在提交。

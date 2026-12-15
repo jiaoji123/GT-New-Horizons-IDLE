@@ -1,6 +1,6 @@
 ## GTNH 物品提示导出
 
-- `tools/item-tooltip-exporter/build.ps1` 构建 Forge 1.7.10 客户端模组。在已加载 NEI 物品列表的世界中按 F8，分批写入 `.minecraft/dumps/fzgtnh-item-tooltips-<语言>.json`。记录物品 ID、Meta、可选 SNBT、名称、普通提示和有差异的高级提示，保留颜色代码。可按住 Shift、Ctrl 或 Alt 与 F8 启动对应导出，松开修饰键时暂停，再按 F8 取消。NEI 界面自身额外追加的提示及未枚举的动态物品状态不在本次导出范围。JAR 已构建，尚待游戏内验证。
+- `tools/item-tooltip-exporter/build.ps1` 构建 Forge 1.7.10 客户端模组。1.0.1 在进入世界且 NEI 物品列表稳定后自动开始一次普通导出，写入 `.minecraft/dumps/fzgtnh-item-tooltips-<语言>.json`。聊天栏和 Forge 日志显示开始、完成与取消。记录物品 ID、Meta、可选 SNBT、名称、普通提示和有差异的高级提示，保留颜色代码。F8 可重新导出或取消，按住 Shift、Ctrl 或 Alt 与 F8 可导出对应按键状态，松开修饰键时暂停。NEI 界面自身额外追加的提示及未枚举的动态物品状态不在本次导出范围。JAR 已构建，尚待游戏内验证。
 
 ## 合成站缩略图和快捷入口
 
