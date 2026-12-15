@@ -191,7 +191,7 @@ import { aeRouteWires, AECableController } from "../../ae/networks/cables";
 import { AERecoveryPanel } from "../../ae/storage/AERecoveryPanel";
 import { createAE, type AENode } from "../../ae/storage/model";
 import { archiveCores } from "../../ae/storage/recovery";
-import { MachineGlance, supportsMachineGlance, SimpleCardGlance, PowerBufferGlance, BufferGlance, TankGlance, supportsDrawerGlance } from "./virtual/CardGlances";
+import { MachineGlance, supportsMachineGlance, supportsPlantGlance, SimpleCardGlance, PowerBufferGlance, BufferGlance, TankGlance, supportsDrawerGlance } from "./virtual/CardGlances";
 import { withOffscreenShell } from "../../original/virtual/OffscreenCard";
 import { canOpenLootBag } from "../../inventory/loot-bag";
 import { LootCard } from "../containers/loot/LootCard";
@@ -201,7 +201,7 @@ const nodeTypes = {
   machine: withOffscreenShell<MachineNode>(MachineCard, undefined, { Card: MachineGlance, supports: supportsMachineGlance }),
   vein: withOffscreenShell<VeinNode>(VeinCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   buffer: withOffscreenShell<BufferNode>(BufferCard, undefined, { Card: BufferGlance, supports: supportsDrawerGlance }),
-  plant: withOffscreenShell<PlantNode>(PlantCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  plant: withOffscreenShell<PlantNode>(PlantCard, undefined, { Card: SimpleCardGlance, supports: supportsPlantGlance }),
   oil: withOffscreenShell<OilNode>(OilCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   tank: withOffscreenShell<TankNode>(FluidBufferCard, undefined, { Card: TankGlance, supports: supportsDrawerGlance }),
   power: withOffscreenShell<PowerBufferNode>(PowerBufferCard, undefined, { Card: PowerBufferGlance, supports: () => true }),

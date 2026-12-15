@@ -5,9 +5,19 @@ import { getInventory, setInventory } from "../../../inventory/store";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { BoardNode } from "../../board/node-types";
 import { InlineChest } from "../chests/InlineChest";
+import { useMachinePicture } from "../../machines/useMachinePicture";
 import { takeAllLootPrizes, takeLootPrize, type LootNode } from "./loot-card";
 import "../chests/chest-card.css";
 import "./loot-card.css";
+
+export function LootGlance({ data, countOnly = false }: { data: LootNode["data"]; countOnly?: boolean }) {
+  const prize = countOnly ? undefined : data.prizes[0]?.resource;
+  const fallback = useMachinePicture(prize?.kind === "item" && !prize.iconPath ? prize.id : null);
+  const art = prize?.iconPath ?? fallback?.iconPath;
+  return <div className="cc-glance" data-node-detail="glance" data-name={countOnly ? undefined : data.title}
+    data-count={`×${data.prizes.length}`} aria-hidden
+    style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} />;
+}
 
 export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
   const guest = useContext(LanGuestActions);
@@ -62,5 +72,6 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
       <InlineChest id={id} slots={data.prizes} onTake={take} compactCounts={data.title === "机器掉落物"} />
       {notice && <span role="status">{notice}</span>}
     </div>
+    <LootGlance data={data} countOnly />
   </div>;
 }

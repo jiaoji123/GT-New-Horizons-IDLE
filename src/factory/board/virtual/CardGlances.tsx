@@ -33,6 +33,7 @@ import type { BoardNode } from "../node-types";
 import { chestById } from "../../containers/chests/chests";
 import { remainingTotal } from "../../resource-cards/veins/vein-core";
 import { plantDefinition } from "../../agriculture/definitions";
+import type { PlantNode } from "../../agriculture/PlantCard";
 import { cropManagerDevice } from "../../agriculture/breeding/crop-manager";
 import { INDUSTRIAL_FARM_ART } from "../../agriculture/breeding/industrial-farm";
 import { CONTROLLER_ART, aeStorage } from "../../../ae/storage/model";
@@ -41,8 +42,13 @@ import { WATER_TANK_ART } from "../../resource-cards/water/water-core";
 import { oilFluidId } from "../../resource-cards/oil/oil-core";
 import { powerCapacity, type PowerBufferNode } from "../../power/PowerBufferCard";
 import { PixelBolt } from "../../../items/chrome/pixel-icons";
+import { constructionGlanceCount } from "../../machines/construction/construction-glance";
+import { LootGlance } from "../../containers/loot/LootCard";
 
-export const supportsMachineGlance = (_props:NodeProps<MachineNode>) => true;
+export const supportsMachineGlance = ({data}:NodeProps<MachineNode>) =>
+  !data.awaitingDevice && !data.debugPower && (!data.rcTank || data.rcTank.built === true);
+export const supportsPlantGlance = ({data}:NodeProps<PlantNode>) =>
+  !data.breeding?.collapsed;
 export const MachineGlance = memo(function MachineGlance(props:NodeProps<MachineNode>) {
   const {data,selected}=props;
   if (isCraftingStation(data.machineItemId)) return <SimpleFace title={data.title} selected={selected}
@@ -72,11 +78,13 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
   const title=visualId!==data.machineItemId?profile?.label??(visualId&&chineseResourceName({kind:"item",id:visualId}))??data.title:data.title==="机器"?profile?.label??"熔炉":data.title;
   const electric=!data.nonRecipe&&isElectricMachine(data.machineItemId)&&!data.pendingConstruction;
   const copies=data.dryingRack?.length??data.aePatterns?.copies??1;
+  const count=data.netherPortal?"×1":data.pendingConstruction?constructionGlanceCount(data.importedCopies):
+    data.powerDevice?Math.floor(data.powerDevice.stored).toLocaleString()+" EU":`×${copies}`;
   const runtime=data.sharedRecipes?.extra.find(state=>state.processing)??(data.aePatterns?.mode==="ae"?undefined:data.machineRecipe);
   const energy=generator?sourceOutputEnergy(data):sourceEnergy??(electric?productionEnergy(data):undefined);
   const draw=sourceEnergy ? -(sourcePower?.euPerTick ?? 0) : electric&&data.sharedRecipes ? sharedRecipeDraw(data) : electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
   return <div className="cc-card base-empty-card production-machine-card" data-node-glance-root="" data-selected={selected?"":undefined}>
-    <div className="cc-glance" data-node-detail="glance" data-count={data.powerDevice ? Math.floor(data.powerDevice.stored).toLocaleString()+" EU" : `×${copies}`} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
+    <div className="cc-glance" data-node-detail="glance" data-count={count} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
       data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
     {!data.pendingConstruction&&isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
     {energy&&<EnergyBar energy={energy} inputAmps={generator ? undefined : sourceEnergy ? sourceInputAmps(data, sourceEnergy) : data.debugTuning?.amps??productionInputAmps(data)} outputAmps={generator ? sourceOutputAmps(energy, generator.euPerTick * (turbine ? copies : 1)) : undefined} recipeDraw={generator ? undefined : draw}/>}
@@ -128,18 +136,19 @@ export const SimpleCardGlance=memo(function SimpleCardGlance(props:NodeProps<Boa
   // NodeProps flattens the node union, but type and data came from the same node.
   const node=props as unknown as BoardNode;
   switch(node.type){
-    case "chest": return <SimpleFace title={node.data.title} selected={selected} art={chestById(node.data.chestId).art}/>;
+    case "chest": return <SimpleFace title={node.data.title} selected={selected} art={chestById(node.data.chestId).art} count="×1"/>;
     case "vein": return <SimpleFace title={node.data.title} selected={selected} itemId={node.data.vein.coverId} count={remainingTotal(node.data.vein).toLocaleString()}/>;
     case "plant": return <SimpleFace title={node.data.title} selected={selected} count={node.data.breeding||node.data.cropManager||node.data.industrialFarm?"×1":"∞"}
       art={node.data.breeding?"/power-art/crop-breeding-field.png":node.data.industrialFarm?INDUSTRIAL_FARM_ART:cropManagerDevice(node.data.cropManager?.itemId)?.art}
       itemId={node.data.cropManager?.itemId??plantDefinition(node.data.plant.plantId).seedId}/>;
     case "oil": return <SimpleFace title={node.data.title} selected={selected} fluidId={oilFluidId(node.data.oil)}
       count={Math.floor(node.data.oil.remaining).toLocaleString()}/>;
-    case "water":return <SimpleFace title={node.data.title} selected={selected} art={WATER_TANK_ART} count={formatStoredLitres(node.data.water.buffer)}/>;
-    case "pack":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count={"×"+node.data.pack.machines}/>;
+    case "water":return <SimpleFace title={node.data.title} selected={selected} art={WATER_TANK_ART} count={Math.floor(node.data.water.buffer).toLocaleString()}/>;
+    case "pack":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count={`${node.data.pack.machines} 台`}/>;
     case "factoryLink":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count="×1"/>;
-    case "loot":return <SimpleFace title={node.data.title} selected={selected} art={node.data.prizes[0]?.resource.iconPath}
-      itemId={node.data.prizes[0]?.resource.kind==="item"?node.data.prizes[0].resource.id:undefined} count={"×"+node.data.prizes.length}/>;
+    case "loot":return <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected||undefined}>
+      <LootGlance data={node.data}/>
+    </div>;
     case "ae":{const {bytes,used,overflow}=aeStorage(node.data.ae);return <SimpleFace title={node.data.title} selected={selected} art={CONTROLLER_ART} count={(overflow?100:bytes?100*used/bytes:0).toFixed(1)+"%"}/>;}
     case "assembler":return <SimpleFace title={node.data.title} selected={selected} art={ASSEMBLER_ART} count={"×"+node.data.assembler.groups.reduce((sum,g)=>sum+assemblyLanes(g),0)}/>;
     default:return <SimpleFace title={"设备"} selected={selected}/>;

@@ -300,7 +300,7 @@ export function BreedingCard({ id, data, selected }: NodeProps<PlantNode>) {
         })}
       </div>
     </div>}
-    {expanded && <div className="cc-glance" data-node-detail="glance" aria-hidden
+    {expanded && <div className="cc-glance" data-node-detail="glance" data-name={data.title} data-count="×1" aria-hidden
       style={{ backgroundImage: "url(/power-art/crop-breeding-field.png)" }} />}
     {settings && !locked && <MenuPortal anchor={settings.anchor} width={244} maxHeight={220} label="育种田设置" onClose={() => setSettings(undefined)}>
       <form className="breeding-settings" onSubmit={(event) => { event.preventDefault(); resize(Number(settings.width), Number(settings.height)); }}>

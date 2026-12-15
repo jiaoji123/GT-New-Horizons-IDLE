@@ -539,7 +539,7 @@ export function VendingCard({ id, data, selected }: NodeProps<MachineNode>) {
     <div className="cc-pic" title="双击打开自动售货机">
       <img className="cc-art" src={VENDING_ART} alt="" draggable={false} />
     </div>
-    <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} data-count="×1" aria-hidden
       style={{ backgroundImage: "url(" + VENDING_ART + ")" }} />
     {open && <VendingWindow id={id} slots={data.vendingSlots ?? EMPTY_VENDING_SLOTS} close={() => setOpen(false)} />}
   </div>;

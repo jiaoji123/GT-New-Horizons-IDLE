@@ -54,7 +54,7 @@ export function CauldronCard({ id, data, selected }: NodeProps<MachineNode>) {
       onClick={() => act("craft")}>
       <img src={art} alt="" draggable={false} />
     </button>
-    <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} data-count="×1" aria-hidden
       style={{ backgroundImage: "url(" + art + ")" }} />
   </div>;
 }

@@ -168,7 +168,7 @@ export function SmelteryCard(props: NodeProps<MachineNode>) {
         </div>}
       </div>
     </div>
-    <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} data-count="×1" aria-hidden
       style={picture?.iconPath ? { backgroundImage: `url(${JSON.stringify(picture.iconPath)})` } : undefined} />
     {open && furnace && <SmelteryWindow id={id} title={data.title} furnace={furnace} close={() => setOpen(false)} />}
   </div>;

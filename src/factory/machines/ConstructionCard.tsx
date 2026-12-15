@@ -24,6 +24,7 @@ import type { BoardNode } from "../board/node-types";
 import { WATER_TANK_ART, WATER_TANK_WALL_ITEM } from "../resource-cards/water/water-core";
 import { useMachinePicture } from "./useMachinePicture";
 import { ConstructionPartRow } from "./construction/ConstructionPartRow";
+import { constructionGlanceCount } from "./construction/construction-glance";
 import "./construction/construction.css";
 
 export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>) {
@@ -256,7 +257,7 @@ export function ConstructionCard({ id, data, selected }: NodeProps<MachineNode>)
       <div
         className="cc-glance"
         data-node-detail="glance"
-        data-count={copies > 1 ? `待搭建 ×${copies}` : "待搭建"}
+        data-count={constructionGlanceCount(copies)}
         data-name={data.title}
         style={
           picturePath

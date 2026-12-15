@@ -230,7 +230,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
       {stationSettings && <CraftingStationSettings id={id} access={data.stationAccess} anchor={stationSettings}
         close={() => setStationSettings(undefined)} />}
       <div className="cc-glance" data-node-detail="glance" data-name={data.title}
-        data-count={station ? `×${data.aePatterns?.copies ?? 1}` : undefined} aria-hidden
+        data-count={`×${data.aePatterns?.copies ?? 1}`} aria-hidden
         style={picture?.iconPath ? { backgroundImage: `url(${JSON.stringify(picture.iconPath)})` } : undefined} />
     </div>
   );

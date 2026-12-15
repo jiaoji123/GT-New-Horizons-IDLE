@@ -46,7 +46,7 @@ export function NetherPortalCard({ id, data, selected }: NodeProps<MachineNode>)
       <button type="button" className="nodrag" onClick={submit}>提交材料并激活</button>
       {message && <small>{message}</small>}
     </div>}
-    <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} data-count="×1" aria-hidden
       style={{ backgroundImage: `url(${art})` }} />
   </div>;
 }
