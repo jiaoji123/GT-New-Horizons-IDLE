@@ -157,7 +157,8 @@ export function chunkGatherables(world: Expedition, chunk: Chunk, category: "sur
     const key = `gather/${rule.id}`;
     const roll = randomAt(world.seed, chunk.x, chunk.z, (category === "surface" ? 3400 : 3500) + index);
     const amount = scaledResourceCount(world, category, rule.min + Math.floor(roll * (rule.max - rule.min + 1)));
-    const remaining = Math.max(0, amount - (used?.[key] ?? 0));
+    const pumped = rule.bucket ? world.machineMined?.[chunkKey(chunk)]?.[key] ?? 0 : 0;
+    const remaining = Math.max(0, amount - (used?.[key] ?? 0) - pumped);
     const plantKey = `plant/${key}`;
     const perPlant = rule.plant?.producePerPlant ?? 1;
     const plantsRemaining = rule.plant ? Math.max(0, Math.ceil(amount / perPlant) - (used?.[plantKey] ?? 0)) : 0;

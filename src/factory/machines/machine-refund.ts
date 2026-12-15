@@ -125,6 +125,7 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
         if (count) items.push({ resource: { ...resourceFor(ore.id), displayName: ore.name }, count });
       }
     }
+    if (node.type === "oil" && node.data.oil.pump) items.push({ resource: node.data.oil.pump.resource, count: 1 });
     if (node.type === "chest") {
       for (const slot of node.data.slots) if (slot) items.push(slot);
     }

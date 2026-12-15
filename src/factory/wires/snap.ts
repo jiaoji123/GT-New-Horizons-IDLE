@@ -32,7 +32,7 @@ import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { isCraftingStation, machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { PART_BUILDER_PORT, PATTERN_CHEST_PORT, CRAFTING_STATION_PORT, CHEST_PORT, TRASH_INPUT, normalizeConnection, portId } from "./model";
 import { generatorSlotKey } from "../power/generator";
-import { OIL_ID } from "../resource-cards/oil/oil-core";
+import { oilFluidId } from "../resource-cards/oil/oil-core";
 import { WATER_ID } from "../resource-cards/water/water-core";
 export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (node.type === "machine" && node.data.machineItemId === CAULDRON_ITEM) return [];
@@ -69,7 +69,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
   if (node.type === "buffer" || node.type === "tank")
     return [portId(side, drawerResourceKey(node.data))];
   if (node.type === "chest") return chestById(node.data.chestId).patternOnly ? (side === "output" ? [PATTERN_CHEST_PORT] : []) : [portId(side, CHEST_PORT)];
-  if (node.type === "oil") return side === "input" ? [] : [portId(side, OIL_ID)];
+  if (node.type === "oil") return side === "input" ? [] : [portId(side, oilFluidId(node.data.oil))];
   if (node.type === "water") return side === "input" ? [] : [portId(side, WATER_ID)];
   if (node.type === "trash") return side === "input" ? [TRASH_INPUT] : [];
   if (node.type === "pack") {

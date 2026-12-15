@@ -1884,6 +1884,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               data: { title, chestId: chest.id, slots }, ...boardField() });
             return true;
           }}
+          onPlaceFluid={(oil, title) => {
+            if (nodes.length >= 2000) return false;
+            addPlacedCard({ id: crypto.randomUUID(), type: "oil", position: { x: 0, y: 0 },
+              data: { title, oil }, ...boardField() });
+            return true;
+          }}
           onPlaceMining={(vein, title) => {
             if (nodes.length >= 2000) return false;
             addPlacedCard({ id: crypto.randomUUID(), type: "vein", position: { x: 0, y: 0 },

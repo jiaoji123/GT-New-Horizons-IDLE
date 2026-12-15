@@ -137,7 +137,7 @@ export function TransportController({
         const inventory = getInventory();
         const mining = boundMining(inventory.expedition);
         for (let step = 0; step < STEPS_PER_PAINT_UPDATE; step++) {
-          nodes = transport.step({ ...world, nodes, expedition: inventory.expedition, boundMining: mining.apply },
+          nodes = transport.step({ ...world, nodes, expedition: inventory.expedition, boundMining: mining.apply, boundFluid: mining.applyFluid },
             dt / STEPS_PER_PAINT_UPDATE, activeBoard, step < STEPS_PER_PAINT_UPDATE - 1);
           recordTransportStep();
         }

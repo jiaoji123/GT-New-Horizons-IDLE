@@ -45,7 +45,7 @@ import { advanceManualVein, manualVeinJob } from "../resource-cards/veins/manual
 import type { Expedition } from "../../exploration/world/world";
 import { advanceVeinMining, selectedVeinOre, veinOreEnabled, VEIN_MERGED_OUTPUT, type VeinState } from "../resource-cards/veins/vein-core";
 import { advancePlantHarvest } from "../agriculture/plant-core";
-import { advanceOil } from "../resource-cards/oil/oil-core";
+import { advanceOil, oilFluidBuffer, setOilFluidBuffer, type OilState } from "../resource-cards/oil/oil-core";
 import { advanceWater } from "../resource-cards/water/water-core";
 import { advancePack, flowKey, MAIN_BOARD, packCapacity, packOutputSeconds, packedMachineRate } from "../packs/pack-core";
 import { tankCountAfterDeposit, tankInputRoom } from "../containers/fluids/tank-upgrades";
@@ -59,7 +59,7 @@ function availableFrom(node: BoardNode, port: { key: string; resource: { kind: s
   if (node.type === "plant" && node.data.industrialFarm) return node.data.industrialFarm.outputs[port.key]?.count ?? 0;
   if (node.type === "plant") return node.data.cropManager
     ? node.data.cropManager.outputs[port.key]?.count ?? 0 : node.data.plant.buffer[port.key] ?? 0;
-  if (node.type === "oil") return node.data.oil.buffer;
+  if (node.type === "oil") return oilFluidBuffer(node.data.oil, port.key);
   if (node.type === "water") return node.data.water.buffer;
   if (node.type === "pack")
     return node.data.pack.outputs[flowKey(port.resource.kind, port.key)] ?? 0;
@@ -136,7 +136,8 @@ function takeFrom(
   port: { key: string; resource: { kind: string; id: string } },
   amount: number,
 ): BoardNode | undefined {
-  if (node.type === "oil") return { ...node, data: { ...node.data, oil: { ...node.data.oil, buffer: node.data.oil.buffer - amount } } };
+  if (node.type === "oil") return { ...node, data: { ...node.data,
+    oil: setOilFluidBuffer(node.data.oil, port.key, oilFluidBuffer(node.data.oil, port.key) - amount) } };
   if (node.type === "water") return { ...node, data: { ...node.data, water: { ...node.data.water, buffer: node.data.water.buffer - amount } } };
   if (node.type === "vein")
     return {
@@ -168,8 +169,6 @@ function takeFrom(
         plant: { ...node.data.plant, buffer: { ...node.data.plant.buffer, [port.key]: (node.data.plant.buffer[port.key] ?? 0) - amount } },
       },
     };
-  if (node.type === "oil") return { ...node, data: { ...node.data, oil: { ...node.data.oil, buffer: node.data.oil.buffer - amount } } };
-  if (node.type === "water") return { ...node, data: { ...node.data, water: { ...node.data.water, buffer: node.data.water.buffer - amount } } };
   if (node.type === "chest") {
     return { ...node, data: { ...node.data, slots: takeChestOutput(node.data.slots, Number(port.key), amount),
       routing: { ...defaultChestRouting, lastOutput: port.resource.id } } };
@@ -234,7 +233,9 @@ function takeFrom(
   return undefined;
 }
 /** An output wired to storage must have somewhere to send its next complete batch. */
-type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; expedition?: Expedition; boundMining?: (vein: VeinState, dt: number, manual?: (state: VeinState, eligibleStock?: Record<string, number>) => VeinState) => VeinState };
+type TransportWorld = { nodes: BoardNode[]; edges: Wire[]; expedition?: Expedition;
+  boundFluid?: (oil: OilState, dt: number) => OilState;
+  boundMining?: (vein: VeinState, dt: number, manual?: (state: VeinState, eligibleStock?: Record<string, number>) => VeinState) => VeinState };
 
 export type TransportCheckpoint = {
   credit: Map<string, number>;
@@ -505,7 +506,8 @@ export function createTransportStepper(request = fetch) {
             return { ...node, data: { ...node.data, plant } };
           }
           if (node.type === "oil") {
-            const oil = advanceOil(node.data.oil, dt);
+            const oil = node.data.oil.field && !node.data.oil.field.detached ? world.boundFluid?.(node.data.oil, dt) ?? node.data.oil
+              : advanceOil(node.data.oil, dt);
             if (oil === node.data.oil) return node;
             mined = true;
             return { ...node, data: { ...node.data, oil } };
@@ -785,7 +787,7 @@ export function createTransportStepper(request = fetch) {
             : from.type === "plant"
               ? availableFrom(from, source)
               : from.type === "oil"
-                ? from.data.oil.buffer
+                ? availableFrom(from, source)
                 : from.type === "water"
                   ? from.data.water.buffer
                   : from.type === "pack"

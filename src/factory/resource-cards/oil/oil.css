@@ -21,6 +21,13 @@
 .oil-card .nrw-port {
   cursor: pointer;
 }
+.oil-output-slot {
+  position: relative;
+}
+.oil-inactive-handle {
+  visibility: hidden;
+  pointer-events: none;
+}
 .oil-card img {
   display: block;
   flex: none;

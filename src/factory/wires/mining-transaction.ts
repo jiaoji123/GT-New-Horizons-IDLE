@@ -61,5 +61,6 @@ export function releaseMiningTransaction(token: object) {
 }
 
 export function hasBoundMining(nodes: readonly BoardNode[]) {
-  return nodes.some((node) => node.type === "vein" && !!node.data.vein.binding);
+  return nodes.some((node) => node.type === "vein" && !!node.data.vein.binding ||
+    node.type === "oil" && !!node.data.oil.field && !node.data.oil.field.detached);
 }

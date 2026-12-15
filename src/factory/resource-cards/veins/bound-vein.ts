@@ -6,6 +6,8 @@ import type { BoardSave } from "../../board/persistence";
 import { advanceVeinMining, extractVein, type VeinState } from "./vein-core";
 import { manualVeinTool } from "./manual-vein";
 import { miningDevice } from "./mining-devices";
+import { detachFluid, fluidDepositStock } from "../oil/bound-fluid";
+import { advanceOil, collectOil, oilFluidId, OIL_PER_COLLECT, type OilState } from "../oil/oil-core";
 
 type Deposit = Pick<ReturnType<typeof chunkVeinOres>[number], "key" | "amount" | "tier"> & { chunk: string };
 type Ore = { id: string; name: string; weight: number; tier?: number };
@@ -74,8 +76,33 @@ function boundMiningOne(initial?: Expedition) {
   let world = initial;
   let ledger: Expedition["machineMined"];
   const touched = new Set<string>();
+  function debitStock(chunk: string, key: string, count: number) {
+    if (!ledger) {
+      ledger = { ...world!.machineMined };
+      world = { ...world!, machineMined: ledger };
+    }
+    if (!touched.has(chunk)) {
+      ledger[chunk] = { ...ledger[chunk] };
+      touched.add(chunk);
+    }
+    const row = ledger[chunk];
+    row[key] = (row[key] ?? 0) + count;
+  }
   return {
     get world() { return world; },
+    applyFluid(oil: OilState, seconds?: number) {
+      const field = oil.field;
+      if (!field || field.detached) return seconds === undefined ? collectOil(oil).oil : advanceOil(oil, seconds);
+      if (!world || field.worldId !== world.miningId) return oil;
+      const source = field.sources.find(({ id }) => id === oilFluidId(oil));
+      if (!source) return oil;
+      const remaining = fluidDepositStock(world, field.center, source);
+      const current = remaining === oil.remaining ? oil : { ...oil, remaining };
+      const next = seconds === undefined ? collectOil(current).oil : advanceOil(current, seconds);
+      const drawn = current.remaining - next.remaining;
+      if (drawn) debitStock(chunkKey(field.center), source.key, drawn / OIL_PER_COLLECT);
+      return next;
+    },
     apply(vein: VeinState, seconds?: number, manual?: (state: VeinState, eligibleStock?: Record<string, number>) => VeinState): VeinState {
       const binding = vein.binding;
       if (!binding || !world || binding.worldId !== world.miningId) return vein;
@@ -91,16 +118,7 @@ function boundMiningOne(initial?: Expedition) {
             if (deposit.tier > tier) continue;
             const count = Math.min(mined, depositStock(world!, deposit));
             if (!count) continue;
-            if (!ledger) {
-              ledger = { ...world!.machineMined };
-              world = { ...world!, machineMined: ledger };
-            }
-            if (!touched.has(deposit.chunk)) {
-              ledger[deposit.chunk] = { ...ledger[deposit.chunk] };
-              touched.add(deposit.chunk);
-            }
-            const row = ledger[deposit.chunk];
-            row[deposit.key] = (row[deposit.key] ?? 0) + count;
+            debitStock(deposit.chunk, deposit.key, count);
             mined -= count;
             if (!mined) break;
           }
@@ -121,6 +139,17 @@ function boundMiningOne(initial?: Expedition) {
 export function boundMining(initial?: Expedition) {
   const active = boundMiningOne(initial);
   const inactive = new Map<string, ReturnType<typeof boundMiningOne>>();
+  function forTerrain(id?: string) {
+    if (!id || !initial || id === initial.miningId) return active;
+    let transaction = inactive.get(id);
+    if (!transaction) {
+      const terrain = terrainForMining(initial, id);
+      if (!terrain) return;
+      transaction = boundMiningOne(terrain);
+      inactive.set(id, transaction);
+    }
+    return transaction;
+  }
   return {
     get world(): Expedition | undefined {
       const current = active.world;
@@ -135,18 +164,13 @@ export function boundMining(initial?: Expedition) {
       }
       return result;
     },
+    applyFluid(oil: OilState, seconds?: number) {
+      return forTerrain(oil.field?.detached ? undefined : oil.field?.worldId)?.applyFluid(oil, seconds) ?? oil;
+    },
     apply(vein: VeinState, seconds?: number, manual?: (state: VeinState, eligibleStock?: Record<string, number>) => VeinState) {
-      const id = vein.binding?.worldId;
-      if (!id || !initial || id === initial.miningId) return active.apply(vein, seconds, manual);
-      let transaction = inactive.get(id);
-      if (!transaction) {
-        const terrain = terrainForMining(initial, id);
-        if (!terrain) return vein;
-        transaction = boundMiningOne(terrain);
-        inactive.set(id, transaction);
-      }
+      const transaction = forTerrain(vein.binding?.worldId);
       // Manual extraction requires the character's current dimension.
-      return transaction.apply(vein, seconds);
+      return transaction?.apply(vein, seconds, transaction === active ? manual : undefined) ?? vein;
     },
   };
 }
@@ -155,6 +179,18 @@ export function pruneBoundVeins<T extends Pick<BoardSave, "nodes" | "edges">>(bo
   const removed = new Set<string>();
   let detached = false;
   const nodes = board.nodes.flatMap((node): typeof board.nodes => {
+    if (node.type === "oil" && node.data.oil.field && !node.data.oil.field.detached) {
+      const field = node.data.oil.field;
+      const { pump } = node.data.oil;
+      if (field.worldId === worldId || Object.values(previous?.inactiveDimensions ?? {})
+        .some((terrain) => terrain?.miningId === field.worldId)) return [node];
+      if (!pump && !node.data.oil.buffer && !Object.values(node.data.oil.parked ?? {}).some((slot) => slot.buffer)) {
+        removed.add(node.id);
+        return [];
+      }
+      detached = true;
+      return [{ ...node, data: { ...node.data, oil: detachFluid(node.data.oil, previous) } }];
+    }
     if (node.type !== "vein") return [node];
     const { binding, miner } = node.data.vein;
     if (!binding || binding.worldId === worldId || Object.values(previous?.inactiveDimensions ?? {}).some((terrain) => terrain?.miningId === binding.worldId)) return [node];

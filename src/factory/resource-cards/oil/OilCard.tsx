@@ -7,20 +7,23 @@ import type { BoardNode } from "../../board/node-types";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
 import { loadResource } from "../../machines/useMachinePicture";
-import { heldInventoryItem, setInventory, useHeldResource } from "../../../inventory/store";
+import { getInventory, heldInventoryItem, setInventory, useHeldResource } from "../../../inventory/store";
 import { getFallbackFluidColor } from "../../../original/clean/fluid-colors";
 import { ResourceArt } from "../../../items/ResourceArt";
+import { ModPick } from "../../../items/chrome/ModPick";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
 import { LookupRow, type LookupHandlers } from "../../../recipes/browser/LookupRow";
 import { portId } from "../../wires/model";
+import { PortHandle } from "../../wires/PortHandle";
 import {
-  OIL_ID,
   OIL_SLOT_CAPACITY,
   canCollect,
-  collectOil,
+  oilFluidId,
+  selectOilFluid,
   type OilState,
 } from "./oil-core";
 import { pumpDevice } from "./pumps";
+import { boundMining } from "../veins/bound-vein";
 import "../../../original/clean/clean.css";
 import "./oil.css";
 
@@ -45,15 +48,14 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
   const updateInternals = useBatchedNodeInternals();
   const device = pumpDevice(data.oil.pump?.resource);
   const heldDevice = pumpDevice(heldResource);
-  const [resource, setResource] = useState<IndexedResource>({
-    id: OIL_ID,
-    kind: "fluid",
-    displayName: "石油",
-    recipeCount: 0,
-  });
+  const fluid = oilFluidId(data.oil);
+  const fluidName = data.oil.field?.sources.find((source) => source.id === fluid)?.name ?? "石油";
+  const [loadedResource, setResource] = useState<IndexedResource>();
+  const resource: IndexedResource = loadedResource?.id === fluid ? loadedResource
+    : { id: fluid, kind: "fluid", displayName: fluidName, recipeCount: 0 };
   useEffect(() => {
     let active = true;
-    void loadResource("fluid", OIL_ID).then(
+    void loadResource("fluid", fluid).then(
       (loaded) => {
         if (active) setResource(loaded);
       },
@@ -62,10 +64,10 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
     return () => {
       active = false;
     };
-  }, []);
+  }, [fluid]);
   useLayoutEffect(() => {
     updateInternals(id);
-  }, [id, data.oil.pump?.resource.id, updateInternals]);
+  }, [id, fluid, data.oil.pump?.resource.id, updateInternals]);
   const change = (action: (oil: OilState) => OilState) =>
     setNodes((nodes) =>
       nodes.map((node) => {
@@ -74,14 +76,23 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
         return oil === node.data.oil ? node : { ...node, data: { ...node.data, oil } };
       }),
     );
-  const collect = () => guest ? guest({ type: "special-action", id, action: "produce" }) : change((oil) => collectOil(oil).oil);
+  const collect = () => {
+    if (guest) return guest({ type: "special-action", id, action: "produce" });
+    const node = getNode(id);
+    if (node?.type !== "oil") return;
+    const bag = getInventory();
+    const stock = boundMining(bag.expedition);
+    const oil = stock.applyFluid(node.data.oil);
+    if (oil !== node.data.oil) updateNodeData(id, { oil });
+    if (stock.world !== bag.expedition) setInventory({ ...bag, expedition: stock.world });
+  };
   const installPump = (event: PointerEvent) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest(".oil-pump-switch")) return;
     const held = heldInventoryItem();
     if (!held) return;
     const upgrade = pumpDevice(held.resource),
       node = getNode(id);
-    if (!node || node.type !== "oil") return;
+    if (!node || node.type !== "oil" || node.data.oil.field) return;
     if (!upgrade) {
       setMessage("请使用泵设备");
       return;
@@ -123,7 +134,7 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
       className="cc-card base-empty-card oil-card"
       data-node-glance-root=""
       data-selected={selected ? "" : undefined}
-      data-pump-ready={heldDevice && (!device || heldDevice.tier > device.tier) ? "" : undefined}
+      data-pump-ready={!data.oil.field && heldDevice && (!device || heldDevice.tier > device.tier) ? "" : undefined}
       onPointerUpCapture={installPump}
       onClickCapture={(event) => {
         if (Date.now() - installedAt.current < 500) {
@@ -136,7 +147,7 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
         <button
           className="cc-key nodrag"
           data-glyph="menu"
-          aria-label="油田操作"
+          aria-label={data.oil.field ? "流体卡操作" : "油田操作"}
           onClick={(e) => openCardActions(id, e.currentTarget)}
         />
         <CardTitle id={id}>{data.title}</CardTitle>
@@ -149,27 +160,39 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
           className="cc-count base-machine-count oil-count"
           data-run={remaining.toLocaleString()}
         >
-          <span>剩余石油 L</span>
+          <span>剩余{fluidName} L</span>
         </div>
       </div>
       <div className="cc-rail" data-side="output">
-        <div className="nodrag">
+        {data.oil.field && data.oil.field.sources.length > 1 && <div className="nodrag">
+          <ModPick label="选择开采流体" value={fluid}
+            options={data.oil.field.sources.map(({ id, name }) => ({ value: id, label: name }))}
+            onChange={(next) => {
+              if (guest) guest({ type: "special-action", id, action: "output", choice: next });
+              else change((oil) => selectOilFluid(oil, next));
+            }} />
+        </div>}
+        <div className="nodrag oil-output-slot">
           <LookupRow
             side="output"
             resource={{ ...resource, amount: 1 }}
             amount={{ text: stored.toLocaleString(), unit: "L" }}
-            tip={`输出缓存 ${stored.toLocaleString()} / ${OIL_SLOT_CAPACITY.toLocaleString()} L · 油田剩余 ${remaining.toLocaleString()} L`}
-            handleId={portId("output", OIL_ID)}
-            onSlotTransfer={(right) => transferFluid("outputs", OIL_ID, right)}
+            tip={`输出缓存 ${stored.toLocaleString()} / ${OIL_SLOT_CAPACITY.toLocaleString()} L · 储量 ${remaining.toLocaleString()} L`}
+            handleId={portId("output", fluid)}
+            onSlotTransfer={(right) => transferFluid("outputs", fluid, right)}
             keyboardBrowseOnly
             handlers={outputHandlers}
           />
+          {data.oil.field?.sources.filter((source) => source.id !== fluid).map((source) =>
+            <span className="oil-inactive-handle" key={source.id}>
+              <PortHandle id={portId("output", source.id)} side="output" disabled />
+            </span>)}
         </div>
         <button
           className="oil-collect nodrag"
           onClick={collect}
           disabled={!canCollect(data.oil)}
-          title={`手动采集一次：+1,000 L 石油${full ? "，输出槽已满" : drained ? "，油田已枯竭" : ""}`}
+          title={`手动采集一次：+1,000 L ${fluidName}${full ? "，输出槽已满" : drained ? "，流体已采尽" : ""}`}
         >
           采集
         </button>
@@ -187,7 +210,7 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
                 {data.oil.pump.enabled === false
                   ? "设备已关闭"
                   : drained
-                    ? "油田已枯竭"
+                    ? "流体已采尽"
                     : full
                       ? "输出槽已满"
                       : "自动抽取"}
@@ -209,7 +232,7 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
             </button>
           </>
         ) : (
-          <span>手动采集 · 从背包拖入泵安装</span>
+          <span>{data.oil.field ? "手动采集" : "手动采集 · 从背包拖入泵安装"}</span>
         )}
         {message && (
           <span className="oil-message" role="status">
@@ -226,7 +249,7 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
         style={
           resource.iconPath
             ? { backgroundImage: `url(${JSON.stringify(resource.iconPath)})` }
-            : { background: resource.dominantColor ?? getFallbackFluidColor(OIL_ID) }
+            : { background: resource.dominantColor ?? getFallbackFluidColor(fluid) }
         }
       />
     </div>

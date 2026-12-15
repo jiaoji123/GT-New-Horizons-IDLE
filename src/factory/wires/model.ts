@@ -45,7 +45,7 @@ import type { BoardMembership, BoardNode } from "../board/node-types";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
 import { isCraftingStation, machinePortByKey, machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { selectedVeinOre, VEIN_MERGED_OUTPUT } from "../resource-cards/veins/vein-core";
-import { OIL_ID } from "../resource-cards/oil/oil-core";
+import { hasOilFluid } from "../resource-cards/oil/oil-core";
 import { WATER_ID } from "../resource-cards/water/water-core";
 import type { ResourceAmount } from "../../recipes/types";
 export type RateUnit = "/t" | "/s" | "/min" | "/hr";
@@ -297,11 +297,11 @@ export function readPort(
     };
   }
   if (node.type === "oil") {
-    if (side !== "outputs" || key !== OIL_ID) return;
+    if (side !== "outputs" || !hasOilFluid(node.data.oil, key)) return;
     return {
       key,
       side,
-      resource: { id: OIL_ID, kind: "fluid", amount: 1, recipeCount: 0 } as ResourceAmount,
+      resource: { id: key, kind: "fluid", amount: 1, recipeCount: 0 } as ResourceAmount,
       recipe: `oil:${node.id}`,
     };
   }

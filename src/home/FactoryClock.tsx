@@ -168,7 +168,7 @@ export function FactoryClock() {
           let next = plan.board.nodes;
           const stepper = stepperFor(plan.id);
           for (let i = 0; i < BACKGROUND_STEPS; i++)
-            next = stepper.step({ nodes: next, edges: edgesOf(plan), expedition, boundMining: mining.apply },
+            next = stepper.step({ nodes: next, edges: edgesOf(plan), expedition, boundMining: mining.apply, boundFluid: mining.applyFluid },
               dt / BACKGROUND_STEPS, MAIN_BOARD, true);
           nodes.set(plan.id, next);
         }

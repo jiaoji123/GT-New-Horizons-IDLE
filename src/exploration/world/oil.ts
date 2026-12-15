@@ -15,3 +15,21 @@ export function hasOil(world: Expedition, chunk: Chunk): boolean {
   const oil = oilForRegion(world, Math.floor(chunk.x / OIL_REGION_SIZE), Math.floor(chunk.z / OIL_REGION_SIZE));
   return oil?.x === chunk.x && oil.z === chunk.z;
 }
+
+// Dreamcraft's reservoir uses x² + 3y² + z² <= r² with the vertical range clipped by two blocks.
+const reservoirBlocks = Array.from({ length: 8 }, (_, index) => {
+  const radius = 8 + index;
+  let blocks = 0;
+  for (let y = 2 - radius; y <= radius - 2; y++) {
+    for (let x = -radius; x <= radius; x++) {
+      const zSquared = radius ** 2 - x ** 2 - 3 * y ** 2;
+      if (zSquared >= 0) blocks += 2 * Math.floor(Math.sqrt(zSquared)) + 1;
+    }
+  }
+  return blocks;
+});
+
+export function oilDepositAmount(world: Expedition, chunk: Chunk) {
+  if (!hasOil(world, chunk)) return 0;
+  return reservoirBlocks[Math.floor(randomAt(world.seed, chunk.x, chunk.z, 27513) * reservoirBlocks.length)];
+}

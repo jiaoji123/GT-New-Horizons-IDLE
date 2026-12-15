@@ -1,5 +1,6 @@
 import type { BoardNode } from "./node-types";
 import type { Wire } from "../wires/model";
+import { detachFluid } from "../resource-cards/oil/bound-fluid";
 
 export function debugCopyCard(source: BoardNode, nodes: readonly BoardNode[], edges: readonly Wire[],
   position: BoardNode["position"]) {
@@ -45,6 +46,7 @@ export function debugCopyCard(source: BoardNode, nodes: readonly BoardNode[], ed
       node.data.vein.detachedOres = node.data.vein.binding.ores;
       node.data.vein.binding = undefined;
     }
+    if (node.type === "oil" && node.data.oil.field) node.data.oil = detachFluid(node.data.oil);
     if (node.type === "annotation") {
       node.data.annotation.id = node.id;
       node.data.annotation.position = { ...node.position };

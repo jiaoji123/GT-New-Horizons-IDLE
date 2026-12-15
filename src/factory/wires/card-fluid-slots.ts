@@ -9,6 +9,7 @@ import { linkCapacity } from "../links/model";
 import { flowKey, packCapacity } from "../packs/pack-core";
 import { isSmelteryDrawerKey } from "../smeltery/ports";
 import { portId, readPort } from "./model";
+import { oilFluidBuffer, setOilFluidBuffer } from "../resource-cards/oil/oil-core";
 
 export function transferBoardFluid(node: BoardNode | undefined, side: "inputs" | "outputs", key: string, bag: Inventory, right: boolean) {
   if (!node || !bag.held) return;
@@ -76,12 +77,12 @@ export function transferBoardFluid(node: BoardNode | undefined, side: "inputs" |
   const resource = readPort(node, portId(side === "inputs" ? "input" : "output", key))?.resource;
   if (resource?.kind !== "fluid") return;
   if (node.type === "water" || node.type === "oil") {
-    const state = node.type === "water" ? node.data.water : node.data.oil;
-    const result = transfer(resource, state.buffer, state.buffer);
+    const stored = node.type === "water" ? node.data.water.buffer : oilFluidBuffer(node.data.oil, key);
+    const result = transfer(resource, stored, stored);
     if (!result) return;
     const updated = node.type === "water"
       ? { ...node, data: { ...node.data, water: { ...node.data.water, buffer: result.volume } } }
-      : { ...node, data: { ...node.data, oil: { ...node.data.oil, buffer: result.volume } } };
+      : { ...node, data: { ...node.data, oil: setOilFluidBuffer(node.data.oil, key, result.volume) } };
     return { node: updated, inventory: result.inventory };
   }
   if (node.type === "pack") {

@@ -10,7 +10,7 @@ import { createAE } from "../ae/storage/model";
 import { emptyAssemblyGroup } from "../ae/crafting/assembler";
 import { WATER_TANK_CHOICE } from "../factory/resource-cards/water/water-core";
 import { MAIN_BOARD } from "../factory/packs/pack-core";
-import { collectOil, createOil } from "../factory/resource-cards/oil/oil-core";
+import { collectOil, createOil, selectOilFluid } from "../factory/resource-cards/oil/oil-core";
 import { pumpDevice } from "../factory/resource-cards/oil/pumps";
 import { dimensionLabels, type ResourceDimension } from "../factory/agriculture/dimension-resources";
 import { dimensionDefinitions, DEFAULT_PLANT, hasPlantDefinition, plantDefinition } from "../factory/agriculture/definitions";
@@ -99,8 +99,10 @@ export function actOnSpecial(node: BoardNode, { action, choice }: Action, held: 
     let oil = node.data.oil;
     const pump = oil.pump;
     if (action === "produce") oil = collectOil(oil).oil;
+    else if (action === "output" && choice) oil = selectOilFluid(oil, choice);
     else if (action === "toggle" && pump) oil = { ...oil, pump: { ...pump, enabled: pump.enabled === false } };
     else if (action === "upgrade" && held) {
+      if (oil.field) return;
       const upgrade = pumpDevice(held.resource);
       const current = pumpDevice(pump?.resource);
       if (!upgrade || (current && upgrade.tier <= current.tier)) return;

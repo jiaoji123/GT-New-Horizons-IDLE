@@ -334,6 +334,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "special-action": {
       const node = find(command.id);
+      if (node?.type === "oil" && node.data.oil.field && command.action === "produce") {
+        const inventory = getInventory();
+        const stock = boundMining(inventory.expedition);
+        const oil = stock.applyFluid(node.data.oil);
+        if (stock.world !== inventory.expedition) setInventory({ ...inventory, expedition: stock.world });
+        return replace({ ...node, data: { ...node.data, oil } });
+      }
       if (node?.type === "vein") {
         const vein = node.data.vein;
         if (command.action === "manualMode") stopManualVein(node.id);

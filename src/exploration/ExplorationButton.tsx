@@ -11,6 +11,9 @@ import { putInto } from "../factory/containers/chests/chest-transfer";
 import { getInventory, setInventory, useInventory } from "../inventory/store";
 import { resourceLabel, type IndexedResource } from "../items/types";
 import { hasOil } from "./world/oil";
+import { chunkOilDeposit, createBoundFluid, fluidDepositStock } from "../factory/resource-cards/oil/bound-fluid";
+import type { OilState } from "../factory/resource-cards/oil/oil-core";
+import { pumpDevice } from "../factory/resource-cards/oil/pumps";
 import { biomeHumidity, biomeTemperature, chunkBiome, chunkDistance, chunkKey, equippedGatheringSlot, equippedGatheringTool, toolSlots, MAX_VISITED_CHUNKS, randomAt,
   isChunkRevealed, miningTool, newExpedition, origin, structureChestKey, validChunk, type Chunk, type EquipmentSlot, type Expedition } from "./world/world";
 import { ExpeditionSearch } from "./map/ExpeditionSearch";
@@ -59,6 +62,7 @@ const detailTabs = [
   ["animals", "中立生物"],
   ["surface", "地表资源"],
   ["blocks", "方块"],
+  ["fluids", "流体"],
   ["structures", "结构"],
 ] as const;
 type DetailTab = typeof detailTabs[number][0];
@@ -101,9 +105,10 @@ function availableResources(world: Expedition, chunk: Chunk, category: ResourceC
 }
 
 const emptyCanvas: readonly BoardNode[] = [];
-export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, onPlaceStructureChest, onResetMining }: {
+export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, onPlaceFluid, onPlaceStructureChest, onResetMining }: {
   canvasNodes?: readonly BoardNode[];
   onPlaceMining?: (vein: VeinState, title: string) => boolean;
+  onPlaceFluid?: (oil: OilState, title: string) => boolean;
   onPlaceStructureChest?: (itemId: string, slots: Array<Stack | null>, title: string) => boolean;
   onResetMining?: (worldId: string | undefined) => void;
 } = {}) {
@@ -156,6 +161,31 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     return binding && miner && binding.worldId === world?.miningId ?
       [{ center: binding.center, range: binding.range, resource: miner.resource }] : [];
   });
+
+  function placeFluid(chunk: Chunk, fromHand: boolean) {
+    if (!onPlaceFluid) { setMessage("请先打开工厂画布"); return; }
+    const bag = getInventory();
+    const world = bag.expedition;
+    if (!world || !validChunk(chunk)) return;
+    if (!Object.hasOwn(world.chunks, chunkKey(chunk))) { setMessage("请先前往此区块"); return; }
+    const expedition = world.miningId ? world : { ...world, miningId: crypto.randomUUID() };
+    const held = fromHand ? bag.held : null;
+    if (fromHand && !pumpDevice(held?.resource)) return;
+    if (miningNodes.some((node) => node.type === "oil" && node.data.oil.field?.worldId === expedition.miningId &&
+      node.data.oil.field && !node.data.oil.field.detached && chunkKey(node.data.oil.field.center) === chunkKey(chunk) &&
+      !!node.data.oil.pump === fromHand)) {
+      setMessage("这个区块已有对应流体卡");
+      return;
+    }
+    const oil = createBoundFluid(expedition, chunk, held?.resource);
+    if (!oil) { setMessage("当前区块没有可采流体"); return; }
+    if (!onPlaceFluid(oil, `探索流体 (${chunk.x}, ${chunk.z})`)) {
+      setMessage("工厂卡片已达上限");
+      return;
+    }
+    setInventory({ ...bag, expedition, held: held ? held.count > 1 ? { ...held, count: held.count - 1 } : null : bag.held });
+    setMessage("流体卡已添加到工厂");
+  }
 
   function placeMining(chunk: Chunk, fromHand: boolean) {
     if (!onPlaceMining) { setMessage("请先打开工厂画布"); return; }
@@ -606,9 +636,12 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   };
   const ores = open && world && visited && detailTab === "blocks" ? chunkOres(world, selected).filter((ore) => ore.remaining > 0).sort(compareOreStock) : [];
 
-  const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks")
-    ? chunkGatherables(world, selected, detailTab)
+  const gatherables = open && world && visited && (detailTab === "surface" || detailTab === "blocks" || detailTab === "fluids")
+    ? chunkGatherables(world, selected, detailTab === "surface" ? "surface" : "blocks")
+      .filter((entry) => !!entry.bucket === (detailTab === "fluids"))
     : [];
+  const oilDeposit = open && world && visited && detailTab === "fluids" ? chunkOilDeposit(world, selected) : undefined;
+  const oilStock = world && oilDeposit ? fluidDepositStock(world, selected, oilDeposit) : 0;
   const taintedFeatures = open && world && visited && detailTab === "surface" && biome?.id === TAINTED_LAND
     ? taintFeatures(world, selected) : [];
   const tool = miningTool(equippedGatheringTool(world?.gear, "pickaxe"));
@@ -714,6 +747,10 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
             }
             onTeleport={travelAndFocus}
             onChunkClick={(chunk) => {
+              if (pumpDevice(getInventory().held?.resource)) {
+                placeFluid(chunk, true);
+                return true;
+              }
               if (!miningDevice(getInventory().held?.resource)) return false;
               placeMining(chunk, true);
               return true;
@@ -769,6 +806,16 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                   {taintedFeatures.length > 0 && <p>{taintedFeatures.join("、")}</p>}
                   {gatheringRows.length ? gatheringRows
                     : <p>暂无已适配的地表资源。</p>}
+                </> : detailTab === "fluids" ? <>
+                  <div className="expedition-mining-header">
+                    <h3>流体</h3>
+                    <button type="button" title="将此区块的流体推送到当前画布"
+                      aria-label="推送流体" disabled={!onPlaceFluid || (!oilStock && !gatherables.some((entry) => entry.remaining > 0))}
+                      onClick={() => placeFluid(selected, false)}><ArrowUpRight size={15} aria-hidden /></button>
+                  </div>
+                  {gatheringRows}
+                  {oilDeposit && <div className="expedition-ore"><div>石油<small>{oilStock.toLocaleString()} L</small></div></div>}
+                  {!oilDeposit && !gatherables.length && <p>没有发现流体。</p>}
                 </> : detailTab === "structures" ? (
                   <>
                   {meteorite && Array.from({ length: meteorite.instances }, (_, instance) => {

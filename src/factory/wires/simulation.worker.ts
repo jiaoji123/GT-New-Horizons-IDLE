@@ -79,7 +79,7 @@ self.onmessage = async ({ data }: MessageEvent<SimulationRequest>) => {
         engine.transport.restore(engine.checkpoint);
       let next = engine.nodes;
       for (let step = 0; step < job.steps; step++)
-        next = engine.transport.step({ nodes: next, edges: engine.edges, expedition: terrain, boundMining: mining.apply },
+        next = engine.transport.step({ nodes: next, edges: engine.edges, expedition: terrain, boundMining: mining.apply, boundFluid: mining.applyFluid },
           job.dt / job.steps, job.activeBoard, job.background || step < job.steps - 1);
       engine.proposal = next;
       engine.proposedCheckpoint = engine.transport.checkpoint();
