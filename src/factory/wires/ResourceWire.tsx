@@ -331,7 +331,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
             }}
           >
             {cropLink ? "育种田" : patternLink ? "模具连接" : stationLink ? "合成供料" : resource?.kind === "power" && data.powerLimit ? (
-              <>{data.powerLimit.amps.toLocaleString()} A × {data.powerLimit.voltage.toLocaleString()} EU/包</>
+              <>{data.powerLimit.amps.toLocaleString()} A × {data.powerLimit.voltage.toLocaleString()} V</>
             ) : resource?.kind === "power" ? (
               powerTier !== undefined
                 ? `${displayPower(powerFlow.eut, powerUnit, powerTier).text} / ${powerText(data.rate / 20, powerUnit, powerTier)}`
