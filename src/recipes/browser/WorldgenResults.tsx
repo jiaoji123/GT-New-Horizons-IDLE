@@ -14,6 +14,14 @@ type PoorOre = { id: string; height: string; amountPerChunk: number;
 type Fluid = Face & { deposits: { dimension: string; chance: number; min: number; max: number }[] };
 type WorldgenRows = { veins: Vein[]; poorOres: PoorOre[]; fluids: Fluid[] };
 const rows: WorldgenRows = data;
+const dimensionItems = new Map<string, Face>();
+for (const row of [...rows.veins, ...rows.poorOres]) {
+  for (const item of row.dimensionIcons) {
+    const code = /^gtneioreplugin:blockdimensiondisplay_([a-z0-9]+)$/i.exec(item.id)?.[1];
+    if (code) dimensionItems.set(code.toLowerCase(), item);
+  }
+}
+const dimensionItem = (code: string) => dimensionItems.get(code.toLowerCase());
 
 const VEIN = "矿脉信息";
 const POOR = "贫瘠矿石信息";
@@ -34,7 +42,10 @@ const pages: { id: string; rows: WorldgenPage[]; icon?: IndexedResource }[] = [
 ];
 
 function faces(page: WorldgenPage): IndexedResource[] {
-  if (page.kind === "fluid") return [resource(page.row, "fluid")];
+  if (page.kind === "fluid") return [resource(page.row, "fluid"), ...page.row.deposits.flatMap(({ dimension }) => {
+    const item = dimensionItem(dimension);
+    return item ? [resource(item)] : [];
+  })];
   const items = page.kind === "vein" ? page.row.layers.flat() : [...page.row.ores, ...page.row.drops];
   return [...items, ...page.row.dimensionIcons].map((item) => resource(item));
 }
@@ -78,9 +89,17 @@ export function WorldgenResults({ page, handlers }: { page?: WorldgenPage; handl
         <h3>{row.name}</h3>
       </div>
       <table><thead><tr><th>生成世界</th><th>生成概率</th><th>储量（L）</th></tr></thead>
-        <tbody>{row.deposits.map(({ dimension, chance, min, max }, index) =>
-          <tr key={dimension + ":" + index}><td>{dimension}</td><td>{(chance / 100).toFixed(2)}%</td>
-            <td>{min.toLocaleString()}–{max.toLocaleString()}</td></tr>)}</tbody>
+        <tbody>{row.deposits.map(({ dimension, chance, min, max }, index) => {
+          const item = dimensionItem(dimension);
+          return <tr key={dimension + ":" + index}>
+            <td>{item ? <div className="worldgen-layer">
+              <CropRecipeSlot label={item.name} resources={[resource(item)]} handlers={handlers}/>
+              <span>{item.name}</span>
+            </div> : dimension}</td>
+            <td>{(chance / 100).toFixed(2)}%</td>
+            <td>{min.toLocaleString()}–{max.toLocaleString()}</td>
+          </tr>;
+        })}</tbody>
       </table>
     </section>;
   }
