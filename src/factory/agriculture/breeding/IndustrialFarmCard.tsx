@@ -217,7 +217,8 @@ export function IndustrialFarmCard({ id, data, selected }: NodeProps<PlantNode>)
         </section>
       </div>
     </MenuPortal>}
-    <div className="cc-glance" data-node-detail="glance" data-count="×1" data-name={data.title} aria-hidden
+    <div className="cc-glance" data-node-detail="glance" data-count="×1" data-count-on-energy={farm.built || undefined} data-name={data.title} aria-hidden
       style={{ backgroundImage: "url(" + INDUSTRIAL_FARM_ART + ")" }} />
+    {farm.built && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>×1</span>}
   </div>;
 }
