@@ -86,6 +86,17 @@
   border: 1px solid #414752;
   color: #e0e2e8;
 }
+.wire-power-dialog label {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+}
+.wire-power-dialog label + label {
+  margin-top: 8px;
+}
+.wire-power-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+}
 .wire-rate-dialog select {
   width: 100%;
   margin-top: 10px;

@@ -212,7 +212,7 @@ function PowerDialog({ edge, onClose }: { edge: Wire; onClose: () => void }) {
   const valid = voltage.trim() !== "" && amps.trim() !== "" && validWirePower(limit);
   return createPortal(
     <div className="wire-rate-backdrop" onPointerDown={onClose}>
-      <form className="wire-rate-dialog ui-zoom" role="dialog" aria-modal="true" aria-label="调整传输电压、电流"
+      <form className="wire-rate-dialog wire-power-dialog ui-zoom" role="dialog" aria-modal="true" aria-label="调整传输电压、电流"
         onPointerDown={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
           event.stopPropagation();
@@ -227,7 +227,7 @@ function PowerDialog({ edge, onClose }: { edge: Wire; onClose: () => void }) {
           onClose();
         }}>
         <header>调整传输电压、电流<button type="button" onClick={onClose}>×</button></header>
-        <label>最大电压 EU/包
+        <label>最大电压 V
           <input autoFocus type="number" min={0} max={MAX_WIRE_VOLTAGE} step={1}
             value={voltage} onChange={(event) => setVoltage(event.target.value)} />
         </label>
