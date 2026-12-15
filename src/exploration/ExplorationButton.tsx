@@ -10,6 +10,7 @@ import { loadItemResource } from "../factory/machines/useMachinePicture";
 import { putInto } from "../factory/containers/chests/chest-transfer";
 import { getInventory, setInventory, useInventory } from "../inventory/store";
 import { resourceLabel, type IndexedResource } from "../items/types";
+import { hasOil } from "./world/oil";
 import { biomeHumidity, biomeTemperature, chunkBiome, chunkDistance, chunkKey, equippedGatheringSlot, equippedGatheringTool, toolSlots, MAX_VISITED_CHUNKS, randomAt,
   isChunkRevealed, miningTool, newExpedition, origin, structureChestKey, validChunk, type Chunk, type EquipmentSlot, type Expedition } from "./world/world";
 import { ExpeditionSearch } from "./map/ExpeditionSearch";
@@ -498,7 +499,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   }, [job]);
 
   const visited = world && Object.hasOwn(world.chunks, chunkKey(selected));
-  const knowsSelected = world && (world.mapLit || isChunkRevealed(world, selected));
+  const selectedRevealed = world && isChunkRevealed(world, selected);
+  const knowsSelected = world && (world.mapLit || selectedRevealed);
   const here = world && chunkDistance(world.position, selected) === 0;
   const biome = world && knowsSelected ? chunkBiome(world, selected) : undefined;
   const twilightStructure = open && world && visited && detailTab === "structures" ? twilightStructureAt(world,selected) : undefined;
@@ -707,6 +709,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
               <h2>区块 {selected.x}, {selected.z}</h2>
               <p>{biome?.name ?? "未探索"}{here ? " · 角色所在" : ""}</p>
               {biome && <p>温度 {biomeTemperature(biome.climate.temperature)} ℃ · 湿度 {biomeHumidity(biome.climate.rainfall)}%</p>}
+              {world && selectedRevealed && hasOil(world, selected) && <p>石油</p>}
             </div>
             }
             onTeleport={travelAndFocus}

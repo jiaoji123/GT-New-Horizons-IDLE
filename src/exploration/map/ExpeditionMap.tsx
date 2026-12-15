@@ -5,6 +5,7 @@ import type { IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import { lootDungeonForRegion, netherFortressForRegion } from "../world/structures";
 import { meteoriteForRegion, meteoriteRegionBlocks } from "../world/meteorites";
+import { oilForRegion, OIL_REGION_SIZE } from "../world/oil";
 import { twilightStructureForRegion } from "../world/twilight-structures";
 import { chunkMonsters } from "../combat/combat";
 import { oreFinderMarkers } from "../ore-finder";
@@ -128,6 +129,27 @@ function drawMap(canvas: HTMLCanvasElement, size: Size, view: View, world: Exped
           const meteorite = meteoriteForRegion(world, rx, rz);
           if (meteorite) marker(meteorite.chunk);
         }
+      const oilRegion = (coordinate: number) => Math.floor(coordinate / OIL_REGION_SIZE);
+      const arm = Math.min(6, step * 0.34);
+      ctx.beginPath();
+      for (let rz = oilRegion(z0); rz <= oilRegion(z1 - 1); rz++) {
+        for (let rx = oilRegion(x0); rx <= oilRegion(x1 - 1); rx++) {
+          const oil = oilForRegion(world, rx, rz);
+          if (!oil || !validChunk(oil) || oil.x < x0 || oil.x >= x1 || oil.z < z0 || oil.z >= z1 ||
+            !revealed(oil.x, oil.z)) continue;
+          const px = left + (oil.x + 0.5) * step, py = top + (oil.z + 0.5) * step;
+          ctx.moveTo(px - arm, py);
+          ctx.lineTo(px + arm, py);
+          ctx.moveTo(px, py - arm);
+          ctx.lineTo(px, py + arm);
+        }
+      }
+      ctx.lineWidth = step < 10 ? 2 : 3.5;
+      ctx.strokeStyle = "#d4cbb4";
+      ctx.stroke();
+      ctx.lineWidth = step < 10 ? 1 : 2;
+      ctx.strokeStyle = "#080808";
+      ctx.stroke();
     }
   }
   ctx.strokeStyle = "#e9d689";
