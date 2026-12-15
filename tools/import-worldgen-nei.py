@@ -4,6 +4,10 @@ import argparse
 import gzip
 import json
 from pathlib import Path
+import re
+
+
+ORE_ID = re.compile(r"(gregtech:gt\.blockores\d*)@(\d+)$", re.I)
 
 
 def main():
@@ -26,6 +30,14 @@ def main():
     catalog = {(row["kind"], row["id"].lower().removesuffix("@0")): row
                for table in ("resources", "resourceIndex") for row in resources[table]}
     missing_art = set()
+    fallback_art = set()
+    ore_art = {}
+    for (kind, item_id), row in catalog.items():
+        match = ORE_ID.fullmatch(item_id)
+        if kind == "item" and match and row.get("iconPath"):
+            block, meta = match[1], int(match[2])
+            # Each host-stone group occupies 1,000 metadata values.
+            ore_art.setdefault((meta >= 16000, meta % 1000), row["iconPath"])
 
     def add_art(face, kind="item"):
         key = (kind, face["id"].lower().removesuffix("@0"))
@@ -35,6 +47,15 @@ def main():
             for field in ("iconPath", "dominantColor"):
                 if resource.get(field):
                     face[field] = resource[field]
+        match = ORE_ID.fullmatch(face["id"])
+        if kind == "item" and match and not face.get("iconPath"):
+            block, meta = match[1], int(match[2])
+            same_stone = catalog.get(("item", f"{block}@{meta - 16000}")) if meta >= 16000 else None
+            image = (same_stone or {}).get("iconPath") or ore_art.get((meta >= 16000, meta % 1000))
+            image = image or ore_art.get((False, meta % 1000))
+            if image:
+                face["iconPath"] = image
+                fallback_art.add(face["id"])
         if kind == "item" and not face.get("iconPath"):
             missing_art.add(face["id"])
 
@@ -50,10 +71,17 @@ def main():
     for row in data["fluids"]:
         add_art(row, "fluid")
 
-    args.output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Keep each generated entry on one line so review diffs can identify the changed deposit.
+    sections = [f'  "schemaVersion": {data["schemaVersion"]}',
+                '  "gregtechVersion": ' + json.dumps(data["gregtechVersion"])]
+    for key in tables:
+        entries = ",\n".join("    " + json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in data[key])
+        sections.append(f'  "{key}": [\n{entries}\n  ]')
+    args.output.write_text("{\n" + ",\n".join(sections) + "\n}\n", encoding="utf-8")
     for key in tables:
         print(f"{key}={len(data[key])}")
     print(f"item_ids_without_icons={len(missing_art)}")
+    print(f"item_ids_with_fallback_icons={len(fallback_art)}")
     for item_id in sorted(missing_art)[:20]:
         print(f"  {item_id}")
 

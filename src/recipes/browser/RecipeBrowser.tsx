@@ -957,7 +957,8 @@ function BrowserWindow() {
               ) : loot ? (
                 <LootResults handlers={handlers} rows={loot.rows.slice(visiblePage * lootSize, (visiblePage + 1) * lootSize)} />
               ) : worldgen ? (
-                <WorldgenResults page={worldgen.rows[visiblePage]} handlers={handlers} />
+                <WorldgenResults key={worldgen.rows[visiblePage]?.row.id ?? worldgen.id}
+                  page={worldgen.rows[visiblePage]} handlers={handlers} />
               ) : breedingPreview ? (
                 <CropBreedingResults handlers={handlers}
                   recipes={breedingResults.slice(query.page * PAGE_SIZE, (query.page + 1) * PAGE_SIZE)} />
