@@ -3,6 +3,8 @@ import type { Viewport } from "@xyflow/react";
 import type { BoardNode } from "./node-types";
 
 type LoadPlan = { ranks: Map<string, number>; cards: number };
+const INITIAL_CARD_BATCH = 24;
+const MAX_CARD_BATCH = 120;
 
 function cardLoadPlan(nodes: BoardNode[], board: HTMLElement | null, view: Viewport): LoadPlan {
   const left = -view.x / view.zoom;
@@ -63,8 +65,8 @@ export function useFactoryCanvasLoad(
       const started = performance.now();
       const previous = previousBatch.current;
       const size = previous
-        ? Math.max(1, Math.min(72, Math.round(previous.size * Math.max(0.5, Math.min(1.5, 22 / (started - previous.started))))))
-        : 12;
+        ? Math.max(1, Math.min(MAX_CARD_BATCH, Math.round(previous.size * Math.max(0.5, Math.min(1.5, 22 / (started - previous.started))))))
+        : INITIAL_CARD_BATCH;
       previousBatch.current = { started, size };
       setCompleted(Math.min(currentPlan.cards, completed + size));
     });
