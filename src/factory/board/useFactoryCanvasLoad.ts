@@ -54,14 +54,9 @@ export function useFactoryCanvasLoad(
   const [plan, setPlan] = useState<LoadPlan>();
   const [completed, setCompleted] = useState(0);
   const running = needsLoad && (!plan || completed < plan.cards);
-  const previousBatch = useRef<{ started: number; size: number; commitTime?: number }>(undefined);
+  const nextBatchSize = useRef(INITIAL_CARD_BATCH);
   const inputs = useRef({ nodes, view });
   inputs.current = { nodes, view };
-
-  useLayoutEffect(() => {
-    const batch = previousBatch.current;
-    if (batch && completed) batch.commitTime ??= performance.now() - batch.started;
-  }, [completed]);
 
   useEffect(() => {
     if (!running) return;
@@ -69,18 +64,8 @@ export function useFactoryCanvasLoad(
       const { nodes, view } = inputs.current;
       const currentPlan = plan ?? cardLoadPlan(nodes, board.current, view);
       if (!plan) setPlan(currentPlan);
-      const started = performance.now();
-      const previous = previousBatch.current;
-      let size = INITIAL_CARD_BATCH;
-      if (previous) {
-        const frameTime = started - previous.started;
-        const commitTime = previous.commitTime ?? frameTime;
-        // Fast commits can ramp up without counting the ordinary wait for vsync as render time.
-        // A long frame still limits growth, including work done by observers after the commit.
-        const scale = Math.min(2, 14 / Math.max(1, commitTime), 28 / Math.max(1, frameTime));
-        size = Math.max(1, Math.min(MAX_CARD_BATCH, Math.round(previous.size * Math.max(0.5, scale))));
-      }
-      previousBatch.current = { started, size };
+      const size = nextBatchSize.current;
+      nextBatchSize.current = Math.min(MAX_CARD_BATCH, size * 2);
       setCompleted(Math.min(currentPlan.cards, completed + size));
     });
     return () => cancelAnimationFrame(frame);
