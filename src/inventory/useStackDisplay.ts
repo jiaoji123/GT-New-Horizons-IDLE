@@ -3,13 +3,13 @@ import { loadItemResource } from "../factory/machines/useMachinePicture";
 import type { IndexedResource } from "../items/types";
 import type { Stack } from "./model";
 
-export function useStackDisplay(stacks: readonly (Stack | null)[]) {
+export function useStackDisplay(stacks: readonly (Stack | null)[], hoveredId?: string) {
   const [details, setDetails] = useState<Map<string, IndexedResource | null>>(() => new Map());
   const missing = new Set<string>();
   for (const stack of stacks) {
     const resource = stack?.resource;
     if (resource?.kind === "item" && !details.has(resource.id) &&
-      (!resource.iconPath || !resource.displayName || resource.displayName === resource.id)) missing.add(resource.id);
+      (resource.id === hoveredId || !resource.iconPath || !resource.displayName || resource.displayName === resource.id)) missing.add(resource.id);
   }
   const key = JSON.stringify([...missing].sort());
   useEffect(() => {
@@ -38,6 +38,9 @@ export function useStackDisplay(stacks: readonly (Stack | null)[]) {
     return item ? { ...resource, iconPath: resource.iconPath || item.iconPath,
       displayName: item.displayName || resource.displayName,
       translatedName: resource.translatedName || item.translatedName,
-      tooltip: resource.tooltip ?? item.tooltip } : resource;
+      exportedName: item.exportedName ?? resource.exportedName,
+      shiftTooltip: item.shiftTooltip ?? resource.shiftTooltip,
+      nbtTooltips: item.nbtTooltips ?? resource.nbtTooltips,
+      tooltip: item.tooltip ?? resource.tooltip } : resource;
   };
 }

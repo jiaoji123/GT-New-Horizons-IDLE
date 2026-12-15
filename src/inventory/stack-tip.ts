@@ -19,6 +19,9 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
   const wand = stack.resource.id === ORE_FINDER_WAND;
   const sample = wand ? oreFinderSample(stack) : undefined;
   return itemTipLines({
+    ...resource,
+    nbt: stack.resource.nbt,
+    nbtTooltips: battery ? undefined : resource.nbtTooltips ?? stack.resource.nbtTooltips,
     name: tool?.tool.name ?? resourceLabel({ ...resource, nbt: stack.resource.nbt }),
     id: stack.resource.id,
     tooltip: battery ? (tooltip ?? []).filter((line) => !line.includes("GT.ItemCharge")) : tooltip,

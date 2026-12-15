@@ -1,6 +1,7 @@
 ## GTNH 物品提示导出
 
-- `python tools/import-item-tooltips.py <导出 JSON> <resource-index.json.gz>` 将简体中文普通状态导出中的说明行补到本地数据包的两份索引。按物品 ID 和 Meta 匹配，现有提示优先，带 SNBT 的动态变体跳过。当前本地资源索引新增 15,514 条，合计 30,063 条物品有提示。数据包不进 Git。
+- `python tools/import-item-tooltips.py <导出 JSON> <resource-index.json.gz>` 按不区分大小写的物品 ID 和 Meta 补齐两份本地资源索引，已有提示优先。带 NBT 的提示按原始标签或可解析的规范 JSON 精确匹配。可传 `--translations` 配对英文、简体中文语言文件，并可传 `--shift-export` 导入额外的 Shift 文本。当前本地资源索引有 39,980 条普通物品提示，数据包不进 Git。
+- 共用悬停提示解析 Minecraft 颜色、粗体、斜体、下划线、删除线、重置和混淆效果。控制器展开后使用普通搭建入口的默认材料清单。当前无单独的 Shift 导出文件。改动尚待在游戏界面验证。
 
 - `tools/item-tooltip-exporter/build.ps1` 构建 Forge 1.7.10 客户端模组。1.0.1 在进入世界且 NEI 物品列表稳定后自动开始一次普通导出，写入 `.minecraft/dumps/fzgtnh-item-tooltips-<语言>.json`。聊天栏和 Forge 日志显示开始、完成与取消。记录物品 ID、Meta、可选 SNBT、名称、普通提示和有差异的高级提示，保留颜色代码。F8 可重新导出或取消，按住 Shift、Ctrl 或 Alt 与 F8 可导出对应按键状态，松开修饰键时暂停。NEI 界面自身额外追加的提示及未枚举的动态物品状态不在本次导出范围。JAR 已构建，尚待游戏内验证。
 

@@ -1114,7 +1114,7 @@ function BrowserWindow() {
         />
       )}
       {machineTip && !picker && !menu && <McFloatingTip
-        lines={itemTipLines({ name: resourceLabel(machineTip.resource), id: machineTip.resource.id })}
+        lines={itemTipLines({ ...machineTip.resource, name: resourceLabel(machineTip.resource) })}
         x={machineTip.x} y={machineTip.y} />}
     </div>,
     document.body,

@@ -12,6 +12,9 @@ export interface IndexedResource {
   iconPath?: string;
   dominantColor?: string;
   tooltip?: string[];
+  exportedName?: string;
+  shiftTooltip?: string[];
+  nbtTooltips?: Record<string, string[]>;
   nbt?: string;
   recipeCount: number;
   translatedName?: string;
@@ -19,7 +22,7 @@ export interface IndexedResource {
   wildcardMetadata?: boolean;
 }
 export const resourceLabel = (r: IndexedResource) => {
-  const indexedName = r.translatedName || r.displayName;
+  const indexedName = r.translatedName || r.exportedName || r.displayName;
   const name = indexedName && indexedName !== r.id && !/未知|\bunknown\b/i.test(indexedName)
     ? indexedName : (r.kind === "item" ? supplementalItemNames[r.id.toLowerCase()] : undefined)
       ?? tinkersPartName(r) ?? indexedName ?? r.id;

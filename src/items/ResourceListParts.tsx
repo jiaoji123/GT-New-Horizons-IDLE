@@ -390,9 +390,9 @@ export function NeiSlots({
 
 function resourceTooltipLines(resource: IndexedResource): McTipLine[] {
   return itemTipLines({
+    ...resource,
     name: resourceLabel(resource),
     id: resource.id,
-    tooltip: [resource.id, ...(resource.tooltip ?? [])],
-    extra: resource.recipeCount > 0 ? [`${resource.recipeCount} 个相关配方`] : undefined,
+    extra: [resource.id, ...(resource.recipeCount > 0 ? [`${resource.recipeCount} 个相关配方`] : [])],
   });
 }

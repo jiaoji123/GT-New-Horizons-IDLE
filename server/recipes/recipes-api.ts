@@ -123,6 +123,9 @@ function hydrate(
     iconAtlas: canonical.iconAtlas ?? indexed?.iconAtlas,
     dominantColor: canonical.dominantColor ?? indexed?.dominantColor,
     tooltip: canonical.tooltip ?? indexed?.tooltip,
+    exportedName: indexed?.exportedName ?? canonical.exportedName,
+    shiftTooltip: indexed?.shiftTooltip ?? canonical.shiftTooltip,
+    nbtTooltips: indexed?.nbtTooltips ?? canonical.nbtTooltips,
     alternatives:
       depth < 2 ? alternatives?.map((face) => hydrate(face, catalog, depth + 1)) : undefined,
   };

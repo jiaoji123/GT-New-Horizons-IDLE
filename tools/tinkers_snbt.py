@@ -9,7 +9,7 @@ INTEGER = re.compile(r"([+-]?\d+)[bBsSlL]?")
 DECIMAL = re.compile(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)[fFdD]?")
 
 
-def convert_snbt(text):
+def convert_snbt(text, *, legacy_lists=False):
     position = 0
     next_token = None
 
@@ -72,6 +72,11 @@ def convert_snbt(text):
                 take()
                 require(";")
             while not consume("]"):
+                if legacy_lists and peek() == ("bare", str(len(result))):
+                    separator = TOKEN.match(text, position)
+                    if separator and separator.group("punct") == ":":
+                        take()
+                        require(":")
                 result.append(value(depth + 1))
                 if not consume(","):
                     require("]")

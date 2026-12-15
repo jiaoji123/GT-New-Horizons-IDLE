@@ -155,7 +155,7 @@ export function LookupRow({
       ...(chanceText ? [`${chanceText} chance, counted in`] : []),
       ...(consumeText ? [consumeText] : []),
     ];
-    const out = itemTipLines({ name, id: resource.id, tooltip: resource.tooltip, extra });
+    const out = itemTipLines({ ...resource, name, extra });
     if (hasRecipeChoices) out.splice(1, 0, { text: "左键或 R 查看替代材料的配方，右键或 U 查看用途", tone: "hint" });
     if (picker) out.splice(1, 0, { text: "Scroll to change it", tone: "hint" });
     return out;

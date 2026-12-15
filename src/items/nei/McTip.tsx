@@ -2,10 +2,11 @@
 
 import "./nei.css";
 
-import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getUiScale } from "@/lib/ui-scale";
 import { modDisplayName } from "../../localization/mod-names";
+import { constructionParts } from "../../factory/machines/construction/construction";
 
 /**
  * Minecraft's tooltip text: the name first in white, then grey lines, the mod's name last in blue italics, the
@@ -15,6 +16,39 @@ export interface McTipLine {
   text: string;
   inlineIcon?: { src: string; prefix: string };
   tone?: "name" | "grey" | "mod" | "hint" | "error";
+  shift?: "held" | "released";
+}
+
+const colors = [
+  "#000000", "#0000aa", "#00aa00", "#00aaaa", "#aa0000", "#aa00aa", "#ffaa00", "#aaaaaa",
+  "#555555", "#5555ff", "#55ff55", "#55ffff", "#ff5555", "#ff55ff", "#ffff55", "#ffffff",
+];
+
+function formattedText(text: string) {
+  if (!text.includes("§")) return text;
+  let color: string | undefined;
+  let formats = new Set<string>();
+  return text.split(/§([0-9a-fklmnor])/i).map((part, index) => {
+    if (index % 2) {
+      const code = part.toLowerCase();
+      const colorIndex = "0123456789abcdef".indexOf(code);
+      if (colorIndex >= 0 || code === "r") {
+        color = colors[colorIndex];
+        formats = new Set();
+      } else {
+        formats.add(code);
+      }
+      return null;
+    }
+    if (!part) return null;
+    return <span key={index} style={{
+      color,
+      fontWeight: formats.has("l") ? "bold" : undefined,
+      fontStyle: formats.has("o") ? "italic" : undefined,
+      textDecoration: [formats.has("m") ? "line-through" : "", formats.has("n") ? "underline" : ""].join(" ").trim() || undefined,
+      filter: formats.has("k") ? "blur(2px)" : undefined,
+    }}>{part}</span>;
+  });
 }
 
 export function McTipLines({ lines }: { lines: readonly McTipLine[] }) {
@@ -27,7 +61,7 @@ export function McTipLines({ lines }: { lines: readonly McTipLine[] }) {
             <img className="mc-tip-inline-icon" src={line.inlineIcon.src} alt="" draggable={false} />
             {" "}
           </>}
-          {line.text}
+          {formattedText(line.text)}
         </div>
       ))}
     </>
@@ -44,13 +78,33 @@ export function McFloatingTip({ lines, x, y, targetDocument = document, zIndex }
   const layer = useContext(McTipLayer);
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 200, h: 40 });
+  const [shiftHeld, setShiftHeld] = useState(false);
+  const hasShiftLines = lines.some((line) => line.shift);
+  useEffect(() => {
+    const view = targetDocument.defaultView;
+    if (!view || !hasShiftLines) return;
+    const update = (event: KeyboardEvent | MouseEvent) => setShiftHeld(event.shiftKey);
+    const clear = () => setShiftHeld(false);
+    view.addEventListener("keydown", update, true);
+    view.addEventListener("keyup", update, true);
+    view.addEventListener("pointermove", update, true);
+    view.addEventListener("blur", clear);
+    return () => {
+      view.removeEventListener("keydown", update, true);
+      view.removeEventListener("keyup", update, true);
+      view.removeEventListener("pointermove", update, true);
+      view.removeEventListener("blur", clear);
+    };
+  }, [targetDocument, hasShiftLines]);
+  const visibleLines = useMemo(() => lines.filter((line) => !line.shift ||
+    line.shift === (shiftHeld ? "held" : "released")), [lines, shiftHeld]);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     setSize((current) => (current.w === w && current.h === h ? current : { w, h }));
-  }, [lines]);
+  }, [visibleLines]);
   if (typeof document === "undefined") return null;
   const scale = getUiScale();
   const viewport = targetDocument.defaultView ?? window;
@@ -67,7 +121,7 @@ export function McFloatingTip({ lines, x, y, targetDocument = document, zIndex }
       data-minecraft-tooltip="true"
       style={{ left: Math.max(4, left), top, zIndex: zIndex ?? layer }}
     >
-      <McTipLines lines={lines} />
+      <McTipLines lines={visibleLines} />
     </div>,
     targetDocument.body,
   );
@@ -81,14 +135,48 @@ export function itemTipLines(item: {
   name: string;
   id: string;
   tooltip?: readonly string[];
+  nbt?: string;
+  nbtTooltips?: Readonly<Record<string, readonly string[]>>;
+  shiftTooltip?: readonly string[];
   extra?: readonly string[];
 }): McTipLine[] {
   const lines: McTipLine[] = [{ text: item.name, tone: "name" }];
-  for (const line of item.tooltip ?? []) {
+  for (const line of matchingNbtTooltip(item.nbt, item.nbtTooltips) ?? item.tooltip ?? []) {
     if (line.trim() && line !== item.name) lines.push({ text: line });
   }
   for (const line of item.extra ?? []) lines.push({ text: line });
+  const parts = constructionParts(item.id);
+  const hasMaterials = parts?.some((part) => part.count > 0);
+  if (hasMaterials || item.shiftTooltip?.length) {
+    lines.push({ text: hasMaterials ? "按住 Shift 查看搭建材料" : "按住 Shift 查看详细信息", tone: "hint", shift: "released" });
+  }
+  for (const line of item.shiftTooltip ?? []) lines.push({ text: line, shift: "held" });
+  if (parts && hasMaterials) {
+    lines.push({ text: "§e默认结构所需材料（另需控制器）", shift: "held" });
+    for (const part of parts) {
+      if (part.count > 0) lines.push({ text: `§f${part.count} × §7${part.label}`, shift: "held" });
+    }
+  }
   const colon = item.id.indexOf(":");
   if (colon > 0) lines.push({ text: modDisplayName(item.id.slice(0, colon)), tone: "mod" });
   return lines;
+}
+
+function sortedJson(value: unknown): string {
+  if (Array.isArray(value)) return "[" + value.map(sortedJson).join(",") + "]";
+  if (value !== null && typeof value === "object") {
+    const object = value as Record<string, unknown>;
+    return "{" + Object.keys(object).sort().map((key) => JSON.stringify(key) + ":" + sortedJson(object[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
+function matchingNbtTooltip(nbt?: string, variants?: Readonly<Record<string, readonly string[]>>) {
+  if (!nbt || !variants) return undefined;
+  if (Object.hasOwn(variants, nbt)) return variants[nbt];
+  try {
+    return variants[sortedJson(JSON.parse(nbt))];
+  } catch {
+    return undefined;
+  }
 }

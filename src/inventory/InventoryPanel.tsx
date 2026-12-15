@@ -45,11 +45,14 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
   const [selectedHotbar, setSelectedHotbar] = useState(hotbarSelection);
   const placement = useInventoryPosition(open, targetDocument);
   const { inventory, saveError } = useInventoryBagView();
+  const [hover, setHover] = useState<number | null>(null);
+  const hovered = hover === null ? null : hover >= TOOLBOX_HOVER_START ? inventory.toolbox?.[hover - TOOLBOX_HOVER_START]
+    : hover === 36 ? inventory.trash : inventory.slots[hover];
   const displayResource = useStackDisplay([
     ...(open ? [...inventory.slots, inventory.trash] : !embedded && showHotbar ? inventory.slots.slice(HOTBAR_START) : []),
     ...(open && toolboxOpen ? inventory.toolbox ?? [] : []),
     inventory.held,
-  ]);
+  ], hovered?.resource.id);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const pointerFrame=useRef<number|undefined>(undefined);
   const nextPointer=useRef(pointer);
@@ -71,7 +74,6 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     targetWindow.addEventListener("fzgtnh-base:inventory-pointer", update);
     return () => targetWindow.removeEventListener("fzgtnh-base:inventory-pointer", update);
   }, [targetWindow,schedulePointer]);
-  const [hover, setHover] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [ghost, setGhost] = useState<{ stack: Stack; x: number; y: number } | null>(null);
   const hotbarPending = useRef(false);
@@ -339,8 +341,6 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
     if (guest) guest({ type: "bag", slot: index, right: false, mode: "shift" });
     else setInventory((value) => shiftSlot(value, index));
   };
-  const hovered = hover === null ? null : hover >= TOOLBOX_HOVER_START ? inventory.toolbox?.[hover - TOOLBOX_HOVER_START]
-    : hover === 36 ? inventory.trash : inventory.slots[hover];
   function interactWithToolboxSlot(index: number, right: boolean) {
     const held = getInventory().held;
     if (held && !fitsToolbox(held.resource)) {
