@@ -1,0 +1,28 @@
+.worldgen-result {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.worldgen-result h3 {
+  margin: 0;
+}
+.worldgen-layer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.worldgen-facts,
+.worldgen-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.worldgen-result table {
+  border-collapse: collapse;
+}
+.worldgen-result th,
+.worldgen-result td {
+  padding: 5px 8px;
+  text-align: left;
+  border-bottom: 1px solid #444851;
+}

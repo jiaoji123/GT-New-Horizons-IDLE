@@ -49,6 +49,7 @@ import { isEditableKeyboardTarget } from "../../original/keyboard";
 import { ChromeMenu, chromeAnchorOf, type ChromeAnchor } from "../../items/chrome/ChromeMenu";
 import type { LookupHandlers } from "./LookupRow";
 import { findLootTabs, isLootMap, lootPageSize, LootResults } from "./LootResults";
+import { findWorldgenTabs, isWorldgenMap, WorldgenResults } from "./WorldgenResults";
 import { findToolMaterials, TOOL_MATERIAL_MAP, toolMaterialTab } from "../tinkers/tool-materials";
 import { ToolMaterialResults } from "./ToolMaterialResults";
 import { CAULDRON_ITEM } from "../../factory/containers/cauldron/cauldron";
@@ -158,12 +159,16 @@ function BrowserWindow() {
   const lootTabs = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findLootTabs(cropQuery),
     [exactTier, machineTarget, patternTarget, workbench, cropQuery]);
   const explicitLoot = isLootMap(query.map);
+  const explicitWorldgen = isWorldgenMap(query.map);
+  const worldgenTabs = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findWorldgenTabs(query),
+    [exactTier, machineTarget, patternTarget, workbench, query]);
   const explicitToolMaterials = query.map === TOOL_MATERIAL_MAP;
   const toolMaterials = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findToolMaterials(query),
     [exactTier, machineTarget, patternTarget, query, workbench]);
   const showToolMaterials = !exactTier && (explicitToolMaterials || toolMaterials.length > 0);
-  const recipeMap = explicitCropMap || explicitLoot || explicitToolMaterials ? undefined : query.map;
-  const ordinaryPage = explicitCropMap || explicitLoot || explicitToolMaterials ? 0 : query.page;
+  const specialQuery = explicitCropMap || explicitLoot || explicitToolMaterials || explicitWorldgen;
+  const recipeMap = specialQuery ? undefined : query.map;
+  const ordinaryPage = specialQuery ? 0 : query.page;
   const { getNode, getNodes, getEdges, setNodes, setEdges } = useReactFlow<BoardNode, Wire>();
   const selectionNode = machineTarget ? getNode(machineTarget.nodeId) : undefined;
   const selectionData = selectionNode?.type === "machine" ? { ...selectionNode.data, automatic: undefined } : undefined;
@@ -499,12 +504,14 @@ function BrowserWindow() {
     (noOrdinaryMap && !cropMap ? lootTabs.find((tab) => tab.count > 0) : undefined);
   const toolMaterialView = !exactTier && (explicitToolMaterials ||
     (noOrdinaryMap && !cropMap && !loot && toolMaterials.length > 0));
-  const specialMap = toolMaterialView ? TOOL_MATERIAL_MAP : loot?.id ?? cropMap;
-  const lootSize = toolMaterialView ? 1 : loot ? lootPageSize(loot.id) : PAGE_SIZE;
-  const resultCount = toolMaterialView ? toolMaterials.length : loot ? loot.count : breedingPreview ? breedingResults.length : alternateSeedView ? alternateSeedResults.length :
+  const worldgen = worldgenTabs.find((tab) => tab.id === query.map) ??
+    (noOrdinaryMap && !cropMap && !loot && !toolMaterialView ? worldgenTabs.find((tab) => tab.count > 0) : undefined);
+  const specialMap = toolMaterialView ? TOOL_MATERIAL_MAP : loot?.id ?? worldgen?.id ?? cropMap;
+  const lootSize = toolMaterialView || worldgen ? 1 : loot ? lootPageSize(loot.id) : PAGE_SIZE;
+  const resultCount = toolMaterialView ? toolMaterials.length : loot ? loot.count : worldgen ? worldgen.count : breedingPreview ? breedingResults.length : alternateSeedView ? alternateSeedResults.length :
     poolView ? pools.length : harvestView ? harvests.length : answer.total;
   const pageCount = Math.max(1, Math.ceil(resultCount / (alternateSeedView ? alternatePageSize : lootSize)));
-  const visiblePage = alternateSeedView || loot || toolMaterialView ? Math.min(query.page, pageCount - 1) : query.page;
+  const visiblePage = alternateSeedView || loot || worldgen || toolMaterialView ? Math.min(query.page, pageCount - 1) : query.page;
   const turn = useCallback(
     (step: number) => {
       if (pageCount < 2) return;
@@ -648,14 +655,15 @@ function BrowserWindow() {
     if (pools.length || poolView) cropMaps.push({ ...cropBreedingTab, id: CROP_POOL_MAP, count: pools.length });
     if (harvests.length || harvestView) cropMaps.push({ ...cropBreedingTab, id: CROP_HARVEST_MAP, count: harvests.length });
     const otherTabs = [...cropMaps, ...(showToolMaterials ? [{ ...toolMaterialTab, count: toolMaterials.length }] : []),
-      ...lootTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length)];
+      ...lootTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length),
+      ...worldgenTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length)];
     const all = [...otherTabs, ...sorted];
     if (!preferWorkbench) return all;
     const isWorkbenchTab = (entry: { id: string }) =>
       entry.id === "Shaped Crafting" || entry.id === "Shapeless Crafting";
     return [...all.filter(isWorkbenchTab), ...all.filter((entry) => !isWorkbenchTab(entry))];
   }, [answer.maps, preferWorkbench, alternateSeedResults.length, breedingResults.length, harvests.length, harvestView,
-    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, query.map, query.recipeId, query.clauses.length, showToolMaterials, toolMaterials.length]);
+    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, worldgenTabs, query.map, query.recipeId, query.clauses.length, showToolMaterials, toolMaterials.length]);
   const activeMap = specialMap ?? answer.map;
   const mapIndex = maps.findIndex((m) => m.id === activeMap);
   const tabPageCount = Math.max(1, Math.ceil(maps.length / tabsPerPage));
@@ -906,7 +914,7 @@ function BrowserWindow() {
           </div>
           <div className="nrw-body">
             <div className="nrw-machines" aria-label="适用机器">
-              {(loot || toolMaterialView ? [] : cropMap ? [cropBreedingTab.icon] : answer.catalysts).map((r) => cropMap ? (
+              {(loot || worldgen || toolMaterialView ? [] : cropMap ? [cropBreedingTab.icon] : answer.catalysts).map((r) => cropMap ? (
                 <span key={r.id} className="nrw-catalyst nrw-art" {...machineHover(r)}>
                   <ResourceArt resource={r} />
                 </span>
@@ -948,6 +956,8 @@ function BrowserWindow() {
                 <ToolMaterialResults row={toolMaterials[visiblePage]} handlers={handlers} />
               ) : loot ? (
                 <LootResults handlers={handlers} rows={loot.rows.slice(visiblePage * lootSize, (visiblePage + 1) * lootSize)} />
+              ) : worldgen ? (
+                <WorldgenResults page={worldgen.rows[visiblePage]} handlers={handlers} />
               ) : breedingPreview ? (
                 <CropBreedingResults handlers={handlers}
                   recipes={breedingResults.slice(query.page * PAGE_SIZE, (query.page + 1) * PAGE_SIZE)} />

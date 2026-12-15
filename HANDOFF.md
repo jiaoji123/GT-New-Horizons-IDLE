@@ -1,3 +1,8 @@
+## 配方浏览器的世界生成信息
+
+- 配方浏览器支持矿脉、贫瘠矿石和地下流体三个信息分类，复用物品槽、R/U、筛选和分页。现有探索数据缺少全维度的 NEI 条目，`worldgen-data.json` 暂为空，等待 GTNH 2.9.0 客户端导出。
+- `tools/worldgen-exporter` 在 NEI 列表就绪后从三个 NEI 数据入口写出 `dumps/fzgtnh-worldgen-nei.json`。运行 `python tools/import-worldgen-nei.py <导出 JSON> <resource-index.json.gz>` 可补本地图标并写入浏览器数据。JAR 已编译，尚未在实例内运行。
+
 ## 线缆整包送电
 
 - 拆除电力连线时，已安装的线缆与材料管道一起通过返还流程放回背包。端口变更造成的自动断线也会返还线缆。背包满时保留断线上的线缆供手动拆除，联机客机的设置操作可先腾出空位后重试。
