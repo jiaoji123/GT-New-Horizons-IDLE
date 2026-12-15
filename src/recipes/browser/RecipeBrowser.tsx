@@ -49,7 +49,8 @@ import { isEditableKeyboardTarget } from "../../original/keyboard";
 import { ChromeMenu, chromeAnchorOf, type ChromeAnchor } from "../../items/chrome/ChromeMenu";
 import type { LookupHandlers } from "./LookupRow";
 import { findLootTabs, isLootMap, lootPageSize, LootResults } from "./LootResults";
-import { findWorldgenTabs, isWorldgenMap, WorldgenResults } from "./WorldgenResults";
+import { findWorldgenTabs, WorldgenResults } from "./WorldgenResults";
+import { isLegacyWorldgenMap, worldgenMapId } from "../worldgen-maps";
 import { findToolMaterials, TOOL_MATERIAL_MAP, toolMaterialTab } from "../tinkers/tool-materials";
 import { ToolMaterialResults } from "./ToolMaterialResults";
 import { CAULDRON_ITEM } from "../../factory/containers/cauldron/cauldron";
@@ -159,7 +160,7 @@ function BrowserWindow() {
   const lootTabs = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findLootTabs(cropQuery),
     [exactTier, machineTarget, patternTarget, workbench, cropQuery]);
   const explicitLoot = isLootMap(query.map);
-  const explicitWorldgen = isWorldgenMap(query.map);
+  const explicitWorldgen = worldgenMapId(query.map);
   const worldgenTabs = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findWorldgenTabs(query),
     [exactTier, machineTarget, patternTarget, workbench, query]);
   const explicitToolMaterials = query.map === TOOL_MATERIAL_MAP;
@@ -504,7 +505,7 @@ function BrowserWindow() {
     (noOrdinaryMap && !cropMap ? lootTabs.find((tab) => tab.count > 0) : undefined);
   const toolMaterialView = !exactTier && (explicitToolMaterials ||
     (noOrdinaryMap && !cropMap && !loot && toolMaterials.length > 0));
-  const worldgen = worldgenTabs.find((tab) => tab.id === query.map) ??
+  const worldgen = worldgenTabs.find((tab) => tab.id === explicitWorldgen) ??
     (noOrdinaryMap && !cropMap && !loot && !toolMaterialView ? worldgenTabs.find((tab) => tab.count > 0) : undefined);
   const specialMap = toolMaterialView ? TOOL_MATERIAL_MAP : loot?.id ?? worldgen?.id ?? cropMap;
   const lootSize = toolMaterialView || worldgen ? 1 : loot ? lootPageSize(loot.id) : PAGE_SIZE;
@@ -645,10 +646,11 @@ function BrowserWindow() {
   });
   // The synthetic "Generators" tab is appended by the server; the original browser shows it first, with a bolt.
   const maps = useMemo(() => {
-    if (query.recipeId) return answer.maps;
-    const found = answer.maps.findIndex((entry) => entry.id === "Generators");
-    const sorted = preferWorkbench || found <= 0 ? answer.maps :
-      [answer.maps[found], ...answer.maps.slice(0, found), ...answer.maps.slice(found + 1)];
+    const ordinaryMaps = answer.maps.filter((entry) => !isLegacyWorldgenMap(entry.id));
+    if (query.recipeId && !explicitWorldgen) return ordinaryMaps;
+    const found = ordinaryMaps.findIndex((entry) => entry.id === "Generators");
+    const sorted = preferWorkbench || found <= 0 ? ordinaryMaps :
+      [ordinaryMaps[found], ...ordinaryMaps.slice(0, found), ...ordinaryMaps.slice(found + 1)];
     const cropMaps = [];
     if (showBreedingTab) cropMaps.push({ ...cropBreedingTab, count: breedingResults.length });
     if (showAlternateSeedTab) cropMaps.push({ ...cropBreedingTab, id: ALTERNATE_SEED_MAP, count: alternateSeedResults.length });
@@ -656,14 +658,14 @@ function BrowserWindow() {
     if (harvests.length || harvestView) cropMaps.push({ ...cropBreedingTab, id: CROP_HARVEST_MAP, count: harvests.length });
     const otherTabs = [...cropMaps, ...(showToolMaterials ? [{ ...toolMaterialTab, count: toolMaterials.length }] : []),
       ...lootTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length),
-      ...worldgenTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length)];
+      ...worldgenTabs.filter((tab) => tab.count || tab.id === explicitWorldgen || !query.clauses.length)];
     const all = [...otherTabs, ...sorted];
     if (!preferWorkbench) return all;
     const isWorkbenchTab = (entry: { id: string }) =>
       entry.id === "Shaped Crafting" || entry.id === "Shapeless Crafting";
     return [...all.filter(isWorkbenchTab), ...all.filter((entry) => !isWorkbenchTab(entry))];
   }, [answer.maps, preferWorkbench, alternateSeedResults.length, breedingResults.length, harvests.length, harvestView,
-    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, worldgenTabs, query.map, query.recipeId, query.clauses.length, showToolMaterials, toolMaterials.length]);
+    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, worldgenTabs, explicitWorldgen, query.map, query.recipeId, query.clauses.length, showToolMaterials, toolMaterials.length]);
   const activeMap = specialMap ?? answer.map;
   const mapIndex = maps.findIndex((m) => m.id === activeMap);
   const tabPageCount = Math.max(1, Math.ceil(maps.length / tabsPerPage));

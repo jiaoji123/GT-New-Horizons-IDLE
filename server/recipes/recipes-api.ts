@@ -7,6 +7,7 @@ import { STEAM_FUEL_ID, steamMachine, steamRecipeFits } from "../../src/factory/
 import { machineProfile } from "../../src/factory/machines/machine-recipes";
 import generatorFuels from "../../src/factory/energy/generator-fuels.json";
 import { GENERATORS_MAP } from "./generator-maps";
+import { isLegacyWorldgenMap } from "../../src/recipes/worldgen-maps";
 import { buildPowerRecipes, powerRecipeMatches } from "./power-recipes";
 import { readFile } from "node:fs/promises";
 import { gunzip } from "node:zlib";
@@ -388,6 +389,7 @@ export async function handleRecipeRequest(
   const phraseNames = compactText !== text && /^[a-z]+$/i.test(compactText) ? namesFor(compactText) : [];
   const filtered = [...(candidates || [])]
     .filter((i) => {
+      if (isLegacyWorldgenMap(lookup.recipeMaps[mapIndexes[i]])) return false;
       if (allowedMaps && !allowedMaps.has(mapIndexes[i])) return false;
       if (blockedWorkbenchIds.has(lookup.recipeIds[i])) return false;
       if (max >= 0 && (exactTier ? lookup.tierIndexes[i] !== max : lookup.tierIndexes[i] > max)) return false;

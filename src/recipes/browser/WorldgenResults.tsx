@@ -19,7 +19,6 @@ const VEIN = "矿脉信息";
 const POOR = "贫瘠矿石信息";
 const FLUID = "地下流体信息";
 const layerNames = ["上层矿石", "下层矿石", "中层矿石", "散乱分布"];
-export const isWorldgenMap = (map?: string) => map === VEIN || map === POOR || map === FLUID;
 
 const resource = (face: Face, kind = "item"): IndexedResource =>
   ({ id: face.id, kind, translatedName: face.name, iconPath: face.iconPath, dominantColor: face.dominantColor, recipeCount: 0 });

@@ -1,5 +1,7 @@
 ## 配方浏览器的世界生成信息
 
+- 配方查询跳过旧数据包中以加工配方形式保存的三类世界生成信息，浏览器通过专用信息页显示。旧分类 ID 仍能定位到新页签。
+
 - 配方浏览器的矿脉、贫瘠矿石和地下流体分类使用 GTNH 2.9.0 客户端导出，分别有 122、54、30 条。复用物品槽、R/U、筛选和分页。335 个缺精确贴图的矿石变体使用同矿物贴图，保留各自 ID。本表用于浏览信息。
 - `tools/worldgen-exporter` 在 NEI 列表就绪后从三个 NEI 数据入口写出 `dumps/fzgtnh-worldgen-nei.json`。运行 `python tools/import-worldgen-nei.py <导出 JSON> <resource-index.json.gz>` 可补本地图标并写入浏览器数据。已收到并导入实际实例导出，网页显示待验证。
 
