@@ -486,6 +486,11 @@ export function stepEnergy(
         return 0;
       }
       const wirePower = limit ? Math.min((edge.data?.rate ?? 0) / 20, packetVoltage * limit.amps) : (edge.data?.rate ?? 0) / 20;
+      // Packed factories expose a continuous aggregate power rate rather than a physical voltage tier.
+      const wholePackets = !fromPack && !toPack;
+      if (wholePackets && !(packetVoltage > 0)) return 0;
+      const demandLimit = wholePackets && Number.isFinite(requested)
+        ? Math.ceil(requested / packetVoltage) * packetVoltage : requested;
       const available = extra ? Math.min(
         openingStock.get(from.id) ?? 0,
         Math.max(0, source.stored - source.reserve),
@@ -496,16 +501,17 @@ export function stepEnergy(
         ? Math.max(0, VOLTAGES[target.tier] * target.amps - (extra.received.get(to.id) ?? 0))
         : targetBudget.get(to.id) ?? 0;
       const physical = to.type === "machine" && !to.data.nonRecipe
-        ? (extra?.hatchLimit ?? sharedLimit)(to.id, receivingVoltage, targetKey) : undefined;
-      const amount = Math.min(
+        ? (extra?.hatchLimit ?? sharedLimit)(to.id, receivingVoltage, targetKey, wholePackets) : undefined;
+      const transferLimit = Math.min(
         available,
-        requested,
+        demandLimit,
         physical?.rate ?? accepted,
         wirePower,
         physical?.room ?? (target.capacity - target.stored),
         // Legacy machine energy snapshots still enforce this machine's own cache limit.
         target.capacity - target.stored,
       );
+      const amount = wholePackets ? Math.floor(transferLimit / packetVoltage) * packetVoltage : transferLimit;
       if (!(amount > 0)) {
         flow.problem = !edge.data?.rate
           ? "连线已暂停"
@@ -513,7 +519,9 @@ export function stepEnergy(
             ? "接收端电量已满"
             : !available
               ? "输出能力或电源缓存不足"
-              : "输入电流达到上限";
+              : wholePackets && transferLimit > 0
+                ? `不足一个 ${packetVoltage.toLocaleString()} EU 电包`
+                : "输入电流达到上限";
         return 0;
       }
       const additions = physical?.record(amount);

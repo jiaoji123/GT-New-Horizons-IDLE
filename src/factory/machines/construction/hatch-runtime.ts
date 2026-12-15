@@ -672,7 +672,7 @@ export function sharedDebugChargeRoom(id: string, topology: HatchTopology, nodes
 
 export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) {
   const used = new Map<string, number>();
-  return (id: string, voltage: number, port?: string) => {
+  return (id: string, voltage: number, port?: string, wholePackets = false) => {
     const row = topology.rows.get(id);
     const scoped = energyPortMembers(port);
     const hatches = orderedEnergyHatches(topology, id);
@@ -686,7 +686,8 @@ export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) 
           voltage !== VOLTAGES[energyHatchTier(hatch.item) ?? 0]))) continue;
       const room = Math.max(0, hatchEnergyCapacity(hatch) - (amounts.get(hatch.key)?.total ?? 0));
       if (!room) continue;
-      const budget = Math.min(room, Math.max(0, (usableHatch(hatch.item)?.maxAmps ?? 2) * (hatch.copies ?? 1) - (used.get(hatch.key) ?? 0)) * voltage);
+      const available = Math.min(room, Math.max(0, (usableHatch(hatch.item)?.maxAmps ?? 2) * (hatch.copies ?? 1) - (used.get(hatch.key) ?? 0)) * voltage);
+      const budget = wholePackets ? Math.floor(available / voltage) * voltage : available;
       accounts.push({ key: hatch.key, port: hatch.energyPort, budget });
     }
     const budget = accounts.reduce((sum, entry) => sum + entry.budget, 0);
