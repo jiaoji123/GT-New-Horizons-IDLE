@@ -673,7 +673,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const cameraViewport = useRef(viewport);
   const [warmCanvas] = useState(() => !!factoryId && !!canvasCache?.has(factoryId));
   const [cachedRoutes] = useState(() => factoryId ? canvasCache?.routes(factoryId) : undefined);
-  const loading = useFactoryCanvasLoad(!!factoryId && !guest && !warmCanvas, presentedNodes, allRouteEdges.length, boardRef, viewport);
+  const loading = useFactoryCanvasLoad(!!factoryId && !guest && !warmCanvas, presentedNodes, boardRef, viewport);
   const [arrangeStage, setArrangeStage] = useState<"collecting" | "layout" | "drawing">();
   const [arrangePhase, setArrangePhase] = useState<ArrangePhase>("columns");
   const arrangeJob = useRef<Worker | null>(null);
@@ -725,14 +725,15 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     arrangeJob.current?.terminate();
     cancelAnimationFrame(arrangeFrame.current);
   }, []);
-  const routedEdges = useMemo(() => loading.running ? allRouteEdges.slice(0, loading.wireLimit) : allRouteEdges,
-    [allRouteEdges, loading.running, loading.wireLimit]);
+  // Submit one complete route request once all cards are available. The router
+  // can estimate unmeasured bounds, then settle with actual measurements.
+  const routedEdges = useMemo(() => loading.running ? [] : allRouteEdges, [allRouteEdges, loading.running]);
   // Keep hidden physical connections in the flow store for crafting, machine settings
   // and duplicate checks. Only their presentation and route requests are omitted.
   const hiddenEdgeCache = useRef(new WeakMap<Wire, Wire>());
   const previousRenderedEdges = useRef<Wire[]>([]);
   const renderedEdges = useMemo(() => {
-    const shown = loading.wireLimit < previewEdges.length ? previewEdges.slice(0, loading.wireLimit) : previewEdges;
+    if (loading.running) return previousRenderedEdges.current;
     const visibleIds = new Set(previewEdges.map(({ id }) => id));
     const concealed = boardEdges.filter((edge) => !visibleIds.has(edge.id))
       .map((edge) => {
@@ -743,12 +744,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         hiddenEdgeCache.current.set(edge, next);
         return next;
       });
-    const next = [...shown.map((edge) => edge.hidden ? { ...edge, hidden: false } : edge), ...concealed];
+    const next = [...previewEdges.map((edge) => edge.hidden ? { ...edge, hidden: false } : edge), ...concealed];
     const previous = previousRenderedEdges.current;
     if (previous.length === next.length && next.every((edge, index) => edge === previous[index])) return previous;
     previousRenderedEdges.current = next;
     return next;
-  }, [previewEdges, boardEdges, loading.wireLimit]);
+  }, [previewEdges, boardEdges, loading.running]);
   const routed = useRoutes(routedEdges, dragging, cachedRoutes);
   useEffect(() => {
     if (!factoryId || guest || loading.running || !canvasCache) return;
@@ -2523,7 +2524,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               onSelectionContextMenu={(event) => showMenu(event, "pane")}
               proOptions={FLOW_PRO_OPTIONS}
             >
-              {hasAENetwork && (!loading.running || loading.wireLimit > previewEdges.length) && <AEOverlay nodes={nodes} board={activeBoard} folded={hiddenByGroup} />}
+              {hasAENetwork && !loading.running && <AEOverlay nodes={nodes} board={activeBoard} folded={hiddenByGroup} />}
               <AECableController />
               <NodeDetailController boardRef={boardRef} />
               <SelectionHandoffController signal={selectionEpoch} />
@@ -2829,7 +2830,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             </>
           ) : (
             <>
-              <span>{loading.stage} {loading.stageCompleted} / {loading.stageTotal}</span>
+              <span>卡片 {loading.completed} / {loading.total}</span>
               <progress className="save-factory-track" aria-label="工厂载入进度"
                 value={loading.completed} max={Math.max(1, loading.total)} />
             </>
