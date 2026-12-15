@@ -8,7 +8,6 @@ import { openCardActions } from "../../board/BoardContextMenu";
 import { CardTitle } from "../../board/CardTitle";
 import { loadResource } from "../../machines/useMachinePicture";
 import { getInventory, heldInventoryItem, setInventory, useHeldResource } from "../../../inventory/store";
-import { getFallbackFluidColor } from "../../../original/clean/fluid-colors";
 import { ResourceArt } from "../../../items/ResourceArt";
 import { ModPick } from "../../../items/chrome/ModPick";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
@@ -249,9 +248,11 @@ export const OilCard = memo(function OilCard({ id, data, selected }: NodeProps<O
         style={
           resource.iconPath
             ? { backgroundImage: `url(${JSON.stringify(resource.iconPath)})` }
-            : { background: resource.dominantColor ?? getFallbackFluidColor(fluid) }
+            : undefined
         }
-      />
+      >
+        {!resource.iconPath && <span className="cc-glance-fluid-swatch"><ResourceArt resource={resource} /></span>}
+      </div>
     </div>
   );
 });

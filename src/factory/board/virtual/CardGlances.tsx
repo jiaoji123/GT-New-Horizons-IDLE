@@ -38,6 +38,7 @@ import { INDUSTRIAL_FARM_ART } from "../../agriculture/breeding/industrial-farm"
 import { CONTROLLER_ART, aeStorage } from "../../../ae/storage/model";
 import { ASSEMBLER_ART, assemblyLanes } from "../../../ae/crafting/assembler";
 import { WATER_TANK_ART } from "../../resource-cards/water/water-core";
+import { oilFluidId } from "../../resource-cards/oil/oil-core";
 import { powerCapacity, type PowerBufferNode } from "../../power/PowerBufferCard";
 import { PixelBolt } from "../../../items/chrome/pixel-icons";
 
@@ -108,12 +109,16 @@ export const TankGlance = memo(function TankGlance({data,selected}:NodeProps<Tan
   return <DrawerFace resource={resource} count={data.count} unlimited={data.debugUnlimited} selected={selected} fluid capacity={tankCapacity(data.upgrade?.resource,data.debugUnlimited)}/>;
 });
 
-function SimpleFace({title,selected,art,itemId,count,color}:{title:string;selected:boolean;art?:string;itemId?:string;count?:string;color?:string}){
-  const picture=useMachinePicture(art?null:itemId??null);
+function SimpleFace({title,selected,art,itemId,count,fluidId}:{title:string;selected:boolean;art?:string;itemId?:string;count?:string;fluidId?:string}){
+  const picture=useMachinePicture(art?null:fluidId??itemId??null,fluidId?"fluid":"item");
   const image=art??picture?.iconPath;
   return <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected||undefined}>
     <div className="cc-glance" data-node-detail="glance" data-name={title} data-count={count} aria-hidden
-      style={{...(image?{backgroundImage:`url(${JSON.stringify(image)})`}:{}),...(color?{backgroundColor:color}:{})}}/>
+      style={image?{backgroundImage:`url(${JSON.stringify(image)})`}:undefined}>
+      {fluidId && !image && <span className="cc-glance-fluid-swatch">
+        <ResourceArt resource={picture ?? {id:fluidId,kind:"fluid",recipeCount:0}}/>
+      </span>}
+    </div>
   </div>;
 }
 // One cheap face for the remaining ordinary card families. Data is read only
@@ -128,7 +133,8 @@ export const SimpleCardGlance=memo(function SimpleCardGlance(props:NodeProps<Boa
     case "plant": return <SimpleFace title={node.data.title} selected={selected} count={node.data.breeding||node.data.cropManager||node.data.industrialFarm?"×1":"∞"}
       art={node.data.breeding?"/power-art/crop-breeding-field.png":node.data.industrialFarm?INDUSTRIAL_FARM_ART:cropManagerDevice(node.data.cropManager?.itemId)?.art}
       itemId={node.data.cropManager?.itemId??plantDefinition(node.data.plant.plantId).seedId}/>;
-    case "oil": return <SimpleFace title={node.data.title} selected={selected} color="#3f3225" count={Math.floor(node.data.oil.remaining).toLocaleString()}/>;
+    case "oil": return <SimpleFace title={node.data.title} selected={selected} fluidId={oilFluidId(node.data.oil)}
+      count={Math.floor(node.data.oil.remaining).toLocaleString()}/>;
     case "water":return <SimpleFace title={node.data.title} selected={selected} art={WATER_TANK_ART} count={formatStoredLitres(node.data.water.buffer)}/>;
     case "pack":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count={"×"+node.data.pack.machines}/>;
     case "factoryLink":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count="×1"/>;

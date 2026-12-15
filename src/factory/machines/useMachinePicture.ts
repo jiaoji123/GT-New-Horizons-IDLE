@@ -24,12 +24,12 @@ export function loadResource(kind: "item" | "fluid", id: string): Promise<Indexe
   return request;
 }
 export const loadItemResource = (id: string) => loadResource("item", id);
-export function useMachinePicture(id: string | null = "minecraft:furnace") {
+export function useMachinePicture(id: string | null = "minecraft:furnace", kind: "item" | "fluid" = "item") {
   const [picture, setPicture] = useState<{ id: string; resource: IndexedResource }>();
   useEffect(() => {
     if (!id) return;
     let active = true;
-    const pending = loadItemResource(id);
+    const pending = loadResource(kind, id);
     void pending.then(
       (resource) => {
         if (active) setPicture({ id, resource });
@@ -39,6 +39,6 @@ export function useMachinePicture(id: string | null = "minecraft:furnace") {
     return () => {
       active = false;
     };
-  }, [id]);
-  return picture?.id === id ? picture.resource : undefined;
+  }, [id, kind]);
+  return picture?.id === id && picture.resource.kind === kind ? picture.resource : undefined;
 }
