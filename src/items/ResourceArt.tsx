@@ -20,12 +20,14 @@ export function ResourceArt({
   iconPixelSize = 40,
   showBeforeFit = false,
   fillSprite = false,
+  fitVisibleSprite = false,
   onIconError,
 }: {
   resource: IndexedResource;
   iconPixelSize?: number;
   showBeforeFit?: boolean;
   fillSprite?: boolean;
+  fitVisibleSprite?: boolean;
   onIconError?: (path: string) => void;
 }) {
   const resource = useIndexedFluidArt(source);
@@ -61,10 +63,11 @@ export function ResourceArt({
       : face.iconPath ?? (face.kind === "item" ? supplementalItemIcon(face.id) : undefined);
   const face =
     faces.find((face) => supported(iconPath(face)) && !failed.includes(iconPath(face)!)) ?? resource;
-  const path = iconPath(face);
-  const valid = supported(path) && !failed.includes(path!);
-  if (toolArt?.key === artKey)
-    return <img src={toolArt.url} alt="" draggable={false}
+  const toolPath = toolArt?.key === artKey ? toolArt.url : undefined;
+  const path = toolPath ?? iconPath(face);
+  const valid = (toolPath || supported(path)) && !failed.includes(path!);
+  if (toolPath && !fitVisibleSprite)
+    return <img src={toolPath} alt="" draggable={false}
       style={{ width: iconPixelSize, height: iconPixelSize, maxWidth: "100%", maxHeight: "100%", imageRendering: "pixelated" }} />;
   if (resource.kind === "fluid" && !valid)
     return (
@@ -90,20 +93,28 @@ export function ResourceArt({
         ?
       </span>
     );
+  const fitState = fit && fit.path === path
+    ? { value: fit.value, measured: true }
+    : { value: peekSpriteFit(path), measured: false };
   const size = pictureSize(
-    fit?.path === path
-      ? { value: fit.value, measured: true }
-      : { value: peekSpriteFit(path), measured: false },
+    fitState,
     iconPixelSize,
     showBeforeFit,
     fillSprite,
   );
+  const visibleSize: CSSProperties | undefined = fitVisibleSprite && !cellPath && fitState.value !== undefined
+    ? {
+      ...spriteFitStyle(fitState.value, iconPixelSize * 0.8 * fitState.value),
+      position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)",
+      maxWidth: "none", maxHeight: "none", pointerEvents: "none",
+    }
+    : undefined;
   const image = (
     <img
       src={path}
       alt=""
       draggable={false}
-      style={cellPath ? cellLayerStyle : size}
+      style={cellPath ? cellLayerStyle : visibleSize ?? size}
       onLoad={(e) => setFit({ path: path!, value: getSpriteFitScale(e.currentTarget) })}
       onError={() => {
         if (path) {

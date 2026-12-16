@@ -371,7 +371,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
               title={item ? resourceLabel(item) : undefined}
               onClick={() => activate(false)}
               onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); activate(true); }}>
-              {item && <><ResourceArt resource={item} /><span className="inventory-count">{shownStack?.count}</span></>}
+              {item && <><ResourceArt resource={item} fitVisibleSprite /><span className="inventory-count">{shownStack?.count}</span></>}
             </button>;
           })}
         </div>
@@ -437,7 +437,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
                   }}
                   onClick={event => { if (event.detail === 0) interactWithToolboxSlot(index, false); }}>
                   {stack && <>
-                    <ResourceArt resource={displayResource(stack.resource)} />
+                    <ResourceArt resource={displayResource(stack.resource)} fitVisibleSprite />
                     <span className="inventory-count">{stack.count}</span>
                   </>}
                 </button>
@@ -551,7 +551,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
               >
                 {stack && (
                   <>
-                    <ResourceArt resource={displayResource(stack.resource)} />
+                    <ResourceArt resource={displayResource(stack.resource)} fitVisibleSprite />
                     <span className="inventory-count">{stack.count}</span>
                   </>
                 )}
@@ -601,7 +601,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
             >
               {inventory.trash ? (
                 <>
-                  <ResourceArt resource={displayResource(inventory.trash.resource)} />
+                  <ResourceArt resource={displayResource(inventory.trash.resource)} fitVisibleSprite />
                   <span className="inventory-count">{inventory.trash.count}</span>
                 </>
               ) : (
