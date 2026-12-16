@@ -12,7 +12,6 @@ const drains = new Map(recipes.fills.map(([empty, fluid, full]) => [`${full}/${f
 const fluidByFilledContainer = new Map(recipes.fills.map(([, fluid, full]) => [full, fluid]));
 // Both steam IDs produce the same IC2 cell. Empty the shared cell into standard steam.
 fluidByFilledContainer.set("ic2:itemcellempty@14", "steam");
-const CELL = "ic2:itemcellempty";
 const PREFIX = "fzgtnh:contained-fluid:";
 
 export function containedFluid(resource: IndexedResource) {
@@ -58,14 +57,14 @@ export function transferFluidContainer(
   let moved: number;
 
   if (side === "outputs") {
-    const full = fills.get(`${item.id}/${fluid.id}`);
     if (capacity) {
-      if ((item.nbt && !content) || (content && content.id !== fluid.id) || !fills.has(`${CELL}/${fluid.id}`)) return;
+      if ((item.nbt && !content) || (content && content.id !== fluid.id)) return;
       moved = Math.min(Math.floor(stored), capacity - (content?.amount ?? 0));
       if (moved <= 0) return;
       const data = { id: fluid.id, name: fluid.translatedName ?? chineseResourceName(fluid) ?? resourceLabel(fluid), amount: (content?.amount ?? 0) + moved };
       converted = { ...item, nbt: PREFIX + JSON.stringify(data) };
     } else {
+      const full = fills.get(`${item.id}/${fluid.id}`);
       if (!full || item.nbt || stored < 1000) return;
       moved = 1000;
       converted = containerItem(full);
