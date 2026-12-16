@@ -39,7 +39,9 @@ import {
   deleteWorldRecord,
   getWorld,
   listWorlds,
-  putWorld,
+  putWorld as putBrowserWorld,
+  readBackupDirectory,
+  storeBackupDirectory,
   readBackup,
   type Checkpoint,
   type WorldRecord,
@@ -53,6 +55,7 @@ let state = {
   name: "",
   savedAt: 0,
   error: "",
+  directoryBackupStatus: "",
   revision: 0,
   // Single-player board data lives in factories; only LAN needs its initial board.
   initial: null as Pick<Partial<WorldSnapshot>, "board" | "lanInventories"> | null,
@@ -499,7 +502,9 @@ export const exportWorld = (id: string) =>
     await downloadSave(record);
   });
 
-async function downloadSave(record: Pick<WorldRecord, "name" | "savedAt" | "data"> & { checksum?: string }) {
+type ExportRecord = Pick<WorldRecord, "name" | "savedAt" | "data"> & { checksum?: string };
+
+async function saveBlob(record: ExportRecord) {
   const { name, savedAt } = record;
   const data = record.data;
   const file = {
@@ -511,7 +516,69 @@ async function downloadSave(record: Pick<WorldRecord, "name" | "savedAt" | "data
     data,
     checksum: record.checksum ?? await worldChecksum(data),
   };
-  const url = URL.createObjectURL(saveFileBlob(file));
+  return saveFileBlob(file);
+}
+
+let backupDirectory: ReturnType<typeof readBackupDirectory> | undefined;
+
+async function writeDirectoryBackup(directory: FileSystemDirectoryHandle, record: WorldRecord) {
+  const blob = await saveBlob(record);
+  const file = await directory.getFileHandle(`FZGTNH-${record.id}.fzgtnh.json`, { create: true });
+  const writer = await file.createWritable();
+  try {
+    await writer.write(blob);
+    await writer.close();
+  } catch (error) {
+    await writer.abort().catch(() => {});
+    throw error;
+  }
+}
+
+async function putWorld(record: WorldRecord, activate = false) {
+  const saved = await putBrowserWorld(record, activate);
+  try {
+    const directory = await (backupDirectory ??= readBackupDirectory());
+    if (directory) {
+      await writeDirectoryBackup(directory, saved);
+      const status = `自动备份目录 · ${directory.name}`;
+      if (state.directoryBackupStatus !== status) publish({ directoryBackupStatus: status });
+    }
+  } catch (error) {
+    const status = `目录备份失败 · ${message(error)}`;
+    if (state.directoryBackupStatus !== status) publish({ directoryBackupStatus: status });
+  }
+  return saved;
+}
+
+export async function chooseBackupDirectory() {
+  const picker = (window as Window & {
+    showDirectoryPicker?: (options: { id: string; mode: "readwrite" }) => Promise<FileSystemDirectoryHandle>;
+  }).showDirectoryPicker;
+  if (!picker) throw new Error("当前浏览器无法选择备份目录，请用 Edge 或 Chrome 打开本地游戏");
+  let directory: FileSystemDirectoryHandle;
+  try {
+    directory = await picker.call(window, { id: "fzgtnh-save-backup", mode: "readwrite" });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    throw error;
+  }
+  await busy(async () => {
+    await saveUnlocked(true);
+    for (const { id } of await listWorlds()) {
+      const record = await getWorld(id);
+      if (!record || record.checksum !== await worldChecksum(record.data))
+        throw new Error("读取存档失败，请先检查浏览器存档");
+      await writeDirectoryBackup(directory, record);
+    }
+    await storeBackupDirectory(directory);
+    backupDirectory = Promise.resolve(directory);
+    publish({ directoryBackupStatus: `自动备份目录 · ${directory.name}` });
+  });
+}
+
+async function downloadSave(record: ExportRecord) {
+  const { name } = record;
+  const url = URL.createObjectURL(await saveBlob(record));
   const link = document.createElement("a");
   link.href = url;
   link.download = `${name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")}.fzgtnh.json`;

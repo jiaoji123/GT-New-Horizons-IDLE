@@ -57,6 +57,19 @@ async function read<T>(store: string, key?: string): Promise<T> {
 }
 export const listWorlds = () => read<WorldInfo[]>("catalog");
 export const getWorld = (id: string) => read<WorldRecord | undefined>("worlds", id);
+const DIRECTORY_BACKUP_ID = "directory-backup";
+export async function readBackupDirectory() {
+  return (await read<{ directory: FileSystemDirectoryHandle } | undefined>("meta", DIRECTORY_BACKUP_ID))?.directory;
+}
+export async function storeBackupDirectory(directory: FileSystemDirectoryHandle) {
+  const db = await database();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction("meta", "readwrite");
+    tx.objectStore("meta").put({ id: DIRECTORY_BACKUP_ID, directory });
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () => reject(new Error("无法保存备份目录设置"));
+  });
+}
 type CatalogEntry = WorldInfo & { backups?: BackupInfo[] };
 const backupInfo = ({ savedAt, checksum }: BackupRef): BackupInfo => ({ savedAt, checksum });
 const backupKey = (worldId: string, ref: BackupInfo) => JSON.stringify([worldId, ref.savedAt, ref.checksum]);

@@ -25,7 +25,7 @@ import { RecipeBrowser } from "../recipes/browser/RecipeBrowser";
 import { InventoryPanel } from "../inventory/InventoryPanel";
 import { sameItem, type Stack } from "../inventory/model";
 import { getInventory, setInventory, useInventory } from "../inventory/store";
-import { changeFactory, createFactory, editFactory, exportFactory, exportWorld, importFactory, importCommunityFactory, message, setFactoryIcon, isWorldPaused, openFactory, useSaves } from "../saves/store";
+import { changeFactory, chooseBackupDirectory, createFactory, editFactory, exportFactory, exportWorld, importFactory, importCommunityFactory, message, setFactoryIcon, isWorldPaused, openFactory, useSaves } from "../saves/store";
 import { ExplorationButton } from "../exploration/ExplorationButton";
 import { FactoryRename } from "./FactoryRename";
 import { GameMenu } from "../app/shell/GameMenu";
@@ -86,7 +86,7 @@ function PlanFace({ nodes, icon }: { nodes: BoardNode[]; icon?: FactoryIcon }) {
 }
 
 export function FactoryPlans() {
-  const { id, factories, openedFactories, busy } = useSaves();
+  const { id, factories, openedFactories, busy, directoryBackupStatus } = useSaves();
   const communityInput = useRef<HTMLInputElement>(null);
   const [community, setCommunity] = useState<CommunityPreview>();
   const [readingCommunity, setReadingCommunity] = useState(false);
@@ -270,6 +270,10 @@ export function FactoryPlans() {
             setFileError("");
             void exportWorld(id).catch((error) => setFileError(message(error)));
           } },
+          { label: "设置自动备份目录", onSelect: () => {
+            setFileError("");
+            void chooseBackupDirectory().catch((error) => setFileError(message(error)));
+          } },
           { label: "导出工厂", disabled: !factories.length, onSelect: () => {
             setFileError("");
             setExportQuery("");
@@ -309,6 +313,7 @@ export function FactoryPlans() {
           <button type="button" disabled={busy} onClick={confirmCommunity}>确认导入</button>
         </section>}
         {fileError && !choosingExport && <p role="alert">{fileError}</p>}
+        {directoryBackupStatus && <p role="status">{directoryBackupStatus}</p>}
       </>}
       {clipboardDraft !== undefined && <dialog ref={clipboardDialog} className="factory-name-dialog factory-clipboard-dialog"
         aria-labelledby="factory-clipboard-title" onCancel={(event) => {
