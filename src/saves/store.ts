@@ -534,17 +534,82 @@ export function readDirectoryBackupSettings() {
 
 export const getBackupDirectory = () => (backupDirectory ??= readBackupDirectory());
 
+type BackupDirectory = FileSystemDirectoryHandle & {
+  entries(): AsyncIterable<[string, FileSystemHandle]>;
+};
+const backupOwnerFile = ".fzgtnh-save-id";
+const backupMigrationFile = ".fzgtnh-migrated";
+
+async function readBackupEntry<T>(entry: Promise<T>) {
+  try {
+    return await entry;
+  } catch (error) {
+    if (error instanceof DOMException && ["NotFoundError", "TypeMismatchError"].includes(error.name)) return undefined;
+    throw error;
+  }
+}
+
+async function backupOwner(directory: FileSystemDirectoryHandle) {
+  const file = await readBackupEntry(directory.getFileHandle(backupOwnerFile));
+  return file && (await file.getFile()).text();
+}
+
+async function namedBackupDirectory(parent: BackupDirectory, record: WorldRecord, title: string) {
+  // Windows reserves these names even when a file extension is present.
+  const clean = title.replace(/[ .]+$/, "") || "存档";
+  const base = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(clean) ? `_${clean}` : clean;
+  for (let suffix = 1; ; suffix++) {
+    const name = suffix === 1 ? base : `${base} (${suffix})`;
+    const entry = await readBackupEntry(parent.getDirectoryHandle(name));
+    if (entry) {
+      if (await backupOwner(entry) === record.id) return entry as BackupDirectory;
+      continue;
+    }
+    if (await readBackupEntry(parent.getFileHandle(name))) continue;
+    const directory = await parent.getDirectoryHandle(name, { create: true }) as BackupDirectory;
+    const owner = await directory.getFileHandle(backupOwnerFile, { create: true });
+    const writer = await owner.createWritable();
+    await new Blob([record.id]).stream().pipeTo(writer);
+    return directory;
+  }
+}
+
+async function copyOlderBackupFolders(root: BackupDirectory, worldDirectory: BackupDirectory, id: string) {
+  if (await readBackupEntry(worldDirectory.getFileHandle(backupMigrationFile))) return;
+  const previous: BackupDirectory[] = [];
+  for await (const [name, handle] of root.entries()) {
+    if (handle.kind !== "directory" || name === worldDirectory.name) continue;
+    const folder = handle as BackupDirectory;
+    if (name === `FZGTNH-${id}` || await backupOwner(folder) === id) previous.push(folder);
+  }
+  await worldDirectory.getFileHandle(backupMigrationFile, { create: true });
+}
+
 async function writeDirectoryBackup(directory: FileSystemDirectoryHandle, record: WorldRecord, immediate = false) {
   const now = Date.now();
   if (!immediate && now < (nextDirectoryBackup.get(record.id) ?? 0)) return;
   const { minutes, copies } = readDirectoryBackupSettings();
   const interval = minutes * 60_000;
-  const worldDirectory = await directory.getDirectoryHandle(`FZGTNH-${record.id}`, { create: true });
-  const entries = worldDirectory as FileSystemDirectoryHandle & {
-    entries(): AsyncIterable<[string, FileSystemHandle]>;
-  };
+  const title = record.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").slice(0, 80);
+  const root = directory as BackupDirectory;
+  const worldDirectory = await namedBackupDirectory(root, record, title);
+  await copyOlderBackupFolders(root, worldDirectory, record.id);
   const backups: { name: string; time: number }[] = [];
-  for await (const [name, handle] of entries.entries()) {
+  for (const folder of previous) {
+    for await (const [name, handle] of folder.entries()) {
+      if (handle.kind !== "file" || !name.endsWith(".fzgtnh.json.gz")) continue;
+      if (await readBackupEntry(worldDirectory.getFileHandle(name))) continue;
+      const backup = await (handle as FileSystemFileHandle).getFile();
+      const target = await worldDirectory.getFileHandle(name, { create: true });
+      try {
+        await backup.stream().pipeTo(await target.createWritable());
+      } catch (error) {
+        await worldDirectory.removeEntry(name).catch(() => {});
+        throw error;
+      }
+    }
+  }
+  for await (const [name, handle] of worldDirectory.entries()) {
     if (handle.kind !== "file") continue;
     const stamp = / (\d{4}-\d{2}-\d{2}) (\d{2})-(\d{2})-(\d{2})(?: \((\d+)\))?\.fzgtnh\.json\.gz$/.exec(name);
     if (!stamp) continue;
@@ -561,7 +626,6 @@ async function writeDirectoryBackup(directory: FileSystemDirectoryHandle, record
   const pad = (value: number) => String(value).padStart(2, "0");
   const day = `${savedAt.getFullYear()}-${pad(savedAt.getMonth() + 1)}-${pad(savedAt.getDate())}`;
   const clock = `${pad(savedAt.getHours())}-${pad(savedAt.getMinutes())}-${pad(savedAt.getSeconds())}`;
-  const title = record.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").slice(0, 80);
   const base = `${title} ${day} ${clock}`;
   const usedNames = new Set(backups.map(({ name }) => name.toLowerCase()));
   let name = `${base}.fzgtnh.json.gz`;
