@@ -21,8 +21,7 @@ import { isDebugMode } from "../factory/board/debug-mode";
 import { debugCropSeed } from "../factory/agriculture/breeding/core";
 import { OreFinderDialog } from "../exploration/OreFinderDialog";
 import { chestForItem } from "../factory/containers/chests/chests";
-import { tankUpgrade } from "../factory/containers/fluids/tank-upgrades";
-import { rcTankMaterial } from "../factory/machines/rc-tank/model";
+import { largeFluidCellCapacity } from "./fluid-containers";
 import "./inventory.css";
 type Gesture = { indices: number[]; right: boolean; distribute: boolean };
 type InventoryPanelProps = {
@@ -34,15 +33,8 @@ type InventoryPanelProps = {
 
 const TOOLBOX_HOVER_START = 37;
 const emptyToolbox: (Stack | null)[] = Array(TOOLBOX_SIZE).fill(null);
-const tankItems = new Set([
-  "automagy:blockthirstytank", "buildcraft|factory:tankblock", "enderstorage:enderchest@4096", "openblocks:tank",
-  "tconstruct:lavatank", "tconstruct:lavatanknether", "gregtech:gt.blockmachines@32014",
-  ...[817, 818, 819, 820].map((meta) => `gregtech:gt.blockmachines@${meta}`),
-]);
-
 function BackpackItemArt({ resource }: { resource: IndexedResource }) {
-  const id = resource.id.toLowerCase().replace(/@0$/, "");
-  const compact = resource.kind === "item" && (chestForItem(id) || tankUpgrade(resource) || rcTankMaterial(id) || tankItems.has(id));
+  const compact = resource.kind === "item" && (chestForItem(resource.id) || largeFluidCellCapacity(resource));
   return <ResourceArt resource={resource} iconPixelSize={compact ? 28 : undefined} />;
 }
 
