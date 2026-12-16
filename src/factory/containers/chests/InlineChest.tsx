@@ -10,6 +10,7 @@ import { isEditableKeyboardTarget } from "../../../original/keyboard";
 import { isWiringConnection } from "../../../original/connection-drag";
 import { openRecipeBrowser, useRecipeBrowser } from "../../../recipes/browser/browser-state";
 import { ResourceArt } from "../../../items/ResourceArt";
+import { BackpackItemArt } from "../../../inventory/BackpackItemArt";
 import { McFloatingTip } from "../../../items/nei/McTip";
 import { resourceLabel, type IndexedResource } from "../../../items/types";
 import { gestureChestSlots, transferChestSlot } from "./chest-transfer";
@@ -142,7 +143,7 @@ export function InlineChest({ id, slots, onSlots, onTake, accepts, onInteract, m
             } else apply([index], false, event.shiftKey);
           }
         }}>
-        {item && <><ResourceArt resource={displayResource(item.resource)} iconPixelSize={34} />
+        {item && <><BackpackItemArt resource={displayResource(item.resource)} iconPixelSize={34} />
           <span className="inventory-count" style={compactCounts && countLabel
             ? { fontSize: `min(14px, calc(14px / var(--board-zoom, 1)), ${46 / countLabel.length}px)` }
             : undefined}>{countLabel}</span></>}

@@ -8,6 +8,7 @@ import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import { inventoryTipLines } from "../../inventory/stack-tip";
 import { ResourceArt } from "../../items/ResourceArt";
+import { BackpackItemArt } from "../../inventory/BackpackItemArt";
 import { itemTipLines, McFloatingTip } from "../../items/nei/McTip";
 import { resourceLabel } from "../../items/types";
 import { wasRecentWireDrop } from "../../original/connection-drag";
@@ -309,7 +310,7 @@ function SmelteryWindow({ id, title, furnace, close }: {
       }}
       onPointerMove={(event) => stack && !quickMove.current && setHover({ stack, x: event.clientX, y: event.clientY })}
       onPointerLeave={() => setHover(null)}>
-        {stack && <ResourceArt resource={display(stack.resource)} iconPixelSize={32} showBeforeFit />}
+        {stack && <BackpackItemArt resource={display(stack.resource)} iconPixelSize={32} showBeforeFit />}
         {stack && stack.count > 1 && <small className="inventory-count">{stack.count}</small>}
         {progress !== undefined && <span className="smeltery-heat" style={{ width: progress + "%" }} />}
       </button>;

@@ -22,6 +22,7 @@ import type { BoardNode } from "../../factory/board/node-types";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
 import { clickSlot, type Stack } from "../../inventory/model";
 import { ResourceArt } from "../../items/ResourceArt";
+import { BackpackItemArt } from "../../inventory/BackpackItemArt";
 import { resourceLabel, type IndexedResource } from "../../items/types";
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import { isFurnace } from "../../factory/machines/furnace/furnace-fuels";
@@ -68,10 +69,12 @@ export function TerminalSlot({
   hover,
   disabled,
   order,
+  backpack,
 }: {
   item: Stack | null;
   disabled?: boolean;
   order?: () => void;
+  backpack?: boolean;
   label: string;
   press: (right: boolean, shift: boolean) => void;
   hover: (item: Stack | null) => void;
@@ -130,7 +133,8 @@ export function TerminalSlot({
       )}
       {item && resource && (
         <>
-          <ResourceArt resource={resource} iconPixelSize={36} />
+          {backpack ? <BackpackItemArt resource={resource} iconPixelSize={36} />
+            : <ResourceArt resource={resource} iconPixelSize={36} />}
           {item.count > 0 && <span className="inventory-count">{formatCompact(item.count)}</span>}
         </>
       )}
@@ -846,6 +850,7 @@ export function AETerminal({ node, onClose }: { node: AENode; onClose: () => voi
                 key={i}
                 item={item}
                 label={`背包第${i + 1}格`}
+                backpack
                 hover={setHovered}
                 press={(right, shift) => bagClick(i, right, shift)}
               />

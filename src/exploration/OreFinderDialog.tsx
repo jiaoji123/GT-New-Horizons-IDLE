@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { ORE_FINDER_WAND } from "../items/ore-finder";
 import { ResourceArt } from "../items/ResourceArt";
+import { BackpackItemArt } from "../inventory/BackpackItemArt";
 import { resourceLabel } from "../items/types";
 import type { Inventory } from "../inventory/model";
 import { getInventory, setInventory } from "../inventory/store";
@@ -75,7 +76,7 @@ export function OreFinderDialog({ inventory, guest }: {
         title={stack ? resourceLabel(display(stack.resource)) : undefined}
         disabled={!stack || stack.resource.kind !== "item" || !oreSampleTarget(stack.resource.id)}
         onClick={() => changeSample(index)}>
-        {stack && <><ResourceArt resource={display(stack.resource)} /><span className="inventory-count">{stack.count}</span></>}
+        {stack && <><BackpackItemArt resource={display(stack.resource)} /><span className="inventory-count">{stack.count}</span></>}
       </button>)}
     </div>
     {message && <p role="status">{message}</p>}

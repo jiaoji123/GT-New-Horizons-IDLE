@@ -314,6 +314,7 @@ function AssemblerTerminal({
                     item={item}
                     key={index}
                     label={`背包第${index + 1}格`}
+                    backpack
                     hover={() => {}}
                     press={(right) => guest ? guest({ type: "bag", slot: index, right }) : setInventory(clickSlot(getInventory(), index, right))}
                   />

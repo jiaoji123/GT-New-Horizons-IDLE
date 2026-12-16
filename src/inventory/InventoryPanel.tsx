@@ -20,8 +20,7 @@ import { getInventory, useInventoryBagView, setInventory } from "./store";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { debugCropSeed } from "../factory/agriculture/breeding/core";
 import { OreFinderDialog } from "../exploration/OreFinderDialog";
-import { chestForItem } from "../factory/containers/chests/chests";
-import { largeFluidCellCapacity } from "./fluid-containers";
+import { BackpackItemArt } from "./BackpackItemArt";
 import "./inventory.css";
 type Gesture = { indices: number[]; right: boolean; distribute: boolean };
 type InventoryPanelProps = {
@@ -33,10 +32,6 @@ type InventoryPanelProps = {
 
 const TOOLBOX_HOVER_START = 37;
 const emptyToolbox: (Stack | null)[] = Array(TOOLBOX_SIZE).fill(null);
-function BackpackItemArt({ resource }: { resource: IndexedResource }) {
-  const compact = resource.kind === "item" && (chestForItem(resource.id) || largeFluidCellCapacity(resource));
-  return <ResourceArt resource={resource} iconPixelSize={compact ? 28 : undefined} />;
-}
 
 let hotbarVisible = true;
 let hotbarSelection: number | null = null;

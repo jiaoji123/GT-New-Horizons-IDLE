@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { createPortal } from "react-dom";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
 import { ResourceArt } from "../../../items/ResourceArt";
+import { BackpackItemArt } from "../../../inventory/BackpackItemArt";
 import { resourceLabel } from "../../../items/types";
 import { getInventory, setInventory, useInventory } from "../../../inventory/store";
 import { sortBackpack, sortStorageSlots, type Inventory, type Stack } from "../../../inventory/model";
@@ -221,7 +222,7 @@ export function ChestWindow({
       >
         {stack && (
           <>
-            <ResourceArt resource={displayResource(stack.resource)} iconPixelSize={34} />
+            <BackpackItemArt resource={displayResource(stack.resource)} iconPixelSize={34} />
             <span className="inventory-count">{stack.count}</span>
           </>
         )}

@@ -9,6 +9,7 @@ import { inventoryTipLines } from "../../../inventory/stack-tip";
 import { getUiScale } from "../../../original/ui-scale";
 import { getSpriteFitScale } from "../../../items/nei/sprite-fit";
 import { ResourceArt } from "../../../items/ResourceArt";
+import { BackpackItemArt } from "../../../inventory/BackpackItemArt";
 import { resourceLabel } from "../../../items/types";
 import { readBook } from "../../../quests/book-data";
 import type { QuestIndex } from "../../../quests/types";
@@ -229,7 +230,7 @@ function VendingWindow({ id, slots, close }: { id: string; slots: VendingSlots; 
       }}
       onPointerLeave={() => setTip(undefined)}
       onClick={(event) => { if (!event.detail) applySlot(area, [index], event.shiftKey ? "shift" : "click"); }}>
-      {stack && resource && <><ResourceArt resource={resource} iconPixelSize={32} />
+      {stack && resource && <><BackpackItemArt resource={resource} iconPixelSize={32} />
         <span className="inventory-count">{stack.count}</span></>}
     </button>;
   }

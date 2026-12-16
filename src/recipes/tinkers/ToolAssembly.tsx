@@ -9,6 +9,7 @@ import { clickSlot, HOTBAR_START, type Stack } from "../../inventory/model";
 import { McFloatingTip } from "../../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../browser/browser-state";
 import { ResourceArt } from "../../items/ResourceArt";
+import { BackpackItemArt } from "../../inventory/BackpackItemArt";
 import { resourceLabel, type IndexedResource } from "../../items/types";
 import { getInventory, setInventory, useInventory } from "../../inventory/store";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
@@ -395,7 +396,7 @@ export function ToolAssembly({ nodeId, stationId, close }: { nodeId: string; sta
                   if (getInventory().held) placeHeld(index, false);
                   else if (remaining > 0) accept(index);
                 }}>
-                {item && <ResourceArt resource={item} iconPixelSize={32} showBeforeFit />}
+                {item && <BackpackItemArt resource={item} iconPixelSize={32} showBeforeFit />}
                 {stack && stack.count > 1 && <small className="inventory-count">{stack.count}</small>}
               </button>;
             })}
