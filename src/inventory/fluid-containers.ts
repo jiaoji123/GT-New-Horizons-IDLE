@@ -20,7 +20,13 @@ export function containedFluid(resource: IndexedResource) {
   const capacity = largeFluidCellCapacity(resource);
   if (!capacity || !resource.nbt?.startsWith(PREFIX)) return;
   try {
-    const data = JSON.parse(resource.nbt.slice(PREFIX.length)) as { id: string; name: string; amount: number };
+    const data = JSON.parse(resource.nbt.slice(PREFIX.length)) as {
+      id: string;
+      name: string;
+      amount: number;
+      dominantColor?: string;
+      iconPath?: string;
+    };
     if (typeof data.id === "string" && typeof data.name === "string" &&
         Number.isSafeInteger(data.amount) && data.amount > 0 && data.amount <= capacity) return data;
   } catch {
@@ -32,7 +38,11 @@ export function fluidInContainer(resource: IndexedResource): IndexedResource | u
   if (resource.kind !== "item") return;
   const content = containedFluid(resource);
   const id = content?.id ?? (resource.nbt ? undefined : fluidByFilledContainer.get(resource.id));
-  if (id) return { id, kind: "fluid", recipeCount: 0, displayName: content?.name };
+  if (id) return {
+    id, kind: "fluid", recipeCount: 0, displayName: content?.name,
+    dominantColor: typeof content?.dominantColor === "string" ? content.dominantColor : undefined,
+    iconPath: typeof content?.iconPath === "string" ? content.iconPath : undefined,
+  };
 }
 
 function containerItem(id: string): IndexedResource {
@@ -63,7 +73,13 @@ export function transferFluidContainer(
       if ((item.nbt && !content) || (content && content.id !== fluid.id)) return;
       moved = Math.min(Math.floor(stored), capacity - (content?.amount ?? 0));
       if (moved <= 0) return;
-      const data = { id: fluid.id, name: fluid.translatedName ?? chineseResourceName(fluid) ?? resourceLabel(fluid), amount: (content?.amount ?? 0) + moved };
+      const data = {
+        id: fluid.id,
+        name: fluid.translatedName ?? chineseResourceName(fluid) ?? resourceLabel(fluid),
+        amount: (content?.amount ?? 0) + moved,
+        dominantColor: fluid.dominantColor ?? content?.dominantColor,
+        iconPath: fluid.iconPath ?? content?.iconPath,
+      };
       converted = { ...item, nbt: PREFIX + JSON.stringify(data) };
     } else {
       const full = fills.get(`${item.id}/${fluid.id}`);
