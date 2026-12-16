@@ -5,15 +5,27 @@ import { itemTipLines } from "../items/nei/McTip";
 import { resourceLabel, type IndexedResource } from "../items/types";
 import type { Stack } from "./model";
 import { assembledTool } from "../recipes/tinkers/assembly";
-import { containedFluid } from "./fluid-containers";
+import { containedFluid, largeFluidCellCapacity } from "./fluid-containers";
 import { TREETAP, TREETAP_DURABILITY, treetapRemaining } from "../exploration/gathering/rubber";
 import { ORE_FINDER_WAND } from "../items/ore-finder";
 import { oreFinderSample } from "../exploration/ore-finder";
 import { chineseResourceName } from "../localization/resource-names";
 
 export function inventoryTipLines(stack: Stack, resource: IndexedResource = stack.resource) {
-  const tooltip = resource.tooltip ?? stack.resource.tooltip;
+  let tooltip = resource.tooltip ?? stack.resource.tooltip;
   const fluid = containedFluid(stack.resource);
+  const capacity = largeFluidCellCapacity(stack.resource);
+  if (fluid && capacity) {
+    tooltip = [
+      `§9${fluid.name}`,
+      `§9${formatStoredLitres(fluid.amount)}L / ${formatStoredLitres(capacity)}L`,
+      ...(tooltip ?? []).filter((line) => {
+        const text = line.replace(/§[0-9a-fklmnor]/gi, "").trim();
+        return !/^(?:不含流体|contains no fluid|no fluid contained|no fluid)$/i.test(text) &&
+          !/^[\d,\s]+L\s*\/\s*[\d,\s]+L$/i.test(text);
+      }),
+    ];
+  }
   const tool = assembledTool(stack.resource);
   const battery = stack.resource.id === SMALL_LITHIUM_BATTERY;
   const wand = stack.resource.id === ORE_FINDER_WAND;
@@ -21,7 +33,7 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
   return itemTipLines({
     ...resource,
     nbt: stack.resource.nbt,
-    nbtTooltips: battery ? undefined : resource.nbtTooltips ?? stack.resource.nbtTooltips,
+    nbtTooltips: battery || fluid ? undefined : resource.nbtTooltips ?? stack.resource.nbtTooltips,
     name: tool?.tool.name ?? resourceLabel({ ...resource, nbt: stack.resource.nbt }),
     id: stack.resource.id,
     tooltip: battery ? (tooltip ?? []).filter((line) => !line.includes("GT.ItemCharge")) : tooltip,
@@ -29,7 +41,6 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
       stack.resource.id,
       stack.resource.kind === "fluid" ? `数量 ${formatStoredLitres(stack.count)} L` : `数量 ${stack.count}`,
       ...(stack.resource.id === TREETAP ? [`耐久 ${treetapRemaining(stack)} / ${TREETAP_DURABILITY}`] : []),
-      ...(fluid ? [`${fluid.name} ${formatStoredLitres(fluid.amount)} L`] : []),
       ...(tool ? [
         tool.parts.map((part) => part.name).join(" · "),
         `耐久 ${tool.stats.TotalDurability.toLocaleString()} · 攻击 ${tool.stats.Attack / 2} 心`,

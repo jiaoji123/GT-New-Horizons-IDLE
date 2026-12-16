@@ -14,8 +14,10 @@ const fluidByFilledContainer = new Map(recipes.fills.map(([, fluid, full]) => [f
 fluidByFilledContainer.set("ic2:itemcellempty@14", "steam");
 const PREFIX = "fzgtnh:contained-fluid:";
 
+export const largeFluidCellCapacity = (resource: IndexedResource) => capacityById.get(resource.id);
+
 export function containedFluid(resource: IndexedResource) {
-  const capacity = capacityById.get(resource.id);
+  const capacity = largeFluidCellCapacity(resource);
   if (!capacity || !resource.nbt?.startsWith(PREFIX)) return;
   try {
     const data = JSON.parse(resource.nbt.slice(PREFIX.length)) as { id: string; name: string; amount: number };
@@ -51,7 +53,7 @@ export function transferFluidContainer(
   const held = bag.held;
   if (!held || held.resource.kind !== "item" || fluid.kind !== "fluid") return;
   const item = held.resource;
-  const capacity = capacityById.get(item.id);
+  const capacity = largeFluidCellCapacity(item);
   const content = containedFluid(item);
   let converted: IndexedResource;
   let moved: number;
