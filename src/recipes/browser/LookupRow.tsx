@@ -1,4 +1,4 @@
-import { useMachinePicture } from "../../factory/machines/useMachinePicture";
+import { useIndexedFluidArt, useMachinePicture } from "../../factory/machines/useMachinePicture";
 import { cancelNativeResourceDrag, setResourceDragImage, stageResourceDrag, writeResourceDrag } from "../../items/resource-drag";
 import {
   useCallback,
@@ -295,6 +295,7 @@ export function LookupRow({
 
 /** A row's picture, as the card draws it: an item's sprite, a fluid's flat square in its own colour. */
 function RowIcon({ resource }: { resource: ResourceAmount }) {
+  const fluidArt = useIndexedFluidArt(resource);
   const [failedPath, setFailedPath] = useState<string>();
   const needsIcon = resource.kind === "item" && (!resource.iconPath || resource.iconPath === failedPath);
   const indexed = useMachinePicture(needsIcon ? resource.id : null);
@@ -305,7 +306,7 @@ function RowIcon({ resource }: { resource: ResourceAmount }) {
         className="cc-icon cc-swatch"
         role="img"
         aria-label={resourceLabel(resource)}
-        style={fluidSwatchStyle(resource)}
+        style={fluidSwatchStyle(fluidArt)}
       />
     );
   return (

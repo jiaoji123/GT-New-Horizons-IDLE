@@ -4,9 +4,10 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { getSpriteFitScale, peekSpriteFit, spriteFitStyle } from "./nei/sprite-fit";
 import type { IndexedResource } from "./types";
 import { supplementalItemIcon } from "./supplemental-item-icons";
+import { useIndexedFluidArt } from "../factory/machines/useMachinePicture";
 // Adapter for the indexed resource subset; fit measurements use the original sprite-fit module.
 export function ResourceArt({
-  resource,
+  resource: source,
   iconPixelSize = 40,
   showBeforeFit = false,
   fillSprite = false,
@@ -18,6 +19,7 @@ export function ResourceArt({
   fillSprite?: boolean;
   onIconError?: (path: string) => void;
 }) {
+  const resource = useIndexedFluidArt(source);
   const [toolArt, setToolArt] = useState<{ key: string; url: string }>();
   const artKey = resource.id + (resource.nbt ?? "");
   useEffect(() => {

@@ -42,3 +42,8 @@ export function useMachinePicture(id: string | null = "minecraft:furnace", kind:
   }, [id, kind]);
   return picture?.id === id && picture.resource.kind === kind ? picture.resource : undefined;
 }
+
+export function useIndexedFluidArt<T extends IndexedResource>(resource: T): T {
+  const indexed = useMachinePicture(resource.kind === "fluid" ? resource.id : null, "fluid");
+  return indexed ? { ...resource, iconPath: indexed.iconPath, dominantColor: indexed.dominantColor } : resource;
+}
