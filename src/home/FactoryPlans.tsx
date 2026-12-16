@@ -28,7 +28,7 @@ import { getInventory, setInventory, useInventory } from "../inventory/store";
 import {
   changeFactory, chooseBackupDirectory, createFactory, editFactory, exportFactory, exportWorld, importFactory,
   importCommunityFactory, message, setFactoryIcon, isWorldPaused, openFactory, useSaves,
-  readDirectoryBackupSettings, setDirectoryBackupSettings,
+  getBackupDirectory, readDirectoryBackupSettings, setDirectoryBackupSettings,
 } from "../saves/store";
 import { ExplorationButton } from "../exploration/ExplorationButton";
 import { FactoryRename } from "./FactoryRename";
@@ -91,7 +91,9 @@ function PlanFace({ nodes, icon }: { nodes: BoardNode[]; icon?: FactoryIcon }) {
 
 export function FactoryPlans() {
   const { id, factories, openedFactories, busy, directoryBackupStatus } = useSaves();
-  const [backupDraft, setBackupDraft] = useState<ReturnType<typeof readDirectoryBackupSettings>>();
+  const [backupDraft, setBackupDraft] = useState<ReturnType<typeof readDirectoryBackupSettings> & {
+    directory?: FileSystemDirectoryHandle;
+  }>();
   const backupSettingsDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = backupSettingsDialog.current;
@@ -280,13 +282,12 @@ export function FactoryPlans() {
             setFileError("");
             void exportWorld(id).catch((error) => setFileError(message(error)));
           } },
-          { label: "设置自动备份目录", onSelect: () => {
-            setFileError("");
-            void chooseBackupDirectory().catch((error) => setFileError(message(error)));
-          } },
           { label: "自动备份设置", onSelect: () => {
             setFileError("");
             setBackupDraft(readDirectoryBackupSettings());
+            void getBackupDirectory().then((directory) => {
+              setBackupDraft((draft) => draft && !draft.directory ? { ...draft, directory } : draft);
+            }).catch((error) => setFileError(message(error)));
           } },
           { label: "导出工厂", disabled: !factories.length, onSelect: () => {
             setFileError("");
@@ -327,7 +328,6 @@ export function FactoryPlans() {
           <button type="button" disabled={busy} onClick={confirmCommunity}>确认导入</button>
         </section>}
         {fileError && !choosingExport && !backupDraft && <p role="alert">{fileError}</p>}
-        {directoryBackupStatus && <p role="status">{directoryBackupStatus}</p>}
       </>}
       {clipboardDraft !== undefined && <dialog ref={clipboardDialog} className="factory-name-dialog factory-clipboard-dialog"
         aria-labelledby="factory-clipboard-title" onCancel={(event) => {
@@ -361,26 +361,36 @@ export function FactoryPlans() {
       {backupDraft && <dialog ref={backupSettingsDialog} className="factory-name-dialog factory-backup-settings-dialog"
         aria-labelledby="factory-backup-settings-title" onCancel={(event) => {
           event.preventDefault();
+          if (busy) return;
           setBackupDraft(undefined);
           setFileError("");
         }}>
         <header><h2 id="factory-backup-settings-title">自动备份设置</h2></header>
         <form onSubmit={(event) => {
           event.preventDefault();
-          try {
-            setDirectoryBackupSettings(backupDraft.minutes, backupDraft.copies);
-            setBackupDraft(undefined);
-            setFileError("");
-          } catch (error) { setFileError(message(error)); }
+          if (busy || !backupDraft.directory) return;
+          setFileError("");
+          void setDirectoryBackupSettings(backupDraft.directory, backupDraft.minutes, backupDraft.copies)
+            .catch((error) => setFileError(message(error)));
         }}>
-          <label>备份间隔（分钟）<input type="number" required min={1} step={1}
+          <div className="factory-backup-directory">
+            <span title={backupDraft.directory?.name}>{backupDraft.directory ? `备份目录 · ${backupDraft.directory.name}` : "尚未选择备份目录"}</span>
+            <button type="button" disabled={busy} onClick={() => {
+              setFileError("");
+              void chooseBackupDirectory().then((directory) => {
+                if (directory) setBackupDraft((draft) => draft && { ...draft, directory });
+              }).catch((error) => setFileError(message(error)));
+            }}>选择目录</button>
+          </div>
+          <label>备份间隔（分钟）<input type="number" disabled={busy} required min={1} step={1}
             value={backupDraft.minutes || ""} onChange={(event) => setBackupDraft({ ...backupDraft, minutes: Number(event.target.value) })} /></label>
-          <label>每个存档保留份数<input type="number" required min={1} step={1}
+          <label>每个存档保留份数<input type="number" disabled={busy} required min={1} step={1}
             value={backupDraft.copies || ""} onChange={(event) => setBackupDraft({ ...backupDraft, copies: Number(event.target.value) })} /></label>
           {fileError && <p role="alert">{fileError}</p>}
+          {!fileError && directoryBackupStatus && <p role="status">{directoryBackupStatus}</p>}
           <footer>
-            <button type="button" onClick={() => { setBackupDraft(undefined); setFileError(""); }}>取消</button>
-            <button type="submit">保存设置</button>
+            <button type="button" disabled={busy} onClick={() => { setBackupDraft(undefined); setFileError(""); }}>关闭</button>
+            <button type="submit" disabled={busy || !backupDraft.directory}>{busy ? "正在备份…" : "保存并备份"}</button>
           </footer>
         </form>
       </dialog>}

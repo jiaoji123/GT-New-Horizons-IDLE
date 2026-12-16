@@ -356,6 +356,9 @@
   gap: 8px;
 }
 .factory-backup-settings-dialog footer { display: flex; justify-content: flex-end; gap: 6px; }
+.factory-backup-directory { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.factory-backup-directory span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.factory-backup-directory button { flex-shrink: 0; }
 
 .factory-clipboard-dialog {
   width: min(540px, 90vw);

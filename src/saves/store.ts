@@ -277,7 +277,7 @@ async function openRecord(record: WorldRecord, snapshot?: WorldSnapshot) {
   // Loading a world replaces the board and the backpack; whatever revision that produced is already on disk.
   savedRevision = getWorldRevision();
 }
-async function saveUnlocked(forceBackup: boolean, importedFactories?: FactoryPlan[], importedInventory?: ReturnType<typeof getInventory>) {
+async function saveUnlocked(forceBackup: boolean, importedFactories?: FactoryPlan[], importedInventory?: ReturnType<typeof getInventory>, skipDirectoryBackup = false) {
   if (!active || (!state.factories.length && reader?.id !== active.id)) return active;
   // Nothing in the world changed since the last write: no packing, no hashing, no transaction.
   if (!forceBackup && getWorldRevision() === savedRevision) return active;
@@ -305,7 +305,7 @@ async function saveUnlocked(forceBackup: boolean, importedFactories?: FactoryPla
     savedRevision = revision;
     if (forceBackup) {
       const record = { ...active, savedAt: Date.now(), updatedAt: Date.now() };
-      active = await putWorld(record);
+      active = await putWorld(record, false, skipDirectoryBackup);
       publish({ savedAt: record.savedAt, error: "" });
     }
     return active;
@@ -321,7 +321,7 @@ async function saveUnlocked(forceBackup: boolean, importedFactories?: FactoryPla
         ].slice(0, 3)
       : active.backups;
     const record = { ...active, data, checksum, backups, savedAt: now, updatedAt: now };
-    active = await putWorld(record);
+    active = await putWorld(record, false, skipDirectoryBackup);
     savedRevision = revision;
     publish({ savedAt: now, error: "" });
     return active;
@@ -532,12 +532,7 @@ export function readDirectoryBackupSettings() {
   return { minutes: 30, copies: 5 };
 }
 
-export function setDirectoryBackupSettings(minutes: number, copies: number) {
-  if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(copies) || copies < 1)
-    throw new Error("备份间隔和保留份数都必须是大于 0 的整数");
-  localStorage.setItem(backupSettingsKey, JSON.stringify({ minutes, copies }));
-  nextDirectoryBackup.clear();
-}
+export const getBackupDirectory = () => (backupDirectory ??= readBackupDirectory());
 
 async function writeDirectoryBackup(directory: FileSystemDirectoryHandle, record: WorldRecord, immediate = false) {
   const now = Date.now();
@@ -572,15 +567,16 @@ async function writeDirectoryBackup(directory: FileSystemDirectoryHandle, record
   }
   for (const old of backups.slice(copies - 1)) await directory.removeEntry(old.name);
   nextDirectoryBackup.set(record.id, time + interval);
+  return true;
 }
 
-async function putWorld(record: WorldRecord, activate = false) {
+async function putWorld(record: WorldRecord, activate = false, skipDirectoryBackup = false) {
   const saved = await putBrowserWorld(record, activate);
+  if (skipDirectoryBackup) return saved;
   try {
-    const directory = await (backupDirectory ??= readBackupDirectory());
-    if (directory) {
-      await writeDirectoryBackup(directory, saved);
-      const status = `自动备份目录 · ${directory.name}`;
+    const directory = await getBackupDirectory();
+    if (directory && await writeDirectoryBackup(directory, saved)) {
+      const status = "已完成一次备份";
       if (state.directoryBackupStatus !== status) publish({ directoryBackupStatus: status });
     }
   } catch (error) {
@@ -595,15 +591,22 @@ export async function chooseBackupDirectory() {
     showDirectoryPicker?: (options: { id: string; mode: "readwrite" }) => Promise<FileSystemDirectoryHandle>;
   }).showDirectoryPicker;
   if (!picker) throw new Error("当前浏览器无法选择备份目录，请用 Edge 或 Chrome 打开本地游戏");
-  let directory: FileSystemDirectoryHandle;
   try {
-    directory = await picker.call(window, { id: "fzgtnh-save-backup", mode: "readwrite" });
+    return await picker.call(window, { id: "fzgtnh-save-backup", mode: "readwrite" });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") return;
     throw error;
   }
-  await busy(async () => {
-    await saveUnlocked(true);
+}
+
+export function setDirectoryBackupSettings(directory: FileSystemDirectoryHandle, minutes: number, copies: number) {
+  return busy(async () => {
+    if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(copies) || copies < 1)
+      throw new Error("备份间隔和保留份数都必须是大于 0 的整数");
+    await saveUnlocked(true, undefined, undefined, true);
+    await storeBackupDirectory(directory);
+    backupDirectory = Promise.resolve(directory);
+    localStorage.setItem(backupSettingsKey, JSON.stringify({ minutes, copies }));
     nextDirectoryBackup.clear();
     for (const { id } of await listWorlds()) {
       const record = await getWorld(id);
@@ -611,9 +614,7 @@ export async function chooseBackupDirectory() {
         throw new Error("读取存档失败，请先检查浏览器存档");
       await writeDirectoryBackup(directory, record, true);
     }
-    await storeBackupDirectory(directory);
-    backupDirectory = Promise.resolve(directory);
-    publish({ directoryBackupStatus: `自动备份目录 · ${directory.name}` });
+    publish({ directoryBackupStatus: "已完成一次备份" });
   });
 }
 
