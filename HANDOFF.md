@@ -16,7 +16,7 @@
 
 ## 最新本地便携包
 
-- Windows x64 便携 ZIP 位于 `portable/FZGTNH-Portable-local-20261216-e7ea634-windows-x64.zip`，基于本地代码 `e7ea634`，附 SHA-256。资源清单已同步本地物品提示索引。核对了归档、启动入口、内置 Node 和世界生成数据，实际启动待手验。
+- Windows x64 便携 ZIP 位于 `portable/FZGTNH-Portable-local-20261216-2bb0463-windows-x64.zip`，基于本地代码 `2bb0463`，附 SHA-256。已校验数据、归档完整性、中文启动脚本名、内置 Node 和新流体单元贴图。实际启动待手验。
 
 ## 配方浏览器的世界生成信息
 
@@ -80,9 +80,6 @@
 
 - 首个配方层的机器图片区沿用单配方多方块的标准高度。其余层随输入、输出及进度内容收紧，槽位超出五行继续滚动，能源条跟随最后一层。
 
-## 最新本地便携包
-
-- Windows x64 便携包由本地 main 的 1bb1c75 构建，位于 portable/FZGTNH-Portable-local-20261214-1bb1c75-windows-x64.zip，附 SHA-256。已核对归档主要文件，游戏内启动待人工验证。
 
 ## 打包选择与堆叠结构调整
 
