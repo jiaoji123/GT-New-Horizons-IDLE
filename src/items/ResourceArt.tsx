@@ -1,10 +1,12 @@
 import { getFallbackFluidColor } from "../original/clean/fluid-colors";
+import { fluidSwatchColor } from "../original/clean/fluid-swatch";
 import { assembledToolArt } from "../recipes/tinkers/assembly-art";
 import { useEffect, useState, type CSSProperties } from "react";
 import { getSpriteFitScale, peekSpriteFit, spriteFitStyle } from "./nei/sprite-fit";
 import type { IndexedResource } from "./types";
 import { supplementalItemIcon } from "./supplemental-item-icons";
-import { useIndexedFluidArt } from "../factory/machines/useMachinePicture";
+import { useIndexedFluidArt, useMachinePicture } from "../factory/machines/useMachinePicture";
+import { containedFluid } from "../inventory/fluid-containers";
 // Adapter for the indexed resource subset; fit measurements use the original sprite-fit module.
 export function ResourceArt({
   resource: source,
@@ -20,6 +22,8 @@ export function ResourceArt({
   onIconError?: (path: string) => void;
 }) {
   const resource = useIndexedFluidArt(source);
+  const cellContent = resource.kind === "item" ? containedFluid(resource) : undefined;
+  const indexedCellFluid = useMachinePicture(cellContent?.id ?? null, "fluid");
   const [toolArt, setToolArt] = useState<{ key: string; url: string }>();
   const artKey = resource.id + (resource.nbt ?? "");
   useEffect(() => {
@@ -75,19 +79,20 @@ export function ResourceArt({
         ?
       </span>
     );
-  return (
+  const size = pictureSize(
+    fit?.path === path
+      ? { value: fit.value, measured: true }
+      : { value: peekSpriteFit(path), measured: false },
+    iconPixelSize,
+    showBeforeFit,
+    fillSprite,
+  );
+  const image = (
     <img
       src={path}
       alt=""
       draggable={false}
-      style={pictureSize(
-        fit?.path === path
-          ? { value: fit.value, measured: true }
-          : { value: peekSpriteFit(path), measured: false },
-        iconPixelSize,
-        showBeforeFit,
-        fillSprite,
-      )}
+      style={cellContent ? { width: "100%", height: "100%", display: "block", imageRendering: "pixelated" } : size}
       onLoad={(e) => setFit({ path: path!, value: getSpriteFitScale(e.currentTarget) })}
       onError={() => {
         if (path) {
@@ -97,6 +102,14 @@ export function ResourceArt({
       }}
     />
   );
+  if (!cellContent) return image;
+  const color = fluidSwatchColor(indexedCellFluid ?? { id: cellContent.id, dominantColor: cellContent.dominantColor });
+  return <span aria-hidden="true" style={{ ...size, display: "block", position: "relative", flexShrink: 0 }}>
+    {image}
+    <span style={{ position: "absolute", inset: 0, pointerEvents: "none",
+      background: `linear-gradient(${color}, ${color}) center / 28% 46% no-repeat`, opacity: 0.85,
+      maskImage: `url(${JSON.stringify(path)})`, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "100% 100%" }} />
+  </span>;
 }
 
 /**
