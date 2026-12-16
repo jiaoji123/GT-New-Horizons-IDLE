@@ -20,6 +20,9 @@ import { getInventory, useInventoryBagView, setInventory } from "./store";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { debugCropSeed } from "../factory/agriculture/breeding/core";
 import { OreFinderDialog } from "../exploration/OreFinderDialog";
+import { chestForItem } from "../factory/containers/chests/chests";
+import { tankUpgrade } from "../factory/containers/fluids/tank-upgrades";
+import { rcTankMaterial } from "../factory/machines/rc-tank/model";
 import "./inventory.css";
 type Gesture = { indices: number[]; right: boolean; distribute: boolean };
 type InventoryPanelProps = {
@@ -31,6 +34,17 @@ type InventoryPanelProps = {
 
 const TOOLBOX_HOVER_START = 37;
 const emptyToolbox: (Stack | null)[] = Array(TOOLBOX_SIZE).fill(null);
+const tankItems = new Set([
+  "automagy:blockthirstytank", "buildcraft|factory:tankblock", "enderstorage:enderchest@4096", "openblocks:tank",
+  "tconstruct:lavatank", "tconstruct:lavatanknether", "gregtech:gt.blockmachines@32014",
+  ...[817, 818, 819, 820].map((meta) => `gregtech:gt.blockmachines@${meta}`),
+]);
+
+function BackpackItemArt({ resource }: { resource: IndexedResource }) {
+  const id = resource.id.toLowerCase().replace(/@0$/, "");
+  const compact = resource.kind === "item" && (chestForItem(id) || tankUpgrade(resource) || rcTankMaterial(id) || tankItems.has(id));
+  return <ResourceArt resource={resource} iconPixelSize={compact ? 28 : undefined} />;
+}
 
 let hotbarVisible = true;
 let hotbarSelection: number | null = null;
@@ -371,7 +385,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
               title={item ? resourceLabel(item) : undefined}
               onClick={() => activate(false)}
               onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); activate(true); }}>
-              {item && <><ResourceArt resource={item} fitVisibleSprite /><span className="inventory-count">{shownStack?.count}</span></>}
+              {item && <><BackpackItemArt resource={item} /><span className="inventory-count">{shownStack?.count}</span></>}
             </button>;
           })}
         </div>
@@ -437,7 +451,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
                   }}
                   onClick={event => { if (event.detail === 0) interactWithToolboxSlot(index, false); }}>
                   {stack && <>
-                    <ResourceArt resource={displayResource(stack.resource)} fitVisibleSprite />
+                    <BackpackItemArt resource={displayResource(stack.resource)} />
                     <span className="inventory-count">{stack.count}</span>
                   </>}
                 </button>
@@ -551,7 +565,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
               >
                 {stack && (
                   <>
-                    <ResourceArt resource={displayResource(stack.resource)} fitVisibleSprite />
+                    <BackpackItemArt resource={displayResource(stack.resource)} />
                     <span className="inventory-count">{stack.count}</span>
                   </>
                 )}
@@ -601,7 +615,7 @@ function InventoryPanelInner({ targetDocument = document, onEquip, onWarehouseSh
             >
               {inventory.trash ? (
                 <>
-                  <ResourceArt resource={displayResource(inventory.trash.resource)} fitVisibleSprite />
+                  <BackpackItemArt resource={displayResource(inventory.trash.resource)} />
                   <span className="inventory-count">{inventory.trash.count}</span>
                 </>
               ) : (
