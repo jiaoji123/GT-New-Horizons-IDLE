@@ -520,18 +520,58 @@ async function saveBlob(record: ExportRecord) {
 }
 
 let backupDirectory: ReturnType<typeof readBackupDirectory> | undefined;
+const backupSettingsKey = "fzgtnh.directory-backup-settings";
+const nextDirectoryBackup = new Map<string, number>();
 
-async function writeDirectoryBackup(directory: FileSystemDirectoryHandle, record: WorldRecord) {
-  const blob = await saveBlob(record);
-  const file = await directory.getFileHandle(`FZGTNH-${record.id}.fzgtnh.json`, { create: true });
-  const writer = await file.createWritable();
+export function readDirectoryBackupSettings() {
   try {
-    await writer.write(blob);
-    await writer.close();
+    const { minutes, copies } = JSON.parse(localStorage.getItem(backupSettingsKey) ?? "{}");
+    if (Number.isSafeInteger(minutes) && minutes > 0 && Number.isSafeInteger(copies) && copies > 0)
+      return { minutes: Number(minutes), copies: Number(copies) };
+  } catch { /* Use defaults when saved settings are invalid. */ }
+  return { minutes: 30, copies: 5 };
+}
+
+export function setDirectoryBackupSettings(minutes: number, copies: number) {
+  if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(copies) || copies < 1)
+    throw new Error("备份间隔和保留份数都必须是大于 0 的整数");
+  localStorage.setItem(backupSettingsKey, JSON.stringify({ minutes, copies }));
+  nextDirectoryBackup.clear();
+}
+
+async function writeDirectoryBackup(directory: FileSystemDirectoryHandle, record: WorldRecord, immediate = false) {
+  const now = Date.now();
+  if (!immediate && now < (nextDirectoryBackup.get(record.id) ?? 0)) return;
+  const { minutes, copies } = readDirectoryBackupSettings();
+  const interval = minutes * 60_000;
+  const prefix = `FZGTNH-${record.id}-`;
+  const entries = directory as FileSystemDirectoryHandle & {
+    entries(): AsyncIterable<[string, FileSystemHandle]>;
+  };
+  const backups: { name: string; time: number }[] = [];
+  for await (const [name, handle] of entries.entries()) {
+    if (handle.kind !== "file" || !name.startsWith(prefix)) continue;
+    const stamp = /^(\d{13})\.fzgtnh\.json\.gz$/.exec(name.slice(prefix.length));
+    if (stamp) backups.push({ name, time: Number(stamp[1]) });
+  }
+  backups.sort((a, b) => b.time - a.time);
+  const latest = backups[0]?.time ?? 0;
+  if (!immediate && now < latest + interval) {
+    nextDirectoryBackup.set(record.id, latest + interval);
+    return;
+  }
+  const time = Math.max(now, latest + 1);
+  const name = `${prefix}${time}.fzgtnh.json.gz`;
+  const stream = (await saveBlob(record)).stream().pipeThrough(new CompressionStream("gzip"));
+  const file = await directory.getFileHandle(name, { create: true });
+  try {
+    await stream.pipeTo(await file.createWritable());
   } catch (error) {
-    await writer.abort().catch(() => {});
+    await directory.removeEntry(name).catch(() => {});
     throw error;
   }
+  for (const old of backups.slice(copies - 1)) await directory.removeEntry(old.name);
+  nextDirectoryBackup.set(record.id, time + interval);
 }
 
 async function putWorld(record: WorldRecord, activate = false) {
@@ -564,11 +604,12 @@ export async function chooseBackupDirectory() {
   }
   await busy(async () => {
     await saveUnlocked(true);
+    nextDirectoryBackup.clear();
     for (const { id } of await listWorlds()) {
       const record = await getWorld(id);
       if (!record || record.checksum !== await worldChecksum(record.data))
         throw new Error("读取存档失败，请先检查浏览器存档");
-      await writeDirectoryBackup(directory, record);
+      await writeDirectoryBackup(directory, record, true);
     }
     await storeBackupDirectory(directory);
     backupDirectory = Promise.resolve(directory);

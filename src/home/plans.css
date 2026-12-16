@@ -348,6 +348,15 @@
 .factory-plans-body .factory-name-dialog form { margin: 0; }
 .factory-name-dialog input { flex: 1; min-width: 0; }
 
+.factory-plans-body .factory-backup-settings-dialog form { display: grid; gap: 8px; }
+.factory-backup-settings-dialog label {
+  display: grid;
+  grid-template-columns: 1fr 7em;
+  align-items: center;
+  gap: 8px;
+}
+.factory-backup-settings-dialog footer { display: flex; justify-content: flex-end; gap: 6px; }
+
 .factory-clipboard-dialog {
   width: min(540px, 90vw);
   padding: 16px;

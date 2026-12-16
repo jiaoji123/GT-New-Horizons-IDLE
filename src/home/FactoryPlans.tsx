@@ -25,7 +25,11 @@ import { RecipeBrowser } from "../recipes/browser/RecipeBrowser";
 import { InventoryPanel } from "../inventory/InventoryPanel";
 import { sameItem, type Stack } from "../inventory/model";
 import { getInventory, setInventory, useInventory } from "../inventory/store";
-import { changeFactory, chooseBackupDirectory, createFactory, editFactory, exportFactory, exportWorld, importFactory, importCommunityFactory, message, setFactoryIcon, isWorldPaused, openFactory, useSaves } from "../saves/store";
+import {
+  changeFactory, chooseBackupDirectory, createFactory, editFactory, exportFactory, exportWorld, importFactory,
+  importCommunityFactory, message, setFactoryIcon, isWorldPaused, openFactory, useSaves,
+  readDirectoryBackupSettings, setDirectoryBackupSettings,
+} from "../saves/store";
 import { ExplorationButton } from "../exploration/ExplorationButton";
 import { FactoryRename } from "./FactoryRename";
 import { GameMenu } from "../app/shell/GameMenu";
@@ -87,6 +91,12 @@ function PlanFace({ nodes, icon }: { nodes: BoardNode[]; icon?: FactoryIcon }) {
 
 export function FactoryPlans() {
   const { id, factories, openedFactories, busy, directoryBackupStatus } = useSaves();
+  const [backupDraft, setBackupDraft] = useState<ReturnType<typeof readDirectoryBackupSettings>>();
+  const backupSettingsDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = backupSettingsDialog.current;
+    if (backupDraft && dialog && !dialog.open) dialog.showModal();
+  }, [backupDraft]);
   const communityInput = useRef<HTMLInputElement>(null);
   const [community, setCommunity] = useState<CommunityPreview>();
   const [readingCommunity, setReadingCommunity] = useState(false);
@@ -274,6 +284,10 @@ export function FactoryPlans() {
             setFileError("");
             void chooseBackupDirectory().catch((error) => setFileError(message(error)));
           } },
+          { label: "自动备份设置", onSelect: () => {
+            setFileError("");
+            setBackupDraft(readDirectoryBackupSettings());
+          } },
           { label: "导出工厂", disabled: !factories.length, onSelect: () => {
             setFileError("");
             setExportQuery("");
@@ -312,7 +326,7 @@ export function FactoryPlans() {
           {communityDetails}
           <button type="button" disabled={busy} onClick={confirmCommunity}>确认导入</button>
         </section>}
-        {fileError && !choosingExport && <p role="alert">{fileError}</p>}
+        {fileError && !choosingExport && !backupDraft && <p role="alert">{fileError}</p>}
         {directoryBackupStatus && <p role="status">{directoryBackupStatus}</p>}
       </>}
       {clipboardDraft !== undefined && <dialog ref={clipboardDialog} className="factory-name-dialog factory-clipboard-dialog"
@@ -343,6 +357,32 @@ export function FactoryPlans() {
             <button disabled={busy || readingCommunity || !clipboardDraft.trim()}>预览</button>
           </div>
         </form>}
+      </dialog>}
+      {backupDraft && <dialog ref={backupSettingsDialog} className="factory-name-dialog factory-backup-settings-dialog"
+        aria-labelledby="factory-backup-settings-title" onCancel={(event) => {
+          event.preventDefault();
+          setBackupDraft(undefined);
+          setFileError("");
+        }}>
+        <header><h2 id="factory-backup-settings-title">自动备份设置</h2></header>
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          try {
+            setDirectoryBackupSettings(backupDraft.minutes, backupDraft.copies);
+            setBackupDraft(undefined);
+            setFileError("");
+          } catch (error) { setFileError(message(error)); }
+        }}>
+          <label>备份间隔（分钟）<input type="number" required min={1} step={1}
+            value={backupDraft.minutes || ""} onChange={(event) => setBackupDraft({ ...backupDraft, minutes: Number(event.target.value) })} /></label>
+          <label>每个存档保留份数<input type="number" required min={1} step={1}
+            value={backupDraft.copies || ""} onChange={(event) => setBackupDraft({ ...backupDraft, copies: Number(event.target.value) })} /></label>
+          {fileError && <p role="alert">{fileError}</p>}
+          <footer>
+            <button type="button" onClick={() => { setBackupDraft(undefined); setFileError(""); }}>取消</button>
+            <button type="submit">保存设置</button>
+          </footer>
+        </form>
       </dialog>}
       {exportQuery !== undefined && <dialog ref={exportDialog} className="factory-name-dialog factory-export-dialog"
         aria-labelledby="factory-export-title" onCancel={(event) => {
