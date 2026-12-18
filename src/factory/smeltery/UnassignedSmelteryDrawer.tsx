@@ -45,7 +45,7 @@ export function UnassignedSmelteryDrawer({ id, resource, selected, voidInstalled
   return <div className={"cd-wrap " + (fluid ? "wire-tank" : "wire-buffer")}>
     <div className="cd smeltery-drawer-empty" data-kind={fluid ? "fluid" : "buffer"} data-selected={selected || undefined}>
       <div className="cd-edge" aria-hidden="true" />
-      {voidInstalled && <img className="drawer-void-indicator" src="/nei/drawer-void-indicator.png"
+      {voidInstalled && <img className="drawer-void-indicator" src="/nei/drawer-void-indicator.png?v=2"
         alt="溢出销毁" draggable={false} />}
       <div className="cd-fill" aria-hidden="true"><div className="cd-bar" /></div>
       <div className="cd-body"

@@ -178,7 +178,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
         <div className="cd-fill" aria-hidden>
           <div className="cd-bar" />
         </div>
-        {bufferVoids(data) && <img className="drawer-void-indicator" src="/nei/drawer-void-indicator.png"
+        {bufferVoids(data) && <img className="drawer-void-indicator" src="/nei/drawer-void-indicator.png?v=2"
           alt="溢出销毁" draggable={false} />}
         <span className="cd-icon">
           <ResourceArt resource={resource} iconPixelSize={40} />

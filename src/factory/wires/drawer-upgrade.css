@@ -17,7 +17,7 @@
 }
 
 .drawer-upgrade-grid .drawer-upgrade-slot:enabled:hover { background: #353a42; }
-.drawer-upgrade-grid .drawer-upgrade-slot[data-locked] { background: #392827; border-color: #664440; }
+.drawer-upgrade-grid .drawer-upgrade-slot[data-locked] img { opacity: 0.55; }
 .drawer-upgrade-dialog header { cursor: move; touch-action: none; }
 
 .drawer-void-indicator {
