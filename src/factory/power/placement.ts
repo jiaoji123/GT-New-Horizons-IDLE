@@ -25,7 +25,12 @@ export function loadPowerPlacementChoices(request = fetch) {
 }
 
 export function powerChoiceForItem(itemId: string, sources: readonly PickedPowerSource[] = NON_RECIPE_SOURCES): PickedPowerSource | undefined {
-  if (powerDeviceKind(itemId)) return;
+  const device = powerDeviceKind(itemId);
+  if (device && device !== "generator") return;
+  if (device === "generator") {
+    return sources.find((entry) => entry.id === "combustion-generator" && entry.itemId === itemId) ??
+      NON_RECIPE_SOURCES.find((entry) => entry.id === "combustion-generator");
+  }
   if (railcraftFirebox(itemId)) {
     const source = sources.find((entry) => entry.id === RAILCRAFT_BOILER_ID) ??
       NON_RECIPE_SOURCES.find((entry) => entry.id === RAILCRAFT_BOILER_ID)!;

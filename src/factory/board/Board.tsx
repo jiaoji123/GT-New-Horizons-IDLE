@@ -1483,6 +1483,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     return () => cancelAnimationFrame(frame);
   }, [visibleNodes, locateNode]);
   const placeMachine = useCallback((choice: CardChoice, click?: { x: number; y: number }, free = false, source?: PickedPowerSource, adjacentTo?: string, bulk = false) => {
+    if (!source && choice.itemId && powerDeviceKind(choice.itemId) === "generator")
+      source = powerChoiceForItem(choice.itemId, powerChoices);
     if (replacementController(choice.itemId)) {
       setBoardNotice("该控制器已弃用，请使用新版控制器");
       return;
@@ -1593,7 +1595,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     }
     setSelectionEpoch((n) => n + 1);
     setBoardNotice("");
-  }, [guest, nodes, screenToFlowPosition, addPlacedCard, boardField, emptyCardPosition, setCenter, setNodes]);
+  }, [guest, nodes, screenToFlowPosition, addPlacedCard, boardField, emptyCardPosition, setCenter, setNodes, powerChoices]);
   const addMachine = () => {
     const choice = machineChoices.find((item) => item.id === machineItemId);
     if (choice) placeMachine(choice, undefined, true);

@@ -1,3 +1,4 @@
+import containerFuels from "../energy/generator-fuels.json";
 import { solidFuelByName } from "./solid-fuels";
 import { buildPowerSettingsReader, type PowerSetting } from "./planner/types";
 import { getPowerSource } from "./planner/registry";
@@ -47,7 +48,13 @@ export function modeledGenerator(info: NonRecipeInfo): GeneratorModel | undefine
   const model = plannerModel(info)?.model;
   if (!model || !Number.isFinite(model.euPerTick)) return;
   const resolve = (lines: typeof model.inputs) => lines.filter((flow) => flow.perSecond > 0).map((flow) => {
-    const resource = resolvePowerResource(flow.name) ?? solidFuelByName(flow.name)?.resource;
+    const container = info.sourceId === "combustion-generator" &&
+      containerFuels.find((fuel) => fuel.inputId === flow.name || fuel.outputId === flow.name);
+    const resource = container ? {
+      kind: "item",
+      id: flow.name,
+      displayName: flow.name === container.inputId ? container.inputName : container.outputName,
+    } : resolvePowerResource(flow.name) ?? solidFuelByName(flow.name)?.resource;
     return resource && Number.isFinite(flow.perSecond) ? { ...flow, resource } : undefined;
   });
   const inputs = resolve(model.inputs);

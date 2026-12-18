@@ -113,8 +113,10 @@ export function configureSource(data: MachineNode["data"], key: string, value: s
   const solidSignature = (flows: GeneratorFlow[] | undefined) =>
     (flows ?? []).filter((flow) => flow.unit === "item")
       .map((flow) => `${generatorSlotKey(flow.resource)}=${flow.perSecond}`).join("|");
-  if (boiler && solidSignature(before?.inputs) !== solidSignature(after?.inputs))
+  if (boiler && solidSignature(before?.inputs) !== solidSignature(after?.inputs)) {
+    if (info.sourceId === "combustion-generator" && boiler.fuelRemaining > 1e-9) return;
     next.boiler = { ...boiler, fuelRemaining: 0, fuelTotal: 0 };
+  }
   return next;
 }
 
@@ -166,8 +168,9 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   const fluids = model.inputs.filter((flow) => flow.unit === "L" && flow.perSecond > 0);
   for (const flow of fluids)
     seconds = Math.min(seconds, (inputs[generatorSlotKey(flow.resource)] ?? 0) / flow.perSecond);
+  const returnsContainer = node.data.nonRecipe.sourceId === "combustion-generator" && solid.length > 0;
   for (const flow of model.outputs) {
-    if (flow.perSecond <= 0) continue;
+    if (flow.perSecond <= 0 || (returnsContainer && flow.unit === "item")) continue;
     const key = generatorSlotKey(flow.resource);
     seconds = Math.min(seconds, (sourceOutputCapacity(node.data, flow) - (outputs[key] ?? 0)) / flow.perSecond);
   }
@@ -178,7 +181,10 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   let consumedSolids = 0;
   if (solid.length) {
     const cycle = Math.min(...solid.map(flow => copies / flow.perSecond));
-    const available = Math.min(...solid.map(flow => Math.floor(inputs[generatorSlotKey(flow.resource)] ?? 0)));
+    const availableInputs = solid.map(flow => Math.floor(inputs[generatorSlotKey(flow.resource)] ?? 0));
+    const availableReturns = returnsContainer ? model.outputs.filter(flow => flow.unit === "item").map(flow =>
+      Math.max(0, Math.floor(sourceOutputCapacity(node.data, flow) - (outputs[generatorSlotKey(flow.resource)] ?? 0)))) : [];
+    const available = Math.min(...availableInputs, ...availableReturns);
     seconds = Math.min(seconds, (fuelRemaining + available * cycle) / copies);
     if (seconds > 1e-9) {
       const work = seconds * copies;
@@ -198,7 +204,8 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   }
   for (const flow of model.outputs) {
     const key = generatorSlotKey(flow.resource);
-    const amount = seconds * flow.perSecond;
+    const amount = returnsContainer && flow.unit === "item" ? consumedSolids : seconds * flow.perSecond;
+    if (amount <= 0) continue;
     outputs[key] = Math.min(sourceOutputCapacity(node.data, flow), (outputs[key] ?? 0) + amount);
     measured = meterResource(measured, "output", flow.resource.kind, flow.resource.id, amount);
   }

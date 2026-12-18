@@ -70,7 +70,7 @@ export function stepAE(nodes: BoardNode[], credits: Map<string, number>, dt: num
         remaining -= result.moved;
         apply(result.moved);
       };
-      if (target.type === "machine" && powerDeviceKind(target.data.machineItemId) === "generator") {
+      if (target.type === "machine" && !target.data.nonRecipe && powerDeviceKind(target.data.machineItemId) === "generator") {
         const old = target.data.powerDevice ?? defaultPowerDevice(target.data.machineItemId!);
         let device = old;
         const fuel = fuelDefinition(device.fuelId)!;

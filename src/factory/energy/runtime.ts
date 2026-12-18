@@ -377,7 +377,7 @@ export function stepEnergy(
       directTargets?.add(node.id);
       const room = node.data.nonRecipe ? input.capacity - input.stored : sharedDebugChargeRoom(node.id, topology, byId, input.capacity - input.stored);
       if (room <= 0) continue;
-      const deviceKind = powerDeviceKind(node.data.machineItemId);
+      const deviceKind = node.data.nonRecipe ? undefined : powerDeviceKind(node.data.machineItemId);
       const device = node.data.powerDevice ??
         (deviceKind ? defaultPowerDevice(node.data.machineItemId!) : undefined);
       byId.set(node.id, {

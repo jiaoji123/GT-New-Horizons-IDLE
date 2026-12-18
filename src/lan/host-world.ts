@@ -754,7 +754,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         return { ...replace(result.node), edges: result.edges,
           nodes: [...board.nodes.map(entry => entry.id === node.id ? result.node : entry), ...result.drops] };
       }
-      if (powerDeviceKind(node.data.machineItemId) === "generator") {
+      if (!node.data.nonRecipe && powerDeviceKind(node.data.machineItemId) === "generator") {
         const fuel = data.recipe.inputs.map((item) => fuelDefinition(item.id)).find(Boolean);
         if (!fuel) throw new Error("该发电配方尚未接入");
         return setFuel(node, fuel.inputId);
@@ -1021,7 +1021,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "power-device-fuel": {
       const node = find(command.id);
       const itemId = node?.type === "machine" ? node.data.machineItemId : undefined;
-      if (node?.type !== "machine" || !itemId || node.data.pendingConstruction || !powerDeviceKind(itemId)) break;
+      if (node?.type !== "machine" || !itemId || node.data.nonRecipe || node.data.pendingConstruction || !powerDeviceKind(itemId)) break;
       const state = node.data.powerDevice ?? defaultPowerDevice(itemId);
       if (command.type === "power-device-slot") {
         if (command.slot !== "fuel" && command.slot !== "empty" && command.slot !== "battery") break;

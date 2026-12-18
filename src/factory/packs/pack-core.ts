@@ -225,7 +225,7 @@ function collect(nodes: readonly BoardNode[], totals: Totals, simulation: boolea
       totals.energyCapacity += 2 * copies * capacity;
     }
     if (node.data.pendingConstruction) continue;
-    if (powerDeviceKind(itemId) === "generator") {
+    if (!node.data.nonRecipe && powerDeviceKind(itemId) === "generator") {
       const output = electricOutput(node);
       if (output?.active && (node.data.powerDevice?.fuelCount ?? 0) > 0)
         totals.euT -= VOLTAGES[output.tier] * output.amps;

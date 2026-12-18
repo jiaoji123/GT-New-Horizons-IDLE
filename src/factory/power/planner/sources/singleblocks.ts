@@ -10,6 +10,7 @@
  * A fuel too thin for its tank, or an item too small for its tier, derates
  * the output instead of running at V.
  */
+import containerFuels from "../../../energy/generator-fuels.json";
 import {
   findFuel,
   fuelOptions,
@@ -349,7 +350,12 @@ function buildSingleblock(spec: SingleblockSpec): PowerSourceDefinition {
       type: "select",
       id: "fuel",
       label: "Fuel",
-      options: fuelOptions(spec.fuels),
+      options: [
+        ...fuelOptions(spec.fuels),
+        ...(spec.id === "combustion-generator" ? containerFuels.map((fuel) => ({
+          key: fuel.inputId, label: fuel.inputLabel,
+        })) : []),
+      ],
       defaultKey: spec.defaultFuel ?? spec.fuels[0]?.name ?? "",
     });
   }
@@ -399,7 +405,14 @@ function buildSingleblock(spec: SingleblockSpec): PowerSourceDefinition {
         );
       }
 
-      const fuel = findFuel(spec.fuels, read.select("fuel"));
+      const fuelKey = read.select("fuel");
+      const container = spec.id === "combustion-generator" && containerFuels.find((fuel) => fuel.inputId === fuelKey);
+      if (container) {
+        const model = itemModel(container.inputId, voltage, ampLoss,
+          container.specialValue * 10 * efficiencyPercent, efficiencyStat, undefined);
+        return { ...model, outputs: [items(container.outputId, model.inputs[0].perSecond)] };
+      }
+      const fuel = findFuel(spec.fuels, fuelKey);
       // The geothermal engine mixes forms: the lavas are fluids, the theum
       // dusts items - decided per fuel, not per machine.
       const solidFuel =

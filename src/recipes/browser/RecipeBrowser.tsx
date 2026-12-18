@@ -222,7 +222,7 @@ function BrowserWindow() {
     }
     const machineId = owner.data.machineItemId ?? DEFAULT_MACHINE_ITEM;
     // A generator's "recipe" is a fuel: choosing one sets the fuel setting instead of a machine recipe.
-    if (powerDeviceKind(machineId) === "generator") {
+    if (!owner.data.nonRecipe && powerDeviceKind(machineId) === "generator") {
       const fuel = recipe.inputs.map((item) => fuelDefinition(item.id)).find(Boolean);
       if (!fuel) {
         setSelectionError("该发电配方尚未接入");

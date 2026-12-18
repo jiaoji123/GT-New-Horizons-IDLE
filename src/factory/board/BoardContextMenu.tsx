@@ -172,7 +172,7 @@ export function BoardContextMenu({
             editCardTitle(node.id, node.data.title);
           }} />}
           {node?.type === "machine" && (node.data.nonRecipe || powerDeviceKind(node.data.machineItemId)) && (() => {
-            const device = powerDeviceKind(node.data.machineItemId) ? node.data.powerDevice ?? defaultPowerDevice(node.data.machineItemId!) : undefined;
+            const device = !node.data.nonRecipe && powerDeviceKind(node.data.machineItemId) ? node.data.powerDevice ?? defaultPowerDevice(node.data.machineItemId!) : undefined;
             const enabled = device ? device.enabled : !node.data.nonRecipePaused;
             return <MenuRow label={enabled ? "关闭机器" : "开启机器"} onClick={() => {
               if (device) {
