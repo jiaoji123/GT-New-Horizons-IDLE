@@ -68,6 +68,19 @@ export function singleblockLiquidFuelValue(sourceId: string, fuelName: string, t
   return Math.floor(fuel.euPerLiter * efficiency / 100);
 }
 
+export function singleblockSolidFuelValue(sourceId: string, fuelName: string, tier: string) {
+  if (sourceId === "combustion-generator") {
+    const fuel = containerFuels.find((entry) => entry.inputId === fuelName);
+    const efficiency = Math.round(familyTierOptions("combustion").efficiencyFor(tier) * 100);
+    return fuel ? fuel.specialValue * 10 * efficiency : undefined;
+  }
+  if (sourceId === "geothermal-engine") {
+    const fuel = powerPlannerData.frostFuels.find((entry) => entry.name === fuelName);
+    const efficiency = Math.round(familyTierOptions("frost").efficiencyFor(tier) * 100);
+    return fuel?.euPerItem === undefined ? undefined : Math.floor(fuel.euPerItem * efficiency / 100);
+  }
+}
+
 /** One burn every 10 ticks (MTEBasicGenerator.onPostTick). */
 const BURNS_PER_SECOND = 2;
 

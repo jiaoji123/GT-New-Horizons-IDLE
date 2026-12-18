@@ -1,4 +1,4 @@
-import { isSingleblockGenerator, singleblockFuelTankCapacity, singleblockLiquidFuelValue } from "./planner/sources/singleblocks";
+import { isSingleblockGenerator, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
 import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
@@ -6,7 +6,7 @@ import { generatorFlowFor } from "./generator";
 import type { MachineNode } from "../machines/MachineCard";
 import type { Stack } from "../../inventory/model";
 import { chineseResourceName } from "../../localization/resource-names";
-import { energyCapacity, TIER_NAMES } from "../energy/model";
+import { energyCapacity, TIER_NAMES, VOLTAGES } from "../energy/model";
 import { sourceInputEnergy, sourceOutputEnergy } from "../energy/power-devices";
 import { meterResource } from "../overview/production-meter";
 import { boilerFlowFor, defaultBoilerState } from "./boiler";
@@ -177,6 +177,47 @@ function advanceFluidFuel(
   } };
 }
 
+function advanceSolidGenerator(node: MachineNode, fuel: GeneratorFlow, returns: GeneratorFlow[], dt: number, value: number): MachineNode {
+  const state = node.data.boiler ?? defaultBoilerState();
+  const energy = sourceOutputEnergy(node.data);
+  const copies = node.data.aePatterns?.copies ?? 1;
+  // Older cards already consumed an item and stored the unspent burn in seconds.
+  const legacyCredit = state.fuelTotal > 0 ? Math.round(value * state.fuelRemaining / state.fuelTotal) : 0;
+  const stored = energy.stored + legacyCredit;
+  const key = generatorSlotKey(fuel.resource);
+  const available = state.inputs?.[key] ?? 0;
+  const threshold = 20 * VOLTAGES[energy.tier] + 512;
+  const eligible = Math.min(copies, Math.floor(available), Math.max(0, Math.ceil((threshold * copies - stored) / threshold)));
+  const quantities = returns.map((flow) => {
+    const key = generatorSlotKey(flow.resource);
+    const count = Math.round(flow.perSecond / fuel.perSecond);
+    const existing = state.outputs?.[key] ?? 0;
+    return { flow, key, count, existing, room: count > 0
+      ? Math.floor((sourceOutputCapacity(node.data, flow) - existing) / count) : Infinity };
+  });
+  const batch = Math.max(0, Math.min(eligible, ...quantities.map(({ room }) => room)));
+  const elapsed = (state.fluidBurnSeconds ?? 0) + dt;
+  const burned = elapsed + 1e-9 >= 0.5 ? batch : 0;
+  if (!batch && !legacyCredit) return node;
+  let measured = node;
+  const outputs = { ...state.outputs };
+  if (burned) {
+    measured = meterResource(measured, "input", fuel.resource.kind, fuel.resource.id, burned);
+    for (const { flow, key, count, existing } of quantities) {
+      const amount = count * burned;
+      outputs[key] = existing + amount;
+      measured = meterResource(measured, "output", flow.resource.kind, flow.resource.id, amount);
+    }
+  }
+  const charge = stored + burned * value;
+  return { ...measured, data: { ...measured.data,
+    boiler: { ...state, fuelRemaining: 0, fuelTotal: 0,
+      fluidBurnSeconds: batch ? Math.max(0, elapsed - Math.floor((elapsed + 1e-9) / 0.5) * 0.5) : state.fluidBurnSeconds,
+      inputs: burned ? { ...state.inputs, [key]: available - burned } : state.inputs, outputs },
+    energy: { ...energy, stored: charge, hatchCapacity: Math.max(energyCapacity(energy), charge) },
+  } };
+}
+
 export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const model = sourceFlows(node.data);
@@ -189,6 +230,13 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
     const tier = TIER_NAMES[nonRecipeEnergy(node.data.nonRecipe).tier];
     const value = singleblockLiquidFuelValue(node.data.nonRecipe.sourceId, fuel.name, tier);
     if (value !== undefined) return advanceFluidFuel(node, fuel, dt, 1, value);
+  }
+  const solidFuel = model?.inputs.length === 1 && model.inputs[0].unit === "item" ? model.inputs[0] : undefined;
+  if (model && solidFuel && (node.data.nonRecipe.sourceId === "combustion-generator" ||
+      node.data.nonRecipe.sourceId === "geothermal-engine")) {
+    const tier = TIER_NAMES[nonRecipeEnergy(node.data.nonRecipe).tier];
+    const value = singleblockSolidFuelValue(node.data.nonRecipe.sourceId, solidFuel.name, tier);
+    if (value && dt > 0) return advanceSolidGenerator(node, solidFuel, model.outputs, dt, value);
   }
   // A zero-output source must not burn fuel. Solar is the supported passive source.
   if (!model || (!model.outputs.length &&

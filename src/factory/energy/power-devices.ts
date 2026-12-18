@@ -21,6 +21,7 @@ export function powerDeviceKind(itemId?: string): PowerDeviceKind | undefined {
         : undefined;
 }
 export const GENERATOR_FUELS = fuels;
+const maxGeneratorFuelEU = Math.max(...fuels.map((entry) => entry.eu));
 export const fuelDefinition = (id: string) => fuels.find((fuel) => fuel.inputId === id);
 export interface PowerDeviceState {
   kind: PowerDeviceKind;
@@ -33,6 +34,7 @@ export interface PowerDeviceState {
   emptyCount: number;
   fuelRemaining: number;
   fuelTotal: number;
+  burnTicks?: number;
 }
 export const defaultPowerDevice = (itemId: string): PowerDeviceState => ({
   kind: powerDeviceKind(itemId)!,
@@ -48,7 +50,7 @@ export const defaultPowerDevice = (itemId: string): PowerDeviceState => ({
 });
 export const deviceCapacity = (state: PowerDeviceState, copies = 1) =>
   state.kind === "generator"
-    ? 3072 * copies
+    ? Math.max(3072 * copies, state.stored)
     : state.kind === "battery"
       ? state.batteryInstalled
         ? LITHIUM_CAPACITY
@@ -66,7 +68,9 @@ export function validPowerDevice(value: unknown, itemId?: string, copies = 1): v
     typeof v.batteryInstalled === "boolean" &&
     Number.isFinite(v.stored) &&
     v.stored >= 0 &&
-    v.stored <= deviceCapacity(v, copies) &&
+    v.stored <= (v.kind === "generator"
+      ? (maxGeneratorFuelEU + 3072) * copies : deviceCapacity(v, copies)) &&
+    (v.burnTicks === undefined || (Number.isInteger(v.burnTicks) && v.burnTicks >= 0 && v.burnTicks < 10)) &&
     !!fuel &&
     Number.isInteger(v.fuelCount) &&
     v.fuelCount >= 0 &&
@@ -238,24 +242,17 @@ export const hasPowerInput = (itemId?: string) =>
 export const hasPowerOutput = (itemId?: string) => !!powerDeviceKind(itemId);
 export function advanceGenerator(state: PowerDeviceState, copies = 1): PowerDeviceState {
   if (state.kind !== "generator" || !state.enabled) return state;
-  let available = Math.min(32 * copies, deviceCapacity(state, copies) - state.stored);
-  if (available <= 0) return state;
-  const next = { ...state };
-  while (available > 0) {
-    if (!next.fuelRemaining) {
-      if (!next.fuelCount || next.emptyCount >= 64 * copies) break;
-      const fuel = fuelDefinition(next.fuelId);
-      if (!fuel) break;
-      next.fuelCount--;
-      next.emptyCount++;
-      next.fuelRemaining = next.fuelTotal = fuel.eu;
-    }
-    const amount = Math.min(available, next.fuelRemaining);
-    next.stored += amount;
-    next.fuelRemaining -= amount;
-    available -= amount;
-  }
-  return next.stored === state.stored ? state : next;
+  const fuel = fuelDefinition(state.fuelId);
+  if (!fuel) return state;
+  const stored = state.stored + state.fuelRemaining;
+  const threshold = 20 * 32 + 512;
+  const batch = Math.max(0, Math.min(copies, state.fuelCount, 64 * copies - state.emptyCount,
+    Math.ceil((threshold * copies - stored) / threshold)));
+  if (!batch && !state.fuelRemaining) return state;
+  const ticks = batch ? (state.burnTicks ?? 0) + 1 : state.burnTicks ?? 0;
+  const burned = ticks >= 10 ? batch : 0;
+  return { ...state, fuelRemaining: 0, fuelTotal: 0, burnTicks: ticks % 10,
+    fuelCount: state.fuelCount - burned, emptyCount: state.emptyCount + burned, stored: stored + burned * fuel.eu };
 }
 export const generatorFuelHandle = "special:generator-fuel";
 export const generatorReturnHandle = "special:generator-return";

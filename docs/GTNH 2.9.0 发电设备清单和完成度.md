@@ -54,10 +54,10 @@
 | --- | --- | --- | --- | --- |
 | 蒸汽轮机 | `gregtech:gt.blockmachines@1120` | A／32 | LV/MV/HV，每台 1 A。普通蒸汽每 7/8/9 L 得 3 EU，拒收过热蒸汽。单台蒸汽容量 24,000/48,000/72,000 L，电容 3,072/10,752/41,472 EU。 | 堆叠、送电与容量已接。按 10 tick 间隔，在现存蒸汽和电量空位允许的范围内扣整批、加整批 EU。连线、手动输入接收 steam 与 ic2steam，沿用普通蒸汽槽合并缓存，拒收过热蒸汽。用户已确认验收，评为 A。 |
 | 燃气轮机 | `gregtech:gt.blockmachines@1115` | A／32 | 燃气燃料图，LV/MV/HV/EV/IV，标称 1 A，效率 95%/90%/85%/60%/50%。每 10 tick 按整升结算，每升储电为向下取整的燃值 × 效率。 | 28 种燃气的热值已与 GTNH 导出对齐，用户已确认验收。 |
-| 内燃发电机 | `gregtech:gt.blockmachines@1110` | B／32 | 柴油类燃料图，支持流体和对应燃料容器，容器燃料消耗后退空容器。 | 新放置 LV–IV 通用卡按 10 tick 整升燃烧，四种容器按整件返还。历史 LV 专用卡保留原库存和连线。本地配方分片仅含 4 条容器记录，已核其基础燃值和返还物；20 种液体的完整运行时注册表与固料投料周期仍待对照。 已记录用户对现有液体路径的验收，评级保留 B。 |
+| 内燃发电机 | `gregtech:gt.blockmachines@1110` | B／32 | 柴油类燃料图，支持流体和对应燃料容器，容器燃料消耗后退空容器。 | 新放置 LV–IV 通用卡按 10 tick 整升燃烧，四种容器按整件返还。历史 LV 专用卡保留原库存和连线。本地配方分片仅含 4 条容器记录，已核其基础燃值和返还物；固态容器每 10 tick 在低电量门槛下整件投入并存入燃值，旧卡也使用这一周期。20 种液体的最终运行时注册表待导出复核。 已记录用户对现有液体路径的验收，评级保留 B。 |
 | 半流质发电机 | `gregtech:gt.blockmachines@837` | B／32 | 杂酚油、重油等半流质燃料。燃值乘各档效率，按电压档输出。 | 已核对原版效率为 100 − 5 × 等级编号（LV–IV 为 95%／90%／85%／80%／75%）。17 种现有燃料可手验，最终运行时注册表仍待对照。 已记录用户对现有液体路径的验收，评级保留 B。 |
 | 酸液发电机 | `gregtech:gt.blockmachines@12793` | A／32 | BartWorks 酸液燃料图，按电压档和燃料热值发电。 | 20 项与本地酸液配方分片的热值逐条一致，其中熔融红石按单元配方确认。五档效率 97%／94%／91%／88%／50% 与本机 JAR 一致。液体路径已由用户验收。 |
-| 地热发电机 | `gregtech:gt.blockmachines@830` | B／2,048 | EV–LuV，岩浆和炽焱／凛冰类燃料，区分流体与粉末，流体槽 5,000 L × GT 等级编号。 | 液体按 10 tick 整升燃烧，粉末沿用整件投料的持续发电模型。本机类使用 MTEBasicGenerator 的固体分支，每 10 tick 检查、低于 20 × 输出电压 + 512 EU 才投入整件；项目粉末仍为持续模型，待对齐。 已记录用户对现有液体路径的验收，评级保留 B。 |
+| 地热发电机 | `gregtech:gt.blockmachines@830` | B／2,048 | EV–LuV，岩浆和炽焱／凛冰类燃料，区分流体与粉末，流体槽 5,000 L × GT 等级编号。 | 液体按 10 tick 整升燃烧，粉末沿用整件投料的持续发电模型。本机类使用 MTEBasicGenerator 的固体分支，每 10 tick 检查、低于 20 × 输出电压 + 512 EU 才投入整件；已接入整件即时储电和 10 tick 检查，保留旧档已投入燃料的剩余能量。粉末燃值与运行时注册表待导出复核，改动待实机验收。 已记录用户对现有液体路径的验收，评级保留 B。 |
 | 火箭燃料发电机 | `gregtech:gt.blockmachines@793–795` | A／2,048 | EV–LuV，32,000 L，按单方块火箭燃料图；RP-1 玩家表 1,536 EU/L 属大型引擎口径，单方块燃料基础值为 512。 | EV–LuV 使用对应物品入口、32,000 L 储罐和 10 tick 整升燃烧。@996 属于大型引擎。本机 JAR 的四项燃料均已核对，基础热值依次为 512／1,024／2,048／4,196 EU/L。三档效率 80%／70%／60%，已由用户验收。 |
 | 等离子发电机 | `gregtech:gt.blockmachines@1196` | A／2,048 | 接受等离子，型号决定额定输出和燃料效率；按等离子燃值，不套大型涡轮转子公式。 | 每 10 tick 整升燃烧，补齐导出的 113 种等离子，7 项历史额外燃料保留用于旧档。已由用户验收。 |
 | 单方块硅岩反应堆 | `gregtech:gt.blockmachines@1190` | B／2,048 | EV–UV 分档注册；富集硅岩／超能硅岩与钛伯伦燃料对应不同部件，部分退还失能部件。 | 按投入数整件返还失能部件；返还槽不足时暂停投入。燃料棒周期及各档实机待核。 |
@@ -179,6 +179,10 @@
 | 本地 GTNH 实例的 `mods`、`config` | 固定版本字节码、内置机器 Tooltip 与真实配置。以上表格中的直接核实常量来自此层。 | 脚本改写后的注册表仍要从启动实例导出。 |
 
 外部定位资料：[GregTech 版本发布](https://github.com/GTNewHorizons/GT5-Unofficial/releases/tag/5.09.54.264)、[大型内燃引擎指南](https://github.com/ABKQPO/GTNH-Guide-Pack/blob/master/assets/changelog/guidenh/_en_us/reworks/large_combustion.md)、[大型蒸汽涡轮指南](https://github.com/ABKQPO/GTNH-Guide-Pack/blob/master/assets/changelog/guidenh/_en_us/reworks/large_steam_turbine.md)、[特大蒸汽涡轮指南](https://github.com/ABKQPO/GTNH-Guide-Pack/blob/master/assets/changelog/guidenh/_en_us/reworks/xl_turbo_steam.md)、[大型锅炉指南](https://github.com/ABKQPO/GTNH-Guide-Pack/blob/master/assets/changelog/guidenh/_en_us/reworks/large_boiler.md)。
+
+## 内燃、半流质和地热燃料注册导出
+
+本地旧配方分片只含 4 条内燃容器记录，无法代表最终运行时燃料池。使用 tools/fuel-registry-exporter 导出实际运行中的 dieselFuels、semiFluidFuels、hotFuels。导出会调用 FuelBackend 查出每个注册流体实际命中的燃料和基础热值，同时记录配方物品、数量、NBT 与副产物。取得 fzgtnh-fuel-registry.json 后再逐条核对，当前评级维持 B。
 
 ## 仍缺的原版数据
 
