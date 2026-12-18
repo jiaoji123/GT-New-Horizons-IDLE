@@ -175,6 +175,11 @@ export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState, copie
     const hatchCapacity = (80 * VOLTAGES[base.tier] + STEAM_TURBINE_MINIMUM_EU) * copies;
     return { tier: base.tier, amps: copies, hatchCapacity, stored: Math.min(saved?.stored ?? 0, hatchCapacity) };
   }
+  if (copies > 1) {
+    const hatchCapacity = energyCapacity(base) * copies;
+    return { ...base, amps: Math.max(copies, Math.ceil((nonRecipeGenerator(info)?.euPerTick ?? 0) * copies / VOLTAGES[base.tier])),
+      hatchCapacity, stored: Math.min(saved?.stored ?? 0, hatchCapacity) };
+  }
   if (!saved) return base;
   if (saved.tier === base.tier && saved.hatchCapacity === undefined) return saved;
   return { ...base, stored: Math.min(saved.stored, energyCapacity(base)) };

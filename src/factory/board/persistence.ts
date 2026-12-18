@@ -365,11 +365,11 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
                 ((isElectricMachine(n.data.machineItemId) || !!n.data.nonRecipe) &&
                   validEnergy(n.data.energy))) &&
               (n.data.powerDevice === undefined ||
-                (validPowerDevice(n.data.powerDevice, n.data.machineItemId) &&
+                (validPowerDevice(n.data.powerDevice, n.data.machineItemId, n.data.aePatterns?.copies) &&
                   n.data.energy === undefined &&
                   n.data.machineRecipe === undefined &&
                   n.data.furnace === undefined)) &&
-              (!powerDeviceKind(n.data.machineItemId) ||
+              (!powerDeviceKind(n.data.machineItemId) || n.data.nonRecipe ||
                 (n.data.machineRecipe === undefined &&
                   n.data.energy === undefined &&
                   n.data.furnace === undefined)) &&

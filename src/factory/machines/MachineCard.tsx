@@ -248,7 +248,7 @@ export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNod
   if (smelteryKind(props.data.machineItemId)) return <SmelteryCard {...props} />;
   return props.data.debugPower ? (
     <DebugPowerCard {...props} />
-  ) : powerDeviceKind(props.data.machineItemId) ? (
+  ) : !props.data.nonRecipe && powerDeviceKind(props.data.machineItemId) ? (
     <PowerDeviceCard {...props} />
   ) : (
     <ProductionCard {...props} />
@@ -469,18 +469,19 @@ const ProductionCard = memo(function ProductionCard({
     }
     if (target.closest("button, input, select, .cc-row, .machine-shared-priority")) return;
     if (!held || node?.type !== "machine") return;
-    const turbine = isSteamTurbine(node.data);
-    if (turbine ? held.resource.kind !== "item" || held.resource.id !== node.data.machineItemId
+    const sourceStack = !!node.data.nonRecipe && !!node.data.machineItemId &&
+      supportsBatchMachineStack(node.data.machineItemId, getPowerStructureArt(node.data.nonRecipe.sourceId), node.data.nonRecipe.sourceId);
+    if (sourceStack ? held.resource.kind !== "item" || held.resource.id !== node.data.machineItemId
       : !profile || !isPatternMachine(node)) return;
     const itemId = node.data.machineItemId ?? DEFAULT_MACHINE_ITEM;
     const installingInterface = held.resource.id === ME_INTERFACE_ID;
     if (!installingInterface && held.resource.id !== itemId) return;
-    if (!installingInterface && !turbine && requiresConstruction(itemId, profile?.structureArt)) return;
+    if (!installingInterface && !sourceStack && requiresConstruction(itemId, profile?.structureArt)) return;
     event.preventDefault();
     event.stopPropagation();
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
     if (guest) {
-      guest({ type: "machine-stack", id, bulk: event.shiftKey && !installingInterface && (turbine || supportsBatchMachineStack(itemId)) });
+      guest({ type: "machine-stack", id, bulk: event.shiftKey && !installingInterface && (sourceStack || supportsBatchMachineStack(itemId)) });
       return;
     }
     const settings = node.data.aePatterns ?? emptyMachinePatterns();
@@ -497,7 +498,7 @@ const ProductionCard = memo(function ProductionCard({
       return;
     }
     const amount = installingInterface ? 1 :
-      machineStackAmount(held.count, settings.copies, event.shiftKey && (turbine || supportsBatchMachineStack(itemId)));
+      machineStackAmount(held.count, settings.copies, event.shiftKey && (sourceStack || supportsBatchMachineStack(itemId)));
     updateNodeData(id, { aePatterns: installingInterface
       ? { ...settings, installed: true } : { ...settings, copies: settings.copies + amount },
       ...(installingInterface ? {} : { paidDevices: addMachinePayment(node.data.paidDevices, itemId, amount) }),
@@ -1337,7 +1338,7 @@ const ProductionCard = memo(function ProductionCard({
             <div className="cc-row" data-power="" data-side="output" data-port="">
               <span className="cc-bolt" />
               <span className="cc-num" data-unit={generatorReadout.unit}>
-                {steamTurbine && copies > 1 ? `${copies} × ` : ""}{generatorReadout.text}
+                {copies > 1 ? `${copies} × ` : ""}{generatorReadout.text}
               </span>
               <span className="cc-pname">电力</span>
               <PortHandle side="output" id={portId("output", ENERGY_SLOT)} />
@@ -1394,7 +1395,7 @@ const ProductionCard = memo(function ProductionCard({
         {[...new Set(legacyEnergyGroups.split("\n").filter(Boolean))].map((key) =>
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
-      {generator && <EnergyBar energy={generatorEnergy} outputAmps={sourceOutputAmps(generatorEnergy, generator.euPerTick * (steamTurbine ? copies : 1))} />}
+      {generator && <EnergyBar energy={generatorEnergy} outputAmps={sourceOutputAmps(generatorEnergy, generator.euPerTick * copies)} />}
       {data.timeVialBoost && <small style={{ gridColumn: "1 / -1", textAlign: "center", color: "#9bd9ff" }} title="时间之瓶目标加工倍率">
         ◷ ×{data.timeVialBoost.rate} · {Math.ceil(data.timeVialBoost.remainingMs / 1000)} 秒
       </small>}

@@ -505,7 +505,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const free = command.free === true && typeof command.itemId === "string";
       const itemId = free ? command.itemId : held?.resource.id;
       if (replacementController(itemId)) break;
-      const source = itemId && !command.itemId ? powerChoiceForItem(itemId, data.powerChoices) : undefined;
+      const source = itemId ? powerChoiceForItem(itemId, data.powerChoices) : undefined;
       const profile = itemId && (isPortalItem(itemId) ? { itemId, label: portalTitle(itemId), structureArt: undefined } : itemId === WATER_TANK_WALL_ITEM
         ? { itemId: WATER_TANK_WALL_ITEM, label: "集水器", structureArt: undefined }
         : machineProfile(itemId));
@@ -513,8 +513,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const trashKind = trashKindForItem(itemId);
       if (!itemId || (!profile && !source && !manager && !trashKind) || board.nodes.length >= 2000) break;
       const base = { id: crypto.randomUUID(), position, ...boardField };
-      const amount = !free && !command.itemId && !command.adjacentTo && !source && held?.resource.kind === "item" &&
-        command.bulk === true && supportsBatchMachineStack(itemId, profile?.structureArt)
+      const amount = !free && !command.itemId && !command.adjacentTo && held?.resource.kind === "item" &&
+        command.bulk === true && supportsBatchMachineStack(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt, source?.id)
         ? machineStackAmount(held.count, 0, true) : 1;
       const paidDevices = free ? undefined : { [itemId]: amount };
       const newNode: BoardNode = trashKind ? { ...base, type: "trash", data: trashData(trashKind, paidDevices) } : manager ? { ...base, type: "plant", data: {
@@ -964,8 +964,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const itemId = node?.type === "machine" ? node.data.machineItemId : undefined;
       const profile = itemId ? machineProfile(itemId) : undefined;
       if (node?.type !== "machine" || !itemId || !bag.held) break;
-      const turbine = isSteamTurbine(node.data);
-      if (turbine ? bag.held.resource.kind !== "item" || bag.held.resource.id !== itemId
+      const sourceStack = !!node.data.nonRecipe &&
+        supportsBatchMachineStack(itemId, getPowerStructureArt(node.data.nonRecipe.sourceId), node.data.nonRecipe.sourceId);
+      if (sourceStack || powerDeviceKind(itemId) === "generator" ? bag.held.resource.kind !== "item" || bag.held.resource.id !== itemId
         : !profile || !isPatternMachine(node)) break;
       const settings = node.data.aePatterns ?? emptyMachinePatterns();
       if (bag.held.resource.id === ME_INTERFACE_ID) {
@@ -974,9 +975,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         if (settings.installed) throw new Error("已经安装 ME 接口");
         return replace({ ...node, data: { ...node.data, aePatterns: { ...settings, installed: true } } }, consumeHeld());
       }
-      if (bag.held.resource.id !== itemId || (!turbine && requiresConstruction(itemId, profile?.structureArt))) break;
+      if (bag.held.resource.id !== itemId || (!sourceStack && requiresConstruction(itemId, profile?.structureArt))) break;
       if (settings.copies >= MAX_MACHINE_COPIES) throw new Error("机器堆叠已达上限");
-      const amount = machineStackAmount(bag.held.count, settings.copies, command.bulk === true && (turbine || supportsBatchMachineStack(itemId, profile?.structureArt)));
+      const amount = machineStackAmount(bag.held.count, settings.copies, command.bulk === true && (sourceStack || supportsBatchMachineStack(itemId, profile?.structureArt)));
       return replace({ ...node, data: { ...node.data, paidDevices: addMachinePayment(node.data.paidDevices, itemId, amount),
         aePatterns: { ...settings, copies: settings.copies + amount } } },
         { ...bag, held: bag.held.count > amount ? { ...bag.held, count: bag.held.count - amount } : null });
@@ -1024,7 +1025,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const state = node.data.powerDevice ?? defaultPowerDevice(itemId);
       if (command.type === "power-device-slot") {
         if (command.slot !== "fuel" && command.slot !== "empty" && command.slot !== "battery") break;
-        const next = transferPowerSlot(state, bag.held, command.slot, command.right === true, { batteryArt: data.resource });
+        const next = transferPowerSlot(state, bag.held, command.slot, command.right === true, { batteryArt: data.resource }, node.data.aePatterns?.copies);
         if (!next) break;
         return replace({ ...node, data: { ...node.data, powerDevice: next.state } }, { ...bag, held: next.held });
       }

@@ -13,7 +13,7 @@ import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerato
 
 export const sourceSlotCapacity = (flow: GeneratorFlow) => flow.unit === "L" ? 64_000 : 64;
 export function sourceInputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
-  if (!isSteamTurbine(data)) return sourceSlotCapacity(flow);
+  if (!isSteamTurbine(data)) return sourceSlotCapacity(flow) * (data.aePatterns?.copies ?? 1);
   const tier = nonRecipeEnergy(data.nonRecipe).tier;
   // GTNH 2.9.0 MTESteamTurbine: 24,000 L times the machine tier.
   return 24_000 * tier * (data.aePatterns?.copies ?? 1);
@@ -21,13 +21,13 @@ export function sourceInputCapacity(data: MachineNode["data"], flow: GeneratorFl
 export function sourceOutputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
   const info = data.nonRecipe;
   if (info?.sourceId === RAILCRAFT_BOILER_ID && info.settings?.firebox && flow.resource.id === "steam")
-    return railcraftLayout(info.settings).steamCapacity;
-  return sourceSlotCapacity(flow);
+    return railcraftLayout(info.settings).steamCapacity * (data.aePatterns?.copies ?? 1);
+  return sourceSlotCapacity(flow) * (data.aePatterns?.copies ?? 1);
 }
 const simpleSolarSettings = new WeakMap<NonNullable<MachineNode["data"]["nonRecipe"]>, NonNullable<MachineNode["data"]["nonRecipe"]>>();
 const advancedSolarSettings = new WeakMap<NonNullable<MachineNode["data"]["nonRecipe"]>, NonNullable<MachineNode["data"]["nonRecipe"]>>();
 
-export function sourceFlows(data: MachineNode["data"]) {
+function baseSourceFlows(data: MachineNode["data"]) {
   if (!data.nonRecipe) return;
   const boiler = boilerFlowFor(data.nonRecipe.sourceId, data.boilerFuel);
   if (data.nonRecipe.sourceId === "solar-boiler") {
@@ -48,12 +48,15 @@ export function sourceFlows(data: MachineNode["data"]) {
   };
   const generator = nonRecipeGenerator(data.nonRecipe);
   if (!generator) return;
-  const copies = isSteamTurbine(data) ? data.aePatterns?.copies ?? 1 : 1;
-  return {
-    inputs: copies === 1 ? generator.inputs : generator.inputs.map((flow) => ({ ...flow, perSecond: flow.perSecond * copies })),
-    outputs: generator.outputs,
-    eut: generator.euPerTick * copies,
-  };
+  return { inputs: generator.inputs, outputs: generator.outputs, eut: generator.euPerTick };
+}
+
+export function sourceFlows(data: MachineNode["data"]) {
+  const model = baseSourceFlows(data);
+  const copies = data.aePatterns?.copies ?? 1;
+  if (!model || copies === 1) return model;
+  const scale = (flow: GeneratorFlow) => ({ ...flow, perSecond: flow.perSecond * copies });
+  return { inputs: model.inputs.map(scale), outputs: model.outputs.map(scale), eut: model.eut * copies };
 }
 
 export function sourceSettingsInfo(data: MachineNode["data"]) {
@@ -129,7 +132,7 @@ export function transferSourceSlot(data: MachineNode["data"], side: "inputs" | "
   const resource = generatorResource(flow);
   if (held && (held.resource.id !== resource.id || held.resource.kind !== resource.kind || held.chargeEU || held.wear)) return;
   if (held && side === "inputs") {
-    const moved = Math.min(right ? 1 : held.count, Math.floor(sourceSlotCapacity(flow) - count));
+    const moved = Math.min(right ? 1 : held.count, Math.floor(sourceInputCapacity(data, flow) - count));
     if (moved <= 0) return;
     return { state: { ...state, inputs: { ...state.inputs, [key]: count + moved } },
       held: moved === held.count ? null : { ...held, count: held.count - moved } };
@@ -166,21 +169,27 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
     const key = generatorSlotKey(flow.resource);
     seconds = Math.min(seconds, (sourceOutputCapacity(node.data, flow) - (outputs[key] ?? 0)) / flow.perSecond);
   }
-  // Whole solid items are converted to burn time only when all inputs and outputs permit production.
+  // Track fuel in single-machine seconds so changing the stack size cannot create fuel.
+  const copies = node.data.aePatterns?.copies ?? 1;
   let fuelRemaining = state.fuelRemaining;
   let fuelTotal = state.fuelTotal;
+  let consumedSolids = 0;
   if (solid.length) {
-    if (fuelRemaining <= 1e-9) {
-      if (solid.some((flow) => (inputs[generatorSlotKey(flow.resource)] ?? 0) < 1)) return node;
-      fuelRemaining = fuelTotal = Math.min(...solid.map((flow) => 1 / flow.perSecond));
+    const cycle = Math.min(...solid.map(flow => copies / flow.perSecond));
+    const available = Math.min(...solid.map(flow => Math.floor(inputs[generatorSlotKey(flow.resource)] ?? 0)));
+    seconds = Math.min(seconds, (fuelRemaining + available * cycle) / copies);
+    if (seconds > 1e-9) {
+      const work = seconds * copies;
+      consumedSolids = Math.min(available, Math.max(0, Math.ceil((work - fuelRemaining) / cycle - 1e-9)));
+      fuelRemaining = Math.max(0, fuelRemaining + consumedSolids * cycle - work);
+      if (consumedSolids) fuelTotal = cycle;
     }
-    seconds = Math.min(seconds, fuelRemaining);
   }
   if (seconds <= 1e-9) return node;
   let measured = node;
   for (const flow of model.inputs) {
     const key = generatorSlotKey(flow.resource);
-    const amount = flow.unit === "item" ? (state.fuelRemaining <= 1e-9 && flow.perSecond > 0 ? 1 : 0) : seconds * flow.perSecond;
+    const amount = flow.unit === "item" ? (flow.perSecond > 0 ? consumedSolids : 0) : seconds * flow.perSecond;
     if (amount <= 0) continue;
     inputs[key] = Math.max(0, (inputs[key] ?? 0) - amount);
     measured = meterResource(measured, "input", flow.resource.kind, flow.resource.id, amount);
@@ -192,7 +201,7 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
     measured = meterResource(measured, "output", flow.resource.kind, flow.resource.id, amount);
   }
   return { ...measured, data: { ...node.data,
-    boiler: { ...state, inputs, outputs, waterDebt: 0, fuelTotal, fuelRemaining: solid.length ? Math.max(0, fuelRemaining - seconds) : 0 },
+    boiler: { ...state, inputs, outputs, waterDebt: 0, fuelTotal, fuelRemaining: solid.length ? fuelRemaining : 0 },
     ...(energy ? { energy: { ...energy, stored: Math.min(energyCapacity(energy), energy.stored + seconds * energyRate) } }
       : consumption ? { energy: { ...consumption, stored: Math.max(0, consumption.stored + seconds * energyRate) } } : {}),
   } };

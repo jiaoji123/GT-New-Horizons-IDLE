@@ -34,7 +34,7 @@ import { BLAST_FURNACE_ITEM, isFurnace, FURNACE_FUEL_SLOT } from "../machines/fu
 import { machineParallelLimit } from "../energy/machine-behavior";
 import { isElectricMachine, suppliesGlobalPower } from "../energy/model";
 import { defaultBoilerState } from "../power/boiler";
-import { advanceSourceBuffers, sourceFlows, sourceInputCapacity, isSteamTurbine } from "../power/source-buffers";
+import { advanceSourceBuffers, sourceFlows, sourceInputCapacity } from "../power/source-buffers";
 import { aeTargetIds, factoryOwners } from "../../ae/networks/factory-links";
 import type { BoardNode } from "../board/node-types";
 import { chestOutputSlots, defaultChestRouting, takeChestOutput } from "../containers/chests/chest-routing";
@@ -739,8 +739,9 @@ export function createTransportStepper(request = fetch) {
         const sourceTarget = to.type === "machine" ? sourceFlows(to.data)?.inputs.find((flow) =>
           target.key === `${flow.resource.kind}:${flow.resource.id}`) : undefined;
         const fluid = source.resource.kind === "fluid",
-          capacity = sourceTarget && to.type === "machine" && isSteamTurbine(to.data)
+          capacity = sourceTarget && to.type === "machine"
             ? sourceInputCapacity(to.data, sourceTarget)
+            : to.type === "machine" && target.key === generatorFuelHandle ? 64 * (to.data.aePatterns?.copies ?? 1)
             : farm ? (itemPort ? farmCapacity(farm.tier) : farmFluidCapacity(farm, supplyKey)) :
             cropManager && supplyKey ? cropSupplyCapacity(cropManager, supplyKey) :
             to.type === "trash" || to.type === "chest"

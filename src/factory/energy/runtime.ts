@@ -288,10 +288,10 @@ export function stepEnergy(
   for (let tick = 0; tick < ticks; tick++) {
     const sharedLimit = sharedPowerLimits(topology, byId);
     for (const [id, node] of byId) {
-      if (node.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice || !powerDeviceKind(node.data.machineItemId)) continue;
+      if (node.type !== "machine" || node.data.pendingConstruction || node.data.awaitingDevice || node.data.nonRecipe || !powerDeviceKind(node.data.machineItemId)) continue;
       const old = node.data.powerDevice;
       const initial = old ?? defaultPowerDevice(node.data.machineItemId!);
-      const next = advanceWithTimeVial(initial, node.data.timeVialBoost, advanceGenerator);
+      const next = advanceWithTimeVial(initial, node.data.timeVialBoost, state => advanceGenerator(state, node.data.aePatterns?.copies));
       if (next !== old) {
         byId.set(id, captureProduction(node, () => ({ ...node, data: { ...node.data, powerDevice: next } })));
         changed = true;

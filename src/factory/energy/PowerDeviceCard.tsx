@@ -1,3 +1,6 @@
+import { emptyMachinePatterns } from "../../ae/crafting/machine-patterns";
+import { machineStackAmount } from "../machines/machine-stacking";
+import { addMachinePayment } from "../machines/machine-payments";
 import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
 import { displayRate, powerText, useBoardDisplay } from "../board/display-settings";
 import { useContext, useLayoutEffect, useState, type CSSProperties } from "react";
@@ -48,6 +51,7 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
   useMachineCatalog();
   const { getNode, updateNodeData } = useReactFlow<MachineNode>();
   const state = data.powerDevice ?? defaultPowerDevice(data.machineItemId!);
+  const copies = data.aePatterns?.copies ?? 1;
   const fuel = fuelDefinition(state.fuelId)!;
   const picture = useMachinePicture(data.machineItemId),
     fuelArt = useMachinePicture(fuel.inputId),
@@ -73,19 +77,19 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
       guest({ type: "power-device-slot", id, slot, right });
       return;
     }
-    const next = transferPowerSlot(current, held, slot, right, { fuelArt, emptyArt, batteryArt });
+    const next = transferPowerSlot(current, held, slot, right, { fuelArt, emptyArt, batteryArt }, node.data.aePatterns?.copies);
     if (!next) return;
     updateNodeData(id, { powerDevice: next.state });
     setInventory((value) => ({ ...value, held: next.held }));
   };
-  const capacity = deviceCapacity(state),
+  const capacity = deviceCapacity(state, copies),
     percent = capacity ? state.stored / capacity : 0;
   const flow = usePowerNodeFlow(id);
   const virtual = { ...getNode(id)!, data: { ...data, powerDevice: state } };
   const input = electricInput(virtual),
     output = electricOutput(virtual);
   const outputTier = state.kind === "transformer" ? (state.stepUp ? 2 : 1) : 1;
-  const fuelRate = state.kind === "generator" && fuel?.eu ? 20 / Math.ceil(fuel.eu / 32) : 0;
+  const fuelRate = state.kind === "generator" && fuel?.eu ? 20 * copies / Math.ceil(fuel.eu / 32) : 0;
   return (
     <div
       className="cc-card base-empty-card power-device-card"
@@ -153,18 +157,31 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
           <div className="power-device-note">输入 {state.stepUp ? "LV · 5 A" : "MV · 2 A"}</div>
         )}
       </div>
-      <div className="cc-pic">
+      <div className="cc-pic" onClick={event => {
+        if (state.kind !== "generator" || (event.target as HTMLElement).closest("button, input, select")) return;
+        const node = getNode(id), held = heldInventoryItem();
+        const itemId = node?.data.machineItemId;
+        if (!node || !itemId || held?.resource.kind !== "item" || held.resource.id !== itemId) return;
+        event.stopPropagation();
+        const patterns = node.data.aePatterns ?? emptyMachinePatterns();
+        const amount = machineStackAmount(held.count, patterns.copies, event.shiftKey);
+        if (!amount) return;
+        if (guest) { guest({ type: "machine-stack", id, bulk: event.shiftKey }); return; }
+        updateNodeData(id, { aePatterns: { ...patterns, copies: patterns.copies + amount },
+          paidDevices: addMachinePayment(node.data.paidDevices, itemId, amount) });
+        setInventory(bag => ({ ...bag, held: amount < held.count ? { ...held, count: held.count - amount } : null }));
+      }}>
         {picture && (
           <span className="cc-machine base-machine-art">
             <ResourceArt resource={picture} iconPixelSize={109} />
           </span>
         )}
-        <div className="cc-count base-machine-count" data-run="×1" />
+        <div className="cc-count base-machine-count" data-run={"×" + copies} />
         <div className="power-device-settings nodrag nopan nowheel">
           {state.kind === "generator" && (
             <>
-              <span>效率95% · 最大{powerText(32, powerUnit, outputTier)}</span>
-              <span>内部保留512 EU</span>
+              <span>效率95% · 最大{powerText(32 * copies, powerUnit, outputTier)}</span>
+              <span>内部保留 {512 * copies} EU</span>
               <span>燃料余能 {state.fuelRemaining.toLocaleString()} EU</span>
               <div className="furnace-progress">
                 <span
@@ -177,11 +194,11 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
               <span>
                 {!state.enabled
                   ? "设备已关闭"
-                  : state.stored >= 3072
+                  : state.stored >= capacity
                     ? "电量缓存已满"
                     : state.fuelRemaining
                       ? "正在发电"
-                      : state.emptyCount >= 64
+                      : state.emptyCount >= 64 * copies
                         ? "返还槽已满"
                         : "等待燃料"}
               </span>

@@ -3,7 +3,7 @@ import type { Inventory } from "../../inventory/model";
 import { fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
 import { defaultBoilerState } from "../power/boiler";
 import { generatorResource, generatorSlotKey } from "../power/generator";
-import { sourceFlows, sourceInputCapacity, sourceSlotCapacity } from "../power/source-buffers";
+import { sourceFlows, sourceInputCapacity, sourceOutputCapacity } from "../power/source-buffers";
 import { machineInputCapacity } from "./liquid-air-hatch";
 import type { MachineNode } from "./MachineCard";
 import { machinePorts, machineSlotKey } from "./machine-recipes";
@@ -31,7 +31,7 @@ export function transferCardFluid(
     const stored = state[side]?.[key] ?? 0;
     const result = transferFluidContainer(
       inventory, fluidTransferSide(side, stored, right), generatorResource(flow), stored,
-      side === "inputs" ? sourceInputCapacity(data, flow) : sourceSlotCapacity(flow),
+      side === "inputs" ? sourceInputCapacity(data, flow) : sourceOutputCapacity(data, flow),
     );
     if (!result) return;
     return { inventory: result.inventory, patch: { boiler: {

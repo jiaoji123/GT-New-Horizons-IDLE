@@ -1490,8 +1490,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     const defaultAutoRecipe = readDeviceSettings().defaultAutoRecipe;
     const chest = CHESTS.find((kind) => kind.id === choice.id);
     const trashKind = trashKindForItem(choice.itemId);
-    const batchPlacement = !!click && !free && !source && !chest && !trashKind && !adjacentTo && bulk &&
-      !!choice.itemId && supportsBatchMachineStack(choice.itemId, choice.art);
+    const batchPlacement = !!click && !free && !chest && !trashKind && !adjacentTo && bulk &&
+      !!choice.itemId && supportsBatchMachineStack(choice.itemId, source ? getPowerStructureArt(source.id) : choice.art, source?.id);
     const adjacent = adjacentTo ? nodes.find((entry) => entry.id === adjacentTo) : undefined;
     const beside = adjacent && {
       x: adjacent.position.x + (adjacent.measured?.width ?? adjacent.width ?? 280) + 2 * BOARD_GRID,
@@ -2483,7 +2483,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey) return;
                 const held = getInventory().held;
                 if (!held || held.resource.kind !== "item") return;
-                if (event.shiftKey && !supportsBatchMachineStack(held.resource.id)) return;
+                if (event.shiftKey) {
+                  const source = powerChoiceForItem(held.resource.id, powerChoices);
+                  if (!supportsBatchMachineStack(held.resource.id, source && getPowerStructureArt(source.id), source?.id)) return;
+                }
                 if (isDrawerItem(held.resource.id)) {
                   if (nodes.length >= 2000) { setBoardNotice("画布卡片已达存档上限"); return; }
                   const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });

@@ -1,3 +1,4 @@
+import { generatorFlow } from "../../power/generator";
 import { MAX_MACHINE_COPIES, emptyMachinePatterns } from "../../../ae/crafting/machine-patterns";
 import { chineseResourceName } from "../../../localization/resource-names";
 import type { Inventory, Stack } from "../../../inventory/model";
@@ -19,7 +20,7 @@ export function structureStackParts(node: BoardNode | undefined, withdrawing = f
   const data = node.data;
   const id = data.machineItemId;
   if (!id || data.pendingConstruction || data.awaitingDevice || data.sharedStructureError || (!withdrawing && data.aePatterns?.installed) ||
-      data.nonRecipe || !machineProfile(id)?.recipeMaps.length) return;
+      (data.nonRecipe ? !generatorFlow(data.nonRecipe.sourceId) : !machineProfile(id)?.recipeMaps.length)) return;
   const counts: MachinePayments = {};
   const add = (part: string, count = 1) => { counts[part] = (counts[part] ?? 0) + count; };
   const structure = data.spatialBuild;
@@ -30,7 +31,7 @@ export function structureStackParts(node: BoardNode | undefined, withdrawing = f
     if (structure.lava?.length) add("minecraft:lava_bucket", structure.lava.length);
   } else {
     if (!data.installedStructure) return;
-    const parts = quantityParts(id, 1, undefined, data.constructionQuantities);
+    const parts = quantityParts(id, 1, data.nonRecipe?.settings, data.constructionQuantities);
     if (!parts) return;
     for (const part of parts) {
       if (!part.count) continue;

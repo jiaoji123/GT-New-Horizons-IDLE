@@ -46,15 +46,15 @@ export const defaultPowerDevice = (itemId: string): PowerDeviceState => ({
   fuelRemaining: 0,
   fuelTotal: 0,
 });
-export const deviceCapacity = (state: PowerDeviceState) =>
+export const deviceCapacity = (state: PowerDeviceState, copies = 1) =>
   state.kind === "generator"
-    ? 3072
+    ? 3072 * copies
     : state.kind === "battery"
       ? state.batteryInstalled
         ? LITHIUM_CAPACITY
         : 0
       : 1024;
-export function validPowerDevice(value: unknown, itemId?: string): value is PowerDeviceState {
+export function validPowerDevice(value: unknown, itemId?: string, copies = 1): value is PowerDeviceState {
   if (!value || typeof value !== "object") return false;
   const v = value as PowerDeviceState,
     fuel = fuelDefinition(v.fuelId);
@@ -66,14 +66,14 @@ export function validPowerDevice(value: unknown, itemId?: string): value is Powe
     typeof v.batteryInstalled === "boolean" &&
     Number.isFinite(v.stored) &&
     v.stored >= 0 &&
-    v.stored <= deviceCapacity(v) &&
+    v.stored <= deviceCapacity(v, copies) &&
     !!fuel &&
     Number.isInteger(v.fuelCount) &&
     v.fuelCount >= 0 &&
-    v.fuelCount <= 64 &&
+    v.fuelCount <= 64 * copies &&
     Number.isInteger(v.emptyCount) &&
     v.emptyCount >= 0 &&
-    v.emptyCount <= 64 &&
+    v.emptyCount <= 64 * copies &&
     Number.isFinite(v.fuelRemaining) &&
     v.fuelRemaining >= 0 &&
     Number.isFinite(v.fuelTotal) &&
@@ -99,7 +99,7 @@ export interface ElectricPort {
 export function sourceInputEnergy(data: MachineNode["data"]) {
   if (!sourcePowerDemand(data.nonRecipe)) return;
   if (data.debugTuning) return productionEnergy(data);
-  return sourceHatchEnergy(data, "energy") ?? nonRecipeEnergy(data.nonRecipe, data.energy);
+  return sourceHatchEnergy(data, "energy") ?? nonRecipeEnergy(data.nonRecipe, data.energy, data.aePatterns?.copies);
 }
 
 export function sourceInputAmps(data: MachineNode["data"], energy: EnergyState) {
@@ -169,7 +169,7 @@ function sourceHatchEnergy(data: MachineNode["data"], role: "energy" | "dynamo")
 }
 
 export function sourceOutputEnergy(data: MachineNode["data"]) {
-  const copies = data.nonRecipe?.sourceId === "steam-turbine" ? data.aePatterns?.copies ?? 1 : 1;
+  const copies = data.aePatterns?.copies ?? 1;
   return sourceHatchEnergy(data, "dynamo") ?? nonRecipeEnergy(data.nonRecipe, data.energy, copies);
 }
 
@@ -195,7 +195,7 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
   if (node.data.nonRecipe && nonRecipe) {
     if (nonRecipe.euPerTick <= 0) return;
     const turbine = node.data.nonRecipe.sourceId === "steam-turbine";
-    const copies = turbine ? node.data.aePatterns?.copies ?? 1 : 1;
+    const copies = node.data.aePatterns?.copies ?? 1;
     const energy = sourceOutputEnergy(node.data);
     const reserve = turbine ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
     return {
@@ -216,37 +216,36 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
   if (!state) return;
   return {
     tier: state.kind === "transformer" ? (state.stepUp ? 2 : 1) : 1,
-    amps: state.kind === "transformer" ? (state.stepUp ? 1 : 4) : 1,
+    amps: state.kind === "transformer" ? (state.stepUp ? 1 : 4) : state.kind === "generator" ? node.data.aePatterns?.copies ?? 1 : 1,
     stored: state.stored,
-    capacity: deviceCapacity(state),
-    reserve: state.kind === "generator" ? 512 : state.kind === "transformer" ? 128 : 0,
+    capacity: deviceCapacity(state, node.data.aePatterns?.copies),
+    reserve: state.kind === "generator" ? 512 * (node.data.aePatterns?.copies ?? 1) : state.kind === "transformer" ? 128 : 0,
     active: state.enabled && (state.kind !== "battery" || state.batteryInstalled),
   };
 }
 export const hasPowerInput = (itemId?: string) =>
   isElectricMachine(itemId) || ["battery", "transformer"].includes(powerDeviceKind(itemId) ?? "");
 export const hasPowerOutput = (itemId?: string) => !!powerDeviceKind(itemId);
-export function advanceGenerator(state: PowerDeviceState): PowerDeviceState {
+export function advanceGenerator(state: PowerDeviceState, copies = 1): PowerDeviceState {
   if (state.kind !== "generator" || !state.enabled) return state;
-  let next = state;
-  if (!next.fuelRemaining && next.fuelCount > 0 && next.emptyCount < 64 && next.stored < 3072) {
-    const fuel = fuelDefinition(next.fuelId)!;
-    next = {
-      ...next,
-      fuelCount: next.fuelCount - 1,
-      emptyCount: next.emptyCount + 1,
-      fuelRemaining: fuel.eu,
-      fuelTotal: fuel.eu,
-    };
+  let available = Math.min(32 * copies, deviceCapacity(state, copies) - state.stored);
+  if (available <= 0) return state;
+  const next = { ...state };
+  while (available > 0) {
+    if (!next.fuelRemaining) {
+      if (!next.fuelCount || next.emptyCount >= 64 * copies) break;
+      const fuel = fuelDefinition(next.fuelId);
+      if (!fuel) break;
+      next.fuelCount--;
+      next.emptyCount++;
+      next.fuelRemaining = next.fuelTotal = fuel.eu;
+    }
+    const amount = Math.min(available, next.fuelRemaining);
+    next.stored += amount;
+    next.fuelRemaining -= amount;
+    available -= amount;
   }
-  const amount = Math.min(32, next.fuelRemaining, 3072 - next.stored);
-  return amount > 0
-    ? {
-        ...next,
-        fuelRemaining: Math.max(0, next.fuelRemaining - amount),
-        stored: next.stored + amount,
-      }
-    : next;
+  return next.stored === state.stored ? state : next;
 }
 export const generatorFuelHandle = "special:generator-fuel";
 export const generatorReturnHandle = "special:generator-return";

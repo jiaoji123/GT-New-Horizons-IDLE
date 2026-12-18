@@ -6,7 +6,7 @@ import { fuelDefinition, type PowerDeviceState } from "./power-devices";
 export type PowerSlot = "fuel" | "empty" | "battery";
 
 export function transferPowerSlot(current: PowerDeviceState, held: Stack | null, slot: PowerSlot,
-  right: boolean, art: { fuelArt?: IndexedResource; emptyArt?: IndexedResource; batteryArt?: IndexedResource }) {
+  right: boolean, art: { fuelArt?: IndexedResource; emptyArt?: IndexedResource; batteryArt?: IndexedResource }, copies = 1) {
   if (slot === "battery" ? current.kind !== "battery" : current.kind !== "generator") return;
   const { fuelArt, emptyArt, batteryArt } = art;
   let next = current,
@@ -33,8 +33,8 @@ export function transferPowerSlot(current: PowerDeviceState, held: Stack | null,
     const itemId = input ? definition.inputId : definition.outputId;
     if (held && held.resource.id !== itemId) return;
     if (held && input) {
-      const amount = Math.min(right ? 1 : held.count, 64 - count);
-      if (!amount) return;
+      const amount = Math.min(right ? 1 : held.count, 64 * copies - count);
+      if (amount <= 0) return;
       next = { ...current, fuelCount: count + amount };
       hand = amount < held.count ? { ...held, count: held.count - amount } : null;
     } else {
