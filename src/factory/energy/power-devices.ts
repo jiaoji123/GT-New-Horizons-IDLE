@@ -168,9 +168,17 @@ function sourceHatchEnergy(data: MachineNode["data"], role: "energy" | "dynamo")
   return { tier, amps, hatchCapacity, stored: Math.min(data.energy?.stored ?? 0, hatchCapacity) };
 }
 
+function sourceNeedsDynamo(data: MachineNode["data"]) {
+  return data.machineItemId?.startsWith("gregtech:") === true &&
+    !!(data.installedStructure || data.spatialBuild);
+}
+
 export function sourceOutputEnergy(data: MachineNode["data"]) {
   const copies = data.aePatterns?.copies ?? 1;
-  return sourceHatchEnergy(data, "dynamo") ?? nonRecipeEnergy(data.nonRecipe, data.energy, copies);
+  const hatch = sourceHatchEnergy(data, "dynamo");
+  if (hatch) return hatch;
+  const energy = nonRecipeEnergy(data.nonRecipe, data.energy, copies);
+  return sourceNeedsDynamo(data) ? { ...energy, amps: 0, hatchCapacity: 0 } : energy;
 }
 
 export function sourceOutputAmps(energy: EnergyState, euPerTick: number) {
@@ -197,11 +205,13 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
     const turbine = node.data.nonRecipe.sourceId === "steam-turbine";
     const copies = node.data.aePatterns?.copies ?? 1;
     const energy = sourceOutputEnergy(node.data);
+    if (energy.amps === 0) return;
     const reserve = turbine ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
+    const amps = sourceOutputAmps(energy, nonRecipe.euPerTick * copies);
     return {
       tier: energy.tier,
-      amps: sourceOutputAmps(energy, nonRecipe.euPerTick * copies),
-      outputLimit: nonRecipe.euPerTick * copies,
+      amps,
+      outputLimit: Math.min(nonRecipe.euPerTick * copies, amps * VOLTAGES[energy.tier]),
       stored: energy.stored,
       capacity: energyCapacity(energy),
       reserve,

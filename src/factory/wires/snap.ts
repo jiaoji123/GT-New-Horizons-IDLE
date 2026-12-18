@@ -25,6 +25,7 @@ import {
   hasPowerOutput,
   generatorFuelHandle,
   generatorReturnHandle,
+  sourceOutputEnergy,
 } from "../energy/power-devices";
 import type { InternalNode, Connection } from "@xyflow/react";
 import type { BoardNode } from "../board/node-types";
@@ -49,7 +50,7 @@ export function nodePorts(node: BoardNode, side: "input" | "output"): string[] {
     const model = sourceFlows(node.data);
     if (model) {
       const ports = model[side === "input" ? "inputs" : "outputs"].map((flow) => portId(side, generatorSlotKey(flow.resource)));
-      if ((side === "output" && model.eut > 0) ||
+      if ((side === "output" && model.eut > 0 && sourceOutputEnergy(node.data).amps !== 0) ||
           (side === "input" && model.eut < 0 && model.outputs.length > 0))
         ports.unshift(portId(side, ENERGY_SLOT));
       return ports;

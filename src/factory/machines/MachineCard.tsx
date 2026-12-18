@@ -377,6 +377,7 @@ const ProductionCard = memo(function ProductionCard({
   const electricStats = electric && activeRuntime
     ? electricRoundPreview(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies).round
     : { eut: 0, durationTicks: 0, overclocks: 0, heatOverclocks: 0 };
+  const hasGeneratorPort = !!generator && generatorEnergy.amps !== 0;
   const generatorReadout = displayPower(generator?.euPerTick ?? 0, powerUnit, generatorEnergy.tier);
   const furnaceMachine = isFurnace(data.machineItemId),
     furnace = data.furnace ?? emptyFurnace();
@@ -1207,8 +1208,8 @@ const ProductionCard = memo(function ProductionCard({
             const patch = tuneProductionPower(current.data, part, total);
             if (patch) updateNodeData(id, patch);
           } : undefined} />}
-        {steamTurbine && <EnergyControls data={data} energy={generatorEnergy} inputAmps={1} tierOnly tierRange={[1, 3]}
-          generatorOutput={generator?.euPerTick ?? 0} onTune={canTunePower ? (part, value) => {
+        {hasGeneratorPort && <EnergyControls data={data} energy={generatorEnergy} inputAmps={1} tierOnly tierRange={steamTurbine ? [1, 3] : undefined}
+          generatorOutput={generator?.euPerTick ?? 0} onTune={steamTurbine && canTunePower ? (part, value) => {
             if (part !== "tier" || value === undefined) return;
             const current = getNode(id);
             const next = current && tuneSteamTurbine(current.data, value);
@@ -1334,7 +1335,8 @@ const ProductionCard = memo(function ProductionCard({
         {machinePicture()}
         <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="output">
           {sourceModel && sourceSlots("outputs")}
-          {generator && (
+          {generator && !hasGeneratorPort && <div className="cc-pname">缺少可用动力仓</div>}
+          {hasGeneratorPort && (
             <div className="cc-row" data-power="" data-side="output" data-port="">
               <span className="cc-bolt" />
               <span className="cc-num" data-unit={generatorReadout.unit}>
@@ -1395,7 +1397,7 @@ const ProductionCard = memo(function ProductionCard({
         {[...new Set(legacyEnergyGroups.split("\n").filter(Boolean))].map((key) =>
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
-      {generator && <EnergyBar energy={generatorEnergy} outputAmps={sourceOutputAmps(generatorEnergy, generator.euPerTick * copies)} />}
+      {generator && hasGeneratorPort && <EnergyBar energy={generatorEnergy} outputAmps={sourceOutputAmps(generatorEnergy, generator.euPerTick * copies)} />}
       {data.timeVialBoost && <small style={{ gridColumn: "1 / -1", textAlign: "center", color: "#9bd9ff" }} title="时间之瓶目标加工倍率">
         ◷ ×{data.timeVialBoost.rate} · {Math.ceil(data.timeVialBoost.remainingMs / 1000)} 秒
       </small>}

@@ -54,7 +54,7 @@ function VoltageTierInfo({ hover, energy, runtime, itemId, tunable, generatorOut
   const draw = original?.report.drawEuT ?? fallback?.eut;
   const stalled = original ? original.report.state === "over-tier" : minimum > energy.tier || base.eut > VOLTAGES[energy.tier];
   const rows = [
-    { label: "配置电压", value: TIER_NAMES[energy.tier] },
+    { label: generatorOutput === undefined ? "配置电压" : "输出电压", value: TIER_NAMES[energy.tier] },
     ...(generatorOutput !== undefined ? [{ label: "每台机器发电", value: compact(generatorOutput) + " EU/t" }] : []),
     ...(recipeTier && recipeTier !== "NONE" ? [{ label: "配方等级", value: recipeTier }] : []),
     ...(duration !== undefined ? [{ label: "单次加工时间", value: compact(duration / 20) + " 秒" }] : []),

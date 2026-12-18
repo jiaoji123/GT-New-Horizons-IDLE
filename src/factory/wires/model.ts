@@ -40,6 +40,7 @@ import {
   fuelDefinition,
   generatorFuelHandle,
   generatorReturnHandle,
+  sourceOutputEnergy,
 } from "../energy/power-devices";
 import type { BoardMembership, BoardNode } from "../board/node-types";
 import { CAULDRON_ITEM } from "../containers/cauldron/cauldron";
@@ -156,7 +157,7 @@ export function readPort(
   if (node.type === "machine" && node.data.nonRecipe) {
     const model = sourceFlows(node.data);
     if (model) {
-      if (key === ENERGY_SLOT && ((side === "outputs" && model.eut > 0) ||
+      if (key === ENERGY_SLOT && ((side === "outputs" && model.eut > 0 && sourceOutputEnergy(node.data).amps !== 0) ||
           (side === "inputs" && model.eut < 0 && model.outputs.length > 0)))
         return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
       const flow = model[side].find((entry) => generatorSlotKey(entry.resource) === key);

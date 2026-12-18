@@ -1,3 +1,7 @@
+## 发电电压显示与动力仓输出
+
+- MachineCard.tsx 和 PowerDeviceCard.tsx 共用电压按钮。power-devices.ts、source-buffers.ts 和连线入口共用成型结构动力仓条件，限制聚合输出并隐藏缺仓电口。未调整各机搭建可选件和存档结构。已静态核对本地 GT 基类无动力仓时拒绝输出，以及 FZ 的仓室和连线调用链。待手验单方块各等级与多方块换仓。原版异档和故障待接入。提交 ID 见本条所在提交。
+
 ## 统一新放置的柴油发电机
 
 - placement.ts、Board.tsx 和联机放置共用柴油入口；singleblocks.ts、source-settings.ts 与 source-buffers.ts 复用原四种容器数据并整件返还。配方、右键、电网、AE 和打包的旧专用分支按卡片类型判断。保留旧档结构，无迁移。已静态核对入口及差异，待手验流体、退桶、堵仓、启停、重载与联机。后续核对完整注册燃料池和离散燃烧。提交 ID 见本条所在提交。

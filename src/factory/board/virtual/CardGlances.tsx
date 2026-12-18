@@ -87,7 +87,7 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
     <div className="cc-glance" data-node-detail="glance" data-count={count} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
       data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
     {!data.pendingConstruction&&isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
-    {energy&&<EnergyBar energy={energy} inputAmps={generator ? undefined : sourceEnergy ? sourceInputAmps(data, sourceEnergy) : data.debugTuning?.amps??productionInputAmps(data)} outputAmps={generator ? sourceOutputAmps(energy, generator.euPerTick * (turbine ? copies : 1)) : undefined} recipeDraw={generator ? undefined : draw}/>}
+    {energy && (!generator || energy.amps !== 0) && <EnergyBar energy={energy} inputAmps={generator ? undefined : sourceEnergy ? sourceInputAmps(data, sourceEnergy) : data.debugTuning?.amps??productionInputAmps(data)} outputAmps={generator ? sourceOutputAmps(energy, generator.euPerTick * copies) : undefined} recipeDraw={generator ? undefined : draw}/>}
     {(energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId)))&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}
   </div>;
 });

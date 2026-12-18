@@ -20,6 +20,7 @@ import { CardTitle } from "../board/CardTitle";
 import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
 import { EnergyBar } from "./EnergyBar";
+import { EnergyControls } from "./EnergyControls";
 import { ENERGY_SLOT, TIER_NAMES, VOLTAGES } from "./model";
 import { SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "./battery-data";
 import {
@@ -106,9 +107,10 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
         {state.kind !== "battery" && <button type="button" className="cc-key nodrag" data-glyph="gear"
           aria-label="机器设置" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((value) => !value)} />}
         <CardTitle id={id}>{data.title}</CardTitle>
-        <span className="power-device-grade">
-          {TIER_NAMES[outputTier]} · {output?.amps ?? 0} A
-        </span>
+        {state.kind === "generator"
+          ? <EnergyControls data={data} energy={{ tier: outputTier, stored: state.stored }} inputAmps={1}
+              tierOnly generatorOutput={VOLTAGES[outputTier]} />
+          : <span className="power-device-grade">{TIER_NAMES[outputTier]} · {output?.amps ?? 0} A</span>}
       </div>
       <div className="cc-rail" data-side="input">
         {state.kind === "generator" ? (

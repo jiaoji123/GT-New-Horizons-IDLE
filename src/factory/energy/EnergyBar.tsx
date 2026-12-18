@@ -18,7 +18,7 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, 
   const lines: McTipLine[] = [{ text: "电量缓存", tone: "name" }, { text: info }, { text: stored }];
   if (outputAmps === undefined)
     lines.push({ text: recipeDraw == null ? "当前配方耗电 · 等待加工" : `当前配方耗电 · ${recipeDraw.toLocaleString()} EU/t` });
-  const percent = Math.min(100, (energy.stored / capacity) * 100);
+  const percent = capacity > 0 ? Math.min(100, (energy.stored / capacity) * 100) : 0;
   return (
     <div
       className="cc-foot cc-row energy-bar nodrag"

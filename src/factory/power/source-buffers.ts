@@ -159,6 +159,7 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   const inputs = { ...state.inputs };
   const outputs = { ...state.outputs };
   const energy = model.eut > 0 ? sourceOutputEnergy(node.data) : undefined;
+  if (energy?.amps === 0) return node;
   const consumption = model.eut < 0 ? sourceInputEnergy(node.data) : undefined;
   if (model.eut < 0 && !consumption) return node;
   const energyRate = model.eut * 20;
