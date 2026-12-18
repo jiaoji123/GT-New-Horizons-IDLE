@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 export const ZOOMED_OUT_AT_MIN = 0.35;
 export const ZOOMED_OUT_AT_MAX = 1;
+const autoRecipeKey = "fzgtnh:default-auto-recipe";
 const initial = {
   zoomedOutNames: true,
   zoomedOutAt: 0.65,
@@ -10,6 +11,7 @@ const initial = {
   overviewWidth: 336,
   itemsWidth: 256,
   settingsSection: "Board",
+  defaultAutoRecipe: typeof window === "undefined" || window.localStorage.getItem(autoRecipeKey) !== "false",
 };
 let state = initial;
 const listeners = new Set<() => void>();
@@ -24,8 +26,11 @@ export function useDeviceSettings() {
 }
 // Unimplemented settings must neither change runtime behavior nor persist values.
 export function writeDeviceSettings(patch: Partial<typeof initial>) {
-  if (patch.settingsSection !== undefined) {
-    state = { ...state, settingsSection: patch.settingsSection };
+  if (patch.settingsSection !== undefined || patch.defaultAutoRecipe !== undefined) {
+    if (patch.defaultAutoRecipe !== undefined && typeof window !== "undefined")
+      window.localStorage.setItem(autoRecipeKey, String(patch.defaultAutoRecipe));
+    state = { ...state, settingsSection: patch.settingsSection ?? state.settingsSection,
+      defaultAutoRecipe: patch.defaultAutoRecipe ?? state.defaultAutoRecipe };
     for (const listener of listeners) listener();
   }
 }

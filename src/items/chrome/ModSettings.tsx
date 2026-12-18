@@ -198,11 +198,22 @@ export function ModSettings({ onClose, onManageRoom }: { onClose: () => void; on
         },
       ],
     },
+    {
+      name: "自定义",
+      rows: [{
+        label: "自动配方",
+        about: "新放置的机器默认使用自动配方。",
+        kind: "switch",
+        names: ["关闭", "开启"],
+        at: settings.defaultAutoRecipe ? 1 : 0,
+        to: (index) => writeDeviceSettings({ defaultAutoRecipe: index === 1 }),
+      }],
+    },
   ];
 
-  // Keep every original setting visible; only interface Size is connected in this foundation.
+  // Keep unimplemented planner settings visible.
   for (const entry of sections) {
-    entry.rows = entry.rows.map((row) => ({ ...row, off: row.label !== "Size" }));
+    entry.rows = entry.rows.map((row) => ({ ...row, off: row.label !== "Size" && entry.name !== "自定义" }));
     if (entry.body)
       entry.body = (
         <div aria-disabled="true" style={{ pointerEvents: "none", opacity: 0.5 }}>

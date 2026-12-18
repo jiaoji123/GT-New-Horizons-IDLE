@@ -9,6 +9,16 @@ import { GIANT_OUTPUT_HATCH } from "./giant-output-hatch";
 import { machinePorts, machineSlotKey } from "./machine-recipes";
 import type { BoardNode } from "../board/node-types";
 
+export function initializePlacedMachineMode(node: BoardNode, enabled: boolean): BoardNode {
+  if (!enabled || node.type !== "machine") return node;
+  const data = node.data;
+  if (isFurnace(data.machineItemId))
+    return { ...node, data: { ...data, furnace: { ...emptyFurnace(), autoRecipe: true } } };
+  // Prepare AUTO slots now. Construction still gates machine operation and final hatch sizing.
+  const next = changeAutomaticMode({ ...data, pendingConstruction: undefined }, true);
+  return next ? { ...node, data: { ...next, pendingConstruction: data.pendingConstruction } } : node;
+}
+
 export function switchMachineRecipeMode(node: Extract<BoardNode, { type: "machine" }>, enabled: boolean,
   edges: readonly Wire[], nodeCount: number) {
   const previous = node.data;

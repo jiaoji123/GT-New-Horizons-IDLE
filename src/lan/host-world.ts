@@ -15,7 +15,7 @@ import { boundMining } from "../factory/resource-cards/veins/bound-vein";
 import { extractVein } from "../factory/resource-cards/veins/vein-core";
 import { stopManualVein, toggleManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { fitGroups, groupMembers, groupUnder, isGroup } from "../factory/board/groups/group-model";
-import { switchMachineRecipeMode } from "../factory/machines/switch-recipe-mode";
+import { initializePlacedMachineMode, switchMachineRecipeMode } from "../factory/machines/switch-recipe-mode";
 import { recipeVirtualCircuit, suppliesVirtualCircuit, validVirtualCircuit } from "../factory/machines/virtual-circuit";
 import { automaticDrawerResource, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot } from "../factory/machines/automatic";
 import { EMPTY_VENDING_SLOTS, VENDING_ITEM, vendingDeposit, vendingEjectItems, vendingPurchase, vendingSlotAction, vendingWithdraw } from "../factory/machines/vending/vending";
@@ -517,7 +517,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         command.bulk === true && supportsBatchMachineStack(itemId, profile?.structureArt)
         ? machineStackAmount(held.count, 0, true) : 1;
       const paidDevices = free ? undefined : { [itemId]: amount };
-      const node: BoardNode = trashKind ? { ...base, type: "trash", data: trashData(trashKind, paidDevices) } : manager ? { ...base, type: "plant", data: {
+      const newNode: BoardNode = trashKind ? { ...base, type: "trash", data: trashData(trashKind, paidDevices) } : manager ? { ...base, type: "plant", data: {
         title: manager.label, paidDevices, plant: createPlant(), cropManager: createCropManager(manager.id),
       } } : { ...base, type: "machine", data: {
         ...(source ? powerPlacementData(source) : { title: profile!.label, machineItemId: itemId }),
@@ -527,6 +527,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         ...(isPortalItem(itemId) ? { netherPortal: "pending" as const } : {}),
         ...(!rcTankMaterial(itemId) && requiresConstruction(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt) ? { pendingConstruction: true } : {}),
       } };
+      const node = initializePlacedMachineMode(newNode, command.defaultAutoRecipe !== false);
       if (command.adjacentTo !== undefined) {
         if (free || command.itemId || held?.resource.kind !== "item" || node.type !== "machine") break;
         const result = attachSpatialMachine(node, find(command.adjacentTo), board.nodes);

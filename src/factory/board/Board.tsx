@@ -1,3 +1,5 @@
+import { readDeviceSettings } from "../../original/device-settings";
+import { initializePlacedMachineMode } from "../machines/switch-recipe-mode";
 import { DrawerUpgradeDialog } from "../wires/DrawerUpgradeDialog";
 import { StationAccessSettings } from "../machines/CraftingStationSettings";
 import { updateStationAccess, type StationAccess } from "../machines/crafting-station-access";
@@ -1485,6 +1487,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       setBoardNotice("该控制器已弃用，请使用新版控制器");
       return;
     }
+    const defaultAutoRecipe = readDeviceSettings().defaultAutoRecipe;
     const chest = CHESTS.find((kind) => kind.id === choice.id);
     const trashKind = trashKindForItem(choice.itemId);
     const batchPlacement = !!click && !free && !source && !chest && !trashKind && !adjacentTo && bulk &&
@@ -1505,7 +1508,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         guest({ type: "place-chest", chestId: chest.id, fromHand: !!click, ...boardField(), x, y }, focus);
       else if (choice.itemId && (trashKind || isPortalItem(choice.itemId) || choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
         if (adjacentTo) pendingSpatialPlacement.current = { id: adjacentTo, previous: new Set(nodes.map(({ id }) => id)) };
-        guest({ type: "place", ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y, ...(adjacentTo ? { adjacentTo } : {}), ...(batchPlacement ? { bulk: true } : {}) }, (ok) => {
+        guest({ type: "place", defaultAutoRecipe, ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y, ...(adjacentTo ? { adjacentTo } : {}), ...(batchPlacement ? { bulk: true } : {}) }, (ok) => {
           if (!ok && adjacentTo) pendingSpatialPlacement.current = undefined;
           focus(ok);
         });
@@ -1583,7 +1586,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       setStructureId(card.id);
       setStackPlacement({ incoming: card.id, target: adjacentTo });
     }
-    addPlacedCard(card, !!click);
+    addPlacedCard(initializePlacedMachineMode(card, defaultAutoRecipe), !!click);
     if (nextInventory !== inventory) {
       window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
       setInventory(nextInventory);
