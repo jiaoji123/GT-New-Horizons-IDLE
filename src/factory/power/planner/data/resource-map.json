@@ -1,6 +1,76 @@
 {
  "datasetVersionId": "local-2.9.0-beta-2",
  "resources": {
+  "Polonium Plasma": {
+   "kind": "fluid",
+   "id": "plasma.polonium",
+   "displayName": "Polonium Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/polonium_plasma-888c7d72d1d6.png",
+   "dominantColor": "#a8a6b0"
+  },
+  "Radium Plasma": {
+   "kind": "fluid",
+   "id": "plasma.radium",
+   "displayName": "Radium Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/radium_plasma-3b141321c54d.png",
+   "dominantColor": "#99a1a1"
+  },
+  "Plutonium-238 Plasma": {
+   "kind": "fluid",
+   "id": "plasma.plutonium238",
+   "displayName": "Plutonium-238 Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/plutonium-238_plasma-9b249cea93a0.png",
+   "dominantColor": "#e84444"
+  },
+  "Uranium 232 Plasma": {
+   "kind": "fluid",
+   "id": "plasma.uranium232",
+   "displayName": "Uranium 232 Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/uranium_232_plasma-f4665d69cebe.png",
+   "dominantColor": "#52d765"
+  },
+  "Technetium Plasma": {
+   "kind": "fluid",
+   "id": "plasma.technetium",
+   "displayName": "Technetium Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/technetium_plasma-aefd0ab55971.png",
+   "dominantColor": "#ccd7d7"
+  },
+  "Selenium Plasma": {
+   "kind": "fluid",
+   "id": "plasma.selenium",
+   "displayName": "Selenium Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/selenium_plasma-28eae8edaa80.png",
+   "dominantColor": "#b1baba"
+  },
+  "Protactinium Plasma": {
+   "kind": "fluid",
+   "id": "plasma.protactinium",
+   "displayName": "Protactinium Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/protactinium_plasma-4406ea751f34.png",
+   "dominantColor": "#b192a6"
+  },
+  "Uranium 233 Plasma": {
+   "kind": "fluid",
+   "id": "plasma.uranium233",
+   "displayName": "Uranium 233 Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/uranium_233_plasma-c4d207e66f0a.png",
+   "dominantColor": "#44d851"
+  },
+  "Francium Plasma": {
+   "kind": "fluid",
+   "id": "plasma.francium_gt5u",
+   "displayName": "Francium Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/francium_plasma-640e8f8a7976.png",
+   "dominantColor": "#ee3800"
+  },
+  "Redstone Plasma": {
+   "kind": "fluid",
+   "id": "plasma.redstone",
+   "displayName": "Redstone Plasma",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/redstone_plasma-c3bc2307ec83.png",
+   "dominantColor": "#ba0000"
+  },
   "Oak Wood Planks": {
    "kind": "item",
    "id": "minecraft:planks",

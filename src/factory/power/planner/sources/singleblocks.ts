@@ -61,11 +61,13 @@ export function singleblockFuelTankCapacity(sourceId: string, gtTier: number) {
   if (!spec || spec.solid || spec.sheetModel) return undefined;
   return spec.capacity?.(gtTier) ?? BASE_TANK_LITERS;
 }
-const gasTurbineTiers = familyTierOptions("gasTurbine");
-export function gasTurbineFuelValue(fuelName: string, tier: string) {
-  const fuel = powerPlannerData.gasFuels.find((entry) => entry.name === fuelName);
-  const efficiencyPercent = Math.round(gasTurbineTiers.efficiencyFor(tier) * 100);
-  return Math.floor((fuel?.euPerLiter ?? 0) * efficiencyPercent / 100);
+export function singleblockLiquidFuelValue(sourceId: string, fuelName: string, tier: string) {
+  const source = SPECS.find((spec) => spec.id === sourceId);
+  if (!source || source.solid || source.sheetModel || !Array.isArray(source.fuels)) return undefined;
+  const fuel = source.fuels.find((entry) => entry.name === fuelName);
+  if (fuel?.euPerLiter === undefined) return undefined;
+  const efficiency = Math.round(familyTierOptions(source.family).efficiencyFor(tier) * 100);
+  return Math.floor(fuel.euPerLiter / (source.fuelValueDivisor ?? 1) * efficiency / 100);
 }
 
 /** One burn every 10 ticks (MTEBasicGenerator.onPostTick). */
@@ -456,9 +458,7 @@ function buildSingleblock(spec: SingleblockSpec): PowerSourceDefinition {
         );
       }
 
-      const fuelValue = (fuel.euPerLiter ?? 0) / (spec.fuelValueDivisor ?? 1);
-      const euPerLiter = spec.id === "gas-turbine" ? gasTurbineFuelValue(fuel.name, tier)
-        : Math.floor((fuelValue * efficiencyPercent) / 100);
+      const euPerLiter = singleblockLiquidFuelValue(spec.id, fuel.name, tier) ?? 0;
       return fluidModel(fuel.name, voltage, ampLoss, euPerLiter, tankLiters, [
         efficiencyStat,
         stat("EU per L", formatAmount(euPerLiter)),

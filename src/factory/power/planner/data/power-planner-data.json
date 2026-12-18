@@ -253,6 +253,46 @@
  ],
  "plasmas": [
   {
+   "name": "Polonium Plasma",
+   "euPerLiter": 214016
+  },
+  {
+   "name": "Radium Plasma",
+   "euPerLiter": 231424
+  },
+  {
+   "name": "Plutonium-238 Plasma",
+   "euPerLiter": 243712
+  },
+  {
+   "name": "Uranium 232 Plasma",
+   "euPerLiter": 237568
+  },
+  {
+   "name": "Technetium Plasma",
+   "euPerLiter": 100352
+  },
+  {
+   "name": "Selenium Plasma",
+   "euPerLiter": 80896
+  },
+  {
+   "name": "Protactinium Plasma",
+   "euPerLiter": 236544
+  },
+  {
+   "name": "Uranium 233 Plasma",
+   "euPerLiter": 238592
+  },
+  {
+   "name": "Francium Plasma",
+   "euPerLiter": 226304
+  },
+  {
+   "name": "Redstone Plasma",
+   "euPerLiter": 87040
+  },
+  {
    "name": "Carbon Plasma",
    "euPerLiter": 12288,
    "eheMaxLps": 500

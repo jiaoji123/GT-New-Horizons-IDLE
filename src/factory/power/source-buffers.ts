@@ -1,4 +1,4 @@
-import { gasTurbineFuelValue, isSingleblockGenerator, singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
+import { isSingleblockGenerator, singleblockFuelTankCapacity, singleblockLiquidFuelValue } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
 import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
@@ -184,10 +184,11 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
     const steam = model?.inputs.find((flow) => flow.unit === "L" && flow.resource.id === "steam");
     return steam ? advanceFluidFuel(node, steam, dt, 6 + nonRecipeEnergy(node.data.nonRecipe).tier, 3) : node;
   }
-  if (node.data.nonRecipe.sourceId === "gas-turbine") {
-    const fuel = model?.inputs.find((flow) => flow.unit === "L");
+  const fuel = model?.inputs.length === 1 && model.inputs[0].unit === "L" ? model.inputs[0] : undefined;
+  if (fuel && singleblockFuelTankCapacity(node.data.nonRecipe.sourceId, 1) !== undefined) {
     const tier = TIER_NAMES[nonRecipeEnergy(node.data.nonRecipe).tier];
-    return fuel ? advanceFluidFuel(node, fuel, dt, 1, gasTurbineFuelValue(fuel.name, tier)) : node;
+    const value = singleblockLiquidFuelValue(node.data.nonRecipe.sourceId, fuel.name, tier);
+    if (value !== undefined) return advanceFluidFuel(node, fuel, dt, 1, value);
   }
   // A zero-output source must not burn fuel. Solar is the supported passive source.
   if (!model || (!model.outputs.length &&
@@ -206,9 +207,12 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   const fluids = model.inputs.filter((flow) => flow.unit === "L" && flow.perSecond > 0);
   for (const flow of fluids)
     seconds = Math.min(seconds, (inputs[generatorSlotKey(flow.resource)] ?? 0) / flow.perSecond);
-  const returnsContainer = node.data.nonRecipe.sourceId === "combustion-generator" && solid.length > 0;
+  const wholeItemByproducts = solid.length === 1 && (
+    sourceId === "combustion-generator" || sourceId === "naquadah-reactor" || sourceId === "magic-energy-converter");
+  const byproductCount = (flow: GeneratorFlow) => wholeItemByproducts && flow.unit === "item"
+    ? Math.round(flow.perSecond / solid[0].perSecond) : 0;
   for (const flow of model.outputs) {
-    if (flow.perSecond <= 0 || (returnsContainer && flow.unit === "item")) continue;
+    if (flow.perSecond <= 0 || byproductCount(flow)) continue;
     const key = generatorSlotKey(flow.resource);
     seconds = Math.min(seconds, (sourceOutputCapacity(node.data, flow) - (outputs[key] ?? 0)) / flow.perSecond);
   }
@@ -220,8 +224,12 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   if (solid.length) {
     const cycle = Math.min(...solid.map(flow => copies / flow.perSecond));
     const availableInputs = solid.map(flow => Math.floor(inputs[generatorSlotKey(flow.resource)] ?? 0));
-    const availableReturns = returnsContainer ? model.outputs.filter(flow => flow.unit === "item").map(flow =>
-      Math.max(0, Math.floor(sourceOutputCapacity(node.data, flow) - (outputs[generatorSlotKey(flow.resource)] ?? 0)))) : [];
+    const availableReturns = model.outputs.flatMap((flow) => {
+      const count = byproductCount(flow);
+      if (!count) return [];
+      const room = sourceOutputCapacity(node.data, flow) - (outputs[generatorSlotKey(flow.resource)] ?? 0);
+      return [Math.max(0, Math.floor(room / count))];
+    });
     const available = Math.min(...availableInputs, ...availableReturns);
     seconds = Math.min(seconds, (fuelRemaining + available * cycle) / copies);
     if (seconds > 1e-9) {
@@ -242,7 +250,8 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   }
   for (const flow of model.outputs) {
     const key = generatorSlotKey(flow.resource);
-    const amount = returnsContainer && flow.unit === "item" ? consumedSolids : seconds * flow.perSecond;
+    const count = byproductCount(flow);
+    const amount = count ? consumedSolids * count : seconds * flow.perSecond;
     if (amount <= 0) continue;
     outputs[key] = Math.min(sourceOutputCapacity(node.data, flow), (outputs[key] ?? 0) + amount);
     measured = meterResource(measured, "output", flow.resource.kind, flow.resource.id, amount);

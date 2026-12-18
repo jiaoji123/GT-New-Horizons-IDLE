@@ -143,9 +143,14 @@ function generatorConfiguration(info: NonRecipeInfo) {
   const cached = generatorCache.get(info);
   if (cached) return cached;
   const baseline = generatorFlowFor(info.sourceId, info.tier);
-  const modeled = info.sourceId === "gas-turbine" || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
+  const physicalFuelTank = info.sourceId !== "steam-turbine" &&
+    singleblockFuelTankCapacity(info.sourceId, 1) !== undefined;
+  const modeled = physicalFuelTank || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
     (baseline && baseline.euPerTick !== 0 && Object.keys(info.settings ?? {}).length > 0)
-    ? modeledGenerator(info) : undefined;
+    ? modeledGenerator(physicalFuelTank && !info.settings?.fuel && baseline?.inputs[0]
+        ? { ...info, settings: { ...info.settings, fuel: baseline.inputs[0].name } }
+        : info)
+    : undefined;
   const configuredTier = info.settings?.tier;
   const panelTier = info.settings?.panel;
   const tier = info.sourceId === "solar-panel"
