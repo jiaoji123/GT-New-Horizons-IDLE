@@ -53,10 +53,13 @@ export function productionEnergy(data: MachineNode["data"]) {
   const debugAmps = tuning?.amps !== undefined ? true : undefined;
   const hatchCounts = tuning?.tier === undefined ? installedHatches : [];
   const copies = data.aePatterns?.copies ?? 1;
-  const hatchCapacity = source === "machine" && copies > 1
-    ? energyCapacity({ tier, stored: 0 }) * copies
+  // GTNH MTEBasicMachine stores 64 packets. The mass fabricator has a separate capacity rule.
+  const standardSingle = source === "machine" && definition?.familyId !== "mass-fabricator";
+  const hatchCapacity = standardSingle ? VOLTAGES[tier] * 64 * copies
+    : source === "machine" && copies > 1 ? energyCapacity({ tier, stored: 0 }) * copies
     : hatchCounts.reduce((total, hatch) => total + hatch.count * hatch.capacity, 0) || undefined;
-  if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps && hatchCapacity === saved.hatchCapacity)
+  if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps &&
+      hatchCapacity === saved.hatchCapacity && saved.stored <= energyCapacity(saved))
     return bindRuleStructure(saved, data.installedStructure);
   const state: typeof saved = { tier, amps, stored: saved.stored, debugAmps, hatchCapacity, hatchStored: saved.hatchStored };
   return bindRuleStructure({ ...state, stored: Math.min(state.stored, energyCapacity(state)) }, data.installedStructure);
