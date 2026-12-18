@@ -115,7 +115,9 @@ export function configureSource(data: MachineNode["data"], key: string, value: s
     (flows ?? []).filter((flow) => flow.unit === "item")
       .map((flow) => `${generatorSlotKey(flow.resource)}=${flow.perSecond}`).join("|");
   if (boiler && solidSignature(before?.inputs) !== solidSignature(after?.inputs)) {
-    if (info.sourceId === "combustion-generator" && boiler.fuelRemaining > 1e-9) return;
+    const oldFuel = before?.inputs.find((flow) => flow.unit === "item");
+    if (oldFuel && boiler.fuelRemaining > 1e-9 &&
+        singleblockSolidFuelValue(info.sourceId, oldFuel.name, TIER_NAMES[nonRecipeEnergy(info).tier]) !== undefined) return;
     next.boiler = { ...boiler, fuelRemaining: 0, fuelTotal: 0 };
   }
   return next;
@@ -232,8 +234,7 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
     if (value !== undefined) return advanceFluidFuel(node, fuel, dt, 1, value);
   }
   const solidFuel = model?.inputs.length === 1 && model.inputs[0].unit === "item" ? model.inputs[0] : undefined;
-  if (model && solidFuel && (node.data.nonRecipe.sourceId === "combustion-generator" ||
-      node.data.nonRecipe.sourceId === "geothermal-engine")) {
+  if (model && solidFuel) {
     const tier = TIER_NAMES[nonRecipeEnergy(node.data.nonRecipe).tier];
     const value = singleblockSolidFuelValue(node.data.nonRecipe.sourceId, solidFuel.name, tier);
     if (value && dt > 0) return advanceSolidGenerator(node, solidFuel, model.outputs, dt, value);

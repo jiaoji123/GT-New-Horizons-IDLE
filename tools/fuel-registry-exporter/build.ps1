@@ -14,7 +14,7 @@ try {
   javac --release 8 -encoding UTF-8 -cp "$forge;$gson" -d $classes $source
   if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
   $output = (New-Item -ItemType Directory -Force -Path $OutputDirectory).FullName
-  $artifact = Join-Path $output 'FZGTNH-Fuel-Registry-Exporter-1.0.0.jar'
+  $artifact = Join-Path $output 'FZGTNH-Fuel-Registry-Exporter-1.1.0.jar'
   jar cf $artifact -C $classes fzgtnh
   if ($LASTEXITCODE -ne 0) { throw 'jar failed' }
   Write-Output $artifact

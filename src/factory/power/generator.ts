@@ -145,7 +145,8 @@ function generatorConfiguration(info: NonRecipeInfo) {
   const baseline = generatorFlowFor(info.sourceId, info.tier);
   const physicalFuelTank = info.sourceId !== "steam-turbine" &&
     singleblockFuelTankCapacity(info.sourceId, 1) !== undefined;
-  const modeled = physicalFuelTank || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
+  const solidElectrical = info.sourceId === "naquadah-reactor" || info.sourceId === "magic-energy-converter";
+  const modeled = physicalFuelTank || solidElectrical || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
     (baseline && baseline.euPerTick !== 0 && Object.keys(info.settings ?? {}).length > 0)
     ? modeledGenerator(physicalFuelTank && !info.settings?.fuel && baseline?.inputs[0]
         ? { ...info, settings: { ...info.settings, fuel: baseline.inputs[0].name } }
@@ -177,7 +178,8 @@ export function sourcePowerDemand(info?: NonRecipeInfo) {
 export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState, copies = 1): EnergyState {
   const tier = info && generatorConfiguration(info).tier;
   const base = defaultGeneratorEnergy(tier);
-  if (info && singleblockFuelTankCapacity(info.sourceId, base.tier) !== undefined) {
+  if (info && (singleblockFuelTankCapacity(info.sourceId, base.tier) !== undefined ||
+      info.sourceId === "naquadah-reactor" || info.sourceId === "magic-energy-converter")) {
     const packets = info.sourceId === "rocket-fuel-generator" ? 500 : 80;
     const nominalCapacity = (packets * VOLTAGES[base.tier] + STEAM_TURBINE_MINIMUM_EU) * copies;
     const stored = saved?.stored ?? 0;

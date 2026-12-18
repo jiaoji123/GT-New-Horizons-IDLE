@@ -86,11 +86,15 @@ export function singleblockSolidFuelValue(sourceId: string, fuelName: string, ti
     const efficiency = Math.round(familyTierOptions("combustion").efficiencyFor(tier) * 100);
     return fuel ? fuel.specialValue * 10 * efficiency : undefined;
   }
-  if (sourceId === "geothermal-engine") {
-    const fuel = powerPlannerData.frostFuels.find((entry) => entry.name === fuelName);
-    const efficiency = Math.round(familyTierOptions("frost").efficiencyFor(tier) * 100);
-    return fuel?.euPerItem === undefined ? undefined : Math.floor(fuel.euPerItem * efficiency / 100);
-  }
+  const solidSource = sourceId === "geothermal-engine" ? { fuels: powerPlannerData.frostFuels, family: "frost" }
+    : sourceId === "naquadah-reactor" ? { fuels: powerPlannerData.naquadahRods, family: "naquadah" }
+    : sourceId === "magic-energy-converter" ? { fuels: powerPlannerData.magicSolids, family: "magicConverter" }
+    : undefined;
+  if (!solidSource) return undefined;
+  const fuel = solidSource.fuels.find((entry) => entry.name === fuelName);
+  if (fuel?.euPerItem === undefined) return undefined;
+  const efficiency = Math.round(familyTierOptions(solidSource.family).efficiencyFor(tier) * 100);
+  return Math.floor(fuel.euPerItem * efficiency / 100);
 }
 
 /** One burn every 10 ticks (MTEBasicGenerator.onPostTick). */
@@ -428,7 +432,7 @@ function buildSingleblock(spec: SingleblockSpec): PowerSourceDefinition {
           powerPlannerData.naquadahRods,
           tiberium ? mark.tiberium : mark.naquadah,
         );
-        const euPerItem = ((rod.euPerItem ?? 0) * efficiencyPercent) / 100;
+        const euPerItem = singleblockSolidFuelValue(spec.id, rod.name, tier) ?? 0;
         return itemModel(
           rod.name,
           voltage,

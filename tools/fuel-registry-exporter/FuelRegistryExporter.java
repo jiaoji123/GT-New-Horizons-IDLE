@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 @Mod(modid = "fzgtnhfuelregistrydump", name = "FZGTNH Fuel Registry Exporter",
-    version = "1.0.0", acceptedMinecraftVersions = "[1.7.10]",
+    version = "1.1.0", acceptedMinecraftVersions = "[1.7.10]",
     acceptableRemoteVersions = "*", dependencies = "required-after:gregtech")
 public final class FuelRegistryExporter {
     private int ticks;
@@ -39,7 +39,9 @@ public final class FuelRegistryExporter {
         try {
             Class<?> maps = Class.forName("gregtech.api.recipe.RecipeMaps");
             JsonObject root = new JsonObject();
-            for (String key : new String[] {"dieselFuels", "semiFluidFuels", "hotFuels"})
+            for (String key : new String[] {"dieselFuels", "semiFluidFuels", "hotFuels", "magicFuels", "rtgFuels",
+                "smallNaquadahReactorFuels", "largeNaquadahReactorFuels", "hugeNaquadahReactorFuels",
+                "extremeNaquadahReactorFuels", "ultraHugeNaquadahReactorFuels"})
                 root.add(key, readMap(maps.getField(key).get(null)));
             Path dir = Loader.instance().getConfigDir().toPath().getParent().resolve("dumps");
             Files.createDirectories(dir);
@@ -72,6 +74,8 @@ public final class FuelRegistryExporter {
         for (Object recipe : recipes) {
             JsonObject row = new JsonObject();
             row.addProperty("specialValue", recipe.getClass().getField("mSpecialValue").getInt(recipe));
+            row.addProperty("eut", recipe.getClass().getField("mEUt").getInt(recipe));
+            row.addProperty("duration", recipe.getClass().getField("mDuration").getInt(recipe));
             row.add("inputs", stacks((Object[]) recipe.getClass().getField("mInputs").get(recipe)));
             row.add("outputs", stacks((Object[]) recipe.getClass().getField("mOutputs").get(recipe)));
             rows.add(row);
