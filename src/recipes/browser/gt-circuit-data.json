@@ -1,0 +1,1006 @@
+{
+  "tiers": [
+    "dreamcraft:circuitulv",
+    "dreamcraft:circuitlv",
+    "dreamcraft:circuitmv",
+    "dreamcraft:circuithv",
+    "dreamcraft:circuitev",
+    "dreamcraft:circuitiv",
+    "dreamcraft:circuitluv",
+    "dreamcraft:circuitzpm",
+    "dreamcraft:circuituv",
+    "dreamcraft:circuituhv",
+    "dreamcraft:circuituev",
+    "dreamcraft:circuituiv",
+    "dreamcraft:circuitumv",
+    "dreamcraft:circuituxv",
+    "dreamcraft:circuitmax"
+  ],
+  "columns": [
+    {
+      "start": 0,
+      "boards": [
+        "gregtech:gt.metaitem.03@32100",
+        "gregtech:gt.metaitem.03@32101"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.01@32700",
+        "ic2:itempartcircuit",
+        "gregtech:gt.metaitem.01@32702"
+      ]
+    },
+    {
+      "start": 1,
+      "boards": [
+        "gregtech:gt.metaitem.03@32100",
+        "gregtech:gt.metaitem.03@32101"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.01@32701",
+        "gregtech:gt.metaitem.03@32079",
+        "ic2:itempartcircuitadv"
+      ]
+    },
+    {
+      "start": 2,
+      "boards": [
+        "gregtech:gt.metaitem.03@32106"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32080",
+        "gregtech:gt.metaitem.01@32703",
+        "gregtech:gt.metaitem.01@32704",
+        "gregtech:gt.metaitem.01@32705"
+      ]
+    },
+    {
+      "start": 3,
+      "boards": [
+        "gregtech:gt.metaitem.03@32102"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32082",
+        "gregtech:gt.metaitem.03@32083",
+        "gregtech:gt.metaitem.03@32084",
+        "gregtech:gt.metaitem.01@32706"
+      ]
+    },
+    {
+      "start": 4,
+      "boards": [
+        "gregtech:gt.metaitem.03@32103"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32085",
+        "gregtech:gt.metaitem.03@32086",
+        "gregtech:gt.metaitem.03@32087",
+        "gregtech:gt.metaitem.03@32088"
+      ]
+    },
+    {
+      "start": 5,
+      "boards": [
+        "gregtech:gt.metaitem.03@32104"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32089",
+        "gregtech:gt.metaitem.03@32096",
+        "gregtech:gt.metaitem.03@32090",
+        "gregtech:gt.metaitem.03@32091"
+      ]
+    },
+    {
+      "start": 6,
+      "boards": [
+        "gregtech:gt.metaitem.03@32105"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32092",
+        "gregtech:gt.metaitem.03@32093",
+        "gregtech:gt.metaitem.03@32094",
+        "gregtech:gt.metaitem.03@32095"
+      ]
+    },
+    {
+      "start": 7,
+      "boards": [
+        "gregtech:gt.metaitem.03@32107"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32097",
+        "gregtech:gt.metaitem.03@32098",
+        "gregtech:gt.metaitem.03@32099",
+        "gregtech:gt.metaitem.03@32120"
+      ]
+    },
+    {
+      "start": 8,
+      "boards": [
+        "gregtech:gt.metaitem.03@32728"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32154",
+        "gregtech:gt.metaitem.03@32155",
+        "gregtech:gt.metaitem.03@32156",
+        "gregtech:gt.metaitem.03@32157",
+        "dreamcraft:pikocircuit",
+        "dreamcraft:quantumcircuit",
+        "dreamcraft:planckcircuit"
+      ]
+    },
+    {
+      "start": 9,
+      "boards": [
+        "gregtech:gt.metaitem.03@32729"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32166",
+        "gregtech:gt.metaitem.03@32167",
+        "gregtech:gt.metaitem.03@32168",
+        "gregtech:gt.metaitem.03@32169"
+      ]
+    },
+    {
+      "start": 10,
+      "boards": [
+        "gregtech:gt.metaitem.03@32730"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32170",
+        "gregtech:gt.metaitem.03@32171",
+        "gregtech:gt.metaitem.03@32172",
+        "gregtech:gt.metaitem.03@32173"
+      ]
+    },
+    {
+      "start": 11,
+      "boards": [
+        "gregtech:gt.metaitem.03@32731"
+      ],
+      "circuits": [
+        "gregtech:gt.metaitem.03@32174",
+        "gregtech:gt.metaitem.03@32175",
+        "gregtech:gt.metaitem.03@32176",
+        "gregtech:gt.metaitem.03@32177"
+      ]
+    }
+  ],
+  "items": {
+    "dreamcraft:circuitulv": {
+      "id": "dreamcraft:circuitulv",
+      "kind": "item",
+      "displayName": "Any ULV Circuit",
+      "exportedName": "任意ULV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_ulv_circuit-03c69389a0eb.png",
+      "dominantColor": "#676767",
+      "recipeCount": 46
+    },
+    "dreamcraft:circuitlv": {
+      "id": "dreamcraft:circuitlv",
+      "kind": "item",
+      "displayName": "Any LV Circuit",
+      "exportedName": "任意LV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_lv_circuit-4419fe7acd61.png",
+      "dominantColor": "#636363",
+      "recipeCount": 93
+    },
+    "dreamcraft:circuitmv": {
+      "id": "dreamcraft:circuitmv",
+      "kind": "item",
+      "displayName": "Any MV Circuit",
+      "exportedName": "任意MV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_mv_circuit-1839b239539c.png",
+      "dominantColor": "#656565",
+      "recipeCount": 94
+    },
+    "dreamcraft:circuithv": {
+      "id": "dreamcraft:circuithv",
+      "kind": "item",
+      "displayName": "Any HV Circuit",
+      "exportedName": "任意HV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_hv_circuit-7e176ca81003.png",
+      "dominantColor": "#656565",
+      "recipeCount": 92
+    },
+    "dreamcraft:circuitev": {
+      "id": "dreamcraft:circuitev",
+      "kind": "item",
+      "displayName": "Any EV Circuit",
+      "exportedName": "任意EV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_ev_circuit-04e5cf980081.png",
+      "dominantColor": "#656565",
+      "recipeCount": 73
+    },
+    "dreamcraft:circuitiv": {
+      "id": "dreamcraft:circuitiv",
+      "kind": "item",
+      "displayName": "Any IV Circuit",
+      "exportedName": "任意IV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_iv_circuit-f92afa099fc0.png",
+      "dominantColor": "#646464",
+      "recipeCount": 117
+    },
+    "dreamcraft:circuitluv": {
+      "id": "dreamcraft:circuitluv",
+      "kind": "item",
+      "displayName": "Any LuV Circuit",
+      "exportedName": "任意LuV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_luv_circuit-fc525e1672c0.png",
+      "dominantColor": "#656565",
+      "recipeCount": 110
+    },
+    "dreamcraft:circuitzpm": {
+      "id": "dreamcraft:circuitzpm",
+      "kind": "item",
+      "displayName": "Any ZPM Circuit",
+      "exportedName": "任意ZPM电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_zpm_circuit-e71e27340e93.png",
+      "dominantColor": "#6a6a6a",
+      "recipeCount": 95
+    },
+    "dreamcraft:circuituv": {
+      "id": "dreamcraft:circuituv",
+      "kind": "item",
+      "displayName": "Any UV Circuit",
+      "exportedName": "任意UV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_uv_circuit-ba9a408b48a6.png",
+      "dominantColor": "#656565",
+      "recipeCount": 109
+    },
+    "dreamcraft:circuituhv": {
+      "id": "dreamcraft:circuituhv",
+      "kind": "item",
+      "displayName": "Any UHV Circuit",
+      "exportedName": "任意UHV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_uhv_circuit-a45984cce31a.png",
+      "dominantColor": "#686868",
+      "recipeCount": 98
+    },
+    "dreamcraft:circuituev": {
+      "id": "dreamcraft:circuituev",
+      "kind": "item",
+      "displayName": "Any UEV Circuit",
+      "exportedName": "任意UEV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_uev_circuit-0b40b3388408.png",
+      "dominantColor": "#686868",
+      "recipeCount": 79
+    },
+    "dreamcraft:circuituiv": {
+      "id": "dreamcraft:circuituiv",
+      "kind": "item",
+      "displayName": "Any UIV Circuit",
+      "exportedName": "任意UIV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_uiv_circuit-0d2d3430e93a.png",
+      "dominantColor": "#676767",
+      "recipeCount": 69
+    },
+    "dreamcraft:circuitumv": {
+      "id": "dreamcraft:circuitumv",
+      "kind": "item",
+      "displayName": "Any UMV Circuit",
+      "exportedName": "任意UMV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_umv_circuit-3d275421d6ad.png",
+      "dominantColor": "#686868",
+      "recipeCount": 29
+    },
+    "dreamcraft:circuituxv": {
+      "id": "dreamcraft:circuituxv",
+      "kind": "item",
+      "displayName": "Any UXV Circuit",
+      "exportedName": "任意UXV电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_uxv_circuit-a87c642a27da.png",
+      "dominantColor": "#686868",
+      "recipeCount": 54
+    },
+    "dreamcraft:circuitmax": {
+      "id": "dreamcraft:circuitmax",
+      "kind": "item",
+      "displayName": "Any MAX Circuit",
+      "exportedName": "任意MAX电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/any_max_circuit-339d89587385.png",
+      "dominantColor": "#696969",
+      "recipeCount": 22
+    },
+    "gregtech:gt.metaitem.03@32100": {
+      "id": "gregtech:gt.metaitem.03@32100",
+      "kind": "item",
+      "displayName": "Circuit Board",
+      "exportedName": "电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/circuit_board-4f0d58a6825f.png",
+      "dominantColor": "#806b2b",
+      "recipeCount": 26,
+      "tooltip": [
+        "基础电路基板"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32101": {
+      "id": "gregtech:gt.metaitem.03@32101",
+      "kind": "item",
+      "displayName": "Good Circuit Board",
+      "exportedName": "进阶电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/good_circuit_board-87e53123b971.png",
+      "dominantColor": "#c56827",
+      "recipeCount": 24,
+      "tooltip": [
+        "优质电路基板"
+      ]
+    },
+    "gregtech:gt.metaitem.01@32700": {
+      "id": "gregtech:gt.metaitem.01@32700",
+      "kind": "item",
+      "displayName": "Vacuum Tube",
+      "exportedName": "真空管",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/vacuum_tube-b5a2f5e5aa9d.png",
+      "dominantColor": "#d7d7ca",
+      "recipeCount": 10,
+      "tooltip": [
+        "极简电路板",
+        "§z1127§Z"
+      ]
+    },
+    "ic2:itempartcircuit": {
+      "id": "ic2:itempartcircuit",
+      "kind": "item",
+      "displayName": "Electronic Circuit",
+      "exportedName": "电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/electronic_circuit-58e2b095bfcf.png",
+      "dominantColor": "#ad7c7c",
+      "recipeCount": 24,
+      "tooltip": [
+        "§7LV等级"
+      ]
+    },
+    "gregtech:gt.metaitem.01@32702": {
+      "id": "gregtech:gt.metaitem.01@32702",
+      "kind": "item",
+      "displayName": "Good Electronic Circuit",
+      "exportedName": "优质电子电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/good_electronic_circuit-8b25a97b7417.png",
+      "dominantColor": "#4f4f4f",
+      "recipeCount": 7,
+      "tooltip": [
+        "优质电路板",
+        "§z1131§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.01@32701": {
+      "id": "gregtech:gt.metaitem.01@32701",
+      "kind": "item",
+      "displayName": "Integrated Logic Circuit",
+      "exportedName": "集成逻辑电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/integrated_logic_circuit-f3afe1936095.png",
+      "dominantColor": "#faa800",
+      "recipeCount": 10,
+      "tooltip": [
+        "基础电路板",
+        "§z1129§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32079": {
+      "id": "gregtech:gt.metaitem.03@32079",
+      "kind": "item",
+      "displayName": "Good Integrated Circuit",
+      "exportedName": "优质集成电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/good_integrated_circuit-c0b12fbe8fb7.png",
+      "dominantColor": "#00076b",
+      "recipeCount": 10,
+      "tooltip": [
+        "优质电路板",
+        "§z1153§Z"
+      ]
+    },
+    "ic2:itempartcircuitadv": {
+      "id": "ic2:itempartcircuitadv",
+      "kind": "item",
+      "displayName": "Advanced Circuit",
+      "exportedName": "高级电路板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/advanced_circuit-526a10635fca.png",
+      "dominantColor": "#a2b9ce",
+      "recipeCount": 16,
+      "tooltip": [
+        "§eHV等级"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32106": {
+      "id": "gregtech:gt.metaitem.03@32106",
+      "kind": "item",
+      "displayName": "Plastic Circuit Board",
+      "exportedName": "塑料电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/plastic_circuit_board-dccb7cf81b03.png",
+      "dominantColor": "#f6e914",
+      "recipeCount": 104,
+      "tooltip": [
+        "优质基板"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32080": {
+      "id": "gregtech:gt.metaitem.03@32080",
+      "kind": "item",
+      "displayName": "Integrated Processor",
+      "exportedName": "集成处理器",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/integrated_processor-429f0cdd27d5.png",
+      "dominantColor": "#4b1919",
+      "recipeCount": 20,
+      "tooltip": [
+        "优质电路板",
+        "§z1155§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.01@32703": {
+      "id": "gregtech:gt.metaitem.01@32703",
+      "kind": "item",
+      "displayName": "Processor Assembly",
+      "exportedName": "处理器集群",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/processor_assembly-ee89e69d74b0.png",
+      "dominantColor": "#f5e387",
+      "recipeCount": 12,
+      "tooltip": [
+        "进阶电路板",
+        "§z1133§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.01@32704": {
+      "id": "gregtech:gt.metaitem.01@32704",
+      "kind": "item",
+      "displayName": "Workstation",
+      "exportedName": "工作站",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/workstation-abce2416a6aa.png",
+      "dominantColor": "#4c9e25",
+      "recipeCount": 12,
+      "tooltip": [
+        "高级电路板",
+        "§z1135§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.01@32705": {
+      "id": "gregtech:gt.metaitem.01@32705",
+      "kind": "item",
+      "displayName": "Mainframe",
+      "exportedName": "主机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/mainframe-d6d9334b1c56.png",
+      "dominantColor": "#3e3e4a",
+      "recipeCount": 8,
+      "tooltip": [
+        "精英电路板",
+        "§z1137§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32102": {
+      "id": "gregtech:gt.metaitem.03@32102",
+      "kind": "item",
+      "displayName": "Advanced Circuit Board",
+      "exportedName": "高级电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/advanced_circuit_board-d028cbb80e44.png",
+      "dominantColor": "#c9bfa5",
+      "recipeCount": 79,
+      "tooltip": [
+        "进阶电路基板"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32082": {
+      "id": "gregtech:gt.metaitem.03@32082",
+      "kind": "item",
+      "displayName": "Nano Processor",
+      "exportedName": "纳米处理器",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nano_processor-7055686e8940.png",
+      "dominantColor": "#410000",
+      "recipeCount": 21,
+      "tooltip": [
+        "进阶电路板",
+        "§z1157§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32083": {
+      "id": "gregtech:gt.metaitem.03@32083",
+      "kind": "item",
+      "displayName": "Nano Assembly",
+      "exportedName": "纳米集群",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nano_assembly-ed14cbe94478.png",
+      "dominantColor": "#3cb0cd",
+      "recipeCount": 12,
+      "tooltip": [
+        "高级电路板",
+        "§z1159§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32084": {
+      "id": "gregtech:gt.metaitem.03@32084",
+      "kind": "item",
+      "displayName": "Nano Supercomputer",
+      "exportedName": "纳米超级计算机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nano_supercomputer-107c11befd9b.png",
+      "dominantColor": "#3daecb",
+      "recipeCount": 12,
+      "tooltip": [
+        "精英电路板",
+        "§z1161§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.01@32706": {
+      "id": "gregtech:gt.metaitem.01@32706",
+      "kind": "item",
+      "displayName": "Nano Mainframe",
+      "exportedName": "纳米主机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/nano_mainframe-aea44a131f76.png",
+      "dominantColor": "#41a8c2",
+      "recipeCount": 8,
+      "tooltip": [
+        "大师电路板",
+        "§z1139§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32103": {
+      "id": "gregtech:gt.metaitem.03@32103",
+      "kind": "item",
+      "displayName": "More Advanced Circuit Board",
+      "exportedName": "精制电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/more_advanced_circuit_board-5ae1b8456d47.png",
+      "dominantColor": "#28850e",
+      "recipeCount": 52,
+      "tooltip": [
+        "精制电路基板"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32085": {
+      "id": "gregtech:gt.metaitem.03@32085",
+      "kind": "item",
+      "displayName": "Quantum Processor",
+      "exportedName": "量子处理器",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quantum_processor-e67fef1c5609.png",
+      "dominantColor": "#410505",
+      "recipeCount": 20,
+      "tooltip": [
+        "高级电路板",
+        "§z1163§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32086": {
+      "id": "gregtech:gt.metaitem.03@32086",
+      "kind": "item",
+      "displayName": "Quantum Assembly",
+      "exportedName": "量子集群",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quantum_assembly-1976b189a30d.png",
+      "dominantColor": "#87d074",
+      "recipeCount": 12,
+      "tooltip": [
+        "精英电路板",
+        "§z1165§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32087": {
+      "id": "gregtech:gt.metaitem.03@32087",
+      "kind": "item",
+      "displayName": "Quantum Supercomputer",
+      "exportedName": "量子超级计算机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quantum_supercomputer-fcf1f5c4164e.png",
+      "dominantColor": "#8bcf7a",
+      "recipeCount": 12,
+      "tooltip": [
+        "大师电路板",
+        "§z1167§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32088": {
+      "id": "gregtech:gt.metaitem.03@32088",
+      "kind": "item",
+      "displayName": "Quantum Mainframe",
+      "exportedName": "量子主机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quantum_mainframe-9df4de49e4fa.png",
+      "dominantColor": "#3e3e4a",
+      "recipeCount": 8,
+      "tooltip": [
+        "终极电路板",
+        "§z1169§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32104": {
+      "id": "gregtech:gt.metaitem.03@32104",
+      "kind": "item",
+      "displayName": "Elite Circuit Board",
+      "exportedName": "精英电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/elite_circuit_board-060277a3c96b.png",
+      "dominantColor": "#5e480c",
+      "recipeCount": 35,
+      "tooltip": [
+        "精英级电路基板"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32089": {
+      "id": "gregtech:gt.metaitem.03@32089",
+      "kind": "item",
+      "displayName": "Crystal Processor",
+      "exportedName": "晶体处理器",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/crystal_processor-18d07e1dc555.png",
+      "dominantColor": "#410000",
+      "recipeCount": 16,
+      "tooltip": [
+        "精英电路板",
+        "§z1171§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32096": {
+      "id": "gregtech:gt.metaitem.03@32096",
+      "kind": "item",
+      "displayName": "Crystal Assembly",
+      "exportedName": "晶体集群",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/crystal_assembly-9995a50c4958.png",
+      "dominantColor": "#7d91e9",
+      "recipeCount": 10,
+      "tooltip": [
+        "大师电路板",
+        "§z1185§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32090": {
+      "id": "gregtech:gt.metaitem.03@32090",
+      "kind": "item",
+      "displayName": "Crystal Supercomputer",
+      "exportedName": "晶体超级计算机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/crystal_supercomputer-397546555619.png",
+      "dominantColor": "#7c92e5",
+      "recipeCount": 10,
+      "tooltip": [
+        "终极电路板",
+        "§z1173§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32091": {
+      "id": "gregtech:gt.metaitem.03@32091",
+      "kind": "item",
+      "displayName": "Crystal Mainframe",
+      "exportedName": "晶体主机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/crystal_mainframe-099ede7d0d45.png",
+      "dominantColor": "#6a78b3",
+      "recipeCount": 13,
+      "tooltip": [
+        "超级电路板",
+        "§z1175§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32105": {
+      "id": "gregtech:gt.metaitem.03@32105",
+      "kind": "item",
+      "displayName": "Extreme Wetware Lifesupport Circuit Board",
+      "exportedName": "超级湿件维生电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/extreme_wetware_lifesupport_circuit_board-d46d127da3a3.png",
+      "dominantColor": "#254fa4",
+      "recipeCount": 33,
+      "tooltip": [
+        "能够维持生命活力的电路基板"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32092": {
+      "id": "gregtech:gt.metaitem.03@32092",
+      "kind": "item",
+      "displayName": "Wetware Processor",
+      "exportedName": "湿件处理器",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/wetware_processor-ce5714b181c5.png",
+      "dominantColor": "#3d0107",
+      "recipeCount": 20,
+      "tooltip": [
+        "大师电路板",
+        "§z1177§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32093": {
+      "id": "gregtech:gt.metaitem.03@32093",
+      "kind": "item",
+      "displayName": "Wetware Assembly",
+      "exportedName": "湿件集群",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/wetware_assembly-a27627bc3856.png",
+      "dominantColor": "#de2f41",
+      "recipeCount": 14,
+      "tooltip": [
+        "终极电路板",
+        "§z1179§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32094": {
+      "id": "gregtech:gt.metaitem.03@32094",
+      "kind": "item",
+      "displayName": "Wetware Supercomputer",
+      "exportedName": "湿件超级计算机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/wetware_supercomputer-d73503a45d32.png",
+      "dominantColor": "#de3345",
+      "recipeCount": 12,
+      "tooltip": [
+        "超级电路板",
+        "§z1181§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32095": {
+      "id": "gregtech:gt.metaitem.03@32095",
+      "kind": "item",
+      "displayName": "Wetware Mainframe",
+      "exportedName": "湿件主机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/wetware_mainframe-c868ee6393d3.png",
+      "dominantColor": "#df1f33",
+      "recipeCount": 8,
+      "tooltip": [
+        "无尽电路板",
+        "§z1183§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32107": {
+      "id": "gregtech:gt.metaitem.03@32107",
+      "kind": "item",
+      "displayName": "Ultra Bio Mutated Circuit Board",
+      "exportedName": "超生物突变电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ultra_bio_mutated_circuit_board-2254f107cd41.png",
+      "dominantColor": "#9d2727",
+      "recipeCount": 28,
+      "tooltip": [
+        "生物基因突变的电路基板"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32097": {
+      "id": "gregtech:gt.metaitem.03@32097",
+      "kind": "item",
+      "displayName": "Bioware Processor",
+      "exportedName": "生物处理器",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/bioware_processor-ee35948017ff.png",
+      "dominantColor": "#315a08",
+      "recipeCount": 20,
+      "tooltip": [
+        "终极电路板",
+        "§z1187§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32098": {
+      "id": "gregtech:gt.metaitem.03@32098",
+      "kind": "item",
+      "displayName": "Bioware Assembly",
+      "exportedName": "生物集群",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/bioware_assembly-aa285288bbf7.png",
+      "dominantColor": "#336007",
+      "recipeCount": 12,
+      "tooltip": [
+        "超级电路板",
+        "§z1189§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32099": {
+      "id": "gregtech:gt.metaitem.03@32099",
+      "kind": "item",
+      "displayName": "Bioware Supercomputer",
+      "exportedName": "生物超级计算机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/bioware_supercomputer-1b04ba078fbf.png",
+      "dominantColor": "#336007",
+      "recipeCount": 6,
+      "tooltip": [
+        "无尽电路板",
+        "§z1191§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32120": {
+      "id": "gregtech:gt.metaitem.03@32120",
+      "kind": "item",
+      "displayName": "Bioware Mainframe",
+      "exportedName": "生物主机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/bioware_mainframe-b2d3b914b3b5.png",
+      "dominantColor": "#3d611b",
+      "recipeCount": 11,
+      "tooltip": [
+        "生物电路板",
+        "§z1193§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32728": {
+      "id": "gregtech:gt.metaitem.03@32728",
+      "kind": "item",
+      "displayName": "Optical Circuit Board",
+      "exportedName": "光学电路基板",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/optical_circuit_board-d9f0f6b69d1e.png",
+      "dominantColor": "#936800",
+      "recipeCount": 16,
+      "tooltip": [
+        "光学注入的电路基板"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32154": {
+      "id": "gregtech:gt.metaitem.03@32154",
+      "kind": "item",
+      "displayName": "Optical Processor",
+      "exportedName": "光学处理器",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/optical_processor-8933ab1d3a3c.png",
+      "dominantColor": "#f4cfb9",
+      "recipeCount": 11,
+      "tooltip": [
+        "超级电路板",
+        "§z1195§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32155": {
+      "id": "gregtech:gt.metaitem.03@32155",
+      "kind": "item",
+      "displayName": "Optical Assembly",
+      "exportedName": "光学集群",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/optical_assembly-ff8a7892a86c.png",
+      "dominantColor": "#eeb490",
+      "recipeCount": 6,
+      "tooltip": [
+        "无尽电路板",
+        "§z1197§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32156": {
+      "id": "gregtech:gt.metaitem.03@32156",
+      "kind": "item",
+      "displayName": "Optical Supercomputer",
+      "exportedName": "光学超级计算机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/optical_supercomputer-4de21b3a0783.png",
+      "dominantColor": "#efb997",
+      "recipeCount": 6,
+      "tooltip": [
+        "生物电路板",
+        "§z1199§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32157": {
+      "id": "gregtech:gt.metaitem.03@32157",
+      "kind": "item",
+      "displayName": "Optical Mainframe",
+      "exportedName": "光学主机",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/optical_mainframe-08dc1f6d0f00.png",
+      "dominantColor": "#3e3e4a",
+      "recipeCount": 9,
+      "tooltip": [
+        "光学电路板",
+        "§z1201§Z"
+      ]
+    },
+    "dreamcraft:pikocircuit": {
+      "id": "dreamcraft:pikocircuit",
+      "kind": "item",
+      "displayName": "Pico Circuit",
+      "exportedName": "皮米电路",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/pico_circuit-c7ed2ecd01e8.png",
+      "dominantColor": "#9f6acb",
+      "recipeCount": 6,
+      "tooltip": [
+        "§z725§Z"
+      ]
+    },
+    "dreamcraft:quantumcircuit": {
+      "id": "dreamcraft:quantumcircuit",
+      "kind": "item",
+      "displayName": "Quantum Circuit",
+      "exportedName": "量子电路",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/quantum_circuit-530364b1e532.png",
+      "dominantColor": "#f0d86c",
+      "recipeCount": 6,
+      "tooltip": [
+        "§z727§Z"
+      ]
+    },
+    "dreamcraft:planckcircuit": {
+      "id": "dreamcraft:planckcircuit",
+      "kind": "item",
+      "displayName": "Planck-Scale Circuit",
+      "exportedName": "普朗克尺度电路",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/planck-scale_circuit-e0962bcc862d.png",
+      "dominantColor": "#707070",
+      "recipeCount": 6,
+      "tooltip": [
+        "§z767§Z"
+      ]
+    },
+    "gregtech:gt.metaitem.03@32729": {
+      "id": "gregtech:gt.metaitem.03@32729",
+      "kind": "item",
+      "exportedName": "异域电路基板",
+      "iconPath": "/nei/gt-circuits/729.png",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32166": {
+      "id": "gregtech:gt.metaitem.03@32166",
+      "kind": "item",
+      "displayName": "Exotic Processor",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/exotic_processor-1db0a258ac0a.png",
+      "dominantColor": "#4c4c4c",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32167": {
+      "id": "gregtech:gt.metaitem.03@32167",
+      "kind": "item",
+      "displayName": "Exotic Assembly",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/exotic_assembly-c762299c0405.png",
+      "dominantColor": "#8e20dc",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32168": {
+      "id": "gregtech:gt.metaitem.03@32168",
+      "kind": "item",
+      "displayName": "Exotic Supercomputer",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/exotic_supercomputer-b37f0fe4ee9a.png",
+      "dominantColor": "#8e20dc",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32169": {
+      "id": "gregtech:gt.metaitem.03@32169",
+      "kind": "item",
+      "displayName": "Exotic Mainframe",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/exotic_mainframe-8d6df9c8fa64.png",
+      "dominantColor": "#8f0ee6",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32730": {
+      "id": "gregtech:gt.metaitem.03@32730",
+      "kind": "item",
+      "exportedName": "宇宙电路基板",
+      "iconPath": "/nei/gt-circuits/730.png",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32170": {
+      "id": "gregtech:gt.metaitem.03@32170",
+      "kind": "item",
+      "displayName": "Cosmic Processor",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cosmic_processor-ce21945fcb26.png",
+      "dominantColor": "#4c4c4c",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32171": {
+      "id": "gregtech:gt.metaitem.03@32171",
+      "kind": "item",
+      "displayName": "Cosmic Assembly",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cosmic_assembly-6ead76f5d504.png",
+      "dominantColor": "#565656",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32172": {
+      "id": "gregtech:gt.metaitem.03@32172",
+      "kind": "item",
+      "displayName": "Cosmic Supercomputer",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cosmic_supercomputer-7ec2ff964f92.png",
+      "dominantColor": "#595959",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32173": {
+      "id": "gregtech:gt.metaitem.03@32173",
+      "kind": "item",
+      "displayName": "Cosmic Mainframe",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cosmic_mainframe-aa39bac42423.png",
+      "dominantColor": "#3e3e4a",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32731": {
+      "id": "gregtech:gt.metaitem.03@32731",
+      "kind": "item",
+      "exportedName": "超时空电路基板",
+      "iconPath": "/nei/gt-circuits/731.png",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32174": {
+      "id": "gregtech:gt.metaitem.03@32174",
+      "kind": "item",
+      "displayName": "Temporally Transcendent Processor",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/temporally_transcendent_processor-8e81c661ba35.png",
+      "dominantColor": "#233343",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32175": {
+      "id": "gregtech:gt.metaitem.03@32175",
+      "kind": "item",
+      "displayName": "Temporally Transcendent Assembly",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/temporally_transcendent_assembly-cfd57a04e48f.png",
+      "dominantColor": "#332fc3",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32176": {
+      "id": "gregtech:gt.metaitem.03@32176",
+      "kind": "item",
+      "displayName": "Temporally Transcendent Supercomputer",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/temporally_transcendent_supercomputer-178e2cff1bb2.png",
+      "dominantColor": "#1f3247",
+      "recipeCount": 0
+    },
+    "gregtech:gt.metaitem.03@32177": {
+      "id": "gregtech:gt.metaitem.03@32177",
+      "kind": "item",
+      "displayName": "Temporally Transcendent Mainframe",
+      "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/temporally_transcendent_mainframe-017dff506ea4.png",
+      "dominantColor": "#3b3b51",
+      "recipeCount": 0
+    }
+  }
+}

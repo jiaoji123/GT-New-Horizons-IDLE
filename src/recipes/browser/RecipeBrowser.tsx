@@ -49,6 +49,7 @@ import { isEditableKeyboardTarget } from "../../original/keyboard";
 import { ChromeMenu, chromeAnchorOf, type ChromeAnchor } from "../../items/chrome/ChromeMenu";
 import type { LookupHandlers } from "./LookupRow";
 import { findLootTabs, isLootMap, lootPageSize, LootResults } from "./LootResults";
+import { circuitDiagramTab, matchesCircuitDiagram, CircuitDiagram, GT_CIRCUIT_MAP } from "./CircuitDiagram";
 import { findWorldgenTabs, WorldgenResults } from "./WorldgenResults";
 import { isLegacyWorldgenMap, worldgenMapId } from "../worldgen-maps";
 import { findToolMaterials, TOOL_MATERIAL_MAP, toolMaterialTab } from "../tinkers/tool-materials";
@@ -167,7 +168,10 @@ function BrowserWindow() {
   const toolMaterials = useMemo(() => exactTier || machineTarget || patternTarget || workbench ? [] : findToolMaterials(query),
     [exactTier, machineTarget, patternTarget, query, workbench]);
   const showToolMaterials = !exactTier && (explicitToolMaterials || toolMaterials.length > 0);
-  const specialQuery = explicitCropMap || explicitLoot || explicitToolMaterials || explicitWorldgen;
+  const circuitView = query.map === GT_CIRCUIT_MAP && !machineTarget && !patternTarget && !workbench;
+  const showCircuitTab = circuitView || (!exactTier && !machineTarget && !patternTarget && !workbench &&
+    matchesCircuitDiagram(query));
+  const specialQuery = circuitView || explicitCropMap || explicitLoot || explicitToolMaterials || explicitWorldgen;
   const recipeMap = specialQuery ? undefined : query.map;
   const ordinaryPage = specialQuery ? 0 : query.page;
   const { getNode, getNodes, getEdges, setNodes, setEdges } = useReactFlow<BoardNode, Wire>();
@@ -507,12 +511,12 @@ function BrowserWindow() {
     (noOrdinaryMap && !cropMap && !loot && toolMaterials.length > 0));
   const worldgen = worldgenTabs.find((tab) => tab.id === explicitWorldgen) ??
     (noOrdinaryMap && !cropMap && !loot && !toolMaterialView ? worldgenTabs.find((tab) => tab.count > 0) : undefined);
-  const specialMap = toolMaterialView ? TOOL_MATERIAL_MAP : loot?.id ?? worldgen?.id ?? cropMap;
+  const specialMap = circuitView ? GT_CIRCUIT_MAP : toolMaterialView ? TOOL_MATERIAL_MAP : loot?.id ?? worldgen?.id ?? cropMap;
   const lootSize = toolMaterialView || worldgen ? 1 : loot ? lootPageSize(loot.id) : PAGE_SIZE;
-  const resultCount = toolMaterialView ? toolMaterials.length : loot ? loot.count : worldgen ? worldgen.count : breedingPreview ? breedingResults.length : alternateSeedView ? alternateSeedResults.length :
+  const resultCount = circuitView ? 1 : toolMaterialView ? toolMaterials.length : loot ? loot.count : worldgen ? worldgen.count : breedingPreview ? breedingResults.length : alternateSeedView ? alternateSeedResults.length :
     poolView ? pools.length : harvestView ? harvests.length : answer.total;
   const pageCount = Math.max(1, Math.ceil(resultCount / (alternateSeedView ? alternatePageSize : lootSize)));
-  const visiblePage = alternateSeedView || loot || worldgen || toolMaterialView ? Math.min(query.page, pageCount - 1) : query.page;
+  const visiblePage = circuitView ? 0 : alternateSeedView || loot || worldgen || toolMaterialView ? Math.min(query.page, pageCount - 1) : query.page;
   const turn = useCallback(
     (step: number) => {
       if (pageCount < 2) return;
@@ -656,7 +660,7 @@ function BrowserWindow() {
     if (showAlternateSeedTab) cropMaps.push({ ...cropBreedingTab, id: ALTERNATE_SEED_MAP, count: alternateSeedResults.length });
     if (pools.length || poolView) cropMaps.push({ ...cropBreedingTab, id: CROP_POOL_MAP, count: pools.length });
     if (harvests.length || harvestView) cropMaps.push({ ...cropBreedingTab, id: CROP_HARVEST_MAP, count: harvests.length });
-    const otherTabs = [...cropMaps, ...(showToolMaterials ? [{ ...toolMaterialTab, count: toolMaterials.length }] : []),
+    const otherTabs = [...cropMaps, ...(showCircuitTab ? [circuitDiagramTab] : []), ...(showToolMaterials ? [{ ...toolMaterialTab, count: toolMaterials.length }] : []),
       ...lootTabs.filter((tab) => tab.count || tab.id === query.map || !query.clauses.length),
       ...worldgenTabs.filter((tab) => tab.count || tab.id === explicitWorldgen || !query.clauses.length)];
     const all = [...otherTabs, ...sorted];
@@ -665,7 +669,7 @@ function BrowserWindow() {
       entry.id === "Shaped Crafting" || entry.id === "Shapeless Crafting";
     return [...all.filter(isWorkbenchTab), ...all.filter((entry) => !isWorkbenchTab(entry))];
   }, [answer.maps, preferWorkbench, alternateSeedResults.length, breedingResults.length, harvests.length, harvestView,
-    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, worldgenTabs, explicitWorldgen, query.map, query.recipeId, query.clauses.length, showToolMaterials, toolMaterials.length]);
+    pools.length, poolView, showAlternateSeedTab, showBreedingTab, lootTabs, worldgenTabs, explicitWorldgen, query.map, query.recipeId, query.clauses.length, showToolMaterials, toolMaterials.length, showCircuitTab]);
   const activeMap = specialMap ?? answer.map;
   const mapIndex = maps.findIndex((m) => m.id === activeMap);
   const tabPageCount = Math.max(1, Math.ceil(maps.length / tabsPerPage));
@@ -857,7 +861,9 @@ function BrowserWindow() {
               &lt;
             </button>
             <div className="nrw-band">
-              {activeMap ? (
+              {circuitView ? (
+                <span className="nrw-text nrw-title">{GT_CIRCUIT_MAP}</span>
+              ) : activeMap ? (
                 <button type="button" className="nrw-text nrw-title recipe-map-title"
                   title="查看该分类的全部配方" onClick={() => browseAllInRecipeMap(activeMap)}>
                   {mapLabel(activeMap)}
@@ -880,7 +886,7 @@ function BrowserWindow() {
             <button className="nei-btn" disabled={pageCount < 2} onClick={() => turn(-1)}>
               &lt;
             </button>
-            <button
+            {!circuitView && <button
               className="nei-btn"
               aria-label="筛选配方名称"
               aria-pressed={findOpen || !!query.query}
@@ -893,8 +899,8 @@ function BrowserWindow() {
               }}
             >
               <Search size={12} aria-hidden />
-            </button>
-            {(findOpen || query.query) && (
+            </button>}
+            {!circuitView && (findOpen || query.query) && (
               <label className="nrw-find">
                 <input
                   ref={findRef}
@@ -907,7 +913,9 @@ function BrowserWindow() {
             )}
             <div className="nrw-band">
               <span className="nrw-text">
-                Page {Math.min(visiblePage + 1, pageCount)}/{pageCount}
+                {circuitView ? "第 1/1 页" : <>
+                  Page {Math.min(visiblePage + 1, pageCount)}/{pageCount}
+                </>}
               </span>
             </div>
             <button className="nei-btn" disabled={pageCount < 2} onClick={() => turn(1)}>
@@ -916,7 +924,7 @@ function BrowserWindow() {
           </div>
           <div className="nrw-body">
             <div className="nrw-machines" aria-label="适用机器">
-              {(loot || worldgen || toolMaterialView ? [] : cropMap ? [cropBreedingTab.icon] : answer.catalysts).map((r) => cropMap ? (
+              {(circuitView || loot || worldgen || toolMaterialView ? [] : cropMap ? [cropBreedingTab.icon] : answer.catalysts).map((r) => cropMap ? (
                 <span key={r.id} className="nrw-catalyst nrw-art" {...machineHover(r)}>
                   <ResourceArt resource={r} />
                 </span>
@@ -954,7 +962,9 @@ function BrowserWindow() {
                 }
               }}
             >
-              {toolMaterialView ? (
+              {circuitView ? (
+                <CircuitDiagram handlers={handlers} />
+              ) : toolMaterialView ? (
                 <ToolMaterialResults row={toolMaterials[visiblePage]} handlers={handlers} />
               ) : loot ? (
                 <LootResults handlers={handlers} rows={loot.rows.slice(visiblePage * lootSize, (visiblePage + 1) * lootSize)} />
