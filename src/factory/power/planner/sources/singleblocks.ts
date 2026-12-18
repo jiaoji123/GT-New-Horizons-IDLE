@@ -45,6 +45,11 @@ export const dieselItemFuels: readonly {
   specialValue: number;
 }[] = [...legacyContainerFuels, ...additionalDieselFuels];
 
+export const magicEggs = [
+  { name: "Dragon Egg", id: "minecraft:dragon_egg", eu: 2048 },
+  { name: "Creeper Egg", id: "galacticraftmars:tile.creeperegg", eu: 512 },
+];
+
 interface SingleblockSpec {
   id: string;
   name: string;
@@ -376,6 +381,7 @@ function buildSingleblock(spec: SingleblockSpec): PowerSourceDefinition {
       label: "Fuel",
       options: [
         ...fuelOptions(spec.fuels),
+        ...(spec.id === "magic-energy-absorber" ? magicEggs.map(({ name }) => ({ key: name, label: name })) : []),
         ...(spec.id === "combustion-generator" ? dieselItemFuels.map((fuel) => ({
           key: fuel.inputId, label: fuel.inputLabel,
         })) : []),
@@ -435,6 +441,12 @@ function buildSingleblock(spec: SingleblockSpec): PowerSourceDefinition {
         const model = itemModel(container.inputId, voltage, ampLoss,
           container.specialValue * 10 * efficiencyPercent, efficiencyStat, undefined);
         return container.outputId ? { ...model, outputs: [items(container.outputId, model.inputs[0].perSecond)] } : model;
+      }
+      const egg = spec.id === "magic-energy-absorber" ? magicEggs.find(({ name }) => name === fuelKey) : undefined;
+      if (egg) {
+        const interval = Math.max(1, Math.floor(egg.eu / (2 * voltage)));
+        return { euPerTick: voltage, inputs: [{ name: egg.name, unit: "item", perSecond: 0, retained: true }],
+          outputs: [], stats: [stat("单次吸收", egg.eu + " EU"), stat("运行周期", interval + " tick")] };
       }
       const fuel = findFuel(spec.fuels, fuelKey);
       // The geothermal engine mixes forms: the lavas are fluids, the theum

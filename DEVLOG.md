@@ -1,3 +1,7 @@
+## 接入魔力能量吸收器蛋模式
+
+- 原版 MTE 类与本地 allowMultipleEggs 已静态对照。singleblocks、source-buffers、generator 及资源表接入两个蛋选项和批次储电。新周期字段可选并由存档校验兼容。RTG 已验收升 A。吸收器剩余模式和实机验收待完成。提交 ID 见本条所在提交。
+
 ## 修复固体燃料导致画布停摆
 
 - source-buffers.ts 补齐非配方发电通用分支使用的 sourceId。回溯到 d14613e，特定固体输入设备会在工作线程和本地回退路径抛出同一个 ReferenceError。静态核对分支，无存档变更。待手验恢复生产与连线。提交 ID 见本条所在提交。

@@ -22,6 +22,7 @@ export interface GeneratorResource {
   translatedName?: string;
 }
 export interface GeneratorFlow {
+  retained?: boolean;
   name: string;
   perSecond: number;
   unit: "L" | "item";
@@ -178,6 +179,10 @@ export function sourcePowerDemand(info?: NonRecipeInfo) {
 export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState, copies = 1): EnergyState {
   const tier = info && generatorConfiguration(info).tier;
   const base = defaultGeneratorEnergy(tier);
+  if (info?.sourceId === "magic-energy-absorber") {
+    const stored = saved?.stored ?? 0;
+    return { ...base, amps: copies, stored, hatchCapacity: Math.max(stored, (16_000 * VOLTAGES[base.tier] + 512) * copies) };
+  }
   if (info?.sourceId === "rtg") {
     const voltage = rtgPellet(info.settings?.pellet).euPerTick;
     const tier = VOLTAGES.findIndex((rated) => rated >= voltage);

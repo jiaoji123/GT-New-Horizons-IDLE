@@ -212,7 +212,8 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
     const energy = sourceOutputEnergy(node.data);
     if (energy.amps === 0) return;
     const rtg = node.data.nonRecipe.sourceId === "rtg";
-    const reserve = turbine || rtg ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
+    const egg = node.data.nonRecipe.sourceId === "magic-energy-absorber" && nonRecipe.inputs.some((flow) => flow.retained);
+    const reserve = turbine || rtg || egg ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
     const amps = rtg ? copies : sourceOutputAmps(energy, nonRecipe.euPerTick * copies);
     return {
       tier: energy.tier,

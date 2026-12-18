@@ -47,7 +47,7 @@ export function modeledGenerator(info: NonRecipeInfo): GeneratorModel | undefine
   if (cached) return cached;
   const model = plannerModel(info)?.model;
   if (!model || !Number.isFinite(model.euPerTick)) return;
-  const resolve = (lines: typeof model.inputs) => lines.filter((flow) => flow.perSecond > 0).map((flow) => {
+  const resolve = (lines: typeof model.inputs) => lines.filter((flow) => flow.perSecond > 0 || flow.retained).map((flow) => {
     const container = info.sourceId === "combustion-generator" &&
       dieselItemFuels.find((fuel) => fuel.inputId === flow.name || fuel.outputId === flow.name);
     const resource = container ? {

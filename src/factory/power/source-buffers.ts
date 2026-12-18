@@ -1,5 +1,5 @@
 import { resolvePowerResource } from "./planner/planner-data";
-import { isSingleblockGenerator, rtgPellet, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
+import { isSingleblockGenerator, magicEggs, rtgPellet, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
 import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
@@ -15,6 +15,7 @@ import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerato
 
 export const sourceSlotCapacity = (flow: GeneratorFlow) => flow.unit === "L" ? 64_000 : 64;
 export function sourceInputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
+  if (flow.retained) return data.aePatterns?.copies ?? 1;
   const info = data.nonRecipe;
   const tankCapacity = info && flow.unit === "L"
     ? singleblockFuelTankCapacity(info.sourceId, nonRecipeEnergy(info).tier)
@@ -129,7 +130,7 @@ export function configureSource(data: MachineNode["data"], key: string, value: s
     const oldFuel = before?.inputs.find((flow) => flow.unit === "item");
     if (oldFuel && boiler.fuelRemaining > 1e-9 &&
         singleblockSolidFuelValue(info.sourceId, oldFuel.name, TIER_NAMES[nonRecipeEnergy(info).tier]) !== undefined) return;
-    next.boiler = { ...boiler, fuelRemaining: 0, fuelTotal: 0 };
+    next.boiler = { ...boiler, fuelRemaining: 0, fuelTotal: 0, magicAbsorbSeconds: undefined };
   }
   return next;
 }
@@ -233,10 +234,30 @@ function advanceSolidGenerator(
   } };
 }
 
+function advanceMagicEgg(node: MachineNode, flow: GeneratorFlow, dt: number): MachineNode {
+  const egg = magicEggs.find(({ id }) => id === flow.resource.id);
+  const state = node.data.boiler;
+  const key = generatorSlotKey(flow.resource);
+  const installed = Math.min(node.data.aePatterns?.copies ?? 1, Math.floor(state?.inputs?.[key] ?? 0));
+  if (!egg || !state || !installed || !(dt > 0)) return node;
+  const energy = sourceOutputEnergy(node.data);
+  const capacity = energyCapacity(energy);
+  if (energy.stored >= capacity) return node;
+  const interval = Math.max(1, Math.floor(egg.eu / (2 * VOLTAGES[energy.tier]))) / 20;
+  const elapsed = (state.magicAbsorbSeconds ?? 0) + dt;
+  const cycles = Math.floor((elapsed + 1e-9) / interval);
+  return { ...node, data: { ...node.data,
+    boiler: { ...state, magicAbsorbSeconds: Math.max(0, elapsed - cycles * interval) },
+    ...(cycles ? { energy: { ...energy, stored: Math.min(capacity, energy.stored + cycles * egg.eu * installed) } } : {}),
+  } };
+}
+
 export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const sourceId = node.data.nonRecipe.sourceId;
   const model = sourceFlows(node.data);
+  const retained = model?.inputs.find((flow) => flow.retained);
+  if (sourceId === "magic-energy-absorber" && retained) return advanceMagicEgg(node, retained, dt);
   if (isSteamTurbine(node.data)) {
     const steam = model?.inputs.find((flow) => flow.unit === "L" && flow.resource.id === "steam");
     return steam ? advanceFluidFuel(node, steam, dt, 6 + nonRecipeEnergy(node.data.nonRecipe).tier, 3) : node;

@@ -96,6 +96,7 @@ const validBoiler = (value: unknown) => {
     waterDebt?: unknown;
     steamBurnSeconds?: unknown;
     fluidBurnSeconds?: unknown;
+    magicAbsorbSeconds?: unknown;
     outputs?: unknown;
     inputs?: unknown;
   };
@@ -108,6 +109,8 @@ const validBoiler = (value: unknown) => {
     Number(entry.waterDebt) >= 0 &&
     [entry.steamBurnSeconds, entry.fluidBurnSeconds].every((phase) => phase === undefined ||
       (typeof phase === "number" && phase >= 0 && phase < 0.5)) &&
+    (entry.magicAbsorbSeconds === undefined ||
+      (typeof entry.magicAbsorbSeconds === "number" && entry.magicAbsorbSeconds >= 0 && entry.magicAbsorbSeconds < 4)) &&
     !!entry.outputs &&
     validCounts(entry.outputs) &&
     (entry.inputs === undefined || validCounts(entry.inputs))

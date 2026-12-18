@@ -73,6 +73,7 @@ export type PowerSetting = PowerSelectSetting | PowerNumberSetting | PowerToggle
 export interface PowerFlowLine {
   name: string;
   perSecond: number;
+  retained?: boolean;
   unit: "L" | "item";
 }
 

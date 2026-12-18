@@ -1,6 +1,20 @@
 {
  "datasetVersionId": "local-2.9.0-beta-2",
  "resources": {
+  "Dragon Egg": {
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/dragon_egg-230d2306633b.png",
+   "dominantColor": "#1d0120",
+   "id": "minecraft:dragon_egg",
+   "displayName": "Dragon Egg",
+   "kind": "item"
+  },
+  "Creeper Egg": {
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creeper_egg-d251cbd06faf.png",
+   "dominantColor": "#01260f",
+   "id": "galacticraftmars:tile.creeperegg",
+   "displayName": "Creeper Egg",
+   "kind": "item"
+  },
   "forbiddenmagic:fmresource@3": {
    "kind": "item",
    "id": "forbiddenmagic:fmresource@3",
