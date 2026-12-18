@@ -8,16 +8,9 @@ import { getUiScale } from "@/lib/ui-scale";
 import { modDisplayName } from "../../localization/mod-names";
 import { constructionParts } from "../../factory/machines/construction/construction";
 
-const fluidModById: Readonly<Record<string, string | undefined>> = {
-  water: "minecraft",
-  lava: "minecraft",
-  ic2coolant: "ic2",
-  ic2hotcoolant: "ic2",
-  ic2distilledwater: "ic2",
-  ic2steam: "ic2",
-  helium: "gregtech",
-  "molten.solderingalloy": "gregtech",
-};
+import fluidMods from "../../localization/generated/fluid-mods.json";
+
+const fluidModById: Readonly<Record<string, string | undefined>> = fluidMods;
 
 /**
  * Minecraft's tooltip text: the name first in white, then grey lines, the mod's name last in blue italics, the
