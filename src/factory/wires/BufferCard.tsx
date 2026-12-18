@@ -1,3 +1,4 @@
+import { McFloatingTip } from "../../items/nei/McTip";
 import { useContext, useEffect, useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
@@ -89,6 +90,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
     return () => window.removeEventListener("keydown", key);
   }, [resource, open]);
   const pendingTransfer = useRef(false);
+  const [tip, setTip] = useState<{ x: number; y: number }>();
   const [transferError, setTransferError] = useState("");
   const transfer = async () => {
     if (pendingTransfer.current || wasRecentWireDrop()) return;
@@ -147,6 +149,8 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
       className="cd-wrap wire-buffer"
       data-upgrade-ready={heldLevel ? "" : undefined}
       onPointerUpCapture={installChest}
+      onPointerMove={(event) => setTip({ x: event.clientX, y: event.clientY })}
+      onPointerLeave={() => setTip(undefined)}
       onClickCapture={(event) => {
         if (Date.now() - upgradedAt.current < 500) {
           event.preventDefault();
@@ -154,6 +158,12 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
         }
       }}
     >
+      {tip && !open && <McFloatingTip {...tip} lines={[
+        { text: resourceLabel(resource), tone: "name" },
+        { text: (data.debugUnlimited ? "∞" : data.count.toLocaleString()) + " / " +
+          (data.debugUnlimited ? "∞" : capacity.toLocaleString()) },
+        ...(transferError ? [{ text: transferError }] : []),
+      ]} />}
       <div
         className="cd"
         data-node-glance-root=""
@@ -185,17 +195,6 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
         </span>
         <div
           className="cd-body"
-          title={[
-            resourceLabel(resource),
-            ...(bufferVoids(data) ? ["溢出销毁已开启"] : []),
-            `缓存 ${(data.debugUnlimited ? "∞" : data.count.toLocaleString())}/${capacity.toLocaleString()}`,
-            data.upgrade
-              ? `${resourceLabel(data.upgrade.resource)}`
-              : "手持抽屉升级件左键安装",
-            transferError,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
           onMouseEnter={() => {
             hover.current = true;
           }}
