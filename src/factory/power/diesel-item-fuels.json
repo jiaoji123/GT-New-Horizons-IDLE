@@ -1,0 +1,114 @@
+[
+  {
+    "inputId": "bartworks:gt.bwmetageneratedcell@10029",
+    "inputName": "Ether Cell",
+    "inputLabel": "乙醚单元",
+    "specialValue": 537,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ether_cell-0c50b8014b5b.png"
+  },
+  {
+    "inputId": "bartworks:gt.bwmetageneratedcell@10086",
+    "inputName": "Ethanol Gasoline Cell",
+    "inputLabel": "乙醇汽油单元",
+    "specialValue": 1100,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ethanol_gasoline_cell-c76e699e3e19.png"
+  },
+  {
+    "inputId": "bartworks:gt.bwmetageneratedcell@10095",
+    "inputName": "Jet Fuel A Cell",
+    "inputLabel": "航空煤油A单元",
+    "specialValue": 2248,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/jet_fuel_a_cell-d96bc6721107.png"
+  },
+  {
+    "inputId": "bartworks:gt.bwmetageneratedcell@10094",
+    "inputName": "Jet Fuel No.3 Cell",
+    "inputLabel": "航空煤油#3单元",
+    "specialValue": 1824,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/jet_fuel_no.3_cell-8e19fe683461.png"
+  },
+  {
+    "inputId": "miscutils:butanol",
+    "inputName": "Butanol Cell",
+    "inputLabel": "丁醇单元",
+    "specialValue": 400,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/butanol_cell-e46a4c30522b.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30627",
+    "inputName": "Bio Diesel Cell",
+    "inputLabel": "生物柴油单元",
+    "specialValue": 320,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/bio_diesel_cell-619ddc5ffc68.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30673",
+    "inputName": "Methanol Cell",
+    "inputLabel": "甲醇单元",
+    "specialValue": 84,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/methanol_cell-af1989029112.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30706",
+    "inputName": "Ethanol Cell",
+    "inputLabel": "乙醇单元",
+    "specialValue": 192,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/ethanol_cell-2aa437f52179.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30708",
+    "inputName": "Diesel Cell",
+    "inputLabel": "柴油单元",
+    "specialValue": 480,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/diesel_cell-9ef47d8b90de.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30709",
+    "inputName": "Cetane-Boosted Diesel Cell",
+    "inputLabel": "高十六烷值柴油单元",
+    "specialValue": 1000,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/cetane-boosted_diesel_cell-a507ba63dce5.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30737",
+    "inputName": "Sulfuric Light Fuel Cell",
+    "inputLabel": "含硫轻燃油单元",
+    "specialValue": 40,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/sulfuric_light_fuel_cell-0b2060db4fe8.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30740",
+    "inputName": "Light Fuel Cell",
+    "inputLabel": "轻燃油单元",
+    "specialValue": 305,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/light_fuel_cell-28feb793ae85.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30995",
+    "inputName": "Octane Cell",
+    "inputLabel": "辛烷单元",
+    "specialValue": 80,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/octane_cell-b640518e8f26.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30997",
+    "inputName": "Gasoline Cell",
+    "inputLabel": "汽油单元",
+    "specialValue": 576,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/gasoline_cell-18be07cc0f8a.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30998",
+    "inputName": "High Octane Gasoline Cell",
+    "inputLabel": "高辛烷值汽油单元",
+    "specialValue": 2500,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/high_octane_gasoline_cell-d41633c67035.png"
+  },
+  {
+    "inputId": "gregtech:gt.metaitem.01@30712",
+    "inputName": "Creosote Cell",
+    "inputLabel": "杂酚油单元",
+    "specialValue": 8,
+    "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/creosote_cell-4d9a8354ac03.png"
+  }
+]

@@ -1,3 +1,7 @@
+## 完整燃料注册对照
+
+- 逐项核对 fzgtnh-fuel-registry.json，柴油补 16 项物品燃料。singleblocks.ts 和 source-settings.ts 共用新增条目与既有返还数据。半流质升 A，内燃新增项和地热粉末待手验。已静态核对液体热值、物品映射和评级汇总。无存档变化。提交 ID 见本条所在提交。
+
 ## 对齐固体燃烧周期并提供燃料注册导出器
 
 - source-buffers.ts、singleblocks.ts 和 power-devices.ts 对齐内燃及地热的整件投料、能量门槛、整件返还及历史燃料余额。旧档无需手动迁移。新增燃料注册导出器，已构建 JAR，未运行游戏测试。完整燃料池等待运行时导出，更新发电清单。提交 ID 见本条所在提交。
