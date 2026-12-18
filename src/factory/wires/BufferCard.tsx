@@ -1,8 +1,8 @@
 import { useContext, useEffect, useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
-import { setInventory, heldInventoryItem, useHeldResource } from "../../inventory/store";
-import { bufferCapacity, bufferCountAfterDeposit, bufferInputRoom, chestLevel } from "./buffer-upgrades";
+import { getInventory, setInventory, heldInventoryItem, useHeldResource } from "../../inventory/store";
+import { bufferCapacity, bufferCountAfterDeposit, bufferInputRoom, bufferVoids, changeDrawerUpgrade, isDrawerUpgrade } from "./buffer-upgrades";
 import type { IndexedResource } from "../../items/types";
 import { resourceLabel } from "../../items/types";
 import { ResourceArt } from "../../items/ResourceArt";
@@ -26,6 +26,8 @@ export type BufferNode = Node<
     debugUnlimited?: boolean;
     voidOverflow?: boolean;
     upgrade?: { resource: IndexedResource };
+    drawerItem?: IndexedResource;
+    drawerUpgrades?: IndexedResource[];
   },
   "buffer"
 >;
@@ -43,37 +45,25 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
   const { getNode, updateNodeData } = useReactFlow<BufferNode>();
   const { open } = useRecipeBrowser();
   const heldResource = useHeldResource();
-  const capacity = bufferCapacity(data.upgrade?.resource, data.debugUnlimited),
-    level = chestLevel(data.upgrade?.resource);
-  const heldLevel = chestLevel(heldResource);
+  const capacity = bufferCapacity(data);
+  const heldLevel = heldResource && isDrawerUpgrade(heldResource.id);
   const upgradedAt = useRef(0);
   const installChest = (event: PointerEvent) => {
-    if (event.button !== 0) return;
-    const held = heldInventoryItem(),
-      node = getNode(id);
-    if (!held || !node) return;
-    const incoming = chestLevel(held.resource);
-    if (!incoming) return;
+    if (event.button !== 0 || !heldLevel) return;
     event.preventDefault();
     event.stopPropagation();
     upgradedAt.current = Date.now();
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
-    if (incoming <= chestLevel(node.data.upgrade?.resource)) {
-      setTransferError("需要更高等级箱子，未消耗物品");
-      return;
+    if (guest) { guest({ type: "buffer-upgrade", id, shift: event.shiftKey }); return; }
+    const node = getNode(id);
+    if (!node) return;
+    const result = changeDrawerUpgrade(node.data, getInventory(), event.shiftKey);
+    if (typeof result === "string") setTransferError(result);
+    else if (result) {
+      updateNodeData(id, result.patch);
+      setInventory(result.inventory);
+      setTransferError("已安装抽屉升级");
     }
-    if (guest) {
-      guest({ type: "buffer-upgrade", id });
-      return;
-    }
-    updateNodeData(id, { upgrade: { resource: structuredClone(held.resource) } });
-    setInventory((value) => ({
-      ...value,
-      held: held.count > 1 ? { ...held, count: held.count - 1 } : null,
-    }));
-    setTransferError(
-      `已升级为 Lv${incoming}，容量 ${bufferCapacity(held.resource).toLocaleString()}，消耗1个箱子`,
-    );
   };
   const hover = useRef(false),
     down = useRef({ x: 0, y: 0 });
@@ -155,7 +145,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
   return (
     <div
       className="cd-wrap wire-buffer"
-      data-upgrade-ready={heldLevel > level ? "" : undefined}
+      data-upgrade-ready={heldLevel ? "" : undefined}
       onPointerUpCapture={installChest}
       onClickCapture={(event) => {
         if (Date.now() - upgradedAt.current < 500) {
@@ -195,11 +185,11 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
           className="cd-body"
           title={[
             resourceLabel(resource),
-            ...(data.voidOverflow ? ["溢出销毁已开启"] : []),
+            ...(bufferVoids(data) ? ["溢出销毁已开启"] : []),
             `缓存 ${(data.debugUnlimited ? "∞" : data.count.toLocaleString())}/${capacity.toLocaleString()}`,
             data.upgrade
-              ? `${resourceLabel(data.upgrade.resource)} · Lv${level}`
-              : "基础容器 · 拖入箱子升级",
+              ? `${resourceLabel(data.upgrade.resource)}`
+              : "手持抽屉升级件左键安装",
             transferError,
           ]
             .filter(Boolean)
@@ -224,7 +214,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
           </span>
           <span className="cd-name">{resourceLabel(resource)}</span>
           <span className="buffer-capacity">
-            Lv{level} · {capacity.toLocaleString()}
+            升级 {data.drawerUpgrades?.length ?? 0}/5 · {capacity.toLocaleString()}
           </span>
           <PortHandle id={portId("input", drawerResourceKey(data))} side="input" />
           <PortHandle id={portId("output", drawerResourceKey(data))} side="output" />

@@ -14,6 +14,7 @@ import type { BoardNode } from "../board/node-types";
 import { PortHandle } from "../wires/PortHandle";
 import { portId } from "../wires/model";
 import { smelteryDrawerAccepts } from "./ports";
+import { changeDrawerUpgrade, isDrawerUpgrade } from "../wires/buffer-upgrades";
 
 const resourceDragType = "application/x-fzgtnh-recipe-resource";
 
@@ -81,6 +82,20 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
             if (wasRecentWireDrop()) return;
             setMessage("");
             const inventory = getInventory();
+            const node = getNode(id);
+            if (node?.type === "buffer" && inventory.held && isDrawerUpgrade(inventory.held.resource.id)) {
+              if (guest) guest({ type: "buffer-upgrade", id, shift: event.shiftKey });
+              else {
+                const upgraded = changeDrawerUpgrade(node.data, inventory, event.shiftKey);
+                if (typeof upgraded === "string") setMessage(upgraded);
+                else if (upgraded) {
+                  updateNodeData(id, upgraded.patch);
+                  setInventory(upgraded.inventory);
+                  setMessage("已安装抽屉升级");
+                }
+              }
+              return;
+            }
             if (!inventory.held) {
               setPicker(true);
               return;

@@ -7,7 +7,7 @@ import { replacementController } from "../machines/construction/retired-controll
 import { WireSettings } from "../wires/WireSettings";
 import { trashAccepts, trashData, trashKindForItem, trashVariants } from "../containers/trash/model";
 import { isPortalItem, portalTitle } from "../machines/nether-portal";
-import { emptyDrawerData } from "../smeltery/drawer-deposit";
+import { isDrawerItem, takeDrawerForPlacement } from "../wires/buffer-upgrades";
 import { automaticDrawerResource, automaticInputKind } from "../machines/automatic";
 import { GameMenu } from "../../app/shell/GameMenu";
 import { createBreedingField } from "../agriculture/breeding/core";
@@ -1012,6 +1012,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       at = screenToFlowPosition(screen),
       resource = source.resource,
       position = { x: Math.round(at.x / 20) * 20, y: Math.round(at.y / 20) * 20 };
+    const drawer = resource.kind === "item" ? takeDrawerForPlacement(getInventory()) : undefined;
+    if (resource.kind === "item" && !drawer) { setBoardNotice("需要一个全尺寸 1×1 物品抽屉"); return; }
     const node: BoardNode =
       resource.kind === "power"
         ? {
@@ -1035,7 +1037,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             id,
             type: "buffer",
             position,
-            data: { title: "容器", resource, count: 0 },
+            data: { ...drawer!.data, title: "容器", resource },
             selected: true,
             ...boardField(),
           };
@@ -1044,6 +1046,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           ? `power:${id}`
           : `${resource.kind === "fluid" ? "tank" : "buffer"}:${resource.kind}:${resource.id}`,
       handleKey = resource.kind === "power" ? ENERGY_SLOT : resource.id;
+    if (drawer) setInventory(drawer.inventory);
     setNodes((current) => [...current.map((node) => ({ ...node, selected: false })), node]);
     setEdges((current) =>
       current.flatMap((wire) =>
@@ -2232,6 +2235,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                           y: Math.round(at.y / 20) * 20,
                         };
                       // A fluid port gets the blue fluid container; anything solid gets the item container.
+                      const drawer = resource.kind === "item" ? takeDrawerForPlacement(getInventory()) : undefined;
+                      if (resource.kind === "item" && !drawer) { setBoardNotice("需要一个全尺寸 1×1 物品抽屉"); return; }
                       const created: BoardNode =
                         resource.kind === "fluid"
                           ? {
@@ -2246,10 +2251,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                               id,
                               type: "buffer",
                               position,
-                              data: { title: "容器", resource, count: 0 },
+                              data: { ...drawer!.data, title: "容器", resource },
                               selected: true,
                               ...boardField(),
                             };
+                      if (drawer) setInventory(drawer.inventory);
                       setNodes((current) => [
                         ...current.map((node) => ({ ...node, selected: false })),
                         created,
@@ -2472,6 +2478,16 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 const held = getInventory().held;
                 if (!held || held.resource.kind !== "item") return;
                 if (event.shiftKey && !supportsBatchMachineStack(held.resource.id)) return;
+                if (isDrawerItem(held.resource.id)) {
+                  if (nodes.length >= 2000) { setBoardNotice("画布卡片已达存档上限"); return; }
+                  const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+                  if (guest) { guest({ type: "special-place", card: "empty-drawer", choice: "held", ...boardField(), ...position }); return; }
+                  const placed = takeDrawerForPlacement(getInventory(), true);
+                  if (!placed) return;
+                  addPlacedCard({ id: crypto.randomUUID(), type: "buffer", position, data: placed.data, ...boardField() }, true);
+                  setInventory(placed.inventory);
+                  return;
+                }
                 if (canOpenLootBag(held.resource)) {
                   const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });
                   if (guest) {
@@ -2787,9 +2803,14 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             const position = { x: Math.round(point.x / BOARD_GRID) * BOARD_GRID,
               y: Math.round(point.y / BOARD_GRID) * BOARD_GRID };
             if (guest) guest({ type: "special-place", card: "empty-drawer", ...boardField(), ...position });
-            else setNodes((current) => [...current, {
-              id: crypto.randomUUID(), type: "buffer", position, data: emptyDrawerData("item"), ...boardField(),
-            }]);
+            else {
+              const placed = takeDrawerForPlacement(getInventory());
+              if (!placed) { setBoardNotice("需要一个全尺寸 1×1 物品抽屉"); return; }
+              setNodes((current) => [...current, {
+                id: crypto.randomUUID(), type: "buffer", position, data: placed.data, ...boardField(),
+              }]);
+              setInventory(placed.inventory);
+            }
           }}
         />
       )}

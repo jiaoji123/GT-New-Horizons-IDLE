@@ -18,10 +18,9 @@ export function emptyDrawerData(kind: "item" | "fluid") {
 export function switchEmptyDrawer(node: BoardNode | undefined, edges: readonly Wire[]): BoardNode | undefined {
   if ((node?.type !== "buffer" && node?.type !== "tank") ||
       !isSmelteryDrawerKey(node.data.resource.id) || node.data.count || node.data.upgrade ||
+      node.type === "tank" || node.data.drawerItem || node.data.drawerUpgrades?.length ||
       edges.some((edge) => edge.source === node.id || edge.target === node.id)) return;
-  return node.type === "buffer"
-    ? { ...node, type: "tank", data: { ...node.data, ...emptyDrawerData("fluid"), smelteryDrawerKey: undefined } }
-    : { ...node, type: "buffer", data: { ...node.data, ...emptyDrawerData("item"), smelteryDrawerKey: undefined } };
+  return { ...node, type: "tank", data: { ...node.data, ...emptyDrawerData("fluid"), smelteryDrawerKey: undefined } };
 }
 
 export function fillEmptySmelteryDrawer(node: BoardNode | undefined, inventory: Inventory) {
@@ -43,7 +42,7 @@ export function fillEmptySmelteryDrawer(node: BoardNode | undefined, inventory: 
   }
 
   if (!smelteryDrawerAccepts(key, held.resource)) return;
-  const count = Math.min(held.count, bufferCapacity(node.data.upgrade?.resource, node.data.debugUnlimited));
+  const count = Math.min(held.count, bufferCapacity(node.data));
   return {
     patch: { resource: { ...held.resource, amount: 1 }, smelteryDrawerKey: key, count },
     inventory: { ...inventory, held: count < held.count ? { ...held, count: held.count - count } : null },

@@ -1,3 +1,4 @@
+import { packDrawer } from "../wires/buffer-upgrades";
 import { machineCacheDrops } from "./switch-recipe-mode";
 import { requiresConstruction } from "./construction/construction";
 import { refundRemovedWirePipes } from "../wires/transport-devices";
@@ -99,6 +100,7 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
         const extra = count - shared.filter(block => block.item === id).length;
         return extra > 0 ? [[id, extra]] : [];
       })) } : node.data)
+      : node.type === "buffer" ? [{ resource: packDrawer(node.data), count: 1 }]
       : node.type === "plant" || node.type === "water" || node.type === "chest" || node.type === "trash" ? recorded(node.data.paidDevices) : [];
     for (const { key, item } of shared) {
       if (retained.has(key) || refunded.has(key)) continue;

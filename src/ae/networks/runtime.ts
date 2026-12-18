@@ -9,7 +9,7 @@ import { machinePorts, machineSlotKey, isManualWorkbench } from "../../factory/m
 import { transferMachineSlot } from "../../factory/machines/machine-transfer";
 import type { Stack } from "../../inventory/model";
 import { aeItemKey } from "../storage/model";
-import { bufferCapacity, bufferCountAfterDeposit } from "../../factory/wires/buffer-upgrades";
+import { bufferCapacity, bufferCountAfterDeposit, bufferVoids } from "../../factory/wires/buffer-upgrades";
 import { flowKey } from "../../factory/packs/pack-core";
 import { isFurnace, fuelSeconds } from "../../factory/machines/furnace/furnace-fuels";
 import type { FurnaceRecipeLookup } from "../../factory/machines/furnace/furnace-auto";
@@ -198,9 +198,9 @@ export function stepAE(nodes: BoardNode[], credits: Map<string, number>, dt: num
             const moved = Math.min(
               remaining,
               state.items[index].count,
-              target.data.voidOverflow ? Infinity : Math.max(
+              bufferVoids(target.data) ? Infinity : Math.max(
                 0,
-                Math.min(bufferCapacity(target.data.upgrade?.resource, target.data.debugUnlimited), link.batches * 64) - count,
+                Math.min(bufferCapacity(target.data), link.batches * 64) - count,
               ),
             );
             state = withdraw(state, index, moved);

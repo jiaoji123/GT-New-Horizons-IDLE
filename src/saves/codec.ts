@@ -191,6 +191,8 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
           debugUnlimited: node.data.debugUnlimited,
           voidOverflow: node.data.voidOverflow,
           upgrade: node.data.upgrade,
+          drawerItem: node.data.drawerItem,
+          drawerUpgrades: node.data.drawerUpgrades,
         },
       };
     }),

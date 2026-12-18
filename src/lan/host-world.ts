@@ -85,7 +85,7 @@ import { type IndexedResource } from "../items/types";
 import type { Recipe } from "../recipes/types";
 import { CHEST_PORT, isAccessWire, isPatternChestWire, normalizeConnection, portId, rateFactors, readPort, wireMaterialKind, wireRateLimit, wireStillFits, type RateUnit, type Wire } from "../factory/wires/model";
 import { CHESTS, chestById, chestForItem } from "../factory/containers/chests/chests";
-import { bufferCountAfterDeposit, bufferInputRoom, chestLevel } from "../factory/wires/buffer-upgrades";
+import { bufferCountAfterDeposit, bufferInputRoom, changeDrawerUpgrade, takeDrawerForPlacement } from "../factory/wires/buffer-upgrades";
 import { gestureChestSlots, settleChestHand, transferChestSlot } from "../factory/containers/chests/chest-transfer";
 import { hasWorkbenchMaterialCost } from "../recipes/crafting/craft";
 import { batteryCharge, SMALL_LITHIUM_BATTERY } from "../factory/energy/battery-data";
@@ -249,6 +249,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!Number.isFinite(command.x) || !Number.isFinite(command.y) ||
         Math.abs(command.x) > 1_000_000 || Math.abs(command.y) > 1_000_000 || board.nodes.length >= 2000 ||
         (boardId !== MAIN_BOARD && !board.nodes.some((node) => node.type === "pack" && node.data.pack.boardId === boardId))) break;
+      if (command.card === "empty-drawer") {
+        const placed = takeDrawerForPlacement(bag, command.choice === "held");
+        if (!placed) throw new Error("需要一个全尺寸 1×1 物品抽屉");
+        return { ...board, inventory: placed.inventory, nodes: [...board.nodes, {
+          id: crypto.randomUUID(), type: "buffer", position: { x: command.x, y: command.y },
+          ...(boardId !== MAIN_BOARD ? { board: boardId } : {}), data: placed.data,
+        }] };
+      }
       const node = placeSpecial(command, boardId, data.powerChoice);
       if (!node) break;
       return { ...board, nodes: [...board.nodes, node], inventory: bag };
@@ -938,11 +946,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "buffer-upgrade": {
       const node = find(command.id);
-      const held = bag.held;
-      if (node?.type !== "buffer" || !held) break;
-      if (chestLevel(held.resource) <= chestLevel(node.data.upgrade?.resource))
-        throw new Error("需要更高等级箱子");
-      return replace({ ...node, data: { ...node.data, upgrade: { resource: held.resource } } }, consumeHeld());
+      if (node?.type !== "buffer") break;
+      const result = changeDrawerUpgrade(node.data, bag, command.shift === true, command.remove);
+      if (typeof result === "string") throw new Error(result);
+      if (result) return replace({ ...node, data: { ...node.data, ...result.patch } }, result.inventory);
+      break;
     }
     case "machine-withdraw": {
       const result = withdrawMachineCopies(find(command.id), bag, command.amount, board.nodes);
@@ -1206,7 +1214,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "buffer-overflow": {
       const node = find(command.id);
-      if ((node?.type !== "buffer" && node?.type !== "tank") || typeof command.enabled !== "boolean") break;
+      if (node?.type !== "tank" || typeof command.enabled !== "boolean") break;
       return replace({ ...node, data: { ...node.data, voidOverflow: command.enabled } });
     }
     case "buffer-slot": {
@@ -1230,11 +1238,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         !Number.isFinite(command.x) || !Number.isFinite(command.y) ||
         Math.abs(command.x) > 1_000_000 || Math.abs(command.y) > 1_000_000) break;
       const resource = port.resource;
+      const drawer = resource.kind === "item" ? takeDrawerForPlacement(bag) : undefined;
+      if (resource.kind === "item" && !drawer) throw new Error("需要一个全尺寸 1×1 物品抽屉");
       const base = { id: crypto.randomUUID(), board: wire.board, position: { x: command.x, y: command.y } };
       let node: BoardNode;
       if (resource.kind === "power") node = { ...base, type: "power", data: { title: "电量容器", tier: 1, stored: 0 } };
       else if (resource.kind === "fluid") node = { ...base, type: "tank", data: { title: "流体容器", resource, count: 0 } };
-      else if (resource.kind === "item") node = { ...base, type: "buffer", data: { title: "容器", resource, count: 0 } };
+      else if (resource.kind === "item") node = { ...base, type: "buffer", data: { ...drawer!.data, title: "容器", resource } };
       else break;
       const key = resource.kind === "power" ? ENERGY_SLOT : resource.id;
       const input = portId("input", key), output = portId("output", key);
@@ -1247,7 +1257,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const lookup = (id: string) => id === node.id ? node : find(id);
       if (!wireStillFits(first, lookup) || !wireStillFits(second, lookup)) break;
       return { ...board, nodes: [...board.nodes, node],
-        edges: board.edges.flatMap((edge) => edge.id === wire.id ? [first, second] : [edge]), inventory: bag };
+        edges: board.edges.flatMap((edge) => edge.id === wire.id ? [first, second] : [edge]), inventory: drawer?.inventory ?? bag };
     }
     case "wire-material-settings":
     case "wire-remove-pipe": {
@@ -1330,6 +1340,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const resource = port.resource.id === FURNACE_FUEL_RESOURCE ? coalPlaceholder
         : automaticDrawerResource({ ...port, resource: furnaceDrawerResource(port, source.type === "machine" ? source.data : undefined) });
       if (resource.kind !== "item" && resource.kind !== "fluid" && resource.kind !== "power") break;
+      const drawer = resource.kind === "item" ? takeDrawerForPlacement(bag) : undefined;
+      if (resource.kind === "item" && !drawer) throw new Error("需要一个全尺寸 1×1 物品抽屉");
       const fluid = resource.kind === "fluid";
       const id = crypto.randomUUID();
       const base = { id, board: source.board, position: { x: command.x, y: command.y } };
@@ -1338,7 +1350,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const node: BoardNode = power
         ? { ...base, type: "power", data: { title: "电量容器", tier: 1, stored: 0 } }
         : fluid ? { ...base, type: "tank", data: { title: "流体容器", resource, count: 0 } }
-        : { ...base, type: "buffer", data: { title: "容器", resource, count: 0 } };
+        : { ...base, type: "buffer", data: { ...drawer!.data, title: "容器", resource } };
       const output = port.side === "outputs";
       const edge: Wire = { id: crypto.randomUUID(), board: source.board, type: "resource",
         source: output ? source.id : id, sourceHandle: output ? command.handle : portId("output", key),
@@ -1350,7 +1362,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       }, (key) => key === id ? node : find(key))) break;
       if (output) edge.data!.targetRecipe = container.recipe;
       else edge.data!.sourceRecipe = container.recipe;
-      return { ...board, nodes: [...board.nodes, node], edges: [...board.edges, edge], inventory: bag };
+      return { ...board, nodes: [...board.nodes, node], edges: [...board.edges, edge], inventory: drawer?.inventory ?? bag };
     }
     case "wire": {
       if (![command.source, command.target, command.sourceHandle, command.targetHandle].every((value) => typeof value === "string")) break;

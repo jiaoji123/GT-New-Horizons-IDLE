@@ -42,7 +42,7 @@ import { isFurnace } from "../machines/furnace/furnace-fuels";
 import { machinePorts, machineSlotKey } from "../machines/machine-recipes";
 import { TRASH_INPUT } from "../wires/model";
 import { tankCapacity, validTankUpgrade } from "../containers/fluids/tank-upgrades";
-import { bufferCapacity, validBufferUpgrade } from "../wires/buffer-upgrades";
+import { bufferCapacity, validBufferUpgrade, validDrawerUpgrades } from "../wires/buffer-upgrades";
 import { isBlastCoil } from "../energy/blast-heat";
 import { EBF_ITEM, ENERGY_SLOT, validEnergy, validDebugPower, validTier, isElectricMachine } from "../energy/model";
 import { validPowerDevice, powerDeviceKind } from "../energy/power-devices";
@@ -449,10 +449,10 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
                 typeof n.data.resource.id === "string" &&
                 Number.isInteger(n.data.count) &&
                 n.data.count >= 0 &&
-                validBufferUpgrade(n.data.upgrade) &&
+                validBufferUpgrade(n.data.upgrade) && validDrawerUpgrades(n.data.drawerUpgrades) &&
                 (n.data.voidOverflow === undefined || typeof n.data.voidOverflow === "boolean") &&
                 (typeof n.data.debugUnlimited === "boolean" ||
-                  (n.data.debugUnlimited === undefined && n.data.count <= bufferCapacity(n.data.upgrade?.resource)))) &&
+                  (n.data.debugUnlimited === undefined && n.data.count <= bufferCapacity(n.data)))) &&
           Number.isFinite(n.position?.x) &&
           Number.isFinite(n.position?.y)),
     );

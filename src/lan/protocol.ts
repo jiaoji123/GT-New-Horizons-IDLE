@@ -113,7 +113,7 @@ export type LanCommand =
   | { type: "rc-tank-build"; id: string; draft: import("../factory/machines/rc-tank/model").RcTankState }
   | { type: "construction"; id: string; choices: Record<string, string> }
   | { type: "structure"; id: string; key: string; oldId: string; replacementId: string }
-  | { type: "buffer-upgrade"; id: string }
+  | { type: "buffer-upgrade"; id: string; shift?: boolean; remove?: number }
   | { type: "machine-stack"; id: string; bulk?: boolean }
   | { type: "machine-withdraw"; id: string; amount: number }
   | { type: "debug-power"; id: string; patch: { tier?: number; amps?: number; enabled?: boolean; globalSupply?: boolean } }

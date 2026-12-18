@@ -10,10 +10,12 @@ import { TREETAP, TREETAP_DURABILITY, treetapRemaining } from "../exploration/ga
 import { ORE_FINDER_WAND } from "../items/ore-finder";
 import { oreFinderSample } from "../exploration/ore-finder";
 import { chineseResourceName } from "../localization/resource-names";
+import { bufferCapacity, bufferVoids, unpackDrawer } from "../factory/wires/buffer-upgrades";
 
 export function inventoryTipLines(stack: Stack, resource: IndexedResource = stack.resource) {
   let tooltip = resource.tooltip ?? stack.resource.tooltip;
   const fluid = containedFluid(stack.resource);
+  const drawer = stack.resource.nbt?.startsWith("fzgtnh:drawer:") ? unpackDrawer(stack.resource) : undefined;
   const capacity = largeFluidCellCapacity(stack.resource);
   if (fluid && capacity) {
     tooltip = [
@@ -50,7 +52,14 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
       ] : []),
       ...(wand ? [sample ? `样本 ${chineseResourceName(sample.resource) ?? sample.resource.id}` : "未放入矿石样本",
         "手持后 Shift + 左键配置"] : []),
-      ...(!fluid && !tool && !wand && stack.resource.nbt && !tooltip?.includes("NBT: " + stack.resource.nbt)
+      ...(drawer ? [
+        `抽屉容量 ${drawer.count.toLocaleString()} / ${bufferCapacity(drawer).toLocaleString()}`,
+        ...(drawer.count ? [resourceLabel(drawer.resource)] : []),
+        ...(drawer.upgrade ? [resourceLabel(drawer.upgrade.resource)] : []),
+        ...(drawer.drawerUpgrades ?? []).map(resourceLabel),
+        ...(bufferVoids(drawer) ? ["溢出销毁已开启"] : []),
+      ] : []),
+      ...(!drawer && !fluid && !tool && !wand && stack.resource.nbt && !tooltip?.includes("NBT: " + stack.resource.nbt)
         ? ["NBT: " + stack.resource.nbt] : []),
       ...(canOpenLootBag(stack.resource) ? ["\u624b\u6301\u540e\u5de6\u952e\u70b9\u51fb\u753b\u5e03\u7a7a\u5730"] : []),
       ...(battery ? [`NBT: {GT.ItemCharge:${batteryCharge(stack)}L}`] : []),

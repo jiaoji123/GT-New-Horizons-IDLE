@@ -1,3 +1,6 @@
+import { getInventory, setInventory } from "../../inventory/store";
+import { resourceLabel } from "../../items/types";
+import { bufferCapacity, changeDrawerUpgrade } from "../wires/buffer-upgrades";
 import { structureStackParts } from "../machines/construction/structure-stack";
 import { removableMachineCopies } from "../machines/machine-stacking";
 import { canEditMachineRecipes, machineRecipeMaxTier } from "../machines/edit-machine-recipes";
@@ -57,6 +60,7 @@ export function BoardContextMenu({
   const debugMode = useDebugMode();
   const guest = useContext(LanGuestActions);
   const { getNode, getNodes, getEdges, deleteElements, setNodes, updateNodeData } = useReactFlow<BoardNode, Wire>();
+  const [drawerError, setDrawerError] = useState("");
   const [cropError, setCropError] = useState("");
   const node = target.id ? getNode(target.id) : undefined;
   const annotation = node?.type === "annotation" ? node.data.annotation : undefined;
@@ -222,8 +226,8 @@ export function BoardContextMenu({
               onClose();
             }}
           />}
-          {emptyDrawer && <MenuRow
-            label={node.type === "buffer" ? "切换为流体抽屉" : "切换为物品抽屉"}
+          {emptyDrawer && node.type === "buffer" && !node.data.drawerItem && <MenuRow
+            label="切换为流体抽屉"
             disabled={!switchedDrawer}
             detail={!switchedDrawer ? "需移除连线或升级" : undefined}
             onClick={() => {
@@ -232,7 +236,24 @@ export function BoardContextMenu({
                 ? switchEmptyDrawer(entry, getEdges()) ?? entry : entry));
               onClose();
             }} />}
-          {(node?.type === "buffer" || node?.type === "tank") && <MenuRow
+          {node?.type === "buffer" && <>
+            <MenuRow label={drawerError || ("升级 " + (node.data.drawerUpgrades?.length ?? 0) + "/5 · 容量 " + bufferCapacity(node.data).toLocaleString())} disabled onClick={() => {}} />
+            {node.data.drawerUpgrades?.map((item, index) => <MenuRow
+              key={index} label={"拆下 " + resourceLabel(item)}
+              onClick={() => {
+                if (guest) { guest({ type: "buffer-upgrade", id: node.id, remove: index }); onClose(); return; }
+                const current = getNode(node.id);
+                if (current?.type !== "buffer") return;
+                const result = changeDrawerUpgrade(current.data, getInventory(), false, index);
+                if (typeof result === "string") setDrawerError(result);
+                else if (result) {
+                  updateNodeData(node.id, result.patch);
+                  setInventory(result.inventory);
+                  setDrawerError("");
+                }
+              }} />)}
+          </>}
+          {node?.type === "tank" && <MenuRow
             label={node.data.voidOverflow ? "溢出销毁：开启" : "溢出销毁：关闭"}
             onClick={() => {
               const enabled = !node.data.voidOverflow;

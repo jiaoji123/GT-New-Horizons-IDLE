@@ -20,7 +20,7 @@ import type { BoardNode } from "../factory/board/node-types";
 import { aeStorage, deposit, withdraw } from "../ae/storage/model";
 import { transferChestSlot, putInto } from "../factory/containers/chests/chest-transfer";
 import { tankCapacity } from "../factory/containers/fluids/tank-upgrades";
-import { bufferCapacity } from "../factory/wires/buffer-upgrades";
+import { bufferCapacity, bufferCountAfterDeposit, bufferInputRoom } from "../factory/wires/buffer-upgrades";
 import { RecipeBrowser } from "../recipes/browser/RecipeBrowser";
 import { InventoryPanel } from "../inventory/InventoryPanel";
 import { sameItem, type Stack } from "../inventory/model";
@@ -220,10 +220,10 @@ export function FactoryPlans() {
         const held = nextBag.held;
         if (held && !shift) {
           if (!sameItem(held, stock) || held.chargeEU !== undefined || held.wear !== undefined) return node;
-          const moved = Math.min(right ? 1 : held.count, bufferCapacity(node.data.upgrade?.resource, node.data.debugUnlimited) - stock.count);
+          const moved = Math.min(right ? 1 : held.count, bufferInputRoom(node.data));
           if (moved <= 0) return node;
           nextBag = { ...nextBag, held: moved === held.count ? null : { ...held, count: held.count - moved } };
-          return { ...node, data: { ...node.data, count: node.data.debugUnlimited ? stock.count : stock.count + moved } };
+          return { ...node, data: { ...node.data, count: bufferCountAfterDeposit(node.data, moved) } };
         }
         const amount = node.data.debugUnlimited ? (right ? 1 : 64)
           : Math.min(stock.count, right ? 1 : shift ? stock.count : 64);
@@ -531,7 +531,7 @@ export function FactoryPlans() {
                 const { used, bytes } = aeStorage(node.data.ae);
                 detail = `${compactStock(used)}/${compactStock(bytes)} 字节`;
               } else {
-                const capacity = node.type === "buffer" ? bufferCapacity(node.data.upgrade?.resource)
+                const capacity = node.type === "buffer" ? bufferCapacity(node.data)
                   : tankCapacity(node.data.upgrade?.resource);
                 detail = node.data.debugUnlimited ? "∞" : `${compactStock(count)}/${compactStock(capacity)}`;
                 if (node.type === "tank") detail += " L";
