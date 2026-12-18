@@ -18,6 +18,11 @@ interface SofcSpec {
   scalesWithFuel: boolean;
 }
 
+export function sofcWarmupIncrement(sourceId: string) {
+  return sourceId === "solid-oxide-fuel-cell-1" ? 40
+    : sourceId === "solid-oxide-fuel-cell-2" ? 200 : undefined;
+}
+
 const SPECS: SofcSpec[] = [
   {
     id: "solid-oxide-fuel-cell-1",

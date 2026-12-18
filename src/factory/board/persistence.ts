@@ -97,6 +97,7 @@ const validBoiler = (value: unknown) => {
     steamBurnSeconds?: unknown;
     fluidBurnSeconds?: unknown;
     magicAbsorbSeconds?: unknown;
+    sofcWarmup?: unknown;
     outputs?: unknown;
     inputs?: unknown;
   };
@@ -111,6 +112,8 @@ const validBoiler = (value: unknown) => {
       (typeof phase === "number" && phase >= 0 && phase < 0.5)) &&
     (entry.magicAbsorbSeconds === undefined ||
       (typeof entry.magicAbsorbSeconds === "number" && entry.magicAbsorbSeconds >= 0 && entry.magicAbsorbSeconds < 4)) &&
+    (entry.sofcWarmup === undefined ||
+      (typeof entry.sofcWarmup === "number" && Number.isInteger(entry.sofcWarmup) && entry.sofcWarmup >= 0 && entry.sofcWarmup <= 10_000)) &&
     !!entry.outputs &&
     validCounts(entry.outputs) &&
     (entry.inputs === undefined || validCounts(entry.inputs))

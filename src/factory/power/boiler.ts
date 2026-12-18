@@ -40,6 +40,7 @@ export interface BoilerState {
   steamBurnSeconds?: number;
   fluidBurnSeconds?: number;
   magicAbsorbSeconds?: number;
+  sofcWarmup?: number;
   /** Steam and byproducts waiting for a wire. */
   inputs?: Record<string, number>;
   outputs: Record<string, number>;

@@ -1,3 +1,4 @@
+import { sofcWarmupIncrement } from "./planner/sources/sofc";
 import { rtgPellet, singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
 import { energyCapacity, VOLTAGES, type EnergyState } from "../energy/model";
 import { BUFFERED_COMBUSTION_ENGINES, modeledGenerator } from "./source-settings";
@@ -147,7 +148,7 @@ function generatorConfiguration(info: NonRecipeInfo) {
   const physicalFuelTank = info.sourceId !== "steam-turbine" &&
     singleblockFuelTankCapacity(info.sourceId, 1) !== undefined;
   const solidElectrical = info.sourceId === "naquadah-reactor" || info.sourceId === "magic-energy-converter";
-  const modeled = physicalFuelTank || solidElectrical || info.sourceId === "rtg" || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
+  const modeled = physicalFuelTank || solidElectrical || info.sourceId === "rtg" || sofcWarmupIncrement(info.sourceId) !== undefined || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
     (baseline && baseline.euPerTick !== 0 && Object.keys(info.settings ?? {}).length > 0)
     ? modeledGenerator(physicalFuelTank && !info.settings?.fuel && baseline?.inputs[0]
         ? { ...info, settings: { ...info.settings, fuel: baseline.inputs[0].name } }

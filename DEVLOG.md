@@ -1,3 +1,7 @@
+## 实装两型固体氧化物燃料电池预热
+
+- 对照本地 Mk-I／Mk-II 的批次、效率与排汽。同一 source-buffers 模拟写入热度、储能及部分排汽，MachineCard 显示热度。sofcWarmup 为可选存档字段。同步更新发电清单，静态检查后等待实机验收。核对大型内燃引擎取料与润滑顺序，后续接入专用状态。提交 ID 见本条所在提交。
+
 ## 接入魔力能量吸收器蛋模式
 
 - 原版 MTE 类与本地 allowMultipleEggs 已静态对照。singleblocks、source-buffers、generator 及资源表接入两个蛋选项和批次储电。新周期字段可选并由存档校验兼容。RTG 已验收升 A。吸收器剩余模式和实机验收待完成。提交 ID 见本条所在提交。

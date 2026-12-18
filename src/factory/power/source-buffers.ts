@@ -1,3 +1,4 @@
+import { sofcWarmupIncrement } from "./planner/sources/sofc";
 import { resolvePowerResource } from "./planner/planner-data";
 import { isSingleblockGenerator, magicEggs, rtgPellet, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
@@ -119,6 +120,8 @@ export function configureSource(data: MachineNode["data"], key: string, value: s
     delete nonRecipe.settings?.model;
     delete nonRecipe.settings?.calcified;
   }
+  if (info.sourceId.startsWith("solid-oxide-fuel-cell-") && key === "fuel" &&
+      value !== (info.settings?.fuel ?? "Benzene") && (boiler?.fuelRemaining ?? 0) > 0) return;
   const next = { ...data, nonRecipe, boilerFuel: undefined };
   if (!sourceSettingsFit(next)) return;
   const before = sourceFlows(data);
@@ -252,10 +255,66 @@ function advanceMagicEgg(node: MachineNode, flow: GeneratorFlow, dt: number): Ma
   } };
 }
 
+function advanceFuelCell(
+  node: MachineNode, model: NonNullable<ReturnType<typeof sourceFlows>>, dt: number, increment: number,
+): MachineNode {
+  const energy = sourceOutputEnergy(node.data);
+  if (energy.amps === 0 || !(dt > 0)) return node;
+  const state = node.data.boiler ?? defaultBoilerState();
+  const inputs = { ...state.inputs };
+  const outputs = { ...state.outputs };
+  let efficiency = state.sofcWarmup ?? 0;
+  let remaining = state.sofcWarmup === undefined ? 0 : state.fuelRemaining;
+  let stored = energy.stored;
+  let measured = node;
+
+  while (dt > 1e-9) {
+    if (remaining <= 1e-9) {
+      if (!model.inputs.length || model.inputs.some((flow) =>
+        (inputs[generatorSlotKey(flow.resource)] ?? 0) < flow.perSecond)) {
+        if (!efficiency && measured === node && stored === energy.stored && !state.fuelRemaining) return node;
+        efficiency = 0;
+        remaining = 0;
+        break;
+      }
+      for (const flow of model.inputs) {
+        const key = generatorSlotKey(flow.resource);
+        inputs[key] -= flow.perSecond;
+        measured = meterResource(measured, "input", flow.resource.kind, flow.resource.id, flow.perSecond);
+      }
+      if (efficiency === 10_000) {
+        for (const flow of model.outputs) {
+          const key = generatorSlotKey(flow.resource);
+          const count = outputs[key] ?? 0;
+          const produced = Math.max(0, Math.min(flow.perSecond, sourceOutputCapacity(node.data, flow) - count));
+          outputs[key] = count + produced;
+          measured = meterResource(measured, "output", flow.resource.kind, flow.resource.id, produced);
+        }
+      }
+      remaining = 1;
+    }
+    const work = Math.min(dt, remaining);
+    stored = Math.min(energyCapacity(energy), stored + Math.floor(model.eut * efficiency / 10_000) * 20 * work);
+    remaining -= work;
+    dt -= work;
+    if (remaining <= 1e-9) {
+      remaining = 0;
+      efficiency = Math.min(10_000, efficiency + increment);
+    }
+  }
+
+  return { ...measured, data: { ...measured.data, energy: { ...energy, stored },
+    boiler: { ...state, inputs, outputs, sofcWarmup: efficiency,
+      fuelRemaining: remaining, fuelTotal: remaining > 0 ? 1 : 0 },
+  } };
+}
+
 export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const sourceId = node.data.nonRecipe.sourceId;
   const model = sourceFlows(node.data);
+  const warmup = sofcWarmupIncrement(sourceId);
+  if (warmup !== undefined && model) return advanceFuelCell(node, model, dt, warmup);
   const retained = model?.inputs.find((flow) => flow.retained);
   if (sourceId === "magic-energy-absorber" && retained) return advanceMagicEgg(node, retained, dt);
   if (isSteamTurbine(node.data)) {
