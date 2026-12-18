@@ -56,7 +56,7 @@ export function inventoryTipLines(stack: Stack, resource: IndexedResource = stac
         `抽屉容量 ${drawer.count.toLocaleString()} / ${bufferCapacity(drawer).toLocaleString()}`,
         ...(drawer.count ? [resourceLabel(drawer.resource)] : []),
         ...(drawer.upgrade ? [resourceLabel(drawer.upgrade.resource)] : []),
-        ...(drawer.drawerUpgrades ?? []).map(resourceLabel),
+        ...(drawer.drawerUpgrades ?? []).flatMap(item => item ? [resourceLabel(item)] : []),
         ...(bufferVoids(drawer) ? ["溢出销毁已开启"] : []),
       ] : []),
       ...(!drawer && !fluid && !tool && !wand && stack.resource.nbt && !tooltip?.includes("NBT: " + stack.resource.nbt)

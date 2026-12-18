@@ -39,7 +39,7 @@ export function drawerMultiplier(id: string) {
 export const isDrawerUpgrade = (id: string) => id === VOID || drawerMultiplier(id) > 0;
 export const bufferCapacity = (data: BufferStorage) => data.debugUnlimited ? Infinity : data.upgrade
   ? 64 * 2 ** chestLevel(data.upgrade.resource)
-  : 4096 * (data.drawerUpgrades?.reduce((sum, item) => sum + drawerMultiplier(item.id), 0) || 1);
+  : 4096 * (data.drawerUpgrades?.reduce((sum, item) => sum + (item ? drawerMultiplier(item.id) : 0), 0) || 1);
 export const validBufferUpgrade = (value: unknown) => {
   if (value === undefined) return true;
   if (!value || typeof value !== "object") return false;
@@ -47,7 +47,7 @@ export const validBufferUpgrade = (value: unknown) => {
 };
 
 type BufferStorage = Pick<BufferNode["data"], "count" | "upgrade" | "debugUnlimited" | "drawerUpgrades">;
-export const bufferVoids = (data: BufferStorage) => data.drawerUpgrades?.some(item => item.id === VOID) === true;
+export const bufferVoids = (data: BufferStorage) => data.drawerUpgrades?.some(item => item?.id === VOID) === true;
 
 export function bufferInputRoom(data: BufferStorage) {
   return bufferVoids(data) ? Infinity : Math.max(0, bufferCapacity(data) - data.count);
@@ -58,29 +58,37 @@ export function bufferCountAfterDeposit(data: BufferStorage, amount: number) {
   return data.count + Math.min(amount, Math.max(0, bufferCapacity(data) - data.count));
 }
 
-export function changeDrawerUpgrade(data: BufferNode["data"], inventory: Inventory, shift = false, remove?: number) {
-  const upgrades = [...(data.drawerUpgrades ?? [])];
+export function changeDrawerUpgrade(data: BufferNode["data"], inventory: Inventory, shift = false, remove?: number, install?: number) {
+  const upgrades = Array.from({ length: 5 }, (_, index) => data.drawerUpgrades?.[index] ?? null);
   const nextInventory = { ...inventory, slots: inventory.slots.slice() };
   const patch: Partial<BufferNode["data"]> = { drawerUpgrades: upgrades };
   if (remove !== undefined) {
+    if (!Number.isInteger(remove) || remove < 0 || remove >= upgrades.length) return;
     const item = upgrades[remove];
     if (!item) return;
-    upgrades.splice(remove, 1);
-    if (!insertStack(nextInventory, { ...item, amount: 1 })) return "背包空间不足";
+    if (drawerUpgradeLocked(data, remove)) return "请先取出超出新容量的物品";
+    if (shift) {
+      if (!insertStack(nextInventory, { ...item, amount: 1 })) return "背包空间不足";
+    } else {
+      if (inventory.held) return "请先放下手持物品";
+      nextInventory.held = { resource: item, count: 1 };
+    }
+    upgrades[remove] = null;
   } else {
     const held = inventory.held;
     if (!held || !isDrawerUpgrade(held.resource.id)) return;
     const isVoid = held.resource.id === VOID;
     if (isVoid && bufferVoids(data)) return "已经安装虚空升级";
-    const free = 5 - upgrades.length;
-    if (!free) return "升级槽已满";
-    const count = shift && !isVoid ? free : 1;
+    const free = upgrades.flatMap((item, index) => item ? [] : [index]);
+    if (install !== undefined && !free.includes(install)) return "这个升级槽已被占用";
+    if (!free.length) return "升级槽已满";
+    const count = install === undefined && shift && !isVoid ? free.length : 1;
     if (held.count < count) return "手持升级件数量不足";
     if (!isVoid && data.upgrade) {
       if (!insertStack(nextInventory, { ...data.upgrade.resource, amount: 1 })) return "背包空间不足，无法退回旧箱子";
       patch.upgrade = undefined;
     }
-    for (let index = 0; index < count; index++) upgrades.push(held.resource);
+    for (const index of install === undefined ? free.slice(0, count) : [install]) upgrades[index] = held.resource;
     nextInventory.held = held.count === count ? null : { ...held, count: held.count - count };
   }
   if (data.count > bufferCapacity({ ...data, ...patch })) return "请先取出超出新容量的物品";
@@ -120,13 +128,13 @@ export function takeDrawerForPlacement(inventory: Inventory, fromHand = false) {
 
 export function validDrawerUpgrades(items: unknown) {
   return items === undefined || Array.isArray(items) && items.length <= 5 &&
-    items.every(item => item?.kind === "item" && typeof item.id === "string" && isDrawerUpgrade(item.id)) &&
-    items.filter(item => item.id === VOID).length <= 1;
+    items.every(item => item === null || item?.kind === "item" && typeof item.id === "string" && isDrawerUpgrade(item.id)) &&
+    items.filter(item => item?.id === VOID).length <= 1;
 }
 
 export function packDrawer(data: BufferNode["data"]): IndexedResource {
   const item = data.drawerItem ?? { id: "storagedrawers:fulldrawers1", kind: "item", recipeCount: 0 };
-  if (!data.count && !data.upgrade && !data.drawerUpgrades?.length) return { ...item, nbt: undefined };
+  if (!data.count && !data.upgrade && !data.drawerUpgrades?.some(Boolean)) return { ...item, nbt: undefined };
   return { ...item, nbt: PACKED + JSON.stringify({
     title: data.title, count: data.count, resource: data.resource, upgrade: data.upgrade, drawerUpgrades: data.drawerUpgrades,
   }) };

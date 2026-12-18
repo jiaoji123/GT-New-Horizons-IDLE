@@ -27,7 +27,7 @@ export type BufferNode = Node<
     voidOverflow?: boolean;
     upgrade?: { resource: IndexedResource };
     drawerItem?: IndexedResource;
-    drawerUpgrades?: IndexedResource[];
+    drawerUpgrades?: (IndexedResource | null)[];
   },
   "buffer"
 >;
@@ -216,7 +216,7 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
           </span>
           <span className="cd-name">{resourceLabel(resource)}</span>
           <span className="buffer-capacity">
-            升级 {data.drawerUpgrades?.length ?? 0}/5 · {capacity.toLocaleString()}
+            升级 {data.drawerUpgrades?.filter(Boolean).length ?? 0}/5 · {capacity.toLocaleString()}
           </span>
           <PortHandle id={portId("input", drawerResourceKey(data))} side="input" />
           <PortHandle id={portId("output", drawerResourceKey(data))} side="output" />

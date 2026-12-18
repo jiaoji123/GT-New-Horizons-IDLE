@@ -18,7 +18,7 @@ export function emptyDrawerData(kind: "item" | "fluid") {
 export function switchEmptyDrawer(node: BoardNode | undefined, edges: readonly Wire[]): BoardNode | undefined {
   if ((node?.type !== "buffer" && node?.type !== "tank") ||
       !isSmelteryDrawerKey(node.data.resource.id) || node.data.count || node.data.upgrade ||
-      node.type === "tank" || node.data.drawerItem || node.data.drawerUpgrades?.length ||
+      node.type === "tank" || node.data.drawerItem || node.data.drawerUpgrades?.some(Boolean) ||
       edges.some((edge) => edge.source === node.id || edge.target === node.id)) return;
   return { ...node, type: "tank", data: { ...node.data, ...emptyDrawerData("fluid"), smelteryDrawerKey: undefined } };
 }

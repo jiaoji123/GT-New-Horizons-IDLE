@@ -947,7 +947,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     case "buffer-upgrade": {
       const node = find(command.id);
       if (node?.type !== "buffer") break;
-      const result = changeDrawerUpgrade(node.data, bag, command.shift === true, command.remove);
+      const result = changeDrawerUpgrade(node.data, bag, command.shift === true, command.remove, command.install);
       if (typeof result === "string") throw new Error(result);
       if (result) return replace({ ...node, data: { ...node.data, ...result.patch } }, result.inventory);
       break;
