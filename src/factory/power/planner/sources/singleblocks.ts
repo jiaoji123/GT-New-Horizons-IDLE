@@ -42,8 +42,6 @@ interface SingleblockSpec {
   defaultFuel?: string;
   /** Liters the machine's tank holds at a GT tier (the class's getCapacity()). */
   capacity?: (gtTier: number) => number;
-  /** The table's EU per L over the machine's own fuel map value. */
-  fuelValueDivisor?: number;
   /** Items getEmptyContainer hands back per item burned. */
   byproducts?: Record<string, { name: string; count: number }>;
   /**
@@ -67,7 +65,7 @@ export function singleblockLiquidFuelValue(sourceId: string, fuelName: string, t
   const fuel = source.fuels.find((entry) => entry.name === fuelName);
   if (fuel?.euPerLiter === undefined) return undefined;
   const efficiency = Math.round(familyTierOptions(source.family).efficiencyFor(tier) * 100);
-  return Math.floor(fuel.euPerLiter / (source.fuelValueDivisor ?? 1) * efficiency / 100);
+  return Math.floor(fuel.euPerLiter * efficiency / 100);
 }
 
 /** One burn every 10 ticks (MTEBasicGenerator.onPostTick). */
@@ -151,13 +149,15 @@ const SPECS: SingleblockSpec[] = [
     family: "rocket",
     unlock: "EV",
     blurb: "Burns mixed rocket fuels.",
-    fuels: powerPlannerData.rocketFuels,
-    // MTERocketFuelGeneratorBase.getCapacity()
+    // RecipeLoaderRocketFuels registers these values for MTERocketFuelGenerator.
+    // The large engine keeps its separate planner fuel table.
+    fuels: [
+      { name: "RP-1 (red)", euPerLiter: 512 },
+      { name: "Dense Hydrazine Fuel Mixture", euPerLiter: 1024 },
+      { name: "CN3H703 (Purple)", euPerLiter: 2048 },
+      { name: "H8N4C2O4 (Green)", euPerLiter: 4196 },
+    ],
     capacity: () => 32_000,
-    // The table carries the Large Rocket Engine's figures, which triple the
-    // fuel map value (MTELargeRocketEngine); MTERocketFuelGenerator burns
-    // the map value itself (RecipeLoaderRocketFuels: 512 for RP-1).
-    fuelValueDivisor: 3,
   },
   {
     id: "plasma-generator",
