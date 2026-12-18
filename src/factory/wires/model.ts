@@ -9,7 +9,7 @@ import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
 import { tankPorts, tankPortRecipe } from "../machines/rc-tank/model";
 import { fuels, meltingRecipe, smelteryKind } from "../smeltery/model";
 import { CASTING_INPUT, CASTING_ITEM_INPUT, drawerResourceKey, isSmelteryDrain, isSmelteryDrawerKey, FUEL_INPUT, MELTING_INPUT, readSmelteryPort } from "../smeltery/ports";
-import { sourceFlows } from "../power/source-buffers";
+import { isSteamTurbine, sourceFlows, STEAM_TURBINE_STEAM_ALIAS } from "../power/source-buffers";
 import { CROP_FIELD_LINK, CROP_FIELD_SOURCE, CROP_FIELD_TARGET, CROP_MANAGER_ENERGY_BUFFER, CROP_SUPPLY_RESOURCES, cropSupply, isCropFieldWire } from "../agriculture/breeding/crop-manager";
 import { FARM_SEED_PORT, FARM_SUBSOIL_PORT, farmFluid, farmItemPort } from "../agriculture/breeding/industrial-farm";
 import { industrialSeed } from "../agriculture/breeding/core";
@@ -161,7 +161,12 @@ export function readPort(
           (side === "inputs" && model.eut < 0 && model.outputs.length > 0)))
         return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
       const flow = model[side].find((entry) => generatorSlotKey(entry.resource) === key);
-      if (flow) return { key, side, resource: generatorResource(flow), recipe: `${boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel) ? "boiler" : "generator"}:${node.id}:${key}` };
+      if (flow) {
+        const resource = { ...generatorResource(flow), amount: 1 };
+        const ordinarySteam = side === "inputs" && flow.resource.id === "steam" && isSteamTurbine(node.data);
+        return { key, side, resource: ordinarySteam
+          ? { ...resource, alternatives: [{ ...resource, id: STEAM_TURBINE_STEAM_ALIAS }] } : resource, recipe: `${boilerFlowFor(node.data.nonRecipe.sourceId, node.data.boilerFuel) ? "boiler" : "generator"}:${node.id}:${key}` };
+      }
       return;
     }
   }

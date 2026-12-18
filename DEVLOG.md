@@ -1,3 +1,7 @@
+## 对齐蒸汽轮机燃烧和普通蒸汽
+
+- source-buffers.ts 结算整批扣汽与储能，boiler.ts 和 persistence.ts 允许保存燃烧周期余量，旧档无迁移。wires/model.ts 和 card-fluid-transfer.ts 接收 steam 与 ic2steam，统一使用现有缓存键。静态核对本地 MTESteamTurbine、MTEBasicGenerator、GTPostLoad 和连线入口。A级待用户验证三档、堆叠、断汽恢复与重载。提交 ID 见本条所在提交。
+
 ## 动态维护发电设备完成度
 
 - 更新清单和项目开发指南，明确 A 级接入及验收标准。复核蒸汽轮机为 B，静态核对 58 项评级与汇总一致。仅改文档，无存档变化。提交 ID 见本条所在提交。

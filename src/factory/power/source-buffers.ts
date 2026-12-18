@@ -78,6 +78,7 @@ export function sourceSettingsInfo(data: MachineNode["data"]) {
     ?? setPlannerSetting(info, "fuel", legacy.key) ?? info;
 }
 
+export const STEAM_TURBINE_STEAM_ALIAS = "ic2steam";
 export const isSteamTurbine = (data: MachineNode["data"]) => data.nonRecipe?.sourceId === "steam-turbine";
 export function steamTurbineItem(tier: number) {
   return tier >= 1 && tier <= 3 && Number.isInteger(tier) ? "gregtech:gt.blockmachines@" + (1119 + tier) : undefined;
@@ -149,9 +150,36 @@ export function transferSourceSlot(data: MachineNode["data"], side: "inputs" | "
     held: { resource, count: (held?.count ?? 0) + moved } };
 }
 
+function advanceSteamTurbine(node: MachineNode, flow: GeneratorFlow, dt: number): MachineNode {
+  const state = node.data.boiler ?? defaultBoilerState();
+  const energy = sourceOutputEnergy(node.data);
+  const key = generatorSlotKey(flow.resource);
+  const steam = state.inputs?.[key] ?? 0;
+  // GT5U checks every ten ticks. Each whole operation yields 3 EU.
+  const interval = 0.5;
+  const litersPerOperation = 6 + energy.tier;
+  const operations = Math.floor(Math.min(steam / litersPerOperation, (energyCapacity(energy) - energy.stored) / 3));
+  if (operations <= 0 || !(dt > 0)) return node;
+  const elapsed = (state.steamBurnSeconds ?? 0) + dt;
+  if (elapsed + 1e-9 < interval)
+    return { ...node, data: { ...node.data, boiler: { ...state, steamBurnSeconds: elapsed } } };
+
+  const consumed = operations * litersPerOperation;
+  const measured = meterResource(node, "input", flow.resource.kind, flow.resource.id, consumed);
+  return { ...measured, data: { ...measured.data,
+    boiler: { ...state, steamBurnSeconds: Math.max(0, elapsed - Math.floor((elapsed + 1e-9) / interval) * interval),
+      inputs: { ...state.inputs, [key]: steam - consumed } },
+    energy: { ...energy, stored: energy.stored + 3 * operations },
+  } };
+}
+
 export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const model = sourceFlows(node.data);
+  if (isSteamTurbine(node.data)) {
+    const steam = model?.inputs.find((flow) => flow.unit === "L" && flow.resource.id === "steam");
+    return steam ? advanceSteamTurbine(node, steam, dt) : node;
+  }
   // A zero-output source must not burn fuel. Solar is the supported passive source.
   if (!model || (!model.outputs.length &&
       (model.eut <= 0 || (!model.inputs.length && node.data.nonRecipe.sourceId !== "solar-panel")))) return node;

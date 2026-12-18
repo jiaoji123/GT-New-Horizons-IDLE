@@ -1,9 +1,9 @@
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamConsumer, steamStored, steamBufferCapacity } from "./steam-buffer";
 import type { Inventory } from "../../inventory/model";
-import { fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
+import { fluidInContainer, fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
 import { defaultBoilerState } from "../power/boiler";
 import { generatorResource, generatorSlotKey } from "../power/generator";
-import { sourceFlows, sourceInputCapacity, sourceOutputCapacity } from "../power/source-buffers";
+import { isSteamTurbine, sourceFlows, sourceInputCapacity, sourceOutputCapacity, STEAM_TURBINE_STEAM_ALIAS } from "../power/source-buffers";
 import { machineInputCapacity } from "./liquid-air-hatch";
 import type { MachineNode } from "./MachineCard";
 import { machinePorts, machineSlotKey } from "./machine-recipes";
@@ -29,8 +29,13 @@ export function transferCardFluid(
     if (!flow) return;
     const state = data.boiler ?? defaultBoilerState();
     const stored = state[side]?.[key] ?? 0;
+    const direction = fluidTransferSide(side, stored, right);
+    const heldFluid = direction === "inputs" && inventory.held && isSteamTurbine(data)
+      ? fluidInContainer(inventory.held.resource) : undefined;
+    const fluid = flow.resource.id === "steam" && heldFluid?.id === STEAM_TURBINE_STEAM_ALIAS
+      ? heldFluid : generatorResource(flow);
     const result = transferFluidContainer(
-      inventory, fluidTransferSide(side, stored, right), generatorResource(flow), stored,
+      inventory, direction, fluid, stored,
       side === "inputs" ? sourceInputCapacity(data, flow) : sourceOutputCapacity(data, flow),
     );
     if (!result) return;
