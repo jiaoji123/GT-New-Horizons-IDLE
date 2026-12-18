@@ -1,3 +1,7 @@
+## 接入 RTG 实际发电规则
+
+- singleblocks.ts、generator.ts、source-buffers.ts 共用核粒参数及整粒储能。power-devices.ts、runtime.ts、hatch-runtime.ts 和卡面支持核粒电包。旧档余额运行时折算，无手动迁移。静态核对五种核粒和调用点，待手验投料、接线、断料、暂停和重载。清单升 B。提交 ID 见本条所在提交。
+
 ## 记录硅岩和魔力转换验收及 RTG 规则
 
 - 发电清单两项升 A，记录本地 MTERTGenerator 投料条件、单粒热值及准确电包。静态核对运行类、导出和评级计数。仅文档，无存档变化。提交 ID 见本条所在提交。

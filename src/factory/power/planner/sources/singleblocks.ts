@@ -514,6 +514,10 @@ const RTG_PELLETS = [
   };
 });
 
+export function rtgPellet(key?: string) {
+  return RTG_PELLETS.find((row) => row.key === key) ?? RTG_PELLETS[2];
+}
+
 const rtg: PowerSourceDefinition = {
   id: "rtg",
   name: "Radioisotope Thermoelectric Generator",
@@ -531,7 +535,7 @@ const rtg: PowerSourceDefinition = {
     },
   ],
   compute(read): PowerModel {
-    const pellet = RTG_PELLETS.find((row) => row.key === read.select("pellet")) ?? RTG_PELLETS[2];
+    const pellet = rtgPellet(read.select("pellet"));
     return {
       euPerTick: pellet.euPerTick,
       inputs: [items(pellet.name, 1 / pellet.seconds)],

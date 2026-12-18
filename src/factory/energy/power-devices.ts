@@ -90,6 +90,7 @@ export function validPowerDevice(value: unknown, itemId?: string, copies = 1): v
 }
 export interface ElectricPort {
   tier: number;
+  packetVoltage?: number;
   amps: number;
   capacity: number;
   stored: number;
@@ -210,10 +211,12 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
     const copies = node.data.aePatterns?.copies ?? 1;
     const energy = sourceOutputEnergy(node.data);
     if (energy.amps === 0) return;
-    const reserve = turbine ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
-    const amps = sourceOutputAmps(energy, nonRecipe.euPerTick * copies);
+    const rtg = node.data.nonRecipe.sourceId === "rtg";
+    const reserve = turbine || rtg ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
+    const amps = rtg ? copies : sourceOutputAmps(energy, nonRecipe.euPerTick * copies);
     return {
       tier: energy.tier,
+      ...(rtg ? { packetVoltage: nonRecipe.euPerTick } : {}),
       amps,
       outputLimit: Math.min(nonRecipe.euPerTick * copies, amps * VOLTAGES[energy.tier]),
       stored: energy.stored,

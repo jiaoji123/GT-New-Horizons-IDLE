@@ -1397,7 +1397,9 @@ const ProductionCard = memo(function ProductionCard({
         {[...new Set(legacyEnergyGroups.split("\n").filter(Boolean))].map((key) =>
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
-      {generator && hasGeneratorPort && <EnergyBar energy={generatorEnergy} outputAmps={sourceOutputAmps(generatorEnergy, generator.euPerTick * copies)} />}
+      {generator && hasGeneratorPort && <EnergyBar energy={generatorEnergy}
+        outputVoltage={nonRecipe?.sourceId === "rtg" ? generator.euPerTick : undefined}
+        outputAmps={nonRecipe?.sourceId === "rtg" ? copies : sourceOutputAmps(generatorEnergy, generator.euPerTick * copies)} />}
       {data.timeVialBoost && <small style={{ gridColumn: "1 / -1", textAlign: "center", color: "#9bd9ff" }} title="时间之瓶目标加工倍率">
         ◷ ×{data.timeVialBoost.rate} · {Math.ceil(data.timeVialBoost.remainingMs / 1000)} 秒
       </small>}

@@ -362,7 +362,7 @@ export function stepEnergy(
           node.id,
           output.active
             ? Math.min(
-                VOLTAGES[output.tier] * output.amps,
+                (output.packetVoltage ?? VOLTAGES[output.tier]) * output.amps,
                 output.outputLimit ?? Infinity,
                 output.infinite ? Infinity : Math.max(0, output.stored - output.reserve),
               )
@@ -474,38 +474,43 @@ export function stepEnergy(
       const hatch = scoped && to.type === "machine"
         ? installedEnergyPorts(to.data.machineItemId, to.data.spatialBuild, to.id, to.data.aePatterns?.copies).find(({ key }) => scoped.includes(key)) : undefined;
       const targetTier = hatch ? energyHatchTier(hatch.item) ?? target.tier : target.tier;
-      if (!fromPack && !toPack && !toTrash && source.tier !== targetTier) {
+      const customPacket = source.packetVoltage;
+      if (!fromPack && !toPack && !toTrash && (customPacket === undefined
+        ? source.tier !== targetTier : customPacket > VOLTAGES[targetTier])) {
         flow.problem = source.tier > targetTier ? "过压，拒绝传输" : "电压不匹配，需要变压器";
         return 0;
       }
       const limit = edge.data?.powerLimit;
       const receivingVoltage = (toPack || toTrash) && limit ? limit.voltage : VOLTAGES[targetTier];
-      const packetVoltage = fromPack ? receivingVoltage : VOLTAGES[source.tier];
+      const packetVoltage = fromPack ? receivingVoltage : customPacket ?? VOLTAGES[source.tier];
       if (limit && packetVoltage > limit.voltage) {
         flow.problem = "超过线缆额定电压";
         return 0;
       }
       const wirePower = limit ? Math.min((edge.data?.rate ?? 0) / 20, packetVoltage * limit.amps) : (edge.data?.rate ?? 0) / 20;
       // Packed factories expose a continuous aggregate power rate rather than a physical voltage tier.
-      const wholePackets = !fromPack && !toPack;
+      const wholePackets = !fromPack && (!toPack || customPacket !== undefined);
       if (wholePackets && !(packetVoltage > 0)) return 0;
       const demandLimit = wholePackets && Number.isFinite(requested)
         ? Math.ceil(requested / packetVoltage) * packetVoltage : requested;
       const available = extra ? Math.min(
         openingStock.get(from.id) ?? 0,
         Math.max(0, source.stored - source.reserve),
-        Math.max(0, Math.min(VOLTAGES[source.tier] * source.amps, source.outputLimit ?? Infinity)
+        Math.max(0, Math.min(packetVoltage * source.amps, source.outputLimit ?? Infinity)
           - (extra.sent.get(from.id) ?? 0)),
       ) : sourceBudget.get(from.id) ?? 0;
       const accepted = extra
         ? Math.max(0, VOLTAGES[target.tier] * target.amps - (extra.received.get(to.id) ?? 0))
         : targetBudget.get(to.id) ?? 0;
+      const ampBudgetVoltage = customPacket !== undefined && !toPack && !toTrash ? VOLTAGES[target.tier] : packetVoltage;
+      const acceptedPower = customPacket !== undefined && !toPack && !toTrash
+        ? Math.floor(accepted / ampBudgetVoltage) * packetVoltage : accepted;
       const physical = to.type === "machine" && !to.data.nonRecipe
-        ? (extra?.hatchLimit ?? sharedLimit)(to.id, receivingVoltage, targetKey, wholePackets) : undefined;
+        ? (extra?.hatchLimit ?? sharedLimit)(to.id, receivingVoltage, targetKey, wholePackets, packetVoltage) : undefined;
       const transferLimit = Math.min(
         available,
         demandLimit,
-        physical?.rate ?? accepted,
+        physical?.rate ?? acceptedPower,
         wirePower,
         physical?.room ?? (target.capacity - target.stored),
         // Legacy machine energy snapshots still enforce this machine's own cache limit.
@@ -525,12 +530,13 @@ export function stepEnergy(
         return 0;
       }
       const additions = physical?.record(amount);
+      const acceptedBudget = customPacket === undefined ? amount : amount / packetVoltage * ampBudgetVoltage;
       if (extra) {
         extra.sent.set(from.id, (extra.sent.get(from.id) ?? 0) + amount);
-        extra.received.set(to.id, (extra.received.get(to.id) ?? 0) + amount);
+        extra.received.set(to.id, (extra.received.get(to.id) ?? 0) + acceptedBudget);
       } else {
         sourceBudget.set(from.id, available - amount);
-        targetBudget.set(to.id, accepted - amount);
+        targetBudget.set(to.id, accepted - acceptedBudget);
       }
       const opening = openingStock.get(from.id);
       if (opening !== undefined) openingStock.set(from.id, Math.max(0, opening - amount));

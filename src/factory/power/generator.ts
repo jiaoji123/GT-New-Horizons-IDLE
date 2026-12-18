@@ -1,4 +1,4 @@
-import { singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
+import { rtgPellet, singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
 import { energyCapacity, VOLTAGES, type EnergyState } from "../energy/model";
 import { BUFFERED_COMBUSTION_ENGINES, modeledGenerator } from "./source-settings";
 import type { NonRecipeInfo } from "../machines/MachineCard";
@@ -146,7 +146,7 @@ function generatorConfiguration(info: NonRecipeInfo) {
   const physicalFuelTank = info.sourceId !== "steam-turbine" &&
     singleblockFuelTankCapacity(info.sourceId, 1) !== undefined;
   const solidElectrical = info.sourceId === "naquadah-reactor" || info.sourceId === "magic-energy-converter";
-  const modeled = physicalFuelTank || solidElectrical || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
+  const modeled = physicalFuelTank || solidElectrical || info.sourceId === "rtg" || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
     (baseline && baseline.euPerTick !== 0 && Object.keys(info.settings ?? {}).length > 0)
     ? modeledGenerator(physicalFuelTank && !info.settings?.fuel && baseline?.inputs[0]
         ? { ...info, settings: { ...info.settings, fuel: baseline.inputs[0].name } }
@@ -178,6 +178,12 @@ export function sourcePowerDemand(info?: NonRecipeInfo) {
 export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState, copies = 1): EnergyState {
   const tier = info && generatorConfiguration(info).tier;
   const base = defaultGeneratorEnergy(tier);
+  if (info?.sourceId === "rtg") {
+    const voltage = rtgPellet(info.settings?.pellet).euPerTick;
+    const tier = VOLTAGES.findIndex((rated) => rated >= voltage);
+    const stored = saved?.stored ?? 0;
+    return { tier, amps: copies, stored, hatchCapacity: Math.max(stored, (VOLTAGES[tier] * 80 + 512) * copies) };
+  }
   if (info && (singleblockFuelTankCapacity(info.sourceId, base.tier) !== undefined ||
       info.sourceId === "naquadah-reactor" || info.sourceId === "magic-energy-converter")) {
     const packets = info.sourceId === "rocket-fuel-generator" ? 500 : 80;

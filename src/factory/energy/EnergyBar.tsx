@@ -8,11 +8,11 @@ import {
   type EnergyState,
 } from "./model";
 import "./energy.css";
-export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, capacity = energyCapacity(energy), recipeDraw, children }: {
-  energy: EnergyState; inputAmps?: number; outputAmps?: number; capacity?: number; recipeDraw?: number | null; children?: ReactNode;
+export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, capacity = energyCapacity(energy), recipeDraw, outputVoltage, children }: {
+  energy: EnergyState; inputAmps?: number; outputAmps?: number; capacity?: number; recipeDraw?: number | null; outputVoltage?: number; children?: ReactNode;
 }) {
   const [hover, setHover] = useState<{ x: number; y: number }>();
-  const info = `${TIER_NAMES[energy.tier]} ${VOLTAGES[energy.tier]} V · 最大${outputAmps === undefined ? "输入" : "输出"} ${outputAmps ?? inputAmps} A`;
+  const info = `${TIER_NAMES[energy.tier]} ${outputVoltage ?? VOLTAGES[energy.tier]} V · 最大${outputAmps === undefined ? "输入" : "输出"} ${outputAmps ?? inputAmps} A`;
   const stored = `${Math.floor(energy.stored).toLocaleString()} / ${capacity.toLocaleString()} EU`;
   const showTip = outputAmps !== undefined || recipeDraw !== undefined;
   const lines: McTipLine[] = [{ text: "电量缓存", tone: "name" }, { text: info }, { text: stored }];

@@ -1,5 +1,5 @@
 import { resolvePowerResource } from "./planner/planner-data";
-import { isSingleblockGenerator, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
+import { isSingleblockGenerator, rtgPellet, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
 import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
@@ -103,6 +103,11 @@ export function configureSource(data: MachineNode["data"], key: string, value: s
   const existing = sourceSettingsInfo(data);
   if (!info || !existing || (isSingleblockGenerator(info.sourceId) && key === "tier")) return;
   if (info.sourceId === "solar-boiler" && key !== "waterKind") return;
+  if (info.sourceId === "rtg" && key === "pellet" && value !== rtgPellet(info.settings?.pellet).key) {
+    const copies = data.aePatterns?.copies ?? 1;
+    const minOutput = 512 * copies + rtgPellet(info.settings?.pellet).euPerTick;
+    if ((data.energy?.stored ?? 0) >= minOutput || (data.boiler?.fuelRemaining ?? 0) > 0) return;
+  }
   const nonRecipe = setPlannerSetting(existing, key, value);
   if (!nonRecipe) return;
   const baseline = generatorFlowFor(info.sourceId, info.tier);
@@ -185,7 +190,9 @@ function advanceFluidFuel(
   } };
 }
 
-function advanceSolidGenerator(node: MachineNode, fuel: GeneratorFlow, returns: GeneratorFlow[], dt: number, value: number): MachineNode {
+function advanceSolidGenerator(
+  node: MachineNode, fuel: GeneratorFlow, returns: GeneratorFlow[], dt: number, value: number, voltage?: number,
+): MachineNode {
   const state = node.data.boiler ?? defaultBoilerState();
   const energy = sourceOutputEnergy(node.data);
   const copies = node.data.aePatterns?.copies ?? 1;
@@ -194,7 +201,7 @@ function advanceSolidGenerator(node: MachineNode, fuel: GeneratorFlow, returns: 
   const stored = energy.stored + legacyCredit;
   const key = generatorSlotKey(fuel.resource);
   const available = state.inputs?.[key] ?? 0;
-  const threshold = 20 * VOLTAGES[energy.tier] + 512;
+  const threshold = 20 * (voltage ?? VOLTAGES[energy.tier]) + 512;
   const eligible = Math.min(copies, Math.floor(available), Math.max(0, Math.ceil((threshold * copies - stored) / threshold)));
   const quantities = returns.map((flow) => {
     const key = generatorSlotKey(flow.resource);
@@ -240,6 +247,10 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
     if (value !== undefined) return advanceFluidFuel(node, fuel, dt, 1, value);
   }
   const solidFuel = model?.inputs.length === 1 && model.inputs[0].unit === "item" ? model.inputs[0] : undefined;
+  if (model && solidFuel && node.data.nonRecipe.sourceId === "rtg") {
+    const pellet = rtgPellet(node.data.nonRecipe.settings?.pellet);
+    return dt > 0 ? advanceSolidGenerator(node, solidFuel, [], dt, pellet.euPerPellet, pellet.euPerTick) : node;
+  }
   if (model && solidFuel) {
     const tier = TIER_NAMES[nonRecipeEnergy(node.data.nonRecipe).tier];
     const value = singleblockSolidFuelValue(node.data.nonRecipe.sourceId, solidFuel.name, tier);
