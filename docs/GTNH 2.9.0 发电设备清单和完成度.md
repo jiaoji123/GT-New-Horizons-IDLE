@@ -53,7 +53,7 @@
 | 设备 | 目录 ID | 完成度／默认 EU/t | GTNH 规则 | FZ 现状与缺项 |
 | --- | --- | --- | --- | --- |
 | 蒸汽轮机 | `gregtech:gt.blockmachines@1120` | A／32 | LV/MV/HV，每台 1 A。普通蒸汽每 7/8/9 L 得 3 EU，拒收过热蒸汽。单台蒸汽容量 24,000/48,000/72,000 L，电容 3,072/10,752/41,472 EU。 | 堆叠、送电与容量已接。按 10 tick 间隔，在现存蒸汽和电量空位允许的范围内扣整批、加整批 EU。连线、手动输入接收 steam 与 ic2steam，沿用普通蒸汽槽合并缓存，拒收过热蒸汽。用户已确认验收，评为 A。 |
-| 燃气轮机 | `gregtech:gt.blockmachines@1115` | B／32 | 燃气燃料图，LV/MV/HV/EV/IV，标称 1 A，效率 95%/90%/85%/60%/50%。每 10 tick 按整升结算，每升储电为向下取整的燃值 × 效率。 | 已接入整升燃烧、满电停烧、五档效率和 27 种已有燃料的 ID 映射。用户已确认实机测试。已比对 27 项与本地资源索引，流体 ID 齐全。B 级剩余项为使用 GTNH 的 Turbine Fuel Data 核对实际注册燃气池，以及核对容器输入与退还。 |
+| 燃气轮机 | `gregtech:gt.blockmachines@1115` | B／32 | 燃气燃料图，LV/MV/HV/EV/IV，标称 1 A，效率 95%/90%/85%/60%/50%。每 10 tick 按整升结算，每升储电为向下取整的燃值 × 效率。 | 已接入整升燃烧、满电停烧及五档效率。原有燃料已由用户手验。对照实机 fuels.json，28 项热值全部对齐，补入 Ender IO 火箭燃料。B 级剩余项为新增燃料、容器输入与退还的游戏内验收。 |
 | 内燃发电机 | `gregtech:gt.blockmachines@1110` | B／32 | 柴油类燃料图，支持流体和对应燃料容器，容器燃料消耗后退空容器。 | 新放置的 LV–IV 使用通用卡，可选流体燃料或已接入的四种燃料容器，容器按整件返还。历史 LV 专用卡保留原库存和连线，仅支持原有四种容器。完整燃料池与离散燃烧待接入。 |
 | 半流质发电机 | `gregtech:gt.blockmachines@837` | B／32 | 杂酚油、重油等半流质燃料。燃值乘各档效率，按电压档输出。 | 补完整燃料图、实际燃烧周期和缓存。 |
 | 酸液发电机 | `gregtech:gt.blockmachines@12793` | B／32 | BartWorks 酸液燃料图，按电压档和燃料热值发电。 | 核对每级效率与原版酸液燃表。 |
@@ -172,7 +172,7 @@
 | 数据位置 | 已有覆盖 | 证据边界 |
 | --- | --- | --- |
 | [默认流量](../src/factory/power/power-flows.json)、[等级变体](../src/factory/power/power-variants.json)、[等级目录](../src/factory/power/power-tiers.json) | 58 个模型、12 个变体设备族、49 条变体；包含 EU/t、输入输出资源 ID 和每秒量。 | FZ 基线，不是 GTNH 运行时导出。 |
-| [Planner 参考参数](../src/factory/power/planner/data/power-planner-data.json) | 燃气 27／XL 26、等离子 110、内燃 20／极限内燃 3、半流质 17、酸液 20、魔法固体 91、硅岩棒 10、火箭燃料 4、聚变 65、转子材料 166、转子尺寸 4、星体 43。另含中和引擎残渣参数、助燃剂比例、硅岩冷却及促进剂、LFTR 燃盐、热交换阈值和效率梯度。 | 数量是已有参考行数；模型有重复燃料和分类，不能当成本地注册或启用数量。 |
+| [Planner 参考参数](../src/factory/power/planner/data/power-planner-data.json) | 燃气 28／XL 27、等离子 110、内燃 20／极限内燃 3、半流质 17、酸液 20、魔法固体 91、硅岩棒 10、火箭燃料 4、聚变 65、转子材料 166、转子尺寸 4、星体 43。另含中和引擎残渣参数、助燃剂比例、硅岩冷却及促进剂、LFTR 燃盐、热交换阈值和效率梯度。 | 数量是已有参考行数；模型有重复燃料和分类，不能当成本地注册或启用数量。 |
 | [锅炉燃料](../src/factory/power/boiler-fuels.json)、[LV 内燃容器燃料](../src/factory/energy/generator-fuels.json) | 7 个锅炉设备键，4 条内燃容器燃料，带退还物 ID 与燃值。 | LV 专用内燃范围小于 GTNH 完整柴油燃料图。 |
 | [Planner 公式目录](../src/factory/power/planner/sources)、[运行缓冲](../src/factory/power/source-buffers.ts)、[发电输出](../src/factory/energy/power-devices.ts)、[电网扣电](../src/factory/energy/runtime.ts) | 可追查哪个数用于卡面、哪个数进入模拟；支持重做发电运行时复用数据。 | 非配方设备的结构支持与发电运行应各自验收。 |
 | 本地 GTNH 实例的 `dumps/fzgtnh-structure-faces/nei-gt-multiblocks.json` | 334 页控制器、Java 类、物品 ID 和中文名，含被弃用的旧控制器、等级变体与发电链之外的设备。 | 不含完整燃料表、运行时状态，也不覆盖单方块发电。 |
