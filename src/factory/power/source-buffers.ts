@@ -336,12 +336,16 @@ function advanceCombustionEngine(
   const ticks = Math.floor((elapsed + 1e-9) * 20);
   engine.elapsed = Math.max(0, elapsed - ticks / 20);
   for (let tick = 0; tick < ticks; tick++) {
-    const boost = !!booster && read(booster) >= 2 * copies;
-    const fuelUsed = (Math.floor((engine.boosted ? 2 : 1) * rule.baseOutput / rule.value) +
-      (engine.boosted && rule.extraLitreChance > 0 && Math.random() < rule.extraLitreChance ? 1 : 0)) * copies;
-    const lubricant = engine.ticks % 72 === 0 ? (boost ? 2 : 1) * copies : 0;
-    if ((!boost && rule.value > rule.baseOutput) || read(fuel) < fuelUsed ||
-        (!fuelUsed && !read(fuel)) || read(lube) < lubricant) {
+    const boosterUsed = rule.boosterPerTick * copies;
+    const boost = !!booster && read(booster) >= boosterUsed;
+    const fuelBoost = rule.meterCurrentBoost ? boost : engine.boosted;
+    const fuelUsed = (Math.floor((fuelBoost ? 2 : 1) * rule.baseOutput / rule.value) +
+      (fuelBoost && rule.extraLitreChance > 0 && Math.random() < rule.extraLitreChance ? 1 : 0)) * copies;
+    const lubricantReserve = (boost ? 2 : 1) * copies;
+    const lubricant = engine.ticks % 72 === 0 ? lubricantReserve : 0;
+    const requiredLubricant = rule.meterCurrentBoost ? lubricantReserve : lubricant;
+    if ((!rule.meterCurrentBoost && !boost && rule.value > rule.baseOutput) || read(fuel) < fuelUsed ||
+        (!fuelUsed && !read(fuel)) || read(lube) < requiredLubricant) {
       engine.ticks = 0;
       engine.efficiency = 0;
       engine.boosted = false;
@@ -349,13 +353,15 @@ function advanceCombustionEngine(
     }
     spend(fuel, fuelUsed);
     spend(lube, lubricant);
-    if (boost && booster) spend(booster, 2 * copies);
+    if (boost && booster) spend(booster, boosterUsed);
     engine.boosted = boost;
+    const maxEfficiency = boost ? (rule.meterCurrentBoost ? 15_000 : 30_000) : 10_000;
+    const baseOutput = boost && rule.meterCurrentBoost ? rule.baseOutput * 2 : rule.baseOutput;
     if (engine.efficiency >= 2000) {
-      const produced = Math.floor(rule.baseOutput * Math.min(boost ? 30_000 : 10_000, engine.efficiency) / 10_000) * copies;
+      const produced = Math.floor(baseOutput * Math.min(maxEfficiency, engine.efficiency) / 10_000) * copies;
       stored = Math.min(energyCapacity(energy), stored + produced);
     }
-    engine.efficiency = Math.min(boost ? 30_000 : 10_000, engine.efficiency + rule.rise);
+    engine.efficiency = Math.min(maxEfficiency, engine.efficiency + rule.rise);
     engine.ticks = (engine.ticks + 1) % 1002;
   }
   const old = state.engine;

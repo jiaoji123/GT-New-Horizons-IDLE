@@ -81,8 +81,8 @@ const ENGINE_SPECS: EngineSpec[] = [
 ];
 
 export function combustionEngineCycle(sourceId: string, fuelName: string) {
-  if (sourceId !== "large-combustion-engine" && sourceId !== "extreme-combustion-engine") return;
-  const spec = ENGINE_SPECS.find((entry) => entry.id === sourceId)!;
+  const spec = ENGINE_SPECS.find((entry) => entry.id === sourceId);
+  if (!spec) return;
   const value = spec.fuels.find((fuel) => fuel.name === fuelName)?.euPerLiter;
   if (!value) return;
   const boostedValue = Math.floor(value * 1.5);
@@ -91,8 +91,10 @@ export function combustionEngineCycle(sourceId: string, fuelName: string) {
     baseOutput: spec.baseOutput,
     value,
     booster: spec.booster,
-    rise: sourceId === "large-combustion-engine" ? 15 : 20,
-    extraLitreChance: boostedValue * 2 > spec.boostedOutput ? ratio - Math.floor(ratio) : 0,
+    boosterPerTick: spec.boosterPerSecond / 20,
+    meterCurrentBoost: sourceId === "large-semifluid-generator",
+    rise: sourceId === "extreme-combustion-engine" ? 20 : 15,
+    extraLitreChance: spec.weightedExtraLitre && boostedValue * 2 > spec.boostedOutput ? ratio - Math.floor(ratio) : 0,
   };
 }
 
