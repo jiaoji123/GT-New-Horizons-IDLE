@@ -1,3 +1,4 @@
+import { singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
 import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
@@ -13,10 +14,11 @@ import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerato
 
 export const sourceSlotCapacity = (flow: GeneratorFlow) => flow.unit === "L" ? 64_000 : 64;
 export function sourceInputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
-  if (!isSteamTurbine(data)) return sourceSlotCapacity(flow) * (data.aePatterns?.copies ?? 1);
-  const tier = nonRecipeEnergy(data.nonRecipe).tier;
-  // GTNH 2.9.0 MTESteamTurbine: 24,000 L times the machine tier.
-  return 24_000 * tier * (data.aePatterns?.copies ?? 1);
+  const info = data.nonRecipe;
+  const tankCapacity = info && flow.unit === "L"
+    ? singleblockFuelTankCapacity(info.sourceId, nonRecipeEnergy(info).tier)
+    : undefined;
+  return (tankCapacity ?? sourceSlotCapacity(flow)) * (data.aePatterns?.copies ?? 1);
 }
 export function sourceOutputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
   const info = data.nonRecipe;

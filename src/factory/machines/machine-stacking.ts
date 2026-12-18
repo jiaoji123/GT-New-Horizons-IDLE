@@ -132,5 +132,5 @@ function sourceStackOverflows(data: Extract<BoardNode, { type: "machine" }>["dat
   if (!model) return false;
   return model.inputs.some(flow => (data.boiler?.inputs?.[generatorSlotKey(flow.resource)] ?? 0) > sourceInputCapacity(data, flow)) ||
     model.outputs.some(flow => (data.boiler?.outputs?.[generatorSlotKey(flow.resource)] ?? 0) > sourceOutputCapacity(data, flow)) ||
-    (data.energy?.stored ?? 0) > energyCapacity(sourceOutputEnergy(data));
+    (data.energy?.stored ?? 0) > energyCapacity(sourceOutputEnergy({ ...data, energy: undefined }));
 }

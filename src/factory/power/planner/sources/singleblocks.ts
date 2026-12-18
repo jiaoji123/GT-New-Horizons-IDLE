@@ -54,6 +54,12 @@ interface SingleblockSpec {
 
 /** MTEBasicGenerator.getCapacity(). */
 const BASE_TANK_LITERS = 16_000;
+
+export function singleblockFuelTankCapacity(sourceId: string, gtTier: number) {
+  const spec = SPECS.find((entry) => entry.id === sourceId);
+  if (!spec || spec.solid || spec.sheetModel) return undefined;
+  return spec.capacity?.(gtTier) ?? BASE_TANK_LITERS;
+}
 /** One burn every 10 ticks (MTEBasicGenerator.onPostTick). */
 const BURNS_PER_SECOND = 2;
 
@@ -359,7 +365,7 @@ function buildSingleblock(spec: SingleblockSpec): PowerSourceDefinition {
       const tier = read.select("tier");
       const { voltage, ampLoss } = tierPower(tier);
       const gtTier = gtTierOf(voltage);
-      const tankLiters = spec.capacity?.(gtTier) ?? BASE_TANK_LITERS;
+      const tankLiters = singleblockFuelTankCapacity(spec.id, gtTier) ?? BASE_TANK_LITERS;
 
       if (spec.fuels === "steam") {
         // MTESteamTurbine: 3 EU from every (6 + tier) L of steam.

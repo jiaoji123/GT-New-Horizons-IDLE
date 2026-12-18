@@ -1,3 +1,4 @@
+import { singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
 import { energyCapacity, VOLTAGES, type EnergyState } from "../energy/model";
 import { BUFFERED_COMBUSTION_ENGINES, modeledGenerator } from "./source-settings";
 import type { NonRecipeInfo } from "../machines/MachineCard";
@@ -171,9 +172,11 @@ export function sourcePowerDemand(info?: NonRecipeInfo) {
 export function nonRecipeEnergy(info?: NonRecipeInfo, saved?: EnergyState, copies = 1): EnergyState {
   const tier = info && generatorConfiguration(info).tier;
   const base = defaultGeneratorEnergy(tier);
-  if (info?.sourceId === "steam-turbine") {
-    const hatchCapacity = (80 * VOLTAGES[base.tier] + STEAM_TURBINE_MINIMUM_EU) * copies;
-    return { tier: base.tier, amps: copies, hatchCapacity, stored: Math.min(saved?.stored ?? 0, hatchCapacity) };
+  if (info && singleblockFuelTankCapacity(info.sourceId, base.tier) !== undefined) {
+    const packets = info.sourceId === "rocket-fuel-generator" ? 500 : 80;
+    const nominalCapacity = (packets * VOLTAGES[base.tier] + STEAM_TURBINE_MINIMUM_EU) * copies;
+    const stored = saved?.stored ?? 0;
+    return { tier: base.tier, amps: copies, hatchCapacity: Math.max(nominalCapacity, stored), stored };
   }
   if (copies > 1) {
     const hatchCapacity = energyCapacity(base) * copies;
