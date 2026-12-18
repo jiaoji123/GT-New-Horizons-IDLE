@@ -1,0 +1,31 @@
+.drawer-upgrade-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 42px);
+  gap: 4px;
+}
+
+.drawer-upgrade-grid .drawer-upgrade-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #191c20;
+  border: 1px solid #373b41;
+  color: #747a83;
+}
+
+.drawer-upgrade-grid .drawer-upgrade-slot:enabled:hover { background: #353a42; }
+.drawer-upgrade-grid [data-locked] img { opacity: 0.55; }
+.drawer-upgrade-lock { position: absolute; right: 2px; bottom: 1px; font-size: 11px; }
+
+.drawer-void-indicator {
+  position: absolute;
+  top: 9px;
+  left: 5px;
+  width: 14px;
+  height: 14px;
+  z-index: 2;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

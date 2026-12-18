@@ -18,8 +18,8 @@ import { changeDrawerUpgrade, isDrawerUpgrade } from "../wires/buffer-upgrades";
 
 const resourceDragType = "application/x-fzgtnh-recipe-resource";
 
-export function UnassignedSmelteryDrawer({ id, resource, selected }: {
-  id: string; resource: ResourceAmount; selected?: boolean;
+export function UnassignedSmelteryDrawer({ id, resource, selected, voidInstalled }: {
+  id: string; resource: ResourceAmount; selected?: boolean; voidInstalled?: boolean;
 }) {
   const pickerButton = useRef<HTMLButtonElement>(null);
   const [picker, setPicker] = useState(false);
@@ -45,6 +45,8 @@ export function UnassignedSmelteryDrawer({ id, resource, selected }: {
   return <div className={"cd-wrap " + (fluid ? "wire-tank" : "wire-buffer")}>
     <div className="cd smeltery-drawer-empty" data-kind={fluid ? "fluid" : "buffer"} data-selected={selected || undefined}>
       <div className="cd-edge" aria-hidden="true" />
+      {voidInstalled && <img className="drawer-void-indicator" src="/nei/drawer-void-indicator.png"
+        alt="溢出销毁" draggable={false} />}
       <div className="cd-fill" aria-hidden="true"><div className="cd-bar" /></div>
       <div className="cd-body"
         onDragOver={(event) => {

@@ -1,6 +1,3 @@
-import { getInventory, setInventory } from "../../inventory/store";
-import { resourceLabel } from "../../items/types";
-import { bufferCapacity, changeDrawerUpgrade } from "../wires/buffer-upgrades";
 import { structureStackParts } from "../machines/construction/structure-stack";
 import { removableMachineCopies } from "../machines/machine-stacking";
 import { canEditMachineRecipes, machineRecipeMaxTier } from "../machines/edit-machine-recipes";
@@ -37,6 +34,7 @@ export function BoardContextMenu({
   onDuplicate,
   selectedCount,
   onConfigureTrash,
+  onConfigureDrawer,
   onWithdrawMachine,
   onCreateEmptyDrawer,
   onAddAnnotation,
@@ -51,6 +49,7 @@ export function BoardContextMenu({
   onDuplicate: (id: string) => void;
   selectedCount: number;
   onConfigureTrash: (id: string) => void;
+  onConfigureDrawer: (id: string) => void;
   onWithdrawMachine: (id: string) => void;
   onCreateEmptyDrawer: () => void;
   onAddAnnotation: (kind: AnnotationKind) => void;
@@ -60,7 +59,6 @@ export function BoardContextMenu({
   const debugMode = useDebugMode();
   const guest = useContext(LanGuestActions);
   const { getNode, getNodes, getEdges, deleteElements, setNodes, updateNodeData } = useReactFlow<BoardNode, Wire>();
-  const [drawerError, setDrawerError] = useState("");
   const [cropError, setCropError] = useState("");
   const node = target.id ? getNode(target.id) : undefined;
   const annotation = node?.type === "annotation" ? node.data.annotation : undefined;
@@ -236,23 +234,10 @@ export function BoardContextMenu({
                 ? switchEmptyDrawer(entry, getEdges()) ?? entry : entry));
               onClose();
             }} />}
-          {node?.type === "buffer" && <>
-            <MenuRow label={drawerError || ("升级 " + (node.data.drawerUpgrades?.length ?? 0) + "/5 · 容量 " + bufferCapacity(node.data).toLocaleString())} disabled onClick={() => {}} />
-            {node.data.drawerUpgrades?.map((item, index) => <MenuRow
-              key={index} label={"拆下 " + resourceLabel(item)}
-              onClick={() => {
-                if (guest) { guest({ type: "buffer-upgrade", id: node.id, remove: index }); onClose(); return; }
-                const current = getNode(node.id);
-                if (current?.type !== "buffer") return;
-                const result = changeDrawerUpgrade(current.data, getInventory(), false, index);
-                if (typeof result === "string") setDrawerError(result);
-                else if (result) {
-                  updateNodeData(node.id, result.patch);
-                  setInventory(result.inventory);
-                  setDrawerError("");
-                }
-              }} />)}
-          </>}
+          {node?.type === "buffer" && <MenuRow label="抽屉升级" onClick={() => {
+            onConfigureDrawer(node.id);
+            onClose();
+          }} />}
           {node?.type === "tank" && <MenuRow
             label={node.data.voidOverflow ? "溢出销毁：开启" : "溢出销毁：关闭"}
             onClick={() => {

@@ -34,7 +34,7 @@ export type BufferNode = Node<
 // The original drawer skin holds one concrete resource; chest upgrades expand its physical capacity.
 export function BufferCard(props: NodeProps<BufferNode>) {
   return isSmelteryDrawerKey(props.data.resource.id)
-    ? <UnassignedSmelteryDrawer id={props.id} resource={props.data.resource} selected={props.selected} />
+    ? <UnassignedSmelteryDrawer id={props.id} resource={props.data.resource} selected={props.selected} voidInstalled={bufferVoids(props.data)} />
     : <ConfiguredDrawer {...props} />;
 }
 
@@ -178,6 +178,8 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
         <div className="cd-fill" aria-hidden>
           <div className="cd-bar" />
         </div>
+        {bufferVoids(data) && <img className="drawer-void-indicator" src="/nei/drawer-void-indicator.png"
+          alt="溢出销毁" draggable={false} />}
         <span className="cd-icon">
           <ResourceArt resource={resource} iconPixelSize={40} />
         </span>

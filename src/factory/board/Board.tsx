@@ -1,3 +1,4 @@
+import { DrawerUpgradeDialog } from "../wires/DrawerUpgradeDialog";
 import { StationAccessSettings } from "../machines/CraftingStationSettings";
 import { updateStationAccess, type StationAccess } from "../machines/crafting-station-access";
 import { openWorkbenchRecipeBrowser } from "../../recipes/browser/browser-state";
@@ -310,6 +311,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   );
   const [boardMenu, setBoardMenu] = useState<ContextTarget>();
   const [structureId, setStructureId] = useState<string>();
+  const [drawerSettingsId, setDrawerSettingsId] = useState<string>();
   const [trashSettingsId, setTrashSettingsId] = useState<string>();
   const [withdrawMachineId, setWithdrawMachineId] = useState<string>();
   useEffect(() => {
@@ -1876,6 +1878,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     setStructureId(added.id);
     setStackPlacement({ incoming: added.id, target: placement.id });
   }, [nodes]);
+  const drawerSettingsNode = drawerSettingsId ? visibleNodes.find(node => node.id === drawerSettingsId) : undefined;
   const trashSettingsNode = trashSettingsId ? visibleNodes.find(node => node.id === trashSettingsId) : undefined;
   const structureNode = structureId ? asSpatialMachine(visibleNodes.find((node) => node.id === structureId)) : undefined;
   return (
@@ -2786,6 +2789,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             setEdges(entries => [...entries, ...copied.edges]);
           }}
           onConfigureTrash={setTrashSettingsId}
+          onConfigureDrawer={setDrawerSettingsId}
           onWithdrawMachine={setWithdrawMachineId}
           onGroupSelection={groupSelection}
           onAddAnnotation={(kind) => {
@@ -2814,6 +2818,8 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           }}
         />
       )}
+      {drawerSettingsNode?.type === "buffer" && <DrawerUpgradeDialog key={drawerSettingsNode.id}
+        node={drawerSettingsNode} onClose={() => setDrawerSettingsId(undefined)} />}
       {trashSettingsNode?.type === "trash" && <WireSettings key={trashSettingsNode.id} trash={trashSettingsNode}
         kind={trashSettingsNode.data.kind ?? "item"} onClose={() => setTrashSettingsId(undefined)} />}
       {structureNode?.type === "machine" && (

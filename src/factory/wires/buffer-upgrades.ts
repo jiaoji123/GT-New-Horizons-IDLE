@@ -126,7 +126,13 @@ export function validDrawerUpgrades(items: unknown) {
 
 export function packDrawer(data: BufferNode["data"]): IndexedResource {
   const item = data.drawerItem ?? { id: "storagedrawers:fulldrawers1", kind: "item", recipeCount: 0 };
+  if (!data.count && !data.upgrade && !data.drawerUpgrades?.length) return { ...item, nbt: undefined };
   return { ...item, nbt: PACKED + JSON.stringify({
     title: data.title, count: data.count, resource: data.resource, upgrade: data.upgrade, drawerUpgrades: data.drawerUpgrades,
   }) };
+}
+
+export function drawerUpgradeLocked(data: BufferNode["data"], index: number) {
+  const drawerUpgrades = data.drawerUpgrades?.filter((_, slot) => slot !== index);
+  return data.count > bufferCapacity({ ...data, drawerUpgrades });
 }
