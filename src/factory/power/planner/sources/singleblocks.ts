@@ -12,6 +12,10 @@
  */
 import legacyContainerFuels from "../../../energy/generator-fuels.json";
 import additionalDieselFuels from "../../diesel-item-fuels.json";
+import registeredMagic from "../data/magic-converter-fuels.json";
+
+const magicFuels: (PowerFuelEntry & { byproduct?: { name: string; count: number } })[] = registeredMagic;
+const registeredMagicByproducts = new Map(magicFuels.map((fuel) => [fuel.name, fuel.byproduct]));
 
 import {
   findFuel,
@@ -54,8 +58,6 @@ interface SingleblockSpec {
   defaultFuel?: string;
   /** Liters the machine's tank holds at a GT tier (the class's getCapacity()). */
   capacity?: (gtTier: number) => number;
-  /** Items getEmptyContainer hands back per item burned. */
-  byproducts?: Record<string, { name: string; count: number }>;
   /**
    * MTEMagicalEnergyAbsorber overrides onPostTick without the base burn, so
    * none of the burn rules below describe it; the card keeps the sheet's model.
@@ -88,7 +90,7 @@ export function singleblockSolidFuelValue(sourceId: string, fuelName: string, ti
   }
   const solidSource = sourceId === "geothermal-engine" ? { fuels: powerPlannerData.frostFuels, family: "frost" }
     : sourceId === "naquadah-reactor" ? { fuels: powerPlannerData.naquadahRods, family: "naquadah" }
-    : sourceId === "magic-energy-converter" ? { fuels: powerPlannerData.magicSolids, family: "magicConverter" }
+    : sourceId === "magic-energy-converter" ? { fuels: magicFuels, family: "magicConverter" }
     : undefined;
   if (!solidSource) return undefined;
   const fuel = solidSource.fuels.find((entry) => entry.name === fuelName);
@@ -99,20 +101,6 @@ export function singleblockSolidFuelValue(sourceId: string, fuelName: string, ti
 
 /** One burn every 10 ticks (MTEBasicGenerator.onPostTick). */
 const BURNS_PER_SECOND = 2;
-
-/**
- * The magic fuel map's recipe outputs, which the converter hands back per
- * item (FuelLoader's Blood Magic slates, FuelRecipes' enchanted golden
- * apple, GTItemIterator's liveroots).
- */
-const MAGIC_BYPRODUCTS: Record<string, { name: string; count: number }> = {
-  "Reinforced Slate": { name: "Blank Slate", count: 1 },
-  "Imbued Slate": { name: "Reinforced Slate", count: 1 },
-  "Demonic Slate": { name: "Imbued Slate", count: 1 },
-  "Ethereal Slate": { name: "Demonic Slate", count: 1 },
-  "Ench. Golden Apple": { name: "Apple", count: 1 },
-  Liveroots: { name: "Stick", count: 4 },
-};
 
 const SPECS: SingleblockSpec[] = [
   {
@@ -213,10 +201,8 @@ const SPECS: SingleblockSpec[] = [
     family: "magicConverter",
     unlock: "LV",
     blurb: "Consumes magical items for power.",
-    fuels: powerPlannerData.magicSolids,
-    solid: true,
+    fuels: magicFuels,
     defaultFuel: "Quicksilver",
-    byproducts: MAGIC_BYPRODUCTS,
   },
   {
     id: "magic-energy-absorber",
@@ -483,7 +469,7 @@ function buildSingleblock(spec: SingleblockSpec): PowerSourceDefinition {
           ampLoss,
           euPerItem,
           efficiencyStat,
-          spec.byproducts?.[fuel.name],
+          spec.id === "magic-energy-converter" ? registeredMagicByproducts.get(fuel.name) : undefined,
         );
       }
 

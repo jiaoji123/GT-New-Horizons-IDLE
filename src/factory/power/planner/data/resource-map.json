@@ -1,6 +1,128 @@
 {
  "datasetVersionId": "local-2.9.0-beta-2",
  "resources": {
+  "forbiddenmagic:fmresource@3": {
+   "kind": "item",
+   "id": "forbiddenmagic:fmresource@3",
+   "displayName": "forbiddenmagic:fmresource@3"
+  },
+  "Order Shard": {
+   "kind": "item",
+   "id": "thaumcraft:itemshard@4",
+   "displayName": "Order Shard",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/order_shard-ce96ce43c5f2.png",
+   "dominantColor": "#a790b3",
+   "translatedName": "秩序碎片"
+  },
+  "Entropy Shard": {
+   "kind": "item",
+   "id": "thaumcraft:itemshard@5",
+   "displayName": "Entropy Shard",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/entropy_shard-2d8de75f64c1.png",
+   "dominantColor": "#313145",
+   "translatedName": "混沌碎片"
+  },
+  "Amber": {
+   "kind": "item",
+   "id": "thaumcraft:itemresource@6",
+   "displayName": "Amber",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/amber-c5bcd165659d.png",
+   "dominantColor": "#d98a0f",
+   "translatedName": "琥珀"
+  },
+  "Vinteum": {
+   "kind": "item",
+   "id": "gregtech:gt.metaitem.01@8529",
+   "displayName": "Vinteum",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/vinteum-9a16a857b181.png",
+   "dominantColor": "#55a9d8",
+   "translatedName": "温特姆"
+  },
+  "Air Shard": {
+   "kind": "item",
+   "id": "thaumcraft:itemshard",
+   "displayName": "Air Shard",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/air_shard-253a30f2cd6e.png",
+   "dominantColor": "#a6a652",
+   "translatedName": "风之碎片"
+  },
+  "Fire Shard": {
+   "kind": "item",
+   "id": "thaumcraft:itemshard@1",
+   "displayName": "Fire Shard",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fire_shard-d05c957d6391.png",
+   "dominantColor": "#942300",
+   "translatedName": "火之碎片"
+  },
+  "Earth Shard": {
+   "kind": "item",
+   "id": "thaumcraft:itemshard@3",
+   "displayName": "Earth Shard",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/earth_shard-8d2b9dbe4c8d.png",
+   "dominantColor": "#005d00",
+   "translatedName": "地之碎片"
+  },
+  "Water Shard": {
+   "kind": "item",
+   "id": "thaumcraft:itemshard@2",
+   "displayName": "Water Shard",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/water_shard-672ddc1f9397.png",
+   "dominantColor": "#005394",
+   "translatedName": "水之碎片"
+  },
+  "Fiery Ingot": {
+   "kind": "item",
+   "id": "twilightforest:item.fieryingot",
+   "displayName": "Fiery Ingot",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fiery_ingot-aa51559bcb08.png",
+   "dominantColor": "#2b1b1b",
+   "translatedName": "炽热的铁锭"
+  },
+  "Life Cell": {
+   "kind": "item",
+   "id": "gregtech:gt.metaitem.01@30694",
+   "displayName": "Life Cell",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/life_cell-b81bc16ebf07.png",
+   "dominantColor": "#753434",
+   "translatedName": "生命本质单元"
+  },
+  "fieryblood": {
+   "kind": "fluid",
+   "id": "fieryblood",
+   "displayName": "Fiery Blood",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/fiery_blood-1338286cca26.png",
+   "dominantColor": "#710000"
+  },
+  "lifeessence": {
+   "kind": "fluid",
+   "id": "lifeessence",
+   "displayName": "Life Essence",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/life_essence-f5187943e273.png",
+   "dominantColor": "#750000"
+  },
+  "Tiberium Rod (ZPM)": {
+   "kind": "item",
+   "id": "bartworks:gt.bwmetageneratedstick@89",
+   "displayName": "Tiberium Rod",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/tiberium_rod-423773e38546.png",
+   "dominantColor": "#2ed42e",
+   "translatedName": "泰伯利亚杆"
+  },
+  "Long Tiberium Rod (UV)": {
+   "kind": "item",
+   "id": "bartworks:gt.bwmetageneratedsticklong@89",
+   "displayName": "Long Tiberium Rod",
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/long_tiberium_rod-bc1e1de78904.png",
+   "dominantColor": "#1dcd1d",
+   "translatedName": "长泰伯利亚杆"
+  },
+  "Legacy Enriched Naquadah Bolt": {
+   "kind": "item",
+   "id": "tconstruct:boltpart@1576",
+   "displayName": "Enriched Naquadah Bolt",
+   "iconPath": "/datasets/gtnh/local-2.9.0-beta-2/textures/rendered/enriched_naquadah_bolt-00076fecb47e.png",
+   "dominantColor": "#6f6f2c"
+  },
   "Polonium Plasma": {
    "kind": "fluid",
    "id": "plasma.polonium",
@@ -1270,10 +1392,11 @@
   },
   "Enriched Naquadah Bolt (EV)": {
    "kind": "item",
-   "id": "tconstruct:boltpart@1576",
+   "id": "gregtech:gt.metaitem.01@26326",
    "displayName": "Enriched Naquadah Bolt",
-   "iconPath": "/datasets/gtnh/local-2.9.0-beta-2/textures/rendered/enriched_naquadah_bolt-00076fecb47e.png",
-   "dominantColor": "#6f6f2c"
+   "iconPath": "/datasets/gtnh/local-2.9.0-rc-2/textures/rendered/enriched_naquadah_bolt-1a23aa556782.png",
+   "dominantColor": "#6b7280",
+   "translatedName": "富集硅岩螺栓"
   },
   "Enriched Naquadah Rod (IV)": {
    "kind": "item",

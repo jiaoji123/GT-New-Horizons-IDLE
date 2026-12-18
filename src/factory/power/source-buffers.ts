@@ -1,3 +1,4 @@
+import { resolvePowerResource } from "./planner/planner-data";
 import { isSingleblockGenerator, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
@@ -50,7 +51,12 @@ function baseSourceFlows(data: MachineNode["data"]) {
   };
   const generator = nonRecipeGenerator(data.nonRecipe);
   if (!generator) return;
-  return { inputs: generator.inputs, outputs: generator.outputs, eut: generator.euPerTick };
+  const legacyBolt = data.nonRecipe.sourceId === "naquadah-reactor" &&
+    (data.boiler?.inputs?.["item:tconstruct:boltpart@1576"] ?? 0) > 0
+    ? resolvePowerResource("Legacy Enriched Naquadah Bolt") : undefined;
+  const inputs = legacyBolt ? generator.inputs.map((flow) => flow.name === "Enriched Naquadah Bolt (EV)"
+    ? { ...flow, resource: legacyBolt } : flow) : generator.inputs;
+  return { inputs, outputs: generator.outputs, eut: generator.euPerTick };
 }
 
 export function sourceFlows(data: MachineNode["data"]) {

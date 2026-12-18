@@ -1,0 +1,402 @@
+[
+  {
+    "name": "Liveroots",
+    "euPerItem": 32000,
+    "byproduct": {
+      "name": "Stick",
+      "count": 4
+    }
+  },
+  {
+    "name": "Fiery Blood",
+    "euPerItem": 2048000
+  },
+  {
+    "name": "Fiery Tears",
+    "euPerItem": 2048000
+  },
+  {
+    "name": "Reinforced Slate",
+    "euPerItem": 400000,
+    "byproduct": {
+      "name": "Blank Slate",
+      "count": 1
+    }
+  },
+  {
+    "name": "Imbued Slate",
+    "euPerItem": 1000000,
+    "byproduct": {
+      "name": "Reinforced Slate",
+      "count": 1
+    }
+  },
+  {
+    "name": "Demonic Slate",
+    "euPerItem": 8000000,
+    "byproduct": {
+      "name": "Imbued Slate",
+      "count": 1
+    }
+  },
+  {
+    "name": "Ethereal Slate",
+    "euPerItem": 20000000,
+    "byproduct": {
+      "name": "Demonic Slate",
+      "count": 1
+    }
+  },
+  {
+    "name": "Magic Tallow",
+    "euPerItem": 4000
+  },
+  {
+    "name": "Bottle o' Enchanting",
+    "euPerItem": 10000
+  },
+  {
+    "name": "Ghast Tear",
+    "euPerItem": 50000
+  },
+  {
+    "name": "Beacon",
+    "euPerItem": 100000000
+  },
+  {
+    "name": "Ench. Golden Apple",
+    "euPerItem": 6400000,
+    "byproduct": {
+      "name": "Apple",
+      "count": 1
+    }
+  },
+  {
+    "name": "Balanced Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Gluttony Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "forbiddenmagic:fmresource@3",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Wrath Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Envy Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Taint Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Pride Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Lust Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Sloth Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Greed Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Warped Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Fluxed Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Shard of Creation",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Nether Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Ender Shard",
+    "euPerItem": 720000
+  },
+  {
+    "name": "Magic Wax",
+    "euPerItem": 6000
+  },
+  {
+    "name": "Order Shard",
+    "euPerItem": 480000
+  },
+  {
+    "name": "Entropy Shard",
+    "euPerItem": 640000
+  },
+  {
+    "name": "Amber",
+    "euPerItem": 64000
+  },
+  {
+    "name": "Void Metal Ingot",
+    "euPerItem": 1500000
+  },
+  {
+    "name": "Eye of Ender",
+    "euPerItem": 20000
+  },
+  {
+    "name": "Nether Star",
+    "euPerItem": 100000000
+  },
+  {
+    "name": "Ironwood Dust",
+    "euPerItem": 8000
+  },
+  {
+    "name": "Steeleaf Dust",
+    "euPerItem": 24000
+  },
+  {
+    "name": "Fiery Steel Dust",
+    "euPerItem": 2048000
+  },
+  {
+    "name": "Knightmetal Dust",
+    "euPerItem": 24000
+  },
+  {
+    "name": "Infinity Catalyst Dust",
+    "euPerItem": 500000000
+  },
+  {
+    "name": "Infinity Dust",
+    "euPerItem": 5000000000
+  },
+  {
+    "name": "Nether Star Dust",
+    "euPerItem": 50000000
+  },
+  {
+    "name": "Amber Dust",
+    "euPerItem": 32000
+  },
+  {
+    "name": "Vinteum Dust",
+    "euPerItem": 32000
+  },
+  {
+    "name": "Endereye Dust",
+    "euPerItem": 10000
+  },
+  {
+    "name": "Aer Crystal Powder",
+    "euPerItem": 160000
+  },
+  {
+    "name": "Ignis Crystal Powder",
+    "euPerItem": 320000
+  },
+  {
+    "name": "Terra Crystal Powder",
+    "euPerItem": 160000
+  },
+  {
+    "name": "Aqua Crystal Powder",
+    "euPerItem": 160000
+  },
+  {
+    "name": "Perditio Crystal Powder",
+    "euPerItem": 320000
+  },
+  {
+    "name": "Ordo Crystal Powder",
+    "euPerItem": 240000
+  },
+  {
+    "name": "Liveroot Dust",
+    "euPerItem": 16000
+  },
+  {
+    "name": "Void Metal Dust",
+    "euPerItem": 1500000
+  },
+  {
+    "name": "Ichorium Dust",
+    "euPerItem": 250000000
+  },
+  {
+    "name": "Vinteum",
+    "euPerItem": 64000
+  },
+  {
+    "name": "Air Shard",
+    "euPerItem": 320000
+  },
+  {
+    "name": "Fire Shard",
+    "euPerItem": 640000
+  },
+  {
+    "name": "Earth Shard",
+    "euPerItem": 320000
+  },
+  {
+    "name": "Water Shard",
+    "euPerItem": 320000
+  },
+  {
+    "name": "Ironwood Ingot",
+    "euPerItem": 8000
+  },
+  {
+    "name": "Steeleaf",
+    "euPerItem": 24000
+  },
+  {
+    "name": "Fiery Ingot",
+    "euPerItem": 2048000
+  },
+  {
+    "name": "Knightmetal Ingot",
+    "euPerItem": 24000
+  },
+  {
+    "name": "Infinity Catalyst Ingot",
+    "euPerItem": 500000000
+  },
+  {
+    "name": "Infinity Ingot",
+    "euPerItem": 5000000000
+  },
+  {
+    "name": "Vinteum Ingot",
+    "euPerItem": 32000
+  },
+  {
+    "name": "Ichorium Ingot",
+    "euPerItem": 250000000
+  },
+  {
+    "name": "Ironwood Plate",
+    "euPerItem": 8000
+  },
+  {
+    "name": "Steeleaf Plate",
+    "euPerItem": 24000
+  },
+  {
+    "name": "Fiery Steel Plate",
+    "euPerItem": 2048000
+  },
+  {
+    "name": "Knightmetal Plate",
+    "euPerItem": 24000
+  },
+  {
+    "name": "Infinity Catalyst Plate",
+    "euPerItem": 500000000
+  },
+  {
+    "name": "Infinity Plate",
+    "euPerItem": 5000000000
+  },
+  {
+    "name": "Nether Star Plate",
+    "euPerItem": 50000000
+  },
+  {
+    "name": "Amber Plate",
+    "euPerItem": 32000
+  },
+  {
+    "name": "Vinteum Plate",
+    "euPerItem": 32000
+  },
+  {
+    "name": "Endereye Plate",
+    "euPerItem": 10000
+  },
+  {
+    "name": "Aer Crystal Plate",
+    "euPerItem": 160000
+  },
+  {
+    "name": "Ignis Crystal Plate",
+    "euPerItem": 320000
+  },
+  {
+    "name": "Terra Crystal Plate",
+    "euPerItem": 160000
+  },
+  {
+    "name": "Aqua Crystal Plate",
+    "euPerItem": 160000
+  },
+  {
+    "name": "Perditio Crystal Plate",
+    "euPerItem": 320000
+  },
+  {
+    "name": "Ordo Crystal Plate",
+    "euPerItem": 240000
+  },
+  {
+    "name": "Void Metal Plate",
+    "euPerItem": 1500000
+  },
+  {
+    "name": "Ichorium Plate",
+    "euPerItem": 250000000
+  },
+  {
+    "name": "Mercury Cell",
+    "euPerItem": 32000
+  },
+  {
+    "name": "Life Cell",
+    "euPerItem": 100000
+  },
+  {
+    "name": "Chipped Amber",
+    "euPerItem": 16000
+  },
+  {
+    "name": "Flawed Amber",
+    "euPerItem": 32000
+  },
+  {
+    "name": "Flawless Amber",
+    "euPerItem": 128000
+  },
+  {
+    "name": "Exquisite Amber",
+    "euPerItem": 256000
+  },
+  {
+    "name": "Quicksilver",
+    "euPerItem": 64000
+  },
+  {
+    "name": "fieryblood",
+    "euPerLiter": 2048
+  },
+  {
+    "name": "lifeessence",
+    "euPerLiter": 100
+  },
+  {
+    "name": "Mercury",
+    "euPerLiter": 32
+  }
+]
