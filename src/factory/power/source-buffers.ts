@@ -235,30 +235,31 @@ function advanceSolidGenerator(
 
 export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
+  const sourceId = node.data.nonRecipe.sourceId;
   const model = sourceFlows(node.data);
   if (isSteamTurbine(node.data)) {
     const steam = model?.inputs.find((flow) => flow.unit === "L" && flow.resource.id === "steam");
     return steam ? advanceFluidFuel(node, steam, dt, 6 + nonRecipeEnergy(node.data.nonRecipe).tier, 3) : node;
   }
   const fuel = model?.inputs.length === 1 && model.inputs[0].unit === "L" ? model.inputs[0] : undefined;
-  if (fuel && singleblockFuelTankCapacity(node.data.nonRecipe.sourceId, 1) !== undefined) {
+  if (fuel && singleblockFuelTankCapacity(sourceId, 1) !== undefined) {
     const tier = TIER_NAMES[nonRecipeEnergy(node.data.nonRecipe).tier];
-    const value = singleblockLiquidFuelValue(node.data.nonRecipe.sourceId, fuel.name, tier);
+    const value = singleblockLiquidFuelValue(sourceId, fuel.name, tier);
     if (value !== undefined) return advanceFluidFuel(node, fuel, dt, 1, value);
   }
   const solidFuel = model?.inputs.length === 1 && model.inputs[0].unit === "item" ? model.inputs[0] : undefined;
-  if (model && solidFuel && node.data.nonRecipe.sourceId === "rtg") {
+  if (model && solidFuel && sourceId === "rtg") {
     const pellet = rtgPellet(node.data.nonRecipe.settings?.pellet);
     return dt > 0 ? advanceSolidGenerator(node, solidFuel, [], dt, pellet.euPerPellet, pellet.euPerTick) : node;
   }
   if (model && solidFuel) {
     const tier = TIER_NAMES[nonRecipeEnergy(node.data.nonRecipe).tier];
-    const value = singleblockSolidFuelValue(node.data.nonRecipe.sourceId, solidFuel.name, tier);
+    const value = singleblockSolidFuelValue(sourceId, solidFuel.name, tier);
     if (value && dt > 0) return advanceSolidGenerator(node, solidFuel, model.outputs, dt, value);
   }
   // A zero-output source must not burn fuel. Solar is the supported passive source.
   if (!model || (!model.outputs.length &&
-      (model.eut <= 0 || (!model.inputs.length && node.data.nonRecipe.sourceId !== "solar-panel")))) return node;
+      (model.eut <= 0 || (!model.inputs.length && sourceId !== "solar-panel")))) return node;
   const state = node.data.boiler ?? defaultBoilerState();
   const inputs = { ...state.inputs };
   const outputs = { ...state.outputs };

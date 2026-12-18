@@ -1,3 +1,7 @@
+## 修复固体燃料导致画布停摆
+
+- source-buffers.ts 补齐非配方发电通用分支使用的 sourceId。回溯到 d14613e，特定固体输入设备会在工作线程和本地回退路径抛出同一个 ReferenceError。静态核对分支，无存档变更。待手验恢复生产与连线。提交 ID 见本条所在提交。
+
 ## 接入 RTG 实际发电规则
 
 - singleblocks.ts、generator.ts、source-buffers.ts 共用核粒参数及整粒储能。power-devices.ts、runtime.ts、hatch-runtime.ts 和卡面支持核粒电包。旧档余额运行时折算，无手动迁移。静态核对五种核粒和调用点，待手验投料、接线、断料、暂停和重载。清单升 B。提交 ID 见本条所在提交。
