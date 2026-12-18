@@ -4,6 +4,7 @@ import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { ModPick } from "../../items/chrome/ModPick";
 import type { NonRecipeInfo } from "../machines/MachineCard";
 import { plannerModel } from "./source-settings";
+import { isSingleblockGenerator } from "./planner/sources/singleblocks";
 import { sourceOptionLabel, sourceSettingLabel, sourceStatLabel, sourceStatValue, sourceWarning } from "./source-settings-text";
 import "./source-settings.css";
 
@@ -29,7 +30,7 @@ export function SourceSettings({ anchor, info, onChange, onClose, message, power
           <span className="machine-setting-label">机器开关</span>{powerControl}
         </div>}
         {view?.source.settings.filter((setting) =>
-          (info.sourceId !== "steam-turbine" || setting.id !== "tier") &&
+          (!isSingleblockGenerator(info.sourceId) || setting.id !== "tier") &&
           (info.sourceId !== "solar-boiler" || setting.id === "waterKind") &&
           (info.sourceId !== "railcraft-boiler" || !info.settings?.firebox || setting.id === "fuel")
         ).map((setting) => {

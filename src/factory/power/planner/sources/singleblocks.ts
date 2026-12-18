@@ -522,4 +522,6 @@ const rtg: PowerSourceDefinition = {
   },
 };
 
+export const isSingleblockGenerator = (sourceId: string) => SPECS.some((spec) => spec.id === sourceId) || sourceId === rtg.id;
+
 export const singleblockSources: PowerSourceDefinition[] = [...SPECS.map(buildSingleblock), rtg];

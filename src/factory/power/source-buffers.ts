@@ -1,4 +1,4 @@
-import { singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
+import { isSingleblockGenerator, singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
 import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
@@ -94,7 +94,7 @@ export function tuneSteamTurbine(data: MachineNode["data"], tier: number) {
 export function configureSource(data: MachineNode["data"], key: string, value: string) {
   const info = data.nonRecipe;
   const existing = sourceSettingsInfo(data);
-  if (!info || !existing || (isSteamTurbine(data) && key === "tier")) return;
+  if (!info || !existing || (isSingleblockGenerator(info.sourceId) && key === "tier")) return;
   if (info.sourceId === "solar-boiler" && key !== "waterKind") return;
   const nonRecipe = setPlannerSetting(existing, key, value);
   if (!nonRecipe) return;

@@ -1,3 +1,7 @@
+## 移除单方块发电机齿轮菜单等级
+
+- SourceSettings.tsx 和 source-buffers.ts 使用 singleblocks.ts 的分类约束等级设置。沿用型号和已保存档位，无迁移。静态检查差异，待手验齿轮菜单、蒸汽轮机卡面和其他燃料选项。提交 ID 见本条所在提交。
+
 ## 发电电压显示与动力仓输出
 
 - MachineCard.tsx 和 PowerDeviceCard.tsx 共用电压按钮。power-devices.ts、source-buffers.ts 和连线入口共用成型结构动力仓条件，限制聚合输出并隐藏缺仓电口。未调整各机搭建可选件和存档结构。已静态核对本地 GT 基类无动力仓时拒绝输出，以及 FZ 的仓室和连线调用链。待手验单方块各等级与多方块换仓。原版异档和故障待接入。提交 ID 见本条所在提交。
