@@ -1,4 +1,4 @@
-import { McFloatingTip } from "../../items/nei/McTip";
+import { McFloatingTip, itemTipLines } from "../../items/nei/McTip";
 import { useContext, useEffect, useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { useReactFlow, type Node, type NodeProps } from "@xyflow/react";
@@ -158,12 +158,15 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<BufferNode>) {
         }
       }}
     >
-      {tip && !open && <McFloatingTip {...tip} lines={[
-        { text: resourceLabel(resource), tone: "name" },
-        { text: (data.debugUnlimited ? "∞" : data.count.toLocaleString()) + " / " +
-          (data.debugUnlimited ? "∞" : capacity.toLocaleString()) },
-        ...(transferError ? [{ text: transferError }] : []),
-      ]} />}
+      {tip && !open && <McFloatingTip {...tip} lines={itemTipLines({
+        id: resource.id,
+        name: resourceLabel(resource),
+        extra: [
+          (data.debugUnlimited ? "∞" : data.count.toLocaleString()) + " / " +
+            (data.debugUnlimited ? "∞" : capacity.toLocaleString()),
+          ...(transferError ? [transferError] : []),
+        ],
+      })} />}
       <div
         className="cd"
         data-node-glance-root=""
