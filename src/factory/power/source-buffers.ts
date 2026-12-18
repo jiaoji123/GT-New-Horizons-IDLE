@@ -1,4 +1,4 @@
-import { isSingleblockGenerator, singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
+import { gasTurbineFuelValue, isSingleblockGenerator, singleblockFuelTankCapacity } from "./planner/sources/singleblocks";
 import { modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
 import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
@@ -150,26 +150,30 @@ export function transferSourceSlot(data: MachineNode["data"], side: "inputs" | "
     held: { resource, count: (held?.count ?? 0) + moved } };
 }
 
-function advanceSteamTurbine(node: MachineNode, flow: GeneratorFlow, dt: number): MachineNode {
+function advanceFluidFuel(
+  node: MachineNode, flow: GeneratorFlow, dt: number, litersPerOperation: number, energyPerOperation: number,
+): MachineNode {
+  if (energyPerOperation <= 0) return node;
   const state = node.data.boiler ?? defaultBoilerState();
   const energy = sourceOutputEnergy(node.data);
   const key = generatorSlotKey(flow.resource);
-  const steam = state.inputs?.[key] ?? 0;
-  // GT5U checks every ten ticks. Each whole operation yields 3 EU.
+  const available = state.inputs?.[key] ?? 0;
+  // GT5U checks every ten ticks and burns whole operations until fuel or room runs out.
   const interval = 0.5;
-  const litersPerOperation = 6 + energy.tier;
-  const operations = Math.floor(Math.min(steam / litersPerOperation, (energyCapacity(energy) - energy.stored) / 3));
+  const operations = Math.floor(Math.min(available / litersPerOperation,
+    (energyCapacity(energy) - energy.stored) / energyPerOperation));
   if (operations <= 0 || !(dt > 0)) return node;
-  const elapsed = (state.steamBurnSeconds ?? 0) + dt;
+  const elapsed = (state.fluidBurnSeconds ?? state.steamBurnSeconds ?? 0) + dt;
   if (elapsed + 1e-9 < interval)
-    return { ...node, data: { ...node.data, boiler: { ...state, steamBurnSeconds: elapsed } } };
+    return { ...node, data: { ...node.data, boiler: { ...state, fluidBurnSeconds: elapsed, steamBurnSeconds: undefined } } };
 
   const consumed = operations * litersPerOperation;
   const measured = meterResource(node, "input", flow.resource.kind, flow.resource.id, consumed);
   return { ...measured, data: { ...measured.data,
-    boiler: { ...state, steamBurnSeconds: Math.max(0, elapsed - Math.floor((elapsed + 1e-9) / interval) * interval),
-      inputs: { ...state.inputs, [key]: steam - consumed } },
-    energy: { ...energy, stored: energy.stored + 3 * operations },
+    boiler: { ...state, steamBurnSeconds: undefined,
+      fluidBurnSeconds: Math.max(0, elapsed - Math.floor((elapsed + 1e-9) / interval) * interval),
+      inputs: { ...state.inputs, [key]: available - consumed } },
+    energy: { ...energy, stored: energy.stored + energyPerOperation * operations },
   } };
 }
 
@@ -178,7 +182,12 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   const model = sourceFlows(node.data);
   if (isSteamTurbine(node.data)) {
     const steam = model?.inputs.find((flow) => flow.unit === "L" && flow.resource.id === "steam");
-    return steam ? advanceSteamTurbine(node, steam, dt) : node;
+    return steam ? advanceFluidFuel(node, steam, dt, 6 + nonRecipeEnergy(node.data.nonRecipe).tier, 3) : node;
+  }
+  if (node.data.nonRecipe.sourceId === "gas-turbine") {
+    const fuel = model?.inputs.find((flow) => flow.unit === "L");
+    const tier = TIER_NAMES[nonRecipeEnergy(node.data.nonRecipe).tier];
+    return fuel ? advanceFluidFuel(node, fuel, dt, 1, gasTurbineFuelValue(fuel.name, tier)) : node;
   }
   // A zero-output source must not burn fuel. Solar is the supported passive source.
   if (!model || (!model.outputs.length &&

@@ -143,7 +143,7 @@ function generatorConfiguration(info: NonRecipeInfo) {
   const cached = generatorCache.get(info);
   if (cached) return cached;
   const baseline = generatorFlowFor(info.sourceId, info.tier);
-  const modeled = BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
+  const modeled = info.sourceId === "gas-turbine" || BUFFERED_COMBUSTION_ENGINES.has(info.sourceId) ||
     (baseline && baseline.euPerTick !== 0 && Object.keys(info.settings ?? {}).length > 0)
     ? modeledGenerator(info) : undefined;
   const configuredTier = info.settings?.tier;

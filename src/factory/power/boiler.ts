@@ -38,6 +38,7 @@ export interface BoilerState {
   /** Retained for compatibility with saves made before input buffers. */
   waterDebt: number;
   steamBurnSeconds?: number;
+  fluidBurnSeconds?: number;
   /** Steam and byproducts waiting for a wire. */
   inputs?: Record<string, number>;
   outputs: Record<string, number>;

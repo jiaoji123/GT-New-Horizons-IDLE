@@ -1,3 +1,7 @@
+## 燃气轮机整升结算与蒸汽轮机验收
+
+- 更新发电清单，将用户已验收的蒸汽轮机列为 A。singleblocks.ts 和 generator.ts 共用燃气热值及运行模型，source-buffers.ts 共用十刻扣液。boiler.ts 和 persistence.ts 支持旧周期字段及通用字段。静态核对本地 JAR 五档效率、扣液和取整公式、已有 27 项映射；待手验燃气轮机与识别完整注册表。提交 ID 见本条所在提交。
+
 ## 对齐蒸汽轮机燃烧和普通蒸汽
 
 - source-buffers.ts 结算整批扣汽与储能，boiler.ts 和 persistence.ts 允许保存燃烧周期余量，旧档无迁移。wires/model.ts 和 card-fluid-transfer.ts 接收 steam 与 ic2steam，统一使用现有缓存键。静态核对本地 MTESteamTurbine、MTEBasicGenerator、GTPostLoad 和连线入口。A级待用户验证三档、堆叠、断汽恢复与重载。提交 ID 见本条所在提交。

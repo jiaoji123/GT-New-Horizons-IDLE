@@ -95,6 +95,7 @@ const validBoiler = (value: unknown) => {
     fuelTotal?: unknown;
     waterDebt?: unknown;
     steamBurnSeconds?: unknown;
+    fluidBurnSeconds?: unknown;
     outputs?: unknown;
     inputs?: unknown;
   };
@@ -105,8 +106,8 @@ const validBoiler = (value: unknown) => {
     Number(entry.fuelTotal) >= 0 &&
     Number.isFinite(entry.waterDebt) &&
     Number(entry.waterDebt) >= 0 &&
-    (entry.steamBurnSeconds === undefined ||
-      (typeof entry.steamBurnSeconds === "number" && entry.steamBurnSeconds >= 0 && entry.steamBurnSeconds < 0.5)) &&
+    [entry.steamBurnSeconds, entry.fluidBurnSeconds].every((phase) => phase === undefined ||
+      (typeof phase === "number" && phase >= 0 && phase < 0.5)) &&
     !!entry.outputs &&
     validCounts(entry.outputs) &&
     (entry.inputs === undefined || validCounts(entry.inputs))
