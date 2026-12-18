@@ -1,3 +1,4 @@
+import { combustionEngineCycle } from "./planner/sources/engines";
 import { sofcWarmupIncrement } from "./planner/sources/sofc";
 import { resolvePowerResource } from "./planner/planner-data";
 import { isSingleblockGenerator, magicEggs, rtgPellet, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
@@ -309,10 +310,66 @@ function advanceFuelCell(
   } };
 }
 
+function advanceCombustionEngine(
+  node: MachineNode, model: NonNullable<ReturnType<typeof sourceFlows>>,
+  rule: NonNullable<ReturnType<typeof combustionEngineCycle>>, dt: number,
+): MachineNode {
+  const energy = sourceOutputEnergy(node.data);
+  if (energy.amps === 0 || !(dt > 0)) return node;
+  const fuel = model.inputs[0];
+  const lube = model.inputs.find(({ name }) => name === "Lubricant");
+  const booster = model.inputs.find(({ name }) => name === rule.booster);
+  if (!fuel || !lube) return node;
+  const copies = node.data.aePatterns?.copies ?? 1;
+  const state = node.data.boiler ?? defaultBoilerState();
+  const inputs = { ...state.inputs };
+  const engine = { ...(state.engine ?? { ticks: 0, efficiency: 0, elapsed: 0, boosted: false }) };
+  let stored = energy.stored;
+  let measured = node;
+  const read = (flow: GeneratorFlow) => inputs[generatorSlotKey(flow.resource)] ?? 0;
+  const spend = (flow: GeneratorFlow, amount: number) => {
+    if (!amount) return;
+    inputs[generatorSlotKey(flow.resource)] = read(flow) - amount;
+    measured = meterResource(measured, "input", flow.resource.kind, flow.resource.id, amount);
+  };
+  const elapsed = engine.elapsed + dt;
+  const ticks = Math.floor((elapsed + 1e-9) * 20);
+  engine.elapsed = Math.max(0, elapsed - ticks / 20);
+  for (let tick = 0; tick < ticks; tick++) {
+    const boost = !!booster && read(booster) >= 2 * copies;
+    const fuelUsed = (Math.floor((engine.boosted ? 2 : 1) * rule.baseOutput / rule.value) +
+      (engine.boosted && rule.extraLitreChance > 0 && Math.random() < rule.extraLitreChance ? 1 : 0)) * copies;
+    const lubricant = engine.ticks % 72 === 0 ? (boost ? 2 : 1) * copies : 0;
+    if ((!boost && rule.value > rule.baseOutput) || read(fuel) < fuelUsed ||
+        (!fuelUsed && !read(fuel)) || read(lube) < lubricant) {
+      engine.ticks = 0;
+      engine.efficiency = 0;
+      engine.boosted = false;
+      break;
+    }
+    spend(fuel, fuelUsed);
+    spend(lube, lubricant);
+    if (boost && booster) spend(booster, 2 * copies);
+    engine.boosted = boost;
+    if (engine.efficiency >= 2000) {
+      const produced = Math.floor(rule.baseOutput * Math.min(boost ? 30_000 : 10_000, engine.efficiency) / 10_000) * copies;
+      stored = Math.min(energyCapacity(energy), stored + produced);
+    }
+    engine.efficiency = Math.min(boost ? 30_000 : 10_000, engine.efficiency + rule.rise);
+    engine.ticks = (engine.ticks + 1) % 1002;
+  }
+  const old = state.engine;
+  if (measured === node && stored === energy.stored && old?.ticks === engine.ticks &&
+      old.efficiency === engine.efficiency && old.elapsed === engine.elapsed && old.boosted === engine.boosted) return node;
+  return { ...measured, data: { ...measured.data, energy: { ...energy, stored }, boiler: { ...state, inputs, engine } } };
+}
+
 export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const sourceId = node.data.nonRecipe.sourceId;
   const model = sourceFlows(node.data);
+  const engine = model?.inputs[0] && combustionEngineCycle(sourceId, model.inputs[0].name);
+  if (engine && model) return advanceCombustionEngine(node, model, engine, dt);
   const warmup = sofcWarmupIncrement(sourceId);
   if (warmup !== undefined && model) return advanceFuelCell(node, model, dt, warmup);
   const retained = model?.inputs.find((flow) => flow.retained);

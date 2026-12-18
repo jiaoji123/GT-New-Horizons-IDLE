@@ -80,6 +80,22 @@ const ENGINE_SPECS: EngineSpec[] = [
   },
 ];
 
+export function combustionEngineCycle(sourceId: string, fuelName: string) {
+  if (sourceId !== "large-combustion-engine" && sourceId !== "extreme-combustion-engine") return;
+  const spec = ENGINE_SPECS.find((entry) => entry.id === sourceId)!;
+  const value = spec.fuels.find((fuel) => fuel.name === fuelName)?.euPerLiter;
+  if (!value) return;
+  const boostedValue = Math.floor(value * 1.5);
+  const ratio = spec.boostedOutput / boostedValue;
+  return {
+    baseOutput: spec.baseOutput,
+    value,
+    booster: spec.booster,
+    rise: sourceId === "large-combustion-engine" ? 15 : 20,
+    extraLitreChance: boostedValue * 2 > spec.boostedOutput ? ratio - Math.floor(ratio) : 0,
+  };
+}
+
 function buildEngine(spec: EngineSpec): PowerSourceDefinition {
   return {
     id: spec.id,

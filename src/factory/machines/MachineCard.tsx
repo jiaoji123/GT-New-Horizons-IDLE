@@ -1038,6 +1038,11 @@ const ProductionCard = memo(function ProductionCard({
           <div className="base-machine-placeholder" aria-label="加载机器图片" />
         )}
         <div className="cc-count base-machine-count" data-run={`×${copies}`} aria-label={`机器数量 ${copies}`} />
+        {(nonRecipe?.sourceId === "large-combustion-engine" || nonRecipe?.sourceId === "extreme-combustion-engine") &&
+          <div className="furnace-work nodrag"><span className="furnace-status">
+            {data.nonRecipePaused ? "已关闭" : ((boilerState.engine?.efficiency ?? 0) < 2000 ? "启动 " : "效率 ") +
+              ((boilerState.engine?.efficiency ?? 0) / 100).toFixed(1) + "%"}
+          </span></div>}
         {(nonRecipe?.sourceId === "solid-oxide-fuel-cell-1" || nonRecipe?.sourceId === "solid-oxide-fuel-cell-2") &&
           <div className="furnace-work nodrag"><span className="furnace-status">
             {data.nonRecipePaused ? "已关闭" : (boilerState.sofcWarmup ?? 0) >= 10_000

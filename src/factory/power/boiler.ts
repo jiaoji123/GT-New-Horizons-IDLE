@@ -41,6 +41,7 @@ export interface BoilerState {
   fluidBurnSeconds?: number;
   magicAbsorbSeconds?: number;
   sofcWarmup?: number;
+  engine?: { ticks: number; efficiency: number; elapsed: number; boosted: boolean };
   /** Steam and byproducts waiting for a wire. */
   inputs?: Record<string, number>;
   outputs: Record<string, number>;

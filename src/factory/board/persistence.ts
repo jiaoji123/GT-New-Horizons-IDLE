@@ -98,6 +98,7 @@ const validBoiler = (value: unknown) => {
     fluidBurnSeconds?: unknown;
     magicAbsorbSeconds?: unknown;
     sofcWarmup?: unknown;
+    engine?: { ticks?: unknown; efficiency?: unknown; elapsed?: unknown; boosted?: unknown };
     outputs?: unknown;
     inputs?: unknown;
   };
@@ -114,6 +115,11 @@ const validBoiler = (value: unknown) => {
       (typeof entry.magicAbsorbSeconds === "number" && entry.magicAbsorbSeconds >= 0 && entry.magicAbsorbSeconds < 4)) &&
     (entry.sofcWarmup === undefined ||
       (typeof entry.sofcWarmup === "number" && Number.isInteger(entry.sofcWarmup) && entry.sofcWarmup >= 0 && entry.sofcWarmup <= 10_000)) &&
+    (entry.engine === undefined || (!!entry.engine &&
+      typeof entry.engine.ticks === "number" && Number.isInteger(entry.engine.ticks) && entry.engine.ticks >= 0 && entry.engine.ticks <= 1001 &&
+      typeof entry.engine.efficiency === "number" && Number.isInteger(entry.engine.efficiency) && entry.engine.efficiency >= 0 && entry.engine.efficiency <= 30_000 &&
+      typeof entry.engine.elapsed === "number" && entry.engine.elapsed >= 0 && entry.engine.elapsed < 0.05 &&
+      typeof entry.engine.boosted === "boolean")) &&
     !!entry.outputs &&
     validCounts(entry.outputs) &&
     (entry.inputs === undefined || validCounts(entry.inputs))

@@ -1,3 +1,7 @@
+## 接入大型与极限内燃引擎逐刻燃烧
+
+- engines.ts 提供原版产出、燃值和增温步进。source-buffers.ts、boiler.ts、persistence.ts 执行逐刻热机和润滑，保持旧档可加载；MachineCard 显示效率。两类清单更新，仍为 B。静态对照本机 JAR 及调用链，待手验。提交 ID 见本条所在提交。
+
 ## 实装两型固体氧化物燃料电池预热
 
 - 对照本地 Mk-I／Mk-II 的批次、效率与排汽。同一 source-buffers 模拟写入热度、储能及部分排汽，MachineCard 显示热度。sofcWarmup 为可选存档字段。同步更新发电清单，静态检查后等待实机验收。核对大型内燃引擎取料与润滑顺序，后续接入专用状态。提交 ID 见本条所在提交。
