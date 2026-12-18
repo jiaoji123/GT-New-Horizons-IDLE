@@ -8,6 +8,17 @@ import { getUiScale } from "@/lib/ui-scale";
 import { modDisplayName } from "../../localization/mod-names";
 import { constructionParts } from "../../factory/machines/construction/construction";
 
+const fluidModById: Readonly<Record<string, string | undefined>> = {
+  water: "minecraft",
+  lava: "minecraft",
+  ic2coolant: "ic2",
+  ic2hotcoolant: "ic2",
+  ic2distilledwater: "ic2",
+  ic2steam: "ic2",
+  helium: "gregtech",
+  "molten.solderingalloy": "gregtech",
+};
+
 /**
  * Minecraft's tooltip text: the name first in white, then grey lines, the mod's name last in blue italics, the
  * way the game and NEI write an item's tooltip.
@@ -136,6 +147,7 @@ export function McFloatingTip({ lines, x, y, targetDocument = document, zIndex }
 export function itemTipLines(item: {
   name: string;
   id: string;
+  kind?: string;
   tooltip?: readonly string[];
   nbt?: string;
   nbtTooltips?: Readonly<Record<string, readonly string[]>>;
@@ -160,7 +172,9 @@ export function itemTipLines(item: {
     }
   }
   const colon = item.id.indexOf(":");
-  if (colon > 0) lines.push({ text: modDisplayName(item.id.slice(0, colon)), tone: "mod" });
+  const mod = colon > 0 ? item.id.slice(0, colon)
+    : item.kind === "fluid" && Object.hasOwn(fluidModById, item.id) ? fluidModById[item.id] : undefined;
+  if (mod) lines.push({ text: modDisplayName(mod), tone: "mod" });
   return lines;
 }
 
