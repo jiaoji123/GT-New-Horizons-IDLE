@@ -1,3 +1,4 @@
+import type { chemicalDynamo } from "./chemical-dynamo";
 import { Pin } from "lucide-react";
 import type { ReactNode } from "react";
 import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
@@ -8,12 +9,13 @@ import { isSingleblockGenerator } from "./planner/sources/singleblocks";
 import { sourceOptionLabel, sourceSettingLabel, sourceStatLabel, sourceStatValue, sourceWarning } from "./source-settings-text";
 import "./source-settings.css";
 
-export function SourceSettings({ anchor, info, onChange, onClose, message, powerControl, powerPinned, onTogglePowerPin }: {
+export function SourceSettings({ anchor, info, onChange, onClose, message, powerControl, powerPinned, onTogglePowerPin, dynamo }: {
   anchor: MenuAnchor;
   info: NonRecipeInfo;
   onChange: (id: string, value: string) => void;
   onClose: () => void;
   message?: string;
+  dynamo?: ReturnType<typeof chemicalDynamo> | null;
   powerControl?: ReactNode;
   powerPinned?: boolean;
   onTogglePowerPin?: () => void;
@@ -64,6 +66,12 @@ export function SourceSettings({ anchor, info, onChange, onClose, message, power
       </section>
       <section className="source-setting-column source-setting-working">
         <h3>运行数据</h3>
+        {dynamo === null && <div className="source-setting-warning">未安装专用位置的动力仓</div>}
+        {dynamo && <>
+          <div className="source-setting-fact"><span>专用动力仓</span><b>{dynamo.label}</b></div>
+          <div className="source-setting-fact"><span>单台输出上限</span><b>{dynamo.limitPerMachine.toLocaleString()} EU/t</b></div>
+          <div className="source-setting-fact"><span>电量缓存</span><b>{dynamo.hatchCapacity.toLocaleString()} EU</b></div>
+        </>}
         {view && <>
           <div className="source-setting-fact"><span>{view.model.euPerTick < 0 ? "预计耗电" : view.model.euPerTick > 0 ? "预计发电" : "预计功率"}</span><b>{Math.abs(view.model.euPerTick).toLocaleString()} EU/t</b></div>
           {view.model.stats.map((stat, index) => <div key={index} className="source-setting-fact">

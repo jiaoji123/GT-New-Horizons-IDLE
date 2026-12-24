@@ -134,6 +134,7 @@ export const defaultBoilerState = (): BoilerState => ({
 export const boilerSlotKey = generatorSlotKey;
 
 export const ENGINE_FAULTS = {
+  dynamo: "动力仓功率不足，已关机", "dynamo-warmup": "预热中 · 动力仓超限，本刻电量作废",
   fuel: "等待燃料", air: "空气不足", co2: "二氧化碳不足", residue: "有毒残渣超限", promoter: "助燃剂不足",
 } as const;
 export type EngineCycleState = {

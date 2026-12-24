@@ -32,6 +32,7 @@ import { railcraftBoilerArt } from "../power/railcraft-art";
 import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { HeatingCoilPick, MachineSettings, PinnedMachineSettings, type MachineSetting } from "./MachineSettings";
 import type { MachineSettingId } from "./machine-setting-pins";
+import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "../power/chemical-dynamo";
 import { SourceSettings } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
@@ -932,7 +933,8 @@ const ProductionCard = memo(function ProductionCard({
   const [panel, setPanel] = useState<MenuAnchor>();
   const pins = data.pinnedSettings ?? [];
   const controls: MachineSetting[] = [];
-  if ((panel || pins.length > 0) && (steamTurbine || (electric && !nonRecipe))) {
+  const dedicatedDynamo = nonRecipe?.sourceId === CHEMICAL_ENGINE_SOURCE ? chemicalDynamo(data) : undefined;
+  if ((panel || pins.length > 0) && (nonRecipe || electric)) {
       const paused = !!data.nonRecipePaused;
       controls.push({ id: "power", label: "机器开关", control: <button type="button" className="machine-settings-action"
         onClick={() => {
@@ -1050,7 +1052,8 @@ const ProductionCard = memo(function ProductionCard({
           </span></div>}
         {boilerState.engineCycle && nonRecipe && <div className="furnace-work nodrag">
           <span className="furnace-status">
-            {boilerState.engineCycle.fault ? ENGINE_FAULTS[boilerState.engineCycle.fault] : data.nonRecipePaused ? "已关闭"
+            {boilerState.engineCycle.fault ? ENGINE_FAULTS[boilerState.engineCycle.fault] : data.nonRecipePaused
+              ? nonRecipe.sourceId === CHEMICAL_ENGINE_SOURCE && boilerState.engineCycle.left ? "本批完成后关闭" : "已关闭"
               : nonRecipe.sourceId === "large-neutralization-engine" ? "有毒残渣 " + boilerState.engineCycle.residue.toLocaleString()
               : nonRecipe.sourceId === "universal-chemical-fuel-engine" && boilerState.engineCycle.heat < 200
                 ? "启动 " + boilerState.engineCycle.heat + " / 200 刻"
@@ -1423,7 +1426,8 @@ const ProductionCard = memo(function ProductionCard({
       </div>}
       {generator && hasGeneratorPort && <EnergyBar energy={generatorEnergy}
         outputVoltage={nonRecipe?.sourceId === "rtg" ? generator.euPerTick : undefined}
-        outputAmps={nonRecipe?.sourceId === "rtg" ? copies : sourceOutputAmps(generatorEnergy, generator.euPerTick * copies)} />}
+        outputAmps={dedicatedDynamo?.amps ??
+          (nonRecipe?.sourceId === "rtg" ? copies : sourceOutputAmps(generatorEnergy, generator.euPerTick * copies))} />}
       {data.timeVialBoost && <small style={{ gridColumn: "1 / -1", textAlign: "center", color: "#9bd9ff" }} title="时间之瓶目标加工倍率">
         ◷ ×{data.timeVialBoost.rate} · {Math.ceil(data.timeVialBoost.remainingMs / 1000)} 秒
       </small>}
@@ -1436,7 +1440,8 @@ const ProductionCard = memo(function ProductionCard({
       {panel && nonRecipe && !furnaceMachine ? (
         <SourceSettings anchor={panel} info={sourceSettingsInfo(data) ?? nonRecipe} onClose={() => setPanel(undefined)}
           message={installMessage}
-          powerControl={steamTurbine ? controls.find((control) => control.id === "power")?.control : undefined}
+          powerControl={controls.find((control) => control.id === "power")?.control}
+          dynamo={nonRecipe.sourceId === CHEMICAL_ENGINE_SOURCE ? dedicatedDynamo ?? null : undefined}
           powerPinned={pins.includes("power")} onTogglePowerPin={() => togglePin("power")}
           onChange={(key, value) => {
             const current = getNode(id);

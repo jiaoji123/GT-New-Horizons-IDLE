@@ -1,3 +1,4 @@
+import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "./chemical-dynamo";
 import type { MachineNode } from "../machines/MachineCard";
 import { energyCapacity, VOLTAGES } from "../energy/model";
 import { sourceOutputEnergy } from "../energy/power-devices";
@@ -51,10 +52,15 @@ function rocketTick(c: EngineCycleState, stock: InputStock, density: number) {
   return output;
 }
 
-function chemicalTick(c: EngineCycleState, stock: InputStock, density: number, coefficient: number) {
+function chemicalTick(c: EngineCycleState, stock: InputStock, density: number, coefficient: number, limit: number) {
   if (!c.left) {
     const fuel = stock.read(stock.fuel);
-    if (!fuel) return reset(c, "fuel");
+    if (!fuel) {
+      c.power = 0;
+      c.boosted = false;
+      c.fault = "fuel";
+      return 0;
+    }
     const promoter = stock.find("Combustion Promoter");
     const amount = stock.read(promoter);
     const efficiency = amount ? Math.floor(15000 * Math.exp(-coefficient * fuel / amount)) : 0;
@@ -65,9 +71,13 @@ function chemicalTick(c: EngineCycleState, stock: InputStock, density: number, c
     c.left = 20;
   }
   if (!c.boosted) c.fault = "promoter";
+  const warming = c.heat < 200;
   c.left--;
   c.heat = Math.min(200, c.heat + 1);
-  return c.power;
+  if (c.power <= limit) return c.power;
+  if (!warming) return reset(c, "dynamo");
+  c.fault = "dynamo-warmup";
+  return 0;
 }
 
 function neutralTick(c: EngineCycleState, stock: InputStock, rate: number, density: number,
@@ -118,8 +128,10 @@ export function advanceBatchEngine(node: MachineNode, model: { inputs: Generator
   if (!(dt > 0)) return node;
   const { data } = node;
   const { sourceId, settings = {} } = data.nonRecipe!;
+  const chemical = sourceId === CHEMICAL_ENGINE_SOURCE;
+  const dynamo = chemical ? chemicalDynamo(data) : undefined;
   const energy = sourceOutputEnergy(data);
-  if (!energy.amps) return node;
+  if (!energy.amps || (chemical && !dynamo)) return node;
   const state = data.boiler ?? defaultBoilerState();
   const previous = state.engineCycle;
   const cycle: EngineCycleState = previous ? { ...previous } : {
@@ -161,18 +173,19 @@ export function advanceBatchEngine(node: MachineNode, model: { inputs: Generator
   const elapsed = cycle.elapsed + dt;
   const ticks = Math.floor((elapsed + 1e-9) * 20);
   cycle.elapsed = Math.max(0, elapsed - ticks / 20);
-  if (paused && !neutral) reset(cycle, cycle.fault, rocket);
+  if (paused && rocket) reset(cycle, cycle.fault, true);
   if (paused && neutral) {
     cycle.heat = 0;
     cycle.power = 0;
   }
   for (let i = 0; i < ticks; i++) {
-    if (paused && (!neutral || !cycle.residue)) break;
-    if (!paused) cycle.fault = undefined;
+    const finishChemical = chemical && cycle.left > 0 && !shutdown;
+    if (paused && !finishChemical && (!neutral || !cycle.residue)) break;
+    if (!paused || finishChemical) cycle.fault = undefined;
     const output = rocket ? rocketTick(cycle, stock, density)
       : neutral ? neutralTick(cycle, stock, Math.floor(fuel.perSecond / copies / 20), density, structure, base, paused, limit, copies, armTier, armLimit)
-      : chemicalTick(cycle, stock, density, coefficient);
-    if (cycle.fault === "air" || cycle.fault === "residue") { shutdown = true; break; }
+      : chemicalTick(cycle, stock, density, coefficient, dynamo!.limitPerMachine);
+    if (cycle.fault === "air" || cycle.fault === "residue" || cycle.fault === "dynamo") { shutdown = true; break; }
     stored = Math.min(capacity, stored + Math.min(limit, neutral ? output : output * copies));
     if ((cycle.fault === "fuel" && !neutral) || cycle.fault === "co2") break;
   }

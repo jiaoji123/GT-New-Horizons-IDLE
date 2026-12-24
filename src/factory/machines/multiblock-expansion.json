@@ -12462,7 +12462,7 @@
           "id": "gregtech:gt.blockmachines@36",
           "label": "动力仓",
           "count": 1,
-          "variants": "dynamoWithMultiAmp"
+          "variants": "capacitorDynamo"
         }
       ]
     },

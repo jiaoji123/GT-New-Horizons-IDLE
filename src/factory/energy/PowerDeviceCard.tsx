@@ -15,6 +15,7 @@ import { heldInventoryItem, setInventory } from "../../inventory/store";
 import { ResourceArt } from "../../items/ResourceArt";
 import { LookupRow, type LookupHandlers } from "../../recipes/browser/LookupRow";
 import { ModPick } from "../../items/chrome/ModPick";
+import { MachineSettingRow } from "../machines/MachineSettings";
 import { openCardActions } from "../board/BoardContextMenu";
 import { CardTitle } from "../board/CardTitle";
 import { portId } from "../wires/model";
@@ -269,8 +270,15 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
         </span>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
       </div>}
-      {settingsOpen && <div className="base-card-panel nodrag nopan nowheel">
+      {settingsOpen && <div className={"base-card-panel nodrag nopan nowheel" + (state.kind === "generator" ? " machine-settings-sheet" : "")}>
         {state.kind === "generator" && <>
+            <MachineSettingRow setting={{ id: "power", label: "机器开关", control:
+              <button type="button" className="machine-settings-action" onClick={() => guest
+                ? guest({ type: "power-device-toggle", id, setting: "enabled" })
+                : update((old) => ({ ...old, enabled: !old.enabled }))}>
+                <span className="machine-action-full">{state.enabled ? "关闭机器" : "开启机器"}</span>
+                <span className="machine-action-value">{state.enabled ? "关闭" : "开启"}</span>
+              </button> }} />
             <div className="nodrag nopan nowheel">
               <ModPick
                 value={state.fuelId}

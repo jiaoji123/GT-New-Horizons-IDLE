@@ -1,3 +1,4 @@
+import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "../power/chemical-dynamo";
 import fuels from "./generator-fuels.json";
 import { constructionHatchParts, machineHatchPartCounts } from "../machines/construction/construction";
 import { productionEnergy, productionInputAmps, type ProductionDraw } from "./production-power";
@@ -178,7 +179,13 @@ function sourceNeedsDynamo(data: MachineNode["data"]) {
     !!(data.installedStructure || data.spatialBuild);
 }
 
-export function sourceOutputEnergy(data: MachineNode["data"]) {
+export function sourceOutputEnergy(data: MachineNode["data"]): EnergyState {
+  if (data.nonRecipe?.sourceId === CHEMICAL_ENGINE_SOURCE) {
+    const hatch = chemicalDynamo(data);
+    return hatch ? { tier: hatch.tier, amps: hatch.amps, hatchCapacity: hatch.hatchCapacity,
+      stored: Math.min(hatch.hatchCapacity, data.energy?.stored ?? 0) }
+      : { ...nonRecipeEnergy(data.nonRecipe), amps: 0, hatchCapacity: 0 };
+  }
   const copies = data.aePatterns?.copies ?? 1;
   const hatch = sourceHatchEnergy(data, "dynamo");
   if (hatch) return hatch;
@@ -218,7 +225,9 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
     const actual = !cycle ? 0 : node.data.nonRecipe.sourceId === "large-rocket-engine"
       ? Math.floor(16384 * cycle.power / 10000) * copies
       : node.data.nonRecipe.sourceId === "large-neutralization-engine" ? cycle.power : cycle.power * copies;
-    const rated = Math.max(nonRecipe.euPerTick * copies, actual);
+    const chemical = node.data.nonRecipe.sourceId === CHEMICAL_ENGINE_SOURCE;
+    const rated = chemical
+      ? (energy.amps ?? 0) * VOLTAGES[energy.tier] : Math.max(nonRecipe.euPerTick * copies, actual);
     const amps = rtg ? copies : sourceOutputAmps(energy, rated);
     return {
       tier: energy.tier,
@@ -228,7 +237,7 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
       stored: energy.stored,
       capacity: energyCapacity(energy),
       reserve,
-      active: !node.data.nonRecipePaused && !node.data.powerShutdown && energy.stored > reserve,
+      active: (chemical || (!node.data.nonRecipePaused && !node.data.powerShutdown)) && energy.stored > reserve,
     };
   }
   const state =
