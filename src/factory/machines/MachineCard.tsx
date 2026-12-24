@@ -1075,7 +1075,8 @@ const ProductionCard = memo(function ProductionCard({
           </span></div>}
         {boilerState.engineCycle && nonRecipe && !dynamoProblem && <div className="furnace-work nodrag">
           <span className="furnace-status">
-            {boilerState.engineCycle.fault ? ENGINE_FAULTS[boilerState.engineCycle.fault] : data.nonRecipePaused
+            {boilerState.engineCycle.fault && !(nonRecipe.sourceId === "large-rocket-engine" && boilerState.engineCycle.fault === "dynamo")
+              ? ENGINE_FAULTS[boilerState.engineCycle.fault] : data.nonRecipePaused
               ? nonRecipe.sourceId === CHEMICAL_ENGINE_SOURCE && boilerState.engineCycle.left ? "本批完成后关闭" : "已关闭"
               : nonRecipe.sourceId === "large-neutralization-engine" ? "有毒残渣 " + boilerState.engineCycle.residue.toLocaleString()
               : nonRecipe.sourceId === "universal-chemical-fuel-engine" && boilerState.engineCycle.heat < 200

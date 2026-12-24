@@ -171,6 +171,16 @@ export function rocketFalloff(energy: number): number {
   return energy * Math.cbrt(30000 / energy) * (energy >= 80000 ? Math.cbrt(80000 / energy) : 1);
 }
 
+export function rocketBatch(fuelAvailable: number, density: number, boosted: boolean) {
+  const portion = Math.floor(fuelAvailable * (boosted ? 0.3 : 0.9));
+  if (portion < 5 || !(density > 0)) return;
+  const multiplier = boosted ? 3 : 1;
+  return { fuel: portion * multiplier,
+    power: Math.floor(rocketFalloff(Math.floor(portion * density / 20))) * multiplier };
+}
+
+export const rocketOutputEUt = (power: number) => Math.floor(16384 * power / 10000);
+
 const largeRocketEngine: PowerSourceDefinition = {
   id: "large-rocket-engine",
   name: "Large Rocket Engine",

@@ -1,9 +1,11 @@
+import { rocketBatch, rocketOutputEUt } from "../power/planner/sources/engines";
+import { powerPlannerData } from "../power/planner/planner-data";
 import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "../power/chemical-dynamo";
 import fuels from "./generator-fuels.json";
 import { constructionHatchParts, machineHatchPartCounts } from "../machines/construction/construction";
 import { productionEnergy, productionInputAmps, type ProductionDraw } from "./production-power";
 import { MAX_MACHINE_AMPS, VOLTAGES, energyCapacity, isElectricMachine, type EnergyState } from "./model";
-import { nonRecipeEnergy, nonRecipeGenerator, sourcePowerDemand, STEAM_TURBINE_MINIMUM_EU } from "../power/generator";
+import { generatorSlotKey, nonRecipeEnergy, nonRecipeGenerator, sourcePowerDemand, STEAM_TURBINE_MINIMUM_EU } from "../power/generator";
 import type { MachineNode } from "../machines/MachineCard";
 import { LITHIUM_CAPACITY } from "./battery-data";
 export const POWER_DEVICE_ITEMS = [
@@ -211,7 +213,22 @@ export function sourceDynamoProblem(data: MachineNode["data"], rated: number) {
   if (limit <= 0) return "缺少可用动力仓";
   // These engines use their own fuel-cycle calculation or intentionally cap output to the dynamos.
   const id = data.nonRecipe?.sourceId;
-  if (id === CHEMICAL_ENGINE_SOURCE || id === "large-rocket-engine") {
+  if (id === "large-rocket-engine") {
+    if (data.boiler?.engineCycle?.fault !== "dynamo") return;
+    const model = nonRecipeGenerator(data.nonRecipe);
+    const fuel = model?.inputs[0];
+    if (!fuel) return;
+    const density = powerPlannerData.rocketFuels.find(({ name }) => name === fuel.name)?.euPerLiter ?? 0;
+    const hydrogen = model?.inputs.find(({ name }) => name === "Liquid Hydrogen");
+    const stock = data.boiler.inputs;
+    const copies = data.aePatterns?.copies ?? 1;
+    const available = Math.floor((stock[generatorSlotKey(fuel.resource)] ?? 0) / copies);
+    const boosted = !!hydrogen && (stock[generatorSlotKey(hydrogen.resource)] ?? 0) >= copies;
+    const batch = rocketBatch(available, density, boosted);
+    if (!batch) return;
+    rated = rocketOutputEUt(batch.power) * copies;
+  }
+  if (id === CHEMICAL_ENGINE_SOURCE) {
     if (data.boiler?.engineCycle?.fault === "dynamo" || data.boiler?.engineCycle?.fault === "dynamo-warmup")
       return `动力仓功率不足 · 当前额定 ${limit.toLocaleString()} EU/t`;
     return;

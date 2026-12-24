@@ -6,7 +6,7 @@ import { meterResource } from "../overview/production-meter";
 import { defaultBoilerState, type EngineCycleState } from "./boiler";
 import { generatorSlotKey, type GeneratorFlow } from "./generator";
 import { powerPlannerData } from "./planner/planner-data";
-import { neutralArmResource, rocketFalloff } from "./planner/sources/engines";
+import { neutralArmResource, rocketBatch, rocketOutputEUt } from "./planner/sources/engines";
 
 type InputStock = {
   fuel: GeneratorFlow;
@@ -35,20 +35,19 @@ function rocketTick(c: EngineCycleState, stock: InputStock, density: number, lim
   if (starting) {
     const hydrogenUsed = Math.floor(c.power * 3 / 1000);
     const boosted = !!hydrogen && stock.read(hydrogen) >= Math.max(1, hydrogenUsed);
-    const fuelPortion = Math.floor(stock.read(stock.fuel) * (boosted ? 0.3 : 0.9));
-    if (fuelPortion < 5) return reset(c, "fuel", true);
-    const power = Math.floor(rocketFalloff(Math.floor(fuelPortion * density / 20))) * (boosted ? 3 : 1);
-    if (Math.floor(16384 * power / 10000) > limit) return reset(c, "dynamo");
-    stock.spend(stock.fuel, fuelPortion * (boosted ? 3 : 1));
+    const batch = rocketBatch(stock.read(stock.fuel), density, boosted);
+    if (!batch) return reset(c, "fuel", true);
+    if (rocketOutputEUt(batch.power) > limit) return reset(c, "dynamo");
+    stock.spend(stock.fuel, batch.fuel);
     if (boosted) stock.spend(hydrogen, hydrogenUsed);
-    c.power = power;
+    c.power = batch.power;
     c.boosted = boosted;
     c.left = 21;
   }
-  if (Math.floor(16384 * c.power / 10000) > limit) return reset(c, "dynamo");
+  if (rocketOutputEUt(c.power) > limit) return reset(c, "dynamo");
   stock.spend(air, airUsed);
   stock.spend(co2, co2Used);
-  const output = c.heat >= (starting ? 2000 : 1000) ? Math.floor(16384 * Math.min(c.power, c.heat) / 10000) : 0;
+  const output = c.heat >= (starting ? 2000 : 1000) ? rocketOutputEUt(Math.min(c.power, c.heat)) : 0;
   c.heat = Math.min(c.power, c.heat + Math.floor(c.power / 2000));
   c.left--;
   c.runtime = (c.runtime + 1) % 1002;

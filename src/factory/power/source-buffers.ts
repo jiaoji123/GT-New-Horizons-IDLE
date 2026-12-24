@@ -376,6 +376,8 @@ export function sourcePause(data: MachineNode["data"], paused: boolean): Partial
   const patch = { nonRecipePaused: paused, powerShutdown: undefined };
   const id = data.nonRecipe?.sourceId;
   const boiler = data.boiler;
+  if (!paused && id === "large-rocket-engine" && boiler?.engineCycle?.fault === "dynamo")
+    return { ...patch, boiler: { ...boiler, engineCycle: undefined } };
   if (!paused || !boiler || !id) return patch;
   if (sofcWarmupIncrement(id) !== undefined) return {
     ...patch, boiler: { ...boiler, sofcWarmup: 0, fuelRemaining: 0, fuelTotal: 0 },
