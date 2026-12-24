@@ -184,6 +184,7 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
             debugUnlimited: node.data.debugUnlimited,
             voidOverflow: node.data.voidOverflow,
             upgrade: node.data.upgrade,
+            upgradeSlots: node.data.upgradeSlots,
           },
         };
       return {
@@ -382,7 +383,7 @@ export async function unpackWorld(data: PackedWorld, request = fetch): Promise<W
   const hydrate = (value: unknown, field?: string): unknown => {
     if (Array.isArray(value)) {
       const items = value.map((item) => hydrate(item));
-      return field === "slots" || field === "cells" || field === "components"
+      return field === "slots" || field === "upgradeSlots" || field === "cells" || field === "components"
         ? items.map((item) => item === removed ? null : item)
         : items.filter((item) => item !== removed);
     }

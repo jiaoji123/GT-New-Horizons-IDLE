@@ -126,7 +126,7 @@ export function actOnSpecial(node: BoardNode, { action, choice }: Action, held: 
       node.data.title !== plantDefinition(node.data.plant.plantId).label ? node.data.title : plantDefinition(plant.plantId).label;
     return { ...node, data: { ...node.data, plant, title } };
   }
-  if (node.type === "tank" && action === "upgrade" && held) {
+  if (node.type === "tank" && action === "upgrade" && held && !node.data.upgradeSlots) {
     const upgrade = tankUpgrade(held.resource);
     if (upgrade && upgrade.level > tankLevel(node.data.upgrade?.resource))
       return { ...node, data: { ...node.data, upgrade: { resource: held.resource } } };

@@ -1,8 +1,21 @@
 .drawer-manager-layer { pointer-events: auto; background: #0006; }
-.drawer-manager-layer .drawer-manager-window { width: min(860px, 90vw); }
+.drawer-manager-layer .drawer-manager-window {
+  width: min(860px, 90vw);
+  height: min(540px, 78vh);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
 .drawer-manager-window header, .drawer-manager-row { display: flex; align-items: center; gap: 8px; }
-.drawer-manager-window header strong, .drawer-manager-row > span:first-of-type { flex: 1; }
-.drawer-manager-list { max-height: 55vh; overflow-y: auto; }
+.drawer-manager-window header { cursor: move; touch-action: none; }
+.drawer-manager-window header strong, .drawer-manager-name { flex: 1; min-width: 0; }
+.drawer-manager-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-manager-list { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+.drawer-manager-stock { display: grid; grid-template-columns: repeat(auto-fill, 42px); }
+.drawer-manager-stock .inventory-slot { width: 42px; height: 42px; display: grid; place-items: center; }
+.drawer-manager-stock .inventory-count { font-size: 12px; }
 .drawer-manager-row { padding: 4px 0; }
-.drawer-manager-row .inv-slot { width: 36px; height: 36px; }
-.drawer-manager-upgrades { display: flex; gap: 3px; }
+.drawer-manager-art { width: 42px; height: 42px; display: grid; place-items: center; flex: none; }
+.drawer-manager-capacity { white-space: nowrap; }
+.drawer-manager-row .drawer-upgrade-grid { flex: none; }

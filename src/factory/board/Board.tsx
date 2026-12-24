@@ -2404,17 +2404,18 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   window.clearTimeout(ghostTimer.current);
                   ghostTimer.current = undefined;
                   setHoveredWirePort((old) => old?.node === node && old.handle === handleId ? old : { node, handle: handleId });
-                } else if (target?.closest(".wire-hover-ghost")) {
+                } else if (target?.closest(".wire-hover-ghost, [data-wire-label-id]")) {
                   window.clearTimeout(ghostTimer.current);
                   ghostTimer.current = undefined;
                 } else if (hoveredWirePort && ghostTimer.current === undefined) {
                   ghostTimer.current = window.setTimeout(() => {
                     ghostTimer.current = undefined;
-                    setHoveredWirePort(undefined);
+                    if (!boardRef.current?.querySelector(".wire-hover-ghost:hover, [data-wire-label-id]:hover")) setHoveredWirePort(undefined);
                   }, 600);
                 }
               }}
-              onPointerLeave={() => {
+              onPointerLeave={(event) => {
+                if (event.relatedTarget instanceof Element && event.relatedTarget.closest("[data-wire-label-id]")) return;
                 window.clearTimeout(ghostTimer.current);
                 ghostTimer.current = undefined;
                 setHoveredWirePort(undefined);

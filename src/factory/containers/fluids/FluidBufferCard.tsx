@@ -1,3 +1,4 @@
+import { changeManagedTankUpgrade } from "../../wires/drawer-manager";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { formatStoredLitres } from "../../../items/fluid-amount";
 import { LanGuestActions } from "../../../lan/guest-actions";
@@ -29,6 +30,7 @@ export type TankNode = Node<
     debugUnlimited?: boolean;
     voidOverflow?: boolean;
     upgrade?: { resource: IndexedResource };
+    upgradeSlots?: (IndexedResource | null)[];
   },
   "tank"
 >;
@@ -105,6 +107,17 @@ function ConfiguredDrawer({ id, data, selected }: NodeProps<TankNode>) {
     event.stopPropagation();
     upgradedAt.current = Date.now();
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
+    if (node.data.upgradeSlots) {
+      const index = node.data.upgradeSlots.indexOf(null);
+      if (index < 0) { setMessage("储罐升级槽已满"); return; }
+      if (guest) { guest({ type: "drawer-manager-tank-upgrade", id, index, shift: false }); return; }
+      const result = changeManagedTankUpgrade(node, getInventory(), index);
+      if (result) {
+        updateNodeData(id, result.node.data);
+        setInventory(result.inventory);
+      }
+      return;
+    }
     if (guest) {
       guest({ type: "special-action", id, action: "upgrade" });
       return;

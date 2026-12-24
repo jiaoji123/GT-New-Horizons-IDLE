@@ -109,7 +109,8 @@ export type LanCommand =
   | { type: "ae-withdraw"; id: string; itemKey: string; right: boolean; shift: boolean }
   | { type: "drawer-switch-kind"; id: string }
   | { type: "buffer-overflow"; id: string; enabled: boolean }
-  | { type: "drawer-manager-tank-upgrade"; id: string }
+  | { type: "drawer-manager-tank-upgrade"; id: string; index: number; shift: boolean }
+  | { type: "drawer-manager-take"; id: string; drawers: string[] }
   | { type: "drawer-manager-toggle"; id: string; drawer: string }
   | { type: "buffer-slot"; id: string; right: boolean }
   | { type: "rc-tank-clear"; id: string }

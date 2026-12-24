@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { CardTitle } from "../board/CardTitle";
@@ -9,15 +9,18 @@ import type { BoardNode } from "../board/node-types";
 import type { MachineNode } from "../machines/MachineCard";
 import { useMachinePicture } from "../machines/useMachinePicture";
 import { getInventory, setInventory } from "../../inventory/store";
+import { BackpackItemArt } from "../../inventory/BackpackItemArt";
+import { getUiScale } from "../../original/ui-scale";
+import { formatCompact } from "../../original/format-compact";
 import { ResourceArt } from "../../items/ResourceArt";
 import { resourceLabel } from "../../items/types";
-import { changeManagedTankUpgrade, managedDrawer, managerLinks, isDrawerManager, type ManagedDrawer } from "./drawer-manager";
-import { useCardFluidSlot } from "./use-card-fluid-slot";
+import { changeManagedTankUpgrade, managedDrawer, managedResourceKey, managedTankSlotLocked, managedTankSlots, managerLinks, isDrawerManager, takeManagedStock, type ManagedDrawer } from "./drawer-manager";
 import { PortHandle } from "./PortHandle";
 import { portId, CHEST_PORT } from "./model";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { tankCapacity } from "../containers/fluids/tank-upgrades";
-import { changeDrawerUpgrade, drawerUpgradeLocked } from "./buffer-upgrades";
+import { bufferCapacity, changeDrawerUpgrade, drawerUpgradeLocked } from "./buffer-upgrades";
+import "./drawer-upgrade.css";
 import "./drawer-manager.css";
 
 export function DrawerManagerCard({ id, data, selected }: NodeProps<MachineNode>) {
@@ -35,36 +38,20 @@ export function DrawerManagerCard({ id, data, selected }: NodeProps<MachineNode>
   </div>;
 }
 
-function DrawerEntry({ drawer, manage, action }: {
-  drawer: ManagedDrawer; manage: boolean; action?: ReactNode;
+function DrawerEntry({ drawer, action }: {
+  drawer: ManagedDrawer; action?: ReactNode;
 }) {
   const { getNode, updateNodeData } = useReactFlow<BoardNode>();
   const guest = useContext(LanGuestActions);
   const world = useContext(WorldNodeAccess);
   const read = () => world?.read().find((node) => node.id === drawer.id) ?? getNode(drawer.id);
-  const transfer = useCardFluidSlot(drawer.id);
   const { resource, count } = drawer.data;
-  const take = () => {
-    const latest = read();
-    if (!latest || !managedDrawer(latest)) return;
-    if (latest.type === "tank") { transfer("inputs", latest.data.resource.id, true); return; }
-    const bag = getInventory();
-    if (bag.held || (!latest.data.count && !latest.data.debugUnlimited)) return;
-    if (guest) { guest({ type: "buffer-slot", id: latest.id, right: false }); return; }
-    const amount = latest.data.debugUnlimited ? 64 : Math.min(latest.data.count, 64);
-    if (!latest.data.debugUnlimited) {
-      const count = latest.data.count - amount;
-      if (world) world.update(latest.id, (node) => node.type === "buffer" ? { ...node, data: { ...node.data, count } } : node);
-      else updateNodeData(latest.id, { count });
-    }
-    setInventory({ ...bag, held: { resource: latest.data.resource, count: amount } });
-  };
-  const tankSlot = () => {
+  const capacity = drawer.type === "buffer" ? bufferCapacity(drawer.data) : tankCapacity(drawer.data.upgrade?.resource, drawer.data.debugUnlimited);
+  const tankSlot = (index: number, shift: boolean) => {
     const current = read();
     if (current?.type !== "tank") return;
-    const bag = getInventory();
-    if (guest) { guest({ type: "drawer-manager-tank-upgrade", id: current.id }); return; }
-    const result = changeManagedTankUpgrade(current, bag);
+    if (guest) { guest({ type: "drawer-manager-tank-upgrade", id: current.id, index, shift }); return; }
+    const result = changeManagedTankUpgrade(current, getInventory(), index, shift);
     if (result) {
       if (world) world.update(current.id, () => result.node);
       else updateNodeData(current.id, result.node.data);
@@ -87,27 +74,37 @@ function DrawerEntry({ drawer, manage, action }: {
       setInventory(result.inventory);
     }
   };
+  const upgrades = drawer.type === "buffer" ? drawer.data.drawerUpgrades ?? [] : managedTankSlots(drawer.data);
   return <div className="drawer-manager-row">
-    <button type="button" className="inv-slot" aria-label={resourceLabel(resource)} onClick={manage ? undefined : take}>
-      <ResourceArt resource={resource} />
-    </button>
-    <span>{resourceLabel(resource)}</span><span>{count.toLocaleString()}{drawer.type === "tank" ? " L" : ""}</span>
-    {manage && drawer.type === "buffer" && <div className="drawer-manager-upgrades">
+    <div className="drawer-manager-art"><BackpackItemArt resource={resource} iconPixelSize={34} /></div>
+    <span className="drawer-manager-name">{resourceLabel(resource)}</span>
+    <span className="drawer-manager-capacity">{count.toLocaleString()} / {Number.isFinite(capacity) ? capacity.toLocaleString() : "∞"}
+      {drawer.type === "tank" ? " L" : ""}</span>
+    <div className="drawer-upgrade-grid">
       {Array.from({ length: 5 }, (_, index) => {
-        const item = drawer.data.drawerUpgrades?.[index];
-        const locked = drawerUpgradeLocked(drawer.data, index);
-        return <button key={index} type="button" className="inv-slot" disabled={locked}
-          aria-label={item ? resourceLabel(item) : "升级槽"} onClick={(event) => upgrade(index, event.shiftKey)}>
-          {item && <ResourceArt resource={item} />}
+        const item = upgrades[index];
+        const locked = drawer.type === "buffer" ? drawerUpgradeLocked(drawer.data, index) : managedTankSlotLocked(drawer.data, index);
+        const label = item ? resourceLabel(item) : "空升级槽";
+        return <button type="button" className="drawer-upgrade-slot" key={index} disabled={locked}
+          data-locked={locked || undefined} title={locked ? label + " · 拆下后库存超限" : label} aria-label={label}
+          onClick={(event) => drawer.type === "buffer" ? upgrade(index, event.shiftKey) : tankSlot(index, event.shiftKey)}>
+          {item ? <ResourceArt resource={item} iconPixelSize={30} /> : <span aria-hidden>⇧</span>}
         </button>;
       })}
-    </div>}
-    {manage && drawer.type === "tank" && <button type="button" className="inv-slot"
-      aria-label={drawer.data.upgrade ? resourceLabel(drawer.data.upgrade.resource) : "储罐升级槽"}
-      disabled={!!drawer.data.upgrade && !drawer.data.debugUnlimited && drawer.data.count > tankCapacity()}
-      onClick={tankSlot}>{drawer.data.upgrade && <ResourceArt resource={drawer.data.upgrade.resource} />}</button>}
+    </div>
     {action}
   </div>;
+}
+
+function stockGroups(drawers: ManagedDrawer[], merge: boolean) {
+  const groups = new Map<string, ManagedDrawer[]>();
+  for (const drawer of drawers) {
+    const key = merge ? managedResourceKey(drawer.data.resource) : drawer.id;
+    const group = groups.get(key) ?? [];
+    group.push(drawer);
+    groups.set(key, group);
+  }
+  return groups;
 }
 
 export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
@@ -120,6 +117,9 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
   const locateOnBoard = useContext(LocateBoardNode);
   const locate = onLocate ?? locateOnBoard;
   const [manage, setManage] = useState(false);
+  const [merge, setMerge] = useState(true);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const [linked, setLinked] = useState(true);
   const [query, setQuery] = useState("");
   useEffect(() => {
@@ -143,12 +143,47 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
     else updateNodeData(id, { drawerExclusions });
   };
   if (!(manager && isDrawerManager(manager)) && !(drawer && managedDrawer(drawer))) return null;
+  const owner = manager && isDrawerManager(manager) ? manager : undefined;
+  const text = query.trim().toLowerCase();
+  const entries = owner ? nodes.filter(managedDrawer).filter((entry) =>
+    entry.board === owner.board && managerLinks(owner, entry) === (!manage || linked) &&
+    (resourceLabel(entry.data.resource) + " " + entry.data.resource.id).toLowerCase().includes(text)) : [];
+  const take = (drawers: ManagedDrawer[]) => {
+    if (!owner) return;
+    if (guest) {
+      guest({ type: "drawer-manager-take", id: owner.id, drawers: drawers.map(({ id }) => id) });
+      return;
+    }
+    const ids = new Set(drawers.map(({ id }) => id));
+    const latest = (world?.read() ?? nodes).filter(managedDrawer).filter((entry) =>
+      ids.has(entry.id) && managerLinks(owner, entry) && managedResourceKey(entry.data.resource) === managedResourceKey(drawers[0].data.resource));
+    const result = takeManagedStock(latest, getInventory());
+    if (!result) return;
+    if (world) world.apply(result.updates);
+    else for (const [id, entry] of result.updates) updateNodeData(id, entry.data);
+    window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
+    setInventory(result.inventory);
+  };
   return createPortal(<div className="wire-settings-layer drawer-manager-layer" onPointerDown={(event) => {
     if (event.target === event.currentTarget) close();
   }}>
     <section className="wire-rate-dialog wire-settings-dialog drawer-manager-window ui-zoom" role="dialog"
-      aria-modal="true" aria-label="抽屉管理" onPointerDown={(event) => event.stopPropagation()}>
-      <header><strong>{manager?.data.title ?? "抽屉管理器链接"}</strong>
+      aria-modal="true" aria-label="抽屉管理" onPointerDown={(event) => event.stopPropagation()}
+      style={{ translate: offset.x + "px " + offset.y + "px" }}>
+      <header onPointerDown={(event) => {
+        if (event.button !== 0 || (event.target as Element).closest("button")) return;
+        event.preventDefault();
+        const scale = getUiScale();
+        drag.current = { x: event.clientX / scale - offset.x, y: event.clientY / scale - offset.y };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }} onPointerMove={(event) => {
+        if (!drag.current) return;
+        const scale = getUiScale();
+        setOffset({ x: event.clientX / scale - drag.current.x, y: event.clientY / scale - drag.current.y });
+      }} onLostPointerCapture={() => { drag.current = undefined; }}><strong>{manager?.data.title ?? "抽屉管理器链接"}</strong>
+        {manager && !manage && <button type="button" aria-pressed={merge} onClick={() => setMerge(!merge)}>
+          {merge ? "合并显示" : "分开显示"}
+        </button>}
         {manager && <button type="button" onClick={() => setManage(!manage)}>{manage ? "返回仓储" : "管理"}</button>}
         <button type="button" aria-label="关闭" onClick={close}>×</button>
       </header>
@@ -156,14 +191,24 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
       {manage && <nav><button type="button" aria-pressed={linked} onClick={() => setLinked(true)}>已链接</button>
         <button type="button" aria-pressed={!linked} onClick={() => setLinked(false)}>未链接</button></nav>}
       <div className="drawer-manager-list">
-        {manager && isDrawerManager(manager) && nodes.filter(managedDrawer)
-          .filter((entry) => entry.board === manager.board && managerLinks(manager, entry) === (!manage || linked) &&
-            (manage || entry.data.count > 0) &&
-            (resourceLabel(entry.data.resource) + " " + entry.data.resource.id).toLowerCase().includes(query.trim().toLowerCase()))
-          .map((entry) => <DrawerEntry key={entry.id} drawer={entry} manage={manage} action={manage && <>
-            <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
-            <button type="button" onClick={() => toggle(manager.id, entry.id)}>{linked ? "断开" : "链接"}</button>
-          </>} />)}
+        {owner && manage && entries.map((entry) => <DrawerEntry key={entry.id} drawer={entry} action={<>
+          <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
+          <button type="button" onClick={() => toggle(owner.id, entry.id)}>{linked ? "断开" : "链接"}</button>
+        </>} />)}
+        {owner && !manage && <div className="drawer-manager-stock">
+          {[...stockGroups(entries, merge)].map(([key, group]) => {
+            const { resource } = group[0].data;
+            const count = group.reduce((sum, entry) => sum + entry.data.count, 0);
+            const text = group.some(({ data }) => data.debugUnlimited) ? "∞" :
+              formatCompact(count, true).replace(/k$/, "K") + (resource.kind === "fluid" ? " L" : "");
+            const label = resourceLabel(resource) + " · " + text;
+            return <button key={key} type="button" className="inventory-slot chest-slot" title={label}
+              aria-label={label} onClick={() => take(group)}>
+              <BackpackItemArt resource={resource} iconPixelSize={34} />
+              <span className="inventory-count">{text}</span>
+            </button>;
+          })}
+        </div>}
         {drawer && managedDrawer(drawer) && nodes.filter(isDrawerManager).filter((entry) => entry.board === drawer.board)
           .map((entry) => <div className="drawer-manager-row" key={entry.id}><span>{entry.data.title}</span>
             <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>

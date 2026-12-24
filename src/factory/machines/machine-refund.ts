@@ -100,6 +100,7 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
         const extra = count - shared.filter(block => block.item === id).length;
         return extra > 0 ? [[id, extra]] : [];
       })) } : node.data)
+      : node.type === "tank" && node.data.upgradeSlots ? node.data.upgradeSlots.flatMap((resource) => resource ? [{ resource, count: 1 }] : [])
       : node.type === "buffer" ? [{ resource: packDrawer(node.data), count: 1 }]
       : node.type === "plant" || node.type === "water" || node.type === "chest" || node.type === "trash" ? recorded(node.data.paidDevices) : [];
     for (const { key, item } of shared) {

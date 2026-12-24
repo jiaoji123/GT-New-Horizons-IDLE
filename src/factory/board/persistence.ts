@@ -462,6 +462,8 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
                       Number.isFinite(n.data.count) &&
                       n.data.count >= 0 &&
                       validTankUpgrade(n.data.upgrade) &&
+                      (n.data.upgradeSlots === undefined || (Array.isArray(n.data.upgradeSlots) &&
+                        n.data.upgradeSlots.length === 5 && n.data.upgradeSlots.every((resource) => resource === null || validTankUpgrade({ resource })))) &&
                       (n.data.voidOverflow === undefined || typeof n.data.voidOverflow === "boolean") &&
                       (typeof n.data.debugUnlimited === "boolean" ||
                         (n.data.debugUnlimited === undefined && n.data.count <= tankCapacity(n.data.upgrade?.resource)))

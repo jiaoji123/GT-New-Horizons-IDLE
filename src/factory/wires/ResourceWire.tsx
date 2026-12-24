@@ -300,6 +300,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
         <FlowEdgeLabelPortal>
           <span
             className="wire-speed-label nodrag nopan"
+            data-wire-label-id={id}
             data-paused={data.paused ? "" : undefined}
             data-wire-install-id={cropLink || stationLink ? undefined : id}
             onMouseEnter={() => setHover(true)}

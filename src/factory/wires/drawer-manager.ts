@@ -1,5 +1,7 @@
+import { transferFluidContainer } from "../../inventory/fluid-containers";
+import { putInto } from "../containers/chests/chest-transfer";
 import type { Inventory } from "../../inventory/model";
-import { tankCapacity, tankUpgrade } from "../containers/fluids/tank-upgrades";
+import { tankCapacity, tankLevel, tankUpgrade } from "../containers/fluids/tank-upgrades";
 import type { BoardNode } from "../board/node-types";
 import { isSmelteryDrawerKey } from "../smeltery/ports";
 
@@ -18,15 +20,74 @@ export function managerLinks(manager: Extract<BoardNode, { type: "machine" }>, d
   return manager.board === drawer.board && !manager.data.drawerExclusions?.includes(drawer.id);
 }
 
-export function changeManagedTankUpgrade(node: Extract<ManagedDrawer, { type: "tank" }>, inventory: Inventory) {
+type ManagedTank = Extract<ManagedDrawer, { type: "tank" }>;
+
+export function managedTankSlots(data: ManagedTank["data"]) {
+  return data.upgradeSlots ?? [data.upgrade?.resource ?? null, null, null, null, null];
+}
+
+function bestTank(slots: ReturnType<typeof managedTankSlots>) {
+  return slots.reduce<NonNullable<ManagedTank["data"]["upgrade"]>["resource"] | undefined>((best, item) =>
+    item && tankLevel(item) > tankLevel(best) ? item : best, undefined);
+}
+
+export function managedTankSlotLocked(data: ManagedTank["data"], index: number) {
+  const slots = managedTankSlots(data);
+  return !!slots[index] && !data.debugUnlimited && data.count > tankCapacity(bestTank(slots.filter((_, i) => i !== index)));
+}
+
+export function changeManagedTankUpgrade(node: ManagedTank, inventory: Inventory, index = 0, shift = false) {
+  if (!Number.isInteger(index) || index < 0 || index >= 5) return;
+  const slots = managedTankSlots(node.data).slice();
   const { held } = inventory;
-  const { upgrade, count, debugUnlimited } = node.data;
-  if (upgrade) {
-    if (held || (!debugUnlimited && count > tankCapacity())) return;
-    return { node: { ...node, data: { ...node.data, upgrade: undefined } },
-      inventory: { ...inventory, held: { resource: upgrade.resource, count: 1 } } };
+  const installed = slots[index];
+  let next: Inventory;
+  if (installed) {
+    if ((!shift && held) || managedTankSlotLocked(node.data, index)) return;
+    const stack = { resource: installed, count: 1 };
+    if (shift) {
+      const result = putInto(inventory.slots, stack);
+      if (result.rest) return;
+      next = { ...inventory, slots: result.slots };
+    } else next = { ...inventory, held: stack };
+    slots[index] = null;
+  } else {
+    if (!held || !tankUpgrade(held.resource)) return;
+    slots[index] = held.resource;
+    next = { ...inventory, held: held.count > 1 ? { ...held, count: held.count - 1 } : null };
   }
-  if (!held || !tankUpgrade(held.resource)) return;
-  return { node: { ...node, data: { ...node.data, upgrade: { resource: held.resource } } },
-    inventory: { ...inventory, held: held.count > 1 ? { ...held, count: held.count - 1 } : null } };
+  const best = bestTank(slots);
+  return { node: { ...node, data: { ...node.data, upgradeSlots: slots, upgrade: best ? { resource: best } : undefined } },
+    inventory: next };
+}
+
+export const managedResourceKey = (resource: ManagedDrawer["data"]["resource"]) =>
+  JSON.stringify([resource.kind, resource.id, resource.nbt ?? null]);
+
+export function takeManagedStock(drawers: readonly ManagedDrawer[], inventory: Inventory) {
+  const first = drawers[0];
+  if (!first) return;
+  const { resource } = first.data;
+  const total = drawers.reduce((sum, node) => sum + (node.data.debugUnlimited ? Infinity : node.data.count), 0);
+  let taken: number;
+  let next: Inventory;
+  if (first.type === "tank") {
+    const available = Math.min(total, Number.MAX_SAFE_INTEGER);
+    const result = transferFluidContainer(inventory, "outputs", resource, available, 0);
+    if (!result) return;
+    taken = available - result.volume;
+    next = result.inventory;
+  } else {
+    if (inventory.held || total < 1) return;
+    taken = Math.min(total, 64);
+    next = { ...inventory, held: { resource, count: taken } };
+  }
+  const updates = new Map<string, BoardNode>();
+  for (const drawer of drawers) {
+    if (!taken || drawer.data.debugUnlimited) break;
+    const amount = Math.min(taken, drawer.data.count);
+    if (amount) updates.set(drawer.id, { ...drawer, data: { ...drawer.data, count: drawer.data.count - amount } } as ManagedDrawer);
+    taken -= amount;
+  }
+  return { inventory: next, updates };
 }

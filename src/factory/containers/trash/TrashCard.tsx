@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from "react";
+import { memo, type MouseEventHandler, type ReactNode } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { useMachinePicture } from "../../machines/useMachinePicture";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
@@ -25,15 +25,16 @@ export type TrashNode = Node<{
 type TrashFaceProps = Pick<NodeProps<TrashNode>, "data" | "selected"> & {
   glance?: boolean;
   children?: ReactNode;
+  onClick?: MouseEventHandler<HTMLDivElement>;
 };
 
-function TrashFace({ data, selected, glance, children }: TrashFaceProps) {
+function TrashFace({ data, selected, glance, children, onClick }: TrashFaceProps) {
   const kind = data.kind ?? "item";
   const picture = useMachinePicture(trashVariants[kind].itemId);
   return (
     <div className="cd-wrap wire-tank trash-drawer" data-trash-glance={glance ? "" : undefined}>
       <div className="cd card-drag" data-kind={kind === "item" ? "buffer" : kind}
-        data-trash-kind={kind} data-selected={selected ? "" : undefined} title={data.title}>
+        onClick={onClick} data-trash-kind={kind} data-selected={selected ? "" : undefined} title={data.title}>
         <div className="cd-edge" aria-hidden />
         <div className="cd-fill" aria-hidden>
           {!glance && <div className="cd-bar" />}
@@ -48,9 +49,9 @@ function TrashFace({ data, selected, glance, children }: TrashFaceProps) {
 export const TrashCard = memo(function TrashCard({ id, data, selected }: NodeProps<TrashNode>) {
   const transfer = useCardFluidSlot(id);
   return (
-    <TrashFace data={data} selected={selected}>
-      {data.kind === "fluid" && <button type="button" className="trash-fluid-empty nodrag nopan"
-        title="手持流体容器点击倾倒" onClick={() => transfer("inputs", TRASH_INPUT, false)} />}
+    <TrashFace data={data} selected={selected} onClick={data.kind === "fluid" ? (event) => {
+      if (!(event.target as Element).closest(".react-flow__handle")) transfer("inputs", TRASH_INPUT, false);
+    } : undefined}>
       <Handle id={TRASH_INPUT} type="target" position={Position.Left} className="trash-drop-handle nodrag nopan"
         isConnectableStart={false} isConnectableEnd />
     </TrashFace>
