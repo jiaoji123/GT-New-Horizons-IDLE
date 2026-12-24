@@ -1,3 +1,5 @@
+import { openRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/browser-state";
+import { isEditableKeyboardTarget } from "../../original/keyboard";
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
@@ -45,8 +47,9 @@ export function DrawerManagerCard({ id, data, selected }: NodeProps<MachineNode>
   </div>;
 }
 
-function DrawerEntry({ drawer, action }: {
+function DrawerEntry({ drawer, action, onHover }: {
   drawer: ManagedDrawer; action?: ReactNode;
+  onHover: (hover?: { stack: Stack; x: number; y: number }) => void;
 }) {
   const { getNode, updateNodeData } = useReactFlow<BoardNode>();
   const guest = useContext(LanGuestActions);
@@ -83,7 +86,11 @@ function DrawerEntry({ drawer, action }: {
   };
   const upgrades = drawer.type === "buffer" ? drawer.data.drawerUpgrades ?? [] : managedTankSlots(drawer.data);
   return <div className="drawer-manager-row">
-    <div className="drawer-manager-art"><BackpackItemArt resource={resource} iconPixelSize={34} /></div>
+    <div className="drawer-manager-art" onPointerMove={(event) => onHover({
+      stack: { resource, count }, x: event.clientX, y: event.clientY,
+    })} onPointerLeave={() => onHover()}>
+      <BackpackItemArt resource={resource} iconPixelSize={34} />
+    </div>
     <span className="drawer-manager-name">{resourceLabel(resource)}</span>
     <span className="drawer-manager-capacity">{count.toLocaleString()} / {Number.isFinite(capacity) ? capacity.toLocaleString() : "∞"}
       {drawer.type === "tank" ? " L" : ""}</span>
@@ -158,16 +165,31 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const [linked, setLinked] = useState(true);
   const [query, setQuery] = useState("");
+  const { open: browserOpen } = useRecipeBrowser();
   const [hover, setHover] = useState<{ stack: Stack; x: number; y: number }>();
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || browserOpen) return;
       event.stopImmediatePropagation();
       close();
     };
     window.addEventListener("keydown", escape, true);
     return () => window.removeEventListener("keydown", escape, true);
-  }, [close]);
+  }, [close, browserOpen]);
+  useEffect(() => {
+    const lookup = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (browserOpen || !hover || event.defaultPrevented || event.isComposing || event.repeat ||
+        event.ctrlKey || event.metaKey || event.altKey || isEditableKeyboardTarget(event.target) ||
+        (key !== "r" && key !== "u")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setHover(undefined);
+      openRecipeBrowser(hover.stack.resource, key === "r" ? "recipes" : "uses");
+    };
+    window.addEventListener("keydown", lookup, true);
+    return () => window.removeEventListener("keydown", lookup, true);
+  }, [browserOpen, hover]);
   const manager = nodes.find((node) => node.id === managerId && isDrawerManager(node));
   const drawer = nodes.find((node) => node.id === drawerId && managedDrawer(node));
   const toggle = (id: string, target: string) => {
@@ -213,6 +235,7 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
     window.dispatchEvent(new Event("fzgtnh-base:inventory-external-transfer"));
     setInventory(result.inventory);
   };
+  if (browserOpen) return null;
   return createPortal(<div className="wire-settings-layer drawer-manager-layer" onPointerDown={(event) => {
     if (event.target === event.currentTarget) close();
   }}>
@@ -258,7 +281,7 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
         {manage && <nav><button type="button" aria-pressed={linked} onClick={() => setLinked(true)}>已链接</button>
           <button type="button" aria-pressed={!linked} onClick={() => setLinked(false)}>未链接</button></nav>}
         <div className="drawer-manager-list">
-          {owner && manage && stocks.map(({ group: [entry] }) => <DrawerEntry key={entry.id} drawer={entry} action={<>
+          {owner && manage && stocks.map(({ group: [entry] }) => <DrawerEntry key={entry.id} drawer={entry} onHover={setHover} action={<>
             <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
             <button type="button" onClick={() => toggle(owner.id, entry.id)}>{linked ? "断开" : "链接"}</button>
           </>} />)}
@@ -301,6 +324,6 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
         </div>
       </div>
     </section>
-    {hover && !manage && <DrawerStockTip {...hover} />}
+    {hover && <DrawerStockTip {...hover} />}
   </div>, document.body);
 }
