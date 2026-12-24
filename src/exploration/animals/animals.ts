@@ -1,3 +1,4 @@
+import { isSpaceDimension } from "../world/world";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
 import { scaledResourceCount } from "../world/resource-multipliers";
 
@@ -77,6 +78,7 @@ export function animalCombat(world: Expedition, chunk: Chunk, id: AnimalId, indi
 }
 
 export function chunkAnimals(world: Expedition, chunk: Chunk) {
+  if (isSpaceDimension(world.dimension)) return [];
   const nether = world.dimension === "nether";
   const biome = chunkBiome(world, chunk).id;
   const region = terrestrial[biome];

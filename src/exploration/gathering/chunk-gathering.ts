@@ -1,3 +1,4 @@
+import { isSpaceDimension } from "../world/world";
 import { twilightGatherables, twilightTrees } from "./twilight-gathering";
 import { netherGatherables, netherTrees } from "./nether-gathering";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
@@ -108,6 +109,7 @@ function terrain(id: string, tags: readonly string[]): readonly ResourceRule[] {
 }
 
 export function chunkGatherables(world: Expedition, chunk: Chunk, category: "surface" | "blocks") {
+  if (isSpaceDimension(world.dimension)) return [];
   const biome = chunkBiome(world, chunk);
   const tags: readonly string[] = biome.climate.tags;
   const nether = world.dimension === "nether";

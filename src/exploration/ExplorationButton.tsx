@@ -1,4 +1,5 @@
-import { DIMENSIONS, dimensionOf, dimensionNames, dimensionUnlocked, switchDimension, type Dimension } from "./world/world";
+import { isDebugMode, useDebugMode } from "../factory/board/debug-mode";
+import { DIMENSIONS, canEnterDimension, dimensionOf, dimensionNames, dimensionUnlocked, isSpaceDimension, switchDimension, type Dimension } from "./world/world";
 import { stopManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { performanceScene } from "../performance/PerformanceMonitor";
 import { ExploreMenuButton, GameMenu } from "../app/shell/GameMenu";
@@ -113,6 +114,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   onResetMining?: (worldId: string | undefined) => void;
 } = {}) {
   const [open, setOpen] = useState(false);
+  const debug = useDebugMode();
   const [panel, setPanel] = useState<"world" | "search">();
   const [lootGame, setLootGame] = useState<{ game: LootGameKind; chunk: Chunk; seed: number; worldId?: string; instance: number }>();
   const [rewardChest, setRewardChest] = useState<{
@@ -128,7 +130,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   function changeDimension(target: Dimension) {
     const bag = getInventory();
     if (!bag.expedition) return;
-    const next = switchDimension(bag.expedition, target);
+    const next = switchDimension(bag.expedition, target, isDebugMode());
     if (next === bag.expedition) return;
     stop();
     setInventory({ ...bag, expedition: next });
@@ -151,6 +153,9 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const page = useRef<HTMLElement>(null);
   const { inventory } = useInventory();
   const world = inventory.expedition;
+  useEffect(() => {
+    if (!debug && isSpaceDimension(getInventory().expedition?.dimension)) changeDimension("overworld");
+  }, [debug, world?.dimension]);
   const backgroundFactories = useSaveSelection((state) => open ? state.factories : undefined);
   const activeFactory = readSaveState().factoryId;
   const miningNodes = open ? [...canvasNodes, ...(backgroundFactories ?? [])
@@ -731,9 +736,9 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
                   onChange={(event) => setDimensionSearch(event.target.value)} />
                 {DIMENSIONS.map(key=>[key,dimensionNames[key]] as const).filter(([key, name]) =>
                   (key + name + (key === "nether" ? "下届" : "")).includes(dimensionSearch.trim().toLowerCase())).map(([key, name]) =>
-                  <button key={key} type="button" disabled={!dimensionUnlocked(world, key)}
+                  <button key={key} type="button" disabled={!canEnterDimension(world, key, debug)}
                     aria-pressed={dimensionOf(world) === key} onClick={() => changeDimension(key)}>
-                    {name}{!dimensionUnlocked(world, key) ? " · 未解锁" : ""}
+                    {name}{!dimensionUnlocked(world, key) ? (canEnterDimension(world, key, debug) ? " · DEBUG" : " · 未解锁") : ""}
                   </button>)}
               </div>}
             </div>}

@@ -1,14 +1,19 @@
 import { loadItemResource } from "../../factory/machines/useMachinePicture";
 import type { Stack } from "../../inventory/model";
+import spaceOres from "../world/space-ores.json";
 import poorOreData from "../world/poor-ore-drops.json";
-import { randomAt, type Chunk, type Dimension } from "../world/world";
+import { isSpaceDimension, randomAt, type Chunk, type Dimension } from "../world/world";
 
 const profiles = poorOreData as Readonly<Record<string, { count: number; items: readonly (readonly (string | number)[])[] } | undefined>>;
 const stoneDust = ["gregtech:gt.metaitem.01@2299", "gregtech:gt.metaitem.01@3299"];
 const netherDust = ["gregtech:gt.metaitem.01@2807", "gregtech:gt.metaitem.01@3807"];
 
 export async function loadPoorOreDrops(id: string, dimension: Dimension | undefined) {
-  const profile = profiles[id];
+  const spaceRule = isSpaceDimension(dimension)
+    ? spaceOres.smallOres.find((row) => row.ore.id === id && row.dimensions.includes(dimension)) : undefined;
+  const profile = profiles[id] ?? (isSpaceDimension(dimension)
+    ? { count: 1, items: (spaceRule?.drops.length ? spaceRule.drops : [id]).map((item) => [item, 1] as const) }
+    : undefined);
   if (!profile) throw new Error("贫瘠矿缺少掉落数据");
   const [items, dust] = await Promise.all([
     Promise.all(profile.items.map(async ([itemId, weight]) => ({ resource: await loadItemResource(String(itemId)), weight: Number(weight) }))),

@@ -1,11 +1,16 @@
+import spaceOres from "./space-ores.json";
 import twilightData from "./twilight-ores.json";
 import netherData from "./nether-ores.json";
 import data from "./overworld-ores.json";
 import { scaledResourceCount } from "./resource-multipliers";
-import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "./world";
+import { chunkBiome, chunkKey, randomAt, isSpaceDimension, SPACE_DIMENSIONS, type Chunk, type Expedition } from "./world";
 
-const datasets = [data, netherData, twilightData];
+const datasets = [data, netherData, twilightData, ...SPACE_DIMENSIONS.map((id) => ({
+  veins: spaceOres.veins.filter((vein) => vein.dimensions.includes(id)),
+  smallOres: spaceOres.smallOres.filter((ore) => ore.dimensions.includes(id)),
+}))];
 const weightTotals = datasets.map((source) => source.veins.reduce((sum, vein) => sum + vein.weight, 0));
+const veinRadius = datasets.map((source) => 3 * Math.max(1, Math.ceil(Math.max(...source.veins.map(({ size }) => size)) / 48)));
 const layerRoles = [[1], [1], [1], [2, 1], [2], [0, 2], [0, 2], [0], [0]];
 type Vein = typeof data.veins[number];
 type Ore = Vein["ores"][number];
@@ -38,6 +43,7 @@ function rockCeiling(seed: number, chunk: Chunk) {
 }
 
 function oreCeiling(world: Expedition, chunk: Chunk) {
+  if (isSpaceDimension(world.dimension)) return 256;
   if (world.dimension === "nether") return 127;
   if (world.dimension !== "twilight") return rockCeiling(world.seed, chunk);
   const biome = chunkBiome(world, chunk).id;
@@ -48,6 +54,7 @@ function pickVein(world: Expedition, x: number, z: number, dataset: number) {
   const seed = world.seed;
   const source = datasets[dataset];
   const weightTotal = weightTotals[dataset];
+  if (!weightTotal) return;
   const ceiling = oreCeiling(world, { x, z });
   for (let attempt = 0; attempt < 64; attempt++) {
     let weight = randomAt(seed, x, z, 1001 + attempt) * weightTotal;
@@ -64,7 +71,8 @@ export function chunkOres(world: Expedition, chunk: Chunk, includePoor = true) {
   const { seed } = world;
   const key = chunkKey(chunk);
   const mined = world.chunks[key], machineMined = world.machineMined?.[key];
-  const dataset = world.dimension === "nether" ? 1 : world.dimension === "twilight" ? 2 : 0;
+  const dataset = isSpaceDimension(world.dimension) ? 3 + SPACE_DIMENSIONS.indexOf(world.dimension) :
+    world.dimension === "nether" ? 1 : world.dimension === "twilight" ? 2 : 0;
   const ceiling = oreCeiling(world, chunk);
   const deposits = new Map<string, { key: string; id: string; name: string; tier: number; amount: number; small: boolean }>();
   function add(ore: Ore, amount: number, small = false) {
@@ -76,11 +84,12 @@ export function chunkOres(world: Expedition, chunk: Chunk, includePoor = true) {
     else deposits.set(key, { key, id, name: (small ? "贫瘠 · " : "") + oreBlockName(name), tier: Math.max(0, tier - Number(small)), amount, small });
   }
 
-  // Size is at most 32 blocks, so only the nearest nine seed positions can overlap this chunk.
+  // Consider nearby seed positions within the configured vein extent.
   const centerX = Math.floor(chunk.x / 3) * 3 + 1;
   const centerZ = Math.floor(chunk.z / 3) * 3 + 1;
-  for (let z = centerZ - 3; z <= centerZ + 3; z += 3) {
-    for (let x = centerX - 3; x <= centerX + 3; x += 3) {
+  const radius = veinRadius[dataset];
+  for (let z = centerZ - radius; z <= centerZ + radius; z += 3) {
+    for (let x = centerX - radius; x <= centerX + radius; x += 3) {
       const placement = pickVein(world, x, z, dataset);
       if (!placement || placement.y - 1 >= ceiling) continue;
       const { vein, y } = placement;

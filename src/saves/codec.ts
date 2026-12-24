@@ -1,3 +1,4 @@
+import { isSpaceDimension, switchDimension } from "../exploration/world/world";
 import { replacementController } from "../factory/machines/construction/retired-controllers";
 import { packStructure, unpackStructure } from "./structure-cells";
 import { prepareSteamRecipe } from "../factory/machines/steam-machines";
@@ -262,7 +263,8 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
       ...(inventory.vendingWallet ? { vendingWallet: inventory.vendingWallet } : {}),
       ...(inventory.lootClaims ? { lootClaims: inventory.lootClaims } : {}),
       ...(inventory.exploration ? { exploration: inventory.exploration } : {}),
-      ...(inventory.expedition ? { expedition: inventory.expedition } : {}),
+      ...(inventory.expedition ? { expedition: isSpaceDimension(inventory.expedition.dimension)
+        ? switchDimension(inventory.expedition, "overworld") : inventory.expedition } : {}),
       slots: inventory.slots.map((slot) => (slot ? { ...slot } : null)),
       held: inventory.held ? { ...inventory.held } : null,
       trash: inventory.trash ? { ...inventory.trash } : null,

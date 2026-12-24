@@ -1,3 +1,4 @@
+import { isSpaceDimension } from "../world/world";
 import { netherFortressAt } from "../world/structures";
 import { armoredDamage, hurtCharacter, playerCombat, spendEnergy, survivalOf } from "../survival/survival";
 import { chunkBiome, chunkKey, randomAt, type Chunk, type Expedition } from "../world/world";
@@ -58,6 +59,7 @@ const affixes = ["狂暴", "壁垒", "复仇", "重生", "再生", "饥饿", "�
 type Affix = typeof affixes[number];
 
 export function chunkMonsters(world: Expedition, chunk: Chunk) {
+  if (isSpaceDimension(world.dimension)) return [];
   const tags: readonly string[] = chunkBiome(world, chunk).climate.tags;
   const key = chunkKey(chunk);
   const state = world.chunks[key];

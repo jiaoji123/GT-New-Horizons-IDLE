@@ -1,3 +1,4 @@
+import spaceOres from "./space-ores.json";
 import { twilightBiomeId } from "./twilight-biomes";
 import { assembledTool } from "../../recipes/tinkers/assembly";
 import type { Survival } from "../survival/survival";
@@ -15,9 +16,16 @@ export type GearSlot = ToolSlot | "offhand" | "tool" | "weapon" | "helm" | "body
 export type AccessorySlot = "amulet" | "ringLeft" | "ringRight" | "belt";
 export type EquipmentSlot = GearSlot | AccessorySlot;
 
-export const DIMENSIONS = ["overworld", "nether", "twilight"] as const;
+export type SpaceDimension = keyof typeof spaceOres.dimensions;
+export const SPACE_DIMENSIONS = Object.keys(spaceOres.dimensions) as SpaceDimension[];
+export const DIMENSIONS = ["overworld", "nether", "twilight", ...SPACE_DIMENSIONS] as const;
 export type Dimension = typeof DIMENSIONS[number];
-export const dimensionNames: Record<Dimension,string> = { overworld:"主世界", nether:"下界", twilight:"暮色森林" };
+export const isSpaceDimension = (dimension?: Dimension): dimension is SpaceDimension =>
+  dimension !== undefined && Object.hasOwn(spaceOres.dimensions, dimension);
+export const dimensionNames = Object.assign(
+  Object.fromEntries(SPACE_DIMENSIONS.map((id) => [id, spaceOres.dimensions[id].name])),
+  { overworld: "主世界", nether: "下界", twilight: "暮色森林" },
+) as Record<Dimension, string>;
 export type DimensionTerrain = Pick<Expedition, "seed" | "miningId" | "machineMined" | "structureChests" |
   "worldgenVersion" | "resourceMultipliers" | "mapLit" | "position" | "chunks">;
 export type Expedition = {
@@ -97,12 +105,23 @@ export function terrainSnapshot(world: Expedition): DimensionTerrain {
   const { seed, miningId, machineMined, structureChests, worldgenVersion, resourceMultipliers, mapLit, position, chunks } = world;
   return { seed, miningId, machineMined, structureChests, worldgenVersion, resourceMultipliers, mapLit, position, chunks };
 }
-export const dimensionUnlocked = (world: Expedition, dimension: Dimension) => dimension === "overworld" || (dimension === "nether" ? !!world.netherUnlocked : !!world.twilightUnlocked);
-export function switchDimension(world: Expedition, target: Dimension): Expedition {
+export const dimensionUnlocked = (world: Expedition, dimension: Dimension) => dimension === "overworld" ||
+  (dimension === "nether" && !!world.netherUnlocked) || (dimension === "twilight" && !!world.twilightUnlocked);
+export const canEnterDimension = (world: Expedition, dimension: Dimension, debug: boolean) =>
+  dimensionUnlocked(world, dimension) || (debug && isSpaceDimension(dimension));
+
+function dimensionSalt(target: Dimension) {
+  if (target === "nether") return 0x6e657468;
+  if (target === "twilight") return 0x7477696c;
+  return Array.from(target).reduce((salt, char) => Math.imul(salt, 31) + char.charCodeAt(0), 0x53504143);
+}
+
+export function switchDimension(world: Expedition, target: Dimension, debug = false): Expedition {
   const current = dimensionOf(world);
-  if (current === target || !dimensionUnlocked(world, target)) return world;
+  if (current === target || !canEnterDimension(world, target, debug)) return world;
+  const rootSeed = current === "overworld" ? world.seed : world.inactiveDimensions?.overworld?.seed ?? world.seed;
   const terrain = world.inactiveDimensions?.[target] ??
-    terrainSnapshot(newExpedition(((world.dimension === "overworld" || !world.dimension ? world.seed : world.inactiveDimensions?.overworld?.seed ?? world.seed) ^ (target === "twilight" ? 0x7477696c : 0x6e657468)) >>> 0, world.resourceMultipliers));
+    terrainSnapshot(newExpedition((rootSeed ^ dimensionSalt(target)) >>> 0, world.resourceMultipliers));
   return { ...world, ...terrain, dimension: target, inactiveDimensions: {
     ...world.inactiveDimensions, [current]: terrainSnapshot(world), [target]: undefined,
   } };
@@ -302,6 +321,11 @@ const twilightStyles = {
 
 export function chunkBiome(world: Pick<Expedition, "seed" | "worldgenVersion" | "dimension">, chunk: Chunk) {
   const { seed, worldgenVersion } = world;
+  if (isSpaceDimension(world.dimension)) {
+    const { name, color } = spaceOres.dimensions[world.dimension];
+    return { ...style("16", name, color), id: "space:" + world.dimension,
+      climate: { ...biomeRegistry["16"], tags: [], temperature: 0.15, rainfall: 0 } };
+  }
   if (world.dimension === "nether") return netherBiome(seed, chunk);
   if (world.dimension === "twilight") return twilightStyles[twilightBiomeId(seed, chunk) as keyof typeof twilightStyles];
   const terrain = baseBiome(seed, chunk);
