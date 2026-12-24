@@ -1,3 +1,7 @@
+## 多方块发电动力仓保护
+
+- 核对本地 GTNH JAR 的 MTEMultiBlockBase、F-1A 和中和引擎。power-devices、source-buffers 与 engine-runtime 根据实装仓合计功率拦截超载，选定配方模式校验或按批次校验，按原规则保留中和限流。MachineCard 和 SourceSettings 显示问题，同步设备清单。沿用既有 dynamo 故障状态，无存档迁移。仅做静态核对，待手验不足、等值、多仓、增压与换仓后恢复。提交见本条所属提交。
+
 ## 发电设备规则问号
 
 - SourceSettings 与旧版 PowerDeviceCard 共用 SourceRuleHelp。规则按发电设备完成度清单中的 58 项提取，关键机型补充画布操作。沿用设置菜单背景和边框，支持悬停及键盘聚焦。无存档变更。静态核对清单和代码差异，待手验标题对齐、窗口边缘显示及两种内燃卡提示。提交见本条所属提交。

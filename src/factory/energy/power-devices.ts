@@ -159,10 +159,14 @@ export function electricInput(node: MachineNode, draw?: ProductionDraw): Electri
     active: true,
   };
 }
-function sourceHatchEnergy(data: MachineNode["data"], role: "energy" | "dynamo") {
-  if (!data.machineItemId || (!data.installedStructure && !data.spatialBuild)) return;
-  const hatches = constructionHatchParts(data.machineItemId, data.installedStructure,
+function sourceHatches(data: MachineNode["data"], role: "energy" | "dynamo") {
+  if (!data.machineItemId || (!data.installedStructure && !data.spatialBuild)) return [];
+  return constructionHatchParts(data.machineItemId, data.installedStructure,
     machineHatchPartCounts(data), data.constructionQuantities).filter(({ hatch }) => hatch.role === role);
+}
+
+function sourceHatchEnergy(data: MachineNode["data"], role: "energy" | "dynamo") {
+  const hatches = sourceHatches(data, role);
   if (!hatches.length) return;
   // An aggregate port services only the hatches of its voltage.
   const tier = Math.max(...hatches.map(({ hatch }) => hatch.tier));
@@ -177,6 +181,33 @@ function sourceHatchEnergy(data: MachineNode["data"], role: "energy" | "dynamo")
 function sourceNeedsDynamo(data: MachineNode["data"]) {
   return data.machineItemId?.startsWith("gregtech:") === true &&
     !!(data.installedStructure || data.spatialBuild);
+}
+
+// GTNH's multiblock output check sums maxEUOutput × maxAmperesOut across valid dynamos.
+export function sourceDynamoLimit(data: MachineNode["data"]) {
+  if (!sourceNeedsDynamo(data)) return Infinity;
+  if (data.nonRecipe?.sourceId === CHEMICAL_ENGINE_SOURCE) {
+    const hatch = chemicalDynamo(data);
+    return hatch ? hatch.limitPerMachine * hatch.copies : 0;
+  }
+  return sourceHatches(data, "dynamo").reduce((total, { hatch, count }) =>
+    total + Math.min(Number.MAX_SAFE_INTEGER, VOLTAGES[hatch.tier] * (hatch.maxAmps ?? hatch.ratedAmps ?? 1)) * count, 0);
+}
+
+export function sourceDynamoProblem(data: MachineNode["data"], rated: number) {
+  if (!(rated > 0) || !sourceNeedsDynamo(data)) return;
+  const limit = sourceDynamoLimit(data);
+  if (limit <= 0) return "缺少可用动力仓";
+  // These engines use their own fuel-cycle calculation or intentionally cap output to the dynamos.
+  const id = data.nonRecipe?.sourceId;
+  if (id === CHEMICAL_ENGINE_SOURCE || id === "large-rocket-engine") {
+    if (data.boiler?.engineCycle?.fault === "dynamo" || data.boiler?.engineCycle?.fault === "dynamo-warmup")
+      return `动力仓功率不足 · 上限 ${limit.toLocaleString()} EU/t`;
+    return;
+  }
+  if (id === "large-neutralization-engine") return;
+  if (rated > limit)
+    return `动力仓功率不足 · 需要 ${Math.ceil(rated).toLocaleString()} EU/t，上限 ${limit.toLocaleString()} EU/t`;
 }
 
 export function sourceOutputEnergy(data: MachineNode["data"]): EnergyState {
@@ -237,7 +268,7 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
       stored: energy.stored,
       capacity: energyCapacity(energy),
       reserve,
-      active: (chemical || (!node.data.nonRecipePaused && !node.data.powerShutdown)) && energy.stored > reserve,
+      active: !sourceDynamoProblem(node.data, nonRecipe.euPerTick * copies) && (chemical || (!node.data.nonRecipePaused && !node.data.powerShutdown)) && energy.stored > reserve,
     };
   }
   const state =

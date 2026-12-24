@@ -62,7 +62,7 @@ import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel, furnaceStatus, ty
 import { EnergyBar } from "../energy/EnergyBar";
 import { DebugPowerCard } from "../energy/DebugPowerCard";
 import { PowerDeviceCard } from "../energy/PowerDeviceCard";
-import { powerDeviceKind, sourceInputAmps, sourceInputEnergy, sourceOutputAmps, sourceOutputEnergy, type PowerDeviceState } from "../energy/power-devices";
+import { powerDeviceKind, sourceDynamoProblem, sourceInputAmps, sourceInputEnergy, sourceOutputAmps, sourceOutputEnergy, type PowerDeviceState } from "../energy/power-devices";
 import { blastHeatAvailable, blastHeatRequired, isBlastCoil } from "../energy/blast-heat";
 import { originalMachineRun } from "../energy/machine-rules";
 import { EBF_ITEM } from "../energy/model";
@@ -383,7 +383,8 @@ const ProductionCard = memo(function ProductionCard({
     ? electricRoundPreview(activeRuntime, energy, data.machineItemId, data.blastCoilId, copies).round
     : { eut: 0, durationTicks: 0, overclocks: 0, heatOverclocks: 0 };
   const hasGeneratorPort = !!generator && generatorEnergy.amps !== 0;
-  const generatorReadout = displayPower(generator?.euPerTick ?? 0, powerUnit, generatorEnergy.tier);
+  const dynamoProblem = generator ? sourceDynamoProblem(data, generator.euPerTick * copies) : undefined;
+  const generatorReadout = displayPower(dynamoProblem ? 0 : generator?.euPerTick ?? 0, powerUnit, generatorEnergy.tier);
   const furnaceMachine = isFurnace(data.machineItemId),
     furnace = data.furnace ?? emptyFurnace();
   // A machine with neither a power port nor furnace fuel still works, on the recipe's own duration.
@@ -1382,7 +1383,9 @@ const ProductionCard = memo(function ProductionCard({
         {machinePicture()}
         <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="output">
           {sourceModel && sourceSlots("outputs")}
-          {generator && !hasGeneratorPort && <div className="cc-pname">缺少可用动力仓</div>}
+          {(dynamoProblem || (generator && !hasGeneratorPort)) && <div className="cc-pname machine-dynamo-warning" role="status">
+            {dynamoProblem ?? "缺少可用动力仓"}
+          </div>}
           {hasGeneratorPort && (
             <div className="cc-row" data-power="" data-side="output" data-port="">
               <span className="cc-bolt" />
@@ -1460,7 +1463,7 @@ const ProductionCard = memo(function ProductionCard({
       {panel && nonRecipe && !furnaceMachine ? (
         <SourceSettings anchor={panel} info={sourceInfo ?? nonRecipe} onClose={() => setPanel(undefined)}
           message={installMessage}
-          controls={sourceControls} pins={pins} togglePin={togglePin}
+          controls={sourceControls} pins={pins} togglePin={togglePin} dynamoProblem={dynamoProblem}
           dynamo={nonRecipe.sourceId === CHEMICAL_ENGINE_SOURCE ? dedicatedDynamo ?? null : undefined}
           />
       ) : panel && (

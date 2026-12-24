@@ -1,7 +1,7 @@
 import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "./chemical-dynamo";
 import type { MachineNode } from "../machines/MachineCard";
 import { energyCapacity, VOLTAGES } from "../energy/model";
-import { sourceOutputEnergy } from "../energy/power-devices";
+import { sourceDynamoLimit, sourceOutputEnergy } from "../energy/power-devices";
 import { meterResource } from "../overview/production-meter";
 import { defaultBoilerState, type EngineCycleState } from "./boiler";
 import { generatorSlotKey, type GeneratorFlow } from "./generator";
@@ -25,7 +25,7 @@ function reset(cycle: EngineCycleState, fault?: EngineCycleState["fault"], keepP
   return 0;
 }
 
-function rocketTick(c: EngineCycleState, stock: InputStock, density: number) {
+function rocketTick(c: EngineCycleState, stock: InputStock, density: number, limit: number) {
   const air = stock.find("Air"), co2 = stock.find("Carbon Dioxide"), hydrogen = stock.find("Liquid Hydrogen");
   const airUsed = Math.floor(c.power / 100);
   const co2Used = c.runtime % 72 === 0 ? (c.boosted ? 3 : 1) : 0;
@@ -37,12 +37,15 @@ function rocketTick(c: EngineCycleState, stock: InputStock, density: number) {
     const boosted = !!hydrogen && stock.read(hydrogen) >= Math.max(1, hydrogenUsed);
     const fuelPortion = Math.floor(stock.read(stock.fuel) * (boosted ? 0.3 : 0.9));
     if (fuelPortion < 5) return reset(c, "fuel", true);
+    const power = Math.floor(rocketFalloff(Math.floor(fuelPortion * density / 20))) * (boosted ? 3 : 1);
+    if (Math.floor(16384 * power / 10000) > limit) return reset(c, "dynamo");
     stock.spend(stock.fuel, fuelPortion * (boosted ? 3 : 1));
     if (boosted) stock.spend(hydrogen, hydrogenUsed);
-    c.power = Math.floor(rocketFalloff(Math.floor(fuelPortion * density / 20))) * (boosted ? 3 : 1);
+    c.power = power;
     c.boosted = boosted;
     c.left = 21;
   }
+  if (Math.floor(16384 * c.power / 10000) > limit) return reset(c, "dynamo");
   stock.spend(air, airUsed);
   stock.spend(co2, co2Used);
   const output = c.heat >= (starting ? 2000 : 1000) ? Math.floor(16384 * Math.min(c.power, c.heat) / 10000) : 0;
@@ -64,20 +67,19 @@ function chemicalTick(c: EngineCycleState, stock: InputStock, density: number, c
     const promoter = stock.find("Combustion Promoter");
     const amount = stock.read(promoter);
     const efficiency = amount ? Math.floor(15000 * Math.exp(-coefficient * fuel / amount)) : 0;
+    const power = Math.floor(Math.floor(fuel * density / 20) * efficiency / 10000);
+    if (power > limit) return reset(c, "dynamo");
     stock.spend(stock.fuel, fuel);
     stock.spend(promoter, amount);
-    c.power = Math.floor(Math.floor(fuel * density / 20) * efficiency / 10000);
+    c.power = power;
     c.boosted = amount > 0;
     c.left = 20;
   }
   if (!c.boosted) c.fault = "promoter";
-  const warming = c.heat < 200;
+  if (c.power > limit) return reset(c, "dynamo");
   c.left--;
   c.heat = Math.min(200, c.heat + 1);
-  if (c.power <= limit) return c.power;
-  if (!warming) return reset(c, "dynamo");
-  c.fault = "dynamo-warmup";
-  return 0;
+  return c.power;
 }
 
 function neutralTick(c: EngineCycleState, stock: InputStock, rate: number, density: number,
@@ -165,7 +167,9 @@ export function advanceBatchEngine(node: MachineNode, model: { inputs: Generator
       measured = meterResource(measured, "input", flow.resource.kind, flow.resource.id, amount);
     },
   };
-  const capacity = energyCapacity(energy), limit = energy.amps * VOLTAGES[energy.tier];
+  const capacity = energyCapacity(energy);
+  const installedLimit = sourceDynamoLimit(data);
+  const limit = Number.isFinite(installedLimit) ? installedLimit : energy.amps * VOLTAGES[energy.tier];
   let stored = energy.stored;
   let shutdown = data.powerShutdown;
   const paused = data.nonRecipePaused === true;
@@ -182,11 +186,11 @@ export function advanceBatchEngine(node: MachineNode, model: { inputs: Generator
     const finishChemical = chemical && cycle.left > 0 && !shutdown;
     if (paused && !finishChemical && (!neutral || !cycle.residue)) break;
     if (!paused || finishChemical) cycle.fault = undefined;
-    const output = rocket ? rocketTick(cycle, stock, density)
+    const output = rocket ? rocketTick(cycle, stock, density, limit / copies)
       : neutral ? neutralTick(cycle, stock, Math.floor(fuel.perSecond / copies / 20), density, structure, base, paused, limit, copies, armTier, armLimit)
       : chemicalTick(cycle, stock, density, coefficient, dynamo!.limitPerMachine);
     if (cycle.fault === "air" || cycle.fault === "residue" || cycle.fault === "dynamo") { shutdown = true; break; }
-    stored = Math.min(capacity, stored + Math.min(limit, neutral ? output : output * copies));
+    stored = Math.min(capacity, stored + (neutral ? output : output * copies));
     if ((cycle.fault === "fuel" && !neutral) || cycle.fault === "co2") break;
   }
   if (measured === node && stored === energy.stored && shutdown === data.powerShutdown && previous &&

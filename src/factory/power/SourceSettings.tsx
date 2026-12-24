@@ -45,7 +45,7 @@ export function sourceSettingControls(info: NonRecipeInfo, onChange: (id: string
   });
 }
 
-export function SourceSettings({ anchor, info, controls, pins, togglePin, onClose, message, dynamo }: {
+export function SourceSettings({ anchor, info, controls, pins, togglePin, onClose, message, dynamo, dynamoProblem }: {
   anchor: MenuAnchor;
   info: NonRecipeInfo;
   controls: MachineSetting[];
@@ -53,6 +53,7 @@ export function SourceSettings({ anchor, info, controls, pins, togglePin, onClos
   togglePin: (id: MachineSettingId) => void;
   onClose: () => void;
   message?: string;
+  dynamoProblem?: string;
   dynamo?: ReturnType<typeof chemicalDynamo> | null;
 }) {
   const view = plannerModel(info);
@@ -66,7 +67,8 @@ export function SourceSettings({ anchor, info, controls, pins, togglePin, onClos
       </section>
       <section className="source-setting-column source-setting-working">
         <h3>运行数据</h3>
-        {dynamo === null && <div className="source-setting-warning">未安装专用位置的动力仓</div>}
+        {dynamoProblem && <div className="source-setting-warning" role="status">{dynamoProblem}</div>}
+        {!dynamoProblem && dynamo === null && <div className="source-setting-warning">未安装专用位置的动力仓</div>}
         {dynamo && <>
           <div className="source-setting-fact"><span>专用动力仓</span><b>{dynamo.label}</b></div>
           <div className="source-setting-fact"><span>单台输出上限</span><b>{dynamo.limitPerMachine.toLocaleString()} EU/t</b></div>

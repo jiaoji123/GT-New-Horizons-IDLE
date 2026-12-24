@@ -432,6 +432,10 @@ export function stepEnergy(
         const key = readPort(to, edge.targetHandle)?.key;
         const receiver = laserReceiver(to, key);
         if (!dynamo || !receiver || sentLasers.has(from.id)) return 0;
+        if (from.data.boiler?.engineCycle?.fault === "dynamo" || from.data.boiler?.engineCycle?.fault === "dynamo-warmup") {
+          flow.problem = "动力仓功率不足";
+          return 0;
+        }
         sentLasers.add(from.id);
         const source = sourceOutputEnergy(from.data);
         const target = productionEnergy(to.data);

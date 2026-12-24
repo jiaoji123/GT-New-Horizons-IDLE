@@ -333,3 +333,10 @@
 .source-rule-help-canvas {
   color: #b7bdc7;
 }
+
+.cc-card .machine-dynamo-warning {
+  color: #f2aa72;
+  padding: 4px 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

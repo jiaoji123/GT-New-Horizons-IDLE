@@ -11,7 +11,7 @@ import type { MachineNode } from "../machines/MachineCard";
 import type { Stack } from "../../inventory/model";
 import { chineseResourceName } from "../../localization/resource-names";
 import { energyCapacity, TIER_NAMES, VOLTAGES } from "../energy/model";
-import { sourceInputEnergy, sourceOutputEnergy } from "../energy/power-devices";
+import { sourceDynamoProblem, sourceInputEnergy, sourceOutputEnergy } from "../energy/power-devices";
 import { meterResource } from "../overview/production-meter";
 import { boilerFlowFor, defaultBoilerState } from "./boiler";
 import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerator, type GeneratorFlow } from "./generator";
@@ -296,7 +296,7 @@ function advanceFuelCell(
       remaining = 1;
     }
     const work = Math.min(dt, remaining);
-    const output = Math.min(energy.amps * VOLTAGES[energy.tier], Math.floor(model.eut * efficiency / 10_000));
+    const output = Math.floor(model.eut * efficiency / 10_000);
     stored = Math.min(energyCapacity(energy), stored + output * 20 * work);
     remaining -= work;
     dt -= work;
@@ -393,6 +393,7 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const sourceId = node.data.nonRecipe.sourceId;
   const model = sourceFlows(node.data);
+  if (model && sourceDynamoProblem(node.data, model.eut)) return node;
   const engine = model?.inputs[0] && combustionEngineCycle(sourceId, model.inputs[0].name);
   if (engine && model) return advanceCombustionEngine(node, model, engine, dt);
   const warmup = sofcWarmupIncrement(sourceId);
