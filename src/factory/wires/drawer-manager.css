@@ -1,6 +1,6 @@
 .drawer-manager-layer { pointer-events: auto; }
 .drawer-manager-layer .drawer-manager-window {
-  width: min(calc(16 * var(--backpack-slot-size) + 68px), calc(100 * var(--ui-vw, 1vw) - 16px));
+  width: min(calc(16 * var(--backpack-slot-size) + 76px), calc(100 * var(--ui-vw, 1vw) - 16px));
   height: min(420px, 78vh);
   display: flex;
   flex-direction: column;
@@ -11,11 +11,11 @@
 .drawer-manager-window header { cursor: move; touch-action: none; }
 .drawer-manager-window header strong, .drawer-manager-name { flex: 1; min-width: 0; }
 .drawer-manager-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.drawer-manager-list { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable both-edges; }
+.drawer-manager-list { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
 .drawer-manager-stock {
   display: grid;
   width: max-content;
-  margin-inline: auto;
+  margin-inline: 0;
   grid-template-columns: repeat(16, var(--backpack-slot-size));
 }
 .drawer-manager-stock .inventory-slot { width: 100%; display: grid; place-items: center; overflow: hidden; }
@@ -25,3 +25,27 @@
 .drawer-manager-capacity { white-space: nowrap; }
 .drawer-manager-row .drawer-upgrade-grid { flex: none; }
 .drawer-manager-layer .drawer-manager-window[data-manage] { padding-inline-start: 7px; }
+
+.drawer-manager-body { flex: 1; display: flex; gap: 6px; min-height: 0; }
+.drawer-manager-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.drawer-manager-tools { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.drawer-manager-tools .drawer-manager-tool {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.drawer-manager-tool[aria-pressed="true"], .drawer-manager-sort [aria-pressed="true"] { background: #434951; }
+.drawer-manager-sort {
+  position: absolute;
+  left: 32px;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 3px;
+  min-width: 80px;
+  padding: 5px;
+  background: #23262b;
+  border: 1px solid #454951;
+}

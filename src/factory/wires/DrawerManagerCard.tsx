@@ -9,7 +9,8 @@ import type { BoardNode } from "../board/node-types";
 import type { MachineNode } from "../machines/MachineCard";
 import { useMachinePicture } from "../machines/useMachinePicture";
 import { getInventory, setInventory } from "../../inventory/store";
-import { McFloatingTip } from "../../items/nei/McTip";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Box, Droplet, Grid2X2, Layers, Settings, SquareStack } from "lucide-react";
+import { McFloatingTip, resourceModName } from "../../items/nei/McTip";
 import { inventoryTipLines } from "../../inventory/stack-tip";
 import { useStackDisplay } from "../../inventory/useStackDisplay";
 import type { Stack } from "../../inventory/model";
@@ -120,6 +121,24 @@ function stockGroups(drawers: ManagedDrawer[], merge: boolean) {
   return groups;
 }
 
+const sortLabels = { name: "名称", count: "数量", mod: "模组" };
+type StockSort = keyof typeof sortLabels;
+const typeLabels = { all: "全部", item: "仅物品", fluid: "仅流体" };
+type StockType = keyof typeof typeLabels;
+const nextType: Record<StockType, StockType> = { all: "item", item: "fluid", fluid: "all" };
+
+function DrawerTool({ label, active, onClick, children }: {
+  label: string; active?: boolean; onClick: () => void; children: ReactNode;
+}) {
+  const [hover, setHover] = useState<{ x: number; y: number }>();
+  return <>
+    <button type="button" className="drawer-manager-tool" aria-label={label} aria-pressed={active} onClick={onClick}
+      onPointerMove={(event) => setHover({ x: event.clientX, y: event.clientY })}
+      onPointerLeave={() => setHover(undefined)}>{children}</button>
+    {hover && <McFloatingTip {...hover} lines={[{ text: label, tone: "name" }]} />}
+  </>;
+}
+
 export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
   managerId?: string; drawerId?: string; close: () => void; onLocate?: (id: string) => void;
 }) {
@@ -131,6 +150,10 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
   const locate = onLocate ?? locateOnBoard;
   const [manage, setManage] = useState(false);
   const [merge, setMerge] = useState(true);
+  const [sort, setSort] = useState<StockSort>("name");
+  const [ascending, setAscending] = useState(true);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [kind, setKind] = useState<StockType>("all");
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const [linked, setLinked] = useState(true);
@@ -161,7 +184,19 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
   const text = query.trim().toLowerCase();
   const entries = owner ? nodes.filter(managedDrawer).filter((entry) =>
     entry.board === owner.board && managerLinks(owner, entry) === (!manage || linked) &&
+    (kind === "all" || entry.data.resource.kind === kind) &&
     (resourceLabel(entry.data.resource) + " " + entry.data.resource.id).toLowerCase().includes(text)) : [];
+  const stocks = [...stockGroups(entries, !manage && merge)].map(([key, group]) => {
+    const { resource } = group[0].data;
+    const count = group.reduce((sum, entry) => sum + entry.data.count, 0);
+    const unlimited = group.some(({ data }) => data.debugUnlimited);
+    return { key, group, resource, count, unlimited, name: resourceLabel(resource), mod: resourceModName(resource) };
+  }).sort((a, b) => {
+    const order = sort === "count" ? Number(a.unlimited) - Number(b.unlimited) || a.count - b.count
+      : sort === "mod" ? a.mod.localeCompare(b.mod, "zh-CN", { numeric: true }) : 0;
+    const fallback = a.name.localeCompare(b.name, "zh-CN", { numeric: true }) || a.key.localeCompare(b.key);
+    return (ascending ? 1 : -1) * (order || fallback);
+  });
   const transfer = (drawers: ManagedDrawer[], shift: boolean, right: boolean) => {
     if (!owner) return;
     if (guest) {
@@ -195,59 +230,77 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
         const scale = getUiScale();
         setOffset({ x: event.clientX / scale - drag.current.x, y: event.clientY / scale - drag.current.y });
       }} onLostPointerCapture={() => { drag.current = undefined; }}><strong>{manager?.data.title ?? "抽屉管理器链接"}</strong>
-        {manager && !manage && <button type="button" aria-pressed={merge} onClick={() => setMerge(!merge)}>
-          {merge ? "合并显示" : "分开显示"}
-        </button>}
-        {manager && <button type="button" onClick={() => setManage(!manage)}>{manage ? "返回仓储" : "管理"}</button>}
         <button type="button" aria-label="关闭" onClick={close}>×</button>
       </header>
-      {manager && <input placeholder="搜索物品或流体" value={query} onChange={(event) => setQuery(event.target.value)} />}
-      {manage && <nav><button type="button" aria-pressed={linked} onClick={() => setLinked(true)}>已链接</button>
-        <button type="button" aria-pressed={!linked} onClick={() => setLinked(false)}>未链接</button></nav>}
-      <div className="drawer-manager-list">
-        {owner && manage && entries.map((entry) => <DrawerEntry key={entry.id} drawer={entry} action={<>
-          <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
-          <button type="button" onClick={() => toggle(owner.id, entry.id)}>{linked ? "断开" : "链接"}</button>
-        </>} />)}
-        {owner && !manage && <div className="drawer-manager-stock">
-          {[...stockGroups(entries, merge)].map(([key, group]) => {
-            const { resource } = group[0].data;
-            const count = group.reduce((sum, entry) => sum + entry.data.count, 0);
-            const text = group.some(({ data }) => data.debugUnlimited) ? "∞" :
-              formatCompact(count, true).replace(/k$/, "K");
-            const label = resourceLabel(resource) + " · " + text;
-            return <button key={key} type="button" className="inventory-slot chest-slot"
-              aria-label={label}
-              onPointerMove={(event) => {
-                if (getInventory().held) return;
-                setHover({ stack: { resource, count }, x: event.clientX, y: event.clientY });
-              }}
-              onPointerLeave={() => setHover(undefined)}
-              onPointerDown={(event) => {
-                if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || resource.kind !== "fluid"))) return;
-                event.preventDefault();
-                event.stopPropagation();
-                setHover(undefined);
-                transfer(group, event.shiftKey, event.button === 2);
-              }}
-              onContextMenu={resource.kind === "fluid" ? (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-              } : undefined}
-              onClick={(event) => {
-                event.stopPropagation();
-                if (!event.detail) transfer(group, event.shiftKey, false);
-              }}>
-              <BackpackItemArt resource={resource} iconPixelSize={34} />
-              <span className="inventory-count">{text}</span>
-            </button>;
-          })}
-        </div>}
-        {drawer && managedDrawer(drawer) && nodes.filter(isDrawerManager).filter((entry) => entry.board === drawer.board)
-          .map((entry) => <div className="drawer-manager-row" key={entry.id}><span>{entry.data.title}</span>
-            <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
-            <button type="button" onClick={() => toggle(entry.id, drawer.id)}>{managerLinks(entry, drawer) ? "断开" : "链接"}</button>
-          </div>)}
+      <div className="drawer-manager-body">
+        {owner && <aside className="drawer-manager-tools" aria-label="仓储设置">
+          <DrawerTool label={"按" + sortLabels[sort] + (ascending ? "升序" : "降序") + " · 点击设置排序"}
+            active={sortOpen} onClick={() => setSortOpen(!sortOpen)}>
+            {ascending ? <ArrowUpNarrowWide size={16} /> : <ArrowDownWideNarrow size={16} />}
+          </DrawerTool>
+          {sortOpen && <div className="drawer-manager-sort" aria-label="排序设置">
+            {(Object.keys(sortLabels) as StockSort[]).map((key) =>
+              <button key={key} type="button" aria-pressed={sort === key} onClick={() => setSort(key)}>按{sortLabels[key]}</button>)}
+            <button type="button" aria-pressed={ascending} onClick={() => { setAscending(true); setSortOpen(false); }}>升序</button>
+            <button type="button" aria-pressed={!ascending} onClick={() => { setAscending(false); setSortOpen(false); }}>降序</button>
+          </div>}
+          <DrawerTool label={"显示：" + typeLabels[kind] + " · 点击切换"} onClick={() => setKind(nextType[kind])}>
+            {kind === "item" ? <Box size={16} /> : kind === "fluid" ? <Droplet size={16} /> : <Grid2X2 size={16} />}
+          </DrawerTool>
+          <DrawerTool label={merge ? "合并显示 · 点击分开" : "分开显示 · 点击合并"} active={merge} onClick={() => setMerge(!merge)}>
+            {merge ? <Layers size={16} /> : <SquareStack size={16} />}
+          </DrawerTool>
+          <DrawerTool label={manage ? "返回仓储" : "管理抽屉"} active={manage} onClick={() => { setManage(!manage); setSortOpen(false); }}>
+            <Settings size={16} />
+          </DrawerTool>
+        </aside>}
+        <div className="drawer-manager-content">
+          {manager && <input placeholder="搜索物品或流体" value={query} onChange={(event) => setQuery(event.target.value)} />}
+          {manage && <nav><button type="button" aria-pressed={linked} onClick={() => setLinked(true)}>已链接</button>
+            <button type="button" aria-pressed={!linked} onClick={() => setLinked(false)}>未链接</button></nav>}
+          <div className="drawer-manager-list">
+            {owner && manage && stocks.map(({ group: [entry] }) => <DrawerEntry key={entry.id} drawer={entry} action={<>
+              <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
+              <button type="button" onClick={() => toggle(owner.id, entry.id)}>{linked ? "断开" : "链接"}</button>
+            </>} />)}
+            {owner && !manage && <div className="drawer-manager-stock">
+              {stocks.map(({ key, group, resource, count, name, unlimited }) => {
+                const text = unlimited ? "∞" : formatCompact(count, true).replace(/k$/, "K");
+                const label = name + " · " + text;
+                return <button key={key} type="button" className="inventory-slot chest-slot"
+                  aria-label={label}
+                  onPointerMove={(event) => {
+                    if (getInventory().held) return;
+                    setHover({ stack: { resource, count }, x: event.clientX, y: event.clientY });
+                  }}
+                  onPointerLeave={() => setHover(undefined)}
+                  onPointerDown={(event) => {
+                    if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || resource.kind !== "fluid"))) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setHover(undefined);
+                    transfer(group, event.shiftKey, event.button === 2);
+                  }}
+                  onContextMenu={resource.kind === "fluid" ? (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                  } : undefined}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    if (!event.detail) transfer(group, event.shiftKey, false);
+                  }}>
+                  <BackpackItemArt resource={resource} iconPixelSize={34} />
+                  <span className="inventory-count">{text}</span>
+                </button>;
+              })}
+            </div>}
+            {drawer && managedDrawer(drawer) && nodes.filter(isDrawerManager).filter((entry) => entry.board === drawer.board)
+              .map((entry) => <div className="drawer-manager-row" key={entry.id}><span>{entry.data.title}</span>
+                <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
+                <button type="button" onClick={() => toggle(entry.id, drawer.id)}>{managerLinks(entry, drawer) ? "断开" : "链接"}</button>
+              </div>)}
+          </div>
+        </div>
       </div>
     </section>
     {hover && !manage && <DrawerStockTip {...hover} />}

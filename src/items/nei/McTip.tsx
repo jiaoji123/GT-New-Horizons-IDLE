@@ -164,11 +164,16 @@ export function itemTipLines(item: {
       if (part.count > 0) lines.push({ text: `§f${part.count} × §7${part.label}`, shift: "held" });
     }
   }
+  const mod = resourceModName(item);
+  if (mod) lines.push({ text: mod, tone: "mod" });
+  return lines;
+}
+
+export function resourceModName(item: { id: string; kind?: string }) {
   const colon = item.id.indexOf(":");
   const mod = colon > 0 ? item.id.slice(0, colon)
     : item.kind === "fluid" && Object.hasOwn(fluidModById, item.id) ? fluidModById[item.id] : undefined;
-  if (mod) lines.push({ text: modDisplayName(mod), tone: "mod" });
-  return lines;
+  return mod ? modDisplayName(mod) : "";
 }
 
 function sortedJson(value: unknown): string {
