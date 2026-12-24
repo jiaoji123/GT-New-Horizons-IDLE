@@ -9,7 +9,7 @@ import type { Inventory } from "../../../inventory/model";
 import { EBF_ITEM } from "../../energy/model";
 import { putInto } from "../../containers/chests/chest-transfer";
 import { activateImportedStack } from "../imported-stack";
-import { constructionParts, quantityParts, hasSteamStructureTier, steamStructureTier, steamStructureChoices, replaceConstructionPart } from "./construction";
+import { legacyRocketDynamo, constructionParts, quantityParts, hasSteamStructureTier, steamStructureTier, steamStructureChoices, replaceConstructionPart } from "./construction";
 import sourceShapes from "./spatial-rule-data.json";
 import { countRoles, satisfiesCounts, type CountConstraint } from "./structure-constraints";
 import nanoShapes from "./nano-forge-shapes.json";
@@ -631,7 +631,7 @@ export function validSpatialBuild(state: unknown, id?: string, allowUnformed = f
   return Object.entries(cells).every(([key, item]) => {
     const index = positions.get(key);
     const part = index === undefined ? undefined : parts[index];
-    if (!part || (part.id !== item && !part.options?.some((option) => option.id === item)) || tierItems[part.id] && tierItems[part.id]!==item) return false;
+    if (!part || (part.id !== item && !part.options?.some((option) => option.id === item) && !legacyRocketDynamo(id, part.id, item)) || tierItems[part.id] && tierItems[part.id]!==item) return false;
     const previous = installed.get(index!);
     installed.set(index!, item);
     return allowUnformed || previous === undefined || previous === item;

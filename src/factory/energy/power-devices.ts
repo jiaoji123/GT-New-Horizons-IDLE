@@ -2,7 +2,7 @@ import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "../power/chemical-dynamo
 import fuels from "./generator-fuels.json";
 import { constructionHatchParts, machineHatchPartCounts } from "../machines/construction/construction";
 import { productionEnergy, productionInputAmps, type ProductionDraw } from "./production-power";
-import { VOLTAGES, energyCapacity, isElectricMachine, type EnergyState } from "./model";
+import { MAX_MACHINE_AMPS, VOLTAGES, energyCapacity, isElectricMachine, type EnergyState } from "./model";
 import { nonRecipeEnergy, nonRecipeGenerator, sourcePowerDemand, STEAM_TURBINE_MINIMUM_EU } from "../power/generator";
 import type { MachineNode } from "../machines/MachineCard";
 import { LITHIUM_CAPACITY } from "./battery-data";
@@ -171,11 +171,22 @@ function sourceHatchEnergy(data: MachineNode["data"], role: "energy" | "dynamo")
   // An aggregate port services only the hatches of its voltage.
   const tier = Math.max(...hatches.map(({ hatch }) => hatch.tier));
   const rated = hatches.filter(({ hatch }) => hatch.tier === tier);
-  const amps = rated.reduce((total, { hatch, count }) =>
-    total + count * ((role === "energy" ? hatch.maxAmps : hatch.ratedAmps) ?? 1), 0);
-  const hatchCapacity = rated.reduce((total, { hatch, count }) => total + count * hatch.capacity, 0);
+  const amps = Math.min(MAX_MACHINE_AMPS, rated.reduce((total, { hatch, count }) =>
+    total + count * ((role === "energy" ? hatch.maxAmps : hatch.ratedAmps) ?? 1), 0));
+  const hatchCapacity = Math.min(Number.MAX_SAFE_INTEGER, rated.reduce((total, { hatch, count }) => total + count * hatch.capacity, 0));
   if (amps <= 0 || hatchCapacity <= 0) return;
   return { tier, amps, hatchCapacity, stored: Math.min(data.energy?.stored ?? 0, hatchCapacity) };
+}
+
+// The canvas has one output port. As with cable output, use the highest installed voltage.
+export function rocketLaserDynamo(data: MachineNode["data"]) {
+  if (data.nonRecipe?.sourceId !== "large-rocket-engine") return;
+  const hatches = sourceHatches(data, "dynamo");
+  const tier = Math.max(...hatches.map(({ hatch }) => hatch.tier));
+  const active = hatches.filter(({ hatch }) => hatch.tier === tier);
+  if (!active.length || active.some(({ hatch }) => hatch.family !== "激光动力仓")) return;
+  const ratedAmps = active.reduce((sum, { hatch, count }) => sum + (hatch.ratedAmps ?? 1) * count, 0);
+  return { tier, ratedAmps, copies: 1, limitPerMachine: VOLTAGES[tier] * ratedAmps };
 }
 
 function sourceNeedsDynamo(data: MachineNode["data"]) {

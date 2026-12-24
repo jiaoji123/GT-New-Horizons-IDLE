@@ -397,7 +397,7 @@ export function machineHatchPartCounts(data: MachineNode["data"]) {
 export function constructionHatchParts(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>, counts?:ConstructionQuantities) {
   return (actual ? Object.entries(actual).map(([id,count]) => ({id,count})) :
     (quantityParts(itemId,1,undefined,counts) ?? []).map(part => ({id: structure?.[part.id] ?? part.id, count: part.count})))
-    .flatMap(({id,count}) => { const hatch=usableHatch(id); return hatch && count>0 ? [{hatch,count}] : []; });
+    .flatMap(({id,count}) => { const hatch=usableHatch(id, itemId === "gregtech:gt.blockmachines@996"); return hatch && count>0 ? [{hatch,count}] : []; });
 }
 export function constructionMaterialSlots(itemId: string, structure?: InstalledStructure, actual?: Readonly<Record<string, number>>, counts?:ConstructionQuantities) {
   const slots = [0,0,0,0], roles = ["itemInput","fluidInput","itemOutput","fluidOutput"];
@@ -421,6 +421,12 @@ export function installedVariant(
   return part.options?.find((option) => option.id === id);
 }
 
+// Existing saves may contain a retired F-1A option. Keep it loadable and replaceable.
+export function legacyRocketDynamo(itemId: string | undefined, partId: string, id: unknown) {
+  return itemId === "gregtech:gt.blockmachines@996" && partId === "gregtech:gt.blockmachines@31" &&
+    typeof id === "string" && /^gregtech:gt\.blockmachines@(?:90[2-7]|15040)$/.test(id);
+}
+
 export function validInstalledStructure(value: unknown, itemId?: string) {
   const parts = constructionParts(itemId);
   return (
@@ -432,7 +438,7 @@ export function validInstalledStructure(value: unknown, itemId?: string) {
     Object.entries(value).every(([key, id]) =>
       parts.some(
         (part) =>
-          part.id === key && (id === key || part.options?.some((option) => option.id === id)),
+          part.id === key && (id === key || part.options?.some((option) => option.id === id) || legacyRocketDynamo(itemId, key, id)),
       ),
     )
   );

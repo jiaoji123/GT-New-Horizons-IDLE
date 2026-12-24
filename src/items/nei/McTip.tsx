@@ -149,7 +149,10 @@ export function itemTipLines(item: {
 }): McTipLine[] {
   const lines: McTipLine[] = [{ text: item.name, tone: "name" }];
   for (const line of matchingNbtTooltip(item.nbt, item.nbtTooltips) ?? item.tooltip ?? []) {
-    if (line.trim() && line !== item.name) lines.push({ text: line });
+    const text = item.id.toLowerCase() === "gregtech:gt.blockmachines@996"
+      ? line.replace(/ *(?:§c)?\[VAR\s*#\s*UNKNOWN VAR:\s*unit\]/gi, " L")
+      : line;
+    if (text.trim() && text !== item.name) lines.push({ text });
   }
   for (const line of item.extra ?? []) lines.push({ text: line });
   const parts = constructionParts(item.id);

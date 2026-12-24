@@ -1,3 +1,4 @@
+import { rocketLaserDynamo } from "../energy/power-devices";
 import type { Wire } from "../wires/model";
 import type { BoardNode } from "../board/node-types";
 import { VOLTAGES } from "../energy/model";
@@ -9,7 +10,8 @@ import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "./chemical-dynamo";
 export const LASER_TUNNEL = "laser-tunnel:";
 
 export function laserDynamo(node?: BoardNode) {
-  if (node?.type !== "machine" || node.data.pendingConstruction || node.data.nonRecipe?.sourceId !== CHEMICAL_ENGINE_SOURCE) return;
+  if (node?.type !== "machine" || node.data.pendingConstruction) return;
+  if (node.data.nonRecipe?.sourceId !== CHEMICAL_ENGINE_SOURCE) return rocketLaserDynamo(node.data);
   const dynamo = chemicalDynamo(node.data);
   return dynamo?.laser ? dynamo : undefined;
 }

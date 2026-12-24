@@ -57,8 +57,12 @@ for (const hatch of specialData as HatchDefinition[]) definitions.set(hatch.id,h
 export const hatchDefinition = (id?: string) => id ? definitions.get(id) : undefined;
 export const HATCH_DEFINITIONS = [...definitions.values()];
 export const hatchLabel = (h: HatchDefinition) => `${h.family}（${tiers[h.tier] ?? "专用"}）`;
-export const usableHatch = (id?: string) => { const h=hatchDefinition(id); if (h?.family === "激光能源仓") return { ...h, capacity: Math.min(Number(h.exactCapacity), Number.MAX_SAFE_INTEGER), maxAmps: h.ratedAmps };
-  return h?.operational === false ? undefined : h; };
+export const usableHatch = (id?: string, laserOutput = false) => {
+  const hatch = hatchDefinition(id);
+  if (hatch?.family === "激光能源仓" || (laserOutput && hatch?.family === "激光动力仓"))
+    return { ...hatch, capacity: Math.min(Number(hatch.exactCapacity), Number.MAX_SAFE_INTEGER), maxAmps: hatch.ratedAmps };
+  return hatch?.operational === false ? undefined : hatch;
+};
 
 export function hatchCapacityText(id: string) {
   const h=hatchDefinition(id);
