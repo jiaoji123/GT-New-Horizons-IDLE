@@ -375,7 +375,8 @@ const stackedHatchCounts = new WeakMap<object, Map<number, Record<string, number
 export function machineHatchPartCounts(data: MachineNode["data"]) {
   const copies = data.aePatterns?.copies ?? 1;
   const identity = data.spatialBuild ?? data.installedStructure;
-  if (copies <= 1 || !identity) return data.spatialBuild ? data.paidParts : undefined;
+  // Spatial cells describe installed hatches. Paid parts track refunds and can omit DEBUG replacements.
+  if (!identity || (!data.spatialBuild && copies <= 1)) return;
   let cached = stackedHatchCounts.get(identity);
   if (!cached) { cached = new Map(); stackedHatchCounts.set(identity, cached); }
   const previous = cached.get(copies);
