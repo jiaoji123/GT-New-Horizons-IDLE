@@ -202,12 +202,12 @@ export function sourceDynamoProblem(data: MachineNode["data"], rated: number) {
   const id = data.nonRecipe?.sourceId;
   if (id === CHEMICAL_ENGINE_SOURCE || id === "large-rocket-engine") {
     if (data.boiler?.engineCycle?.fault === "dynamo" || data.boiler?.engineCycle?.fault === "dynamo-warmup")
-      return `动力仓功率不足 · 上限 ${limit.toLocaleString()} EU/t`;
+      return `动力仓功率不足 · 当前额定 ${limit.toLocaleString()} EU/t`;
     return;
   }
   if (id === "large-neutralization-engine") return;
   if (rated > limit)
-    return `动力仓功率不足 · 需要 ${Math.ceil(rated).toLocaleString()} EU/t，上限 ${limit.toLocaleString()} EU/t`;
+    return `动力仓功率不足 · 最低要求 ${Math.ceil(rated).toLocaleString()} EU/t，当前额定 ${limit.toLocaleString()} EU/t`;
 }
 
 export function sourceOutputEnergy(data: MachineNode["data"]): EnergyState {
