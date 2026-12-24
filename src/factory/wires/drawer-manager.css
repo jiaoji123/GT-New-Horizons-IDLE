@@ -1,6 +1,6 @@
 .drawer-manager-layer { pointer-events: auto; }
 .drawer-manager-layer .drawer-manager-window {
-  width: min(626px, 90vw);
+  width: min(calc(16 * var(--backpack-slot-size) + 68px), calc(100 * var(--ui-vw, 1vw) - 16px));
   height: min(420px, 78vh);
   display: flex;
   flex-direction: column;
@@ -14,13 +14,14 @@
 .drawer-manager-list { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable both-edges; }
 .drawer-manager-stock {
   display: grid;
-  width: min(100%, 576px);
+  width: max-content;
   margin-inline: auto;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
+  grid-template-columns: repeat(16, var(--backpack-slot-size));
 }
 .drawer-manager-stock .inventory-slot { width: 100%; display: grid; place-items: center; overflow: hidden; }
 .drawer-manager-stock .inventory-count { font-size: 12px; }
-.drawer-manager-row { padding: 4px 0; }
-.drawer-manager-art { width: 42px; height: 42px; display: grid; place-items: center; flex: none; }
+.drawer-manager-row { padding: 4px 0; column-gap: 4px; }
+.drawer-manager-art { width: 34px; height: 42px; display: grid; place-items: center; flex: none; }
 .drawer-manager-capacity { white-space: nowrap; }
 .drawer-manager-row .drawer-upgrade-grid { flex: none; }
+.drawer-manager-layer .drawer-manager-window[data-manage] { padding-inline-start: 7px; }

@@ -9,6 +9,10 @@ import type { BoardNode } from "../board/node-types";
 import type { MachineNode } from "../machines/MachineCard";
 import { useMachinePicture } from "../machines/useMachinePicture";
 import { getInventory, setInventory } from "../../inventory/store";
+import { McFloatingTip } from "../../items/nei/McTip";
+import { inventoryTipLines } from "../../inventory/stack-tip";
+import { useStackDisplay } from "../../inventory/useStackDisplay";
+import type { Stack } from "../../inventory/model";
 import { BackpackItemArt } from "../../inventory/BackpackItemArt";
 import { getUiScale } from "../../original/ui-scale";
 import { formatCompact } from "../../original/format-compact";
@@ -98,6 +102,13 @@ function DrawerEntry({ drawer, action }: {
   </div>;
 }
 
+function DrawerStockTip({ stack, x, y }: { stack: Stack; x: number; y: number }) {
+  const resource = stack.resource;
+  const display = useStackDisplay([stack], resource.id);
+  const fluid = useMachinePicture(resource.kind === "fluid" ? resource.id : null, "fluid");
+  return <McFloatingTip x={x} y={y} lines={inventoryTipLines(stack, fluid ? { ...resource, ...fluid } : display(resource))} />;
+}
+
 function stockGroups(drawers: ManagedDrawer[], merge: boolean) {
   const groups = new Map<string, ManagedDrawer[]>();
   for (const drawer of drawers) {
@@ -124,6 +135,7 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const [linked, setLinked] = useState(true);
   const [query, setQuery] = useState("");
+  const [hover, setHover] = useState<{ stack: Stack; x: number; y: number }>();
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -169,7 +181,7 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
   return createPortal(<div className="wire-settings-layer drawer-manager-layer" onPointerDown={(event) => {
     if (event.target === event.currentTarget) close();
   }}>
-    <section className="wire-rate-dialog wire-settings-dialog drawer-manager-window ui-zoom" role="dialog"
+    <section className="wire-rate-dialog wire-settings-dialog drawer-manager-window ui-zoom" data-manage={manage || undefined} role="dialog"
       aria-modal="true" aria-label="抽屉管理" onPointerDown={(event) => event.stopPropagation()}
       style={{ translate: offset.x + "px " + offset.y + "px" }}>
       <header onPointerDown={(event) => {
@@ -202,14 +214,20 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
             const { resource } = group[0].data;
             const count = group.reduce((sum, entry) => sum + entry.data.count, 0);
             const text = group.some(({ data }) => data.debugUnlimited) ? "∞" :
-              formatCompact(count, true).replace(/k$/, "K") + (resource.kind === "fluid" ? " L" : "");
+              formatCompact(count, true).replace(/k$/, "K");
             const label = resourceLabel(resource) + " · " + text;
-            return <button key={key} type="button" className="inventory-slot chest-slot" title={label}
+            return <button key={key} type="button" className="inventory-slot chest-slot"
               aria-label={label}
+              onPointerMove={(event) => {
+                if (getInventory().held) return;
+                setHover({ stack: { resource, count }, x: event.clientX, y: event.clientY });
+              }}
+              onPointerLeave={() => setHover(undefined)}
               onPointerDown={(event) => {
                 if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || resource.kind !== "fluid"))) return;
                 event.preventDefault();
                 event.stopPropagation();
+                setHover(undefined);
                 take(group);
               }}
               onContextMenu={resource.kind === "fluid" ? (event) => {
@@ -220,7 +238,7 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
                 event.stopPropagation();
                 if (!event.detail) take(group);
               }}>
-              <BackpackItemArt resource={resource} iconPixelSize={28} />
+              <BackpackItemArt resource={resource} iconPixelSize={34} />
               <span className="inventory-count">{text}</span>
             </button>;
           })}
@@ -232,5 +250,6 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
           </div>)}
       </div>
     </section>
+    {hover && !manage && <DrawerStockTip {...hover} />}
   </div>, document.body);
 }

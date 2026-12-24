@@ -1386,9 +1386,6 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const readWorld = useCallback(() => saveSnapshot.current, []);
   useEffect(() => factoryId && !guest ? registerFactoryLinkWorld(factoryId, {
     read: () => readWorld().nodes,
-    readEdges: () => readWorld().edges,
-    apply: (updates: ReadonlyMap<string, BoardNode>) =>
-      setNodes((current) => current.map((node) => updates.get(node.id) ?? node)),
     write: (patches) => setNodes((current) => current.map((node) => {
       const data = patches.get(node.id);
       return data && node.type === "factoryLink" ? { ...node, data } : node;
@@ -1397,6 +1394,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const guestBags = useLanHost(saveId, room, lanInventories, readWorld, setNodes, setEdges);
   const worldNodeAccess = useMemo(() => ({
     read: () => readWorld().nodes,
+    readEdges: () => readWorld().edges,
+    apply: (updates: ReadonlyMap<string, BoardNode>) =>
+      setNodes((current) => current.map((node) => updates.get(node.id) ?? node)),
     update: (id: string, edit: (node: BoardNode, nodes: readonly BoardNode[]) => BoardNode) =>
       setNodes((current) => current.map((node) => node.id === id ? edit(node, current) : node)),
   }), [readWorld, setNodes]);
