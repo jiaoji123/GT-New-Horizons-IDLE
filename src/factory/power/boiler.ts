@@ -40,6 +40,7 @@ export interface BoilerState {
   steamBurnSeconds?: number;
   fluidBurnSeconds?: number;
   magicAbsorbSeconds?: number;
+  engineCycle?: EngineCycleState;
   sofcWarmup?: number;
   engine?: { ticks: number; efficiency: number; elapsed: number; boosted: boolean };
   /** Steam and byproducts waiting for a wire. */
@@ -131,3 +132,27 @@ export const defaultBoilerState = (): BoilerState => ({
 });
 
 export const boilerSlotKey = generatorSlotKey;
+
+export const ENGINE_FAULTS = {
+  fuel: "等待燃料", air: "空气不足", co2: "二氧化碳不足", residue: "有毒残渣超限", promoter: "助燃剂不足",
+} as const;
+export type EngineCycleState = {
+  elapsed: number;
+  runtime: number;
+  left: number;
+  heat: number;
+  power: number;
+  boosted: boolean;
+  residue: number;
+  factor: number;
+  goal: number;
+  fault?: keyof typeof ENGINE_FAULTS;
+};
+export function validEngineCycle(value: unknown): value is EngineCycleState {
+  if (!value || typeof value !== "object") return false;
+  const c = value as EngineCycleState;
+  return Number.isFinite(c.elapsed) && c.elapsed >= 0 && c.elapsed < 0.05 &&
+    [c.runtime, c.left, c.heat, c.power, c.residue, c.factor, c.goal].every(n => Number.isSafeInteger(n) && n >= 0) &&
+    c.runtime < 1200 && c.left <= 240 && c.factor >= 500 && c.factor <= 1500 && c.goal >= 700 && c.goal <= 1300 &&
+    typeof c.boosted === "boolean" && (c.fault === undefined || Object.hasOwn(ENGINE_FAULTS, c.fault));
+}

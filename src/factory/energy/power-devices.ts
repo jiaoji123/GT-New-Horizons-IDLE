@@ -214,12 +214,17 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
     const rtg = node.data.nonRecipe.sourceId === "rtg";
     const egg = node.data.nonRecipe.sourceId === "magic-energy-absorber" && nonRecipe.inputs.some((flow) => flow.retained);
     const reserve = turbine || rtg || egg ? STEAM_TURBINE_MINIMUM_EU * copies : 0;
-    const amps = rtg ? copies : sourceOutputAmps(energy, nonRecipe.euPerTick * copies);
+    const cycle = node.data.boiler?.engineCycle;
+    const actual = !cycle ? 0 : node.data.nonRecipe.sourceId === "large-rocket-engine"
+      ? Math.floor(16384 * cycle.power / 10000) * copies
+      : node.data.nonRecipe.sourceId === "large-neutralization-engine" ? cycle.power : cycle.power * copies;
+    const rated = Math.max(nonRecipe.euPerTick * copies, actual);
+    const amps = rtg ? copies : sourceOutputAmps(energy, rated);
     return {
       tier: energy.tier,
       ...(rtg ? { packetVoltage: nonRecipe.euPerTick } : {}),
       amps,
-      outputLimit: Math.min(nonRecipe.euPerTick * copies, amps * VOLTAGES[energy.tier]),
+      outputLimit: Math.min(rated, amps * VOLTAGES[energy.tier]),
       stored: energy.stored,
       capacity: energyCapacity(energy),
       reserve,

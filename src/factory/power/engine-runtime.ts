@@ -1,0 +1,185 @@
+import type { MachineNode } from "../machines/MachineCard";
+import { energyCapacity, VOLTAGES } from "../energy/model";
+import { sourceOutputEnergy } from "../energy/power-devices";
+import { meterResource } from "../overview/production-meter";
+import { defaultBoilerState, type EngineCycleState } from "./boiler";
+import { generatorSlotKey, type GeneratorFlow } from "./generator";
+import { powerPlannerData } from "./planner/planner-data";
+import { neutralArmResource, rocketFalloff } from "./planner/sources/engines";
+
+type InputStock = {
+  fuel: GeneratorFlow;
+  find: (name: string) => GeneratorFlow | undefined;
+  read: (flow?: GeneratorFlow) => number;
+  spend: (flow: GeneratorFlow | undefined, amount: number) => void;
+};
+
+function reset(cycle: EngineCycleState, fault?: EngineCycleState["fault"], keepPower = false) {
+  cycle.runtime = 0;
+  cycle.left = 0;
+  cycle.heat = 0;
+  if (!keepPower) cycle.power = 0;
+  cycle.boosted = false;
+  cycle.fault = fault;
+  return 0;
+}
+
+function rocketTick(c: EngineCycleState, stock: InputStock, density: number) {
+  const air = stock.find("Air"), co2 = stock.find("Carbon Dioxide"), hydrogen = stock.find("Liquid Hydrogen");
+  const airUsed = Math.floor(c.power / 100);
+  const co2Used = c.runtime % 72 === 0 ? (c.boosted ? 3 : 1) : 0;
+  if (stock.read(air) < airUsed) return reset(c, "air", true);
+  if (stock.read(co2) < co2Used) return reset(c, "co2", true);
+  const starting = !c.left;
+  if (starting) {
+    const hydrogenUsed = Math.floor(c.power * 3 / 1000);
+    const boosted = !!hydrogen && stock.read(hydrogen) >= Math.max(1, hydrogenUsed);
+    const fuelPortion = Math.floor(stock.read(stock.fuel) * (boosted ? 0.3 : 0.9));
+    if (fuelPortion < 5) return reset(c, "fuel", true);
+    stock.spend(stock.fuel, fuelPortion * (boosted ? 3 : 1));
+    if (boosted) stock.spend(hydrogen, hydrogenUsed);
+    c.power = Math.floor(rocketFalloff(Math.floor(fuelPortion * density / 20))) * (boosted ? 3 : 1);
+    c.boosted = boosted;
+    c.left = 21;
+  }
+  stock.spend(air, airUsed);
+  stock.spend(co2, co2Used);
+  const output = c.heat >= (starting ? 2000 : 1000) ? Math.floor(16384 * Math.min(c.power, c.heat) / 10000) : 0;
+  c.heat = Math.min(c.power, c.heat + Math.floor(c.power / 2000));
+  c.left--;
+  c.runtime = (c.runtime + 1) % 1002;
+  return output;
+}
+
+function chemicalTick(c: EngineCycleState, stock: InputStock, density: number, coefficient: number) {
+  if (!c.left) {
+    const fuel = stock.read(stock.fuel);
+    if (!fuel) return reset(c, "fuel");
+    const promoter = stock.find("Combustion Promoter");
+    const amount = stock.read(promoter);
+    const efficiency = amount ? Math.floor(15000 * Math.exp(-coefficient * fuel / amount)) : 0;
+    stock.spend(stock.fuel, fuel);
+    stock.spend(promoter, amount);
+    c.power = Math.floor(Math.floor(fuel * density / 20) * efficiency / 10000);
+    c.boosted = amount > 0;
+    c.left = 20;
+  }
+  if (!c.boosted) c.fault = "promoter";
+  c.left--;
+  c.heat = Math.min(200, c.heat + 1);
+  return c.power;
+}
+
+function neutralTick(c: EngineCycleState, stock: InputStock, rate: number, density: number,
+  structure: typeof powerPlannerData.lneStructureTiers[number], base: typeof powerPlannerData.lneBases[number] | undefined,
+  paused: boolean, limit: number, copies: number, armTier: number, armLimit: number) {
+  const acid = paused ? 0 : Math.min(stock.read(stock.fuel), rate);
+  let output = 0;
+  if (acid) {
+    stock.spend(stock.fuel, acid);
+    if (c.left) c.left--;
+    else {
+      const booster = base && stock.find(base.name + " Dust");
+      c.boosted = !!booster && stock.read(booster) > 0;
+      if (base && c.boosted) {
+        stock.spend(booster, 1);
+        c.left = base.boostTicks;
+      }
+    }
+    const multiplier = c.boosted ? base?.multiplier ?? 1 : 1;
+    c.power = Math.min(Math.floor(acid * density * multiplier) * copies, limit);
+    output = Math.floor(c.power * c.heat / 10000);
+    c.heat = Math.min(10000, c.heat + 50);
+    c.residue += Math.floor(0.05 * density ** 0.8 * acid * c.factor / 1000);
+    if (Math.abs(c.factor - c.goal) <= 15) {
+      do c.goal = 700 + Math.floor(Math.random() * 601);
+      while (Math.abs(c.factor - c.goal) <= 50);
+    }
+    const step = (Math.floor(Math.random() * 23) - 7) * Math.sign(c.goal - c.factor);
+    c.factor = Math.max(500, Math.min(1500, c.factor + step));
+  } else if (!paused) {
+    c.heat = 0;
+    c.power = 0;
+    c.fault = "fuel";
+  }
+  const armId = neutralArmResource(armTier);
+  const arm = armId ? stock.find(armId) : undefined;
+  const count = Math.min(armLimit, stock.read(arm));
+  const boost = count ? Math.sqrt(count) * (armTier <= 4 ? 1.2 : 1.4) ** armTier : 1;
+  c.runtime = (c.runtime + 1) % 1200;
+  if (count && !c.runtime && Math.floor(Math.random() * 45 * (armTier + 2)) < count) stock.spend(arm, 1);
+  const decay = Math.floor(structure.baseDecay * boost * c.residue ** 0.08 * (paused ? 0.1 : 1));
+  c.residue = Math.max(0, c.residue - decay);
+  if (!paused && c.residue > Math.max(99999, structure.residueCapacity)) return reset(c, "residue");
+  return output;
+}
+
+export function advanceBatchEngine(node: MachineNode, model: { inputs: GeneratorFlow[] }, dt: number): MachineNode {
+  if (!(dt > 0)) return node;
+  const { data } = node;
+  const { sourceId, settings = {} } = data.nonRecipe!;
+  const energy = sourceOutputEnergy(data);
+  if (!energy.amps) return node;
+  const state = data.boiler ?? defaultBoilerState();
+  const previous = state.engineCycle;
+  const cycle: EngineCycleState = previous ? { ...previous } : {
+    elapsed: 0, runtime: 0, left: 0, heat: 0, power: 0, boosted: false, residue: 0, factor: 1000, goal: 1000,
+  };
+  const rocket = sourceId === "large-rocket-engine", neutral = sourceId === "large-neutralization-engine";
+  const fuel = model.inputs[0];
+  if (!fuel) return node;
+  const value = (rocket ? powerPlannerData.rocketFuels : neutral ? powerPlannerData.chemFuels :
+    powerPlannerData.ucfeFuels).find((entry) => entry.name === fuel.name);
+  if (!value?.euPerLiter) return node;
+  const density = value.euPerLiter;
+  const coefficient = "promoterCoefficient" in value ? Number(value.promoterCoefficient ?? 0.04) : 0.04;
+  const base = powerPlannerData.lneBases.find((entry) => entry.name === settings.base);
+  const structureName = data.spatialBuild ? "T" + (data.spatialBuild.structureTier ?? 1) : settings.structure;
+  const structure = powerPlannerData.lneStructureTiers.find((entry) => entry.name === structureName) ??
+    powerPlannerData.lneStructureTiers[0];
+  const armTier = powerPlannerData.lneRobotArms.find((entry) => entry.name === settings.armTier)?.tier ?? 2;
+  const armLimit = Math.min(16, Math.max(0, Math.floor(Number(settings.arms) || 0)));
+  const copies = data.aePatterns?.copies ?? 1;
+  const inputs = { ...state.inputs };
+  let measured = node;
+  const stock: InputStock = {
+    fuel,
+    find: (name) => model.inputs.find((flow) => flow.name === name),
+    read: (flow) => flow ? Math.floor((inputs[generatorSlotKey(flow.resource)] ?? 0) / copies) : 0,
+    spend: (flow, liters) => {
+      if (!flow || !liters) return;
+      const key = generatorSlotKey(flow.resource), amount = liters * copies;
+      inputs[key] -= amount;
+      measured = meterResource(measured, "input", flow.resource.kind, flow.resource.id, amount);
+    },
+  };
+  const capacity = energyCapacity(energy), limit = energy.amps * VOLTAGES[energy.tier];
+  let stored = energy.stored;
+  let shutdown = data.powerShutdown;
+  const paused = data.nonRecipePaused === true;
+  if (paused && !previous) return node;
+  const elapsed = cycle.elapsed + dt;
+  const ticks = Math.floor((elapsed + 1e-9) * 20);
+  cycle.elapsed = Math.max(0, elapsed - ticks / 20);
+  if (paused && !neutral) reset(cycle, cycle.fault, rocket);
+  if (paused && neutral) {
+    cycle.heat = 0;
+    cycle.power = 0;
+  }
+  for (let i = 0; i < ticks; i++) {
+    if (paused && (!neutral || !cycle.residue)) break;
+    if (!paused) cycle.fault = undefined;
+    const output = rocket ? rocketTick(cycle, stock, density)
+      : neutral ? neutralTick(cycle, stock, Math.floor(fuel.perSecond / copies / 20), density, structure, base, paused, limit, copies, armTier, armLimit)
+      : chemicalTick(cycle, stock, density, coefficient);
+    if (cycle.fault === "air" || cycle.fault === "residue") { shutdown = true; break; }
+    stored = Math.min(capacity, stored + Math.min(limit, neutral ? output : output * copies));
+    if ((cycle.fault === "fuel" && !neutral) || cycle.fault === "co2") break;
+  }
+  if (measured === node && stored === energy.stored && shutdown === data.powerShutdown && previous &&
+    (Object.keys(cycle) as (keyof EngineCycleState)[]).every((key) => cycle[key] === previous[key])) return node;
+  return { ...measured, data: { ...measured.data,
+    ...(shutdown ? { powerShutdown: true as const, nonRecipePaused: true } : {}),
+    energy: { ...energy, stored }, boiler: { ...state, inputs, engineCycle: cycle },
+  } };
+}

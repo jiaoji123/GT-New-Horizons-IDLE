@@ -41,6 +41,8 @@ export const BUFFERED_COMBUSTION_ENGINES = new Set([
   "large-semifluid-generator",
 ]);
 
+export const BATCH_ENGINES = new Set(["large-rocket-engine", "large-neutralization-engine", "universal-chemical-fuel-engine"]);
+
 const runtimeModels = new WeakMap<NonRecipeInfo, GeneratorModel>();
 export function modeledGenerator(info: NonRecipeInfo): GeneratorModel | undefined {
   const cached = runtimeModels.get(info);
@@ -55,7 +57,9 @@ export function modeledGenerator(info: NonRecipeInfo): GeneratorModel | undefine
       id: flow.name,
       displayName: flow.name === container.inputId ? container.inputName : container.outputName ?? flow.name,
       iconPath: flow.name === container.inputId ? container.iconPath ?? undefined : undefined,
-    } : resolvePowerResource(flow.name) ?? solidFuelByName(flow.name)?.resource;
+    } : info.sourceId === "large-neutralization-engine" && flow.name.startsWith("gregtech:gt.metaitem.01@")
+      ? { kind: "item", id: flow.name, displayName: "机械臂" }
+      : resolvePowerResource(flow.name) ?? solidFuelByName(flow.name)?.resource;
     return resource && Number.isFinite(flow.perSecond) ? { ...flow, resource } : undefined;
   });
   const inputs = resolve(model.inputs);

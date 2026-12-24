@@ -1,3 +1,4 @@
+import { validEngineCycle } from "../power/boiler";
 import { DRAWER_MANAGER_ITEM } from "../wires/drawer-manager";
 import { validStationAccess } from "../machines/crafting-station-access";
 import { replacementController } from "../machines/construction/retired-controllers";
@@ -98,6 +99,7 @@ const validBoiler = (value: unknown) => {
     steamBurnSeconds?: unknown;
     fluidBurnSeconds?: unknown;
     magicAbsorbSeconds?: unknown;
+    engineCycle?: unknown;
     sofcWarmup?: unknown;
     engine?: { ticks?: unknown; efficiency?: unknown; elapsed?: unknown; boosted?: unknown };
     outputs?: unknown;
@@ -114,6 +116,7 @@ const validBoiler = (value: unknown) => {
       (typeof phase === "number" && phase >= 0 && phase < 0.5)) &&
     (entry.magicAbsorbSeconds === undefined ||
       (typeof entry.magicAbsorbSeconds === "number" && entry.magicAbsorbSeconds >= 0 && entry.magicAbsorbSeconds < 4)) &&
+    (entry.engineCycle === undefined || validEngineCycle(entry.engineCycle)) &&
     (entry.sofcWarmup === undefined ||
       (typeof entry.sofcWarmup === "number" && Number.isInteger(entry.sofcWarmup) && entry.sofcWarmup >= 0 && entry.sofcWarmup <= 10_000)) &&
     (entry.engine === undefined || (!!entry.engine &&

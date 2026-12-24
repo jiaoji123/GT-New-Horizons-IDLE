@@ -26,7 +26,7 @@ import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
 import { automaticAwaitingOutput, automaticLayout, automaticInputKey, automaticPort, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
-import { configureSource, isSteamTurbine, steamTurbineItem, tuneSteamTurbine, sourceFlows, sourceInputCapacity, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
+import { configureSource, sourcePause, isSteamTurbine, steamTurbineItem, tuneSteamTurbine, sourceFlows, sourceInputCapacity, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
 import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
@@ -77,7 +77,7 @@ import {
   generatorResource,
   generatorSlotKey,
 } from "../power/generator";
-import { boilerFlowFor, defaultBoilerState, type BoilerFuelSelection, type BoilerState } from "../power/boiler";
+import { ENGINE_FAULTS, boilerFlowFor, defaultBoilerState, type BoilerFuelSelection, type BoilerState } from "../power/boiler";
 import { ModPick } from "../../items/chrome/ModPick";
 import { memo, useContext, useState, useMemo, useLayoutEffect, type PointerEvent, type ReactNode } from "react";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -937,7 +937,7 @@ const ProductionCard = memo(function ProductionCard({
       controls.push({ id: "power", label: "机器开关", control: <button type="button" className="machine-settings-action"
         onClick={() => {
           if (guest) guest({ type: "nonrecipe-toggle", id, paused: !paused });
-          else if (!data.sharedStructureError) updateNodeData(id, { nonRecipePaused: !paused, powerShutdown: undefined });
+          else if (!data.sharedStructureError) updateNodeData(id, sourcePause(data, !paused));
         }}><span className="machine-action-full">{paused ? "开启机器" : "关闭机器"}</span>
         <span className="machine-action-value">{paused ? "开启" : "关闭"}</span></button> });
     }
@@ -1048,6 +1048,15 @@ const ProductionCard = memo(function ProductionCard({
             {data.nonRecipePaused ? "已关闭" : ((boilerState.engine?.efficiency ?? 0) < 2000 ? "启动 " : "效率 ") +
               ((boilerState.engine?.efficiency ?? 0) / 100).toFixed(1) + "%"}
           </span></div>}
+        {boilerState.engineCycle && nonRecipe && <div className="furnace-work nodrag">
+          <span className="furnace-status">
+            {boilerState.engineCycle.fault ? ENGINE_FAULTS[boilerState.engineCycle.fault] : data.nonRecipePaused ? "已关闭"
+              : nonRecipe.sourceId === "large-neutralization-engine" ? "有毒残渣 " + boilerState.engineCycle.residue.toLocaleString()
+              : nonRecipe.sourceId === "universal-chemical-fuel-engine" && boilerState.engineCycle.heat < 200
+                ? "启动 " + boilerState.engineCycle.heat + " / 200 刻"
+                : (boilerState.engineCycle.boosted ? "增压 · " : "") + "燃烧余 " + boilerState.engineCycle.left + " 刻"}
+          </span>
+        </div>}
         {(nonRecipe?.sourceId === "solid-oxide-fuel-cell-1" || nonRecipe?.sourceId === "solid-oxide-fuel-cell-2") &&
           <div className="furnace-work nodrag"><span className="furnace-status">
             {data.nonRecipePaused ? "已关闭" : (boilerState.sofcWarmup ?? 0) >= 10_000

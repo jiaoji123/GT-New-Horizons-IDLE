@@ -164,7 +164,7 @@ function buildEngine(spec: EngineSpec): PowerSourceDefinition {
  * Air is euProduction/100 per tick; CO2 is consumed as the lubricant (1 L per
  * gate, 3 L boosted); the engine outputs no fluid.
  */
-function rocketFalloff(energy: number): number {
+export function rocketFalloff(energy: number): number {
   if (energy <= 30000) {
     return energy;
   }
@@ -279,6 +279,11 @@ const universalChemicalFuelEngine: PowerSourceDefinition = {
  * boosting toxic-residue decay at the cost of a loss chance. Residue is a
  * rare accumulation, not a steady flow, so it stays in the stats.
  */
+export function neutralArmResource(tier: number) {
+  if (!Number.isInteger(tier) || tier < 0 || tier > 12) return;
+  return "gregtech:gt.metaitem.01@" + (tier <= 9 ? 32650 + tier : 32033 + tier - 10);
+}
+
 const largeNeutralizationEngine: PowerSourceDefinition = {
   id: "large-neutralization-engine",
   name: "Large Neutralization Engine",
@@ -374,6 +379,8 @@ const largeNeutralizationEngine: PowerSourceDefinition = {
       // reload, so a dust per boostTicks + 1.
       inputs.push(items(`${base.name} Dust`, 20 / (base.boostTicks + 1)));
     }
+    const arm = neutralArmResource(armTier);
+    if (arm && arms > 0) inputs.push(items(arm, lossChance / 60));
     return {
       euPerTick,
       inputs,

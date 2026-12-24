@@ -1,8 +1,9 @@
+import { advanceBatchEngine } from "./engine-runtime";
 import { combustionEngineCycle } from "./planner/sources/engines";
 import { sofcWarmupIncrement } from "./planner/sources/sofc";
 import { resolvePowerResource } from "./planner/planner-data";
 import { isSingleblockGenerator, magicEggs, rtgPellet, singleblockFuelTankCapacity, singleblockLiquidFuelValue, singleblockSolidFuelValue } from "./planner/sources/singleblocks";
-import { modeledGenerator, setPlannerSetting } from "./source-settings";
+import { BATCH_ENGINES, BUFFERED_COMBUSTION_ENGINES, modeledGenerator, setPlannerSetting } from "./source-settings";
 import { ADVANCED_SOLAR_BOILER } from "./non-recipe-sources";
 import { railcraftLayout, RAILCRAFT_BOILER_ID } from "./railcraft-structure";
 import { generatorFlowFor } from "./generator";
@@ -295,7 +296,8 @@ function advanceFuelCell(
       remaining = 1;
     }
     const work = Math.min(dt, remaining);
-    stored = Math.min(energyCapacity(energy), stored + Math.floor(model.eut * efficiency / 10_000) * 20 * work);
+    const output = Math.min(energy.amps * VOLTAGES[energy.tier], Math.floor(model.eut * efficiency / 10_000));
+    stored = Math.min(energyCapacity(energy), stored + output * 20 * work);
     remaining -= work;
     dt -= work;
     if (remaining <= 1e-9) {
@@ -370,7 +372,24 @@ function advanceCombustionEngine(
   return { ...measured, data: { ...measured.data, energy: { ...energy, stored }, boiler: { ...state, inputs, engine } } };
 }
 
+export function sourcePause(data: MachineNode["data"], paused: boolean): Partial<MachineNode["data"]> {
+  const patch = { nonRecipePaused: paused, powerShutdown: undefined };
+  const id = data.nonRecipe?.sourceId;
+  const boiler = data.boiler;
+  if (!paused || !boiler || !id) return patch;
+  if (sofcWarmupIncrement(id) !== undefined) return {
+    ...patch, boiler: { ...boiler, sofcWarmup: 0, fuelRemaining: 0, fuelTotal: 0 },
+  };
+  if (BUFFERED_COMBUSTION_ENGINES.has(id)) return { ...patch, boiler: { ...boiler, engine: undefined } };
+  return patch;
+}
+
 export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode {
+  if (!node.data.pendingConstruction && !node.data.awaitingDevice && node.data.nonRecipe &&
+      BATCH_ENGINES.has(node.data.nonRecipe.sourceId)) {
+    const model = sourceFlows(node.data);
+    return model ? advanceBatchEngine(node, model, dt) : node;
+  }
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const sourceId = node.data.nonRecipe.sourceId;
   const model = sourceFlows(node.data);

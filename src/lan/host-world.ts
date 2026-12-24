@@ -35,7 +35,7 @@ import { createPlant } from "../factory/agriculture/plant-core";
 import { editIndustrialFarm } from "../factory/agriculture/breeding/industrial-farm";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../factory/power/placement";
 import { getPowerStructureArt } from "../factory/power/structure-art";
-import { configureSource, isSteamTurbine, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
+import { configureSource, sourcePause, isSteamTurbine, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { configureMaterialWire, removeMaterialWireTransport, installWireTransport, pruneDisconnectedWires, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
@@ -570,7 +570,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         return replace({ ...node, data: { ...node.data, water: { ...node.data.water, paused: command.paused } } });
       if (node?.type !== "machine" || (!node.data.nonRecipe && !isElectricMachine(node.data.machineItemId))) break;
       if (node.data.sharedStructureError && !command.paused) break;
-      return replace({ ...node, data: { ...node.data, nonRecipePaused: command.paused, powerShutdown: undefined } });
+      return replace({ ...node, data: { ...node.data, ...sourcePause(node.data, command.paused) } });
     }
     case "nonrecipe-setting": {
       const node = find(command.id);

@@ -1,3 +1,7 @@
+## 引擎与燃料电池专用周期
+
+- engine-runtime 根据本地 JAR 接入 F-1A、中和及通用化学引擎。source-buffers 共用本地与联机停机，MachineCard 显示状态，power-devices 处理动态额定输出。可选 engineCycle 保存在 boiler，旧档缺省从冷机开始。完成度更新为 A 11、B 34、C 11、D 2。静态核对本地 JAR 与差异，未运行游戏测试。待验收燃烧批次、停机和存档重载。提交见本条所属提交。
+
 ## 从本地 NEI 接入太空维度
 
 - import-space-ores 从本地导出和索引派生维度矿表。world 与 overworld-ores 接入独立地形、主矿和贫瘠矿，ExplorationButton 与存档处理 DEBUG 进出及恢复落点。沿用 inactiveDimensions，旧档无需迁移。静态核对 37 个维度都有矿脉，100 条矿脉、50 条贫瘠矿，矿脉物品 ID 均可在本地索引解析。未运行游戏测试。待手验月球与火星矿物、DEBUG 出入及保存。提交见本条所属提交。
