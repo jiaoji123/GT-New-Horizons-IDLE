@@ -25,6 +25,9 @@ export function chemicalDynamo(data: MachineNode["data"]) {
   const capacity = hatch.exactCapacity ? Math.min(Number(hatch.exactCapacity), Number.MAX_SAFE_INTEGER) : hatch.capacity;
   const copies = data.aePatterns?.copies ?? 1;
   return {
+    laser: hatch.family === "激光动力仓",
+    ratedAmps: amps,
+    copies,
     label: hatchLabel(hatch),
     tier: hatch.tier,
     amps: Math.min(MAX_MACHINE_AMPS, amps * copies),

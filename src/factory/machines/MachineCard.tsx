@@ -33,7 +33,7 @@ import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/Me
 import { HeatingCoilPick, MachineSettings, PinnedMachineSettings, type MachineSetting } from "./MachineSettings";
 import type { MachineSettingId } from "./machine-setting-pins";
 import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "../power/chemical-dynamo";
-import { SourceSettings } from "../power/SourceSettings";
+import { SourceSettings, sourceSettingControls } from "../power/SourceSettings";
 import { GIANT_OUTPUT_HATCH, installGiantOutputHatch } from "./giant-output-hatch";
 import { installLiquidAirHatch, isLiquidAir, LIQUID_AIR_HATCH, LIQUID_AIR_INPUT_CAPACITY } from "./liquid-air-hatch";
 import { tunedMachineItem, type MachineTuning } from "../energy/machine-tuning";
@@ -1012,6 +1012,26 @@ const ProductionCard = memo(function ProductionCard({
         }}><span className="machine-action-full">清空电量</span><span className="machine-action-value">清空</span></button> });
     }
   }
+  const sourceInfo = (panel || pins.length) && nonRecipe && !furnaceMachine ? sourceSettingsInfo(data) ?? nonRecipe : undefined;
+  const sourceControls = sourceInfo ? [
+    ...controls.filter(({ id }) => id === "power"),
+    ...sourceSettingControls(sourceInfo, (key, value) => {
+      const current = getNode(id);
+      if (!current) return;
+      const next = configureSource(current.data, key, value);
+      if (!next) {
+        setInstallMessage("无法应用此设置。请清空受影响的槽位，或选择有游戏资源的选项");
+        return;
+      }
+      if (guest) {
+        guest({ type: "nonrecipe-setting", id, key, value });
+        setInstallMessage("");
+        return;
+      }
+      updateNodeData(id, next);
+      setInstallMessage("");
+    }),
+  ] : [];
   const togglePin = (setting: MachineSettingId) => {
     if (guest) { guest({ type: "machine-pin-setting", id, setting }); return; }
     const current = getNode(id);
@@ -1435,31 +1455,14 @@ const ProductionCard = memo(function ProductionCard({
         ×{copies}
       </span>}
       {data.structureStack && <StructureStackChecklist id={id} data={data} />}
-      {pins.length > 0 && <PinnedMachineSettings controls={controls} pins={pins} />}
+      {pins.length > 0 && <PinnedMachineSettings controls={sourceInfo ? sourceControls : controls} pins={pins} />}
       {patternsOpen && <MachinePatternPanel id={id} data={data} close={() => setPatternsOpen(false)} />}
       {panel && nonRecipe && !furnaceMachine ? (
-        <SourceSettings anchor={panel} info={sourceSettingsInfo(data) ?? nonRecipe} onClose={() => setPanel(undefined)}
+        <SourceSettings anchor={panel} info={sourceInfo ?? nonRecipe} onClose={() => setPanel(undefined)}
           message={installMessage}
-          powerControl={controls.find((control) => control.id === "power")?.control}
+          controls={sourceControls} pins={pins} togglePin={togglePin}
           dynamo={nonRecipe.sourceId === CHEMICAL_ENGINE_SOURCE ? dedicatedDynamo ?? null : undefined}
-          powerPinned={pins.includes("power")} onTogglePowerPin={() => togglePin("power")}
-          onChange={(key, value) => {
-            const current = getNode(id);
-            if (!current) return;
-            const next = configureSource(current.data, key, value);
-            if (!next) {
-              setInstallMessage("无法应用此设置。请清空受影响的槽位，或选择有游戏资源的选项");
-              return;
-            }
-            if (guest) {
-              guest({ type: "nonrecipe-setting", id, key, value });
-              setInstallMessage("");
-              return;
-            }
-            const updated = { ...current, data: next };
-            updateNodeData(id, updated.data);
-            setInstallMessage("");
-          }} />
+          />
       ) : panel && (
         <MachineSettings anchor={panel} onClose={() => setPanel(undefined)}
           extraAction={(data.spatialBuild || data.installedStructure) && removableMachineCopies(getNode(id)) > 0

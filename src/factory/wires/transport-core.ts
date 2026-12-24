@@ -241,6 +241,7 @@ export type TransportCheckpoint = {
   credit: Map<string, number>;
   aeCredit: Map<string, number>;
   energyRemainder: number;
+  energyPhase?: number;
   turn: number;
 };
 
@@ -261,10 +262,11 @@ export function createTransportStepper(request = fetch) {
   const credit = new Map<string, number>();
   const aeCredit = new Map<string, number>();
   let energyRemainder = 0;
+  let energyPhase = 0;
   let turn = 0;
   return {
     checkpoint(): TransportCheckpoint {
-      return { credit: new Map(credit), aeCredit: new Map(aeCredit), energyRemainder, turn };
+      return { credit: new Map(credit), aeCredit: new Map(aeCredit), energyRemainder, energyPhase, turn };
     },
     restore(state: TransportCheckpoint) {
       credit.clear();
@@ -272,6 +274,7 @@ export function createTransportStepper(request = fetch) {
       for (const [key, amount] of state.credit) credit.set(key, amount);
       for (const [key, amount] of state.aeCredit) aeCredit.set(key, amount);
       energyRemainder = state.energyRemainder;
+      energyPhase = state.energyPhase ?? 0;
       turn = state.turn;
     },
     pause() {
@@ -394,7 +397,8 @@ export function createTransportStepper(request = fetch) {
       const poweredNodes = stepEnergy(suppliedNodes, edges, energyTicks, turn,
         activeAssemblyDraws(suppliedNodes), !background, globalSupply,
         staged.size ? new Map([...staged].map(([id, state]) => [id, state.canFinish])) : undefined,
-        automaticLookup, resolveHatches);
+        automaticLookup, resolveHatches, energyPhase);
+      energyPhase = (energyPhase + energyTicks) % 20;
       finishPerformance("energy", energyStart);
       mined = resized || poweredNodes !== originalNodes;
       const localChanges = new Map<string, BoardNode>();

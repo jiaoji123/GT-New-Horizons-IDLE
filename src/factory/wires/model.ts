@@ -1,3 +1,4 @@
+import { LASER_TUNNEL, laserDynamo, laserReceiver } from "../power/laser-tunnel";
 import { DRAWER_MANAGER_ITEM } from "./drawer-manager";
 import { validWireFilter, type WireFilter } from "./wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamBufferSlot, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
@@ -163,7 +164,7 @@ export function readPort(
     if (model) {
       if (key === ENERGY_SLOT && ((side === "outputs" && model.eut > 0 && sourceOutputEnergy(node.data).amps !== 0) ||
           (side === "inputs" && model.eut < 0 && model.outputs.length > 0)))
-        return { key, side, resource: energyResource, recipe: `energy:${node.id}` };
+        return { key, side, resource: energyResource, recipe: side === "outputs" && laserDynamo(node) ? LASER_TUNNEL + node.id : `energy:${node.id}` };
       const flow = model[side].find((entry) => generatorSlotKey(entry.resource) === key);
       if (flow) {
         const resource = { ...generatorResource(flow), amount: 1 };
@@ -447,7 +448,7 @@ export function normalizeConnection(
   // Trash drawers use one wildcard input for their resource kind.
   const trash = getNode(target);
   if (trash?.type === "trash") {
-    if (!from || from.side !== "outputs") return null;
+    if (!from || from.side !== "outputs" || from.recipe.startsWith(LASER_TUNNEL)) return null;
     if (!trashAccepts(trash.data, from.resource.kind)) return null;
     return { source, target, sourceHandle, targetHandle: TRASH_INPUT };
   }
@@ -461,6 +462,8 @@ export function normalizeConnection(
     from?.side === "outputs" && ["item", "fluid"].includes(from.resource.kind) && ![CHEST_PORT, FURNACE_OUTPUT, "special:rc-tank-fluid"].includes(from.resource.id))
     return { source, target, sourceHandle, targetHandle };
   const to = readPort(targetNode, targetHandle);
+  if (from?.resource.kind === "power" && to?.resource.kind === "power" &&
+      !laserCompatible(sourceNode, from.recipe, targetNode, to.key)) return null;
   if (
     !from ||
     !to ||
@@ -500,6 +503,13 @@ export function validWire(value: Wire) {
         value.data.waypoints.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))))
   );
 }
+function laserCompatible(source: BoardNode | undefined, recipe: string, target: BoardNode | undefined, key: string) {
+  const emitter = recipe.startsWith(LASER_TUNNEL) ? laserDynamo(source) : undefined;
+  const receiver = laserReceiver(target, key);
+  if (emitter) return emitter.tier === receiver?.hatch.tier;
+  return !receiver;
+}
+
 export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | undefined, resolvePort = readPort) {
   if (wire.sourceHandle === CROP_FIELD_SOURCE || wire.targetHandle === CROP_FIELD_TARGET)
     return wire.data?.sourceRecipe === CROP_FIELD_LINK && wire.data.targetRecipe === CROP_FIELD_LINK &&
@@ -521,7 +531,7 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
   // A trash card has one wildcard input: its wire is valid when what it carries is material or power.
   if (targetNode?.type === "trash")
     return (
-      !!from &&
+      !!from && !from.recipe.startsWith(LASER_TUNNEL) &&
       from.side === "outputs" && trashAccepts(targetNode.data, from.resource.kind) &&
       from.recipe === wire.data?.sourceRecipe &&
       wire.data?.targetRecipe === `trash:${wire.target}`
@@ -529,6 +539,7 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
   return (
     !!from &&
     !!to &&
+    (from.resource.kind !== "power" || to.resource.kind !== "power" || laserCompatible(sourceNode, from.recipe, targetNode, to.key)) &&
     from.recipe === wire.data?.sourceRecipe &&
     to.recipe === wire.data?.targetRecipe &&
     from.side === "outputs" &&

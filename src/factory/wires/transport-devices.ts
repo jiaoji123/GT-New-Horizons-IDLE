@@ -1,3 +1,4 @@
+import { LASER_TUNNEL } from "../power/laser-tunnel";
 import { validWireFilter, type WireFilter } from "./wire-filter";
 // GregTech main pipe registry, matching docs/GTNH管道与电线传输参数表.md.
 import { rcTankWireRate } from "../machines/rc-tank/model";
@@ -136,6 +137,7 @@ export function pruneDisconnectedWires(edges: Wire[], inventory: Inventory, stil
 
 export function installWireTransport(wire: Wire, bag: Inventory, kind: string | undefined, fromBag?: number) {
   if (!wire.data) throw new Error("连线已不存在");
+  if (wire.data.sourceRecipe.startsWith(LASER_TUNNEL)) throw new Error("激光隧道的速率由动力仓决定");
   if (fromBag !== undefined && (!Number.isInteger(fromBag) || fromBag < 0 || fromBag >= bag.slots.length))
     throw new Error("背包槽位无效");
   const stack = fromBag === undefined ? bag.held : bag.slots[fromBag];

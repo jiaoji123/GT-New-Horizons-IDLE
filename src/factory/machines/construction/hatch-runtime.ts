@@ -52,7 +52,8 @@ export function sharedWorkOrder(topology: HatchTopology, nodes: IndexedNodes) {
 }
 
 const hatchEnergyCapacity = (hatch: SpatialHatch) =>
-  (usableHatch(hatch.item)?.capacity ?? energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 })) * (hatch.copies ?? 1);
+  Math.min(Number.MAX_SAFE_INTEGER,
+    (usableHatch(hatch.item)?.capacity ?? energyCapacity({ tier: energyHatchTier(hatch.item) ?? 0, stored: 0 })) * (hatch.copies ?? 1));
 
 const orderedEnergyHatches = (topology: HatchTopology, id: string) =>
   (topology.byMachine.get(id) ?? []).filter(({ kind }) => kind === "energy")
@@ -101,6 +102,33 @@ function subtractHatchEnergy(energy: EnergyState, amount: number, ports: readonl
   }
   return { ...energy, stored: energy.stored - amount, hatchStored };
 }
+
+export function drainLaserReceivers(topology: HatchTopology, nodes: Map<string, BoardNode>) {
+  let changed = false;
+  for (const group of topology.groups) {
+    const hatches = [...new Set(group.flatMap(({ id }) => orderedEnergyHatches(topology, id)))].filter(
+      (hatch) => hatch.energyPort && usableHatch(hatch.item)?.family === "激光能源仓",
+    );
+    if (!hatches.length) continue;
+    const stock = allocateHatchEnergy(topology, group, (id) => nodes.get(id));
+    for (const hatch of hatches) {
+      let remaining = (usableHatch(hatch.item)?.ratedAmps ?? 0) * (hatch.copies ?? 1);
+      for (const [id, owned] of stock.get(hatch.key)?.owners ?? []) {
+        if (remaining <= 0) break;
+        const node = nodes.get(id);
+        if (node?.type !== "machine") continue;
+        const energy = productionEnergy(node.data);
+        const loss = Math.min(remaining, owned, energy.stored);
+        if (!loss) continue;
+        remaining -= loss;
+        nodes.set(id, { ...node, data: { ...node.data, energy: subtractHatchEnergy(energy, loss, [hatch.energyPort!]) } });
+        changed = true;
+      }
+    }
+  }
+  return changed;
+}
+
 
 export function sharedEnergyDraw(node: MachineNode, base: EnergyState, topology: HatchTopology, nodes: IndexedNodes) {
   const members = topology.rows.get(node.id)?.members ?? [];
@@ -573,7 +601,7 @@ export function hatchEnergyView(topology: HatchTopology, id: string) {
     const members = row.members.filter((member) => hatch.members.some((entry) => entry.id === member.id));
     if (!hatch.energyPort || members[0]?.id !== id) continue;
     const tier = energyHatchTier(hatch.item) ?? 0;
-    const signature = JSON.stringify([tier, members.map((member) => member.id)]);
+    const signature = JSON.stringify([tier, usableHatch(hatch.item)?.family === "激光能源仓" ? hatch.key : null, members.map((member) => member.id)]);
     const bar = bars.get(signature) ?? { tier, cap: 0, stored: 0, amps: 0, ports: [],
       using: members.length > 1 ? members.map(({ data }) => data.title) : [] };
     bar.cap += hatchEnergyCapacity(hatch);
@@ -672,7 +700,7 @@ export function sharedDebugChargeRoom(id: string, topology: HatchTopology, nodes
 
 export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) {
   const used = new Map<string, number>();
-  return (id: string, voltage: number, port?: string, wholePackets = false, packetVoltage = voltage) => {
+  return (id: string, voltage: number, port?: string, wholePackets = false, packetVoltage = voltage, laser = false) => {
     const row = topology.rows.get(id);
     const scoped = energyPortMembers(port);
     const hatches = orderedEnergyHatches(topology, id);
@@ -682,11 +710,12 @@ export function sharedPowerLimits(topology: HatchTopology, nodes: IndexedNodes) 
     const amounts = allocateHatchEnergy(topology, members, (member) => nodes.get(member));
     const accounts: { key: string; port: string; budget: number }[] = [];
     for (const hatch of hatches) {
+      if ((usableHatch(hatch.item)?.family === "激光能源仓") !== laser) continue;
       if (!hatch.energyPort || (scoped && (!scoped.includes(hatch.energyPort) ||
           voltage !== VOLTAGES[energyHatchTier(hatch.item) ?? 0]))) continue;
       const room = Math.max(0, hatchEnergyCapacity(hatch) - (amounts.get(hatch.key)?.total ?? 0));
       if (!room) continue;
-      const available = Math.min(room, Math.max(0, (usableHatch(hatch.item)?.maxAmps ?? 2) * (hatch.copies ?? 1) - (used.get(hatch.key) ?? 0)) * packetVoltage);
+      const available = laser ? room : Math.min(room, Math.max(0, (usableHatch(hatch.item)?.maxAmps ?? 2) * (hatch.copies ?? 1) - (used.get(hatch.key) ?? 0)) * packetVoltage);
       const budget = wholePackets ? Math.floor(available / packetVoltage) * packetVoltage : available;
       accounts.push({ key: hatch.key, port: hatch.energyPort, budget });
     }

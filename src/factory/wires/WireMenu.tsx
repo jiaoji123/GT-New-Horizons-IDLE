@@ -1,3 +1,4 @@
+import { LASER_TUNNEL } from "../power/laser-tunnel";
 import { WireSettings } from "./WireSettings";
 import { useContext, useEffect, useRef, useState } from "react";
 import { isCropFieldWire } from "../agriculture/breeding/crop-manager";
@@ -31,16 +32,17 @@ export function WireMenu({
   const edge = actualEdge ?? getEdge(target.id);
   if (!edge) return null;
   const kind = readPort(getNode(edge.source), edge.sourceHandle)?.resource.kind;
+  const laser = edge.data?.sourceRecipe.startsWith(LASER_TUNNEL);
   const accessLink = isCropFieldWire(edge) || isAccessWire(edge);
   const materialKind = wireMaterialKind(edge, getNode);
   if (settings && materialKind && edge.data) return <WireSettings edge={edge} kind={materialKind} onClose={onClose} />;
-  if (editing && debug) return kind === "power" ? <PowerDialog edge={edge} onClose={onClose} /> : <SpeedDialog edge={edge} onClose={onClose} />;
+  if (editing && debug && !laser) return kind === "power" ? <PowerDialog edge={edge} onClose={onClose} /> : <SpeedDialog edge={edge} onClose={onClose} />;
   return (
     <BoardMenu x={target.x} y={target.y} label="连线菜单" onClose={onClose}>
       <MenuRow
         label="在此添加容器"
         disabled={
-          accessLink || !["item", "fluid", "power"].includes(
+          accessLink || laser || !["item", "fluid", "power"].includes(
             readPort(getNode(edge.source), edge.sourceHandle)?.resource.kind ?? "",
           )
         }
@@ -57,7 +59,7 @@ export function WireMenu({
           onClose();
         }} />
       {materialKind && <MenuRow label="连线设置" onClick={() => setSettings(true)} />}
-      {materialKind && <MenuRow
+      {(materialKind || laser) && <MenuRow
         label={edge.data?.paused ? "打开传输" : "关闭传输"}
         onClick={() => {
           const paused = !edge.data?.paused;
@@ -66,7 +68,7 @@ export function WireMenu({
           onClose();
         }}
       />}
-      <MenuRow label={kind === "power" ? "调整传输电压、电流" : "调整传输速度"} disabled={!debug || accessLink} onClick={() => setEditing(true)} />
+      <MenuRow label={kind === "power" ? "调整传输电压、电流" : "调整传输速度"} disabled={!debug || accessLink || laser} onClick={() => setEditing(true)} />
       <MenuRow
         label="清除路径控制点"
         disabled={!edge.data?.waypoints?.length}

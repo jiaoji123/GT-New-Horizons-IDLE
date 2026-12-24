@@ -1,3 +1,5 @@
+import { LASER_TUNNEL, laserTunnelConflict, laserTunnelRate } from "../factory/power/laser-tunnel";
+import { plannerSource } from "../factory/power/source-settings";
 import { updateStationAccess } from "../factory/machines/crafting-station-access";
 import { applyStructureStack } from "../factory/machines/construction/structure-stack";
 import { commitSharedSiteEdits } from "../factory/machines/construction/shared-site-editor";
@@ -35,7 +37,7 @@ import { createPlant } from "../factory/agriculture/plant-core";
 import { editIndustrialFarm } from "../factory/agriculture/breeding/industrial-farm";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../factory/power/placement";
 import { getPowerStructureArt } from "../factory/power/structure-art";
-import { configureSource, sourcePause, isSteamTurbine, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
+import { configureSource, sourcePause, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { configureMaterialWire, removeMaterialWireTransport, installWireTransport, pruneDisconnectedWires, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
@@ -632,9 +634,12 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const node = find(command.id);
       const setting = command.setting;
       if (node?.type !== "machine" || !validMachineSettingId(setting) || node.data.pendingConstruction ||
-        node.data.awaitingDevice || (node.data.nonRecipe && !(isSteamTurbine(node.data) && setting === "power")) || isManualWorkbench(node.data.machineItemId)) break;
+        node.data.awaitingDevice || isManualWorkbench(node.data.machineItemId)) break;
+      if (setting.startsWith("source:") &&
+          (!node.data.nonRecipe || !plannerSource(node.data.nonRecipe)?.settings.some(({ id }) => `source:${id}` === setting))) break;
+      if (node.data.nonRecipe && setting !== "power" && !setting.startsWith("source:")) break;
       if (setting === "power" || setting === "energy") {
-        if (!isElectricMachine(node.data.machineItemId) && !(isSteamTurbine(node.data) && setting === "power")) break;
+        if (!isElectricMachine(node.data.machineItemId) && !(node.data.nonRecipe && setting === "power")) break;
       } else if ((setting === "automatic" || setting === "fuel") && !isFurnace(node.data.machineItemId)) break;
       if (node.data.aePatterns?.mode === "ae" && (setting === "inputs" || setting === "outputs" || setting === "automatic")) break;
       const pins = node.data.pinnedSettings ?? [];
@@ -1350,11 +1355,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         updated = { ...wire.data, hidden: command.hidden };
       }
       if (command.type === "wire-pause") {
-        if (typeof command.paused !== "boolean" || !wireMaterialKind(wire, find)) break;
+        if (typeof command.paused !== "boolean" || !wireMaterialKind(wire, find) && !wire.data.sourceRecipe.startsWith(LASER_TUNNEL)) break;
         updated = { ...wire.data, paused: command.paused };
       }
       if (command.type === "wire-rate") {
-        if (!isDebugMode() || isCropFieldWire(wire) || isAccessWire(wire)) break;
+        if (!isDebugMode() || isCropFieldWire(wire) || isAccessWire(wire) || wire.data.sourceRecipe.startsWith(LASER_TUNNEL)) break;
         const kind = readPort(find(wire.source), wire.sourceHandle)?.resource.kind;
         if (kind === "power" && !validWirePower(command.powerLimit)) break;
         if (!Object.hasOwn(rateFactors, command.unit) || !Number.isFinite(command.rate) ||
@@ -1430,6 +1435,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!source || !target || !from || (!to && target.type !== "trash") ||
         (source.board ?? MAIN_BOARD) !== (target.board ?? MAIN_BOARD) ||
         (old && (old.board ?? MAIN_BOARD) !== (source.board ?? MAIN_BOARD))) break;
+      const laser = from.recipe.startsWith(LASER_TUNNEL);
+      if ((old && !!old.data?.sourceRecipe.startsWith(LASER_TUNNEL) !== laser) ||
+          (laser && laserTunnelConflict(connection, board.edges, old?.id))) break;
       const kind = from.resource.kind;
       if (kind !== "power" && kind !== "fluid" && kind !== "item") break;
       const output = source.type === "machine" && kind === "power" ? electricOutput(source) : undefined;
@@ -1451,7 +1459,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         unit: old?.data?.unit ?? (kind === "power" || rcTankWireRate(from.recipe) ? "/t" : "/s"),
         ...rcTankReconnectRate(old, from.recipe),
       } };
-      edge.data!.rate = Math.min(edge.data!.rate, wireRateLimit(edge, kind));
+      edge.data!.rate = laser ? laserTunnelRate(source) : Math.min(edge.data!.rate, wireRateLimit(edge, kind));
       const edges = old ? board.edges.map((entry) => entry.id === old.id ? edge : entry) : [...board.edges, edge];
       return { ...board, edges, inventory: bag };
     }

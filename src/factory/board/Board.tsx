@@ -1,3 +1,4 @@
+import { LASER_TUNNEL, laserTunnelRate, laserTunnelConflict } from "../power/laser-tunnel";
 import { readDeviceSettings } from "../../original/device-settings";
 import { initializePlacedMachineMode } from "../machines/switch-recipe-mode";
 import { DrawerManagerWindow } from "../wires/DrawerManagerCard";
@@ -803,6 +804,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     (candidate: Connection) => {
       const connection = normalizeConnection(candidate, getNode, sharedHatches);
       if (!connection) return;
+      const laser = laserTunnelRate(getNode(connection.source));
+      if (laser && laserTunnelConflict(connection, edges)) {
+        setBoardNotice("激光隧道只能点对点连接");
+        return;
+      }
       if (isSmelteryDrain(connection.sourceHandle) && edges.some((edge) =>
         edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) {
         setBoardNotice("该排液口已连接");
@@ -876,7 +882,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             id: crypto.randomUUID(),
             type: "resource",
             data: {
-              rate: rcTankWireRate(from.recipe),
+              rate: from.recipe.startsWith(LASER_TUNNEL) ? laser : rcTankWireRate(from.recipe),
               unit: from.resource.kind === "power" || rcTankWireRate(from.recipe) ? "/t" : "/s",
               sourceRecipe: from.recipe,
               targetRecipe: to.recipe,
@@ -2359,6 +2365,12 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
               onReconnect={(old, candidate) => {
                 const connection = normalizeConnection(candidate, getNode, sharedHatches);
                 if (!connection || isCropFieldWire(old) || isCropFieldWire(connection) || isAccessWire(old) || isAccessWire(connection)) return;
+                const laser = readPort(getNode(connection.source), connection.sourceHandle)?.recipe.startsWith(LASER_TUNNEL);
+                if (!!old.data?.sourceRecipe.startsWith(LASER_TUNNEL) !== !!laser) return;
+                if (laser && laserTunnelConflict(connection, edges, old.id)) {
+                  setBoardNotice("激光隧道只能点对点连接");
+                  return;
+                }
                 if (isSmelteryDrain(connection.sourceHandle) && edges.some((edge) => edge.id !== old.id &&
                   edge.source === connection.source && edge.sourceHandle === connection.sourceHandle)) {
                   setBoardNotice("该排液口已连接");
@@ -2390,7 +2402,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   edge.id === old.id ? {
                     ...edge,
                     ...connection,
-                    data: { ...edge.data!, ...rcTankReconnectRate(edge, from.recipe), sourceRecipe: from.recipe, targetRecipe: to.recipe },
+                    data: { ...edge.data!, ...rcTankReconnectRate(edge, from.recipe), ...(laser ? { rate: laserTunnelRate(getNode(connection.source)) } : {}), sourceRecipe: from.recipe, targetRecipe: to.recipe },
                   } : edge,
                 ));
               }}

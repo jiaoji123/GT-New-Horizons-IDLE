@@ -1,3 +1,4 @@
+import { LASER_TUNNEL, laserTunnelRate } from "../power/laser-tunnel";
 import { WorldHatchTopology } from "../board/world-nodes";
 import { loadItemResource } from "../machines/useMachinePicture";
 import { isSmelteryDrain } from "../smeltery/ports";
@@ -127,6 +128,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
   const detail = useSyncExternalStore(subscribeNodeDetailLevel, getPublishedNodeDetailLevel);
   const detailed = !preview && (detail === NODE_DETAIL_FULL || hover || selected || draft !== undefined);
   const sourceNode = getNode(source);
+  const laser = data?.sourceRecipe.startsWith(LASER_TUNNEL);
   const resource = readPort(sourceNode, sourceHandleId)?.resource;
   let powerTier: number | undefined;
   if (detailed && powerUnit && resource?.kind === "power") {
@@ -302,10 +304,10 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
             className="wire-speed-label nodrag nopan"
             data-wire-label-id={id}
             data-paused={data.paused ? "" : undefined}
-            data-wire-install-id={cropLink || stationLink ? undefined : id}
+            data-wire-install-id={cropLink || stationLink || laser ? undefined : id}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
-            title={cropLink ? "育种田连接" : patternLink ? "模具箱子连接" : stationLink ? "合成站箱子连接" : (transportName ? transportName + "\n" : "") + (
+            title={laser ? `激光隧道 · 上限 ${(laserTunnelRate(sourceNode) / 20).toLocaleString()} EU/t${powerFlow.problem ? `\n${powerFlow.problem}` : ""}` : cropLink ? "育种田连接" : patternLink ? "模具箱子连接" : stationLink ? "合成站箱子连接" : (transportName ? transportName + "\n" : "") + (
               resource?.kind === "power"
                 ? `实际 ${powerText(powerFlow.eut, powerUnit, powerTier)} · 上限 ${powerText(data.rate / 20, powerUnit, powerTier)}${powerFlow.problem ? `\n${powerFlow.problem}` : ""}`
                 : "拖入对应管道设置传输速度")
@@ -331,7 +333,7 @@ const DrawnResourceWire = memo(function DrawnResourceWire(props: EdgeProps<Wire>
               );
             }}
           >
-            {cropLink ? "育种田" : patternLink ? "模具连接" : stationLink ? "合成供料" : resource?.kind === "power" && data.powerLimit ? (
+            {laser ? `激光隧道${data.paused ? " (关闭)" : ""}` : cropLink ? "育种田" : patternLink ? "模具连接" : stationLink ? "合成供料" : resource?.kind === "power" && data.powerLimit ? (
               <>{data.powerLimit.amps.toLocaleString()} A × {data.powerLimit.voltage.toLocaleString()} V</>
             ) : resource?.kind === "power" ? (
               powerTier !== undefined

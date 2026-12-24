@@ -273,3 +273,21 @@
 .machine-setting-control[data-setting="station-backpack"] input {
   margin: 0;
 }
+
+.source-settings .source-setting-column > .machine-setting-control {
+  grid-template-columns: 21px minmax(0, 1fr) minmax(0, 58%);
+}
+.source-settings .machine-setting-control > :is(.pn-pick-key, input, .machine-setting-button) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.source-settings .machine-setting-control > input {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #34363c;
+  background: #1b1d21;
+  color: inherit;
+  font: inherit;
+}

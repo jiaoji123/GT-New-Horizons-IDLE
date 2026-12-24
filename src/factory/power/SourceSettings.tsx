@@ -1,6 +1,6 @@
 import type { chemicalDynamo } from "./chemical-dynamo";
-import { Pin } from "lucide-react";
-import type { ReactNode } from "react";
+import { MachineSettingRow, type MachineSetting } from "../machines/MachineSettings";
+import type { MachineSettingId } from "../machines/machine-setting-pins";
 import { MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { ModPick } from "../../items/chrome/ModPick";
 import type { NonRecipeInfo } from "../machines/MachineCard";
@@ -9,60 +9,59 @@ import { isSingleblockGenerator } from "./planner/sources/singleblocks";
 import { sourceOptionLabel, sourceSettingLabel, sourceStatLabel, sourceStatValue, sourceWarning } from "./source-settings-text";
 import "./source-settings.css";
 
-export function SourceSettings({ anchor, info, onChange, onClose, message, powerControl, powerPinned, onTogglePowerPin, dynamo }: {
+export function sourceSettingControls(info: NonRecipeInfo, onChange: (id: string, value: string) => void): MachineSetting[] {
+  const view = plannerModel(info);
+  if (!view) return [];
+  return view.source.settings.filter((setting) =>
+    (!isSingleblockGenerator(info.sourceId) || setting.id !== "tier") &&
+    (info.sourceId !== "solar-boiler" || setting.id === "waterKind") &&
+    (info.sourceId !== "railcraft-boiler" || !info.settings?.firebox || setting.id === "fuel")
+  ).map((setting) => {
+    const label = sourceSettingLabel(setting);
+    const condition = setting.enabledWhen;
+    const dependency = view.source.settings.find((entry) => entry.id === condition?.settingId);
+    const value = dependency?.type === "toggle" ? (view.read.on(dependency.id) ? "1" : "0")
+      : dependency?.type === "number" ? String(view.read.number(dependency.id))
+        : dependency && view.read.select(dependency.id);
+    const conditionMet = !condition || value === condition.equals;
+    const control = (pinned: boolean) => setting.type === "select" ? <ModPick label={label} disabled={!conditionMet}
+        searchable={/fuel/i.test(setting.id) || setting.options.length > 9} nested={!pinned}
+        value={view.read.select(setting.id)}
+        options={setting.options.map((option) => ({
+          value: option.key, label: sourceOptionLabel(setting.id, option.key, option.label),
+        }))}
+        onChange={(value) => onChange(setting.id, value)} />
+      : setting.type === "toggle" ? <ModPick label={label} disabled={!conditionMet} nested={!pinned}
+        value={view.read.on(setting.id) ? "1" : "0"}
+        options={[{ value: "0", label: "关闭" }, { value: "1", label: "开启" }]}
+        onChange={(value) => onChange(setting.id, value)} />
+      : <input aria-label={label} type="number" disabled={!conditionMet}
+        key={`${setting.id}:${view.read.number(setting.id)}`}
+        min={setting.min} max={setting.max} step={setting.step} defaultValue={view.read.number(setting.id)}
+        onBlur={(event) => { if (event.target.value !== String(view.read.number(setting.id))) onChange(setting.id, event.target.value); }}
+        onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />
+    return { id: `source:${setting.id}` as const, label, control: control(false), pinnedControl: control(true) };
+  });
+}
+
+export function SourceSettings({ anchor, info, controls, pins, togglePin, onClose, message, dynamo }: {
   anchor: MenuAnchor;
   info: NonRecipeInfo;
-  onChange: (id: string, value: string) => void;
+  controls: MachineSetting[];
+  pins: MachineSettingId[];
+  togglePin: (id: MachineSettingId) => void;
   onClose: () => void;
   message?: string;
   dynamo?: ReturnType<typeof chemicalDynamo> | null;
-  powerControl?: ReactNode;
-  powerPinned?: boolean;
-  onTogglePowerPin?: () => void;
 }) {
   const view = plannerModel(info);
   return <MenuPortal anchor={anchor} width={690} maxHeight={540} label="机器设置"
-    onClose={onClose} className={powerControl ? "source-settings machine-settings-sheet" : "source-settings"} keepOpenOn="[data-cm-child]">
+    onClose={onClose} className="source-settings machine-settings-sheet" keepOpenOn="[data-cm-child]">
     <div className="source-setting-columns">
       <section className="source-setting-column">
         <h3>设置</h3>
-        {powerControl && <div className="machine-setting-control" data-setting="power">
-          <button type="button" className="machine-setting-pin" aria-pressed={!!powerPinned}
-            aria-label={(powerPinned ? "取消固定" : "固定") + "机器开关"} onClick={onTogglePowerPin}><Pin size={13} aria-hidden /></button>
-          <span className="machine-setting-label">机器开关</span>{powerControl}
-        </div>}
-        {view?.source.settings.filter((setting) =>
-          (!isSingleblockGenerator(info.sourceId) || setting.id !== "tier") &&
-          (info.sourceId !== "solar-boiler" || setting.id === "waterKind") &&
-          (info.sourceId !== "railcraft-boiler" || !info.settings?.firebox || setting.id === "fuel")
-        ).map((setting) => {
-          const label = sourceSettingLabel(setting);
-          const condition = setting.enabledWhen;
-          const dependency = view.source.settings.find((entry) => entry.id === condition?.settingId);
-          const value = dependency?.type === "toggle" ? (view.read.on(dependency.id) ? "1" : "0")
-            : dependency?.type === "number" ? String(view.read.number(dependency.id))
-              : dependency && view.read.select(dependency.id);
-          const conditionMet = !condition || value === condition.equals;
-          return <div key={setting.id} className="source-setting-tile" title={label}>
-            <span>{label}</span>
-            {setting.type === "select" ? <ModPick label={label} disabled={!conditionMet}
-              searchable={/fuel/i.test(setting.id) || setting.options.length > 9} nested
-              value={view.read.select(setting.id)}
-              options={setting.options.map((option) => ({
-                value: option.key, label: sourceOptionLabel(setting.id, option.key, option.label),
-              }))}
-              onChange={(value) => onChange(setting.id, value)} />
-            : setting.type === "toggle" ? <ModPick label={label} disabled={!conditionMet} nested
-              value={view.read.on(setting.id) ? "1" : "0"}
-              options={[{ value: "0", label: "关闭" }, { value: "1", label: "开启" }]}
-              onChange={(value) => onChange(setting.id, value)} />
-            : <input aria-label={label} type="number" disabled={!conditionMet}
-              key={`${setting.id}:${view.read.number(setting.id)}`}
-              min={setting.min} max={setting.max} step={setting.step} defaultValue={view.read.number(setting.id)}
-              onBlur={(event) => { if (event.target.value !== String(view.read.number(setting.id))) onChange(setting.id, event.target.value); }}
-              onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />}
-          </div>;
-        })}
+        {controls.map((setting) => <MachineSettingRow key={setting.id} setting={setting}
+          pinned={pins.includes(setting.id)} onTogglePin={() => togglePin(setting.id)} />)}
       </section>
       <section className="source-setting-column source-setting-working">
         <h3>运行数据</h3>

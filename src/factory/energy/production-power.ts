@@ -5,7 +5,7 @@ import type { MachineNode } from "../machines/MachineCard";
 import type { ElectricRound } from "./overclock";
 import { validMachineTuning, type MachineTuning } from "./machine-tuning";
 import type { BoardNode } from "../board/node-types";
-import { EBF_ITEM, defaultEnergy, electricMachineDefinition, electricRecipeStats, energyAmps, energyCapacity, VOLTAGES } from "./model";
+import { MAX_MACHINE_AMPS, EBF_ITEM, defaultEnergy, electricMachineDefinition, electricRecipeStats, energyAmps, energyCapacity, VOLTAGES } from "./model";
 
 export interface ProductionDraw {
   eut: number;
@@ -49,7 +49,7 @@ export function productionEnergy(data: MachineNode["data"]) {
   const blastHatchAmps = (data.machineItemId === EBF_ITEM || installedHatches.some(hatch=>hatch.amps>2) || ((data.constructionQuantities || (data.aePatterns?.copies ?? 1) > 1) && installedHatches.reduce((sum,hatch)=>sum+hatch.count,0)>1)) && installedHatches.length
     ? installedHatches.reduce((sum, hatch) => sum + hatch.count * hatch.amps, 0) : undefined;
   const amps = tuning?.amps ?? (source === "machine" ? (data.aePatterns?.copies ?? 1) * machineRuleAmps(data.machineItemId) :
-    source === "hatch" ? (blastHatchAmps ?? (machineRuleFullPool(data.machineItemId) ? 2 : 1)) : tuning?.baseAmps ?? saved.amps);
+    source === "hatch" ? Math.min(MAX_MACHINE_AMPS, blastHatchAmps ?? (machineRuleFullPool(data.machineItemId) ? 2 : 1)) : tuning?.baseAmps ?? saved.amps);
   const debugAmps = tuning?.amps !== undefined ? true : undefined;
   const hatchCounts = tuning?.tier === undefined ? installedHatches : [];
   const copies = data.aePatterns?.copies ?? 1;
@@ -57,7 +57,7 @@ export function productionEnergy(data: MachineNode["data"]) {
   const standardSingle = source === "machine" && definition?.familyId !== "mass-fabricator";
   const hatchCapacity = standardSingle ? VOLTAGES[tier] * 64 * copies
     : source === "machine" && copies > 1 ? energyCapacity({ tier, stored: 0 }) * copies
-    : hatchCounts.reduce((total, hatch) => total + hatch.count * hatch.capacity, 0) || undefined;
+    : Math.min(Number.MAX_SAFE_INTEGER, hatchCounts.reduce((total, hatch) => total + hatch.count * hatch.capacity, 0)) || undefined;
   if (tier === saved.tier && amps === saved.amps && debugAmps === saved.debugAmps &&
       hatchCapacity === saved.hatchCapacity && saved.stored <= energyCapacity(saved))
     return bindRuleStructure(saved, data.installedStructure);

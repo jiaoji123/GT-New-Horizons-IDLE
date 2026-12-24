@@ -1,3 +1,5 @@
+import { drainLaserReceivers } from "../machines/construction/hatch-runtime";
+import { LASER_TUNNEL, laserDynamo, laserReceiver } from "../power/laser-tunnel";
 import { trashAllows } from "../containers/trash/model";
 import { advanceWithTimeVial } from "../machines/time-vial";
 import { sourcePowerDemand } from "../power/generator";
@@ -260,6 +262,7 @@ export function stepEnergy(
   finishChecks?: ReadonlyMap<string, (runtime: MachineRecipeState) => boolean>,
   automaticLookup?: ReturnType<typeof createAutomaticLookup>,
   resolveHatches = hatchTopology,
+  energyPhase = 0,
 ): BoardNode[] {
   if (!ticks) return nodes;
   const byId = new Map(nodes.map((node) => [node.id, node]));
@@ -388,6 +391,22 @@ export function stepEnergy(
       });
       changed = true;
     }
+    const laserPulse = (energyPhase + tick) % 20 === 16;
+    if (laserPulse && drainLaserReceivers(topology, byId)) changed = true;
+    if (laserPulse) for (const [id, node] of byId) {
+      if (node.type !== "machine") continue;
+      const dynamo = laserDynamo(node);
+      const receiver = !dynamo && !topology.rows.has(id) ? laserReceiver(node) : undefined;
+      if (!dynamo && !receiver) continue;
+      const energy = dynamo ? sourceOutputEnergy(node.data) : productionEnergy(node.data);
+      const loss = dynamo ? dynamo.ratedAmps * dynamo.copies : (receiver!.hatch.ratedAmps ?? 0) * receiver!.copies;
+      if (!energy.stored) continue;
+      byId.set(id, { ...node, data: { ...node.data, energy: {
+        ...energy, stored: Math.max(0, energy.stored - loss),
+      } } });
+      changed = true;
+    }
+    const sentLasers = new Set<string>();
     type ExtraPowerStep = { sent: Map<string, number>; received: Map<string, number>; hatchLimit: typeof sharedLimit };
     const deliverPower = (edge: Wire, extra?: ExtraPowerStep, requested = Infinity): number => {
       const from = byId.get(edge.source),
@@ -406,6 +425,37 @@ export function stepEnergy(
         target: to.id,
       };
       totals.set(edge.id, flow);
+      if (edge.data?.sourceRecipe.startsWith(LASER_TUNNEL)) {
+        if (extra || !laserPulse || edge.data.paused || directTargets?.has(to.id)) return 0;
+        if (from.type !== "machine" || to.type !== "machine" || !wireStillFits(edge, (id) => byId.get(id))) return 0;
+        const dynamo = laserDynamo(from);
+        const key = readPort(to, edge.targetHandle)?.key;
+        const receiver = laserReceiver(to, key);
+        if (!dynamo || !receiver || sentLasers.has(from.id)) return 0;
+        sentLasers.add(from.id);
+        const source = sourceOutputEnergy(from.data);
+        const target = productionEnergy(to.data);
+        const voltage = VOLTAGES[dynamo.tier];
+        const stored = source.stored;
+        const physical = sharedLimit(to.id, voltage, key, false, voltage, true);
+        const room = Math.min(energyCapacity(target) - target.stored, physical?.room ?? Infinity);
+        const amount = stored > voltage * dynamo.copies
+          ? Math.max(0, Math.min(stored, dynamo.limitPerMachine * dynamo.copies * 20, room)) : 0;
+        if (amount) {
+          byId.set(from.id, { ...from, data: { ...from.data, energy: { ...source, stored: stored - amount } } });
+          changed = true;
+        }
+        if (amount) {
+          const additions = physical?.record(amount);
+          const hatchStored = { ...target.hatchStored };
+          for (const [port, eu] of Object.entries(additions ?? {})) hatchStored[port] = (hatchStored[port] ?? 0) + eu;
+          byId.set(to.id, { ...to, data: { ...to.data, energy: { ...target, stored: target.stored + amount,
+            ...(additions ? { hatchStored } : {}) } } });
+        }
+        flow.amount += amount;
+        flow.problem = amount ? "" : room <= 0 ? "接收端电量已满" : "动力仓电量不足";
+        return amount;
+      }
       if (!extra && directTargets?.has(to.id)) {
         flow.problem = "";
         return 0;
