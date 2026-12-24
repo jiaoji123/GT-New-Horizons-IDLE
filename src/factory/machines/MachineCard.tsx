@@ -384,6 +384,8 @@ const ProductionCard = memo(function ProductionCard({
     : { eut: 0, durationTicks: 0, overclocks: 0, heatOverclocks: 0 };
   const hasGeneratorPort = !!generator && generatorEnergy.amps !== 0;
   const dynamoProblem = generator ? sourceDynamoProblem(data, generator.euPerTick * copies) : undefined;
+  const [dynamoWarningTitle, dynamoWarningDetail] = (dynamoProblem ??
+    (generator && !hasGeneratorPort ? "缺少可用动力仓" : "")).split(" · ", 2);
   const generatorReadout = displayPower(dynamoProblem ? 0 : generator?.euPerTick ?? 0, powerUnit, generatorEnergy.tier);
   const furnaceMachine = isFurnace(data.machineItemId),
     furnace = data.furnace ?? emptyFurnace();
@@ -1071,7 +1073,7 @@ const ProductionCard = memo(function ProductionCard({
             {data.nonRecipePaused ? "已关闭" : ((boilerState.engine?.efficiency ?? 0) < 2000 ? "启动 " : "效率 ") +
               ((boilerState.engine?.efficiency ?? 0) / 100).toFixed(1) + "%"}
           </span></div>}
-        {boilerState.engineCycle && nonRecipe && <div className="furnace-work nodrag">
+        {boilerState.engineCycle && nonRecipe && !dynamoProblem && <div className="furnace-work nodrag">
           <span className="furnace-status">
             {boilerState.engineCycle.fault ? ENGINE_FAULTS[boilerState.engineCycle.fault] : data.nonRecipePaused
               ? nonRecipe.sourceId === CHEMICAL_ENGINE_SOURCE && boilerState.engineCycle.left ? "本批完成后关闭" : "已关闭"
@@ -1221,9 +1223,10 @@ const ProductionCard = memo(function ProductionCard({
       data-selected={selected ? "" : undefined}
       onPointerUpCapture={install}
     >
-      {data.sharedStructureError && <div className="machine-structure-error" role="status">
-        <strong>结构错误</strong>
-        <span>请调整仓室后手动开机</span>
+      {(data.sharedStructureError || dynamoWarningTitle) && <div className="machine-structure-error" role="status">
+        <strong>{data.sharedStructureError ? "结构错误" : dynamoWarningTitle}</strong>
+        {data.sharedStructureError ? <span>请调整仓室后手动开机</span>
+          : dynamoWarningDetail && <span>{dynamoWarningDetail}</span>}
       </div>}
       <div className="cc-head card-drag">
         <button
@@ -1383,9 +1386,6 @@ const ProductionCard = memo(function ProductionCard({
         {machinePicture()}
         <div className={data.installedStructure || data.spatialBuild ? "cc-rail nowheel" : "cc-rail"} data-side="output">
           {sourceModel && sourceSlots("outputs")}
-          {(dynamoProblem || (generator && !hasGeneratorPort)) && <div className="cc-pname machine-dynamo-warning" role="status">
-            {dynamoProblem ?? "缺少可用动力仓"}
-          </div>}
           {hasGeneratorPort && (
             <div className="cc-row" data-power="" data-side="output" data-port="">
               <span className="cc-bolt" />
