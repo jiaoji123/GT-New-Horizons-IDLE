@@ -230,9 +230,6 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
         const scale = getUiScale();
         setOffset({ x: event.clientX / scale - drag.current.x, y: event.clientY / scale - drag.current.y });
       }} onLostPointerCapture={() => { drag.current = undefined; }}><strong>{manager?.data.title ?? "抽屉管理器链接"}</strong>
-        <button type="button" aria-label="关闭" onClick={close}>×</button>
-      </header>
-      <div className="drawer-manager-body">
         {owner && <aside className="drawer-manager-tools" aria-label="仓储设置">
           <DrawerTool label={"按" + sortLabels[sort] + (ascending ? "升序" : "降序") + " · 点击设置排序"}
             active={sortOpen} onClick={() => setSortOpen(!sortOpen)}>
@@ -254,52 +251,53 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
             <Settings size={16} />
           </DrawerTool>
         </aside>}
-        <div className="drawer-manager-content">
-          {manager && <input placeholder="搜索物品或流体" value={query} onChange={(event) => setQuery(event.target.value)} />}
-          {manage && <nav><button type="button" aria-pressed={linked} onClick={() => setLinked(true)}>已链接</button>
-            <button type="button" aria-pressed={!linked} onClick={() => setLinked(false)}>未链接</button></nav>}
-          <div className="drawer-manager-list">
-            {owner && manage && stocks.map(({ group: [entry] }) => <DrawerEntry key={entry.id} drawer={entry} action={<>
+        <button type="button" aria-label="关闭" onClick={close}>×</button>
+      </header>
+      <div className="drawer-manager-content">
+        {manager && <input placeholder="搜索物品或流体" value={query} onChange={(event) => setQuery(event.target.value)} />}
+        {manage && <nav><button type="button" aria-pressed={linked} onClick={() => setLinked(true)}>已链接</button>
+          <button type="button" aria-pressed={!linked} onClick={() => setLinked(false)}>未链接</button></nav>}
+        <div className="drawer-manager-list">
+          {owner && manage && stocks.map(({ group: [entry] }) => <DrawerEntry key={entry.id} drawer={entry} action={<>
+            <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
+            <button type="button" onClick={() => toggle(owner.id, entry.id)}>{linked ? "断开" : "链接"}</button>
+          </>} />)}
+          {owner && !manage && <div className="drawer-manager-stock">
+            {stocks.map(({ key, group, resource, count, name, unlimited }) => {
+              const text = unlimited ? "∞" : formatCompact(count, true).replace(/k$/, "K");
+              const label = name + " · " + text;
+              return <button key={key} type="button" className="inventory-slot chest-slot"
+                aria-label={label}
+                onPointerMove={(event) => {
+                  if (getInventory().held) return;
+                  setHover({ stack: { resource, count }, x: event.clientX, y: event.clientY });
+                }}
+                onPointerLeave={() => setHover(undefined)}
+                onPointerDown={(event) => {
+                  if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || resource.kind !== "fluid"))) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setHover(undefined);
+                  transfer(group, event.shiftKey, event.button === 2);
+                }}
+                onContextMenu={resource.kind === "fluid" ? (event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                } : undefined}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (!event.detail) transfer(group, event.shiftKey, false);
+                }}>
+                <BackpackItemArt resource={resource} iconPixelSize={34} />
+                <span className="inventory-count">{text}</span>
+              </button>;
+            })}
+          </div>}
+          {drawer && managedDrawer(drawer) && nodes.filter(isDrawerManager).filter((entry) => entry.board === drawer.board)
+            .map((entry) => <div className="drawer-manager-row" key={entry.id}><span>{entry.data.title}</span>
               <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
-              <button type="button" onClick={() => toggle(owner.id, entry.id)}>{linked ? "断开" : "链接"}</button>
-            </>} />)}
-            {owner && !manage && <div className="drawer-manager-stock">
-              {stocks.map(({ key, group, resource, count, name, unlimited }) => {
-                const text = unlimited ? "∞" : formatCompact(count, true).replace(/k$/, "K");
-                const label = name + " · " + text;
-                return <button key={key} type="button" className="inventory-slot chest-slot"
-                  aria-label={label}
-                  onPointerMove={(event) => {
-                    if (getInventory().held) return;
-                    setHover({ stack: { resource, count }, x: event.clientX, y: event.clientY });
-                  }}
-                  onPointerLeave={() => setHover(undefined)}
-                  onPointerDown={(event) => {
-                    if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || resource.kind !== "fluid"))) return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setHover(undefined);
-                    transfer(group, event.shiftKey, event.button === 2);
-                  }}
-                  onContextMenu={resource.kind === "fluid" ? (event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                  } : undefined}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    if (!event.detail) transfer(group, event.shiftKey, false);
-                  }}>
-                  <BackpackItemArt resource={resource} iconPixelSize={34} />
-                  <span className="inventory-count">{text}</span>
-                </button>;
-              })}
-            </div>}
-            {drawer && managedDrawer(drawer) && nodes.filter(isDrawerManager).filter((entry) => entry.board === drawer.board)
-              .map((entry) => <div className="drawer-manager-row" key={entry.id}><span>{entry.data.title}</span>
-                <button type="button" onClick={() => { close(); locate?.(entry.id); }}>定位</button>
-                <button type="button" onClick={() => toggle(entry.id, drawer.id)}>{managerLinks(entry, drawer) ? "断开" : "链接"}</button>
-              </div>)}
-          </div>
+              <button type="button" onClick={() => toggle(entry.id, drawer.id)}>{managerLinks(entry, drawer) ? "断开" : "链接"}</button>
+            </div>)}
         </div>
       </div>
     </section>

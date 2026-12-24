@@ -1,6 +1,6 @@
 .drawer-manager-layer { pointer-events: auto; }
 .drawer-manager-layer .drawer-manager-window {
-  width: min(calc(16 * var(--backpack-slot-size) + 76px), calc(100 * var(--ui-vw, 1vw) - 16px));
+  width: min(calc(16 * var(--backpack-slot-size) + 42px), calc(100 * var(--ui-vw, 1vw) - 16px));
   height: min(420px, 78vh);
   display: flex;
   flex-direction: column;
@@ -26,9 +26,8 @@
 .drawer-manager-row .drawer-upgrade-grid { flex: none; }
 .drawer-manager-layer .drawer-manager-window[data-manage] { padding-inline-start: 7px; }
 
-.drawer-manager-body { flex: 1; display: flex; gap: 6px; min-height: 0; }
-.drawer-manager-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.drawer-manager-tools { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.drawer-manager-content { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.drawer-manager-tools { position: relative; display: flex; align-items: center; gap: 4px; }
 .drawer-manager-tools .drawer-manager-tool {
   width: 28px;
   height: 28px;
@@ -39,8 +38,8 @@
 .drawer-manager-tool[aria-pressed="true"], .drawer-manager-sort [aria-pressed="true"] { background: #434951; }
 .drawer-manager-sort {
   position: absolute;
-  left: 32px;
-  top: 0;
+  left: 0;
+  top: calc(100% + 4px);
   z-index: 2;
   display: grid;
   gap: 3px;
