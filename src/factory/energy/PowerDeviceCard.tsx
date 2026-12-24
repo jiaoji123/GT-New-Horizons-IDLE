@@ -1,3 +1,4 @@
+import { SourceRuleHelp } from "../power/SourceRuleHelp";
 import { emptyMachinePatterns } from "../../ae/crafting/machine-patterns";
 import { machineStackAmount } from "../machines/machine-stacking";
 import { addMachinePayment } from "../machines/machine-payments";
@@ -272,6 +273,8 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
       </div>}
       {settingsOpen && <div className={"base-card-panel nodrag nopan nowheel" + (state.kind === "generator" ? " machine-settings-sheet" : "")}>
         {state.kind === "generator" && <>
+            <h3 className="source-settings-heading">设置<SourceRuleHelp sourceId="combustion-generator"
+              followUp="这张卡使用容器燃料。先选择燃料，再投入匹配的燃料容器。预留返还槽空间，切换燃料前须取空燃料和返还槽并耗完余燃。" /></h3>
             <MachineSettingRow setting={{ id: "power", label: "机器开关", control:
               <button type="button" className="machine-settings-action" onClick={() => guest
                 ? guest({ type: "power-device-toggle", id, setting: "enabled" })

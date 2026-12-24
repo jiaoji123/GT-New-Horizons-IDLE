@@ -1,3 +1,4 @@
+import { SourceRuleHelp } from "./SourceRuleHelp";
 import type { chemicalDynamo } from "./chemical-dynamo";
 import { MachineSettingRow, type MachineSetting } from "../machines/MachineSettings";
 import type { MachineSettingId } from "../machines/machine-setting-pins";
@@ -59,7 +60,7 @@ export function SourceSettings({ anchor, info, controls, pins, togglePin, onClos
     onClose={onClose} className="source-settings machine-settings-sheet" keepOpenOn="[data-cm-child]">
     <div className="source-setting-columns">
       <section className="source-setting-column">
-        <h3>设置</h3>
+        <h3 className="source-settings-heading">设置<SourceRuleHelp sourceId={info.sourceId} /></h3>
         {controls.map((setting) => <MachineSettingRow key={setting.id} setting={setting}
           pinned={pins.includes(setting.id)} onTogglePin={() => togglePin(setting.id)} />)}
       </section>

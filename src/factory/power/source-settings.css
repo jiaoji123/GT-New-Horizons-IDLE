@@ -291,3 +291,45 @@
   color: inherit;
   font: inherit;
 }
+
+.source-settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.power-device-card .source-settings-heading {
+  margin: 0;
+  color: #8a8d96;
+  font-size: 15px;
+  font-weight: normal;
+}
+.source-settings-heading > .source-rule-help-button {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #4a4c54;
+  border-radius: 50%;
+  background: #1b1d21;
+  color: #aeb2bd;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+}
+.source-settings-heading > .source-rule-help-button:is(:hover, :focus-visible) {
+  color: #fff;
+  border-color: #858a96;
+}
+.cm.source-rule-help-tip {
+  z-index: 10001;
+  padding: 8px 10px;
+  pointer-events: none;
+}
+.source-rule-help-tip p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.source-rule-help-canvas {
+  color: #b7bdc7;
+}
