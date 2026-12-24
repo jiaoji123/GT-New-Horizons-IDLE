@@ -1,3 +1,4 @@
+import { trashAllows } from "../containers/trash/model";
 import { tankCapacity as rcCapacity, tankPorts } from "../machines/rc-tank/model";
 import { fluidInContainer, fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
 import type { Inventory } from "../../inventory/model";
@@ -16,6 +17,13 @@ export function transferBoardFluid(node: BoardNode | undefined, side: "inputs" |
   const transfer = (resource: Parameters<typeof transferFluidContainer>[2], stored: number, capacity: number) =>
     transferFluidContainer(bag, fluidTransferSide(side, stored, right), resource, stored, capacity);
 
+  if (node.type === "trash" && node.data.kind === "fluid" && side === "inputs") {
+    const resource = fluidInContainer(bag.held.resource);
+    if (!resource || !trashAllows(node.data, resource)) return;
+    const result = transferFluidContainer(bag, "inputs", resource, 0, Number.MAX_SAFE_INTEGER);
+    if (result) return { node, inventory: result.inventory };
+    return;
+  }
   if (node.type === "machine" && node.data.rcTank) {
     const state = node.data.rcTank;
     if (!tankPorts(state, side).includes(key)) return;

@@ -6,6 +6,7 @@ import { trashData, trashKindForItem } from "../factory/containers/trash/model";
 import { validWireFilter } from "../factory/wires/wire-filter";
 import { fluidInContainer } from "../inventory/fluid-containers";
 import { STEAM_INPUT, isSteamConsumer } from "../factory/machines/steam-buffer";
+import { changeManagedTankUpgrade, DRAWER_MANAGER_ITEM, isDrawerManager, managedDrawer } from "../factory/wires/drawer-manager";
 import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate } from "../factory/machines/rc-tank/model";
 import { bindHatchRecipeLimits, hatchRecipeIssue, hatchRecipeIssueText } from "../factory/machines/construction/hatch-capacity";
 import { isPortalItem, portalTitle } from "../factory/machines/nether-portal";
@@ -162,9 +163,20 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
   const replace = (node: BoardNode, inventory = bag) => ({ ...board, inventory,
     nodes: board.nodes.map((entry) => entry.id === node.id ? node : entry) });
   const prune = (next: Board & { inventory: Inventory }, stillFits: (wire: Wire) => boolean) => {
-    const result = pruneDisconnectedWires(next.edges, next.inventory, stillFits);
-    if (result.cableBlocked) throw new Error("背包空间不足，无法返还断开的线缆");
-    return { ...next, edges: result.edges, inventory: result.inventory };
+    const drops: BoardNode[] = [];
+    const result = pruneDisconnectedWires(next.edges, next.inventory, stillFits, (edge, stack) => {
+      const existing = drops.find((drop) => drop.type === "loot" && drop.board === edge.board && drop.data.prizes.length < 4096);
+      if (existing?.type === "loot") { existing.data.prizes.push(stack); return true; }
+      if (next.nodes.length + drops.length >= 2000) return false;
+      const anchor = find(edge.source) ?? find(edge.target);
+      drops.push({ id: crypto.randomUUID(), type: "loot", board: edge.board, dragHandle: ".card-drag",
+        position: { x: (anchor?.position.x ?? 0) + 32, y: (anchor?.position.y ?? 0) + 32 },
+        data: { title: "返还管道", prizes: [stack], expiresAt: Number.MAX_SAFE_INTEGER } });
+      return true;
+    });
+    if (result.cableBlocked) throw new Error("背包和画布空间不足，无法返还断开的管道");
+    return { ...next, nodes: drops.length ? [...next.nodes, ...drops] : next.nodes,
+      edges: result.edges, inventory: result.inventory };
   };
   const consumeHeld = () => ({ ...bag, held: bag.held && bag.held.count > 1
     ? { ...bag.held, count: bag.held.count - 1 } : null });
@@ -506,7 +518,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const itemId = free ? command.itemId : held?.resource.id;
       if (replacementController(itemId)) break;
       const source = itemId ? powerChoiceForItem(itemId, data.powerChoices) : undefined;
-      const profile = itemId && (isPortalItem(itemId) ? { itemId, label: portalTitle(itemId), structureArt: undefined } : itemId === WATER_TANK_WALL_ITEM
+      const profile = itemId && (itemId === DRAWER_MANAGER_ITEM ? { itemId, label: "抽屉管理器", structureArt: undefined } : isPortalItem(itemId) ? { itemId, label: portalTitle(itemId), structureArt: undefined } : itemId === WATER_TANK_WALL_ITEM
         ? { itemId: WATER_TANK_WALL_ITEM, label: "集水器", structureArt: undefined }
         : machineProfile(itemId));
       const manager = cropManagerDevice(itemId || undefined);
@@ -923,6 +935,11 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       return { ...board, nodes: board.nodes.map((entry) => next.nodes.find(({ id }) => id === entry.id) ?? entry),
         inventory: next.inventory };
     }
+    case "rc-tank-clear": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !node.data.rcTank || node.data.pendingConstruction) break;
+      return replace({ ...node, data: { ...node.data, rcTank: { ...node.data.rcTank, resource: undefined, count: 0 } } });
+    }
     case "rc-tank-build": {
       const node = find(command.id);
       if (node?.type !== "machine" || !command.draft) break;
@@ -1219,6 +1236,21 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node?.type !== "tank" || typeof command.enabled !== "boolean") break;
       return replace({ ...node, data: { ...node.data, voidOverflow: command.enabled } });
     }
+    case "drawer-manager-tank-upgrade": {
+      const node = find(command.id);
+      if (node?.type !== "tank") break;
+      const result = changeManagedTankUpgrade(node, bag);
+      if (result) return replace(result.node, result.inventory);
+      break;
+    }
+    case "drawer-manager-toggle": {
+      const node = find(command.id), drawer = find(command.drawer);
+      if (!node || !drawer || !isDrawerManager(node) || !managedDrawer(drawer) || node.board !== drawer.board) break;
+      const previous = node.data.drawerExclusions ?? [];
+      const drawerExclusions = previous.includes(drawer.id)
+        ? previous.filter((id) => id !== drawer.id) : [...previous, drawer.id];
+      return replace({ ...node, data: { ...node.data, drawerExclusions } });
+    }
     case "buffer-slot": {
       const node = find(command.id);
       if (node?.type !== "buffer") break;
@@ -1289,6 +1321,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "wire-points":
     case "wire-rate":
+    case "wire-hide":
     case "wire-pause":
     case "wire-clear-path": {
       const wire = board.edges.find((edge) => edge.id === command.id && find(edge.source) && find(edge.target));
@@ -1299,6 +1332,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
           command.points.some((point) => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
             Math.abs(point.x) > 1_000_000 || Math.abs(point.y) > 1_000_000)) break;
         updated.waypoints = command.points.map(({ x, y }) => ({ x, y }));
+      }
+      if (command.type === "wire-hide") {
+        if (typeof command.hidden !== "boolean") break;
+        updated = { ...wire.data, hidden: command.hidden };
       }
       if (command.type === "wire-pause") {
         if (typeof command.paused !== "boolean" || !wireMaterialKind(wire, find)) break;
@@ -1398,7 +1435,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const edge: Wire = { ...connection, id: old ? old.id : crypto.randomUUID(), board: source.board, type: "resource", data: {
         sourceRecipe: from.recipe, targetRecipe,
         rate: Math.max(old?.data?.rate ?? 0, rcTankWireRate(from.recipe)),
-        transport: old?.data?.transport, powerLimit: old?.data?.powerLimit, paused: old?.data?.paused,
+        transport: old?.data?.transport, powerLimit: old?.data?.powerLimit, paused: old?.data?.paused, hidden: old?.data?.hidden,
         unit: old?.data?.unit ?? (kind === "power" || rcTankWireRate(from.recipe) ? "/t" : "/s"),
         ...rcTankReconnectRate(old, from.recipe),
       } };

@@ -311,3 +311,5 @@
 .wire-settings-dialog .wire-ore-pattern { white-space: nowrap; }
 .wire-limit-row button { display: inline-grid; place-items: center; padding-inline: 0; }
 .wire-resource-picker .recipe-picker { pointer-events: auto; }
+
+.react-flow__edge.wire-hover-ghost { opacity: .34; }

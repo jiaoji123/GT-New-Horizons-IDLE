@@ -1,0 +1,8 @@
+.drawer-manager-layer { pointer-events: auto; background: #0006; }
+.drawer-manager-layer .drawer-manager-window { width: min(860px, 90vw); }
+.drawer-manager-window header, .drawer-manager-row { display: flex; align-items: center; gap: 8px; }
+.drawer-manager-window header strong, .drawer-manager-row > span:first-of-type { flex: 1; }
+.drawer-manager-list { max-height: 55vh; overflow-y: auto; }
+.drawer-manager-row { padding: 4px 0; }
+.drawer-manager-row .inv-slot { width: 36px; height: 36px; }
+.drawer-manager-upgrades { display: flex; gap: 3px; }

@@ -35,6 +35,7 @@ export function BoardContextMenu({
   selectedCount,
   onConfigureTrash,
   onConfigureDrawer,
+  onDrawerLinks,
   onWithdrawMachine,
   onCreateEmptyDrawer,
   onAddAnnotation,
@@ -49,6 +50,7 @@ export function BoardContextMenu({
   onDuplicate: (id: string) => void;
   selectedCount: number;
   onConfigureTrash: (id: string) => void;
+  onDrawerLinks: (id: string) => void;
   onConfigureDrawer: (id: string) => void;
   onWithdrawMachine: (id: string) => void;
   onCreateEmptyDrawer: () => void;
@@ -234,6 +236,10 @@ export function BoardContextMenu({
                 ? switchEmptyDrawer(entry, getEdges()) ?? entry : entry));
               onClose();
             }} />}
+          {(node?.type === "buffer" || node?.type === "tank") && <MenuRow label="抽屉管理器链接" onClick={() => {
+            onDrawerLinks(node.id);
+            onClose();
+          }} />}
           {node?.type === "buffer" && <MenuRow label="抽屉升级" onClick={() => {
             onConfigureDrawer(node.id);
             onClose();

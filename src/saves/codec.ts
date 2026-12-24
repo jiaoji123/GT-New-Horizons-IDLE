@@ -64,7 +64,7 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
     throw new Error("存档包含重复节点或连线");
   const byId = new Map(board.nodes.map((node) => [node.id, node]));
   // Older device layouts can leave wires pointing to removed slots. Keep the cards and their inventories.
-  const connectedEdges = edges.filter((edge) => wireStillFits(edge, (id) => byId.get(id)));
+  const connectedEdges = edges.filter((edge) => edge.data?.transport || wireStillFits(edge, (id) => byId.get(id)));
   return {
     version: 1,
     viewport: { ...board.viewport },
@@ -88,6 +88,7 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
             title: node.data.title,
             machineItemId: node.data.machineItemId,
             stationWiresHidden: node.data.stationWiresHidden,
+            drawerExclusions: node.data.drawerExclusions,
             stationAccess: node.data.stationAccess,
             machineRecipe: node.data.machineRecipe,
             automatic: node.data.automatic,

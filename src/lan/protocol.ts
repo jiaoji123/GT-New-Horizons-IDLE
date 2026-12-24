@@ -109,7 +109,10 @@ export type LanCommand =
   | { type: "ae-withdraw"; id: string; itemKey: string; right: boolean; shift: boolean }
   | { type: "drawer-switch-kind"; id: string }
   | { type: "buffer-overflow"; id: string; enabled: boolean }
+  | { type: "drawer-manager-tank-upgrade"; id: string }
+  | { type: "drawer-manager-toggle"; id: string; drawer: string }
   | { type: "buffer-slot"; id: string; right: boolean }
+  | { type: "rc-tank-clear"; id: string }
   | { type: "rc-tank-build"; id: string; draft: import("../factory/machines/rc-tank/model").RcTankState }
   | { type: "construction"; id: string; choices: Record<string, string> }
   | { type: "structure"; id: string; key: string; oldId: string; replacementId: string }
@@ -132,6 +135,7 @@ export type LanCommand =
   | { type: "wire-rate"; id: string; rate: number; unit: string; powerLimit?: { voltage: number; amps: number } }
   | { type: "wire-delete" | "wire-clear-path"; id: string }
   | { type: "wire-delete-many"; ids: string[] }
+  | { type: "wire-hide"; id: string; hidden: boolean }
   | { type: "wire-pause"; id: string; paused: boolean }
   | { type: "wire"; replaceId?: string; source: string; sourceHandle: string; target: string; targetHandle: string };
 

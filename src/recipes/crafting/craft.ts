@@ -1,3 +1,4 @@
+import { craftingContainerFluid } from "../../inventory/fluid-containers";
 import { fortuneLevel, recipeFortuneResource } from "../../items/fortune";
 import { resourceLabel } from "../../items/types";
 import type { IndexedResource } from "../../items/types";
@@ -126,7 +127,10 @@ export function insertStackRemainder(inventory: Inventory, stack: ResourceAmount
  * One workbench craft from the backpack slots, atomic: nothing is consumed when the output or a returned
  * container cannot fit. Filled buckets default to their registered empty container.
  */
-function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, supplyCounts?: number[]): CraftOutcome {
+type CraftingFluid = { id: string; amount: number };
+type CraftingFluids = CraftingFluid[];
+function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, supplyCounts?: number[], fluids?: CraftingFluids): CraftOutcome {
+  const remainingFluids = fluids?.map((fluid) => fluid.amount);
   const tinkers = isTinkersCraft(recipe);
   if (!isWorkbench(recipe) && !tinkers)
     return { ok: false, inventory, message: "只有工作台配方可以合成" };
@@ -156,6 +160,7 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, su
     const input = recipe.inputs[index];
     const catalyst = tinkers ? input.consumed === false : isCraftingCatalyst(input);
     let need = catalyst ? 1 : input.amount;
+    let virtualUsed = 0;
     const override = catalyst ? undefined : remainderOverride(recipe, index);
     for (let i = 0; i < next.slots.length && need > 0; i++) {
       const slot = next.slots[i];
@@ -176,6 +181,27 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, su
       // Any touched slot must be written back, even when it still has some items left.
       used[i] = true;
     }
+    if (need > 0 && !catalyst && fluids && remainingFluids) {
+      const remainder = remainderFor(recipe, input, index);
+      const container = remainder?.amount === input.amount && !remainder.nbt
+        ? craftingContainerFluid(input.id, remainder.id) : undefined;
+      if (container) {
+        const availableFluid = fluids.reduce((total, fluid, i) =>
+          total + (fluid.id === container.id ? remainingFluids[i] : 0), 0);
+        const liters = need * container.amount;
+        if (availableFluid >= liters) {
+          let left = liters;
+          fluids.forEach((fluid, i) => {
+            if (fluid.id !== container.id || left <= 0) return;
+            const used = Math.min(left, remainingFluids[i]);
+            remainingFluids[i] -= used;
+            left -= used;
+          });
+          virtualUsed = need;
+          need = 0;
+        }
+      }
+    }
     if (need > 0) {
       const key = `${input.kind}:${input.id}`;
       const current = missing.get(key);
@@ -185,7 +211,9 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, su
           label: resourceLabel(recipeFortuneResource(input)),
           count: need,
         });
-    } else if (override?.remainder) returns.push(override.remainder);
+    } else if (override?.remainder && virtualUsed < input.amount) {
+      returns.push(virtualUsed ? { ...override.remainder, amount: input.amount - virtualUsed } : override.remainder);
+    }
   }
   if (missing.size)
     return {
@@ -208,6 +236,7 @@ function craftOnce(recipe: Recipe, inventory: Inventory, outputSlots: number, su
     if (!insertStack(next, { ...returned }))
       return { ok: false, inventory, message: "背包空间不足，未消耗材料" };
   next.slots = next.slots.concat(supply);
+  if (remainingFluids) remainingFluids.forEach((amount, i) => { fluids![i].amount = amount; });
   if (supplyCounts) available.forEach((count, index) => { supplyCounts[index] = count; });
   return { ok: true, inventory: next, message: "已合成", count: output.amount };
 }
@@ -225,11 +254,11 @@ export function craftSuccessMessage(recipe: Recipe, count: number | undefined, s
     : `已合成：${resourceLabel(resource)} ×${count}（背包共 ${total} 个）`;
 }
 
-export function craftTarget(recipe: Recipe, inventory: Inventory, target: CraftTarget = 1, outputSlots = inventory.slots.length): CraftOutcome {
+export function craftTarget(recipe: Recipe, inventory: Inventory, target: CraftTarget = 1, outputSlots = inventory.slots.length, fluids?: CraftingFluids): CraftOutcome {
   const toolbox = inventory.toolbox;
-  if (!toolbox?.some(Boolean) || !isWorkbench(recipe)) return craftFromSupply(recipe, inventory, target, outputSlots);
+  if (!toolbox?.some(Boolean) || !isWorkbench(recipe)) return craftFromSupply(recipe, inventory, target, outputSlots, fluids);
   const supplySize = inventory.slots.length;
-  const result = craftFromSupply(recipe, { ...inventory, slots: [...inventory.slots, ...toolbox] }, target, outputSlots);
+  const result = craftFromSupply(recipe, { ...inventory, slots: [...inventory.slots, ...toolbox] }, target, outputSlots, fluids);
   if (!result.ok) return { ...result, inventory };
   return {
     ...result,
@@ -237,7 +266,7 @@ export function craftTarget(recipe: Recipe, inventory: Inventory, target: CraftT
   };
 }
 
-function craftFromSupply(recipe: Recipe, inventory: Inventory, target: CraftTarget, outputSlots: number): CraftOutcome {
+function craftFromSupply(recipe: Recipe, inventory: Inventory, target: CraftTarget, outputSlots: number, fluids?: CraftingFluids): CraftOutcome {
   if (blockedWorkbenchIds.has(recipe.id)) return { ok: false, inventory, message: "此配方已停用" };
   if (target === "all") {
     if (!isWorkbench(recipe)) return { ok: false, inventory, message: "只有工作台配方可以批量合成" };
@@ -246,7 +275,7 @@ function craftFromSupply(recipe: Recipe, inventory: Inventory, target: CraftTarg
     let next = inventory;
     let count = 0;
     while (true) {
-      const result = craftOnce(recipe, next, outputSlots, supplyCounts);
+      const result = craftOnce(recipe, next, outputSlots, supplyCounts, fluids);
       if (!result.ok) {
         if (!count) return result;
         return { ok: true, inventory: next, count, message: craftSuccessMessage(recipe, count, next.slots.slice(0, outputSlots)) };
@@ -260,11 +289,11 @@ function craftFromSupply(recipe: Recipe, inventory: Inventory, target: CraftTarg
   const count = craftedAmount(recipe, target);
   if (count > outputSlots * 64)
     return { ok: false, inventory, message: "目标产量超出背包容量" };
-  let result = craftOnce(recipe, inventory, outputSlots);
+  let result = craftOnce(recipe, inventory, outputSlots, undefined, fluids);
   if (!result.ok) return result;
   const perCraft = recipe.outputs[0].amount;
   for (let made = perCraft; made < count; made += perCraft) {
-    result = craftOnce(recipe, result.inventory, outputSlots);
+    result = craftOnce(recipe, result.inventory, outputSlots, undefined, fluids);
     if (!result.ok) return { ...result, inventory };
   }
   return { ...result, count, message: craftSuccessMessage(recipe, count, result.inventory.slots.slice(0, outputSlots)) };

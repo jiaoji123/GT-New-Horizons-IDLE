@@ -115,14 +115,15 @@ export function refundRemovedWirePipes(wires: readonly Wire[], inventory: Invent
   return slots === inventory.slots ? inventory : { ...inventory, slots };
 }
 
-export function pruneDisconnectedWires(edges: Wire[], inventory: Inventory, stillFits: (wire: Wire) => boolean) {
+export function pruneDisconnectedWires(edges: Wire[], inventory: Inventory, stillFits: (wire: Wire) => boolean,
+  handleOverflow?: (wire: Wire, stack: Stack) => boolean) {
   let nextInventory = inventory;
   let cableBlocked = false;
   const kept = edges.filter((wire) => {
     if (stillFits(wire)) return true;
     const cable = wire.data?.transport;
-    if (!cable || transportDevice(cable.resource)?.kind !== "power") return false;
-    const refund = refundRemovedWirePipes([wire], nextInventory);
+    if (!cable) return false;
+    const refund = refundRemovedWirePipes([wire], nextInventory, handleOverflow);
     if (typeof refund === "string") {
       cableBlocked = true;
       return true;

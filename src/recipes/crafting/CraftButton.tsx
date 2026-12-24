@@ -1,3 +1,4 @@
+import { WorldNodeAccess } from "../../factory/board/world-nodes";
 import { craftedItemKey } from "../../items/fortune";
 import { useReactFlow } from "@xyflow/react";
 import type { BoardNode } from "../../factory/board/node-types";
@@ -15,6 +16,7 @@ import "./crafting.css";
 
 /** The recipe card's "合成" key: one click consumes backpack materials and inserts the output. */
 export function CraftButton({ recipe, station }: { recipe: Recipe; station?: string }) {
+  const world = useContext(WorldNodeAccess);
   const guest = useContext(LanGuestActions);
   const { getNodes, getEdges, setNodes } = useReactFlow<BoardNode, Wire>();
   const [quantity, setQuantity] = useState("1");
@@ -49,7 +51,7 @@ export function CraftButton({ recipe, station }: { recipe: Recipe; station?: str
         type="button"
         className="craft-button"
         title={tinkers ? "需要背包里的匠魂工作站，产物放入背包" : station
-          ? "使用背包和相连箱子的材料 · Shift + 左键只用背包材料尽量合成"
+          ? "使用背包和相连仓储的材料 · Shift + 左键尽量合成"
           : "按目标数量合成 · Shift + 左键使用背包材料尽量合成"}
         onPointerDown={(event) => event.stopPropagation()}
         onDoubleClick={(event) => event.stopPropagation()}
@@ -70,18 +72,18 @@ export function CraftButton({ recipe, station }: { recipe: Recipe; station?: str
             });
             return;
           }
-          const nodes = station ? getNodes() : [];
-          const result = craftFromStation(recipe, getInventory(), target, station, nodes, station ? getEdges() : []);
+          const nodes = station ? [...(world?.read() ?? getNodes())] : [];
+          const result = craftFromStation(recipe, getInventory(), target, station, nodes,
+            station ? world?.readEdges() ?? getEdges() : []);
           setMessage(result.message);
           if (result.ok) {
             if (station) {
               const updates = new Map(result.nodes.flatMap((node, index) =>
-                node.type === "chest" && node !== nodes[index] ? [[node.id, node.data.slots] as const] : []));
-              setNodes((nodes) => nodes.map((node) => {
-                const slots = updates.get(node.id);
-                return node.type === "chest" && slots && slots !== node.data.slots
-                  ? { ...node, data: { ...node.data, slots } } : node;
-              }));
+                node !== nodes[index] ? [[node.id, node] as const] : []));
+              if (updates.size) {
+                if (world) world.apply(updates);
+                else setNodes((nodes) => nodes.map((node) => updates.get(node.id) ?? node));
+              }
             }
             setInventory(result.inventory);
             const output = recipe.outputs[0];

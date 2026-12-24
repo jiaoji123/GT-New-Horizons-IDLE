@@ -79,7 +79,7 @@ export function useLanHost(
             }
             if (command.type === "delete-nodes" || command.type === "pack" || command.type === "unpack" ||
               command.type === "ae-link-add" || command.type === "ae-link-remove" ||
-              ((command.type === "wire" || command.type === "wire-pause" ||
+              ((command.type === "wire" || command.type === "wire-pause" || command.type === "wire-hide" ||
                 command.type === "wire-delete" || command.type === "wire-delete-many") && next.edges !== nextBoard.edges))
               refreshPacks ||= next.nodes.some((node) => node.type === "pack");
             nextBoard = next;

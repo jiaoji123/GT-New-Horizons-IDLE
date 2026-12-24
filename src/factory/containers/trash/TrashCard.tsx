@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { useMachinePicture } from "../../machines/useMachinePicture";
+import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
 import { TRASH_INPUT } from "../../wires/model";
 import type { WireFilter } from "../../wires/wire-filter";
 import { trashVariants, type TrashKind } from "./model";
@@ -44,9 +45,12 @@ function TrashFace({ data, selected, glance, children }: TrashFaceProps) {
   );
 }
 
-export const TrashCard = memo(function TrashCard({ data, selected }: NodeProps<TrashNode>) {
+export const TrashCard = memo(function TrashCard({ id, data, selected }: NodeProps<TrashNode>) {
+  const transfer = useCardFluidSlot(id);
   return (
     <TrashFace data={data} selected={selected}>
+      {data.kind === "fluid" && <button type="button" className="trash-fluid-empty nodrag nopan"
+        title="手持流体容器点击倾倒" onClick={() => transfer("inputs", TRASH_INPUT, false)} />}
       <Handle id={TRASH_INPUT} type="target" position={Position.Left} className="trash-drop-handle nodrag nopan"
         isConnectableStart={false} isConnectableEnd />
     </TrashFace>

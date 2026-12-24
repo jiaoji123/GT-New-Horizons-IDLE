@@ -1,3 +1,4 @@
+import { DRAWER_MANAGER_ITEM } from "../wires/drawer-manager";
 import { validStationAccess } from "../machines/crafting-station-access";
 import { replacementController } from "../machines/construction/retired-controllers";
 import { validWireFilter } from "../wires/wire-filter";
@@ -337,6 +338,8 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
               Number.isFinite(n.data.height) && n.data.height >= groupMinimum.height
             : n.type === "factoryLink" ? validFactoryLink(n.data) : n.type === "machine"
             ? (n.data.machineItemId === undefined || typeof n.data.machineItemId === "string") &&
+              (n.data.drawerExclusions === undefined || (n.data.machineItemId === DRAWER_MANAGER_ITEM &&
+                Array.isArray(n.data.drawerExclusions) && n.data.drawerExclusions.every((id) => typeof id === "string"))) &&
               (n.data.stationAccess === undefined || (isCraftingStation(n.data.machineItemId) && validStationAccess(n.data.stationAccess))) &&
               (n.data.stationWiresHidden === undefined || (isCraftingStation(n.data.machineItemId) && typeof n.data.stationWiresHidden === "boolean")) &&
               (n.data.rcTank === undefined || validRcTank(n.data.rcTank, n.data.machineItemId)) &&

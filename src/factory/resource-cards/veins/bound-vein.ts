@@ -201,5 +201,5 @@ export function pruneBoundVeins<T extends Pick<BoardSave, "nodes" | "edges">>(bo
     return [{ ...node, data: { ...node.data, vein: { ...vein, binding: undefined, detachedOres: binding.ores } } }];
   });
   return removed.size || detached ? { ...board, nodes,
-    edges: board.edges?.filter((edge) => !removed.has(edge.source) && !removed.has(edge.target)) } : board;
+    edges: board.edges?.filter((edge) => edge.data?.transport || (!removed.has(edge.source) && !removed.has(edge.target))) } : board;
 }

@@ -1,9 +1,12 @@
 import { createContext, useContext, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import type { HatchTopology } from "../machines/construction/hatch-topology";
+import type { Wire } from "../wires/model";
 import type { BoardNode } from "./node-types";
 
 export const WorldNodeAccess = createContext<{
   read: () => readonly BoardNode[];
+  readEdges: () => Wire[];
+  apply: (updates: ReadonlyMap<string, BoardNode>) => void;
   update: (id: string, edit: (node: BoardNode, nodes: readonly BoardNode[]) => BoardNode) => void;
 } | null>(null);
 

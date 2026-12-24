@@ -15,10 +15,12 @@ export function WireMenu({
   actualEdge,
   onClose,
   onInsert,
+  onSetHidden,
 }: {
   target: WireMenuTarget;
   actualEdge?: Wire;
   onClose: () => void;
+  onSetHidden: (id: string, hidden: boolean) => void;
   onInsert: (edge: Wire, point: { x: number; y: number }) => void;
 }) {
   const { deleteElements, getEdge, getNode, setEdges, updateEdgeData } = useReactFlow<BoardNode, Wire>();
@@ -47,6 +49,13 @@ export function WireMenu({
           onClose();
         }}
       />
+      <MenuRow label={edge.data?.hidden ? "显示连线" : "隐藏连线"} disabled={!edge.data}
+        onClick={() => {
+          const hidden = !edge.data?.hidden;
+          if (guest) guest({ type: "wire-hide", id: edge.id, hidden });
+          else onSetHidden(edge.id, hidden);
+          onClose();
+        }} />
       {materialKind && <MenuRow label="连线设置" onClick={() => setSettings(true)} />}
       {materialKind && <MenuRow
         label={edge.data?.paused ? "打开传输" : "关闭传输"}

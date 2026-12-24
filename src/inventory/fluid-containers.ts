@@ -45,6 +45,11 @@ export function fluidInContainer(resource: IndexedResource): IndexedResource | u
   };
 }
 
+export function craftingContainerFluid(itemId: string, emptyId: string) {
+  const id = fluidByFilledContainer.get(itemId);
+  return id && drains.get(itemId + "/" + id) === emptyId ? { id, amount: 1000 } : undefined;
+}
+
 function containerItem(id: string): IndexedResource {
   const item = { ...itemData[id], kind: "item", id, recipeCount: 0 };
   return { ...item, translatedName: chineseResourceName(item) };

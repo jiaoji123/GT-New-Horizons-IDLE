@@ -1,3 +1,4 @@
+import { DRAWER_MANAGER_ITEM } from "./drawer-manager";
 import { validWireFilter, type WireFilter } from "./wire-filter";
 import { STEAM_INPUT, STEAM_RESOURCE, isSteamBufferSlot, isSteamConsumer, steamPortRecipe } from "../machines/steam-buffer";
 import { energyPortMembers, installedEnergyPorts, installedMaterialPorts, MATERIAL_HATCH_PORT_PREFIX, ownsMaterialInput, type HatchTopology } from "../machines/construction/hatch-topology";
@@ -65,6 +66,7 @@ export type Wire = Edge<
     powerLimit?: WirePowerLimit;
     awaitingDevice?: boolean;
     paused?: boolean;
+    hidden?: boolean;
     unit: RateUnit;
     sourceRecipe: string;
     targetRecipe: string;
@@ -140,6 +142,8 @@ export function readPort(
     (handle === PART_BUILDER_PORT && node.type === "machine" && isPartBuilder(node.data.machineItemId)))
     return { key, side, resource: { id: "special:pattern-chest", kind: "item", amount: 1, recipeCount: 0 },
       recipe: "pattern-chest:" + node.id };
+  if (node.type === "machine" && node.data.machineItemId === DRAWER_MANAGER_ITEM && handle === portId("output", CHEST_PORT))
+    return { key, side, resource: { id: CHEST_PORT, kind: "item", amount: 1, recipeCount: 0 }, recipe: "drawer-manager:" + node.id };
   if (handle === CRAFTING_STATION_PORT && node.type === "machine" && isCraftingStation(node.data.machineItemId))
     return { key, side, resource: { id: key, kind: "item", amount: 1, recipeCount: 0 },
       recipe: `crafting-station:${node.id}` };
@@ -417,8 +421,10 @@ export function normalizeConnection(
   }
   if (sourceHandle === CRAFTING_STATION_PORT || targetHandle === CRAFTING_STATION_PORT) {
     const chest = getNode(source), station = getNode(target);
-    return sourceHandle === portId("output", CHEST_PORT) && targetHandle === CRAFTING_STATION_PORT &&
-      chest?.type === "chest" && !chestById(chest.data.chestId).patternOnly &&
+    return targetHandle === CRAFTING_STATION_PORT &&
+      ((chest?.type === "chest" && sourceHandle === portId("output", CHEST_PORT) && !chestById(chest.data.chestId).patternOnly) ||
+       (chest?.type === "buffer" && !!sourceHandle?.startsWith("o:") && !!readPort(chest, sourceHandle)) ||
+       (chest?.type === "machine" && chest.data.machineItemId === DRAWER_MANAGER_ITEM && sourceHandle === portId("output", CHEST_PORT))) &&
       station?.type === "machine" && isCraftingStation(station.data.machineItemId) &&
       (chest.board ?? "main") === (station.board ?? "main") ? { source, target, sourceHandle, targetHandle } : null;
   }
@@ -428,6 +434,7 @@ export function normalizeConnection(
       owner?.type === "plant" && !!owner.data.cropManager && field?.type === "plant" && !!field.data.breeding &&
       owner.board === field.board ? { source, target, sourceHandle, targetHandle } : null;
   }
+  if (getNode(source)?.type === "machine" && readPort(getNode(source), sourceHandle)?.recipe.startsWith("drawer-manager:")) return null;
   if (source === target && blocksSelfLink(getNode(source), sourceHandle))
     return null;
   const sourceNode = getNode(source);
@@ -483,6 +490,7 @@ export function validWire(value: Wire) {
     Object.hasOwn(rateFactors, value.data.unit) &&
     (value.data.powerLimit === undefined || validWirePower(value.data.powerLimit)) &&
     (value.data.transport === undefined || validWireDevice(value.data.transport)) &&
+    (value.data.hidden === undefined || typeof value.data.hidden === "boolean") &&
     (value.data.paused === undefined || typeof value.data.paused === "boolean") &&
     typeof value.data.sourceRecipe === "string" &&
     typeof value.data.targetRecipe === "string" &&
@@ -526,7 +534,7 @@ export function wireStillFits(wire: Wire, getNode: (id: string) => BoardNode | u
     from.side === "outputs" &&
     to.side === "inputs" &&
     (to.recipe.startsWith("furnace-auto:") ? from.resource.kind === "item" :
-      canLink(to, from) ||
+      isAccessWire(wire) || canLink(to, from) ||
       // A drain stays plumbed when the tank empties or its bottom fluid changes. Transport checks the fluid.
       (!!drainHandle && from.resource.kind === "fluid" && to.resource.kind === "fluid") ||
       // Preserve the drawer's original wire while the smeltery checks material compatibility on transfer.

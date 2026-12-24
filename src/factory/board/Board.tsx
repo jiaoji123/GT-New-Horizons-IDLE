@@ -1,5 +1,7 @@
 import { readDeviceSettings } from "../../original/device-settings";
 import { initializePlacedMachineMode } from "../machines/switch-recipe-mode";
+import { DrawerManagerWindow } from "../wires/DrawerManagerCard";
+import { DRAWER_MANAGER_ITEM, isDrawerManager, managedDrawer, managerLinks } from "../wires/drawer-manager";
 import { DrawerUpgradeDialog } from "../wires/DrawerUpgradeDialog";
 import { StationAccessSettings } from "../machines/CraftingStationSettings";
 import { updateStationAccess, type StationAccess } from "../machines/crafting-station-access";
@@ -238,6 +240,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const guest = useContext(LanGuestActions);
   const factoryScope = factoryId && factoryId !== "main" ? `${saveId}:${factoryId}` : saveId;
   const flowStore = useStoreApi<BoardNode, Wire>();
+  const [hoveredWirePort, setHoveredWirePort] = useState<{ node: string; handle: string }>();
+  const ghostTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(ghostTimer.current), []);
   const [wireMenu, setWireMenu] = useState<WireMenuTarget>();
   const wireStart = useRef<{ x: number; y: number } | null>(null);
   const cameraSettle = useRef<number | undefined>(undefined);
@@ -313,6 +318,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   );
   const [boardMenu, setBoardMenu] = useState<ContextTarget>();
   const [structureId, setStructureId] = useState<string>();
+  const [drawerLinksId, setDrawerLinksId] = useState<string>();
   const [drawerSettingsId, setDrawerSettingsId] = useState<string>();
   const [trashSettingsId, setTrashSettingsId] = useState<string>();
   const [withdrawMachineId, setWithdrawMachineId] = useState<string>();
@@ -428,7 +434,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     if (!guest) writeNodes(current => measurePerformance("publication", () => typeof update === "function" ? update(current) : update));
   }, [guest, writeNodes]);
   const nextLootExpiry = useMemo(() => nodes.reduce((next, node) =>
-    node.type === "loot" ? Math.min(next, node.data.expiresAt) : next, Infinity), [nodes]);
+    node.type === "loot" && node.data.expiresAt !== Number.MAX_SAFE_INTEGER ? Math.min(next, node.data.expiresAt) : next, Infinity), [nodes]);
   useEffect(() => {
     if (guest || !Number.isFinite(nextLootExpiry)) return;
     const expire = () => {
@@ -551,13 +557,30 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       isCraftingStation(node.data.machineItemId) && (node.data.stationWiresHidden ?? stationWiresHidden)).map(({ id }) => id));
     const hiddenKinds = new Set<WireCategory>(hiddenWireKinds);
     const byId = new Map(portNodes.map((node) => [node.id, node]));
-    const shown = hiddenStations.size || hiddenKinds.size ? boardEdges.filter((edge) => {
-      if (isCraftingStationWire(edge)) return !hiddenStations.has(edge.target);
-      const kind = wireDisplayCategory(edge, (id) => byId.get(id));
-      return !kind || !hiddenKinds.has(kind);
-    }) : boardEdges;
+    const managers = new Map<string, Extract<BoardNode, { type: "machine" }>[]>();
+    for (const edge of boardEdges) {
+      const source = byId.get(edge.source);
+      if (!source || !isDrawerManager(source) || !isCraftingStationWire(edge)) continue;
+      const linked = managers.get(edge.target) ?? [];
+      linked.push(source);
+      managers.set(edge.target, linked);
+    }
+    const shown = boardEdges.flatMap((edge) => {
+      const source = byId.get(edge.source);
+      if (source && managedDrawer(source) && isCraftingStationWire(edge) &&
+        managers.get(edge.target)?.some((manager) => managerLinks(manager, source))) return [];
+      const category = hiddenKinds.size ? wireDisplayCategory(edge, (id) => byId.get(id)) : undefined;
+      const hidden = edge.data?.hidden || (isCraftingStationWire(edge) ? hiddenStations.has(edge.target) : category && hiddenKinds.has(category));
+      if (!hidden) return [edge];
+      if (wireMenu?.id === edge.id || (hoveredWirePort &&
+        (edge.source === hoveredWirePort.node && (hoveredWirePort.handle === "*" || edge.sourceHandle === hoveredWirePort.handle) ||
+          edge.target === hoveredWirePort.node && (hoveredWirePort.handle === "*" || edge.targetHandle === hoveredWirePort.handle)))) {
+        return [{ ...edge, selected: false, className: [edge.className, "wire-hover-ghost"].filter(Boolean).join(" ") }];
+      }
+      return [];
+    });
     return hiddenByGroup.size ? projectGroupWires(shown, hiddenByGroup) : shown;
-  }, [boardEdges, portNodes, hiddenByGroup, stationWiresHidden, hiddenWireKinds]));
+  }, [boardEdges, portNodes, hiddenByGroup, stationWiresHidden, hiddenWireKinds, hoveredWirePort, wireMenu?.id]));
   const groupCanvas = useGroupViews(boardNodes,boardEdges);
   /** Cards and wires made while a sub-canvas is open belong to that board. */
   const boardField = useCallback(
@@ -1219,16 +1242,27 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     validatedNodes.current = allPortNodes;
     if(!changed.size)return;
     const inventory = getInventory();
+    const pipeDrops: BoardNode[] = [];
     const result = pruneDisconnectedWires(edges, inventory, (edge) =>
-      (!changed.has(edge.source) && !changed.has(edge.target)) || wireStillFits(edge, (id) => byId.get(id)));
+      (!changed.has(edge.source) && !changed.has(edge.target)) || wireStillFits(edge, (id) => byId.get(id)), (edge, stack) => {
+      const anchor = byId.get(edge.source) ?? before.get(edge.source) ?? byId.get(edge.target);
+      const existing = pipeDrops.find((drop) => drop.type === "loot" && drop.board === edge.board && drop.data.prizes.length < 4096);
+      if (existing?.type === "loot") { existing.data.prizes.push(stack); return true; }
+      if (saveSnapshot.current.nodes.length + pipeDrops.length >= 2000) return false;
+      pipeDrops.push({ id: crypto.randomUUID(), type: "loot", dragHandle: ".card-drag", board: edge.board,
+        position: { x: (anchor?.position.x ?? 0) + 32, y: (anchor?.position.y ?? 0) + 32 + pipeDrops.length * 24 },
+        data: { title: "返还管道", prizes: [stack], expiresAt: Number.MAX_SAFE_INTEGER } });
+      return true;
+    });
+    if (pipeDrops.length) setNodes((current) => [...current, ...pipeDrops]);
     if (result.edges !== edges) {
       const kept = new Set(result.edges.map((edge) => edge.id));
       const removed = new Set(edges.filter((edge) => !kept.has(edge.id)).map((edge) => edge.id));
       setEdges((current) => current.filter((edge) => !removed.has(edge.id)));
     }
     if (result.inventory !== inventory) setInventory(result.inventory);
-    if (result.cableBlocked) setBoardNotice("背包空间不足，请清出空位后删除断开的连线以取回线缆");
-  }, [allPortNodes, edges, guest, setEdges, setBoardNotice]);
+    if (result.cableBlocked) setBoardNotice("没有空间放置返还物，请清出背包或画布空间后删除断开的连线");
+  }, [allPortNodes, edges, guest, setEdges, setNodes, setBoardNotice]);
   useEffect(() => {
     const menu = (event: Event) => {
       setBoardMenu(undefined);
@@ -1352,6 +1386,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const readWorld = useCallback(() => saveSnapshot.current, []);
   useEffect(() => factoryId && !guest ? registerFactoryLinkWorld(factoryId, {
     read: () => readWorld().nodes,
+    readEdges: () => readWorld().edges,
+    apply: (updates: ReadonlyMap<string, BoardNode>) =>
+      setNodes((current) => current.map((node) => updates.get(node.id) ?? node)),
     write: (patches) => setNodes((current) => current.map((node) => {
       const data = patches.get(node.id);
       return data && node.type === "factoryLink" ? { ...node, data } : node;
@@ -1508,7 +1545,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       };
       if (chest)
         guest({ type: "place-chest", chestId: chest.id, fromHand: !!click, ...boardField(), x, y }, focus);
-      else if (choice.itemId && (trashKind || isPortalItem(choice.itemId) || choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
+      else if (choice.itemId && (trashKind || choice.itemId === DRAWER_MANAGER_ITEM || isPortalItem(choice.itemId) || choice.itemId === INDUSTRIAL_FARM_ITEM || choice.itemId === WATER_TANK_WALL_ITEM || cropManagerDevice(choice.itemId) || machineProfile(choice.itemId) || source)) {
         if (adjacentTo) pendingSpatialPlacement.current = { id: adjacentTo, previous: new Set(nodes.map(({ id }) => id)) };
         guest({ type: "place", defaultAutoRecipe, ...(click ? {} : { itemId: choice.itemId, ...(free ? { free: true } : {}) }), ...boardField(), x, y, ...(adjacentTo ? { adjacentTo } : {}), ...(batchPlacement ? { bulk: true } : {}) }, (ok) => {
           if (!ok && adjacentTo) pendingSpatialPlacement.current = undefined;
@@ -2066,7 +2103,10 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     if (target) {
                       const sourceHandle = dragOrigin.handleId;
                       connect({ source: dragOrigin.nodeId, sourceHandle, target,
-                        targetHandle: sourceHandle === CRAFTING_STATION_PORT ? portId("output", CHEST_PORT) :
+                        targetHandle: sourceHandle === CRAFTING_STATION_PORT ? (() => {
+                          const drawer = getNode(target);
+                          return portId("output", drawer?.type === "buffer" ? drawerResourceKey(drawer.data) : CHEST_PORT);
+                        })() :
                           sourceHandle === PATTERN_CHEST_PORT ? PART_BUILDER_PORT :
                           sourceHandle === PART_BUILDER_PORT ? PATTERN_CHEST_PORT : CROP_FIELD_TARGET });
                     }
@@ -2354,6 +2394,31 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                   } : edge,
                 ));
               }}
+              onPointerMove={(event) => {
+                const target = event.target instanceof Element ? event.target : null;
+                const slot = target?.closest(".cc-row, .react-flow__handle, .cd");
+                const handle = target?.closest(".react-flow__handle") ?? slot?.querySelector(".react-flow__handle");
+                const node = handle?.closest(".react-flow__node")?.getAttribute("data-id");
+                const handleId = slot?.matches(".cd") ? "*" : handle?.getAttribute("data-handleid");
+                if (node && handleId) {
+                  window.clearTimeout(ghostTimer.current);
+                  ghostTimer.current = undefined;
+                  setHoveredWirePort((old) => old?.node === node && old.handle === handleId ? old : { node, handle: handleId });
+                } else if (target?.closest(".wire-hover-ghost")) {
+                  window.clearTimeout(ghostTimer.current);
+                  ghostTimer.current = undefined;
+                } else if (hoveredWirePort && ghostTimer.current === undefined) {
+                  ghostTimer.current = window.setTimeout(() => {
+                    ghostTimer.current = undefined;
+                    setHoveredWirePort(undefined);
+                  }, 600);
+                }
+              }}
+              onPointerLeave={() => {
+                window.clearTimeout(ghostTimer.current);
+                ghostTimer.current = undefined;
+                setHoveredWirePort(undefined);
+              }}
               onEdgeContextMenu={(event, edge) => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -2510,6 +2575,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                     addPlacedCard(opened.node, true);
                     setInventory(opened.inventory);
                   }
+                  return;
+                }
+                if (held.resource.id === DRAWER_MANAGER_ITEM) {
+                  placeMachine({ id: DRAWER_MANAGER_ITEM, itemId: DRAWER_MANAGER_ITEM, label: "抽屉管理器" },
+                    { x: event.clientX, y: event.clientY });
                   return;
                 }
                 const trashKind = trashKindForItem(held.resource.id);
@@ -2798,6 +2868,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           }}
           onConfigureTrash={setTrashSettingsId}
           onConfigureDrawer={setDrawerSettingsId}
+          onDrawerLinks={setDrawerLinksId}
           onWithdrawMachine={setWithdrawMachineId}
           onGroupSelection={groupSelection}
           onAddAnnotation={(kind) => {
@@ -2826,6 +2897,9 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           }}
         />
       )}
+      {drawerLinksId && <WorldNodeAccess.Provider value={worldNodeAccess}><WorldNodes.Provider value={nodes}>
+        <DrawerManagerWindow drawerId={drawerLinksId} onLocate={locateNode} close={() => setDrawerLinksId(undefined)} />
+      </WorldNodes.Provider></WorldNodeAccess.Provider>}
       {drawerSettingsNode?.type === "buffer" && <DrawerUpgradeDialog key={drawerSettingsNode.id}
         node={drawerSettingsNode} onClose={() => setDrawerSettingsId(undefined)} />}
       {trashSettingsNode?.type === "trash" && <WireSettings key={trashSettingsNode.id} trash={trashSettingsNode}
@@ -2845,9 +2919,11 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
           actualEdge={edges.find((edge) => edge.id === wireMenu.id)}
           onClose={() => setWireMenu(undefined)}
           onInsert={insertBuffer}
+          onSetHidden={(id, hidden) => setEdges((edges) => edges.map((edge) => edge.id === id && edge.data
+            ? { ...edge, data: { ...edge.data, hidden } } : edge))}
         />
       )}
-      <RecipeBrowser />
+      <WorldNodeAccess.Provider value={worldNodeAccess}><RecipeBrowser /></WorldNodeAccess.Provider>
       <PowerPicker
         open={powerPickerOpen}
         onClose={() => setPowerPickerOpen(false)}

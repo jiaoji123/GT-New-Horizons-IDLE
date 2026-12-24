@@ -51,3 +51,5 @@
   background: transparent;
   opacity: 0;
 }
+
+.trash-fluid-empty { position: absolute; inset: 12px 16px; background: transparent; border: 0; cursor: pointer; }

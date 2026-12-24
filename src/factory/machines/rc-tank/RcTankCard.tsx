@@ -1,6 +1,8 @@
 import { useBatchedNodeInternals } from "../../../original/virtual/batched-node-internals";
 import { useContext, useEffect, useState, type CSSProperties } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
+import { MachineSettings } from "../MachineSettings";
+import type { MenuAnchor } from "../../../items/board-menu/MenuPortal";
 import { CardTitle } from "../../board/CardTitle";
 import { openCardActions } from "../../board/BoardContextMenu";
 import { useCardFluidSlot } from "../../wires/use-card-fluid-slot";
@@ -68,6 +70,15 @@ function RcTankConstruction({id,data,selected}:NodeProps<MachineNode>){
 
 function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
   const tank=data.rcTank!;
+  const guest = useContext(LanGuestActions);
+  const { updateNode } = useReactFlow<MachineNode>();
+  const [settings, setSettings] = useState<MenuAnchor>();
+  const clear = () => {
+    if (guest) guest({ type: "rc-tank-clear", id });
+    else updateNode(id, (node) => node.data.rcTank ? {
+      ...node, data: { ...node.data, rcTank: { ...node.data.rcTank, resource: undefined, count: 0 } },
+    } : node);
+  };
   const art="/power-art/railcraft-reservoir.png";
   const transfer=useCardFluidSlot(id);
   const update=useBatchedNodeInternals();
@@ -80,12 +91,18 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
       </div>)}</div>;
   }
   return <div className="cc-card base-empty-card rc-tank-card" data-node-glance-root="" data-selected={selected?"":undefined}>
-    <div className="cc-head card-drag"><button className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作" onClick={e=>openCardActions(id,e.currentTarget)}/><CardTitle id={id}>{data.title}</CardTitle></div>
+    <div className="cc-head card-drag"><button className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作" onClick={e=>openCardActions(id,e.currentTarget)}/>
+      <button type="button" className="cc-key nodrag" data-glyph="gear" aria-label="蓄水器设置"
+        onClick={(event) => setSettings(settings ? undefined : event.currentTarget.getBoundingClientRect())} />
+      <CardTitle id={id}>{data.title}</CardTitle></div>
     <div className="rc-tank-body">{rail("inputs")}<div className="cc-pic">
       <img className="cc-art" src={art} alt={data.title} draggable={false}/>
       <div>{tank.size} × {tank.size} × {tank.height}</div>
     </div>{rail("outputs")}</div>
     <RcTankCapacityBar tank={tank} itemId={data.machineItemId}/>
+    {settings && <MachineSettings anchor={settings} onClose={() => setSettings(undefined)} settingsOnly
+      label="蓄水器设置" pins={[]} togglePin={() => {}} controls={[{ id: "clear-fluid", label: "清空流体",
+        control: <button type="button" className="machine-settings-action" onClick={clear}>清空</button> }]} />}
     <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden style={{backgroundImage:`url(${art})`}}/>
   </div>;
 }
