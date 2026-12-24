@@ -1,4 +1,4 @@
-import type { PackedWorld } from "./codec";
+import type { PackedWorld, WorldSnapshot } from "./codec";
 import { startPerformance, finishPerformance } from "../performance/metrics";
 export type Checkpoint = { savedAt: number; data: PackedWorld; checksum: string };
 export type BackupInfo = Pick<Checkpoint, "savedAt" | "checksum">;
@@ -70,6 +70,19 @@ export async function storeBackupDirectory(directory: FileSystemDirectoryHandle)
     tx.onabort = tx.onerror = () => reject(new Error("无法保存备份目录设置"));
   });
 }
+type RecoveryDraft = { name: string; savedAt: number; snapshot: WorldSnapshot };
+const recoveryKey = (id: string) => "recovery:" + id;
+export const readRecoveryDraft = (id: string) => read<RecoveryDraft | undefined>("meta", recoveryKey(id));
+
+export async function writeRecoveryDraft(id: string, draft: RecoveryDraft) {
+  const db = await database();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction("meta", "readwrite");
+    tx.objectStore("meta").put({ id: recoveryKey(id), ...draft });
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () => reject(new Error("无法写入恢复副本"));
+  });
+}
 type CatalogEntry = WorldInfo & { backups?: BackupInfo[] };
 const backupInfo = ({ savedAt, checksum }: BackupRef): BackupInfo => ({ savedAt, checksum });
 const backupKey = (worldId: string, ref: BackupInfo) => JSON.stringify([worldId, ref.savedAt, ref.checksum]);
@@ -136,8 +149,9 @@ export async function activateWorld(id: string) {
 export async function deleteWorldRecord(id: string) {
   const db = await database();
   return new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(["worlds", "catalog", "backups"], "readwrite");
+    const tx = db.transaction(["worlds", "catalog", "backups", "meta"], "readwrite");
     tx.objectStore("worlds").delete(id);
+    tx.objectStore("meta").delete(recoveryKey(id));
     tx.objectStore("catalog").delete(id);
     const backups = tx.objectStore("backups"), request = backups.index("worldId").openKeyCursor(IDBKeyRange.only(id));
     request.onsuccess = () => {

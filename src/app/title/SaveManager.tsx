@@ -5,6 +5,7 @@ import {
   copyWorld,
   createWorld,
   exportWorld,
+  exportRecoveryDraft,
   importWorld,
   loadWorld,
   message,
@@ -39,6 +40,11 @@ export function SaveToolbar() {
       >
         保存
       </button>
+      {saves.error.includes("恢复副本") && (
+        <button onClick={() => void exportRecoveryDraft(saves.id).catch((error) => window.alert(message(error)))}>
+          下载恢复副本
+        </button>
+      )}
       <small
         role="status"
         title={saves.error || `每2秒自动保存，最近保存：${stamp(saves.savedAt)}`}
@@ -243,6 +249,11 @@ export function SaveManager({ inGame = true }: { inGame?: boolean }) {
                   删除
                 </button>
               </div>
+              {backups[world.id] && (
+                <button disabled={blocked} onClick={() => void run(() => exportRecoveryDraft(world.id), false)}>
+                  下载保存失败的恢复副本
+                </button>
+              )}
               {remove === world.id && (
                 <div className="save-delete" role="alert">
                   删除“{world.name}”及其全部备份？

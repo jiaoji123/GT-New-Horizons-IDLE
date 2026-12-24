@@ -48,8 +48,12 @@ type Obj = Record<string, unknown>;
 const object = (value: unknown): value is Obj =>
   !!value && typeof value === "object" && !Array.isArray(value);
 function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEntries: boolean, reuseCompletedStructures: boolean): BoardSave {
-  const parsedBoard = parseBoardSave(value, removeInvalidEntries, reuseCompletedStructures);
-  if (!parsedBoard) throw new Error("画布状态无效");
+  let invalidCards = "";
+  const parsedBoard = parseBoardSave(value, removeInvalidEntries, reuseCompletedStructures, (nodes) => {
+    invalidCards = nodes.slice(0, 3).map((node) => String(node?.data?.title || node?.id || "未知卡片")).join("、");
+    if (nodes.length > 3) invalidCards += "等";
+  });
+  if (!parsedBoard) throw new Error(invalidCards ? "画布状态无效 · " + invalidCards : "画布状态无效");
   const board = pruneBoundVeins(parsedBoard, inventory.expedition?.miningId, inventory.expedition);
   const ids = new Set(board.nodes.map((node) => node.id)),
     edges = board.edges || [];
@@ -215,7 +219,13 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
   if (position !== null &&
     (!object(position) || !Number.isFinite(position.x) || !Number.isFinite(position.y)))
     throw new Error("背包窗口位置无效");
-  const board = normalizeBoard(value.board, inventory, removeInvalidEntries, reuseCompletedStructures);
+  let board: BoardSave;
+  try {
+    board = normalizeBoard(value.board, inventory, removeInvalidEntries, reuseCompletedStructures);
+  } catch (error) {
+    throw new Error("工厂「" + (value.primaryFactory?.name ?? "主工厂") + "」：" +
+      (error instanceof Error ? error.message : String(error)));
+  }
   const quests = parseQuestProgress(value.quests);
   const guests = Object.entries(value.lanInventories ?? {});
   if ((value.lanInventories !== undefined && !object(value.lanInventories)) ||

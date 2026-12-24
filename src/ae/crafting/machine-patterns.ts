@@ -119,7 +119,9 @@ export function validMachinePatterns(node: MachineNode) {
   return (
     !!settings &&
     (isPatternMachine(node) ||
-      (node.data.nonRecipe?.sourceId === "steam-turbine" && settings.mode === "fixed" && settings.installed === false)) &&
+      ((!!node.data.nonRecipe || node.data.powerDevice?.kind === "generator") &&
+        settings.mode === "fixed" && settings.installed === false &&
+        Array.isArray(settings.slots) && settings.slots.every((recipe) => recipe === null))) &&
     Number.isInteger(settings.copies) &&
     settings.copies >= 1 &&
     settings.copies <= MAX_MACHINE_COPIES &&

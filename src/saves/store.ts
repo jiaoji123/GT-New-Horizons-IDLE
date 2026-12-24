@@ -26,6 +26,7 @@ import {
   SAVE_FORMAT,
   DATASET,
   packWorld,
+  normalizeSnapshot,
   unpackWorld,
   worldChecksum,
   type PackedWorld,
@@ -43,6 +44,8 @@ import {
   readBackupDirectory,
   storeBackupDirectory,
   readBackup,
+  readRecoveryDraft,
+  writeRecoveryDraft,
   type Checkpoint,
   type WorldRecord,
 } from "./database";
@@ -299,19 +302,21 @@ async function saveUnlocked(forceBackup: boolean, importedFactories?: FactoryPla
     quests: getQuestProgress(),
   } : current;
   if (!snapshot) return active;
-  const data = packWorld(snapshot),
-    checksum = await worldChecksum(data);
-  if (checksum === active.checksum) {
-    savedRevision = revision;
-    if (forceBackup) {
-      const record = { ...active, savedAt: Date.now(), updatedAt: Date.now() };
-      active = await putWorld(record, false, skipDirectoryBackup);
-      publish({ savedAt: record.savedAt, error: "" });
-    }
-    return active;
-  }
-  publish({ writing: true });
+  const recovery = { name: active.name, savedAt: Date.now(), snapshot };
+  const worldId = active.id;
   try {
+    const data = packWorld(snapshot),
+      checksum = await worldChecksum(data);
+    if (checksum === active.checksum) {
+      if (forceBackup) {
+        const record = { ...active, savedAt: Date.now(), updatedAt: Date.now() };
+        active = await putWorld(record, false, skipDirectoryBackup);
+        publish({ savedAt: record.savedAt, error: "" });
+      } else if (state.error) publish({ error: "" });
+      savedRevision = revision;
+      return active;
+    }
+    publish({ writing: true });
     const now = Date.now(),
       backupDue = forceBackup || now - (active.backups[0]?.savedAt ?? active.createdAt) >= 60000;
     const backups = backupDue
@@ -325,10 +330,31 @@ async function saveUnlocked(forceBackup: boolean, importedFactories?: FactoryPla
     savedRevision = revision;
     publish({ savedAt: now, error: "" });
     return active;
+  } catch (error) {
+    recoveryInMemory = { ...recovery, worldId };
+    let retained = false;
+    try {
+      await writeRecoveryDraft(worldId, recovery);
+      retained = true;
+    } catch {
+      // The main save and draft share browser storage. Keep a downloadable copy in memory.
+    }
+    throw new Error(message(error) + (retained ? " · 已保留恢复副本" : " · 请立即下载恢复副本"));
   } finally {
-    publish({ writing: false });
+    if (state.writing) publish({ writing: false });
   }
 }
+
+let recoveryInMemory: { worldId: string; name: string; savedAt: number; snapshot: WorldSnapshot } | undefined;
+
+export async function exportRecoveryDraft(id: string) {
+  const draft = recoveryInMemory?.worldId === id ? recoveryInMemory : await readRecoveryDraft(id);
+  if (!draft) throw new Error("该存档暂无恢复副本");
+  const blob = new Blob([JSON.stringify({ format: "FZGTNH-RECOVERY", version: 1, dataset: DATASET,
+    name: draft.name, savedAt: draft.savedAt, snapshot: draft.snapshot }, null, 2)], { type: "application/json" });
+  downloadBlob(draft.name + "（恢复副本）", blob);
+}
+
 export function saveCurrent(manual = true) {
   return serial(async () => {
     try {
@@ -648,7 +674,11 @@ export function setDirectoryBackupSettings(directory: FileSystemDirectoryHandle,
 
 async function downloadSave(record: ExportRecord) {
   const { name } = record;
-  const url = URL.createObjectURL(await saveBlob(record));
+  downloadBlob(name, await saveBlob(record));
+}
+
+function downloadBlob(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = `${name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")}.fzgtnh.json`;
@@ -674,6 +704,10 @@ async function readImport(file: File) {
       parsed = JSON.parse(text);
     } catch {
       throw new Error("无法读取存档文件");
+    }
+    if (parsed?.format === "FZGTNH-RECOVERY" && parsed.version === 1 && parsed.dataset === DATASET) {
+      return { name: nameOf(typeof parsed.name === "string" ? parsed.name : "恢复副本"),
+        initial: renewAEAddresses(normalizeSnapshot(parsed.snapshot)) };
     }
     if (parsed?.format !== SAVE_FORMAT || parsed.version !== 1)
       throw new Error("不支持此存档格式或版本");

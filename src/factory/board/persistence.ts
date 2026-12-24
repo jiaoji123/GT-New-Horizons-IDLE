@@ -153,7 +153,8 @@ function validSavedSpatial(state: Parameters<typeof validSpatialProgress>[0],
   if (valid && reuse && progress === undefined) validatedCompleted.set(state, id);
   return valid;
 }
-export function parseBoardSave(data: unknown, removeInvalidEntries = false, reuseCompletedStructures = false): BoardSave | null {
+export function parseBoardSave(data: unknown, removeInvalidEntries = false, reuseCompletedStructures = false,
+  reportInvalidNodes?: (nodes: readonly BoardNode[]) => void): BoardSave | null {
   try {
     let value = data as BoardSave;
     if (value?.hiddenWireKinds !== undefined && !validHiddenWireKinds(value.hiddenWireKinds)) return null;
@@ -472,7 +473,10 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
           Number.isFinite(n.position?.x) &&
           Number.isFinite(n.position?.y)),
     );
-    if (invalidNodes.length && !removeInvalidEntries) return null;
+    if (invalidNodes.length && !removeInvalidEntries) {
+      reportInvalidNodes?.(invalidNodes);
+      return null;
+    }
     if (removeInvalidEntries) {
       const invalid = new Set(invalidNodes);
       const retained = value.nodes.filter((node) => !invalid.has(node));
