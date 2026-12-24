@@ -1,7 +1,7 @@
 .drawer-manager-layer { pointer-events: auto; }
 .drawer-manager-layer .drawer-manager-window {
   --drawer-stock-width: calc(16 * var(--backpack-slot-size));
-  width: min(calc(var(--drawer-stock-width) + 62px), calc(100 * var(--ui-vw, 1vw) - 16px));
+  width: min(calc(var(--drawer-stock-width) + 20px), calc(100 * var(--ui-vw, 1vw) - 16px));
   height: min(420px, 78vh);
   display: flex;
   flex-direction: column;
@@ -28,11 +28,17 @@
 .drawer-manager-layer .drawer-manager-window[data-manage] { padding-inline-start: 7px; }
 
 .drawer-manager-content { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
-.drawer-manager-window:not([data-manage]) .drawer-manager-list { scrollbar-gutter: stable both-edges; }
+.drawer-manager-layer .drawer-manager-window:not([data-manage]) { padding-inline: 8px; }
+.drawer-manager-window:not([data-manage]) .drawer-manager-list {
+  margin-inline-end: -8px;
+  scrollbar-width: thin;
+  scrollbar-gutter: auto;
+}
+.drawer-manager-window:not([data-manage]) .drawer-manager-stock { margin-inline: 0; }
 .drawer-manager-window:not([data-manage]) .drawer-manager-content > input {
   box-sizing: border-box;
   width: min(var(--drawer-stock-width), 100%);
-  align-self: center;
+  align-self: flex-start;
 }
 .drawer-manager-tools { position: relative; display: flex; align-items: center; gap: 4px; }
 .drawer-manager-tools .drawer-manager-tool {
