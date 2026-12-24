@@ -18,7 +18,7 @@ import { getUiScale } from "../../original/ui-scale";
 import { formatCompact } from "../../original/format-compact";
 import { ResourceArt } from "../../items/ResourceArt";
 import { resourceLabel } from "../../items/types";
-import { changeManagedTankUpgrade, managedDrawer, managedResourceKey, managedTankSlotLocked, managedTankSlots, managerLinks, isDrawerManager, takeManagedStock, type ManagedDrawer } from "./drawer-manager";
+import { changeManagedTankUpgrade, managedDrawer, managedResourceKey, managedTankSlotLocked, managedTankSlots, managerLinks, isDrawerManager, transferManagedStock, type ManagedDrawer } from "./drawer-manager";
 import { PortHandle } from "./PortHandle";
 import { portId, CHEST_PORT } from "./model";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -162,16 +162,16 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
   const entries = owner ? nodes.filter(managedDrawer).filter((entry) =>
     entry.board === owner.board && managerLinks(owner, entry) === (!manage || linked) &&
     (resourceLabel(entry.data.resource) + " " + entry.data.resource.id).toLowerCase().includes(text)) : [];
-  const take = (drawers: ManagedDrawer[]) => {
+  const transfer = (drawers: ManagedDrawer[], shift: boolean, right: boolean) => {
     if (!owner) return;
     if (guest) {
-      guest({ type: "drawer-manager-take", id: owner.id, drawers: drawers.map(({ id }) => id) });
+      guest({ type: "drawer-manager-take", id: owner.id, drawers: drawers.map(({ id }) => id), shift, right });
       return;
     }
     const ids = new Set(drawers.map(({ id }) => id));
     const latest = (world?.read() ?? nodes).filter(managedDrawer).filter((entry) =>
       ids.has(entry.id) && managerLinks(owner, entry) && managedResourceKey(entry.data.resource) === managedResourceKey(drawers[0].data.resource));
-    const result = takeManagedStock(latest, getInventory());
+    const result = transferManagedStock(latest, getInventory(), shift, right);
     if (!result) return;
     if (world) world.apply(result.updates);
     else for (const [id, entry] of result.updates) updateNodeData(id, entry.data);
@@ -228,7 +228,7 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
                 event.preventDefault();
                 event.stopPropagation();
                 setHover(undefined);
-                take(group);
+                transfer(group, event.shiftKey, event.button === 2);
               }}
               onContextMenu={resource.kind === "fluid" ? (event) => {
                 event.preventDefault();
@@ -236,7 +236,7 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
               } : undefined}
               onClick={(event) => {
                 event.stopPropagation();
-                if (!event.detail) take(group);
+                if (!event.detail) transfer(group, event.shiftKey, false);
               }}>
               <BackpackItemArt resource={resource} iconPixelSize={34} />
               <span className="inventory-count">{text}</span>

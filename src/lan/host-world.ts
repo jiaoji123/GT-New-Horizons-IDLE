@@ -6,7 +6,7 @@ import { trashData, trashKindForItem } from "../factory/containers/trash/model";
 import { validWireFilter } from "../factory/wires/wire-filter";
 import { fluidInContainer } from "../inventory/fluid-containers";
 import { STEAM_INPUT, isSteamConsumer } from "../factory/machines/steam-buffer";
-import { changeManagedTankUpgrade, DRAWER_MANAGER_ITEM, isDrawerManager, managedDrawer, managedResourceKey, managerLinks, takeManagedStock } from "../factory/wires/drawer-manager";
+import { changeManagedTankUpgrade, DRAWER_MANAGER_ITEM, isDrawerManager, managedDrawer, managedResourceKey, managerLinks, transferManagedStock } from "../factory/wires/drawer-manager";
 import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate } from "../factory/machines/rc-tank/model";
 import { bindHatchRecipeLimits, hatchRecipeIssue, hatchRecipeIssueText } from "../factory/machines/construction/hatch-capacity";
 import { isPortalItem, portalTitle } from "../factory/machines/nether-portal";
@@ -1251,7 +1251,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const drawers = board.nodes.filter(managedDrawer).filter((node) => ids.has(node.id) && managerLinks(manager, node));
       if (drawers.length !== ids.size || !drawers.every((node) =>
         managedResourceKey(node.data.resource) === managedResourceKey(drawers[0].data.resource))) break;
-      const result = takeManagedStock(drawers, bag);
+      const result = transferManagedStock(drawers, bag, command.shift === true, command.right === true);
       if (result) return { ...board, nodes: board.nodes.map((node) => result.updates.get(node.id) ?? node), inventory: result.inventory };
       break;
     }

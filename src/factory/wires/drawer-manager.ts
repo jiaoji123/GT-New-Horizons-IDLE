@@ -1,6 +1,7 @@
-import { transferFluidContainer } from "../../inventory/fluid-containers";
+import { fluidInContainer, transferFluidContainer } from "../../inventory/fluid-containers";
 import { putInto } from "../containers/chests/chest-transfer";
-import type { Inventory } from "../../inventory/model";
+import { sameItem, type Inventory } from "../../inventory/model";
+import { bufferCapacity } from "./buffer-upgrades";
 import { tankCapacity, tankLevel, tankUpgrade } from "../containers/fluids/tank-upgrades";
 import type { BoardNode } from "../board/node-types";
 import { isSmelteryDrawerKey } from "../smeltery/ports";
@@ -64,10 +65,48 @@ export function changeManagedTankUpgrade(node: ManagedTank, inventory: Inventory
 export const managedResourceKey = (resource: ManagedDrawer["data"]["resource"]) =>
   JSON.stringify([resource.kind, resource.id, resource.nbt ?? null]);
 
-export function takeManagedStock(drawers: readonly ManagedDrawer[], inventory: Inventory) {
+function managedRoom(drawer: ManagedDrawer) {
+  const capacity = drawer.type === "buffer" ? bufferCapacity(drawer.data) :
+    tankCapacity(drawer.data.upgrade?.resource, drawer.data.debugUnlimited);
+  return Math.max(0, capacity - drawer.data.count);
+}
+
+function storeManagedStock(drawers: readonly ManagedDrawer[], inventory: Inventory) {
+  const first = drawers[0], held = inventory.held;
+  if (!first || !held) return;
+  const { resource } = first.data;
+  const room = drawers.reduce((sum, drawer) => sum + managedRoom(drawer), 0);
+  if (!room) return;
+  let moved: number;
+  let next: Inventory;
+  if (first.type === "tank") {
+    const transfer = transferFluidContainer(inventory, "inputs", resource, 0, Math.min(room, Number.MAX_SAFE_INTEGER));
+    if (!transfer) return;
+    moved = transfer.volume;
+    next = transfer.inventory;
+  } else {
+    if (!sameItem(held, { resource, count: 1 })) return;
+    moved = Math.min(held.count, room);
+    next = { ...inventory, held: moved < held.count ? { ...held, count: held.count - moved } : null };
+  }
+  const updates = new Map<string, BoardNode>();
+  for (const drawer of drawers) {
+    if (!moved || drawer.data.debugUnlimited) break;
+    const amount = Math.min(moved, managedRoom(drawer));
+    if (amount) updates.set(drawer.id, { ...drawer, data: { ...drawer.data, count: drawer.data.count + amount } } as ManagedDrawer);
+    moved -= amount;
+  }
+  return { inventory: next, updates };
+}
+
+export function transferManagedStock(drawers: readonly ManagedDrawer[], inventory: Inventory, shift = false, right = false) {
   const first = drawers[0];
   if (!first) return;
   const { resource } = first.data;
+  const held = inventory.held;
+  if (held && !right && (first.type === "buffer" || fluidInContainer(held.resource))) {
+    return storeManagedStock(drawers, inventory);
+  }
   const total = drawers.reduce((sum, node) => sum + (node.data.debugUnlimited ? Infinity : node.data.count), 0);
   let taken: number;
   let next: Inventory;
@@ -80,7 +119,13 @@ export function takeManagedStock(drawers: readonly ManagedDrawer[], inventory: I
   } else {
     if (inventory.held || total < 1) return;
     taken = Math.min(total, 64);
-    next = { ...inventory, held: { resource, count: taken } };
+    const stack = { resource, count: taken };
+    if (shift) {
+      const inserted = putInto(inventory.slots, stack);
+      taken -= inserted.rest?.count ?? 0;
+      if (!taken) return;
+      next = { ...inventory, slots: inserted.slots };
+    } else next = { ...inventory, held: stack };
   }
   const updates = new Map<string, BoardNode>();
   for (const drawer of drawers) {
