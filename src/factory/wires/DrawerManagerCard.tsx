@@ -26,14 +26,16 @@ import "./drawer-manager.css";
 export function DrawerManagerCard({ id, data, selected }: NodeProps<MachineNode>) {
   const [open, setOpen] = useState(false);
   const picture = useMachinePicture(data.machineItemId);
-  return <div className="cc-card base-empty-card" data-selected={selected ? "" : undefined}>
+  return <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected ? "" : undefined}>
     <div className="cc-head card-drag"><button type="button" className="cc-key nodrag" data-glyph="menu"
       aria-label="卡片操作" onClick={(event) => openCardActions(id, event.currentTarget)} />
       <CardTitle id={id}>{data.title}</CardTitle></div>
     <div className="cc-pic" onDoubleClick={(event) => { event.stopPropagation(); setOpen(true); }}>
-      {picture && <ResourceArt resource={picture} />}
+      {picture && <span className="cc-machine base-machine-art"><ResourceArt resource={picture} iconPixelSize={109} /></span>}
       <PortHandle side="output" id={portId("output", CHEST_PORT)} />
     </div>
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} data-count="×1" aria-hidden
+      style={picture?.iconPath ? { backgroundImage: "url(" + JSON.stringify(picture.iconPath) + ")" } : undefined} />
     {open && <DrawerManagerWindow managerId={id} close={() => setOpen(false)} />}
   </div>;
 }
@@ -203,8 +205,22 @@ export function DrawerManagerWindow({ managerId, drawerId, close, onLocate }: {
               formatCompact(count, true).replace(/k$/, "K") + (resource.kind === "fluid" ? " L" : "");
             const label = resourceLabel(resource) + " · " + text;
             return <button key={key} type="button" className="inventory-slot chest-slot" title={label}
-              aria-label={label} onClick={() => take(group)}>
-              <BackpackItemArt resource={resource} iconPixelSize={34} />
+              aria-label={label}
+              onPointerDown={(event) => {
+                if (!event.isPrimary || (event.button !== 0 && (event.button !== 2 || resource.kind !== "fluid"))) return;
+                event.preventDefault();
+                event.stopPropagation();
+                take(group);
+              }}
+              onContextMenu={resource.kind === "fluid" ? (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+              } : undefined}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (!event.detail) take(group);
+              }}>
+              <BackpackItemArt resource={resource} iconPixelSize={28} />
               <span className="inventory-count">{text}</span>
             </button>;
           })}
