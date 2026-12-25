@@ -27,7 +27,7 @@ export function transferBoardFluid(node: BoardNode | undefined, side: "inputs" |
   if (node.type === "machine" && node.data.rcTank) {
     const state = node.data.rcTank;
     if (!tankPorts(state, side).includes(key)) return;
-    const resource = state.resource ?? fluidInContainer(bag.held.resource);
+    const resource = state.resource ?? state.lockedFluid ?? fluidInContainer(bag.held.resource);
     if (!resource) return;
     const result = transfer(resource, state.count, rcCapacity(state, node.data.machineItemId));
     if (result) return { node: { ...node, data: { ...node.data, rcTank: { ...state, count: result.volume, resource: result.volume ? resource : undefined } } }, inventory: result.inventory };

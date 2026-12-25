@@ -10,7 +10,7 @@ import { validWireFilter } from "../factory/wires/wire-filter";
 import { fluidInContainer } from "../inventory/fluid-containers";
 import { STEAM_INPUT, isSteamConsumer } from "../factory/machines/steam-buffer";
 import { changeManagedTankUpgrade, DRAWER_MANAGER_ITEM, isDrawerManager, managedDrawer, managedResourceKey, managerLinks, transferManagedStock } from "../factory/wires/drawer-manager";
-import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate } from "../factory/machines/rc-tank/model";
+import { newRcTank, rcTankMaterial, buildRcTank, rcTankWireRate, setTankFluidLock } from "../factory/machines/rc-tank/model";
 import { bindHatchRecipeLimits, hatchRecipeIssue, hatchRecipeIssueText } from "../factory/machines/construction/hatch-capacity";
 import { isPortalItem, portalTitle } from "../factory/machines/nether-portal";
 import { hatchTopology, ownsMaterialInput } from "../factory/machines/construction/hatch-topology";
@@ -963,6 +963,12 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (typeof next === "string") throw new Error(next);
       return { ...board, nodes: board.nodes.map((entry) => next.nodes.find(({ id }) => id === entry.id) ?? entry),
         inventory: next.inventory };
+    }
+    case "rc-tank-lock-fluid": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || !node.data.rcTank?.built || typeof command.locked !== "boolean") break;
+      const rcTank = setTankFluidLock(node.data.rcTank, command.locked);
+      return rcTank === node.data.rcTank ? board : replace({ ...node, data: { ...node.data, rcTank } });
     }
     case "rc-tank-clear": {
       const node = find(command.id);

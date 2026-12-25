@@ -116,6 +116,7 @@ export type LanCommand =
   | { type: "drawer-manager-take"; id: string; drawers: string[]; shift?: boolean; right?: boolean }
   | { type: "drawer-manager-toggle"; id: string; drawer: string }
   | { type: "buffer-slot"; id: string; right: boolean }
+  | { type: "rc-tank-lock-fluid"; id: string; locked: boolean }
   | { type: "rc-tank-clear"; id: string }
   | { type: "rc-tank-build"; id: string; draft: import("../factory/machines/rc-tank/model").RcTankState }
   | { type: "construction"; id: string; choices: Record<string, string> }

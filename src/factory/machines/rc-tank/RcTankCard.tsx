@@ -17,7 +17,7 @@ import { getInventory, setInventory, useInventorySlots } from "../../../inventor
 import { LanGuestActions } from "../../../lan/guest-actions";
 import { ConstructionPartRow } from "../construction/ConstructionPartRow";
 import type { MachineNode } from "../MachineCard";
-import { buildRcTank, canonical, rcTankMaterial, tankCapacity, tankPorts, tankCells, tankQuantities, tankWithCounts, tankOutputValves } from "./model";
+import { buildRcTank, canonical, rcTankMaterial, tankCapacity, tankPorts, tankCells, tankQuantities, tankWithCounts, tankOutputValves, setTankFluidLock } from "./model";
 import "../construction/construction.css";
 import "./rc-tank.css";
 
@@ -73,6 +73,16 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
   const guest = useContext(LanGuestActions);
   const { updateNode } = useReactFlow<MachineNode>();
   const [settings, setSettings] = useState<MenuAnchor>();
+  const toggleFluidLock = () => {
+    const locked = !tank.lockedFluid;
+    if (guest) guest({ type: "rc-tank-lock-fluid", id, locked });
+    else updateNode(id, (node) => {
+      const state = node.data.rcTank;
+      if (!state) return node;
+      const rcTank = setTankFluidLock(state, locked);
+      return rcTank === state ? node : { ...node, data: { ...node.data, rcTank } };
+    });
+  };
   const clear = () => {
     if (guest) guest({ type: "rc-tank-clear", id });
     else updateNode(id, (node) => node.data.rcTank ? {
@@ -101,7 +111,13 @@ function BuiltRcTankCard({id,data,selected}:NodeProps<MachineNode>){
     </div>{rail("outputs")}</div>
     <RcTankCapacityBar tank={tank} itemId={data.machineItemId}/>
     {settings && <MachineSettings anchor={settings} onClose={() => setSettings(undefined)} settingsOnly
-      label="蓄水器设置" pins={[]} togglePin={() => {}} controls={[{ id: "clear-fluid", label: "清空流体",
+      label="蓄水器设置" pins={[]} togglePin={() => {}} controls={[{
+        id: "lock-fluid", label: "锁定流体",
+        control: <button type="button" className="machine-settings-action"
+          disabled={!tank.lockedFluid && !tank.count} aria-pressed={!!tank.lockedFluid}
+          title={tank.lockedFluid ? resourceLabel(tank.lockedFluid) : "先装入需要锁定的流体"}
+          onClick={toggleFluidLock}>{tank.lockedFluid ? "解除锁定" : "锁定当前流体"}</button>,
+      }, { id: "clear-fluid", label: "清空流体",
         control: <button type="button" className="machine-settings-action" onClick={clear}>清空</button> }]} />}
     <div className="cc-glance" data-node-detail="glance" data-name={data.title} aria-hidden style={{backgroundImage:`url(${art})`}}/>
   </div>;
@@ -118,6 +134,7 @@ export function RcTankCapacityBar({tank,itemId}:{tank:import("./model").RcTankSt
     {text:"流体缓存",tone:"name"},
     {text:resource?resourceLabel(resource):"空蓄水器"},
     {text:stored},
+    ...(tank.lockedFluid ? [{ text: `锁定流体 · ${resourceLabel(tank.lockedFluid)}` }] : []),
     {text:`基础输出速率 · ${(tankOutputValves(tank)*1000).toLocaleString()} L/t`},
   ];
   return (

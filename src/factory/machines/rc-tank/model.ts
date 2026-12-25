@@ -12,7 +12,7 @@ export const rcTankMaterials = [
   key: String(key), name: String(name) + "蓄水器", capacity: Number(capacity),
   ids: [0,1,2].map(i => "railcraft:machine." + family + (Number(meta)+i ? "@" + (Number(meta)+i) : "")),
 }));
-export type RcTankState = { size: number; height: number; gauges: string[]; valves: string[]; built: boolean; resource?: IndexedResource; count: number };
+export type RcTankState = { size: number; height: number; gauges: string[]; valves: string[]; built: boolean; resource?: IndexedResource; lockedFluid?: IndexedResource; count: number };
 export const canonical = (id?: string) => id?.toLowerCase().replace(/@0$/, "");
 export const rcTankMaterial = (id?: string) => rcTankMaterials.find(m => canonical(m.ids[0]) === canonical(id));
 export const newRcTank = (): RcTankState => ({size:3,height:4,gauges:[],valves:["1,0,1","0,1,1"],built:false,count:0});
@@ -33,6 +33,9 @@ export function validRcTank(s:RcTankState,id?:string) {
   const allowed=new Set(tankCells(s).filter(c=>!c.edge).map(c=>c.key)), keys=[...s.gauges,...s.valves];
   return keys.every(k=>allowed.has(k)) && new Set(keys).size===keys.length &&
     (!s.built || s.valves.some(k=>k.split(",")[1]==="0")) &&
+    (!s.lockedFluid || (s.built && s.lockedFluid.kind === "fluid" &&
+      typeof s.lockedFluid.id === "string" && !!s.lockedFluid.id &&
+      (!s.count || s.lockedFluid.id === s.resource?.id))) &&
     (!s.count || s.built && s.resource?.kind==="fluid" && typeof s.resource.id==="string");
 }
 export const RC_TANK_INPUT = "rc-valve:input";
@@ -56,9 +59,14 @@ export function tankWithCounts(s:RcTankState,size:number,height:number,gauges:nu
   const q=Math.min(available.length-v,Math.max(0,Math.floor(gauges)));
   return {...next,valves:available.slice(0,v),gauges:available.slice(v,v+q)};
 }
+export function setTankFluidLock(state: RcTankState, locked: boolean): RcTankState {
+  if (!state.built || (locked && (!state.count || !state.resource))) return state;
+  return { ...state, lockedFluid: locked ? state.resource : undefined };
+}
+
 export function tankRoom(node:MachineNode,r:IndexedResource) {
   const s=node.data.rcTank;
-  return s?.built && r.kind==="fluid" && (!s.count || s.resource?.id===r.id) ? tankCapacity(s,node.data.machineItemId)-s.count : 0;
+  return s?.built && r.kind==="fluid" && (!s.lockedFluid || s.lockedFluid.id === r.id) && (!s.count || s.resource?.id===r.id) ? tankCapacity(s,node.data.machineItemId)-s.count : 0;
 }
 export function depositTank(node:MachineNode,r:IndexedResource,count:number):MachineNode {
   const s=node.data.rcTank!;
