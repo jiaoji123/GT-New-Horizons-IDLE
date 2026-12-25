@@ -13,7 +13,7 @@ export type ExplorationStorage = {
   equipment: Record<string, Stack>;
   receipts: Record<string, number>;
 };
-export type Inventory = { slots: (Stack | null)[]; toolbox?: (Stack | null)[]; held: Stack | null; trash: Stack | null; lootClaims?: Record<string, number>; exploration?: ExplorationStorage; expedition?: Expedition; vendingWallet?: Wallet; timeVial?: TimeVialLedger; nasaPages?: number[] };
+export type Inventory = { slots: (Stack | null)[]; toolbox?: (Stack | null)[]; held: Stack | null; trash: Stack | null; lootClaims?: Record<string, number>; exploration?: ExplorationStorage; expedition?: Expedition; vendingWallet?: Wallet; timeVial?: TimeVialLedger; nasaPages?: number[]; nasaBlueprint?: Stack };
 const KEY = "fzgtnh-base.inventory.v1";
 export const sameItem = (a: Stack, b: Stack) =>
   a.resource.kind === b.resource.kind &&
@@ -77,6 +77,7 @@ export function parseInventory(value: unknown): Inventory | null {
         candidate.toolbox.every(slot => valid(slot) && (!slot || fitsToolbox(slot.resource))))) &&
       valid(candidate.held) &&
       valid(candidate.trash ?? null) &&
+      (candidate.nasaBlueprint === undefined || (valid(candidate.nasaBlueprint) && candidate.nasaBlueprint.count === 1)) &&
       (candidate.nasaPages === undefined || (Array.isArray(candidate.nasaPages) &&
         candidate.nasaPages.length <= 7 && new Set(candidate.nasaPages).size === candidate.nasaPages.length &&
         candidate.nasaPages.every((page) => [2, 4, 6, 7, 8, 9, 10].includes(page)))) &&

@@ -1,4 +1,4 @@
-import { assembleRocket, NASA_WORKBENCH, unlockRocketPage } from "../recipes/nasa/model";
+import { assembleRocket, NASA_WORKBENCH, transferRocketBlueprint, unlockRocketPage } from "../recipes/nasa/model";
 import { LASER_TUNNEL, laserTunnelConflict, laserTunnelRate } from "../factory/power/laser-tunnel";
 import { plannerSource } from "../factory/power/source-settings";
 import { updateStationAccess } from "../factory/machines/crafting-station-access";
@@ -907,13 +907,15 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (!inventory) break;
       return { ...board, inventory, quests: addQuestCraft(board.quests, command.output, 1) };
     }
+    case "nasa-blueprint-slot":
     case "nasa-unlock":
     case "nasa-assemble": {
       const node = find(command.id);
       if (node?.type !== "machine" || node.data.machineItemId !== NASA_WORKBENCH ||
           node.data.pendingConstruction || node.data.awaitingDevice) break;
-      if (command.type === "nasa-unlock") {
-        const inventory = unlockRocketPage(bag, command.pageId);
+      if (command.type === "nasa-unlock" || command.type === "nasa-blueprint-slot") {
+        const inventory = command.type === "nasa-unlock"
+          ? unlockRocketPage(bag, command.pageId) : transferRocketBlueprint(bag, command.pageId);
         if (!inventory) break;
         return { ...board, inventory };
       }

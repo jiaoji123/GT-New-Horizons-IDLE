@@ -22,12 +22,25 @@ export function rocketPageUnlocked(bag: Inventory, page: RocketPage) {
   return !page.schematic || bag.nasaPages?.includes(page.pageId) === true;
 }
 
+export function transferRocketBlueprint(bag: Inventory, pageId: number): Inventory | undefined {
+  const page = rocketPages.find((entry) => entry.pageId === pageId);
+  if (!page?.schematic || rocketPageUnlocked(bag, page)) return;
+  if (bag.nasaBlueprint) {
+    if (bag.held) return;
+    return { ...bag, held: bag.nasaBlueprint, nasaBlueprint: undefined };
+  }
+  const held = bag.held;
+  if (!held || !nasaResourceMatches(held.resource, page.schematic)) return;
+  return { ...bag, nasaBlueprint: { ...held, count: 1 },
+    held: held.count === 1 ? null : { ...held, count: held.count - 1 } };
+}
+
 export function unlockRocketPage(bag: Inventory, pageId: number) {
   const page = rocketPages.find((entry) => entry.pageId === pageId);
-  const schematic = page?.schematic, held = bag.held;
+  const schematic = page?.schematic, held = bag.nasaBlueprint;
   if (!page || !schematic || !held || rocketPageUnlocked(bag, page) ||
       !nasaResourceMatches(held.resource, schematic) || held.count < schematic[1]) return;
-  return { ...bag, held: held.count === schematic[1] ? null : { ...held, count: held.count - schematic[1] },
+  return { ...bag, nasaBlueprint: undefined,
     nasaPages: [...(bag.nasaPages ?? []), pageId] };
 }
 

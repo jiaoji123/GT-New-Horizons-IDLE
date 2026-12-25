@@ -14,7 +14,7 @@ import { recordQuestCraft } from "../../quests/progress";
 import { CardArrow } from "../browser/RecipeCard";
 import { openRecipeBrowser, useRecipeBrowser } from "../browser/browser-state";
 import { assembleRocket, nasaResourceMatches, nasaStack, rocketMaterialUse, rocketMaterials, rocketPageUnlocked, rocketPages,
-  unlockRocketPage } from "./model";
+  transferRocketBlueprint, unlockRocketPage } from "./model";
 import "../tinkers/tool-assembly.css";
 import "./nasa.css";
 
@@ -32,10 +32,11 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
   const recipe = page.recipes[variant];
   const output = nasaStack(recipe.output);
   const blueprint = page.schematic ? nasaStack(page.schematic) : null;
-  const unlockPage = !unlocked && page.schematic && inventory.held &&
-    nasaResourceMatches(inventory.held.resource, page.schematic) ? page : undefined;
+  const stagedBlueprint = inventory.nasaBlueprint ?? null;
+  const unlockPage = !unlocked && page.schematic && stagedBlueprint &&
+    nasaResourceMatches(stagedBlueprint.resource, page.schematic) ? page : undefined;
   const inputs = rocketMaterials(recipe).map(nasaStack);
-  const display = useStackDisplay([...inventory.slots, ...inputs, blueprint, output], hover?.stack.resource.id);
+  const display = useStackDisplay([...inventory.slots, ...inputs, blueprint, stagedBlueprint, output], hover?.stack.resource.id);
   const ready = unlocked && !inventory.held && !!rocketMaterialUse(inventory, recipe);
 
   useEffect(() => {
@@ -71,6 +72,13 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
   const clickBag = (index: number, right: boolean) => {
     if (guest) guest({ type: "bag", slot: index, right });
     else setInventory((current) => clickSlot(current, index, right));
+  };
+  const clickBlueprintSlot = () => {
+    const next = transferRocketBlueprint(getInventory(), page.pageId);
+    if (!next) return;
+    if (guest) guest({ type: "nasa-blueprint-slot", id: nodeId, pageId: page.pageId });
+    else setInventory(next);
+    clearFeedback();
   };
   const unlock = () => {
     if (!unlockPage) return;
@@ -115,7 +123,7 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
           <button type="button" key={entry.pageId} aria-pressed={entry === page}
             onClick={() => { setPage(index); setVariant(0); clearFeedback(); }}>{entry.tier}阶火箭</button>)}
       </nav>
-      <div className="nasa-content">
+      <div className="nasa-content" data-locked={!unlocked || undefined}>
       {unlocked ? <article className="cc-card nrw-card nasa-recipe" style={{ width: 260 }} data-recipe="" aria-label="火箭合成配方">
         <div className="cc-head">
           <strong className="cc-name">{page.tier}阶火箭</strong>
@@ -147,8 +155,9 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
         <button type="button" className="craft-button nasa-craft" onClick={assemble} disabled={!ready}>合成</button>
       </article> : <div className="nasa-blueprint" aria-label="提交蓝图">
         <span>{blueprint ? resourceLabel(display(blueprint.resource)) : ""}</span>
-        <button type="button" className="inventory-slot" aria-label="提交本阶蓝图"
-          aria-disabled={!unlockPage} onClick={unlock} />
+        <button type="button" className="inventory-slot" aria-label="放入或取出蓝图" onClick={clickBlueprintSlot}
+          onPointerMove={(event) => show(event, stagedBlueprint)}
+          onPointerLeave={() => setHover(undefined)}>{art(stagedBlueprint)}</button>
         <button type="button" disabled={!unlockPage} onClick={unlock}>提交蓝图</button>
       </div>}
       {message && <div role="status">{message}</div>}
