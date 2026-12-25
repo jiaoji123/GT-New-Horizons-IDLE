@@ -113,11 +113,12 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
       <nav aria-label="火箭等级">
         {rocketPages.map((entry, index) =>
           <button type="button" key={entry.pageId} aria-pressed={entry === page}
-            onClick={() => { setPage(index); setVariant(0); clearFeedback(); }}>{entry.tier} 阶{rocketPageUnlocked(inventory, entry) ? "" : " · 未解锁"}</button>)}
+            onClick={() => { setPage(index); setVariant(0); clearFeedback(); }}>{entry.tier}阶火箭</button>)}
       </nav>
+      <div className="nasa-content">
       {unlocked ? <article className="cc-card nrw-card nasa-recipe" style={{ width: 260 }} data-recipe="" aria-label="火箭合成配方">
         <div className="cc-head">
-          <strong className="cc-name">{page.tier} 阶火箭</strong>
+          <strong className="cc-name">{page.tier}阶火箭</strong>
           <div className="nasa-pages">
             <button type="button" aria-label="上一页" disabled={variant === 0}
               onClick={() => { setVariant(variant - 1); clearFeedback(); }}>‹</button>
@@ -143,18 +144,15 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
             <span className="cc-pname">{resourceLabel(display(output.resource))}</span>
           </div>
         </div>
-        <div className="craft-control">
-          <button type="button" className="craft-button" onClick={assemble} disabled={!ready}>合成</button>
-        </div>
+        <button type="button" className="craft-button nasa-craft" onClick={assemble} disabled={!ready}>合成</button>
       </article> : <div className="nasa-blueprint" aria-label="提交蓝图">
-        <span>{page.tier} 阶火箭蓝图</span>
+        <span>{blueprint ? resourceLabel(display(blueprint.resource)) : ""}</span>
         <button type="button" className="inventory-slot" aria-label="提交本阶蓝图"
-          aria-disabled={!unlockPage} onClick={unlock}
-          onPointerMove={(event) => show(event, blueprint)}
-          onPointerLeave={() => setHover(undefined)}>{art(blueprint)}</button>
+          aria-disabled={!unlockPage} onClick={unlock} />
         <button type="button" disabled={!unlockPage} onClick={unlock}>提交蓝图</button>
       </div>}
       {message && <div role="status">{message}</div>}
+      </div>
       <div className="inventory-grid tinkers-assembly-inventory nasa-bag" aria-label="背包">
         {inventory.slots.map((stack, index) => <button type="button" className="inventory-slot" key={index}
           data-hotbar={index >= HOTBAR_START ? "" : undefined}
