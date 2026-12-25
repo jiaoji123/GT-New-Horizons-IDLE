@@ -2,7 +2,17 @@ import { deprecatedControllerName } from "../factory/machines/construction/retir
 import generatedNames from "./generated/resources.json";
 
 type NamedResource = { id: string; kind?: string; displayName?: string };
-const names: Readonly<Record<string, string>> = generatedNames;
+// GTNH gives these distinct schematic pages one shared display name.
+const names: Readonly<Record<string, string>> = {
+  ...generatedNames,
+  "item:galacticraftcore:item.schematic@1": "2阶火箭图纸",
+  "item:galacticraftmars:item.schematic": "3阶火箭图纸",
+  "item:galaxyspace:item.schematictier4": "4阶火箭图纸",
+  "item:galaxyspace:item.schematictier5": "5阶火箭图纸",
+  "item:galaxyspace:item.schematictier6": "6阶火箭图纸",
+  "item:galaxyspace:item.schematictier7": "7阶火箭图纸",
+  "item:galaxyspace:item.schematictier8": "8阶火箭图纸",
+};
 const namesById = new Map<string, string | null>();
 for (const [key, name] of Object.entries(names)) {
   const id = key.slice(key.indexOf(":") + 1);
