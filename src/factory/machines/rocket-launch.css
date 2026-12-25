@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto;
 }
-.rocket-launch-card > :is(.cc-head, .cc-foot) {
+.cc-card.rocket-launch-card > :is(.cc-head, .energy-bar.cc-foot.cc-row, .machine-pinned-settings) {
   grid-column: 1;
   grid-row: auto;
 }
@@ -18,12 +18,15 @@
 .rocket-launch-grid > * {
   min-width: 0;
 }
-.rocket-launch-card .rocket-launch-empty {
+.rocket-launch-slot-plus {
   display: grid;
   place-items: center;
-  padding: 0;
-  width: 100%;
-  cursor: pointer;
+  font-size: 16px;
+}
+.rocket-launch-destinations {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
 }
 .rocket-launch-card .rocket-launch-art.cc-pic {
   grid-area: auto;
