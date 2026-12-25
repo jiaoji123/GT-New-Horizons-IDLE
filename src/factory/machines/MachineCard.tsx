@@ -417,6 +417,7 @@ const ProductionCard = memo(function ProductionCard({
   const dynamoProblem = generator ? sourceDynamoProblem(data, generator.euPerTick * copies) : undefined;
   const [dynamoWarningTitle, dynamoWarningDetail] = (dynamoProblem ??
     (generator && !hasGeneratorPort ? "缺少可用动力仓" : "")).split(" · ", 2);
+  const warningTitle = data.sharedStructureError ? "结构错误" : dynamoWarningTitle || roomWarning;
   const rocket = nonRecipe?.sourceId === "large-rocket-engine";
   const rocketLaser = rocket ? rocketLaserDynamo(data) : undefined;
   const generation = rocket ? data.boiler?.engineCycle?.generatedEUt ?? 0 : generator?.euPerTick ?? 0;
@@ -1260,9 +1261,9 @@ const ProductionCard = memo(function ProductionCard({
       data-selected={selected ? "" : undefined}
       onPointerUpCapture={install}
     >
-      {(data.sharedStructureError || dynamoWarningTitle || roomWarning) && <div className="machine-structure-error"
+      {warningTitle && <div className="machine-structure-error"
         data-cleanroom-warning={!!roomWarning && !data.sharedStructureError && !dynamoWarningTitle || undefined} role="status">
-        <strong>{data.sharedStructureError ? "结构错误" : dynamoWarningTitle ?? roomWarning}</strong>
+        <strong>{warningTitle}</strong>
         {data.sharedStructureError ? <span>请调整仓室后手动开机</span>
           : dynamoWarningDetail && <span>{dynamoWarningDetail}</span>}
       </div>}
