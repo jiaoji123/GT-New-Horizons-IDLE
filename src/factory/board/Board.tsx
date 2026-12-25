@@ -1,3 +1,4 @@
+import { NASA_WORKBENCH } from "../../recipes/nasa/model";
 import { LASER_TUNNEL, laserTunnelRate, laserTunnelConflict } from "../power/laser-tunnel";
 import { readDeviceSettings } from "../../original/device-settings";
 import { initializePlacedMachineMode } from "../machines/switch-recipe-mode";
@@ -269,6 +270,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const machineChoices = useMemo<readonly CardChoice[]>(
     () => [
       { id: WORKBENCH_ITEM, itemId: WORKBENCH_ITEM, label: "工作台" },
+      { id: NASA_WORKBENCH, itemId: NASA_WORKBENCH, label: "NASA 工作台" },
       { id: CRAFTING_STATION_ITEM, itemId: CRAFTING_STATION_ITEM, label: "合成站" },
       { id: SMELTERY, itemId: SMELTERY, label: "冶炼炉控制器" },
       { id: CASTING_TABLE, itemId: CASTING_TABLE, label: "浇铸台" },
@@ -294,7 +296,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         searchText: `箱子 chest ${chest.searchText} ${chest.slots}`,
       })),
       ...(machines.length
-        ? machines.filter((machine) => machine.itemId !== CAULDRON_ITEM && machine.itemId !== CRAFTING_STATION_ITEM && !tinkersStationLabel(machine.itemId) && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
+        ? machines.filter((machine) => machine.itemId !== NASA_WORKBENCH && machine.itemId !== CAULDRON_ITEM && machine.itemId !== CRAFTING_STATION_ITEM && !tinkersStationLabel(machine.itemId) && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
             id: machine.itemId,
             itemId: machine.itemId,
             label: machine.label,

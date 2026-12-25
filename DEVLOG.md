@@ -1,3 +1,7 @@
+## NASA 工作台放置及 1～8 阶装配
+
+- 核对导出图纸页、逐槽配方和本地物品索引，接入 NASA 工作台的手持放置、双击窗口及 32 种装配结果。nasa/model 和联机主机复核图纸、槽号与材料数量，取出时扣料并记合成任务。新增可选 inventory.nasaPages，旧档无需迁移。静态核对数据和差异，待手验逐阶解锁、货舱变体、跨工作台和存档。提交见本条所属提交。
+
 ## NASA 工作台注册表导出器
 
 - 核对本地配方索引及 Galacticraft、GalaxySpace JAR。新增 tools/nasa-workbench-exporter，进世界后抓取注册图纸和逐槽配方，保留数量、元数据和 SNBT。已编译 JAR，未进入游戏测试，无存档变更。待用户提供 fzgtnh-nasa-workbench.json 后接入工作台。提交见本条所属提交。

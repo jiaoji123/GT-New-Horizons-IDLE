@@ -1,3 +1,5 @@
+import { NASA_WORKBENCH } from "../../recipes/nasa/model";
+import { NasaWorkbench } from "../../recipes/nasa/NasaWorkbench";
 import { SourceSlotMenu, useSourceSlotMenu } from "../power/SourceSlotMenu";
 import { CraftingStationSettings } from "./CraftingStationSettings";
 import { craftingStationArt, type StationAccess } from "./crafting-station-access";
@@ -187,15 +189,16 @@ export type MachineNode = Node<
 function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
   const station = isCraftingStation(data.machineItemId);
   const stationWireView = useContext(CraftingStationWireView);
+  const nasa = data.machineItemId === NASA_WORKBENCH;
   const tinkers = tinkersStationLabel(data.machineItemId);
   const [assemblyOpen, setAssemblyOpen] = useState(false);
   const [stationSettings, setStationSettings] = useState<MenuAnchor>();
-  const loaded = useMachinePicture(station ? null : tinkers ? data.machineItemId! : WORKBENCH_ITEM);
+  const loaded = useMachinePicture(station ? null : tinkers || nasa ? data.machineItemId! : WORKBENCH_ITEM);
   const picture = station ? craftingStationArt : loaded;
   const updateInternals = useBatchedNodeInternals();
   useLayoutEffect(() => updateInternals(id), [id, station, updateInternals]);
   const open = () => {
-    if (tinkers) setAssemblyOpen(true);
+    if (tinkers || nasa) setAssemblyOpen(true);
     else openWorkbenchRecipeBrowser(station ? id : undefined);
   };
   return (
@@ -214,7 +217,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
         {station && <StationWireToggle hidden={data.stationWiresHidden ?? stationWireView.hidden}
           disabled={stationWireView.disabled} onToggle={() => stationWireView.toggle(id)} />}
       </div>
-      <div className="cc-pic" role="button" tabIndex={0} aria-label={tinkers ? "打开" + tinkers : station ? "打开合成站配方" : "打开工作台配方"}
+      <div className="cc-pic" role="button" tabIndex={0} aria-label={nasa ? "打开 NASA 工作台" : tinkers ? "打开" + tinkers : station ? "打开合成站配方" : "打开工作台配方"}
         onKeyDown={(event) => {
           if (event.key !== "Enter" && event.key !== " ") return;
           event.preventDefault();
@@ -223,6 +226,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
         }}>
         {station && <PortHandle id={CRAFTING_STATION_PORT} side="input" />}
         {isPartBuilder(data.machineItemId) && <PortHandle id={PART_BUILDER_PORT} side="input" />}
+        {nasa && assemblyOpen && <NasaWorkbench nodeId={id} close={() => setAssemblyOpen(false)} />}
         {tinkers && assemblyOpen && <ToolAssembly nodeId={id} stationId={data.machineItemId!}
           close={() => setAssemblyOpen(false)} />}
         {picture ? (

@@ -259,6 +259,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
     board,
     inventory: {
       ...(inventory.toolbox?.some(Boolean) ? { toolbox: inventory.toolbox } : {}),
+      ...(inventory.nasaPages?.length ? { nasaPages: inventory.nasaPages } : {}),
       ...(inventory.timeVial ? { timeVial: inventory.timeVial } : {}),
       ...(inventory.vendingWallet ? { vendingWallet: inventory.vendingWallet } : {}),
       ...(inventory.lootClaims ? { lootClaims: inventory.lootClaims } : {}),

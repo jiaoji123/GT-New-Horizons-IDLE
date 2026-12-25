@@ -1,3 +1,4 @@
+import { assembleRocket, NASA_WORKBENCH, unlockRocketPage } from "../recipes/nasa/model";
 import { LASER_TUNNEL, laserTunnelConflict, laserTunnelRate } from "../factory/power/laser-tunnel";
 import { plannerSource } from "../factory/power/source-settings";
 import { updateStationAccess } from "../factory/machines/crafting-station-access";
@@ -905,6 +906,21 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const inventory = takeStencil(bag, node.data.machineItemId, command.output, command.slot);
       if (!inventory) break;
       return { ...board, inventory, quests: addQuestCraft(board.quests, command.output, 1) };
+    }
+    case "nasa-unlock":
+    case "nasa-assemble": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || node.data.machineItemId !== NASA_WORKBENCH ||
+          node.data.pendingConstruction || node.data.awaitingDevice) break;
+      if (command.type === "nasa-unlock") {
+        const inventory = unlockRocketPage(bag, command.pageId);
+        if (!inventory) break;
+        return { ...board, inventory };
+      }
+      const inventory = assembleRocket(bag, command.pageId, command.variant, command.selection);
+      const output = inventory?.held;
+      if (!inventory || !output) break;
+      return { ...board, inventory, quests: addQuestCraft(board.quests, output.resource.id, output.count) };
     }
     case "tinkers-assemble": {
       const node = find(command.id);

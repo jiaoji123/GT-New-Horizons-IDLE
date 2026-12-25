@@ -93,6 +93,8 @@ export type LanCommand =
   | { type: "tinkers-smeltery"; id: string; action: import("../factory/smeltery/actions").SmelteryAction }
   | { type: "tinkers-part"; id: string; materialSlot: number } & ({ patternSlot: number; patternId?: never } | { patternId: string; patternSlot?: never })
   | { type: "tinkers-stencil"; id: string; output: string; slot: number }
+  | { type: "nasa-unlock"; id: string; pageId: number }
+  | { type: "nasa-assemble"; id: string; pageId: number; variant: number; selection: import("../recipes/nasa/model").RocketSelection }
   | { type: "tinkers-assemble"; id: string; tool: string; parts: import("../recipes/tinkers/assembly").AssemblySelection[] }
   | { type: "chest-slot"; id: string; area: "chest" | "bag"; slot: number; right: boolean; shift: boolean }
   | { type: "chest-close"; id: string }
