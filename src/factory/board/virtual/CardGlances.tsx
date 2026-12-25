@@ -1,5 +1,5 @@
 import { CRAFTING_STATION_ICON } from "../../machines/crafting-station-access";
-import { LAUNCH_PAD, isLaunchPad } from "../../machines/rocket-launch";
+import { LAUNCH_ART, LAUNCH_PAD, isLaunchPad } from "../../machines/rocket-launch";
 import { isSteamConsumer } from "../../machines/steam-buffer";
 import { SteamBufferBar } from "../../machines/SteamBufferBar";
 import { memo, useEffect, useState, type CSSProperties } from "react";
@@ -74,6 +74,7 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
     data.machineItemId===CAULDRON_ITEM?"/power-art/Cauldron"+(data.cauldron?"_"+data.cauldron.fluid:"")+".png":
     data.machineItemId===VENDING_ITEM?VENDING_ART:
     data.machineItemId===NASA_WORKBENCH?NASA_WORKBENCH_ART:
+    isLaunchPad(data.machineItemId)&&!data.pendingConstruction?LAUNCH_ART:
     data.rcTank?"/power-art/railcraft-reservoir.png":
     turbine?picture?.iconPath:data.nonRecipe?
       (data.nonRecipe.sourceId==="railcraft-boiler"?railcraftBoilerArt(data.machineItemId,{size:"3x3x4",...data.nonRecipe.settings}):undefined)??getPowerStructureArt(data.nonRecipe.sourceId)??profile?.structureArt??picture?.iconPath:

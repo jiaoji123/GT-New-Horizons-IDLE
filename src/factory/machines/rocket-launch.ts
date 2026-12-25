@@ -5,6 +5,7 @@ import { fluidTransferSide, transferFluidContainer } from "../../inventory/fluid
 import { chineseResourceName } from "../../localization/resource-names";
 import type { MachineNode } from "./MachineCard";
 
+export const LAUNCH_ART = "/power-art/rocket-launch-platform.png";
 export const LAUNCH_PAD = "galacticraftcore:tile.landingpad";
 export const FUEL_LOADER = "galacticraftcore:tile.fuelloader";
 export const isLaunchPad = (id?: string) => id === LAUNCH_PAD || id === FUEL_LOADER;
@@ -34,11 +35,13 @@ export const launchDestinations = (tier: number) => DIMENSIONS.filter((dimension
   return required !== undefined && required <= tier;
 });
 
-export const launchVolume = (tier: number) => tankByTier[tier] ?? 0;
+// The in-game rocket burns fuel during ascent, before its destination is chosen.
+// For direct canvas travel, charge the full tank of the minimum tier that reaches the destination.
+export const launchVolume = (destination: SpaceDimension | "") =>
+  destination ? tankByTier[tierByDestination[destination] ?? 0] ?? 0 : 0;
 export const launchFuelKey = (data: MachineNode["data"]) => "fluid:" + (data.launchFuel ?? LAUNCH_FUELS[0]);
-export const launchPower = (volume: number) => Math.ceil(Math.ceil(volume / 10) * 30 / 6.557376861572266);
-// LV energy arrives in packets of up to 32 EU.
-export const LAUNCH_ENERGY_CAPACITY = Math.ceil(launchPower(2300) / 32) * 32;
+export const LAUNCH_ENERGY_CAPACITY = 2440;
+export const LAUNCH_ENERGY_COST = LAUNCH_ENERGY_CAPACITY / 2;
 export const launchEnergy = (data: MachineNode["data"]) => ({
   tier: 1, amps: 1, stored: data.energy?.stored ?? 0, hatchCapacity: LAUNCH_ENERGY_CAPACITY,
 });
@@ -51,8 +54,8 @@ export function flyRocket(node: MachineNode, inventory: Inventory, destination: 
   const boiler = node.data.boiler;
   const fuel = boiler?.inputs?.[key] ?? 0;
   const energy = launchEnergy(node.data);
-  const volume = launchVolume(tier);
-  const cost = launchPower(volume);
+  const volume = launchVolume(destination);
+  const cost = LAUNCH_ENERGY_COST;
   if (!boiler || fuel < volume || energy.stored < cost) return;
   const world = inventory.expedition ?? newExpedition(Math.floor(Math.random() * 0x7fffffff));
   const expedition = switchDimension({

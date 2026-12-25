@@ -2,13 +2,13 @@ import { useContext, useEffect, useState } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
-import { dimensionNames } from "../../exploration/world/world";
-import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
+import { dimensionNames, type SpaceDimension } from "../../exploration/world/world";
+import { anchorOf, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { McFloatingTip, itemTipLines } from "../../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/browser-state";
 import { isWiringConnection } from "../../original/connection-drag";
 import { isEditableKeyboardTarget } from "../../original/keyboard";
-import { ResourceArt } from "../../items/ResourceArt";
+import { ModPick } from "../../items/chrome/ModPick";
 import { LookupRow, type LookupHandlers } from "../../recipes/browser/LookupRow";
 import { CardTitle } from "../board/CardTitle";
 import { openCardActions } from "../board/BoardContextMenu";
@@ -16,13 +16,13 @@ import { EnergyBar } from "../energy/EnergyBar";
 import { ENERGY_SLOT } from "../energy/model";
 import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
-import { MachineSettings } from "./MachineSettings";
+import { MachineSettingRow, MachineSettings } from "./MachineSettings";
 import type { MachineNode } from "./MachineCard";
 import { useMachinePicture } from "./useMachinePicture";
 import {
-  acceptsLaunchFuel, applyLaunchAction, LAUNCH_FUELS, LAUNCH_OPEN_MAP, LAUNCH_PAD, LAUNCH_TANK,
-  launchDestinations, launchEnergy, launchFuelKey, launchFuelResource, launchPower,
-  launchVolume, mountedRocketTier, type LaunchAction, type LaunchFuel,
+  acceptsLaunchFuel, applyLaunchAction, LAUNCH_ART, LAUNCH_ENERGY_COST, LAUNCH_FUELS, LAUNCH_OPEN_MAP, LAUNCH_PAD, LAUNCH_TANK,
+  launchDestinations, launchEnergy, launchFuelKey, launchFuelResource,
+  launchVolume, mountedRocketTier, type LaunchAction,
 } from "./rocket-launch";
 import "./rocket-launch.css";
 
@@ -35,7 +35,8 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
   const { getNode, updateNodeData } = useReactFlow<MachineNode>();
   const guest = useContext(LanGuestActions);
   const [settings, setSettings] = useState<MenuAnchor>();
-  const [destinationMenu, setDestinationMenu] = useState<MenuAnchor>();
+  const [destination, setDestination] = useState<SpaceDimension | "">("");
+  const [launching, setLaunching] = useState(false);
   const [notice, setNotice] = useState("");
   const picture = useMachinePicture(LAUNCH_PAD);
   const [artHover, setArtHover] = useState<{ x: number; y: number }>();
@@ -61,15 +62,24 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
   const key = launchFuelKey(data);
   const stored = data.boiler?.inputs?.[key] ?? 0;
   const energy = launchEnergy(data);
-  const volume = launchVolume(tier);
-  const cost = launchPower(volume);
-  const fuelMatches = acceptsLaunchFuel(tier, fuel.id);
   const destinations = launchDestinations(tier);
+  const target = destination && destinations.includes(destination) ? destination : "";
+  const volume = launchVolume(target);
+  const cost = LAUNCH_ENERGY_COST;
+  const fuelMatches = acceptsLaunchFuel(tier, fuel.id);
+  const fuelOptions = LAUNCH_FUELS.filter((entry) => !tier || entry === fuel.id || acceptsLaunchFuel(tier, entry));
+  const launchProblem = !target ? "请选择目的地" : !fuelMatches ? "当前燃料不适用于这阶火箭" :
+    stored < volume ? "燃料不足" : energy.stored < cost ? "电量不足" : "";
 
   function act(action: LaunchAction) {
+    if (action.kind === "launch") {
+      if (launching) return;
+      setLaunching(true);
+    }
     function finish(ok: boolean) {
+      if (action.kind === "launch") setLaunching(false);
+      if (action.kind === "rocket" && ok) setDestination("");
       if (action.kind === "launch" && ok) {
-        setDestinationMenu(undefined);
         window.dispatchEvent(new Event(LAUNCH_OPEN_MAP));
       }
       setNotice(ok ? "" : action.kind === "launch" ? "发射条件已变化，请检查燃料和供电。" :
@@ -101,21 +111,28 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
       <div className="machine-buffer-rows nodrag">
         {data.launchRocket ? <LookupRow side="input" resource={{ ...rocketPicture, ...data.launchRocket.resource, iconPath: data.launchRocket.resource.iconPath ?? rocketPicture?.iconPath, amount: 1 }}
           amount={{ text: "1" }} handlers={handlers} keyboardBrowseOnly onSlotTransfer={(right) => { if (!right) act({ kind: "rocket" }); }} /> :
-          <button type="button" className="cc-row nodrag" data-side="input" onClick={() => act({ kind: "rocket" })}>＋ 火箭</button>}
+          <button type="button" className="cc-row rocket-launch-empty nodrag" data-side="input" onClick={() => act({ kind: "rocket" })}>＋ 火箭</button>}
         <LookupRow side="input" resource={{ ...fuel, amount: stored }} amount={{ text: Math.floor(stored).toLocaleString(), unit: "L" }}
           tip={`缓存上限 ${LAUNCH_TANK.toLocaleString()} L`} handlers={handlers} keyboardBrowseOnly
           handleId={portId("input", key)} onSlotTransfer={(right) => act({ kind: "fluid", right })} />
       </div>
       <div className="cc-pic rocket-launch-art" onMouseMove={(event) => setArtHover({ x: event.clientX, y: event.clientY })}
         onMouseLeave={() => setArtHover(undefined)}>
-        {picture && <ResourceArt resource={picture} iconPixelSize={90} />}
+        <img src={LAUNCH_ART} alt="火箭发射平台" draggable={false} />
         {picture && artHover && !browserOpen && <McFloatingTip x={artHover.x} y={artHover.y} lines={itemTipLines({ ...picture,
           name: picture.translatedName ?? picture.displayName ?? picture.id })} />}
       </div>
-      <div className="nodrag">
-        <button type="button" className="machine-settings-action" disabled={!destinations.length} data-menu-anchor=""
-          onClick={(event) => setDestinationMenu(anchorOf(event.currentTarget))}>选择目的地</button>
-        {volume > 0 && <small>{volume.toLocaleString()} L · {cost.toLocaleString()} EU</small>}
+      <div className="rocket-launch-actions nodrag nopan">
+        <ModPick<SpaceDimension | ""> label="选择目的地" value={target} searchable
+          disabled={!destinations.length || launching}
+          content={<span>{target ? dimensionNames[target] : "选择目的地"}</span>}
+          options={destinations.map((value) => ({
+            value, label: `${dimensionNames[value]} · ${launchVolume(value).toLocaleString()} L`,
+          }))} onChange={(value) => { setDestination(value); setNotice(""); }} />
+        <button type="button" className="machine-settings-action" disabled={!!launchProblem || launching}
+          onClick={() => { if (target) act({ kind: "launch", destination: target }); }}>发射</button>
+        {target && <small>{volume.toLocaleString()} L · {cost.toLocaleString()} EU</small>}
+        {target && launchProblem && <small role="status">{launchProblem}</small>}
       </div>
     </div>
     {notice && <div className="rocket-launch-notice" role="status">{notice}</div>}
@@ -124,24 +141,12 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
     </EnergyBar>
     {settings && <MachineSettings anchor={settings} onClose={() => setSettings(undefined)}
       settingsOnly pins={[]} togglePin={() => {}} controls={[]} hideEmptyMessage label="发射平台设置"
-      extraAction={<label className="rocket-launch-setting">燃料
-        <select className="machine-settings-action" value={fuel.id} disabled={stored > 0}
-          onChange={(event) => act({ kind: "fuel", fuel: event.target.value as LaunchFuel })}>
-          {LAUNCH_FUELS.map((entry) => <option key={entry} value={entry}>
-            {launchFuelResource({ ...data, launchFuel: entry }).displayName}
-          </option>)}
-        </select>
-      </label>} />}
-    {destinationMenu && <MenuPortal anchor={destinationMenu} width={232} maxHeight={340}
-      label="选择目的地" onClose={() => setDestinationMenu(undefined)}>
-      <div className="rocket-launch-destinations">
-        {!fuelMatches && <small>当前燃料不适用于这阶火箭</small>}
-        {(stored < volume || energy.stored < cost) && <small>{stored < volume ? "燃料不足 " : ""}{energy.stored < cost ? "电量不足" : ""}</small>}
-        {destinations.map((dimension) => <button type="button" key={dimension} className="machine-settings-action"
-          disabled={!fuelMatches || stored < volume || energy.stored < cost} onClick={() => act({ kind: "launch", destination: dimension })}>
-          {dimensionNames[dimension]}
-        </button>)}
-      </div>
-    </MenuPortal>}
+      extraAction={<MachineSettingRow setting={{ id: "fuel", label: "燃料", control:
+        <ModPick nested searchable label="燃料" value={fuel.id} disabled={stored > 0}
+          title={stored > 0 ? "请先取出当前燃料" : undefined}
+          options={fuelOptions.map((value) => ({
+            value, label: launchFuelResource({ ...data, launchFuel: value }).displayName,
+          }))} onChange={(value) => act({ kind: "fuel", fuel: value })} />,
+      }} />} />}
   </div>;
 }

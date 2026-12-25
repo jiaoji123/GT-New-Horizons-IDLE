@@ -1,4 +1,5 @@
 import { drainLaserReceivers } from "../machines/construction/hatch-runtime";
+import { isLaunchPad } from "../machines/rocket-launch";
 import { LASER_TUNNEL, laserDynamo, laserReceiver } from "../power/laser-tunnel";
 import { trashAllows } from "../containers/trash/model";
 import { advanceWithTimeVial } from "../machines/time-vial";
@@ -570,7 +571,12 @@ export function stepEnergy(
         // Legacy machine energy snapshots still enforce this machine's own cache limit.
         target.capacity - target.stored,
       );
-      const amount = wholePackets ? Math.floor(transferLimit / packetVoltage) * packetVoltage : transferLimit;
+      const room = target.capacity - target.stored;
+      // The fuel loader accepts the last partial packet to reach its exact buffer capacity.
+      const fillsLaunchBuffer = to.type === "machine" && isLaunchPad(to.data.machineItemId) &&
+        room > 0 && room < packetVoltage && transferLimit === room;
+      const amount = wholePackets && !fillsLaunchBuffer
+        ? Math.floor(transferLimit / packetVoltage) * packetVoltage : transferLimit;
       if (!(amount > 0)) {
         flow.problem = !edge.data?.rate
           ? "连线已暂停"
