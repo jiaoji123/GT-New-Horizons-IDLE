@@ -64,7 +64,8 @@ export const launchEnergy = (data: MachineNode["data"]) => ({
 export function flyRocket(node: MachineNode, inventory: Inventory, destination: SpaceDimension) {
   if (!isLaunchPad(node.data.machineItemId) || node.data.pendingConstruction) return;
   const tier = mountedRocketTier(node.data.launchRocket);
-  if (!launchDestinations(tier).includes(destination) || !acceptsLaunchFuel(tier, activeLaunchFuel(node.data))) return;
+  const requiredTier = launchDestinationTier(destination);
+  if (tier < requiredTier || !acceptsLaunchFuel(requiredTier, activeLaunchFuel(node.data))) return;
   const key = launchFuelKey(node.data);
   const boiler = node.data.boiler;
   const fuel = boiler?.inputs?.[key] ?? 0;

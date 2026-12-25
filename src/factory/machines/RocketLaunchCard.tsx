@@ -73,7 +73,7 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
   const target = destination && destinations.includes(destination) ? destination : "";
   const volume = launchVolume(target);
   const cost = LAUNCH_ENERGY_COST;
-  const fuelMatches = acceptsLaunchFuel(tier, fuel.id);
+  const fuelMatches = !!target && acceptsLaunchFuel(launchDestinationTier(target), fuel.id);
   const pins = data.pinnedSettings ?? [];
   const fuelOptions = LAUNCH_FUELS.map((value) => ({ value, label: launchFuelOptionLabel(value) }));
   const destinationLabel = (value: SpaceDimension) => `T${launchDestinationTier(value)}·${dimensionNames[value]}`;
@@ -95,7 +95,7 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
       existing.filter((entry) => entry !== "fuel") : [...existing, "fuel"] });
   }
   const transferRocket = (right: boolean) => { if (!right) act({ kind: "rocket" }); };
-  const launchProblem = !target ? "请选择目的地" : !fuelMatches ? "当前燃料不适用于这阶火箭" :
+  const launchProblem = !target ? "请选择目的地" : !fuelMatches ? "当前燃料等级不足以抵达此目的地" :
     stored < volume ? "燃料不足" : energy.stored < cost ? "电量不足" : "";
 
   function act(action: LaunchAction) {
@@ -171,7 +171,7 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
     </EnergyBar>
     {destinationMenu && <MenuPortal anchor={destinationMenu} width={220} maxHeight={320}
       label="选择目的地" onClose={() => setDestinationMenu(undefined)}>
-      <div className="rocket-launch-destinations">
+      <div className="cm-scroll rocket-launch-destinations">
         {!destinations.length && <span>请先装入火箭</span>}
         {destinations.map((value) => <button key={value} type="button" className="machine-settings-action"
           aria-pressed={target === value} onClick={() => { setDestination(value); setDestinationMenu(undefined); setNotice(""); }}>
