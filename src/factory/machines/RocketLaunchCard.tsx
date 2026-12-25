@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useState } from "react";
 import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { getInventory, setInventory } from "../../inventory/store";
 import { LanGuestActions } from "../../lan/guest-actions";
@@ -6,6 +6,7 @@ import { dimensionNames, type SpaceDimension } from "../../exploration/world/wor
 import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { McFloatingTip, itemTipLines } from "../../items/nei/McTip";
 import { openRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/browser-state";
+import { useBatchedNodeInternals } from "../../original/virtual/batched-node-internals";
 import { isWiringConnection } from "../../original/connection-drag";
 import { isEditableKeyboardTarget } from "../../original/keyboard";
 import { ModPick } from "../../items/chrome/ModPick";
@@ -61,6 +62,11 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
   const tier = mountedRocketTier(data.launchRocket);
   const fuel = launchFuelResource(data);
   const key = launchFuelKey(data);
+  const updateInternals = useBatchedNodeInternals();
+  useLayoutEffect(() => {
+    // Selecting another fuel replaces the handle ID even when the card stays the same size.
+    updateInternals(id);
+  }, [id, key, updateInternals]);
   const stored = data.boiler?.inputs?.[key] ?? 0;
   const energy = launchEnergy(data);
   const destinations = launchDestinations(tier);
