@@ -718,6 +718,12 @@ input:focus-visible {
   text-align: center;
   pointer-events: none;
 }
+.production-machine-card > .machine-structure-error[data-cleanroom-warning] {
+  width: max-content;
+  max-width: calc(100% - 24px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .factory-flow-board .react-flow__node.dragging .production-machine-card {
   cursor: grabbing;
 }

@@ -1260,7 +1260,8 @@ const ProductionCard = memo(function ProductionCard({
       data-selected={selected ? "" : undefined}
       onPointerUpCapture={install}
     >
-      {(data.sharedStructureError || dynamoWarningTitle || roomWarning) && <div className="machine-structure-error" role="status">
+      {(data.sharedStructureError || dynamoWarningTitle || roomWarning) && <div className="machine-structure-error"
+        data-cleanroom-warning={!!roomWarning && !data.sharedStructureError && !dynamoWarningTitle || undefined} role="status">
         <strong>{data.sharedStructureError ? "结构错误" : dynamoWarningTitle ?? roomWarning}</strong>
         {data.sharedStructureError ? <span>请调整仓室后手动开机</span>
           : dynamoWarningDetail && <span>{dynamoWarningDetail}</span>}
