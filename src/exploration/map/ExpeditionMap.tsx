@@ -245,7 +245,7 @@ export function ExpeditionMap({ world, selected, focus, onSelect, miners = noMin
     observer.observe(element);
     window.addEventListener("resize", measure);
     const wheel = (event: WheelEvent) => {
-      if (!event.deltaY) return;
+      if (!event.deltaY || (event.target instanceof Element && event.target.closest("[data-map-scroll]"))) return;
       event.preventDefault();
       setMenu(undefined);
       const rect = element.getBoundingClientRect();

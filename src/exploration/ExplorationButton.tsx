@@ -739,7 +739,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
               <button type="button" aria-expanded={dimensionMenu} onClick={() => {
                 setDimensionMenu(!dimensionMenu); setDimensionSearch("");
               }}>{dimensionNames[dimensionOf(world)]} ▾</button>
-              {dimensionMenu && <div className="expedition-dimension-menu">
+              {dimensionMenu && <div className="expedition-dimension-menu" data-map-scroll="">
                 <input aria-label="搜索维度" placeholder="搜索维度" value={dimensionSearch}
                   onChange={(event) => setDimensionSearch(event.target.value)} />
                 {[
