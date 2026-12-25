@@ -392,7 +392,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
               (n.data.liquidAirHatch === undefined || n.data.liquidAirHatch === true) &&
               (n.data.debugTuning === undefined || validMachineTuning(n.data.debugTuning, n.data.machineItemId)) &&
               (n.data.energy === undefined ||
-                ((isElectricMachine(n.data.machineItemId) || !!n.data.nonRecipe) &&
+                ((isElectricMachine(n.data.machineItemId) || isLaunchPad(n.data.machineItemId) || !!n.data.nonRecipe) &&
                   validEnergy(n.data.energy))) &&
               (n.data.powerDevice === undefined ||
                 (validPowerDevice(n.data.powerDevice, n.data.machineItemId, n.data.aePatterns?.copies) &&
