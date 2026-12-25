@@ -1,3 +1,4 @@
+import { rocketAirIntake } from "./rocket-air-intake";
 import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "./chemical-dynamo";
 import type { MachineNode } from "../machines/MachineCard";
 import { energyCapacity, VOLTAGES } from "../energy/model";
@@ -198,4 +199,34 @@ export function advanceBatchEngine(node: MachineNode, model: { inputs: Generator
     ...(shutdown ? { powerShutdown: true as const, nonRecipePaused: true } : {}),
     energy: { ...energy, stored }, boiler: { ...state, inputs, engineCycle: cycle },
   } };
+}
+
+export function advanceRocketWithIntake(node: MachineNode, model: { inputs: GeneratorFlow[] }, dt: number): MachineNode {
+  if (!(dt > 0)) return node;
+  const intake = rocketAirIntake(node.data);
+  const air = model.inputs.find(({ name }) => name === "Air");
+  if (!intake || !air) return advanceBatchEngine(node, model, dt);
+  const key = generatorSlotKey(air.resource);
+  let phase = node.data.boiler?.airIntakeSeconds ?? 0;
+  while (dt > 1e-9) {
+    const step = Math.min(dt, 1 - phase);
+    const boiler = node.data.boiler;
+    // Let an empty, freshly started engine wait for its first intake pulse.
+    if ((boiler?.inputs?.[key] ?? 0) > 0 || boiler?.engineCycle?.left)
+      node = advanceBatchEngine(node, model, step);
+    phase += step;
+    dt -= step;
+    if (phase + 1e-9 < 1) continue;
+    phase = 0;
+    const state = node.data.boiler ?? defaultBoilerState();
+    const stored = state.inputs?.[key] ?? 0;
+    const added = Math.max(0, Math.min(intake.liters, intake.capacity - stored));
+    if (added > 0) node = { ...node, data: { ...node.data, boiler: {
+      ...state, inputs: { ...state.inputs, [key]: stored + added },
+    } } };
+  }
+  const state = node.data.boiler ?? defaultBoilerState();
+  return phase === (state.airIntakeSeconds ?? 0) ? node : {
+    ...node, data: { ...node.data, boiler: { ...state, airIntakeSeconds: phase } },
+  };
 }

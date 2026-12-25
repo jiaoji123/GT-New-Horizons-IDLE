@@ -39,6 +39,7 @@ export interface BoilerState {
   waterDebt: number;
   steamBurnSeconds?: number;
   fluidBurnSeconds?: number;
+  airIntakeSeconds?: number;
   magicAbsorbSeconds?: number;
   engineCycle?: EngineCycleState;
   sofcWarmup?: number;

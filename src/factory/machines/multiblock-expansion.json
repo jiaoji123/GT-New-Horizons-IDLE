@@ -2087,6 +2087,10 @@
       {
         "id": "gregtech:gt.blockmachines@31070",
         "label": "特大进气仓"
+      },
+      {
+        "id": "gregtech:gt.blockmachines@32765",
+        "label": "大气层进气仓"
       }
     ],
     "powerSubstationCell": [

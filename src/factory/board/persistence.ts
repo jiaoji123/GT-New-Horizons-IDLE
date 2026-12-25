@@ -98,6 +98,7 @@ const validBoiler = (value: unknown) => {
     waterDebt?: unknown;
     steamBurnSeconds?: unknown;
     fluidBurnSeconds?: unknown;
+    airIntakeSeconds?: unknown;
     magicAbsorbSeconds?: unknown;
     engineCycle?: unknown;
     sofcWarmup?: unknown;
@@ -112,6 +113,8 @@ const validBoiler = (value: unknown) => {
     Number(entry.fuelTotal) >= 0 &&
     Number.isFinite(entry.waterDebt) &&
     Number(entry.waterDebt) >= 0 &&
+    (entry.airIntakeSeconds === undefined || (typeof entry.airIntakeSeconds === "number" &&
+      entry.airIntakeSeconds >= 0 && entry.airIntakeSeconds < 1)) &&
     [entry.steamBurnSeconds, entry.fluidBurnSeconds].every((phase) => phase === undefined ||
       (typeof phase === "number" && phase >= 0 && phase < 0.5)) &&
     (entry.magicAbsorbSeconds === undefined ||

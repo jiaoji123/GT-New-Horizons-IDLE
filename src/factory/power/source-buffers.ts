@@ -1,4 +1,5 @@
-import { advanceBatchEngine } from "./engine-runtime";
+import { rocketAirIntake } from "./rocket-air-intake";
+import { advanceBatchEngine, advanceRocketWithIntake } from "./engine-runtime";
 import { combustionEngineCycle } from "./planner/sources/engines";
 import { sofcWarmupIncrement } from "./planner/sources/sofc";
 import { resolvePowerResource } from "./planner/planner-data";
@@ -19,6 +20,10 @@ import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerato
 export const sourceSlotCapacity = (flow: GeneratorFlow) => flow.unit === "L" ? 64_000 : 64;
 export function sourceInputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
   if (flow.retained) return data.aePatterns?.copies ?? 1;
+  if (flow.name === "Air" && data.nonRecipe?.sourceId === "large-rocket-engine") {
+    const intake = rocketAirIntake(data);
+    if (intake) return intake.capacity;
+  }
   const info = data.nonRecipe;
   const tankCapacity = info && flow.unit === "L"
     ? singleblockFuelTankCapacity(info.sourceId, nonRecipeEnergy(info).tier)
@@ -390,7 +395,10 @@ export function advanceSourceBuffers(node: MachineNode, dt: number): MachineNode
   if (!node.data.pendingConstruction && !node.data.awaitingDevice && node.data.nonRecipe &&
       BATCH_ENGINES.has(node.data.nonRecipe.sourceId)) {
     const model = sourceFlows(node.data);
-    return model ? advanceBatchEngine(node, model, dt) : node;
+    if (!model) return node;
+    return node.data.nonRecipe.sourceId === "large-rocket-engine"
+      ? advanceRocketWithIntake(node, model, dt)
+      : advanceBatchEngine(node, model, dt);
   }
   if (node.data.nonRecipePaused || node.data.pendingConstruction || node.data.awaitingDevice || node.data.powerShutdown || !node.data.nonRecipe) return node;
   const sourceId = node.data.nonRecipe.sourceId;
