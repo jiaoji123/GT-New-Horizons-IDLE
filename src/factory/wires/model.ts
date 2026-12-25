@@ -30,6 +30,7 @@ import {
   fuelSeconds,
 } from "../machines/furnace/furnace-fuels";
 import { trashAccepts } from "../containers/trash/model";
+import { isLaunchPad } from "../machines/rocket-launch";
 import { ENERGY_SLOT, energyResource } from "../energy/model";
 import { generatorResource, generatorSlotKey } from "../power/generator";
 import { boilerFlowFor } from "../power/boiler";
@@ -159,6 +160,11 @@ export function readPort(
     return { key, side, resource: { ...(tank.resource ?? { kind: "fluid", id: "special:rc-tank-fluid", recipeCount: 0 }), amount: 1 }, recipe: tankPortRecipe(node,side), unassignedDrawer: !tank.count };
   }
   if (node.type === "machine" && smelteryKind(node.data.machineItemId)) return readSmelteryPort(node, key, side);
+  if (node.type === "machine" && isLaunchPad(node.data.machineItemId) && key !== ENERGY_SLOT) {
+    const flow = sourceFlows(node.data)?.inputs[0];
+    if (side !== "inputs" || !flow || key !== generatorSlotKey(flow.resource)) return;
+    return { key, side, resource: { ...generatorResource(flow), amount: 1 }, recipe: `rocket-fuel:${node.id}:${key}` };
+  }
   if (node.type === "machine" && node.data.nonRecipe) {
     const model = sourceFlows(node.data);
     if (model) {

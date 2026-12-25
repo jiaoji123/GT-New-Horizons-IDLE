@@ -3,7 +3,7 @@ import { validSurvival } from "../exploration/survival/survival";
 import { resourceMultiplierFields, validResourceMultiplier } from "../exploration/world/resource-multipliers";
 import type { IndexedResource } from "../items/types";
 import { batteryCharge, SMALL_LITHIUM_BATTERY, LITHIUM_CAPACITY } from "../factory/energy/battery-data";
-import { DIMENSIONS, chunkKey, fitsEquipmentSlot, toolSlots, MAX_VISITED_CHUNKS, validChunk, type Expedition } from "../exploration/world/world";
+import { isSpaceDimension, DIMENSIONS, chunkKey, fitsEquipmentSlot, toolSlots, MAX_VISITED_CHUNKS, validChunk, type Expedition } from "../exploration/world/world";
 import { validTimeVialLedger, type TimeVialLedger } from "../factory/machines/time-vial";
 import { fitsToolbox, TOOLBOX_SIZE } from "./toolbox";
 export type Stack = { resource: IndexedResource; count: number; chargeEU?: number; wear?: number };
@@ -133,6 +133,8 @@ export function parseInventory(value: unknown): Inventory | null {
             stack.count === 1 && fitsEquipmentSlot(slot, stack)))) return null;
         if (world && ((world.dimension !== undefined && !DIMENSIONS.includes(world.dimension)) ||
           (world.netherUnlocked !== undefined && world.netherUnlocked !== true) ||
+          (world.spaceUnlocked !== undefined && (!Array.isArray(world.spaceUnlocked) || world.spaceUnlocked.length > DIMENSIONS.length ||
+            world.spaceUnlocked.some((dimension) => !isSpaceDimension(dimension)))) ||
           (world.dimension === "nether" && !world.netherUnlocked) || (world.twilightUnlocked !== undefined && world.twilightUnlocked !== true) || (world.dimension === "twilight" && !world.twilightUnlocked))) return null;
         if (world?.inactiveDimensions !== undefined) {
           const archived = world.inactiveDimensions;
@@ -141,7 +143,7 @@ export function parseInventory(value: unknown): Inventory | null {
             if (!terrain) continue;
             if (!(DIMENSIONS as readonly string[]).includes(dimension) || dimension === (world.dimension ?? "overworld") ||
                 !parseInventory({ ...candidate, expedition: { ...terrain, gear: {}, inactiveDimensions: undefined,
-                  dimension: undefined, netherUnlocked: undefined, twilightUnlocked: undefined } })) return null;
+                  dimension: undefined, netherUnlocked: undefined, twilightUnlocked: undefined, spaceUnlocked: undefined } })) return null;
           }
         }
         if (world && (world.gear.tool || world.gear.spare3)) {

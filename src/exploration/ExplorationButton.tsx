@@ -1,4 +1,5 @@
 import { isDebugMode, useDebugMode } from "../factory/board/debug-mode";
+import { LAUNCH_OPEN_MAP } from "../factory/machines/rocket-launch";
 import { DIMENSIONS, canEnterDimension, dimensionOf, dimensionNames, dimensionUnlocked, isSpaceDimension, switchDimension, type Dimension } from "./world/world";
 import { stopManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { performanceScene } from "../performance/PerformanceMonitor";
@@ -154,7 +155,8 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
   const { inventory } = useInventory();
   const world = inventory.expedition;
   useEffect(() => {
-    if (!debug && isSpaceDimension(getInventory().expedition?.dimension)) changeDimension("overworld");
+    const world = getInventory().expedition;
+    if (!debug && world && isSpaceDimension(world.dimension) && !dimensionUnlocked(world, world.dimension)) changeDimension("overworld");
   }, [debug, world?.dimension]);
   const backgroundFactories = useSaveSelection((state) => open ? state.factories : undefined);
   const activeFactory = readSaveState().factoryId;
@@ -243,7 +245,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     const bag = getInventory();
     const previous = bag.expedition;
     const current = previous?.worldgenVersion ? previous :
-      { ...newExpedition(randomSeed()), gear: previous?.gear ?? {}, netherUnlocked: previous?.netherUnlocked, twilightUnlocked: previous?.twilightUnlocked };
+      { ...newExpedition(randomSeed()), gear: previous?.gear ?? {}, netherUnlocked: previous?.netherUnlocked, twilightUnlocked: previous?.twilightUnlocked, spaceUnlocked: previous?.spaceUnlocked };
     if (current !== previous) stop();
     setInventory((latest) => latest.expedition === current && !latest.exploration ? latest :
       { ...latest, exploration: undefined, expedition: current });
@@ -255,6 +257,12 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     setDimensionMenu(false);
     setOpen(true);
   }
+
+  useEffect(() => {
+    const arrive = () => { stop(); openMap(); };
+    window.addEventListener(LAUNCH_OPEN_MAP, arrive);
+    return () => window.removeEventListener(LAUNCH_OPEN_MAP, arrive);
+  });
 
   function regenerate() {
     const value = seedInput.trim();
@@ -272,7 +280,7 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
     const previous = getInventory().expedition;
     updateBackgroundFactories((plan) => pruneBoundVeins(plan.board, fresh.miningId, previous));
     setInventory((bag) => ({ ...bag, exploration: undefined,
-      expedition: { ...fresh, dimension: bag.expedition?.dimension, netherUnlocked: bag.expedition?.netherUnlocked, twilightUnlocked: bag.expedition?.twilightUnlocked, inactiveDimensions: bag.expedition?.inactiveDimensions, gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
+      expedition: { ...fresh, dimension: bag.expedition?.dimension, netherUnlocked: bag.expedition?.netherUnlocked, twilightUnlocked: bag.expedition?.twilightUnlocked, spaceUnlocked: bag.expedition?.spaceUnlocked, inactiveDimensions: bag.expedition?.inactiveDimensions, gear: bag.expedition?.gear ?? {}, survival: bag.expedition?.survival } }));
     setSelected(origin);
     setMapFocus(undefined);
     setWorldRevision((revision) => revision + 1);

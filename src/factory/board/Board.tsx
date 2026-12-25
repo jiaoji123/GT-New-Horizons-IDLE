@@ -1,3 +1,4 @@
+import { LAUNCH_PAD, FUEL_LOADER, isLaunchPad } from "../machines/rocket-launch";
 import { NASA_WORKBENCH } from "../../recipes/nasa/model";
 import { LASER_TUNNEL, laserTunnelRate, laserTunnelConflict } from "../power/laser-tunnel";
 import { readDeviceSettings } from "../../original/device-settings";
@@ -270,6 +271,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
   const machineChoices = useMemo<readonly CardChoice[]>(
     () => [
       { id: WORKBENCH_ITEM, itemId: WORKBENCH_ITEM, label: "工作台" },
+      ...[LAUNCH_PAD, FUEL_LOADER].map((itemId) => ({ id: itemId, itemId, label: "火箭发射平台" })),
       { id: NASA_WORKBENCH, itemId: NASA_WORKBENCH, label: "NASA 工作台" },
       { id: CRAFTING_STATION_ITEM, itemId: CRAFTING_STATION_ITEM, label: "合成站" },
       { id: SMELTERY, itemId: SMELTERY, label: "冶炼炉控制器" },
@@ -296,7 +298,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
         searchText: `箱子 chest ${chest.searchText} ${chest.slots}`,
       })),
       ...(machines.length
-        ? machines.filter((machine) => machine.itemId !== NASA_WORKBENCH && machine.itemId !== CAULDRON_ITEM && machine.itemId !== CRAFTING_STATION_ITEM && !tinkersStationLabel(machine.itemId) && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
+        ? machines.filter((machine) => !isLaunchPad(machine.itemId) && machine.itemId !== NASA_WORKBENCH && machine.itemId !== CAULDRON_ITEM && machine.itemId !== CRAFTING_STATION_ITEM && !tinkersStationLabel(machine.itemId) && machine.itemId !== INDUSTRIAL_FARM_ITEM && !cropManagerDevice(machine.itemId)).map((machine) => ({
             id: machine.itemId,
             itemId: machine.itemId,
             label: machine.label,
@@ -1573,7 +1575,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
       if (click) {
         const held = inventory.held;
         if (!held || held.resource.kind !== "item" || held.resource.id !== choice.itemId) return;
-        amount = machineStackAmount(held.count, 0, batchPlacement);
+        amount = isLaunchPad(choice.itemId) ? 1 : machineStackAmount(held.count, 0, batchPlacement);
         nextInventory = {
           ...inventory,
           held: held.count === amount ? null : { ...held, count: held.count - amount },

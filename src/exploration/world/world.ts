@@ -32,6 +32,7 @@ export type Expedition = {
   dimension?: Dimension;
   netherUnlocked?: true;
   twilightUnlocked?: true;
+  spaceUnlocked?: SpaceDimension[];
   inactiveDimensions?: Partial<Record<Dimension, DimensionTerrain>>;
   seed: number;
   miningId?: string;
@@ -106,7 +107,8 @@ export function terrainSnapshot(world: Expedition): DimensionTerrain {
   return { seed, miningId, machineMined, structureChests, worldgenVersion, resourceMultipliers, mapLit, position, chunks };
 }
 export const dimensionUnlocked = (world: Expedition, dimension: Dimension) => dimension === "overworld" ||
-  (dimension === "nether" && !!world.netherUnlocked) || (dimension === "twilight" && !!world.twilightUnlocked);
+  (dimension === "nether" && !!world.netherUnlocked) || (dimension === "twilight" && !!world.twilightUnlocked) ||
+  (isSpaceDimension(dimension) && !!world.spaceUnlocked?.includes(dimension));
 export const canEnterDimension = (world: Expedition, dimension: Dimension, debug: boolean) =>
   dimensionUnlocked(world, dimension) || (debug && isSpaceDimension(dimension));
 

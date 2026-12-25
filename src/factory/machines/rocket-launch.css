@@ -1,0 +1,32 @@
+.rocket-launch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1fr);
+  gap: 6px;
+  padding: 6px;
+  align-items: start;
+}
+.rocket-launch-grid small {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+}
+.rocket-launch-art {
+  min-height: 112px;
+  display: grid;
+  place-items: center;
+}
+.rocket-launch-notice {
+  padding: 0 6px 6px;
+  font-size: .8em;
+}
+.rocket-launch-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rocket-launch-destinations {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+}

@@ -1,4 +1,4 @@
-import { isSpaceDimension, switchDimension } from "../exploration/world/world";
+import { dimensionUnlocked, isSpaceDimension, switchDimension } from "../exploration/world/world";
 import { replacementController } from "../factory/machines/construction/retired-controllers";
 import { packStructure, unpackStructure } from "./structure-cells";
 import { prepareSteamRecipe } from "../factory/machines/steam-machines";
@@ -131,6 +131,8 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
             powerShutdown: node.data.powerShutdown,
             boiler: node.data.boiler,
             boilerFuel: node.data.boilerFuel,
+            launchRocket: node.data.launchRocket,
+            launchFuel: node.data.launchFuel,
           },
         };
       if (node.type === "vein")
@@ -265,7 +267,7 @@ export function normalizeSnapshot(value: WorldSnapshot, removeInvalidEntries = f
       ...(inventory.vendingWallet ? { vendingWallet: inventory.vendingWallet } : {}),
       ...(inventory.lootClaims ? { lootClaims: inventory.lootClaims } : {}),
       ...(inventory.exploration ? { exploration: inventory.exploration } : {}),
-      ...(inventory.expedition ? { expedition: isSpaceDimension(inventory.expedition.dimension)
+      ...(inventory.expedition ? { expedition: isSpaceDimension(inventory.expedition.dimension) && !dimensionUnlocked(inventory.expedition, inventory.expedition.dimension)
         ? switchDimension(inventory.expedition, "overworld") : inventory.expedition } : {}),
       slots: inventory.slots.map((slot) => (slot ? { ...slot } : null)),
       held: inventory.held ? { ...inventory.held } : null,

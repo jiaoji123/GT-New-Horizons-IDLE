@@ -14,9 +14,9 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, 
   const [hover, setHover] = useState<{ x: number; y: number }>();
   const info = `${TIER_NAMES[energy.tier]} ${outputVoltage ?? VOLTAGES[energy.tier]} V · 最大${outputAmps === undefined ? "输入" : "输出"} ${outputAmps ?? inputAmps} A`;
   const stored = `${Math.floor(energy.stored).toLocaleString()} / ${capacity.toLocaleString()} EU`;
-  const showTip = outputAmps !== undefined || recipeDraw !== undefined;
+  const showTip = outputAmps !== undefined || recipeDraw !== undefined || !!notes?.length;
   const lines: McTipLine[] = [{ text: "电量缓存", tone: "name" }, { text: info }, { text: stored }];
-  if (outputAmps === undefined)
+  if (outputAmps === undefined && recipeDraw !== undefined)
     lines.push({ text: recipeDraw == null ? "当前配方耗电 · 等待加工" : `当前配方耗电 · ${recipeDraw.toLocaleString()} EU/t` });
   if (notes) lines.push(...notes.map((text) => ({ text })));
   const percent = capacity > 0 ? Math.min(100, (energy.stored / capacity) * 100) : 0;

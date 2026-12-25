@@ -1,3 +1,4 @@
+import { isLaunchPad, launchEnergy } from "../machines/rocket-launch";
 import { rocketBatch, rocketOutputEUt } from "../power/planner/sources/engines";
 import { powerPlannerData } from "../power/planner/planner-data";
 import { CHEMICAL_ENGINE_SOURCE, chemicalDynamo } from "../power/chemical-dynamo";
@@ -105,6 +106,7 @@ export interface ElectricPort {
 }
 /** The buffer used for non-recipe machines that draw EU while producing material. */
 export function sourceInputEnergy(data: MachineNode["data"]) {
+  if (isLaunchPad(data.machineItemId)) return launchEnergy(data);
   if (!sourcePowerDemand(data.nonRecipe)) return;
   if (data.debugTuning) return productionEnergy(data);
   return sourceHatchEnergy(data, "energy") ?? nonRecipeEnergy(data.nonRecipe, data.energy, data.aePatterns?.copies);
@@ -118,6 +120,10 @@ export function sourceInputAmps(data: MachineNode["data"], energy: EnergyState) 
 
 export function electricInput(node: MachineNode, draw?: ProductionDraw): ElectricPort | undefined {
   if (node.data.awaitingDevice || node.data.pendingConstruction) return;
+  if (isLaunchPad(node.data.machineItemId)) {
+    const energy = launchEnergy(node.data);
+    return { ...energy, capacity: energy.hatchCapacity, reserve: 0, active: true };
+  }
   if (node.data.nonRecipe) {
     const energy = sourceInputEnergy(node.data);
     if (!energy) return;
@@ -317,7 +323,7 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
   };
 }
 export const hasPowerInput = (itemId?: string) =>
-  isElectricMachine(itemId) || ["battery", "transformer"].includes(powerDeviceKind(itemId) ?? "");
+  isLaunchPad(itemId) || isElectricMachine(itemId) || ["battery", "transformer"].includes(powerDeviceKind(itemId) ?? "");
 export const hasPowerOutput = (itemId?: string) => !!powerDeviceKind(itemId);
 export function advanceGenerator(state: PowerDeviceState, copies = 1): PowerDeviceState {
   if (state.kind !== "generator" || !state.enabled) return state;

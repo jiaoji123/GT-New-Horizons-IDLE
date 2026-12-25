@@ -1,4 +1,5 @@
 import { CRAFTING_STATION_ICON } from "../../machines/crafting-station-access";
+import { LAUNCH_PAD, isLaunchPad } from "../../machines/rocket-launch";
 import { isSteamConsumer } from "../../machines/steam-buffer";
 import { SteamBufferBar } from "../../machines/SteamBufferBar";
 import { memo, useEffect, useState, type CSSProperties } from "react";
@@ -66,7 +67,7 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
   const sourcePower=data.nonRecipe && !boilerFlowFor(data.nonRecipe.sourceId,data.boilerFuel) ? nonRecipeGenerator(data.nonRecipe) : undefined;
   const generator=sourcePower && sourcePower.euPerTick > 0 ? sourcePower : undefined;
   const sourceEnergy=!data.pendingConstruction ? sourceInputEnergy(data) : undefined;
-  const visualId=(turbine?steamTurbineItem(nonRecipeEnergy(data.nonRecipe,data.energy).tier):undefined)??tunedMachineItem(data.machineItemId,data.debugTuning?.tier);
+  const visualId=isLaunchPad(data.machineItemId)&&!data.pendingConstruction?LAUNCH_PAD:(turbine?steamTurbineItem(nonRecipeEnergy(data.nonRecipe,data.energy).tier):undefined)??tunedMachineItem(data.machineItemId,data.debugTuning?.tier);
   const profile=machineProfile(visualId);
   const picture=useMachinePicture(visualId??null);
   const art=data.netherPortal?(data.machineItemId===TWILIGHT_PORTAL_ITEM?"/power-art/Twilight_Portal.png":"/power-art/Nether_Portal.png"):
@@ -77,7 +78,7 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
     turbine?picture?.iconPath:data.nonRecipe?
       (data.nonRecipe.sourceId==="railcraft-boiler"?railcraftBoilerArt(data.machineItemId,{size:"3x3x4",...data.nonRecipe.settings}):undefined)??getPowerStructureArt(data.nonRecipe.sourceId)??profile?.structureArt??picture?.iconPath:
       profile?.structureArt??picture?.iconPath;
-  const title=visualId!==data.machineItemId?profile?.label??(visualId&&chineseResourceName({kind:"item",id:visualId}))??data.title:data.title==="机器"?profile?.label??"熔炉":data.title;
+  const title=isLaunchPad(data.machineItemId)?data.title:visualId!==data.machineItemId?profile?.label??(visualId&&chineseResourceName({kind:"item",id:visualId}))??data.title:data.title==="机器"?profile?.label??"熔炉":data.title;
   const electric=!data.nonRecipe&&isElectricMachine(data.machineItemId)&&!data.pendingConstruction;
   const copies=data.dryingRack?.length??data.aePatterns?.copies??1;
   const count=data.netherPortal?"×1":data.pendingConstruction?constructionGlanceCount(data.importedCopies):

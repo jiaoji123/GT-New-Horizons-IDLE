@@ -1,3 +1,4 @@
+import { isLaunchPad } from "./rocket-launch";
 import { NASA_WORKBENCH } from "../../recipes/nasa/model";
 import { rcTankMaterial } from "./rc-tank/model";
 import { isConfigurationCircuit, suppliesVirtualCircuit, validVirtualCircuit } from "./virtual-circuit";
@@ -38,6 +39,7 @@ export function machineProfile(
   if (rc) return { itemId, label: rc.name, recipeMaps: [] };
   if (isCraftingStation(itemId)) return { itemId: CRAFTING_STATION_ITEM, label: "合成站", recipeMaps: [] };
   if (itemId === BLAST_FURNACE_ITEM) return { itemId, label: "高炉", recipeMaps: [BLAST_FURNACE_MAP] };
+  if (isLaunchPad(itemId)) return { itemId, label: "火箭发射平台", recipeMaps: [] };
   if (itemId === NASA_WORKBENCH) return { itemId, label: "NASA 工作台", recipeMaps: [] };
   if (itemId === WORKBENCH_ITEM) return { itemId, label: "工作台", recipeMaps: [] };
   if (itemId === CAULDRON_ITEM) return { itemId, label: "炼药锅", recipeMaps: [] };

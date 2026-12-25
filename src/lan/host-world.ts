@@ -80,6 +80,7 @@ import { coalPlaceholder, FURNACE_FUEL_RESOURCE, FURNACE_FUEL_SLOT, isFurnace } 
 import { validMachineSettingId } from "../factory/machines/machine-setting-pins";
 import { productionEnergy } from "../factory/energy/production-power";
 import { clearMachineSideCache, repeatsMachineInput, transferMachineSlot } from "../factory/machines/machine-transfer";
+import { applyLaunchAction, isLaunchPad } from "../factory/machines/rocket-launch";
 import { transferBoardFluid } from "../factory/wires/card-fluid-slots";
 import { transferCardFluid } from "../factory/machines/card-fluid-transfer";
 import { clickSlot, clickToolboxSlot, clickTrash, moveSlotToTrash, distribute, gather, returnHeldToBackpack, selectHotbarSlot, shiftSlot, sortBackpack, sortStorageSlots, type Inventory } from "../inventory/model";
@@ -528,7 +529,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       const trashKind = trashKindForItem(itemId);
       if (!itemId || (!profile && !source && !manager && !trashKind) || board.nodes.length >= 2000) break;
       const base = { id: crypto.randomUUID(), position, ...boardField };
-      const amount = !free && !command.itemId && !command.adjacentTo && held?.resource.kind === "item" &&
+      const amount = !isLaunchPad(itemId) && !free && !command.itemId && !command.adjacentTo && held?.resource.kind === "item" &&
         command.bulk === true && supportsBatchMachineStack(itemId, source ? getPowerStructureArt(source.id) : profile?.structureArt, source?.id)
         ? machineStackAmount(held.count, 0, true) : 1;
       const paidDevices = free ? undefined : { [itemId]: amount };
@@ -863,6 +864,13 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       return result.crafted
         ? { ...updated, quests: addQuestCraft(updated.quests, result.crafted.resource.id, result.crafted.count) }
         : updated;
+    }
+    case "rocket-launch": {
+      const node = find(command.id);
+      if (node?.type !== "machine") break;
+      const result = applyLaunchAction(node, bag, command.action);
+      if (result) return replace(result.node, result.inventory);
+      break;
     }
     case "card-fluid": {
       if ((command.side !== "inputs" && command.side !== "outputs") ||

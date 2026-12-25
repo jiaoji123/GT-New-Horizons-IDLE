@@ -38,6 +38,7 @@ export function machineHardwareRefunds(data: MachineNode["data"]): Stack[] {
 
 function machineRefunds(data: MachineNode["data"]): Stack[] {
   const items = machineHardwareRefunds(data);
+  if (data.launchRocket) items.push(data.launchRocket);
   const add = (resource: (Omit<IndexedResource, "recipeCount"> & { recipeCount?: number }) | undefined, count: number) => {
     if (resource?.kind === "item" && count >= 1)
       items.push({ resource: { ...resource, recipeCount: resource.recipeCount ?? 0 }, count: Math.floor(count) });

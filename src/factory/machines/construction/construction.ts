@@ -1,3 +1,4 @@
+import { FUEL_LOADER, LAUNCH_PAD, isLaunchPad } from "../rocket-launch";
 import type { MachineNode } from "../MachineCard";
 import neiControllers from "./nei-controller-catalog.json";
 import { HATCH_DEFINITIONS, hatchDefinition, hatchLabel, hatchCapacityText, usableHatch, type HatchRole } from "./hatch-data";
@@ -277,6 +278,10 @@ for(const [id,ports] of Object.entries(spatialExtraPorts)){
 }
 const describedParts = new WeakMap<readonly BuildPart[],readonly BuildPart[]>();
 export const constructionParts = (itemId?: string, copies = 1, settings?: Readonly<Record<string, string>>) => {
+  if (isLaunchPad(itemId)) return [
+    { id: LAUNCH_PAD, label: "火箭发射平台", count: itemId === LAUNCH_PAD ? 8 : 9 },
+    ...(itemId === FUEL_LOADER ? [] : [{ id: FUEL_LOADER, label: "燃料注入器", count: 1 }]),
+  ];
   if (smelteryKind(itemId) === "furnace") {
     const layout = smelteryLayout(settings, true);
     return [

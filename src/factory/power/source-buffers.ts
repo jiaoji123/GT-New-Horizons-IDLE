@@ -1,3 +1,4 @@
+import { isLaunchPad, LAUNCH_FUELS, LAUNCH_TANK } from "../machines/rocket-launch";
 import { rocketAirIntake } from "./rocket-air-intake";
 import { advanceBatchEngine, advanceRocketWithIntake } from "./engine-runtime";
 import { combustionEngineCycle } from "./planner/sources/engines";
@@ -19,6 +20,7 @@ import { generatorResource, generatorSlotKey, nonRecipeEnergy, nonRecipeGenerato
 
 export const sourceSlotCapacity = (flow: GeneratorFlow) => flow.unit === "L" ? 64_000 : 64;
 export function sourceInputCapacity(data: MachineNode["data"], flow: GeneratorFlow) {
+  if (isLaunchPad(data.machineItemId)) return LAUNCH_TANK;
   if (flow.retained) return data.aePatterns?.copies ?? 1;
   if (flow.name === "Air" && data.nonRecipe?.sourceId === "large-rocket-engine") {
     const intake = rocketAirIntake(data);
@@ -69,6 +71,12 @@ function baseSourceFlows(data: MachineNode["data"]) {
 }
 
 export function sourceFlows(data: MachineNode["data"]) {
+  if (isLaunchPad(data.machineItemId) && !data.pendingConstruction) {
+    const id = data.launchFuel ?? LAUNCH_FUELS[0];
+    const resource = { id, kind: "fluid" as const };
+    const name = chineseResourceName(resource) ?? id;
+    return { inputs: [{ name, resource: { ...resource, displayName: name }, unit: "L" as const, perSecond: 200 }], outputs: [], eut: 0 };
+  }
   const model = baseSourceFlows(data);
   const copies = data.aePatterns?.copies ?? 1;
   if (!model || copies === 1) return model;

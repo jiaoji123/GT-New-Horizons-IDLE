@@ -1,3 +1,5 @@
+import { isLaunchPad, type LaunchFuel } from "./rocket-launch";
+import { RocketLaunchCard } from "./RocketLaunchCard";
 import { NASA_WORKBENCH, NASA_WORKBENCH_ART } from "../../recipes/nasa/model";
 import { NasaWorkbench } from "../../recipes/nasa/NasaWorkbench";
 import { SourceSlotMenu, useSourceSlotMenu } from "../power/SourceSlotMenu";
@@ -146,6 +148,8 @@ export type MachineNode = Node<
     drawerExclusions?: string[];
     stationAccess?: StationAccess;
     paidDevices?: MachinePayments;
+    launchRocket?: Stack;
+    launchFuel?: LaunchFuel;
     paidParts?: MachinePayments;
     rcTank?: RcTankState;
     netherPortal?: "pending" | "built";
@@ -252,6 +256,7 @@ export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNod
   if (props.data.awaitingDevice) return <AwaitingDeviceCard {...props} />;
   if (isManualWorkbench(props.data.machineItemId)) return <WorkbenchCard {...props} />;
   if (props.data.pendingConstruction) return <ConstructionCard {...props} />;
+  if (isLaunchPad(props.data.machineItemId)) return <RocketLaunchCard {...props} />;
   if (props.data.machineItemId === CAULDRON_ITEM) return <CauldronCard {...props} />;
   if (props.data.machineItemId === VENDING_ITEM) return <VendingCard {...props} />;
   if (isDryingRack(props.data.machineItemId)) return <DryingRackCard {...props} />;
