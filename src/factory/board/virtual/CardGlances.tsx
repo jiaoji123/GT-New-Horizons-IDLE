@@ -1,4 +1,6 @@
 import { CRAFTING_STATION_ICON } from "../../machines/crafting-station-access";
+import { CLEANROOM } from "../../machines/construction/spatial";
+import { CLEANROOM_ART, cleanroomCycle } from "../../machines/cleanroom";
 import { LAUNCH_ART, LAUNCH_PAD, isLaunchPad } from "../../machines/rocket-launch";
 import { isSteamConsumer } from "../../machines/steam-buffer";
 import { SteamBufferBar } from "../../machines/SteamBufferBar";
@@ -70,7 +72,8 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
   const visualId=isLaunchPad(data.machineItemId)&&!data.pendingConstruction?LAUNCH_PAD:(turbine?steamTurbineItem(nonRecipeEnergy(data.nonRecipe,data.energy).tier):undefined)??tunedMachineItem(data.machineItemId,data.debugTuning?.tier);
   const profile=machineProfile(visualId);
   const picture=useMachinePicture(visualId??null);
-  const art=data.netherPortal?(data.machineItemId===TWILIGHT_PORTAL_ITEM?"/power-art/Twilight_Portal.png":"/power-art/Nether_Portal.png"):
+  const cleanroom=data.machineItemId===CLEANROOM && !data.pendingConstruction;
+  const art=cleanroom?CLEANROOM_ART:data.netherPortal?(data.machineItemId===TWILIGHT_PORTAL_ITEM?"/power-art/Twilight_Portal.png":"/power-art/Nether_Portal.png"):
     data.machineItemId===CAULDRON_ITEM?"/power-art/Cauldron"+(data.cauldron?"_"+data.cauldron.fluid:"")+".png":
     data.machineItemId===VENDING_ITEM?VENDING_ART:
     data.machineItemId===NASA_WORKBENCH?NASA_WORKBENCH_ART:
@@ -86,10 +89,10 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
     data.powerDevice?Math.floor(data.powerDevice.stored).toLocaleString()+" EU":`×${copies}`;
   const runtime=data.sharedRecipes?.extra.find(state=>state.processing)??(data.aePatterns?.mode==="ae"?undefined:data.machineRecipe);
   const energy=generator?sourceOutputEnergy(data):sourceEnergy??(electric?productionEnergy(data):undefined);
-  const draw=sourceEnergy ? -(sourcePower?.euPerTick ?? 0) : electric&&data.sharedRecipes ? sharedRecipeDraw(data) : electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
+  const draw=cleanroom&&sourceEnergy ? cleanroomCycle(data,sourceEnergy).eut : sourceEnergy ? -(sourcePower?.euPerTick ?? 0) : electric&&data.sharedRecipes ? sharedRecipeDraw(data) : electric&&energy&&runtime?.processing ? (runtime.processing.round?.eut ?? electricRoundPreview(runtime,energy,data.machineItemId,data.blastCoilId,copies).round.eut) : null;
   return <div className="cc-card base-empty-card production-machine-card" data-node-glance-root="" data-selected={selected?"":undefined}>
     <div className="cc-glance" data-node-detail="glance" data-count={count} data-count-on-energy={!!energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId))||undefined}
-      data-name={title} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
+      data-name={title} data-cleanroom-art={cleanroom || undefined} aria-hidden style={art?{backgroundImage:`url(${JSON.stringify(art)})`}:undefined}/>
     {!data.pendingConstruction&&isSteamConsumer(data.machineItemId)&&<SteamBufferBar data={data} runtime={runtime}/>}
     {energy && (!generator || energy.amps !== 0) && <EnergyBar energy={energy} inputAmps={generator ? undefined : sourceEnergy ? sourceInputAmps(data, sourceEnergy) : data.debugTuning?.amps??productionInputAmps(data)} outputAmps={generator ? sourceOutputAmps(energy, generator.euPerTick * copies) : undefined} recipeDraw={generator ? undefined : draw}/>}
     {(energy||(!data.pendingConstruction&&isSteamConsumer(data.machineItemId)))&&<span className="machine-glance-count" data-node-detail="glance" aria-hidden>×{copies}</span>}

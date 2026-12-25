@@ -650,7 +650,8 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
           (!node.data.nonRecipe || !plannerSource(node.data.nonRecipe)?.settings.some(({ id }) => `source:${id}` === setting))) break;
       if (node.data.nonRecipe && setting !== "power" && !setting.startsWith("source:")) break;
       if (setting === "power" || setting === "energy") {
-        if (!isElectricMachine(node.data.machineItemId) && !(node.data.nonRecipe && setting === "power")) break;
+        if (!isElectricMachine(node.data.machineItemId) &&
+          !(setting === "power" && (node.data.nonRecipe || node.data.machineItemId === CLEANROOM))) break;
       } else if ((setting === "automatic" || setting === "fuel") && !isFurnace(node.data.machineItemId) &&
         !(setting === "fuel" && isLaunchPad(node.data.machineItemId))) break;
       if (node.data.aePatterns?.mode === "ae" && (setting === "inputs" || setting === "outputs" || setting === "automatic")) break;

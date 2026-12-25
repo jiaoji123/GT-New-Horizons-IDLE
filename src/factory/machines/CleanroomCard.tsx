@@ -3,7 +3,6 @@ import { useReactFlow, type NodeProps } from "@xyflow/react";
 import { LanGuestActions } from "../../lan/guest-actions";
 import { anchorOf, type MenuAnchor } from "../../items/board-menu/MenuPortal";
 import { itemTipLines, McFloatingTip } from "../../items/nei/McTip";
-import { ResourceArt } from "../../items/ResourceArt";
 import { openRecipeBrowser, useRecipeBrowser } from "../../recipes/browser/browser-state";
 import { isWiringConnection } from "../../original/connection-drag";
 import { isEditableKeyboardTarget } from "../../original/keyboard";
@@ -14,14 +13,14 @@ import { ENERGY_SLOT } from "../energy/model";
 import { PortHandle } from "../wires/PortHandle";
 import { portId } from "../wires/model";
 import { CLEANROOM } from "./construction/spatial";
-import { cleanroomCycle, cleanroomEnergy, roomCapacity, roomDimensions } from "./cleanroom";
-import { MachineSettings } from "./MachineSettings";
+import { CLEANROOM_ART, cleanroomCycle, cleanroomEnergy, roomCapacity, roomDimensions } from "./cleanroom";
+import { MachineSettings, PinnedMachineSettings } from "./MachineSettings";
 import type { MachineNode } from "./MachineCard";
 import { useMachinePicture } from "./useMachinePicture";
 import "./cleanroom.css";
 
 export function CleanroomCard({ id, data, selected }: NodeProps<MachineNode>) {
-  const { updateNodeData } = useReactFlow<MachineNode>();
+  const { getNode, updateNodeData } = useReactFlow<MachineNode>();
   const guest = useContext(LanGuestActions);
   const [settings, setSettings] = useState<MenuAnchor>();
   const [hover, setHover] = useState<{ x: number; y: number }>();
@@ -53,7 +52,20 @@ export function CleanroomCard({ id, data, selected }: NodeProps<MachineNode>) {
     if (guest) guest({ type: "nonrecipe-toggle", id, paused: !paused });
     else updateNodeData(id, { nonRecipePaused: !paused, ...(paused ? {} : { cleanroom: undefined }) });
   }
-  return <div className="cc-card vending-card cleanroom-card" data-selected={selected ? "" : undefined}>
+  const controls = [{ id: "power" as const, label: "机器开关",
+    control: <button type="button" className="machine-settings-action" disabled={!!data.sharedStructureError}
+      onClick={toggle}>{paused ? "开启机器" : "关闭机器"}</button>,
+  }];
+  const pins = data.pinnedSettings ?? [];
+  function togglePowerPin() {
+    if (guest) { guest({ type: "machine-pin-setting", id, setting: "power" }); return; }
+    const current = getNode(id);
+    if (!current) return;
+    const existing = current.data.pinnedSettings ?? [];
+    updateNodeData(id, { pinnedSettings: existing.includes("power") ?
+      existing.filter((setting) => setting !== "power") : [...existing, "power"] });
+  }
+  return <div className="cc-card base-empty-card cleanroom-card" data-selected={selected ? "" : undefined}>
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)}><span className="cc-key-glyph" aria-hidden /></button>
@@ -62,7 +74,7 @@ export function CleanroomCard({ id, data, selected }: NodeProps<MachineNode>) {
       <CardTitle id={id}>{data.title}</CardTitle>
     </div>
     <div className="cc-pic" onMouseMove={(event) => setHover({ x: event.clientX, y: event.clientY })} onMouseLeave={() => setHover(undefined)}>
-      {art && <ResourceArt resource={art} iconPixelSize={120} />}
+      <img className="cleanroom-art" src={CLEANROOM_ART} alt="超净间控制器" draggable={false} />
       {art && hover && !browserOpen && <McFloatingTip x={hover.x} y={hover.y}
         lines={itemTipLines({ ...art, name: art.translatedName ?? art.displayName ?? art.id })} />}
       <span>{room.width} × {room.depth} × {room.height}</span>
@@ -70,12 +82,11 @@ export function CleanroomCard({ id, data, selected }: NodeProps<MachineNode>) {
       <span>洁净度 {cleanness / 100}%</span>
       <span role="status">{status}</span>
     </div>
+    <PinnedMachineSettings controls={controls} pins={pins} />
     {energy && <EnergyBar energy={energy} inputAmps={energy.amps} recipeDraw={cycle?.eut}>
       <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
     </EnergyBar>}
     {settings && <MachineSettings anchor={settings} onClose={() => setSettings(undefined)}
-      settingsOnly pins={[]} togglePin={() => {}} controls={[]} label="超净间设置"
-      extraAction={<button type="button" className="machine-settings-action" disabled={!!data.sharedStructureError}
-        onClick={toggle}>{paused ? "开启机器" : "关闭机器"}</button>} />}
+      settingsOnly pins={pins} togglePin={togglePowerPin} controls={controls} label="超净间设置" />}
   </div>;
 }

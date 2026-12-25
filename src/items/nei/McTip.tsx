@@ -137,6 +137,8 @@ export function McFloatingTip({ lines, x, y, targetDocument = document, zIndex }
  * An item's or fluid's tooltip, as the game and NEI write it: the name in white, the grey lines under it, and the
  * mod's name last in blue italics (from the id's prefix; a bare fluid id names no mod).
  */
+const cleanroomTooltipValues: Readonly<Record<string, string>> = { voltagetier_lv: "LV", lv_amperage: "2", voltagetier_hv: "HV" };
+
 export function itemTipLines(item: {
   name: string;
   id: string;
@@ -151,7 +153,10 @@ export function itemTipLines(item: {
   for (const line of matchingNbtTooltip(item.nbt, item.nbtTooltips) ?? item.tooltip ?? []) {
     const text = item.id.toLowerCase() === "gregtech:gt.blockmachines@996"
       ? line.replace(/ *(?:§c)?\[VAR\s*#\s*UNKNOWN VAR:\s*unit\]/gi, " L")
-      : line;
+      : item.id.toLowerCase() === "gregtech:gt.blockmachines@1172"
+        ? line.replace(/(?:§c)?\[VAR\s*#\s*UNKNOWN VAR:\s*(voltageTier_LV|lv_amperage|voltageTier_HV)\]/gi,
+          (_, key: string) => cleanroomTooltipValues[key.toLowerCase()] ?? key)
+        : line;
     if (text.trim() && text !== item.name) lines.push({ text });
   }
   for (const line of item.extra ?? []) lines.push({ text: line });

@@ -7,6 +7,8 @@ import { recipeNeedsCleanroom } from "../../recipes/cleanroom";
 import type { Recipe } from "../../recipes/types";
 import { steamMachine } from "./steam-machines";
 
+export const CLEANROOM_ART = "/power-art/cleanroom.png";
+
 export type CleanroomState = { ticks: number; cleanness: number; running: boolean };
 export const cleanroomTooSmall = "需要超净间，超净间尺寸不满足要求";
 export type CleanroomCoverage = { capacity: number; cleanness: number };
