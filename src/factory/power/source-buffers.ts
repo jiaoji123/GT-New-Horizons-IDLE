@@ -76,6 +76,15 @@ export function sourceFlows(data: MachineNode["data"]) {
   return { inputs: model.inputs.map(scale), outputs: model.outputs.map(scale), eut: model.eut * copies };
 }
 
+export function clearSourceSlot(data: MachineNode["data"], side: "inputs" | "outputs", key: string) {
+  const state = data.boiler;
+  if (data.pendingConstruction || data.awaitingDevice || !state?.[side]?.[key] ||
+      !sourceFlows(data)?.[side].some((flow) => generatorSlotKey(flow.resource) === key)) return;
+  const slots = { ...state[side] };
+  delete slots[key];
+  return { ...state, [side]: slots };
+}
+
 export function sourceSettingsInfo(data: MachineNode["data"]) {
   const info = data.nonRecipe;
   if (info?.sourceId === "solar-boiler") {

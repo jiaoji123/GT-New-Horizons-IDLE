@@ -1,3 +1,4 @@
+import { SourceSlotMenu, useSourceSlotMenu } from "../power/SourceSlotMenu";
 import { CraftingStationSettings } from "./CraftingStationSettings";
 import { craftingStationArt, type StationAccess } from "./crafting-station-access";
 import { OPEN_WITHDRAW_MACHINE, removableMachineCopies } from "./machine-stacking";
@@ -26,7 +27,7 @@ import type { Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
 import { automaticAwaitingOutput, automaticLayout, automaticInputKey, automaticPort, supportsVirtualCircuit, toggleAutomaticLock, transferAutomaticSlot, type AutomaticMachine } from "./automatic";
 import { isPartBuilder } from "../../recipes/tinkers/tinkers-stations";
-import { configureSource, sourcePause, isSteamTurbine, steamTurbineItem, tuneSteamTurbine, sourceFlows, sourceInputCapacity, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
+import { clearSourceSlot, configureSource, sourcePause, isSteamTurbine, steamTurbineItem, tuneSteamTurbine, sourceFlows, sourceInputCapacity, sourceOutputCapacity, sourceSettingsInfo, transferSourceSlot } from "../power/source-buffers";
 import { getPowerStructureArt } from "../power/structure-art";
 import { railcraftBoilerArt } from "../power/railcraft-art";
 import { anchorOf, MenuPortal, type MenuAnchor } from "../../items/board-menu/MenuPortal";
@@ -386,7 +387,9 @@ const ProductionCard = memo(function ProductionCard({
   const dynamoProblem = generator ? sourceDynamoProblem(data, generator.euPerTick * copies) : undefined;
   const [dynamoWarningTitle, dynamoWarningDetail] = (dynamoProblem ??
     (generator && !hasGeneratorPort ? "缺少可用动力仓" : "")).split(" · ", 2);
-  const generatorReadout = displayPower(dynamoProblem ? 0 : generator?.euPerTick ?? 0, powerUnit, generatorEnergy.tier);
+  const rocket = nonRecipe?.sourceId === "large-rocket-engine";
+  const generation = rocket ? data.boiler?.engineCycle?.generatedEUt ?? 0 : generator?.euPerTick ?? 0;
+  const generatorReadout = displayPower(dynamoProblem || (rocket && data.nonRecipePaused) ? 0 : generation, powerUnit, generatorEnergy.tier);
   const furnaceMachine = isFurnace(data.machineItemId),
     furnace = data.furnace ?? emptyFurnace();
   // A machine with neither a power port nor furnace fuel still works, on the recipe's own duration.
@@ -790,6 +793,7 @@ const ProductionCard = memo(function ProductionCard({
         displayName: chineseResourceName(cachedPicture) || cachedPicture.displayName || cachedInput.displayName,
       }
     : undefined;
+  const sourceSlotMenu = useSourceSlotMenu<{ side: "inputs" | "outputs"; key: string }>();
   const sourceModel = sourceFlows(data);
   const solidBoilerFuel = boiler && sourceModel?.inputs.find((flow) => flow.unit === "item");
   const sourceSlots = (side: "inputs" | "outputs") => (
@@ -804,6 +808,7 @@ const ProductionCard = memo(function ProductionCard({
           handleId={portId(direction, key)} keyboardBrowseOnly handlers={handlers}
           tip={flow.unit === "L" && (side === "outputs" || steamTurbine)
             ? `缓存上限 ${(side === "inputs" ? sourceInputCapacity(data, flow) : sourceOutputCapacity(data, flow)).toLocaleString()} L` : undefined}
+          onSlotContextMenu={(event) => sourceSlotMenu.open(event, { side, key })}
           onSlotTransfer={(showCounts || flow.unit === "L") ? (right) => transfer(side, key, right) : undefined}
         />;
       })}
@@ -1459,6 +1464,15 @@ const ProductionCard = memo(function ProductionCard({
         ×{copies}
       </span>}
       {data.structureStack && <StructureStackChecklist id={id} data={data} />}
+      {sourceSlotMenu.menu && <SourceSlotMenu anchor={sourceSlotMenu.menu.anchor} close={sourceSlotMenu.close}
+        clear={() => {
+          const slot = sourceSlotMenu.menu?.slot;
+          const current = getNode(id);
+          if (!slot || !current) return;
+          if (guest) { guest({ type: "nonrecipe-clear-slot", id, ...slot }); return; }
+          const boiler = clearSourceSlot(current.data, slot.side, slot.key);
+          if (boiler) updateNodeData(id, { boiler });
+        }} />}
       {pins.length > 0 && <PinnedMachineSettings controls={sourceInfo ? sourceControls : controls} pins={pins} />}
       {patternsOpen && <MachinePatternPanel id={id} data={data} close={() => setPatternsOpen(false)} />}
       {panel && nonRecipe && !furnaceMachine ? (

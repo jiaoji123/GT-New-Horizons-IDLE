@@ -37,7 +37,7 @@ import { createPlant } from "../factory/agriculture/plant-core";
 import { editIndustrialFarm } from "../factory/agriculture/breeding/industrial-farm";
 import { loadPowerPlacementChoices, powerChoiceForItem, powerPlacementData } from "../factory/power/placement";
 import { getPowerStructureArt } from "../factory/power/structure-art";
-import { configureSource, sourcePause, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
+import { clearSourceSlot, configureSource, sourcePause, sourceSettingsFit, transferSourceSlot } from "../factory/power/source-buffers";
 import { isDebugMode } from "../factory/board/debug-mode";
 import { configureMaterialWire, removeMaterialWireTransport, installWireTransport, pruneDisconnectedWires, refundRemovedWirePipes, validWirePower, rcTankReconnectRate } from "../factory/wires/transport-devices";
 import { installGiantOutputHatch } from "../factory/machines/giant-output-hatch";
@@ -574,6 +574,14 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (node.data.sharedStructureError && !command.paused) break;
       return replace({ ...node, data: { ...node.data, ...sourcePause(node.data, command.paused) } });
     }
+    case "nonrecipe-clear-slot": {
+      const node = find(command.id);
+      if (node?.type !== "machine" || bag.held || !node.data.nonRecipe ||
+          (command.side !== "inputs" && command.side !== "outputs") || typeof command.key !== "string") break;
+      const boiler = clearSourceSlot(node.data, command.side, command.key);
+      if (!boiler) break;
+      return replace({ ...node, data: { ...node.data, boiler } });
+    }
     case "nonrecipe-setting": {
       const node = find(command.id);
       if (typeof command.key !== "string" || typeof command.value !== "string") break;
@@ -1040,11 +1048,17 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
     }
     case "power-device-toggle":
     case "power-device-slot":
+    case "power-device-clear-slot":
     case "power-device-fuel": {
       const node = find(command.id);
       const itemId = node?.type === "machine" ? node.data.machineItemId : undefined;
       if (node?.type !== "machine" || !itemId || node.data.nonRecipe || node.data.pendingConstruction || !powerDeviceKind(itemId)) break;
       const state = node.data.powerDevice ?? defaultPowerDevice(itemId);
+      if (command.type === "power-device-clear-slot") {
+        if (bag.held || state.kind !== "generator" || (command.slot !== "fuel" && command.slot !== "empty")) break;
+        const key = command.slot === "fuel" ? "fuelCount" : "emptyCount";
+        return replace({ ...node, data: { ...node.data, powerDevice: { ...state, [key]: 0 } } });
+      }
       if (command.type === "power-device-slot") {
         if (command.slot !== "fuel" && command.slot !== "empty" && command.slot !== "battery") break;
         const next = transferPowerSlot(state, bag.held, command.slot, command.right === true, { batteryArt: data.resource }, node.data.aePatterns?.copies);

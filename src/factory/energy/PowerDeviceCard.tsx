@@ -1,3 +1,4 @@
+import { SourceSlotMenu, useSourceSlotMenu } from "../power/SourceSlotMenu";
 import { SourceRuleHelp } from "../power/SourceRuleHelp";
 import { emptyMachinePatterns } from "../../ae/crafting/machine-patterns";
 import { machineStackAmount } from "../machines/machine-stacking";
@@ -49,6 +50,7 @@ const handlers: LookupHandlers = {
 };
 export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) {
   const guest = useContext(LanGuestActions);
+  const sourceSlotMenu = useSourceSlotMenu<"fuel" | "empty">();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { showCounts, rateUnit, powerUnit } = useBoardDisplay();
   useMachineCatalog();
@@ -131,6 +133,7 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
               amount={showCounts ? { text: String(state.fuelCount) } : displayRate(fuelRate, rateUnit)}
               handleId={portId("input", generatorFuelHandle)}
               onSlotTransfer={showCounts ? (right) => transfer("fuel", right) : undefined}
+              onSlotContextMenu={(event) => sourceSlotMenu.open(event, "fuel")}
               keyboardBrowseOnly
               handlers={handlers}
             />
@@ -248,6 +251,7 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
             amount={showCounts ? { text: String(state.emptyCount) } : displayRate(fuelRate, rateUnit)}
             handleId={portId("output", generatorReturnHandle)}
             onSlotTransfer={showCounts ? (right) => transfer("empty", right) : undefined}
+            onSlotContextMenu={(event) => sourceSlotMenu.open(event, "empty")}
             keyboardBrowseOnly
             handlers={handlers}
           />
@@ -271,6 +275,13 @@ export function PowerDeviceCard({ id, data, selected }: NodeProps<MachineNode>) 
         </span>
         <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
       </div>}
+      {sourceSlotMenu.menu && <SourceSlotMenu anchor={sourceSlotMenu.menu.anchor} close={sourceSlotMenu.close}
+        clear={() => {
+          const slot = sourceSlotMenu.menu?.slot;
+          if (!slot) return;
+          if (guest) { guest({ type: "power-device-clear-slot", id, slot }); return; }
+          update((old) => old.kind !== "generator" ? old : { ...old, [slot === "fuel" ? "fuelCount" : "emptyCount"]: 0 });
+        }} />}
       {settingsOpen && <div className={"base-card-panel nodrag nopan nowheel" + (state.kind === "generator" ? " machine-settings-sheet" : "")}>
         {state.kind === "generator" && <>
             <h3 className="source-settings-heading">设置<SourceRuleHelp sourceId="combustion-generator"

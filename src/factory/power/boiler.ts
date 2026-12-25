@@ -136,6 +136,7 @@ export const boilerSlotKey = generatorSlotKey;
 
 export const ENGINE_FAULTS = {
   dynamo: "动力仓功率不足，已关机", "dynamo-warmup": "预热中 · 动力仓超限，本刻电量作废",
+  output: "等待电量缓存腾出空间",
   fuel: "等待燃料", air: "空气不足", co2: "二氧化碳不足", residue: "有毒残渣超限", promoter: "助燃剂不足",
 } as const;
 export type EngineCycleState = {
@@ -149,6 +150,7 @@ export type EngineCycleState = {
   factor: number;
   goal: number;
   fault?: keyof typeof ENGINE_FAULTS;
+  generatedEUt?: number;
 };
 export function validEngineCycle(value: unknown): value is EngineCycleState {
   if (!value || typeof value !== "object") return false;
@@ -156,5 +158,6 @@ export function validEngineCycle(value: unknown): value is EngineCycleState {
   return Number.isFinite(c.elapsed) && c.elapsed >= 0 && c.elapsed < 0.05 &&
     [c.runtime, c.left, c.heat, c.power, c.residue, c.factor, c.goal].every(n => Number.isSafeInteger(n) && n >= 0) &&
     c.runtime < 1200 && c.left <= 240 && c.factor >= 500 && c.factor <= 1500 && c.goal >= 700 && c.goal <= 1300 &&
+    (c.generatedEUt === undefined || (Number.isSafeInteger(c.generatedEUt) && c.generatedEUt >= 0)) &&
     typeof c.boosted === "boolean" && (c.fault === undefined || Object.hasOwn(ENGINE_FAULTS, c.fault));
 }

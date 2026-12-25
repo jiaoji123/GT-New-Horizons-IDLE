@@ -62,6 +62,7 @@ export type LanCommand =
   | { type: "harvest-output"; id: string; resourceId: string; right: boolean }
   | { type: "machine-rename"; id: string; title: string }
   | { type: "nonrecipe-toggle"; id: string; paused: boolean }
+  | { type: "nonrecipe-clear-slot"; id: string; side: "inputs" | "outputs"; key: string }
   | { type: "nonrecipe-setting"; id: string; key: string; value: string }
   | { type: "giant-output-hatch"; id: string; key: string }
   | { type: "liquid-air-hatch"; id: string }
@@ -124,6 +125,7 @@ export type LanCommand =
   | { type: "boiler-fuel"; id: string; fuel: string }
   | { type: "power-device-toggle"; id: string; setting: "enabled" | "stepUp" }
   | { type: "power-device-fuel"; id: string; fuelId: string }
+  | { type: "power-device-clear-slot"; id: string; slot: "fuel" | "empty" }
   | { type: "power-device-slot"; id: string; slot: "fuel" | "empty" | "battery"; right: boolean }
   | { type: "smeltery-drawer-deposit"; id: string }
   | { type: "smeltery-drawer-select"; id: string; kind: "item" | "fluid"; resourceId: string }

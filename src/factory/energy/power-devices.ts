@@ -296,7 +296,7 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
       stored: energy.stored,
       capacity: energyCapacity(energy),
       reserve,
-      active: !sourceDynamoProblem(node.data, nonRecipe.euPerTick * copies) && (chemical || (!node.data.nonRecipePaused && !node.data.powerShutdown)) && energy.stored > reserve,
+      active: !sourceDynamoProblem(node.data, nonRecipe.euPerTick * copies) && (chemical || node.data.nonRecipe.sourceId === "large-rocket-engine" || (!node.data.nonRecipePaused && !node.data.powerShutdown)) && energy.stored > reserve,
     };
   }
   const state =

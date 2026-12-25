@@ -53,6 +53,7 @@ export function LookupRow({
   handlers,
   keyboardBrowseOnly = false,
   onSlotTransfer,
+  onSlotContextMenu,
   handleId,
   anchorIds,
   placeholderIcon,
@@ -71,6 +72,7 @@ export function LookupRow({
   handlers: LookupHandlers;
   keyboardBrowseOnly?: boolean;
   onSlotTransfer?: (right: boolean) => void;
+  onSlotContextMenu?: (event: ReactMouseEvent) => boolean;
   handleId?: string;
   anchorIds?: string[];
   placeholderIcon?: ReactNode;
@@ -250,6 +252,12 @@ export function LookupRow({
         }
       }}
       onContextMenu={(event) => {
+        if (onSlotContextMenu?.(event)) {
+          event.preventDefault();
+          event.stopPropagation();
+          setHover(undefined);
+          return;
+        }
         if (onSlotTransfer) {
           event.preventDefault();
           event.stopPropagation();

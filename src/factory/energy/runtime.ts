@@ -436,7 +436,6 @@ export function stepEnergy(
           flow.problem = "动力仓功率不足";
           return 0;
         }
-        if (from.data.nonRecipe?.sourceId === "large-rocket-engine" && from.data.nonRecipePaused) return 0;
         sentLasers.add(from.id);
         const source = sourceOutputEnergy(from.data);
         const target = productionEnergy(to.data);

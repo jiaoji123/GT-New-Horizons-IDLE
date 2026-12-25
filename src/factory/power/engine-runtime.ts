@@ -26,29 +26,33 @@ function reset(cycle: EngineCycleState, fault?: EngineCycleState["fault"], keepP
   return 0;
 }
 
-function rocketTick(c: EngineCycleState, stock: InputStock, density: number, limit: number) {
+function rocketTick(c: EngineCycleState, stock: InputStock, density: number, limit: number, room: number) {
   const air = stock.find("Air"), co2 = stock.find("Carbon Dioxide"), hydrogen = stock.find("Liquid Hydrogen");
   const airUsed = Math.floor(c.power / 100);
   const co2Used = c.runtime % 72 === 0 ? (c.boosted ? 3 : 1) : 0;
   if (stock.read(air) < airUsed) return reset(c, "air", true);
   if (stock.read(co2) < co2Used) return reset(c, "co2", true);
   const starting = !c.left;
-  if (starting) {
-    const hydrogenUsed = Math.floor(c.power * 3 / 1000);
-    const boosted = !!hydrogen && stock.read(hydrogen) >= Math.max(1, hydrogenUsed);
-    const batch = rocketBatch(stock.read(stock.fuel), density, boosted);
-    if (!batch) return reset(c, "fuel", true);
-    if (rocketOutputEUt(batch.power) > limit) return reset(c, "dynamo");
+  const hydrogenUsed = Math.floor(c.power * 3 / 1000);
+  const boosted = starting ? !!hydrogen && stock.read(hydrogen) >= Math.max(1, hydrogenUsed) : c.boosted;
+  const batch = starting ? rocketBatch(stock.read(stock.fuel), density, boosted) : undefined;
+  if (starting && !batch) return reset(c, "fuel", true);
+  const power = batch?.power ?? c.power;
+  if (rocketOutputEUt(power) > limit) return reset(c, "dynamo");
+  const output = c.heat >= (starting ? 2000 : 1000) ? rocketOutputEUt(Math.min(power, c.heat)) : 0;
+  if (output > room + 1e-9) {
+    c.fault = "output";
+    return 0;
+  }
+  if (batch) {
     stock.spend(stock.fuel, batch.fuel);
     if (boosted) stock.spend(hydrogen, hydrogenUsed);
-    c.power = batch.power;
+    c.power = power;
     c.boosted = boosted;
     c.left = 21;
   }
-  if (rocketOutputEUt(c.power) > limit) return reset(c, "dynamo");
   stock.spend(air, airUsed);
   stock.spend(co2, co2Used);
-  const output = c.heat >= (starting ? 2000 : 1000) ? rocketOutputEUt(Math.min(c.power, c.heat)) : 0;
   c.heat = Math.min(c.power, c.heat + Math.floor(c.power / 2000));
   c.left--;
   c.runtime = (c.runtime + 1) % 1002;
@@ -177,7 +181,10 @@ export function advanceBatchEngine(node: MachineNode, model: { inputs: Generator
   const elapsed = cycle.elapsed + dt;
   const ticks = Math.floor((elapsed + 1e-9) * 20);
   cycle.elapsed = Math.max(0, elapsed - ticks / 20);
-  if (paused && rocket) reset(cycle, cycle.fault, true);
+  if (paused && rocket) {
+    reset(cycle, cycle.fault === "output" ? undefined : cycle.fault, true);
+    cycle.generatedEUt = 0;
+  }
   if (paused && neutral) {
     cycle.heat = 0;
     cycle.power = 0;
@@ -186,12 +193,13 @@ export function advanceBatchEngine(node: MachineNode, model: { inputs: Generator
     const finishChemical = chemical && cycle.left > 0 && !shutdown;
     if (paused && !finishChemical && (!neutral || !cycle.residue)) break;
     if (!paused || finishChemical) cycle.fault = undefined;
-    const output = rocket ? rocketTick(cycle, stock, density, limit / copies)
+    const output = rocket ? rocketTick(cycle, stock, density, limit / copies, (capacity - stored) / copies)
       : neutral ? neutralTick(cycle, stock, Math.floor(fuel.perSecond / copies / 20), density, structure, base, paused, limit, copies, armTier, armLimit)
       : chemicalTick(cycle, stock, density, coefficient, dynamo!.limitPerMachine);
+    if (rocket) cycle.generatedEUt = output;
     if (cycle.fault === "air" || cycle.fault === "residue" || cycle.fault === "dynamo") { shutdown = true; break; }
     stored = Math.min(capacity, stored + (neutral ? output : output * copies));
-    if ((cycle.fault === "fuel" && !neutral) || cycle.fault === "co2") break;
+    if ((cycle.fault === "fuel" && !neutral) || cycle.fault === "co2" || cycle.fault === "output") break;
   }
   if (measured === node && stored === energy.stored && shutdown === data.powerShutdown && previous &&
     (Object.keys(cycle) as (keyof EngineCycleState)[]).every((key) => cycle[key] === previous[key])) return node;
