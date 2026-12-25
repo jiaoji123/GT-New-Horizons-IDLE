@@ -63,10 +63,10 @@ import { emptyFurnace, selectFurnaceFuel, transferFurnaceFuel, furnaceStatus, ty
 import { EnergyBar } from "../energy/EnergyBar";
 import { DebugPowerCard } from "../energy/DebugPowerCard";
 import { PowerDeviceCard } from "../energy/PowerDeviceCard";
-import { powerDeviceKind, sourceDynamoProblem, sourceInputAmps, sourceInputEnergy, sourceOutputAmps, sourceOutputEnergy, type PowerDeviceState } from "../energy/power-devices";
+import { powerDeviceKind, rocketLaserDynamo, sourceDynamoProblem, sourceInputAmps, sourceInputEnergy, sourceOutputAmps, sourceOutputEnergy, type PowerDeviceState } from "../energy/power-devices";
 import { blastHeatAvailable, blastHeatRequired, isBlastCoil } from "../energy/blast-heat";
 import { originalMachineRun } from "../energy/machine-rules";
-import { EBF_ITEM } from "../energy/model";
+import { EBF_ITEM, VOLTAGES } from "../energy/model";
 import { electricRoundPreview, electricStatus } from "../energy/runtime";
 import { timedStatus } from "./timed";
 import { ENERGY_SLOT, isElectricMachine, type EnergyState, type DebugPower } from "../energy/model";
@@ -388,6 +388,7 @@ const ProductionCard = memo(function ProductionCard({
   const [dynamoWarningTitle, dynamoWarningDetail] = (dynamoProblem ??
     (generator && !hasGeneratorPort ? "缺少可用动力仓" : "")).split(" · ", 2);
   const rocket = nonRecipe?.sourceId === "large-rocket-engine";
+  const rocketLaser = rocket ? rocketLaserDynamo(data) : undefined;
   const generation = rocket ? data.boiler?.engineCycle?.generatedEUt ?? 0 : generator?.euPerTick ?? 0;
   const generatorReadout = displayPower(dynamoProblem || (rocket && data.nonRecipePaused) ? 0 : generation, powerUnit, generatorEnergy.tier);
   const furnaceMachine = isFurnace(data.machineItemId),
@@ -1454,9 +1455,15 @@ const ProductionCard = memo(function ProductionCard({
           <PortHandle key={key} side="input" id={portId("input", key)} />)}
       </div>}
       {generator && hasGeneratorPort && <EnergyBar energy={generatorEnergy}
+        notes={rocket ? [
+          `实际入仓 ${(data.nonRecipePaused ? 0 : generation * copies).toLocaleString()} EU/t`,
+          rocketLaser
+            ? `激光仓每 20 刻耗电 ${rocketLaser.ratedAmps.toLocaleString()} EU，无连线时也扣除`
+            : `普通线缆每包 ${VOLTAGES[generatorEnergy.tier].toLocaleString()} EU，攒够一包后送出`,
+        ] : undefined}
         outputVoltage={nonRecipe?.sourceId === "rtg" ? generator.euPerTick : undefined}
         outputAmps={dedicatedDynamo?.amps ??
-          (nonRecipe?.sourceId === "rtg" ? copies : sourceOutputAmps(generatorEnergy, generator.euPerTick * copies))} />}
+          (nonRecipe?.sourceId === "rtg" ? copies : rocket ? generatorEnergy.amps ?? 1 : sourceOutputAmps(generatorEnergy, generator.euPerTick * copies))} />}
       {data.timeVialBoost && <small style={{ gridColumn: "1 / -1", textAlign: "center", color: "#9bd9ff" }} title="时间之瓶目标加工倍率">
         ◷ ×{data.timeVialBoost.rate} · {Math.ceil(data.timeVialBoost.remainingMs / 1000)} 秒
       </small>}

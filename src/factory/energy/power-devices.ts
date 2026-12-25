@@ -285,7 +285,9 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
       ? Math.floor(16384 * cycle.power / 10000) * copies
       : node.data.nonRecipe.sourceId === "large-neutralization-engine" ? cycle.power : cycle.power * copies;
     const chemical = node.data.nonRecipe.sourceId === CHEMICAL_ENGINE_SOURCE;
-    const rated = chemical
+    const rocket = node.data.nonRecipe.sourceId === "large-rocket-engine";
+    // A dynamo transmits stored EU in packets at its own voltage, independent of the current burn rate.
+    const rated = chemical || rocket
       ? (energy.amps ?? 0) * VOLTAGES[energy.tier] : Math.max(nonRecipe.euPerTick * copies, actual);
     const amps = rtg ? copies : sourceOutputAmps(energy, rated);
     return {
@@ -296,7 +298,7 @@ export function electricOutput(node: MachineNode): ElectricPort | undefined {
       stored: energy.stored,
       capacity: energyCapacity(energy),
       reserve,
-      active: !sourceDynamoProblem(node.data, nonRecipe.euPerTick * copies) && (chemical || node.data.nonRecipe.sourceId === "large-rocket-engine" || (!node.data.nonRecipePaused && !node.data.powerShutdown)) && energy.stored > reserve,
+      active: !sourceDynamoProblem(node.data, nonRecipe.euPerTick * copies) && (chemical || rocket || (!node.data.nonRecipePaused && !node.data.powerShutdown)) && energy.stored > reserve,
     };
   }
   const state =

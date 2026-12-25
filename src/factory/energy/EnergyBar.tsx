@@ -8,8 +8,8 @@ import {
   type EnergyState,
 } from "./model";
 import "./energy.css";
-export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, capacity = energyCapacity(energy), recipeDraw, outputVoltage, children }: {
-  energy: EnergyState; inputAmps?: number; outputAmps?: number; capacity?: number; recipeDraw?: number | null; outputVoltage?: number; children?: ReactNode;
+export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, capacity = energyCapacity(energy), recipeDraw, outputVoltage, notes, children }: {
+  energy: EnergyState; inputAmps?: number; outputAmps?: number; capacity?: number; recipeDraw?: number | null; outputVoltage?: number; notes?: readonly string[]; children?: ReactNode;
 }) {
   const [hover, setHover] = useState<{ x: number; y: number }>();
   const info = `${TIER_NAMES[energy.tier]} ${outputVoltage ?? VOLTAGES[energy.tier]} V · 最大${outputAmps === undefined ? "输入" : "输出"} ${outputAmps ?? inputAmps} A`;
@@ -18,6 +18,7 @@ export function EnergyBar({ energy, inputAmps = energyAmps(energy), outputAmps, 
   const lines: McTipLine[] = [{ text: "电量缓存", tone: "name" }, { text: info }, { text: stored }];
   if (outputAmps === undefined)
     lines.push({ text: recipeDraw == null ? "当前配方耗电 · 等待加工" : `当前配方耗电 · ${recipeDraw.toLocaleString()} EU/t` });
+  if (notes) lines.push(...notes.map((text) => ({ text })));
   const percent = capacity > 0 ? Math.min(100, (energy.stored / capacity) * 100) : 0;
   return (
     <div

@@ -26,7 +26,7 @@ function reset(cycle: EngineCycleState, fault?: EngineCycleState["fault"], keepP
   return 0;
 }
 
-function rocketTick(c: EngineCycleState, stock: InputStock, density: number, limit: number, room: number) {
+function rocketTick(c: EngineCycleState, stock: InputStock, density: number, limit: number) {
   const air = stock.find("Air"), co2 = stock.find("Carbon Dioxide"), hydrogen = stock.find("Liquid Hydrogen");
   const airUsed = Math.floor(c.power / 100);
   const co2Used = c.runtime % 72 === 0 ? (c.boosted ? 3 : 1) : 0;
@@ -40,10 +40,6 @@ function rocketTick(c: EngineCycleState, stock: InputStock, density: number, lim
   const power = batch?.power ?? c.power;
   if (rocketOutputEUt(power) > limit) return reset(c, "dynamo");
   const output = c.heat >= (starting ? 2000 : 1000) ? rocketOutputEUt(Math.min(power, c.heat)) : 0;
-  if (output > room + 1e-9) {
-    c.fault = "output";
-    return 0;
-  }
   if (batch) {
     stock.spend(stock.fuel, batch.fuel);
     if (boosted) stock.spend(hydrogen, hydrogenUsed);
@@ -193,13 +189,13 @@ export function advanceBatchEngine(node: MachineNode, model: { inputs: Generator
     const finishChemical = chemical && cycle.left > 0 && !shutdown;
     if (paused && !finishChemical && (!neutral || !cycle.residue)) break;
     if (!paused || finishChemical) cycle.fault = undefined;
-    const output = rocket ? rocketTick(cycle, stock, density, limit / copies, (capacity - stored) / copies)
+    const output = rocket ? rocketTick(cycle, stock, density, limit / copies)
       : neutral ? neutralTick(cycle, stock, Math.floor(fuel.perSecond / copies / 20), density, structure, base, paused, limit, copies, armTier, armLimit)
       : chemicalTick(cycle, stock, density, coefficient, dynamo!.limitPerMachine);
-    if (rocket) cycle.generatedEUt = output;
+    if (rocket) cycle.generatedEUt = Math.min(output, Math.max(0, Math.floor((capacity - stored) / copies)));
     if (cycle.fault === "air" || cycle.fault === "residue" || cycle.fault === "dynamo") { shutdown = true; break; }
     stored = Math.min(capacity, stored + (neutral ? output : output * copies));
-    if ((cycle.fault === "fuel" && !neutral) || cycle.fault === "co2" || cycle.fault === "output") break;
+    if ((cycle.fault === "fuel" && !neutral) || cycle.fault === "co2") break;
   }
   if (measured === node && stored === energy.stored && shutdown === data.powerShutdown && previous &&
     (Object.keys(cycle) as (keyof EngineCycleState)[]).every((key) => cycle[key] === previous[key])) return node;
