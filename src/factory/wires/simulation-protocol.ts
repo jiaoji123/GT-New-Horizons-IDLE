@@ -7,11 +7,11 @@ export { runtimePatch, applyRuntimePatch, type RuntimePatch } from "./runtime-pa
 
 // Keep runtime snapshots independent of ReactFlow measurements, selection and position.
 export function runtimeNode(node: BoardNode): BoardNode {
-  return { id: node.id, type: node.type, board: node.board, data: node.data,
+  return { id: node.id, type: node.type, board: node.board, groupId: node.groupId, data: node.data,
     productionMeter: node.productionMeter, position: { x: 0, y: 0 } } as BoardNode;
 }
 export function sameRuntimeNode(a: BoardNode, b: BoardNode) {
-  return a.id === b.id && a.type === b.type && a.board === b.board &&
+  return a.id === b.id && a.type === b.type && a.board === b.board && a.groupId === b.groupId &&
     a.data === b.data && a.productionMeter === b.productionMeter;
 }
 export function sameRuntimeNodes(a: BoardNode[], b: BoardNode[]) {

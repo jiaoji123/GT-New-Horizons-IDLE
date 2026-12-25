@@ -68,7 +68,7 @@ import { createMachineRecipe, hasMachineBuffers, machinePorts, machineSlotKey, i
 import { machineStackAmount, supportsBatchMachineStack, withdrawMachineCopies } from "../factory/machines/machine-stacking";
 import { requiresConstruction } from "../factory/machines/construction/construction";
 import { preserveSharedHatchWires, retainSharedMachineBuffers, sharedInputEditFits } from "../factory/machines/construction/hatch-runtime";
-import { applyFarmSpatialAction, applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
+import { CLEANROOM, applyFarmSpatialAction, applySpatialAction, attachSpatialMachine } from "../factory/machines/construction/spatial";
 import { buildMachine, swapBoardStructurePart } from "../factory/machines/construction/construction-actions";
 import { loadItemResource } from "../factory/machines/useMachinePicture";
 import { emptyMachinePatterns, isPatternMachine, MAX_MACHINE_COPIES, replaceMachinePattern } from "../ae/crafting/machine-patterns";
@@ -572,9 +572,10 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
       if (typeof command.paused !== "boolean") break;
       if (node?.type === "water")
         return replace({ ...node, data: { ...node.data, water: { ...node.data.water, paused: command.paused } } });
-      if (node?.type !== "machine" || (!node.data.nonRecipe && !isElectricMachine(node.data.machineItemId))) break;
+      if (node?.type !== "machine" || (!node.data.nonRecipe && node.data.machineItemId !== CLEANROOM && !isElectricMachine(node.data.machineItemId))) break;
       if (node.data.sharedStructureError && !command.paused) break;
-      return replace({ ...node, data: { ...node.data, ...sourcePause(node.data, command.paused) } });
+      return replace({ ...node, data: { ...node.data, ...sourcePause(node.data, command.paused),
+        ...(command.paused && node.data.machineItemId === CLEANROOM ? { cleanroom: undefined } : {}) } });
     }
     case "nonrecipe-clear-slot": {
       const node = find(command.id);

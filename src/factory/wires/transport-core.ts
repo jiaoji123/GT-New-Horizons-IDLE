@@ -32,6 +32,8 @@ import { steamMachine } from "../machines/steam-machines";
 import { advanceTimed } from "../machines/timed";
 import { BLAST_FURNACE_ITEM, isFurnace, FURNACE_FUEL_SLOT } from "../machines/furnace/furnace-fuels";
 import { machineParallelLimit } from "../energy/machine-behavior";
+import { cleanroomCoverage, cleanroomIssue } from "../machines/cleanroom";
+import { CLEANROOM } from "../machines/construction/spatial";
 import { isElectricMachine, suppliesGlobalPower } from "../energy/model";
 import { defaultBoilerState } from "../power/boiler";
 import { advanceSourceBuffers, sourceFlows, sourceInputCapacity } from "../power/source-buffers";
@@ -371,6 +373,8 @@ export function createTransportStepper(request = fetch) {
       const staged = new Map<string, NonNullable<ReturnType<typeof stageAutomatic>>>();
       const aeNodes = stepAE(originalNodes, aeCredit, dt, furnaceRecipes, cores);
       const hatchGroups = resolveHatches(aeNodes);
+      const cleanCoverage = aeNodes.some((node) => node.type === "machine" && node.data.machineItemId === CLEANROOM)
+        ? cleanroomCoverage(aeNodes) : undefined;
       const stagedNodes = aeNodes.map((node) => {
         if (node.type !== "machine" || !node.data.automatic) return node;
         const electricity = isElectricMachine(node.data.machineItemId);
@@ -379,6 +383,7 @@ export function createTransportStepper(request = fetch) {
         const copies = node.data.aePatterns?.copies ?? 1;
         const next = stageAutomatic(node.data, automaticLookup,
           (runtime) => {
+            if (cleanroomIssue(runtime.recipe, cleanCoverage?.get(node.id))) return false;
             if (!energy) return runtime.recipe.durationTicks > 0 && runtime.recipe.outputs.length > 0;
             const status = electricStatus(runtime, energy, node.data.machineItemId, node.data.blastCoilId, copies, node.data.liquidAirHatch);
             return status === "正在加工" || status === "缺电暂停";

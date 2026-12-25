@@ -920,6 +920,7 @@ export function setConstruction(node: StructureMachine, state: SpatialBuild, com
   }
   return { ...node, data: activateImportedStack({
     ...node.data, constructionQuantities: undefined, spatialBuild: state,
+    ...(node.data.machineItemId === CLEANROOM ? { cleanroom: undefined } : {}),
     paidParts: completed && (node.data.aePatterns?.copies ?? 1) > 1 ? node.data.paidParts : paidParts,
     pendingConstruction: completed ? undefined : Object.keys(paidParts).length ? paidParts : true,
     installedStructure: completed ? installedStructure : undefined,

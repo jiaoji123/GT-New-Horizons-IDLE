@@ -1,4 +1,6 @@
 import { drainLaserReceivers } from "../machines/construction/hatch-runtime";
+import { advanceCleanroom, cleanroomCoverage, cleanroomIssue } from "../machines/cleanroom";
+import { recipeNeedsCleanroom } from "../../recipes/cleanroom";
 import { isLaunchPad } from "../machines/rocket-launch";
 import { LASER_TUNNEL, laserDynamo, laserReceiver } from "../power/laser-tunnel";
 import { trashAllows } from "../containers/trash/model";
@@ -8,7 +10,7 @@ import { stageAutomatic, settleAutomatic, type createAutomaticLookup } from "../
 import { energyPortMembers, hatchTopology, installedEnergyPorts } from "../machines/construction/hatch-topology";
 import { sharedAutomaticInputs, sharedDebugChargeRoom, sharedEnergyDraw, sharedOutputsFit, sharedPowerLimits, sharedRecipeInputs, sharedWorkOrder } from "../machines/construction/hatch-runtime";
 import { hatchRecipeIssue } from "../machines/construction/hatch-capacity";
-import { spatialRecipeFits } from "../machines/construction/spatial";
+import { CLEANROOM, spatialRecipeFits } from "../machines/construction/spatial";
 import { machineInputAmount } from "../machines/machine-recipes";
 import { captureProduction } from "../overview/production-meter";
 import { cropManagerPower } from "../agriculture/breeding/crop-manager";
@@ -178,6 +180,7 @@ export function advanceElectric(
   liquidAirHatch = false,
   destinationFits?: (runtime: MachineRecipeState) => boolean,
   pauseOnShortage = false,
+  cleanness = 10000,
 ): { runtime: MachineRecipeState | undefined; energy: EnergyState; shutdown?: true } {
   const canFinish = (batch: MachineRecipeState) => outputRoom(batch) && (destinationFits?.(batch) ?? true);
   // An extra tick of an already started batch uses the round validated on start.
@@ -187,7 +190,7 @@ export function advanceElectric(
     const round = activeRound ?? electricRoundPreview(runtime, energy, itemId, coilId, copies).round;
     const work = Math.min(1 / 20, Math.max(0, round.durationTicks / 20 - runtime.processing.progressSeconds));
     if (work <= 1e-8)
-      return { runtime: canFinish(runtime) ? finishMachineRound(runtime, random) : runtime, energy };
+      return { runtime: canFinish(runtime) ? finishMachineRound(runtime, random, cleanness) : runtime, energy };
     if (work > 0 && energy.stored + 1e-8 < round.eut * 20 * work) {
       if (pauseOnShortage) return { runtime, energy };
       return { runtime: { ...runtime, processing: { ...runtime.processing, progressSeconds: 0 } },
@@ -224,7 +227,7 @@ export function advanceElectric(
   const progress = next.processing!.progressSeconds + work;
   const remaining = Math.max(0, energy.stored - round.eut * 20 * work);
   if (progress + 1e-8 >= duration && canFinish(next)) {
-    next = finishMachineRound(next, random);
+    next = finishMachineRound(next, random, cleanness);
   } else next = { ...next, processing: { ...next.processing!, progressSeconds: Math.min(progress, duration) } };
   return { runtime: next, energy: { ...energy, stored: remaining } };
 }
@@ -268,6 +271,7 @@ export function stepEnergy(
   if (!ticks) return nodes;
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const topology = resolveHatches(nodes);
+  const cleanrooms = nodes.filter((node) => node.type === "machine" && node.data.machineItemId === CLEANROOM);
   const workOrder = topology.groups.length ? sharedWorkOrder(topology, byId) : [...byId.keys()];
   const owners = factoryOwners(nodes);
   const vialTargets = new Set(nodes.flatMap((node) =>
@@ -721,6 +725,13 @@ export function stepEnergy(
     for (let n = 0; n < edges.length; n++)
       deliverPower(edges[(n + turn + tick) % edges.length]);
 
+    for (const room of cleanrooms) {
+      const node = byId.get(room.id);
+      if (node?.type !== "machine") continue;
+      const advanced = advanceCleanroom(node);
+      if (advanced !== node) { byId.set(node.id, advanced); changed = true; }
+    }
+    const cleanCoverage = cleanrooms.length ? cleanroomCoverage(byId.values()) : undefined;
     // Virtual ticks share a source's rated output across receivers. Only
     // storage present before the ordinary transfers can fund these draws.
     const vialSteps = new Map<number, ExtraPowerStep>();
@@ -769,18 +780,20 @@ export function stepEnergy(
         const advancedNode = captureProduction(node, () => {
           const advanced = spendFactoryEnergy(node, previous, byId, owners, (available) => {
             const inGroup = topology.rows.has(id);
+            const room = cleanCoverage?.get(id);
             const energyLoan = inGroup ? sharedEnergyDraw(node, available, topology, byId) : undefined;
             const supply = energyLoan?.energy ?? available;
             if (inGroup && node.data.automatic && automaticLookup) {
               const loan = sharedAutomaticInputs(node, topology, byId);
               const staged = stageAutomatic({ ...node.data, automatic: loan.automatic }, automaticLookup,
-                (runtime) => ["正在加工", "缺电暂停"].includes(electricStatus(runtime, supply,
+                (runtime) => !cleanroomIssue(runtime.recipe, room) && ["正在加工", "缺电暂停"].includes(electricStatus(runtime, supply,
                   node.data.machineItemId, node.data.blastCoilId, 1, node.data.liquidAirHatch)),
                 (runtime) => machineParallelLimit(node.data.machineItemId, supply.tier, 1, runtime.recipe, supply, node.data.blastCoilId));
-              if (!staged) return { data: node.data, energy: available };
+              if (!staged || cleanroomIssue(staged.data.machineRecipe?.recipe, room)) return { data: node.data, energy: available };
               const result = advanceElectric(staged.data.machineRecipe, supply, Math.random,
                 node.data.machineItemId, 1, node.data.blastCoilId, node.data.liquidAirHatch,
-                (batch) => staged.canFinish(batch) && sharedOutputsFit(id, batch, topology, byId), extraTick > 0);
+                (batch) => staged.canFinish(batch) && sharedOutputsFit(id, batch, topology, byId), extraTick > 0,
+                recipeNeedsCleanroom(staged.data.machineRecipe?.recipe) ? room?.cleanness : undefined);
               if (result.runtime === staged.data.machineRecipe && result.energy === supply)
                 return { data: node.data, energy: available };
               const settled = settleAutomatic({ ...staged.data, machineRecipe: result.runtime }, staged);
@@ -802,9 +815,16 @@ export function stepEnergy(
               const scoped = partitioned ? { ...remaining, amps } : remaining;
               if (prior?.shutdown || (runtime && !runtime.processing && (node.data.nonRecipePaused || !spatialRecipeFits(node.data, runtime.recipe) || !!hatchRecipeIssue(node.data, runtime.recipe, runtime))))
                 return { runtime, energy: remaining, shutdown: prior?.shutdown };
+              if (cleanroomIssue(runtime?.recipe, room)) return { runtime, energy: remaining, shutdown: prior?.shutdown };
+              const cleanRecipe = recipeNeedsCleanroom(runtime?.recipe);
+              const activeCopies = cleanRecipe ? Math.min(copies, room?.capacity ?? 0) : copies;
+              if (cleanRecipe && runtime?.processing && runtime.processing.batches >
+                  machineParallelLimit(node.data.machineItemId, scoped.tier, activeCopies, runtime.recipe, scoped, node.data.blastCoilId))
+                return { runtime, energy: remaining, shutdown: prior?.shutdown };
               const loan = inGroup && !node.data.automatic ? sharedRecipeInputs(node, runtime, topology, byId) : undefined;
               const result = advanceElectric(loan?.runtime ?? runtime, scoped, Math.random, node.data.machineItemId,
-                copies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits, extraTick > 0);
+                activeCopies, node.data.blastCoilId, node.data.liquidAirHatch, destinationFits, extraTick > 0,
+                cleanRecipe ? room?.cleanness : undefined);
               if (partitioned) remainingAmps = Math.max(0, remainingAmps - Math.min(amps,
                 Math.ceil(Math.max(0, remaining.stored - result.energy.stored) / VOLTAGES[supply.tier])));
               return { ...result, runtime: loan ? loan.settle(result.runtime) : result.runtime,

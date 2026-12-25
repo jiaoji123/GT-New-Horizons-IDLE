@@ -1,3 +1,4 @@
+import type { CleanroomState } from "../machines/cleanroom";
 import { validLaunchFuel, isLaunchPad, mountedRocketTier } from "../machines/rocket-launch";
 import { validEngineCycle } from "../power/boiler";
 import { DRAWER_MANAGER_ITEM } from "../wires/drawer-manager";
@@ -31,7 +32,7 @@ import { isDryingRack, validDryingRack } from "../machines/drying-rack/drying-ra
 import { validRcTank, RC_TANK_INPUT, RC_TANK_OUTPUT, tankPortRecipe, rcTankWireRate } from "../machines/rc-tank/model";
 import { CASTING_BASIN_NAME, DRAIN, TANK, newSmeltery, smelteryChoices, smelteryKind, smelteryLayout, validCastingState, validSmelteryState } from "../smeltery/model";
 import { validConstruction, validInstalledStructure, validQuantities } from "../machines/construction/construction";
-import { activateSpatialFarm, migrateBrickSpatialLayout, validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
+import { CLEANROOM, activateSpatialFarm, migrateBrickSpatialLayout, validSpatialBuild, validSpatialProgress } from "../machines/construction/spatial";
 import { isMachineRecipeState } from "../machines/machine-recipes";
 import { portId, readPort, validWire, type Wire } from "../wires/model";
 import { isVeinState } from "../resource-cards/veins/vein-core";
@@ -91,6 +92,9 @@ const validNonRecipe = (value: unknown) => {
 };
 const validCounts = (value: unknown) => !!value && typeof value === "object" && !Array.isArray(value) &&
   Object.values(value).every((count) => typeof count === "number" && Number.isFinite(count) && count >= 0);
+const validCleanroom = (value: CleanroomState) => !!value && typeof value.running === "boolean" &&
+  Number.isInteger(value.ticks) && value.ticks >= 0 && value.ticks <= 630 &&
+  Number.isInteger(value.cleanness) && value.cleanness >= 0 && value.cleanness <= 10000;
 const validBoiler = (value: unknown) => {
   if (!value || typeof value !== "object") return false;
   const entry = value as {
@@ -381,6 +385,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
                   n.data.smeltery ? smelteryChoices(n.data.smeltery.layout) : n.data.nonRecipe?.settings,n.data.constructionQuantities)) &&
                 !n.data.aePatterns &&
                 !n.data.energy && !n.data.furnace && !n.data.nonRecipe && !n.data.debugPower)) &&
+              (n.data.cleanroom === undefined || (n.data.machineItemId === CLEANROOM && validCleanroom(n.data.cleanroom))) &&
               (n.data.launchFuel === undefined || (isLaunchPad(n.data.machineItemId) && validLaunchFuel(n.data.launchFuel))) &&
               (n.data.launchRocket === undefined || (isLaunchPad(n.data.machineItemId) && n.data.launchRocket?.count === 1 &&
                 typeof n.data.launchRocket.resource?.id === "string" && mountedRocketTier(n.data.launchRocket) > 0)) &&
@@ -392,7 +397,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
               (n.data.liquidAirHatch === undefined || n.data.liquidAirHatch === true) &&
               (n.data.debugTuning === undefined || validMachineTuning(n.data.debugTuning, n.data.machineItemId)) &&
               (n.data.energy === undefined ||
-                ((isElectricMachine(n.data.machineItemId) || isLaunchPad(n.data.machineItemId) || !!n.data.nonRecipe) &&
+                ((isElectricMachine(n.data.machineItemId) || n.data.machineItemId === CLEANROOM || isLaunchPad(n.data.machineItemId) || !!n.data.nonRecipe) &&
                   validEnergy(n.data.energy))) &&
               (n.data.powerDevice === undefined ||
                 (validPowerDevice(n.data.powerDevice, n.data.machineItemId, n.data.aePatterns?.copies) &&

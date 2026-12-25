@@ -126,7 +126,7 @@ export function createSimulationClient(kind: keyof typeof workerCounts = "foregr
             for (let i = 0; i < world.nodes.length; i++) {
               const node = world.nodes[i];
               const before = old ? old.get(node.id) : previous?.nodes[i];
-              if (!before || before.type !== node.type || before.board !== node.board) {
+              if (!before || before.type !== node.type || before.board !== node.board || before.groupId !== node.groupId) {
                 nodes.push({ id: node.id, node: runtimeNode(node) });
               } else if (!sameRuntimeNode(before, node)) {
                 const data = runtimePatch(before.data, node.data);

@@ -1,3 +1,5 @@
+import { cleanroomCoverage, cleanroomIssue } from "../../factory/machines/cleanroom";
+import { recipeNeedsCleanroom } from "../../recipes/cleanroom";
 import { chestById } from "../../factory/containers/chests/chests";
 import { factoryOwners } from "./factory-links";
 import { advanceElectricAssembly } from "../crafting/machine-patterns";
@@ -306,6 +308,14 @@ export function stepAE(nodes: BoardNode[], credits: Map<string, number>, dt: num
         changed = true;
       },
       (machine, step, ready, seconds) => {
+        const recipe = machine.data.aePatterns?.slots.find((entry) => entry?.id === step.machine?.recipeId) ??
+          machine.data.machineRecipe?.recipe;
+        if (recipeNeedsCleanroom(recipe)) {
+          const room = cleanroomCoverage(byId.values()).get(machine.id);
+          if (cleanroomIssue(recipe, room) || (step.feed?.running ?? 0) > (room?.capacity ?? 0))
+            return { node: machine, step };
+          ready = Math.min(ready, room?.capacity ?? 0);
+        }
         const local = productionEnergy(machine.data);
         const next = spendFactoryEnergy(machine, local, byId, owners ??= factoryOwners(nodes), (energy) => {
           const funded = energy === local ? machine : { ...machine, data: { ...machine.data, energy } };

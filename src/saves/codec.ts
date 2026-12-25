@@ -131,6 +131,7 @@ function normalizeBoard(value: BoardSave, inventory: Inventory, removeInvalidEnt
             powerShutdown: node.data.powerShutdown,
             boiler: node.data.boiler,
             boilerFuel: node.data.boilerFuel,
+            cleanroom: node.data.cleanroom,
             launchRocket: node.data.launchRocket,
             launchFuel: node.data.launchFuel,
           },

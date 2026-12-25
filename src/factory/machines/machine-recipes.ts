@@ -174,14 +174,16 @@ export function startMachineRound(
 export function finishMachineRound(
   state: MachineRecipeState,
   random = Math.random,
+  cleanness = 10000,
 ): MachineRecipeState {
   const outputs = { ...state.outputs };
   for (const item of machinePorts(state.recipe.outputs)) {
     const batches = state.processing?.batches ?? 1;
+    const chance = (item.chance ?? 1) * (item.kind === "item" ? cleanness / 10000 : 1);
     let made = batches;
-    if ((item.chance ?? 1) < 1) {
+    if (chance < 1) {
       made = 0;
-      for (let i = 0; i < batches; i++) if (random() < (item.chance ?? 1)) made++;
+      for (let i = 0; i < batches; i++) if (random() < chance) made++;
     }
     outputs[machineSlotKey(item)] = (outputs[machineSlotKey(item)] ?? 0) + made * item.amount;
     recordProduction("output", item.kind, item.id, made * item.amount);

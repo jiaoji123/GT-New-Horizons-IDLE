@@ -1,0 +1,7 @@
+.cleanroom-card.vending-card .cc-pic {
+  cursor: inherit;
+  text-align: center;
+}
+.cleanroom-card .cc-pic > span {
+  line-height: 1.35;
+}

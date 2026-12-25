@@ -1,3 +1,4 @@
+import { recipeNeedsCleanroom } from "../cleanroom";
 import { HatchIssueTooltip } from "../../factory/machines/construction/HatchIssueTooltip";
 import type { HatchRecipeIssue } from "../../factory/machines/construction/hatch-capacity";
 import { workbenchPreview } from "./workbench-preview";
@@ -208,6 +209,7 @@ export function RecipeCard({
             炉温 {requiredHeat.toLocaleString()} K
           </span>
         )}
+        {recipeNeedsCleanroom(sourceRecipe) && <span className="nrw-card-time">需要超净间</span>}
         <span className="nrw-grow" />
         {!workbench && recipe.minimumTier &&
           recipe.minimumTier !== "NONE" &&

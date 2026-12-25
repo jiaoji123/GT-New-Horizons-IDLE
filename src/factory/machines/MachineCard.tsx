@@ -21,7 +21,7 @@ import { NetherPortalCard } from "./NetherPortalCard";
 import { energyPortMembers, installedEnergyPorts, ownsMaterialInput } from "./construction/hatch-topology";
 import { useHatchTopologyView } from "../board/world-nodes";
 import { hatchEnergyView, independentHatchCount, materialHatchKind, sharedHatchPeers, sharedInputEditFits } from "./construction/hatch-runtime";
-import { distillationOutputLevels } from "./construction/spatial";
+import { CLEANROOM, distillationOutputLevels } from "./construction/spatial";
 import { switchMachineRecipeMode } from "./switch-recipe-mode";
 import type { Wire } from "../wires/model";
 import { VirtualCircuitSlot } from "./VirtualCircuitSlot";
@@ -56,6 +56,9 @@ import { chineseResourceName } from "../../localization/resource-names";
 import { displayPower, displayRate, useBoardDisplay } from "../board/display-settings";
 import { packedMachineRate } from "../packs/pack-core";
 import type { BoardNode } from "../board/node-types";
+import { CleanroomCard } from "./CleanroomCard";
+import { recipeNeedsCleanroom } from "../../recipes/cleanroom";
+import { cleanroomCoverage, cleanroomIssue, cleanroomTooSmall } from "./cleanroom";
 import { ConstructionCard } from "./ConstructionCard";
 import { constructionParts, requiresConstruction, type PendingConstruction, type InstalledStructure, type ConstructionQuantities } from "./construction/construction";
 import { MachineAEProgress, MachinePatternPanel } from "../../ae/crafting/MachinePatternPanel";
@@ -148,6 +151,7 @@ export type MachineNode = Node<
     drawerExclusions?: string[];
     stationAccess?: StationAccess;
     paidDevices?: MachinePayments;
+    cleanroom?: import("./cleanroom").CleanroomState;
     launchRocket?: Stack;
     launchFuel?: LaunchFuel | "rocket_fuel";
     paidParts?: MachinePayments;
@@ -249,6 +253,15 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
   );
 }
 
+const cleanroomCoverageByNodes = new WeakMap<BoardNode[], ReturnType<typeof cleanroomCoverage>>();
+function canvasCleanroomCoverage(nodes: BoardNode[]) {
+  const cached = cleanroomCoverageByNodes.get(nodes);
+  if (cached) return cached;
+  const coverage = cleanroomCoverage(nodes);
+  cleanroomCoverageByNodes.set(nodes, coverage);
+  return coverage;
+}
+
 export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNode>) {
   if (props.data.machineItemId === DRAWER_MANAGER_ITEM) return <DrawerManagerCard {...props} />;
   if (props.data.rcTank) return <RcTankCard {...props} />;
@@ -256,6 +269,7 @@ export const MachineCard = memo(function MachineCard(props: NodeProps<MachineNod
   if (props.data.awaitingDevice) return <AwaitingDeviceCard {...props} />;
   if (isManualWorkbench(props.data.machineItemId)) return <WorkbenchCard {...props} />;
   if (props.data.pendingConstruction) return <ConstructionCard {...props} />;
+  if (props.data.machineItemId === CLEANROOM) return <CleanroomCard {...props} />;
   if (isLaunchPad(props.data.machineItemId)) return <RocketLaunchCard {...props} />;
   if (props.data.machineItemId === CAULDRON_ITEM) return <CauldronCard {...props} />;
   if (props.data.machineItemId === VENDING_ITEM) return <VendingCard {...props} />;
@@ -357,6 +371,13 @@ const ProductionCard = memo(function ProductionCard({
   const copies = data.aePatterns?.copies ?? 1;
   const runtime = aeMode ? undefined : data.machineRecipe;
   const activeRuntime = data.sharedRecipes?.extra.find((state) => state.processing) ?? runtime;
+  const roomWarning = useStore((state) => {
+    if (!recipeNeedsCleanroom(activeRuntime?.recipe) &&
+        !(state.nodeLookup.get(id)?.internals.userNode as BoardNode | undefined)?.groupId) return;
+    const coverage = canvasCleanroomCoverage(state.nodes as BoardNode[]).get(id);
+    if (coverage && coverage.capacity < copies) return cleanroomTooSmall;
+    return cleanroomIssue(activeRuntime?.recipe, coverage);
+  });
   const currentHatchIssue = activeRuntime && !data.automatic ? hatchRecipeIssue(data,activeRuntime.recipe,activeRuntime) : undefined;
   const finishesCurrentBatch = data.machineItemId?.startsWith("gregtech:") === true;
   const pausedStatus = data.nonRecipePaused
@@ -1239,8 +1260,8 @@ const ProductionCard = memo(function ProductionCard({
       data-selected={selected ? "" : undefined}
       onPointerUpCapture={install}
     >
-      {(data.sharedStructureError || dynamoWarningTitle) && <div className="machine-structure-error" role="status">
-        <strong>{data.sharedStructureError ? "结构错误" : dynamoWarningTitle}</strong>
+      {(data.sharedStructureError || dynamoWarningTitle || roomWarning) && <div className="machine-structure-error" role="status">
+        <strong>{data.sharedStructureError ? "结构错误" : dynamoWarningTitle ?? roomWarning}</strong>
         {data.sharedStructureError ? <span>请调整仓室后手动开机</span>
           : dynamoWarningDetail && <span>{dynamoWarningDetail}</span>}
       </div>}
