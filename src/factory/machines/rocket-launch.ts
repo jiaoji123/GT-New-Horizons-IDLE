@@ -1,4 +1,4 @@
-import { DIMENSIONS, newExpedition, switchDimension, type SpaceDimension } from "../../exploration/world/world";
+import { SPACE_DIMENSIONS, newExpedition, switchDimension, type SpaceDimension } from "../../exploration/world/world";
 import type { Inventory } from "../../inventory/model";
 import { nasaResourceMatches, rocketPages } from "../../recipes/nasa/model";
 import { fluidTransferSide, transferFluidContainer } from "../../inventory/fluid-containers";
@@ -11,7 +11,7 @@ export const FUEL_LOADER = "galacticraftcore:tile.fuelloader";
 export const isLaunchPad = (id?: string) => id === LAUNCH_PAD || id === FUEL_LOADER;
 export const LAUNCH_OPEN_MAP = "fzgtnh:rocket-arrival";
 export const LAUNCH_TANK = 12000;
-export const LAUNCH_FUELS = ["fluid.rocketfuelmixb", "fluid.rocketfuelmixd", "fluid.rocketfuelmixc", "fluid.rocketfuelmixa", "nitrofuel"] as const;
+export const LAUNCH_FUELS = ["fluid.rocketfuelmixb", "nitrofuel", "fluid.rocketfuelmixd", "fluid.rocketfuelmixc", "fluid.rocketfuelmixa"] as const;
 export type LaunchFuel = typeof LAUNCH_FUELS[number];
 const LEGACY_LAUNCH_FUEL = "rocket_fuel";
 type StoredLaunchFuel = LaunchFuel | typeof LEGACY_LAUNCH_FUEL;
@@ -26,6 +26,7 @@ const tierByDestination: Partial<Record<SpaceDimension, number>> = {
   rb: 3, ra: 5, mo: 1, ma: 2, ph: 2, de: 2, as: 3, ce: 3, eu: 3, ga: 3, ca: 3,
   me: 4, ve: 4, io: 4, en: 5, ti: 5, mi: 5, ob: 5, pr: 6, tr: 6,
   pl: 7, kb: 7, ha: 7, mm: 7, cb: 8, bc: 8, be: 8, bf: 8, te: 8, vb: 8,
+  an: 9, ea: 9, ho: 9, mb: 9, mh: 9, np: 9, se: 9,
 };
 
 export function mountedRocketTier(rocket?: Inventory["held"]) {
@@ -33,14 +34,16 @@ export function mountedRocketTier(rocket?: Inventory["held"]) {
     page.recipes.some((recipe) => nasaResourceMatches(rocket.resource, recipe.output)))?.tier ?? 0 : 0;
 }
 
-export const launchDestinations = (tier: number) => DIMENSIONS.filter((dimension): dimension is SpaceDimension => {
-  const required = tierByDestination[dimension as SpaceDimension];
-  return required !== undefined && required <= tier;
+export const launchDestinationTier = (destination: SpaceDimension) => tierByDestination[destination] ?? 0;
+export const spaceDestinationsByTier = [...SPACE_DIMENSIONS].sort((a, b) =>
+  (launchDestinationTier(a) || Infinity) - (launchDestinationTier(b) || Infinity));
+export const launchDestinations = (tier: number) => spaceDestinationsByTier.filter((dimension) => {
+  const required = launchDestinationTier(dimension);
+  return required > 0 && required <= tier;
 });
 
 // The in-game rocket burns fuel during ascent, before its destination is chosen.
 // For direct canvas travel, charge the full tank of the minimum tier that reaches the destination.
-export const launchDestinationTier = (destination: SpaceDimension) => tierByDestination[destination] ?? 0;
 export const launchVolume = (destination: SpaceDimension | "") =>
   destination ? tankByTier[launchDestinationTier(destination)] ?? 0 : 0;
 const activeLaunchFuel = (data: MachineNode["data"]): StoredLaunchFuel => {

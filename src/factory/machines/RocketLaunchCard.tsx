@@ -103,9 +103,10 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
       if (action.kind === "launch" && ok) {
         window.dispatchEvent(new Event(LAUNCH_OPEN_MAP));
       }
+      if (action.kind === "fluid") return;
       setNotice(ok ? "" : action.kind === "launch" ? "发射条件已变化，请检查燃料和供电。" :
         action.kind === "rocket" ? "请手持 1～8 阶火箭装入，或空手取回已安装的火箭。" :
-        action.kind === "fluid" ? "请使用与所选燃料匹配的容器。" : "请先取出当前燃料。");
+        "请先取出当前燃料。");
     }
     if (guest) {
       guest({ type: "rocket-launch", id, action }, finish);

@@ -1,5 +1,5 @@
 import { isDebugMode, useDebugMode } from "../factory/board/debug-mode";
-import { LAUNCH_OPEN_MAP } from "../factory/machines/rocket-launch";
+import { LAUNCH_OPEN_MAP, launchDestinationTier, spaceDestinationsByTier } from "../factory/machines/rocket-launch";
 import { DIMENSIONS, canEnterDimension, dimensionOf, dimensionNames, dimensionUnlocked, isSpaceDimension, switchDimension, type Dimension } from "./world/world";
 import { stopManualVein } from "../factory/resource-cards/veins/manual-vein";
 import { performanceScene } from "../performance/PerformanceMonitor";
@@ -742,11 +742,16 @@ export function ExplorationButton({ canvasNodes = emptyCanvas, onPlaceMining, on
               {dimensionMenu && <div className="expedition-dimension-menu">
                 <input aria-label="搜索维度" placeholder="搜索维度" value={dimensionSearch}
                   onChange={(event) => setDimensionSearch(event.target.value)} />
-                {DIMENSIONS.map(key=>[key,dimensionNames[key]] as const).filter(([key, name]) =>
+                {[
+                  ...DIMENSIONS.filter((key) => !isSpaceDimension(key)),
+                  ...spaceDestinationsByTier.filter((key) => dimensionUnlocked(world, key)),
+                  ...spaceDestinationsByTier.filter((key) => !dimensionUnlocked(world, key)),
+                ].map((key) => [key, dimensionNames[key]] as const).filter(([key, name]) =>
                   (key + name + (key === "nether" ? "下届" : "")).includes(dimensionSearch.trim().toLowerCase())).map(([key, name]) =>
                   <button key={key} type="button" disabled={!canEnterDimension(world, key, debug)}
                     aria-pressed={dimensionOf(world) === key} onClick={() => changeDimension(key)}>
-                    {name}{!dimensionUnlocked(world, key) ? (canEnterDimension(world, key, debug) ? " · DEBUG" : " · 未解锁") : ""}
+                    {isSpaceDimension(key) && launchDestinationTier(key) > 0 ? `T${launchDestinationTier(key)}·` : ""}
+                    {name}{!dimensionUnlocked(world, key) && canEnterDimension(world, key, debug) ? " · DEBUG" : ""}
                   </button>)}
               </div>}
             </div>}
