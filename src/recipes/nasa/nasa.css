@@ -7,31 +7,46 @@
   color: #e7e9ef;
   outline: none;
 }
-.nasa-workbench nav, .nasa-result {
+.nasa-workbench nav, .nasa-pages {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 5px;
 }
-.nasa-workbench nav button, .nasa-result > button:not(.inventory-slot), .nasa-workbench select {
+.nasa-workbench nav button, .nasa-pages button,
+.nasa-recipe-body button, .nasa-blueprint > button:not(.inventory-slot) {
   background: #30343a;
   color: inherit;
   border: 1px solid #525862;
   padding: 3px 6px;
 }
-.nasa-workbench .nasa-slots {
-  display: grid;
-  grid-template-columns: repeat(9, 36px);
-  gap: 2px;
+.nasa-workbench [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #87b6d4;
 }
-.nasa-workbench .nasa-result .inventory-slot, .nasa-workbench .nasa-slots .inventory-slot {
+.nasa-workbench .nasa-recipe {
+  display: block;
+  width: 100%;
+}
+.nasa-recipe-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+  align-items: center;
+  padding: 6px;
+}
+.nasa-recipe-body .cc-rail { min-width: 0; }
+.nasa-recipe-body .nrw-card-arrow { justify-self: center; }
+.nasa-inventory {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.nasa-blueprint {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.nasa-blueprint .inventory-slot {
   width: 36px;
   height: 36px;
 }
-.nasa-workbench [aria-pressed="true"], .nasa-workbench .nasa-slots [data-assigned] {
-  box-shadow: inset 0 0 0 1px #87b6d4;
-}
-.nasa-workbench .nasa-slots .inventory-slot:not([data-assigned]):not([aria-pressed="true"]) > :not(.inventory-count) {
-  opacity: .55;
-}
-.nasa-workbench .nasa-status { min-height: 19px; }

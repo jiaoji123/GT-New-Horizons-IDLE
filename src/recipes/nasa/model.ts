@@ -7,7 +7,7 @@ type Ingredient = readonly [id: string, count: number];
 type RocketRecipe = { output: Ingredient; slots: readonly (readonly [number, Ingredient | null])[] };
 type RocketPage = { tier: number; pageId: number; schematic: Ingredient | null; recipes: readonly RocketRecipe[] };
 export const rocketPages = catalog as unknown as readonly RocketPage[];
-export type RocketSelection = Record<number, number>;
+
 
 export function nasaStack(ingredient: Ingredient): Stack {
   return { count: ingredient[1], resource: { id: ingredient[0], kind: "item", recipeCount: 0 } };
@@ -31,26 +31,37 @@ export function unlockRocketPage(bag: Inventory, pageId: number) {
     nasaPages: [...(bag.nasaPages ?? []), pageId] };
 }
 
-export function rocketMaterialUse(bag: Inventory, recipe: RocketRecipe, selection: RocketSelection) {
+export function rocketMaterials(recipe: RocketRecipe): Ingredient[] {
+  const amounts = new Map<string, number>();
+  for (const [, ingredient] of recipe.slots) {
+    if (ingredient) amounts.set(ingredient[0], (amounts.get(ingredient[0]) ?? 0) + ingredient[1]);
+  }
+  return [...amounts];
+}
+
+export function rocketMaterialUse(bag: Inventory, recipe: RocketRecipe) {
   const used = new Map<number, number>();
-  for (const [slot, ingredient] of recipe.slots) {
-    if (!ingredient) continue;
-    const index = selection[slot];
-    const stack = Number.isInteger(index) ? bag.slots[index] : undefined;
-    if (!stack || !nasaResourceMatches(stack.resource, ingredient)) return;
-    const count = (used.get(index) ?? 0) + ingredient[1];
-    if (count > stack.count) return;
-    used.set(index, count);
+  for (const ingredient of rocketMaterials(recipe)) {
+    let remaining = ingredient[1];
+    for (let index = 0; index < bag.slots.length && remaining > 0; index++) {
+      const stack = bag.slots[index];
+      if (!stack || !nasaResourceMatches(stack.resource, ingredient)) continue;
+      const reserved = used.get(index) ?? 0;
+      const amount = Math.min(remaining, stack.count - reserved);
+      if (amount > 0) used.set(index, reserved + amount);
+      remaining -= amount;
+    }
+    if (remaining) return;
   }
   return used;
 }
 
-export function assembleRocket(bag: Inventory, pageId: number, variant: number, selection: RocketSelection) {
-  if (bag.held || !Number.isInteger(variant) || !selection || typeof selection !== "object" || Array.isArray(selection)) return;
+export function assembleRocket(bag: Inventory, pageId: number, variant: number) {
+  if (bag.held || !Number.isInteger(variant)) return;
   const page = rocketPages.find((entry) => entry.pageId === pageId);
   const recipe = page?.recipes[variant];
   if (!page || !recipe || !rocketPageUnlocked(bag, page)) return;
-  const used = rocketMaterialUse(bag, recipe, selection);
+  const used = rocketMaterialUse(bag, recipe);
   if (!used) return;
   const slots = bag.slots.map((stack, index) => {
     const count = used.get(index);

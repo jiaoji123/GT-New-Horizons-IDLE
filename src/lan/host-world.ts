@@ -917,7 +917,7 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         if (!inventory) break;
         return { ...board, inventory };
       }
-      const inventory = assembleRocket(bag, command.pageId, command.variant, command.selection);
+      const inventory = assembleRocket(bag, command.pageId, command.variant);
       const output = inventory?.held;
       if (!inventory || !output) break;
       return { ...board, inventory, quests: addQuestCraft(board.quests, output.resource.id, output.count) };

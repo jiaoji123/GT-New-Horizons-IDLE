@@ -11,8 +11,8 @@ import { LanGuestActions } from "../../lan/guest-actions";
 import { isEditableKeyboardTarget } from "../../original/keyboard";
 import { recordQuestCraft } from "../../quests/progress";
 import { openRecipeBrowser, useRecipeBrowser } from "../browser/browser-state";
-import { assembleRocket, nasaResourceMatches, nasaStack, rocketMaterialUse, rocketPageUnlocked, rocketPages,
-  unlockRocketPage, type RocketSelection } from "./model";
+import { assembleRocket, nasaResourceMatches, nasaStack, rocketMaterialUse, rocketMaterials, rocketPageUnlocked, rocketPages,
+  unlockRocketPage } from "./model";
 import "../tinkers/tool-assembly.css";
 import "./nasa.css";
 
@@ -23,22 +23,17 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
   const dialog = useRef<HTMLElement>(null);
   const [pageIndex, setPage] = useState(0);
   const [variant, setVariant] = useState(0);
-  const [selection, setSelection] = useState<RocketSelection>({});
-  const [active, setActive] = useState<number>();
   const [hover, setHover] = useState<{ stack: Stack; x: number; y: number }>();
   const [message, setMessage] = useState("");
-  const page = rocketPages[pageIndex];
+  const page = rocketPageUnlocked(inventory, rocketPages[pageIndex]) ? rocketPages[pageIndex] : rocketPages[0];
   const recipe = page.recipes[variant];
-  const unlocked = rocketPageUnlocked(inventory, page);
   const output = nasaStack(recipe.output);
-  const schematic = page.schematic ? nasaStack(page.schematic) : null;
-  const inputs = recipe.slots.map(([slot, ingredient]) => {
-    const selected = inventory.slots[selection[slot]];
-    return { slot, ingredient, stack: ingredient ? nasaStack(ingredient) : null,
-      assigned: ingredient && selected && nasaResourceMatches(selected.resource, ingredient) ? selection[slot] : undefined };
-  });
-  const display = useStackDisplay([...inventory.slots, ...inputs.map(({ stack }) => stack), schematic, output], hover?.stack.resource.id);
-  const ready = unlocked && !inventory.held && !!rocketMaterialUse(inventory, recipe, selection);
+  const blueprint = inventory.held;
+  const unlockPage = blueprint && rocketPages.find((entry) => entry.schematic &&
+    !rocketPageUnlocked(inventory, entry) && nasaResourceMatches(blueprint.resource, entry.schematic));
+  const inputs = rocketMaterials(recipe).map(nasaStack);
+  const display = useStackDisplay([...inventory.slots, ...inputs, blueprint, output], hover?.stack.resource.id);
+  const ready = !inventory.held && !!rocketMaterialUse(inventory, recipe);
 
   useEffect(() => {
     if (!browser.open) dialog.current?.focus();
@@ -63,7 +58,7 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
     return () => window.removeEventListener("keydown", onKey, true);
   }, [browser.open, close, hover]);
 
-  const clearSelection = () => { setSelection({}); setActive(undefined); setHover(undefined); setMessage(""); };
+  const clearFeedback = () => { setHover(undefined); setMessage(""); };
   const show = (event: PointerEvent, stack: Stack | null) =>
     setHover(stack ? { stack, x: event.clientX, y: event.clientY } : undefined);
   const art = (stack: Stack | null) => stack && <>
@@ -71,45 +66,31 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
     {stack.count > 1 && <small className="inventory-count">{stack.count}</small>}
   </>;
   const clickBag = (index: number, right: boolean) => {
-    const bag = getInventory();
-    if (bag.held || !unlocked || right) {
-      if (guest) guest({ type: "bag", slot: index, right });
-      else setInventory((current) => clickSlot(current, index, right));
-      return;
-    }
-    const stack = bag.slots[index];
-    if (!stack) return;
-    const target = active === undefined
-      ? inputs.find(({ assigned, ingredient }) => assigned === undefined && ingredient && nasaResourceMatches(stack.resource, ingredient))
-      : inputs.find(({ slot }) => slot === active);
-    if (!target?.ingredient || !nasaResourceMatches(stack.resource, target.ingredient)) {
-      setMessage("该物品与所选装配槽不匹配");
-      return;
-    }
-    const reserved = inputs.reduce((sum, entry) =>
-      sum + (entry.slot !== target.slot && entry.assigned === index ? entry.ingredient![1] : 0), 0);
-    if (reserved + target.ingredient[1] > stack.count) { setMessage("这组物品剩余数量不足"); return; }
-    setSelection({ ...selection, [target.slot]: index });
-    setActive(undefined);
-    setMessage("");
+    if (guest) guest({ type: "bag", slot: index, right });
+    else setInventory((current) => clickSlot(current, index, right));
   };
   const unlock = () => {
-    const next = unlockRocketPage(getInventory(), page.pageId);
-    if (!next) { setMessage("请手持本阶对应图纸"); return; }
-    if (guest) guest({ type: "nasa-unlock", id: nodeId, pageId: page.pageId });
-    else setInventory(next);
-    setMessage("");
+    if (!unlockPage) return;
+    const next = unlockRocketPage(getInventory(), unlockPage.pageId);
+    if (!next) { setMessage("请手持尚未解锁的火箭蓝图"); return; }
+    if (guest) guest({ type: "nasa-unlock", id: nodeId, pageId: unlockPage.pageId }, (ok) => {
+      if (ok) clearFeedback();
+    });
+    else {
+      setInventory(next);
+      clearFeedback();
+    }
   };
   const assemble = () => {
-    const next = assembleRocket(getInventory(), page.pageId, variant, selection);
+    const next = assembleRocket(getInventory(), page.pageId, variant);
     if (!next) { setMessage("请检查装配材料并空手取出火箭"); return; }
-    if (guest) guest({ type: "nasa-assemble", id: nodeId, pageId: page.pageId, variant, selection }, (ok) => {
-      if (ok) clearSelection();
+    if (guest) guest({ type: "nasa-assemble", id: nodeId, pageId: page.pageId, variant }, (ok) => {
+      if (ok) clearFeedback();
     });
     else {
       setInventory(next);
       recordQuestCraft(output.resource.id, output.count);
-      clearSelection();
+      clearFeedback();
     }
   };
 
@@ -126,52 +107,62 @@ export function NasaWorkbench({ nodeId, close }: { nodeId: string; close: () => 
       aria-label="NASA 工作台" tabIndex={-1}
       onKeyDown={(event) => event.stopPropagation()} onKeyUp={(event) => event.stopPropagation()}>
       <header><strong>NASA 工作台</strong><button type="button" aria-label="关闭" onClick={close}>×</button></header>
-      <nav aria-label="火箭阶数">
-        {rocketPages.map((entry, index) => <button type="button" key={entry.pageId} aria-pressed={index === pageIndex}
-          onClick={() => { setPage(index); setVariant(0); clearSelection(); }}>
-          {entry.tier} 阶{rocketPageUnlocked(inventory, entry) ? "" : " · 未解锁"}
-        </button>)}
+      <nav aria-label="已解锁火箭等级">
+        {rocketPages.map((entry, index) => rocketPageUnlocked(inventory, entry) &&
+          <button type="button" key={entry.pageId} aria-pressed={entry === page}
+            onClick={() => { setPage(index); setVariant(0); clearFeedback(); }}>{entry.tier} 阶</button>)}
       </nav>
-      {!unlocked ? <div className="nasa-result">
-        <div className="inventory-slot" onPointerMove={(event) => show(event, schematic)} onPointerLeave={() => setHover(undefined)}>
-          {art(schematic)}
+      <article className="cc-card nasa-recipe" data-recipe="" aria-label="火箭合成配方">
+        <div className="cc-head">
+          <strong className="cc-name">{page.tier} 阶火箭</strong>
+          <div className="nasa-pages">
+            <button type="button" aria-label="上一页" disabled={variant === 0}
+              onClick={() => { setVariant(variant - 1); clearFeedback(); }}>‹</button>
+            <span>{variant + 1} / {page.recipes.length}</span>
+            <button type="button" aria-label="下一页" disabled={variant + 1 === page.recipes.length}
+              onClick={() => { setVariant(variant + 1); clearFeedback(); }}>›</button>
+          </div>
         </div>
-        <button type="button" onClick={unlock}>提交图纸并解锁</button>
-      </div> : <>
-        <label>货舱变体 <select value={variant} onChange={(event) => {
-          setVariant(Number(event.currentTarget.value)); clearSelection();
-        }}>{page.recipes.map((entry, index) => <option value={index} key={entry.output[0]}>{index}</option>)}</select></label>
-        <div className="nasa-slots" aria-label="火箭装配槽">
-          {inputs.map(({ slot, stack, assigned }) => <button type="button" key={slot} className="inventory-slot"
-            aria-label={stack ? `槽位 ${slot} ${resourceLabel(display(stack.resource))}` : `槽位 ${slot} 留空`}
-            aria-pressed={slot === active} data-assigned={assigned !== undefined || undefined}
-            onClick={() => {
-              if (!stack) return;
-              const next = { ...selection };
-              delete next[slot];
-              setSelection(next);
-              setActive(slot);
-            }}
-            onPointerMove={(event) => show(event, stack)} onPointerLeave={() => setHover(undefined)}>
-            {art(stack)}
-          </button>)}
+        <div className="nasa-recipe-body">
+          <div className="cc-rail" data-side="input">
+            {inputs.map((stack) => <div className="cc-row" key={stack.resource.id} data-side="input"
+              onPointerMove={(event) => show(event, stack)} onPointerLeave={() => setHover(undefined)}>
+              <span className="cc-icon recipe-resource-art"><BackpackItemArt resource={display(stack.resource)} iconPixelSize={32} showBeforeFit /></span>
+              <span className="cc-num">{stack.count}×</span>
+              <span className="cc-pname">{resourceLabel(display(stack.resource))}</span>
+            </div>)}
+          </div>
+          <span className="nrw-card-arrow" aria-hidden>→</span>
+          <div className="cc-rail" data-side="output">
+            <div className="cc-row" data-side="output" onPointerMove={(event) => show(event, output)}
+              onPointerLeave={() => setHover(undefined)}>
+              <span className="cc-icon recipe-resource-art"><BackpackItemArt resource={display(output.resource)} iconPixelSize={32} showBeforeFit /></span>
+              <span className="cc-num">{output.count}×</span>
+              <span className="cc-pname">{resourceLabel(display(output.resource))}</span>
+            </div>
+            <button type="button" onClick={assemble} disabled={!ready}>装配火箭</button>
+          </div>
         </div>
-        <div className="nasa-result">
-          <button type="button" className="inventory-slot" aria-label="取出火箭" aria-disabled={!ready}
-            onClick={ready ? assemble : undefined} onPointerMove={(event) => show(event, output)} onPointerLeave={() => setHover(undefined)}>
-            {art(output)}
-          </button>
-          <button type="button" onClick={assemble} disabled={!ready}>装配火箭</button>
-        </div>
-      </>}
-      <div role="status" className="nasa-status">{message ||
-        (unlocked ? "点击背包材料分配到装配槽，点击已填槽可取消。" : "从背包拿起该阶图纸，再提交解锁。")}</div>
+      </article>
+      {message && <div role="status">{message}</div>}
+      <div className="nasa-inventory">
       <div className="inventory-grid tinkers-assembly-inventory nasa-bag" aria-label="背包">
         {inventory.slots.map((stack, index) => <button type="button" className="inventory-slot" key={index}
           data-hotbar={index >= HOTBAR_START ? "" : undefined}
           aria-label={stack ? resourceLabel(display(stack.resource)) : "空"}
           onClick={() => clickBag(index, false)} onContextMenu={() => clickBag(index, true)}
           onPointerMove={(event) => show(event, stack)} onPointerLeave={() => setHover(undefined)}>{art(stack)}</button>)}
+      </div>
+        <aside className="nasa-blueprint" aria-label="提交蓝图">
+          <span>蓝图</span>
+          <button type="button" className="inventory-slot" aria-label="提交手持蓝图"
+            aria-disabled={!unlockPage} onClick={unlock}
+            onPointerMove={(event) => show(event, unlockPage ? blueprint : null)}
+            onPointerLeave={() => setHover(undefined)}>
+            {unlockPage ? art(blueprint) : "＋"}
+          </button>
+          <button type="button" disabled={!unlockPage} onClick={unlock}>提交蓝图</button>
+        </aside>
       </div>
     </section>
     {hover && !browser.open && <McFloatingTip x={hover.x} y={hover.y}
