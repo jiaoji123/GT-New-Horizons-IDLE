@@ -400,7 +400,8 @@
  * A recipe as the card it becomes (flow/clean/clean.css), its machine's well the arrow's narrow column: the card's own
  * classes, with these few for what only the search adds.
  */
-.nrw .cc-card {
+.nrw .cc-card,
+.nasa-workbench .nasa-recipe {
   grid-template-columns: 112px minmax(0, 1fr) 112px;
   padding-bottom: 4px;
   cursor: default;
@@ -408,7 +409,8 @@
 .nrw .cc-card[data-recipe]:hover {
   --cc-frame: #4a4c54;
 }
-.nrw .cc-head {
+.nrw .cc-head,
+.nasa-workbench .nasa-recipe .cc-head {
   align-items: flex-start;
 }
 .nrw-grow {

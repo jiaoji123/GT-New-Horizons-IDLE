@@ -82,7 +82,7 @@ function formatChipAmount(
     ? { text: value >= 1 ? formatRecipeLitres(value) : text, unit: `L/${unit.per}` }
     : { text, unit: `/${unit.per}` };
 }
-function CardArrow() {
+export function CardArrow() {
   return (
     <span className="nrw-card-arrow" aria-hidden>
       <svg viewBox="0 0 22 15" width="22" height="15" fill="currentColor">
