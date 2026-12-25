@@ -16,3 +16,10 @@
 .cc-glance[data-cleanroom-art] {
   background-size: auto 100%;
 }
+
+.cleanroom-card > .machine-glance-count {
+  position: absolute;
+  right: 0;
+  bottom: 19px;
+  grid-area: auto;
+}

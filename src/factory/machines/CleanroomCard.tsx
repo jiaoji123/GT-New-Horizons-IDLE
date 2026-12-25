@@ -65,7 +65,7 @@ export function CleanroomCard({ id, data, selected }: NodeProps<MachineNode>) {
     updateNodeData(id, { pinnedSettings: existing.includes("power") ?
       existing.filter((setting) => setting !== "power") : [...existing, "power"] });
   }
-  return <div className="cc-card base-empty-card cleanroom-card" data-selected={selected ? "" : undefined}>
+  return <div className="cc-card base-empty-card cleanroom-card" data-node-glance-root="" data-selected={selected ? "" : undefined}>
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)}><span className="cc-key-glyph" aria-hidden /></button>
@@ -86,6 +86,9 @@ export function CleanroomCard({ id, data, selected }: NodeProps<MachineNode>) {
     {energy && <EnergyBar energy={energy} inputAmps={energy.amps} recipeDraw={cycle?.eut}>
       <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
     </EnergyBar>}
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} data-count="×1"
+      data-count-on-energy={!!energy || undefined} data-cleanroom-art="" aria-hidden style={{ backgroundImage: `url(${CLEANROOM_ART})` }} />
+    {energy && <span className="machine-glance-count" data-node-detail="glance" aria-hidden>×1</span>}
     {settings && <MachineSettings anchor={settings} onClose={() => setSettings(undefined)}
       settingsOnly pins={pins} togglePin={togglePowerPin} controls={controls} label="超净间设置" />}
   </div>;

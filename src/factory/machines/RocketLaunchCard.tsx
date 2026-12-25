@@ -127,7 +127,7 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
     finish(!!result);
   }
 
-  return <div className="cc-card rocket-launch-card" data-selected={selected ? "" : undefined}>
+  return <div className="cc-card rocket-launch-card" data-node-glance-root="" data-selected={selected ? "" : undefined}>
     <div className="cc-head card-drag">
       <button type="button" className="cc-key nodrag" data-glyph="menu" aria-label="卡片操作"
         onClick={(event) => openCardActions(id, event.currentTarget)}><span className="cc-key-glyph" aria-hidden /></button>
@@ -169,6 +169,9 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
     <EnergyBar energy={energy} inputAmps={1} notes={tier ? [`每次发射需 ${cost.toLocaleString()} EU`] : undefined}>
       <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
     </EnergyBar>
+    <div className="cc-glance" data-node-detail="glance" data-name={data.title} data-count="×1"
+      data-count-on-energy={true} aria-hidden style={{ backgroundImage: `url(${LAUNCH_ART})` }} />
+    <span className="machine-glance-count" data-node-detail="glance" aria-hidden>×1</span>
     {destinationMenu && <MenuPortal anchor={destinationMenu} width={220} maxHeight={320}
       label="选择目的地" onClose={() => setDestinationMenu(undefined)}>
       <div className="cm-scroll rocket-launch-destinations">
