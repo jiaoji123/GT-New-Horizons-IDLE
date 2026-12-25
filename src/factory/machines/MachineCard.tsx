@@ -149,7 +149,7 @@ export type MachineNode = Node<
     stationAccess?: StationAccess;
     paidDevices?: MachinePayments;
     launchRocket?: Stack;
-    launchFuel?: LaunchFuel;
+    launchFuel?: LaunchFuel | "rocket_fuel";
     paidParts?: MachinePayments;
     rcTank?: RcTankState;
     netherPortal?: "pending" | "built";

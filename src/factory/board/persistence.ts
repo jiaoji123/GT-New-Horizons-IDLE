@@ -1,4 +1,4 @@
-import { LAUNCH_FUELS, isLaunchPad, mountedRocketTier } from "../machines/rocket-launch";
+import { validLaunchFuel, isLaunchPad, mountedRocketTier } from "../machines/rocket-launch";
 import { validEngineCycle } from "../power/boiler";
 import { DRAWER_MANAGER_ITEM } from "../wires/drawer-manager";
 import { validStationAccess } from "../machines/crafting-station-access";
@@ -381,7 +381,7 @@ export function parseBoardSave(data: unknown, removeInvalidEntries = false, reus
                   n.data.smeltery ? smelteryChoices(n.data.smeltery.layout) : n.data.nonRecipe?.settings,n.data.constructionQuantities)) &&
                 !n.data.aePatterns &&
                 !n.data.energy && !n.data.furnace && !n.data.nonRecipe && !n.data.debugPower)) &&
-              (n.data.launchFuel === undefined || (isLaunchPad(n.data.machineItemId) && LAUNCH_FUELS.includes(n.data.launchFuel))) &&
+              (n.data.launchFuel === undefined || (isLaunchPad(n.data.machineItemId) && validLaunchFuel(n.data.launchFuel))) &&
               (n.data.launchRocket === undefined || (isLaunchPad(n.data.machineItemId) && n.data.launchRocket?.count === 1 &&
                 typeof n.data.launchRocket.resource?.id === "string" && mountedRocketTier(n.data.launchRocket) > 0)) &&
               (n.data.boiler === undefined || validBoiler(n.data.boiler)) &&

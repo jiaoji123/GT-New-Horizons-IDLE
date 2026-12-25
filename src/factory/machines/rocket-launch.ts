@@ -11,13 +11,16 @@ export const FUEL_LOADER = "galacticraftcore:tile.fuelloader";
 export const isLaunchPad = (id?: string) => id === LAUNCH_PAD || id === FUEL_LOADER;
 export const LAUNCH_OPEN_MAP = "fzgtnh:rocket-arrival";
 export const LAUNCH_TANK = 12000;
-export const LAUNCH_FUELS = ["rocket_fuel", "fluid.rocketfuelmixa", "fluid.rocketfuelmixb", "fluid.rocketfuelmixc", "fluid.rocketfuelmixd", "nitrofuel"] as const;
+export const LAUNCH_FUELS = ["fluid.rocketfuelmixb", "fluid.rocketfuelmixd", "fluid.rocketfuelmixc", "fluid.rocketfuelmixa", "nitrofuel"] as const;
 export type LaunchFuel = typeof LAUNCH_FUELS[number];
-const maxTierByFuel: Record<LaunchFuel, number> = {
+const LEGACY_LAUNCH_FUEL = "rocket_fuel";
+type StoredLaunchFuel = LaunchFuel | typeof LEGACY_LAUNCH_FUEL;
+export const validLaunchFuel = (fuel: StoredLaunchFuel) => fuel === LEGACY_LAUNCH_FUEL || LAUNCH_FUELS.some((entry) => entry === fuel);
+const maxTierByFuel: Record<StoredLaunchFuel, number> = {
   rocket_fuel: 8, "fluid.rocketfuelmixa": 8, "fluid.rocketfuelmixb": 2,
   "fluid.rocketfuelmixc": 6, "fluid.rocketfuelmixd": 4, nitrofuel: 2,
 };
-export const acceptsLaunchFuel = (tier: number, fuel: LaunchFuel) => tier > 0 && tier <= maxTierByFuel[fuel];
+export const acceptsLaunchFuel = (tier: number, fuel: StoredLaunchFuel) => tier > 0 && tier <= maxTierByFuel[fuel];
 const tankByTier = [0, 1000, 1500, 1500, 2000, 2300, 2300, 2300, 2300];
 const tierByDestination: Partial<Record<SpaceDimension, number>> = {
   rb: 3, ra: 5, mo: 1, ma: 2, ph: 2, de: 2, as: 3, ce: 3, eu: 3, ga: 3, ca: 3,
@@ -37,9 +40,18 @@ export const launchDestinations = (tier: number) => DIMENSIONS.filter((dimension
 
 // The in-game rocket burns fuel during ascent, before its destination is chosen.
 // For direct canvas travel, charge the full tank of the minimum tier that reaches the destination.
+export const launchDestinationTier = (destination: SpaceDimension) => tierByDestination[destination] ?? 0;
 export const launchVolume = (destination: SpaceDimension | "") =>
-  destination ? tankByTier[tierByDestination[destination] ?? 0] ?? 0 : 0;
-export const launchFuelKey = (data: MachineNode["data"]) => "fluid:" + (data.launchFuel ?? LAUNCH_FUELS[0]);
+  destination ? tankByTier[launchDestinationTier(destination)] ?? 0 : 0;
+const activeLaunchFuel = (data: MachineNode["data"]): StoredLaunchFuel => {
+  if (data.launchFuel && data.launchFuel !== LEGACY_LAUNCH_FUEL) return data.launchFuel;
+  return (data.boiler?.inputs?.[`fluid:${LEGACY_LAUNCH_FUEL}`] ?? 0) > 0 ? LEGACY_LAUNCH_FUEL : LAUNCH_FUELS[0];
+};
+export const launchFuelKey = (data: MachineNode["data"]) => `fluid:${activeLaunchFuel(data)}`;
+export const launchFuelOptionLabel = (id: StoredLaunchFuel) => {
+  const name = id === "nitrofuel" ? "高十六烷值柴油单元" : chineseResourceName({ id, kind: "fluid" }) ?? id;
+  return `${name}·最高${maxTierByFuel[id]}阶`;
+};
 export const LAUNCH_ENERGY_CAPACITY = 2440;
 export const LAUNCH_ENERGY_COST = LAUNCH_ENERGY_CAPACITY / 2;
 export const launchEnergy = (data: MachineNode["data"]) => ({
@@ -49,7 +61,7 @@ export const launchEnergy = (data: MachineNode["data"]) => ({
 export function flyRocket(node: MachineNode, inventory: Inventory, destination: SpaceDimension) {
   if (!isLaunchPad(node.data.machineItemId) || node.data.pendingConstruction) return;
   const tier = mountedRocketTier(node.data.launchRocket);
-  if (!launchDestinations(tier).includes(destination) || !acceptsLaunchFuel(tier, node.data.launchFuel ?? LAUNCH_FUELS[0])) return;
+  if (!launchDestinations(tier).includes(destination) || !acceptsLaunchFuel(tier, activeLaunchFuel(node.data))) return;
   const key = launchFuelKey(node.data);
   const boiler = node.data.boiler;
   const fuel = boiler?.inputs?.[key] ?? 0;
@@ -72,7 +84,7 @@ export type LaunchAction = { kind: "rocket" } | { kind: "fuel"; fuel: LaunchFuel
   { kind: "fluid"; right: boolean } | { kind: "launch"; destination: SpaceDimension };
 
 export function launchFuelResource(data: MachineNode["data"]) {
-  const resource = { id: data.launchFuel ?? LAUNCH_FUELS[0], kind: "fluid" as const, recipeCount: 0 };
+  const resource = { id: activeLaunchFuel(data), kind: "fluid" as const, recipeCount: 0 };
   return { ...resource, displayName: chineseResourceName(resource) ?? resource.id };
 }
 

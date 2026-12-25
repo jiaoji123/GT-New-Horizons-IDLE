@@ -16,12 +16,12 @@ import { EnergyBar } from "../energy/EnergyBar";
 import { ENERGY_SLOT } from "../energy/model";
 import { portId } from "../wires/model";
 import { PortHandle } from "../wires/PortHandle";
-import { MachineSettingRow, MachineSettings } from "./MachineSettings";
+import { MachineSettings, PinnedMachineSettings } from "./MachineSettings";
 import type { MachineNode } from "./MachineCard";
 import { useMachinePicture } from "./useMachinePicture";
 import {
   acceptsLaunchFuel, applyLaunchAction, LAUNCH_ART, LAUNCH_ENERGY_COST, LAUNCH_FUELS, LAUNCH_OPEN_MAP, LAUNCH_PAD, LAUNCH_TANK,
-  launchDestinations, launchEnergy, launchFuelKey, launchFuelResource,
+  launchDestinations, launchDestinationTier, launchEnergy, launchFuelKey, launchFuelResource, launchFuelOptionLabel,
   launchVolume, mountedRocketTier, type LaunchAction,
 } from "./rocket-launch";
 import "./rocket-launch.css";
@@ -67,7 +67,26 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
   const volume = launchVolume(target);
   const cost = LAUNCH_ENERGY_COST;
   const fuelMatches = acceptsLaunchFuel(tier, fuel.id);
-  const fuelOptions = LAUNCH_FUELS.filter((entry) => !tier || entry === fuel.id || acceptsLaunchFuel(tier, entry));
+  const pins = data.pinnedSettings ?? [];
+  const fuelOptions = LAUNCH_FUELS.map((value) => ({ value, label: launchFuelOptionLabel(value) }));
+  const destinationLabel = (value: SpaceDimension) => `T${launchDestinationTier(value)}. ${dimensionNames[value]}`;
+  const fuelPick = (pinned: boolean) => <ModPick nested={!pinned} searchable label="火箭燃料"
+    value={fuel.id} disabled={stored > 0} title={stored > 0 ? "请先取出当前燃料" : undefined}
+    content={<span>{launchFuelOptionLabel(fuel.id)}</span>}
+    options={fuelOptions} onChange={(value) => { if (value !== "rocket_fuel") act({ kind: "fuel", fuel: value }); }} />;
+  const controls = [{ id: "fuel" as const, label: "火箭燃料", control: fuelPick(false), pinnedControl: fuelPick(true) }];
+
+  function toggleFuelPin() {
+    if (guest) {
+      guest({ type: "machine-pin-setting", id, setting: "fuel" });
+      return;
+    }
+    const current = getNode(id);
+    if (!current) return;
+    const existing = current.data.pinnedSettings ?? [];
+    updateNodeData(id, { pinnedSettings: existing.includes("fuel") ?
+      existing.filter((entry) => entry !== "fuel") : [...existing, "fuel"] });
+  }
   const launchProblem = !target ? "请选择目的地" : !fuelMatches ? "当前燃料不适用于这阶火箭" :
     stored < volume ? "燃料不足" : energy.stored < cost ? "电量不足" : "";
 
@@ -125,9 +144,9 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
       <div className="rocket-launch-actions nodrag nopan">
         <ModPick<SpaceDimension | ""> label="选择目的地" value={target} searchable
           disabled={!destinations.length || launching}
-          content={<span>{target ? dimensionNames[target] : "选择目的地"}</span>}
+          content={<span>{target ? destinationLabel(target) : "选择目的地"}</span>}
           options={destinations.map((value) => ({
-            value, label: `${dimensionNames[value]} · ${launchVolume(value).toLocaleString()} L`,
+            value, label: `${destinationLabel(value)} · ${launchVolume(value).toLocaleString()} L`,
           }))} onChange={(value) => { setDestination(value); setNotice(""); }} />
         <button type="button" className="machine-settings-action" disabled={!!launchProblem || launching}
           onClick={() => { if (target) act({ kind: "launch", destination: target }); }}>发射</button>
@@ -136,17 +155,11 @@ export function RocketLaunchCard({ id, data, selected }: NodeProps<MachineNode>)
       </div>
     </div>
     {notice && <div className="rocket-launch-notice" role="status">{notice}</div>}
+    <PinnedMachineSettings controls={controls} pins={pins} />
     <EnergyBar energy={energy} inputAmps={1} notes={tier ? [`每次发射需 ${cost.toLocaleString()} EU`] : undefined}>
       <PortHandle side="input" id={portId("input", ENERGY_SLOT)} />
     </EnergyBar>
     {settings && <MachineSettings anchor={settings} onClose={() => setSettings(undefined)}
-      settingsOnly pins={[]} togglePin={() => {}} controls={[]} hideEmptyMessage label="发射平台设置"
-      extraAction={<MachineSettingRow setting={{ id: "fuel", label: "燃料", control:
-        <ModPick nested searchable label="燃料" value={fuel.id} disabled={stored > 0}
-          title={stored > 0 ? "请先取出当前燃料" : undefined}
-          options={fuelOptions.map((value) => ({
-            value, label: launchFuelResource({ ...data, launchFuel: value }).displayName,
-          }))} onChange={(value) => act({ kind: "fuel", fuel: value })} />,
-      }} />} />}
+      settingsOnly pins={pins} togglePin={toggleFuelPin} controls={controls} label="发射平台设置" />}
   </div>;
 }
