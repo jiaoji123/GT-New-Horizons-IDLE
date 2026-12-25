@@ -1,4 +1,4 @@
-import { NASA_WORKBENCH } from "../../recipes/nasa/model";
+import { NASA_WORKBENCH, NASA_WORKBENCH_ART } from "../../recipes/nasa/model";
 import { NasaWorkbench } from "../../recipes/nasa/NasaWorkbench";
 import { SourceSlotMenu, useSourceSlotMenu } from "../power/SourceSlotMenu";
 import { CraftingStationSettings } from "./CraftingStationSettings";
@@ -193,7 +193,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
   const tinkers = tinkersStationLabel(data.machineItemId);
   const [assemblyOpen, setAssemblyOpen] = useState(false);
   const [stationSettings, setStationSettings] = useState<MenuAnchor>();
-  const loaded = useMachinePicture(station ? null : tinkers || nasa ? data.machineItemId! : WORKBENCH_ITEM);
+  const loaded = useMachinePicture(station || nasa ? null : tinkers ? data.machineItemId! : WORKBENCH_ITEM);
   const picture = station ? craftingStationArt : loaded;
   const updateInternals = useBatchedNodeInternals();
   useLayoutEffect(() => updateInternals(id), [id, station, updateInternals]);
@@ -202,7 +202,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
     else openWorkbenchRecipeBrowser(station ? id : undefined);
   };
   return (
-    <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected ? "" : undefined}
+    <div className={`cc-card base-empty-card${nasa ? " nasa-workbench-card" : ""}`} data-node-glance-root="" data-selected={selected ? "" : undefined}
       onDoubleClick={(event) => {
         if (!(event.target as HTMLElement).closest(".cc-key")) open();
       }}>
@@ -229,7 +229,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
         {nasa && assemblyOpen && <NasaWorkbench nodeId={id} close={() => setAssemblyOpen(false)} />}
         {tinkers && assemblyOpen && <ToolAssembly nodeId={id} stationId={data.machineItemId!}
           close={() => setAssemblyOpen(false)} />}
-        {picture ? (
+        {nasa ? <img className="cc-art" src={NASA_WORKBENCH_ART} alt="" draggable={false} /> : picture ? (
           <span className="cc-machine base-machine-art">
             <ResourceArt resource={picture} iconPixelSize={109} />
           </span>
@@ -240,7 +240,7 @@ function WorkbenchCard({ id, data, selected }: NodeProps<MachineNode>) {
         close={() => setStationSettings(undefined)} />}
       <div className="cc-glance" data-node-detail="glance" data-name={data.title}
         data-count={`×${data.aePatterns?.copies ?? 1}`} aria-hidden
-        style={picture?.iconPath ? { backgroundImage: `url(${JSON.stringify(picture.iconPath)})` } : undefined} />
+        style={nasa ? { backgroundImage: `url(${NASA_WORKBENCH_ART})` } : picture?.iconPath ? { backgroundImage: `url(${JSON.stringify(picture.iconPath)})` } : undefined} />
     </div>
   );
 }

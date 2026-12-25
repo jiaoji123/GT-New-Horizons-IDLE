@@ -2,6 +2,7 @@ import type { Inventory, Stack } from "../../inventory/model";
 import type { IndexedResource } from "../../items/types";
 import catalog from "./rocket-recipes.json";
 
+export const NASA_WORKBENCH_ART = "/power-art/nasa-workbench.png";
 export const NASA_WORKBENCH = "galacticraftcore:tile.rocketworkbench";
 type Ingredient = readonly [id: string, count: number];
 type RocketRecipe = { output: Ingredient; slots: readonly (readonly [number, Ingredient | null])[] };

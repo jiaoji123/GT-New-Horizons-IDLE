@@ -16,6 +16,7 @@ import { electricRoundPreview } from "../../energy/runtime";
 import { sourceInputAmps, sourceInputEnergy, sourceOutputAmps, sourceOutputEnergy } from "../../energy/power-devices";
 import { EnergyBar } from "../../energy/EnergyBar";
 import { CAULDRON_ITEM } from "../../containers/cauldron/cauldron";
+import { NASA_WORKBENCH, NASA_WORKBENCH_ART } from "../../../recipes/nasa/model";
 import { VENDING_ART, VENDING_ITEM } from "../../machines/vending/vending";
 import { RcTankCapacityBar } from "../../machines/rc-tank/RcTankCard";
 import { ResourceArt } from "../../../items/ResourceArt";
@@ -71,6 +72,7 @@ const ProductionGlance = memo(function ProductionGlance({data,selected}:NodeProp
   const art=data.netherPortal?(data.machineItemId===TWILIGHT_PORTAL_ITEM?"/power-art/Twilight_Portal.png":"/power-art/Nether_Portal.png"):
     data.machineItemId===CAULDRON_ITEM?"/power-art/Cauldron"+(data.cauldron?"_"+data.cauldron.fluid:"")+".png":
     data.machineItemId===VENDING_ITEM?VENDING_ART:
+    data.machineItemId===NASA_WORKBENCH?NASA_WORKBENCH_ART:
     data.rcTank?"/power-art/railcraft-reservoir.png":
     turbine?picture?.iconPath:data.nonRecipe?
       (data.nonRecipe.sourceId==="railcraft-boiler"?railcraftBoilerArt(data.machineItemId,{size:"3x3x4",...data.nonRecipe.settings}):undefined)??getPowerStructureArt(data.nonRecipe.sourceId)??profile?.structureArt??picture?.iconPath:

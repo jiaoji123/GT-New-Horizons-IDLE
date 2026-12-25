@@ -1,23 +1,27 @@
-.vending-card {
+.vending-card,
+.nasa-workbench-card {
   width: 160px;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 40px auto;
 }
-.vending-card .cc-pic {
+.vending-card .cc-pic,
+.nasa-workbench-card .cc-pic {
   grid-column: 1;
   min-height: 0;
   /* Reserve the display area using the dimensions of Vending_Machine.png. */
   aspect-ratio: 304 / 501;
   cursor: pointer;
 }
-.vending-card .cc-art {
+.vending-card .cc-art,
+.nasa-workbench-card .cc-art {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
+.nasa-workbench-card .cc-art { object-fit: contain; }
 .vending-dialog {
   box-sizing: border-box;
   width: min(524px, 96vw);
