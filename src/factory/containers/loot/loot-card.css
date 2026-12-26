@@ -26,14 +26,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+.factory-flow-board[data-detail-level="glance"] .loot-card .loot-glance-countdown {
+  pointer-events: auto;
+  cursor: grab;
+}
+
 .loot-glance-name {
   position: absolute;
   top: 100%;
-  inset-inline: 0;
+  left: 0;
+  width: max(100%, calc(160px / var(--board-zoom, 1)));
+  max-width: calc(220px / var(--board-zoom, 1));
   margin-top: calc(3px / var(--board-zoom, 1));
   font-size: min(calc(11px / var(--board-zoom, 1)), 48px);
   line-height: 1.15;
-  text-align: center;
+  text-align: left;
+  pointer-events: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

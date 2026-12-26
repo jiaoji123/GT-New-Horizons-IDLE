@@ -47,7 +47,6 @@ import { oilFluidId } from "../../resource-cards/oil/oil-core";
 import { powerCapacity, type PowerBufferNode } from "../../power/PowerBufferCard";
 import { PixelBolt } from "../../../items/chrome/pixel-icons";
 import { constructionGlanceCount } from "../../machines/construction/construction-glance";
-import { LootGlance } from "../../containers/loot/LootCard";
 
 export const supportsMachineGlance = ({data}:NodeProps<MachineNode>) =>
   !data.awaitingDevice && !data.debugPower && (!data.rcTank || data.rcTank.built === true);
@@ -159,9 +158,6 @@ export const SimpleCardGlance=memo(function SimpleCardGlance(props:NodeProps<Boa
     case "water":return <SimpleFace title={node.data.title} selected={selected} art={WATER_TANK_ART} count={Math.floor(node.data.water.buffer).toLocaleString()}/>;
     case "pack":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count={`${node.data.pack.machines} 台`}/>;
     case "factoryLink":return <SimpleFace title={node.data.title} selected={selected} art="/power-art/factory-pack.png" count="×1"/>;
-    case "loot":return <div className="cc-card base-empty-card" data-node-glance-root="" data-selected={selected||undefined}>
-      <LootGlance data={node.data}/>
-    </div>;
     case "ae":{const {bytes,used,overflow}=aeStorage(node.data.ae);return <SimpleFace title={node.data.title} selected={selected} art={CONTROLLER_ART} count={(overflow?100:bytes?100*used/bytes:0).toFixed(1)+"%"}/>;}
     case "assembler":return <SimpleFace title={node.data.title} selected={selected} art={ASSEMBLER_ART} count={"×"+node.data.assembler.groups.reduce((sum,g)=>sum+assemblyLanes(g),0)}/>;
     default:return <SimpleFace title={"设备"} selected={selected}/>;

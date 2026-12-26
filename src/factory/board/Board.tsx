@@ -218,7 +218,7 @@ const nodeTypes = {
   factoryLink: withOffscreenShell<FactoryLinkNode>(FactoryLinkCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   trash: withOffscreenShell<TrashNode>(TrashCard, undefined, { Card: TrashGlance, supports: () => true }),
   chest: withOffscreenShell<ChestNode>(ChestCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
-  loot: withOffscreenShell<LootNode>(LootCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
+  loot: withOffscreenShell<LootNode>(LootCard),
   ae: withOffscreenShell<AENode>(AECard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   assembler: withOffscreenShell<AssemblerNode>(AssemblerCard, undefined, { Card: SimpleCardGlance, supports: () => true }),
   annotation: AnnotationCard,

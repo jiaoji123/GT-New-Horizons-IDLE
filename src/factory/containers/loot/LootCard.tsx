@@ -23,15 +23,10 @@ function useLootCountdown(expiresAt: number) {
 }
 
 function LootCountdownFace({ countdown, title }: { countdown: string; title: string }) {
-  return <div className="loot-glance-countdown" data-node-detail="glance">
+  return <div className="loot-glance-countdown card-drag" data-node-detail="glance">
     {countdown}
     <span className="loot-glance-name">{title}</span>
   </div>;
-}
-
-export function LootGlance({ data }: { data: LootNode["data"] }) {
-  const { countdown } = useLootCountdown(data.expiresAt);
-  return <LootCountdownFace countdown={countdown} title={data.title} />;
 }
 
 export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
