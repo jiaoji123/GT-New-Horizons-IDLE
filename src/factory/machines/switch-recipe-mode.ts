@@ -67,7 +67,7 @@ export function switchMachineRecipeMode(node: Extract<BoardNode, { type: "machin
   return { node: { ...node, data }, edges: remainingEdges, drops };
 }
 
-export function machineCacheDrops(node: Pick<BoardNode, "position" | "board">, prizes: Stack[], nodeCount: number) {
+export function machineCacheDrops(node: Pick<BoardNode, "position" | "board">, prizes: Stack[], nodeCount: number, title = "机器掉落物") {
   const grouped: Stack[] = [];
   const itemsById = new Map<string, Stack[]>();
   for (const stack of prizes) {
@@ -105,7 +105,7 @@ export function machineCacheDrops(node: Pick<BoardNode, "position" | "board">, p
     drops.push({
       id: crypto.randomUUID(), type: "loot", board: node.board, dragHandle: ".card-drag",
       position: { x: node.position.x + 40 * (drops.length + 1), y: node.position.y + 40 },
-      data: { title: "机器掉落物", prizes: stacks.slice(offset, offset + 36),
+      data: { title, prizes: stacks.slice(offset, offset + 36),
         expiresAt: Date.now() + LOOT_CARD_LIFETIME_MS },
     });
   }

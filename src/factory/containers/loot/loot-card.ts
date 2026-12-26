@@ -1,3 +1,7 @@
+import { acceptsPattern } from "../../../recipes/tinkers/pattern-chest";
+import type { BoardNode } from "../../board/node-types";
+import { chestById } from "../chests/chests";
+import { putInto } from "../chests/chest-transfer";
 import type { Node, XYPosition } from "@xyflow/react";
 import { transferFluidContainer } from "../../../inventory/fluid-containers";
 import type { Inventory, Stack } from "../../../inventory/model";
@@ -75,6 +79,31 @@ export function takeSelectedLoot(nodes: readonly LootNode[], inventory: Inventor
     updates.set(node.id, prizes);
   }
   return { inventory: next, updates, received, remaining };
+}
+
+export function transferLootIntoChest(nodes: BoardNode[], lootId: string, chestId: string) {
+  const loot = nodes.find((node) => node.id === lootId);
+  const chest = nodes.find((node) => node.id === chestId);
+  if (loot?.type !== "loot" || chest?.type !== "chest" ||
+      (loot.board ?? "main") !== (chest.board ?? "main") || loot.data.expiresAt <= Date.now()) return nodes;
+  const patternOnly = chestById(chest.data.chestId).patternOnly;
+  let slots = chest.data.slots;
+  const prizes: Stack[] = [];
+  for (const prize of loot.data.prizes) {
+    if (prize.resource.kind !== "item" || (patternOnly && !acceptsPattern(prize))) {
+      prizes.push(prize);
+      continue;
+    }
+    const result = putInto(slots, prize);
+    slots = result.slots;
+    if (result.rest) prizes.push(result.rest);
+  }
+  if (slots === chest.data.slots) return nodes;
+  return nodes.flatMap<BoardNode>((node) => {
+    if (node === chest) return [{ ...chest, data: { ...chest.data, slots } }];
+    if (node === loot) return prizes.length ? [{ ...loot, data: { ...loot.data, prizes } }] : [];
+    return [node];
+  });
 }
 
 export function validLootPrizes(prizes: unknown): prizes is Stack[] {

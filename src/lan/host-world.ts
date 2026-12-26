@@ -28,7 +28,7 @@ import { CAULDRON_ITEM, interactCauldron } from "../factory/containers/cauldron/
 import { acceptsPattern, linkedPartPatterns } from "../recipes/tinkers/pattern-chest";
 import { addMachinePayment } from "../factory/machines/machine-payments";
 import { refundRemovedCards } from "../factory/machines/machine-refund";
-import { openHeldLootBag, takeAllLootPrizes, takeLootPrize, takeSelectedLoot, type LootNode } from "../factory/containers/loot/loot-card";
+import { openHeldLootBag, takeAllLootPrizes, takeLootPrize, takeSelectedLoot, transferLootIntoChest, type LootNode } from "../factory/containers/loot/loot-card";
 import { craftedItemKey } from "../items/fortune";
 import { craftFromStation } from "../recipes/station/station";
 import { clickBreedingPlot, debugCropSeed, discardBreedingSeeds, fillBreedingPlots, reclaimBreedingPlots, resizeBreedingField, tillBreedingField } from "../factory/agriculture/breeding/core";
@@ -491,8 +491,9 @@ export function applyLanCommand(board: Board, bag: Inventory, command: LanComman
         const node = find(command.id);
         if (node && !isGroup(node) && node.type !== "annotation") {
           const groupId = groupUnder(node, position, board.nodes);
-          return { ...board, nodes: fitGroups(board.nodes.map((entry) =>
-            entry.id === node.id ? { ...node, position, groupId } : entry)) };
+          const moved = board.nodes.map((entry) => entry.id === node.id ? { ...node, position, groupId } : entry);
+          const nodes = command.lootChestId ? transferLootIntoChest(moved, node.id, command.lootChestId) : moved;
+          return { ...board, nodes: fitGroups(nodes) };
         }
         break;
       }

@@ -1,3 +1,4 @@
+import { chestById } from "../containers/chests/chests";
 import { packDrawer } from "../wires/buffer-upgrades";
 import { machineCacheDrops } from "./switch-recipe-mode";
 import { refundRemovedWirePipes } from "../wires/transport-devices";
@@ -126,6 +127,8 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
     }
     if (node.type === "oil" && node.data.oil.pump) items.push({ resource: node.data.oil.pump.resource, count: 1 });
     if (node.type === "chest") {
+      if (!node.data.paidDevices && node.data.title.startsWith("小游戏奖励箱 · 第 "))
+        items.push(stackFor(chestById(node.data.chestId).itemId));
       for (const slot of node.data.slots) if (slot) items.push(slot);
     }
     if (node.type === "plant") {
@@ -157,7 +160,8 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
   const drops: LootNode[] = [];
   for (const { node, prizes } of refundsByCard.values()) {
     if (!prizes.length) continue;
-    const cards = machineCacheDrops(node, prizes, world.length - removing.size + drops.length);
+    const cards = machineCacheDrops(node, prizes, world.length - removing.size + drops.length,
+      node.type === "chest" ? "掉落物" : undefined);
     if (!cards) return "画布空间不足，无法放下拆除掉落物";
     drops.push(...cards);
   }

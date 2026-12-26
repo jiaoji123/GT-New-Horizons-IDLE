@@ -5,33 +5,37 @@ import { getInventory, setInventory } from "../../../inventory/store";
 import { LanGuestActions } from "../../../lan/guest-actions";
 import type { BoardNode } from "../../board/node-types";
 import { InlineChest } from "../chests/InlineChest";
-import { useMachinePicture } from "../../machines/useMachinePicture";
 import { takeAllLootPrizes, takeLootPrize, type LootNode } from "./loot-card";
 import "../chests/chest-card.css";
 import "./loot-card.css";
 
-export function LootGlance({ data, countOnly = false }: { data: LootNode["data"]; countOnly?: boolean }) {
-  const prize = countOnly ? undefined : data.prizes[0]?.resource;
-  const fallback = useMachinePicture(prize?.kind === "item" && !prize.iconPath ? prize.id : null);
-  const art = prize?.iconPath ?? fallback?.iconPath;
-  return <div className="cc-glance" data-node-detail="glance" data-name={countOnly ? undefined : data.title}
-    data-count={`×${data.prizes.length}`} aria-hidden
-    style={art ? { backgroundImage: `url(${JSON.stringify(art)})` } : undefined} />;
+function useLootCountdown(expiresAt: number) {
+  const [now, setNow] = useState(Date.now);
+  const permanent = expiresAt === Number.MAX_SAFE_INTEGER;
+  useEffect(() => {
+    if (permanent) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [permanent]);
+  const remaining = Math.max(0, Math.ceil((expiresAt - now) / 1000));
+  const countdown = permanent ? "∞" : Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
+  return { permanent, remaining, countdown };
+}
+
+function LootCountdownFace({ countdown }: { countdown: string }) {
+  return <div className="loot-glance-countdown" data-node-detail="glance">{countdown}</div>;
+}
+
+export function LootGlance({ data }: { data: LootNode["data"] }) {
+  const { countdown } = useLootCountdown(data.expiresAt);
+  return <LootCountdownFace countdown={countdown} />;
 }
 
 export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
   const guest = useContext(LanGuestActions);
   const { getNode, setNodes } = useReactFlow<BoardNode>();
   const [notice, setNotice] = useState("");
-  const [now, setNow] = useState(Date.now);
-  const permanent = data.expiresAt === Number.MAX_SAFE_INTEGER;
-  useEffect(() => {
-    if (permanent) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [permanent]);
-  const remaining = Math.max(0, Math.ceil((data.expiresAt - now) / 1000));
-  const countdown = Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
+  const { permanent, remaining, countdown } = useLootCountdown(data.expiresAt);
   const take = (slot?: number) => {
     setNotice("");
     if (getInventory().held && (slot === undefined || data.prizes[slot]?.resource.kind !== "fluid")) {
@@ -62,7 +66,7 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
     }));
   };
   if (remaining === 0) return null;
-  return <div className="cc-card base-empty-card chest-card loot-card" data-chest-inline=""
+  return <div className="cc-card base-empty-card chest-card loot-card" data-chest-inline="" data-node-glance-root=""
     data-selected={selected ? "" : undefined}>
     <div className="cc-head card-drag"><span className="cc-name">{data.title} {!permanent && <span className="loot-countdown" title="剩余时间">{countdown}</span>}</span>
       <button type="button" className="cc-key loot-take-all nodrag nopan"
@@ -71,9 +75,9 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
       </button>
     </div>
     <div className="cc-pic chest-inline-content">
-      <InlineChest id={id} slots={data.prizes} onTake={take} compactCounts={data.title === "机器掉落物"} />
+      <InlineChest id={id} slots={data.prizes} onTake={take} compactCounts={data.title === "机器掉落物" || data.title === "掉落物"} />
       {notice && <span role="status">{notice}</span>}
     </div>
-    <LootGlance data={data} countOnly />
+    <LootCountdownFace countdown={countdown} />
   </div>;
 }

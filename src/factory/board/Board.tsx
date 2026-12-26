@@ -203,7 +203,7 @@ import { MachineGlance, supportsMachineGlance, supportsPlantGlance, SimpleCardGl
 import { withOffscreenShell } from "../../original/virtual/OffscreenCard";
 import { canOpenLootBag } from "../../inventory/loot-bag";
 import { LootCard } from "../containers/loot/LootCard";
-import { openHeldLootBag, takeSelectedLoot, type LootNode } from "../containers/loot/loot-card";
+import { transferLootIntoChest, openHeldLootBag, takeSelectedLoot, type LootNode } from "../containers/loot/loot-card";
 
 const nodeTypes = {
   machine: withOffscreenShell<MachineNode>(MachineCard, undefined, { Card: MachineGlance, supports: supportsMachineGlance }),
@@ -1947,7 +1947,7 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
             const chest = chestForItem(itemId);
             if (!chest || nodes.length >= 2000 || slots.length !== chest.slots) return false;
             addPlacedCard({ id: crypto.randomUUID(), type: "chest", position: { x: 0, y: 0 },
-              data: { title, chestId: chest.id, slots }, ...boardField() });
+              data: { title, chestId: chest.id, slots, paidDevices: { [itemId]: 1 } }, ...boardField() });
             return true;
           }}
           onPlaceFluid={(oil, title) => {
@@ -2449,15 +2449,20 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 startCardDrag();
               }}
               onNodeDrag={(_, node) => aimGroup(node)}
-              onNodeDragStop={(_, node, moved) => {
+              onNodeDragStop={(event, node, moved) => {
+                const underlying = node.type === "loot" && moved.length <= 1 && document.elementsFromPoint(event.clientX, event.clientY)
+                  .map((element) => element.closest(".react-flow__node")?.getAttribute("data-id"))
+                  .find((id) => id && id !== node.id);
+                const lootChestId = underlying && getNode(underlying)?.type === "chest" ? underlying : undefined;
                 finishGroupDrop(moved.length ? moved : [node]);
                 stopCardDrag();
                 guestDragging.current = false;
+                if (lootChestId && !guest) setNodes((current) => fitGroups(transferLootIntoChest(current, node.id, lootChestId)));
                 if (guest) {
                   const { id, position } = node;
                   const drop = { ...position };
                   pendingGuestMoves.current.set(id, drop);
-                  guest({ type: "move", id, ...drop }, (accepted) => {
+                  guest({ type: "move", id, ...drop, lootChestId }, (accepted) => {
                     // An earlier acknowledgement cannot release a newer drag of the same card.
                     if (pendingGuestMoves.current.get(id) !== drop) return;
                     pendingGuestMoves.current.delete(id);
