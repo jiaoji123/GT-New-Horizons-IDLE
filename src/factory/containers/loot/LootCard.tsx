@@ -22,13 +22,16 @@ function useLootCountdown(expiresAt: number) {
   return { permanent, remaining, countdown };
 }
 
-function LootCountdownFace({ countdown }: { countdown: string }) {
-  return <div className="loot-glance-countdown" data-node-detail="glance">{countdown}</div>;
+function LootCountdownFace({ countdown, title }: { countdown: string; title: string }) {
+  return <div className="loot-glance-countdown" data-node-detail="glance">
+    {countdown}
+    <span className="loot-glance-name">{title}</span>
+  </div>;
 }
 
 export function LootGlance({ data }: { data: LootNode["data"] }) {
   const { countdown } = useLootCountdown(data.expiresAt);
-  return <LootCountdownFace countdown={countdown} />;
+  return <LootCountdownFace countdown={countdown} title={data.title} />;
 }
 
 export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
@@ -78,6 +81,6 @@ export function LootCard({ id, data, selected }: NodeProps<LootNode>) {
       <InlineChest id={id} slots={data.prizes} onTake={take} compactCounts={data.title === "机器掉落物" || data.title === "掉落物"} />
       {notice && <span role="status">{notice}</span>}
     </div>
-    <LootCountdownFace countdown={countdown} />
+    <LootCountdownFace countdown={countdown} title={data.title} />
   </div>;
 }

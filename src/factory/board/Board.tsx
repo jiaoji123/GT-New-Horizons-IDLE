@@ -651,6 +651,20 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
     if (!guest && !dragging && geometry.length) setNodes(fitGroups);
   }, [guest, dragging, geometry, setNodes]);
   const guestDragging = useRef(false);
+  const lootDropTarget = useRef<HTMLElement | null>(null);
+  const showLootDropTarget = (target: HTMLElement | null) => {
+    if (lootDropTarget.current === target) return;
+    lootDropTarget.current?.removeAttribute("data-loot-drop-target");
+    lootDropTarget.current = target;
+    target?.setAttribute("data-loot-drop-target", "");
+  };
+  const chestUnderLoot = (event: { clientX: number; clientY: number }, node: BoardNode, moved: BoardNode[]) => {
+    if (node.type !== "loot" || moved.length > 1) return null;
+    const target = document.elementsFromPoint(event.clientX, event.clientY)
+      .map((element) => element.closest<HTMLElement>(".react-flow__node[data-id]"))
+      .find((element) => element && element.dataset.id !== node.id);
+    return target?.dataset.id && getNode(target.dataset.id)?.type === "chest" ? target : null;
+  };
   const dragStartPositions = useRef<Map<string, BoardNode["position"]> | undefined>(undefined);
   const pendingGuestMoves = useRef(new Map<string, BoardNode["position"]>());
   const appliedRemoteNodes = useRef<BoardSave["nodes"]>();
@@ -2448,12 +2462,13 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 guestDragging.current = !!guest;
                 startCardDrag();
               }}
-              onNodeDrag={(_, node) => aimGroup(node)}
+              onNodeDrag={(event, node, moved) => {
+                aimGroup(node);
+                showLootDropTarget(chestUnderLoot(event, node, moved));
+              }}
               onNodeDragStop={(event, node, moved) => {
-                const underlying = node.type === "loot" && moved.length <= 1 && document.elementsFromPoint(event.clientX, event.clientY)
-                  .map((element) => element.closest(".react-flow__node")?.getAttribute("data-id"))
-                  .find((id) => id && id !== node.id);
-                const lootChestId = underlying && getNode(underlying)?.type === "chest" ? underlying : undefined;
+                const lootChestId = chestUnderLoot(event, node, moved)?.dataset.id;
+                showLootDropTarget(null);
                 finishGroupDrop(moved.length ? moved : [node]);
                 stopCardDrag();
                 guestDragging.current = false;
