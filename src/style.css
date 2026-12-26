@@ -66,6 +66,25 @@ input:focus-visible {
   box-shadow: none;
   pointer-events: none;
 }
+.factory-flow-board > .canvas-viewport-controls {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.factory-flow-board > .canvas-viewport-controls > .mb-key[data-icon] {
+  width: auto;
+  aspect-ratio: 1;
+}
 .canvas-action-group {
   display: flex;
   flex-wrap: wrap;

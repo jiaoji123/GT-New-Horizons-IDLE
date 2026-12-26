@@ -31,7 +31,7 @@ import { registerFactoryLinkWorld } from "../links/runtime";
 import { createPortal, flushSync } from "react-dom";
 import { useCanvasKeyboardLock, useFactoryCanvasLoad } from "./useFactoryCanvasLoad";
 import { tuneProductionPower } from "../energy/production-power";
-import { Combine } from "lucide-react";
+import { Combine, Maximize, Minus, Plus } from "lucide-react";
 import { CraftingStationWireView } from "../machines/CraftingStationWireView";
 import { wireDisplayCategory, type WireCategory, type SavedWireCategory } from "./wire-display";
 import { combineCandidates, combineMachineCards } from "../machines/combine-machines";
@@ -2848,14 +2848,16 @@ function Canvas({ initial, canvasCache, saveId, factoryId, factoryName, room, la
                 onClick={() => setMinimapOpen((open) => !open)}>小地图</button>
               <BoardFps />
               {!guest && <BoardTps />}
-              <button type="button" className="mb-key" disabled={!selectedNodes.length} onClick={packSelection}>打包所选</button>
-              <button type="button" className="mb-key"
-                onClick={() => void fitView({ padding: 0.25, maxZoom: 1 })}>适应画布</button>
-              <button type="button" className="mb-key" aria-label="放大" title="放大"
-                onClick={() => void zoomIn()}>＋</button>
-              <button type="button" className="mb-key" aria-label="缩小" title="缩小"
-                onClick={() => void zoomOut()}>−</button>
             </div>
+          </div>
+          <div className="mb canvas-viewport-controls nodrag nopan" data-board-toolbar=""
+            role="group" aria-label="画布视图">
+            <button type="button" className="mb-key" data-icon aria-label="适应画布" title="适应画布"
+              onClick={() => void fitView({ padding: 0.25, maxZoom: 1 })}><Maximize size={11} aria-hidden /></button>
+            <button type="button" className="mb-key" data-icon aria-label="放大" title="放大"
+              onClick={() => void zoomIn()}><Plus size={11} aria-hidden /></button>
+            <button type="button" className="mb-key" data-icon aria-label="缩小" title="缩小"
+              onClick={() => void zoomOut()}><Minus size={11} aria-hidden /></button>
           </div>
           <InventoryPanel craftingStation={backpackStation ? { id: backpackStation.id, title: backpackStation.data.title } : undefined} />
         </div>
