@@ -5,6 +5,7 @@ import { electricMachineDefinition } from "../energy/model";
 import { powerDeviceKind, POWER_DEVICE_ITEMS } from "../energy/power-devices";
 import type { IndexedResource } from "../../items/types";
 import type { MachineProfile } from "./machine-recipes";
+import { SEED_GENERATOR_MAP, SEED_GENERATOR_IDS } from "../agriculture/breeding/seed-generator";
 import { steamMachine } from "./steam-machines";
 export const STEAM_PURIFIER_ITEM = "gregtech:gt.blockmachines@31082";
 
@@ -29,7 +30,7 @@ export function buildMachineCatalog(
   const add = (resource: IndexedResource, recipeMaps: string[], structureArt?: string) => {
     recipeMaps = [
       ...new Set([...recipeMaps, ...(steamMachine(resource.id)?.maps ?? []), ...(electricMachineDefinition(resource.id)?.recipeMaps ?? [])]),
-    ].filter((map) => supportedMaps.includes(map));
+    ].filter((map) => supportedMaps.includes(map) || map === SEED_GENERATOR_MAP);
     if (resource.kind !== "item" || (!recipeMaps.length && !powerDeviceKind(resource.id) && !additional[resource.id])) return;
     const hydrated = { ...resource, ...byId.get(resource.id) };
     const previous = catalog.get(resource.id);
@@ -69,6 +70,7 @@ export function buildMachineCatalog(
   for (const resource of resources) {
     if (steamMachine(resource.id) && !catalog.has(resource.id)) add(resource, []);
   }
+  for (const id of SEED_GENERATOR_IDS) add(byId.get(id) ?? { id, kind: "item", recipeCount: 0 }, [SEED_GENERATOR_MAP]);
   for (const id of POWER_DEVICE_ITEMS) {
     const resource = byId.get(id);
     if (resource) add(resource, []);

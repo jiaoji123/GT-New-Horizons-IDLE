@@ -1,3 +1,4 @@
+import { isSeedGenerator } from "../agriculture/breeding/seed-generator";
 import { isLaunchPad, type LaunchFuel } from "./rocket-launch";
 import { RocketLaunchCard } from "./RocketLaunchCard";
 import { NASA_WORKBENCH, NASA_WORKBENCH_ART } from "../../recipes/nasa/model";
@@ -793,7 +794,7 @@ const ProductionCard = memo(function ProductionCard({
       {side === "inputs" && automaticSlotMenu && menuSlot && !menuSlot.overflow && (
         <MenuPortal anchor={automaticSlotMenu.anchor} width={155} maxHeight={110} label="AUTO 槽位" onClose={closeAutomaticSlotMenu}>
           <button type="button" className="cm-row" role="menuitem"
-            disabled={!menuSlot.lock && !menuSlot.stack && !heldInventoryItem()}
+            disabled={!!menuSlot.fixed || (!menuSlot.lock && !menuSlot.stack && !heldInventoryItem())}
             onClick={() => {
               const index = automaticSlotMenu.index;
               if (guest) guest({ type: "machine-auto-lock-slot", id, index });
@@ -1025,7 +1026,7 @@ const ProductionCard = memo(function ProductionCard({
           }}><span className="machine-action-full">{label}</span><span className="machine-action-value">清空</span></button> });
       }
     }
-    if (!furnaceMachine && !aeMode && !nonRecipe && profile?.recipeMaps.length && !data.aePatterns?.installed) {
+    if (!isSeedGenerator(data.machineItemId) && !furnaceMachine && !aeMode && !nonRecipe && profile?.recipeMaps.length && !data.aePatterns?.installed) {
       controls.push({ id: "automatic", label: "自动配方", control: <button type="button"
         className="machine-settings-action" aria-pressed={!!automatic}
         onClick={() => setRecipeMode(!automatic)}><span className="machine-action-full">自动配方 · {automatic ? "开启" : "关闭"}</span>

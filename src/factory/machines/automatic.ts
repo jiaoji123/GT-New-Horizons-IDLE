@@ -1,3 +1,4 @@
+import { isSeedGenerator, seedGeneratorFluidCapacity, seedGeneratorRecipes, SEED_GENERATOR_FERTILIZER } from "../agriculture/breeding/seed-generator";
 import { isSteamConsumer, isSteamBufferSlot, STEAM_RESOURCE, steamRuntime, steamStored, steamFuelKey, normalizeSteamBuffer } from "./steam-buffer";
 import { materialHatchLimits, bindHatchRecipeLimits, hatchRecipeIssue } from "./construction/hatch-capacity";
 import { MATERIAL_HATCH_PORT_PREFIX } from "./construction/shared-hatches";
@@ -19,7 +20,7 @@ import { createMachineRecipe, machineProfile, isSteamFuelSlot, machineOutputCapa
 
 type Kind = "item" | "fluid";
 type Data = MachineNode["data"];
-type Slot = { kind: Kind; capacity?: number; circuit?: true; overflow?: true; lock?: IndexedResource; stack?: Stack };
+type Slot = { kind: Kind; fixed?: true; capacity?: number; circuit?: true; overflow?: true; lock?: IndexedResource; stack?: Stack };
 type Side = "inputs" | "outputs";
 export type AutomaticMachine = { inputs: Slot[]; outputs: Record<string, Stack> };
 
@@ -41,11 +42,16 @@ export function automaticDrawerResource(port: { key: string; resource: ResourceA
     return { ...port.resource, id: "auto-drawer-" + (port.side === "inputs" ? "in-" : "out-") + port.resource.kind };
   const input = automaticInputKind(port.key);
   const output = autoOutputKind(port.key);
+  if (input && port.resource.id !== port.key) return port.resource;
   return input || output ? { ...port.resource, id: input ? "auto-drawer-in-" + input : "auto-drawer-out-" + output } : port.resource;
 }
 export function automaticPort(state: AutomaticMachine, side: Side, key: string) {
   const kind = side === "inputs" ? automaticInputKind(key) : undefined;
-  if (kind && state.inputs.some((slot) => !slot.overflow && slot.kind === kind)) return withAmount({ kind, id: key, recipeCount: 0, displayName: kind === "item" ? "物品进料" : "流体进料" });
+  if (kind) {
+    const slots = state.inputs.filter((slot) => !slot.overflow && slot.kind === kind);
+    if (slots.length === 1 && slots[0].fixed && slots[0].lock) return withAmount(slots[0].lock);
+    if (slots.length) return withAmount({ kind, id: key, recipeCount: 0, displayName: kind === "item" ? "物品进料" : "流体进料" });
+  }
   const outputKind = side === "outputs" ? autoOutputKind(key) : undefined;
   if (outputKind) return withAmount({ kind: outputKind, id: key, recipeCount: 0, displayName: "自动出料" });
   if (side === "outputs" && Object.hasOwn(state.outputs, key)) return withAmount(state.outputs[key].resource);
@@ -64,6 +70,7 @@ const basic: Record<string, readonly number[]> = basicLayouts;
 
 export function automaticLayout(data: Data) {
   const itemId = data.machineItemId ?? "";
+  if (isSeedGenerator(itemId)) return [2, 1, 0, 1, 0];
   const meta = (itemId.match(/^gregtech:gt\.blockmachines@(\d+)$/)?.[1] ?? "");
   const single = basic[meta];
   const steam = steamMachine(itemId);
@@ -82,6 +89,9 @@ export function automaticLayout(data: Data) {
 }
 
 function inputSlots(data: Data): Slot[] {
+  const seedCapacity = seedGeneratorFluidCapacity(data.machineItemId);
+  if (seedCapacity !== undefined) return [{ kind: "item" }, { kind: "item" },
+    { kind: "fluid", fixed: true, lock: SEED_GENERATOR_FERTILIZER, capacity: seedCapacity * (data.aePatterns?.copies ?? 1) }];
   const [items, fluids] = automaticLayout(data);
   const itemCaps=materialHatchLimits(data,"itemInput"), fluidCaps=materialHatchLimits(data,"fluidInput");
   return [
@@ -98,14 +108,15 @@ export function resizeAutomatic(data: Data): Data {
   const expected = inputSlots(data);
   const current = state.inputs.filter((slot) => !slot.overflow);
   const sameType = (a: Slot, b: Slot) => a.kind === b.kind && !!a.circuit === !!b.circuit;
-  if (expected.length === current.length && expected.every((slot, index) => sameType(slot, current[index]) && slot.capacity === current[index].capacity) &&
+  if (expected.length === current.length && expected.every((slot, index) => sameType(slot, current[index]) && slot.capacity === current[index].capacity && slot.fixed === current[index].fixed) &&
       state.inputs.every((slot) => !slot.overflow || slot.stack)) return data;
   const previous = state.inputs.map(({ circuit: _circuit, ...slot }) => slot);
   const inputs = expected.map((slot) => {
     const index = previous.findIndex((old) => sameType(slot, old));
     if (index < 0) return slot;
     const [{ overflow: _overflow, ...kept }] = previous.splice(index, 1);
-    return { ...kept, capacity:slot.capacity };
+    if (slot.fixed && kept.stack && !accepts(slot, kept.stack.resource)) { previous.push(kept); return slot; }
+    return { ...kept, capacity:slot.capacity, ...(slot.fixed ? { fixed: true as const, lock: slot.lock } : {}) };
   });
   return { ...data, automatic: {
     ...state, inputs: [...inputs, ...previous.filter((slot) => slot.stack).map((slot): Slot => ({ ...slot, overflow: true }))],
@@ -113,6 +124,7 @@ export function resizeAutomatic(data: Data): Data {
 }
 
 export function changeAutomaticMode(data: Data, enabled: boolean) {
+  if (!enabled && isSeedGenerator(data.machineItemId)) return;
   if (!data.machineItemId || isFurnace(data.machineItemId) || !machineProfile(data.machineItemId)?.recipeMaps.length ||
       data.nonRecipe || data.debugPower || data.powerDevice || data.awaitingDevice ||
       data.pendingConstruction || data.aePatterns?.installed) return;
@@ -126,7 +138,7 @@ export function toggleAutomaticLock(state: AutomaticMachine, index: number, held
   const slot = state.inputs[index];
   const material = slot?.stack?.resource ?? held?.resource;
   const resource = slot?.kind === "fluid" && material?.kind === "item" ? fluidInContainer(material) : material;
-  if (!slot || (!slot.lock && (!resource || !accepts(slot, resource)))) return;
+  if (!slot || slot.fixed || (!slot.lock && (!resource || !accepts(slot, resource)))) return;
   return { ...state, inputs: state.inputs.map((current, i) => i === index
     ? { ...current, lock: slot.lock ? undefined : resource } : current) };
 }
@@ -140,6 +152,7 @@ export function validAutomaticMachine(state: AutomaticMachine) {
   return !!state && Array.isArray(state.inputs) && state.inputs.length <= 20000 &&
     state.inputs.every((slot) => !!slot && (slot.kind === "item" || slot.kind === "fluid") &&
       (slot.capacity === undefined || (Number.isSafeInteger(slot.capacity) && slot.capacity >= 0)) &&
+      (slot.fixed === undefined || (slot.fixed === true && !!slot.lock)) &&
       (slot.circuit === undefined || (slot.circuit === true && slot.kind === "item")) &&
       (slot.overflow === undefined || slot.overflow === true) &&
       (!slot.lock || (validResource(slot.lock) && accepts(slot, slot.lock))) &&
@@ -266,6 +279,7 @@ export function createAutomaticLookup(request: typeof fetch) {
   const cache = new Map<string, { recipes?: Recipe[]; retryAt: number }>();
   let pending = 0;
   return (itemId: string, state: AutomaticMachine, circuit?: number) => {
+    if (isSeedGenerator(itemId)) return seedGeneratorRecipes(state.inputs.flatMap((slot) => slot.stack && !slot.overflow ? [slot.stack] : []));
     const materials = state.inputs.flatMap((slot) => slot.stack && !slot.overflow ? [slot.stack.resource] : []);
     if (steamMachine(itemId)?.pressure === "pump") materials.push(STEAM_RESOURCE);
     if (!materials.length) return [];

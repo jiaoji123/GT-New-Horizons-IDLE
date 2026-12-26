@@ -1,3 +1,5 @@
+import { isSeedGenerator, SEED_GENERATOR_MAP } from "../agriculture/breeding/seed-generator";
+import { chineseResourceName } from "../../localization/resource-names";
 import { isLaunchPad } from "./rocket-launch";
 import { NASA_WORKBENCH } from "../../recipes/nasa/model";
 import { rcTankMaterial } from "./rc-tank/model";
@@ -49,6 +51,7 @@ export function machineProfile(
   if (smeltery) return { itemId, label: smeltery === "furnace" ? "冶炼炉控制器" : smeltery === "table" ? "浇铸台" : CASTING_BASIN_NAME, recipeMaps: [] };
   const tinkers = tinkersStationLabel(itemId);
   if (tinkers) return { itemId, label: tinkers, recipeMaps: [] };
+  if (isSeedGenerator(itemId)) return { itemId, label: chineseResourceName({ id: itemId, kind: "item" }) ?? "种子生成器", recipeMaps: [SEED_GENERATOR_MAP] };
   if (catalog) return catalog.find((machine) => machine.itemId === itemId);
   return (
     profiles.get(itemId) ??

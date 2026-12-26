@@ -1,3 +1,4 @@
+import { isSeedGenerator } from "../agriculture/breeding/seed-generator";
 import { STEAM_RESOURCE, steamStored } from "./steam-buffer";
 import { sameItem, type Stack } from "../../inventory/model";
 import type { Wire } from "../wires/model";
@@ -10,7 +11,7 @@ import { machinePorts, machineSlotKey } from "./machine-recipes";
 import type { BoardNode } from "../board/node-types";
 
 export function initializePlacedMachineMode(node: BoardNode, enabled: boolean): BoardNode {
-  if (!enabled || node.type !== "machine") return node;
+  if (node.type !== "machine" || (!enabled && !isSeedGenerator(node.data.machineItemId))) return node;
   const data = node.data;
   if (isFurnace(data.machineItemId))
     return { ...node, data: { ...data, furnace: { ...emptyFurnace(), autoRecipe: true } } };
