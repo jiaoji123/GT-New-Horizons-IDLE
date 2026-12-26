@@ -1,6 +1,5 @@
 import { packDrawer } from "../wires/buffer-upgrades";
 import { machineCacheDrops } from "./switch-recipe-mode";
-import { requiresConstruction } from "./construction/construction";
 import { refundRemovedWirePipes } from "../wires/transport-devices";
 import type { Wire } from "../wires/model";
 import type { LootNode } from "../containers/loot/loot-card";
@@ -82,11 +81,7 @@ function machineRefunds(data: MachineNode["data"]): Stack[] {
 
 export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inventory,
   world: readonly BoardNode[], wires: readonly Wire[]) {
-  const multiblocks = new Map(nodes.flatMap(node =>
-    (node.type === "machine" && (node.data.spatialBuild || node.data.rcTank || requiresConstruction(node.data.machineItemId))) ||
-    (node.type === "plant" && !!node.data.industrialFarm?.structure)
-      ? [[node.id, { node, prizes: [] as Stack[] }] as const]
-      : []));
+  const refundsByCard = new Map(nodes.map((node) => [node.id, { node, prizes: [] as Stack[] }]));
   let slots = inventory.slots;
   const removing = new Set(nodes.map((node) => node.id));
   const retained = new Set(world.filter((node) => !removing.has(node.id)).flatMap(groupedStructureBlocks).map(({ key }) => key));
@@ -142,20 +137,17 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
         if (resource && output.count >= 1) items.push({ resource, count: Math.floor(output.count) });
       }
     }
+    const overflow = refundsByCard.get(node.id)!.prizes;
     for (const item of items) {
       const result = putInto(slots, item);
-      if (result.rest) {
-        const drop = multiblocks.get(node.id);
-        if (!drop) return "背包空间不足，无法返还卡片物品";
-        drop.prizes.push(result.rest);
-      }
+      if (result.rest) overflow.push(result.rest);
       slots = result.slots;
     }
   }
   const parkedWires = nodes.flatMap(node => node.type === "pack" ? node.data.pack.parkedWires ?? [] : []);
   const refund = refundRemovedWirePipes([...wires, ...parkedWires], slots === inventory.slots ? inventory : { ...inventory, slots },
     (wire, stack) => {
-      const drop = multiblocks.get(wire.source) ?? multiblocks.get(wire.target);
+      const drop = refundsByCard.get(wire.source) ?? refundsByCard.get(wire.target);
       if (!drop) return false;
       drop.prizes.push(stack);
       return true;
@@ -163,7 +155,7 @@ export function refundRemovedCards(nodes: readonly BoardNode[], inventory: Inven
   if (typeof refund === "string") return refund;
 
   const drops: LootNode[] = [];
-  for (const { node, prizes } of multiblocks.values()) {
+  for (const { node, prizes } of refundsByCard.values()) {
     if (!prizes.length) continue;
     const cards = machineCacheDrops(node, prizes, world.length - removing.size + drops.length);
     if (!cards) return "画布空间不足，无法放下拆除掉落物";
